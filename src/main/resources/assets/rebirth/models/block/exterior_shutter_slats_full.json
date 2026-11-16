@@ -1,0 +1,60 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "rebirth:block/exterior_shutter_frame",
+  "slats": "rebirth:block/exterior_shutter_slats",
+  "frame": "rebirth:block/exterior_shutter_frame"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    13.5
+   ],
+   "to": [
+    16,
+    16,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#slats"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#slats"
+    },
+    "east": {
+     "uv": [
+      13.5,
+      0,
+      15.5,
+      16
+     ],
+     "texture": "#slats"
+    },
+    "west": {
+     "uv": [
+      13.5,
+      0,
+      15.5,
+      16
+     ],
+     "texture": "#slats"
+    }
+   }
+  }
+ ]
+}

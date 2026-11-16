@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "rebirth:block/biowaste",
+    "top": "rebirth:block/biowaste_top",
+    "bottom": "rebirth:block/biowaste_top"
+  }
+}

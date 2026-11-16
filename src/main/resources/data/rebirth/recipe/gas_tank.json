@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IPI",
+    "I I",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "rebirth:gas_pipe"
+    }
+  },
+  "result": {
+    "id": "rebirth:gas_tank",
+    "count": 1
+  }
+}

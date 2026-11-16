@@ -1,0 +1,105 @@
+package fr.wecraft.rebirth.client.sound;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+
+import fr.wecraft.rebirth.RebirthMod;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.Sound;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.resources.sounds.TickableSoundInstance;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.client.sounds.WeighedSoundEvents;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
+
+/**
+ * Volume des alarmes du vaisseau, propre à chaque joueur (50 % par défaut). Réglable dans le menu N (Aide),
+ * avec /alarmes, et proposé à la première connexion après le choix du nom.
+ */
+public final class AlarmVolume {
+    private AlarmVolume() {}
+
+    private static float volume = 0.5f;
+    private static boolean loaded;
+
+    private static Path file() { return Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("rebirth-client.properties"); }
+
+    public static float get() {
+        if (!loaded) {
+            loaded = true;
+            try (Reader r = Files.newBufferedReader(file())) {
+                Properties p = new Properties(); p.load(r);
+                volume = Math.max(0, Math.min(1, Float.parseFloat(p.getProperty("alarmVolume", "0.5"))));
+            } catch (IOException | RuntimeException ignored) {}
+        }
+        return volume;
+    }
+
+    public static void set(float v) {
+        volume = Math.max(0, Math.min(1, v));
+        loaded = true;
+        try {
+            Files.createDirectories(file().getParent());
+            Properties p = new Properties();
+            try (Reader r = Files.newBufferedReader(file())) { p.load(r); } catch (IOException ignored) {}
+            p.setProperty("alarmVolume", String.valueOf(volume));
+            try (Writer w = Files.newBufferedWriter(file())) { p.store(w, "Rebirth : réglages du joueur"); }
+        } catch (IOException e) { RebirthMod.LOGGER.warn("Réglage du volume des alarmes non enregistré", e); }
+    }
+
+    /** Sons concernés : alarmes, klaxons, sirènes du mod. */
+    public static boolean isAlarm(ResourceLocation id) {
+        return id.getNamespace().equals(RebirthMod.MODID) && (id.getPath().startsWith("alarm.") || id.getPath().contains("alarm") || id.getPath().contains("siren") || id.getPath().contains("klaxon"));
+    }
+
+    public static void onPlaySound(PlaySoundEvent e) {
+        SoundInstance s = e.getSound();
+        if (s == null || !isAlarm(s.getLocation())) return;
+        float v = get();
+        if (v <= 0.001f) { e.setSound(null); return; }
+        if (v >= 0.999f) return;
+        e.setSound(s instanceof TickableSoundInstance t ? new TickScaled(t, v) : new Scaled(s, v));
+    }
+
+    public static void onClientCommands(RegisterClientCommandsEvent e) {
+        e.getDispatcher().register(net.minecraft.commands.Commands.literal("alarmes").executes(c -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.tell(() -> mc.setScreen(new AlarmVolumeScreen(null)));
+            return 1;
+        }));
+    }
+
+    /** Son délégué dont le volume est multiplié. */
+    static class Scaled implements SoundInstance {
+        final SoundInstance d; final float k;
+        Scaled(SoundInstance d, float k) { this.d = d; this.k = k; }
+        @Override public ResourceLocation getLocation() { return d.getLocation(); }
+        @Override public WeighedSoundEvents resolve(SoundManager m) { return d.resolve(m); }
+        @Override public Sound getSound() { return d.getSound(); }
+        @Override public SoundSource getSource() { return d.getSource(); }
+        @Override public boolean isLooping() { return d.isLooping(); }
+        @Override public boolean isRelative() { return d.isRelative(); }
+        @Override public int getDelay() { return d.getDelay(); }
+        @Override public float getVolume() { return d.getVolume() * k; }
+        @Override public float getPitch() { return d.getPitch(); }
+        @Override public double getX() { return d.getX(); }
+        @Override public double getY() { return d.getY(); }
+        @Override public double getZ() { return d.getZ(); }
+        @Override public Attenuation getAttenuation() { return d.getAttenuation(); }
+        @Override public boolean canStartSilent() { return d.canStartSilent(); }
+        @Override public boolean canPlaySound() { return d.canPlaySound(); }
+    }
+
+    static final class TickScaled extends Scaled implements TickableSoundInstance {
+        TickScaled(TickableSoundInstance d, float k) { super(d, k); }
+        @Override public boolean isStopped() { return ((TickableSoundInstance) d).isStopped(); }
+        @Override public void tick() { ((TickableSoundInstance) d).tick(); }
+    }
+}

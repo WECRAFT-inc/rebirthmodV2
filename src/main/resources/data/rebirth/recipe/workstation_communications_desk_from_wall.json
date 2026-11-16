@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "rebirth:workstation_communications_wall"
+  }
+ ],
+ "result": {
+  "id": "rebirth:workstation_communications",
+  "count": 1
+ }
+}

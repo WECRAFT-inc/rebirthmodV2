@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "rebirth:workstation_medecin_console"
+  }
+ ],
+ "result": {
+  "id": "rebirth:workstation_medecin_wall",
+  "count": 1
+ }
+}

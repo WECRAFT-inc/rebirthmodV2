@@ -1,0 +1,27 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/ship_light"
+  },
+  "facing=south": {
+   "model": "rebirth:block/ship_light",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "rebirth:block/ship_light",
+   "y": 90
+  },
+  "facing=west": {
+   "model": "rebirth:block/ship_light",
+   "y": 270
+  },
+  "facing=down": {
+   "model": "rebirth:block/ship_light",
+   "x": 90
+  },
+  "facing=up": {
+   "model": "rebirth:block/ship_light",
+   "x": 270
+  }
+ }
+}

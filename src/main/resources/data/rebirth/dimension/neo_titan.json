@@ -1,0 +1,30 @@
+{
+  "type": "rebirth:planet",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "rebirth:planet_neo_titan",
+      "lakes": false,
+      "features": true,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:stone",
+          "height": 51
+        },
+        {
+          "block": "minecraft:packed_ice",
+          "height": 8
+        },
+        {
+          "block": "minecraft:brown_terracotta",
+          "height": 4
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

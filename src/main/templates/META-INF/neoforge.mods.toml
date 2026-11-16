@@ -1,0 +1,51 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+# Compatibilité Lithium : Rebirth remplace la physique des collisions (gravité orientée, sections pivotées).
+# Ces deux optimisations de Lithium réécrivent les mêmes méthodes : Rebirth les désactive lui-même,
+# aucun réglage n'est nécessaire chez les joueurs. (Clé lue à la racine du fichier par Lithium.)
+"lithium:options" = { "mixin.entity.collisions.movement" = false, "mixin.entity.collisions.intersection" = false }
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''
+Systèmes de survie d'un vaisseau spatial réaliste : compartiments scellés, oxygène, pression, CO2, gravité artificielle.
+Se branche sur l'énergie FE et les fluides des autres mods (Create, Mekanism, Thermal...).
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="create"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+# Moteur de gravité orientée (dérivé de Gravity Changer, licence MIT)
+[[mixins]]
+config="rebirth.mixins.json"
+
+# Navettes Create Aeronautics (Sable) : gravité selon la planète, le vaisseau, l'espace
+[[mixins]]
+config="rebirth-sable.mixins.json"
+
+# Sections pivotées (projection de blocs)
+[[mixins]]
+config="rebirth-sections.mixins.json"

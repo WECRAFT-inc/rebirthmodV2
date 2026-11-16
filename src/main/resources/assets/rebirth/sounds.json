@@ -1,0 +1,394 @@
+{
+  "alarm.level1": {
+    "subtitle": "subtitles.rebirth.alarm",
+    "sounds": [
+      {
+        "name": "rebirth:alarm/level1",
+        "stream": false,
+        "attenuation_distance": 64,
+        "preload": true
+      }
+    ]
+  },
+  "alarm.level2": {
+    "subtitle": "subtitles.rebirth.alarm",
+    "sounds": [
+      {
+        "name": "rebirth:alarm/level2",
+        "stream": false,
+        "attenuation_distance": 64,
+        "preload": true
+      }
+    ]
+  },
+  "alarm.level3": {
+    "subtitle": "subtitles.rebirth.alarm",
+    "sounds": [
+      {
+        "name": "rebirth:alarm/level3",
+        "stream": false,
+        "attenuation_distance": 64,
+        "preload": true
+      }
+    ]
+  },
+  "alarm.level4": {
+    "subtitle": "subtitles.rebirth.alarm",
+    "sounds": [
+      {
+        "name": "rebirth:alarm/level4",
+        "stream": false,
+        "attenuation_distance": 64,
+        "preload": true
+      }
+    ]
+  },
+  "alarm.level5": {
+    "subtitle": "subtitles.rebirth.alarm",
+    "sounds": [
+      {
+        "name": "rebirth:alarm/level5",
+        "stream": false,
+        "attenuation_distance": 64,
+        "preload": true
+      }
+    ]
+  },
+  "alarm.comm_start": {
+    "subtitle": "subtitles.rebirth.comm",
+    "sounds": [
+      {
+        "name": "rebirth:alarm/comm_start",
+        "stream": false,
+        "attenuation_distance": 64,
+        "preload": true
+      }
+    ]
+  },
+  "alarm.comm_end": {
+    "subtitle": "subtitles.rebirth.comm",
+    "sounds": [
+      {
+        "name": "rebirth:alarm/comm_end",
+        "stream": false,
+        "attenuation_distance": 64,
+        "preload": true
+      }
+    ]
+  },
+  "alarm.shift_change": {
+    "subtitle": "subtitles.rebirth.shift",
+    "sounds": [
+      {
+        "name": "rebirth:alarm/shift_change",
+        "stream": false,
+        "attenuation_distance": 64,
+        "preload": true
+      }
+    ]
+  },
+  "door.big": {
+    "subtitle": "subtitles.rebirth.door",
+    "sounds": [
+      {
+        "name": "rebirth:alarm/big_door",
+        "stream": false,
+        "attenuation_distance": 64,
+        "preload": true
+      }
+    ]
+  },
+  "hyperspace.charge": {
+    "subtitle": "subtitles.rebirth.hyperspace",
+    "sounds": [
+      {
+        "name": "rebirth:hyperspace/charge",
+        "stream": true
+      }
+    ]
+  },
+  "hyperspace.loop": {
+    "subtitle": "subtitles.rebirth.hyperspace",
+    "sounds": [
+      {
+        "name": "rebirth:hyperspace/loop",
+        "stream": true
+      }
+    ]
+  },
+  "hyperspace.exit": {
+    "subtitle": "subtitles.rebirth.hyperspace",
+    "sounds": [
+      {
+        "name": "rebirth:hyperspace/exit",
+        "stream": true
+      }
+    ]
+  },
+  "pa.voice": {
+    "sounds": [
+      {
+        "name": "rebirth:alarm/comm_start",
+        "stream": true,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "gun.pistol": {
+    "subtitle": "subtitles.rebirth.gun.pistol",
+    "sounds": [
+      {
+        "name": "rebirth:gun/pistol1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "rebirth:gun/pistol2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "rebirth:gun/pistol3",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "gun.smg": {
+    "subtitle": "subtitles.rebirth.gun.smg",
+    "sounds": [
+      {
+        "name": "rebirth:gun/smg1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "rebirth:gun/smg2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "rebirth:gun/smg3",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "gun.rifle": {
+    "subtitle": "subtitles.rebirth.gun.rifle",
+    "sounds": [
+      {
+        "name": "rebirth:gun/rifle1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "rebirth:gun/rifle2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "rebirth:gun/rifle3",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "gun.shotgun": {
+    "subtitle": "subtitles.rebirth.gun.shotgun",
+    "sounds": [
+      {
+        "name": "rebirth:gun/shotgun1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "rebirth:gun/shotgun2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "rebirth:gun/shotgun3",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "gun.sniper": {
+    "subtitle": "subtitles.rebirth.gun.sniper",
+    "sounds": [
+      {
+        "name": "rebirth:gun/sniper1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "rebirth:gun/sniper2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "rebirth:gun/sniper3",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "gun.reload": {
+    "subtitle": "subtitles.rebirth.gun.reload",
+    "sounds": [
+      {
+        "name": "rebirth:gun/reload",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "gun.empty": {
+    "subtitle": "subtitles.rebirth.gun.empty",
+    "sounds": [
+      {
+        "name": "rebirth:gun/empty",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "gate.alarm": {
+    "subtitle": "subtitles.rebirth.gate.alarm",
+    "sounds": [
+      {
+        "name": "rebirth:gate/alarm",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "giant.hum": {
+    "subtitle": "subtitles.rebirth.giant.hum",
+    "sounds": [
+      {
+        "name": "rebirth:giant/hum",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "giant.fusion": {
+    "subtitle": "subtitles.rebirth.giant.fusion",
+    "sounds": [
+      {
+        "name": "rebirth:giant/fusion",
+        "stream": false,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "giant.jump.run": {
+    "subtitle": "subtitles.rebirth.giant.jump_run",
+    "sounds": [
+      {
+        "name": "rebirth:giant/jump_run",
+        "stream": false,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "giant.jump.idle": {
+    "subtitle": "subtitles.rebirth.giant.jump_idle",
+    "sounds": [
+      {
+        "name": "rebirth:giant/jump_idle",
+        "stream": false,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "giant.synth": {
+    "subtitle": "subtitles.rebirth.giant.synth",
+    "sounds": [
+      {
+        "name": "rebirth:giant/synth",
+        "stream": false,
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "health.cough": {
+    "subtitle": "subtitles.rebirth.health.cough",
+    "sounds": [
+      {
+        "name": "rebirth:health/cough1",
+        "stream": false,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rebirth:health/cough2",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "power.trip": {
+    "subtitle": "subtitles.rebirth.power.trip",
+    "sounds": [
+      {
+        "name": "rebirth:power/trip",
+        "stream": false,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "gun.pistol.far": {
+    "subtitle": "subtitles.rebirth.gun.far",
+    "sounds": [
+      {
+        "name": "rebirth:gun/pistol_far",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "gun.smg.far": {
+    "subtitle": "subtitles.rebirth.gun.far",
+    "sounds": [
+      {
+        "name": "rebirth:gun/smg_far",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "gun.rifle.far": {
+    "subtitle": "subtitles.rebirth.gun.far",
+    "sounds": [
+      {
+        "name": "rebirth:gun/rifle_far",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "gun.shotgun.far": {
+    "subtitle": "subtitles.rebirth.gun.far",
+    "sounds": [
+      {
+        "name": "rebirth:gun/shotgun_far",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "gun.sniper.far": {
+    "subtitle": "subtitles.rebirth.gun.far",
+    "sounds": [
+      {
+        "name": "rebirth:gun/sniper_far",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "gun.casing": {
+    "sounds": [
+      {
+        "name": "rebirth:gun/casing1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "rebirth:gun/casing2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "rebirth:gun/casing3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "gun.bolt": {
+    "subtitle": "subtitles.rebirth.gun.bolt",
+    "sounds": [
+      {
+        "name": "rebirth:gun/bolt",
+        "attenuation_distance": 16
+      }
+    ]
+  }
+}

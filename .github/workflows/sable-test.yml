@@ -1,0 +1,58 @@
+name: Test avec Sable
+
+on:
+  workflow_dispatch:
+
+jobs:
+  sable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Télécharger Sable, Dimensional Sable et leurs dépendances (Modrinth)
+        run: |
+          mkdir -p run/mods && echo "eula=true" > run/eula.txt
+          python3 - <<'P'
+          import json, urllib.request, urllib.parse
+          Q = "game_versions=%5B%221.21.1%22%5D&loaders=%5B%22neoforge%22%5D"
+          def get(u): return json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "rebirthmod-ci"})))
+          done = set()
+          def fetch(proj, vid=None):
+              if proj in done: return
+              done.add(proj)
+              v = get(f"https://api.modrinth.com/v2/version/{vid}") if vid else get(f"https://api.modrinth.com/v2/project/{proj}/version?{Q}")[0]
+              f = [x for x in v["files"] if x.get("primary")] or v["files"]
+              print("mod:", proj, v["version_number"], f[0]["filename"])
+              urllib.request.urlretrieve(f[0]["url"], "run/mods/" + f[0]["filename"])
+              for d in v.get("dependencies") or []:
+                  if d.get("dependency_type") == "required" and d.get("project_id"):
+                      fetch(d["project_id"])
+          for slug in ["sable", "dimensional-sable"]:
+              fetch(get(f"https://api.modrinth.com/v2/project/{slug}")["id"])
+          P
+          ls -la run/mods
+      - name: Inspecter Dimensional Sable
+        run: |
+          J=$(ls run/mods/*imensional* | head -1); echo "$J"
+          unzip -p "$J" META-INF/neoforge.mods.toml | grep -E "modId|version" | head
+          mkdir -p ds && cd ds && unzip -q "../$J" && cd ..
+          find ds -name "*.class" | grep -iv mixin | head -40
+          for c in $(find ds -name "*.class" | grep -i -E "warp|api|dimension" | grep -v '\$' | head -10); do javap -public -cp ds "$(echo ${c#ds/} | sed 's/\.class$//; s#/#.#g')"; done
+      - name: Test serveur avec Sable
+        run: |
+          chmod +x gradlew
+          timeout 900 ./gradlew runServer --no-configuration-cache -Prebirth.selftest=true 2>&1 | tee sable-test.log || true
+          grep -E "REBIRTH_SELFTEST|REBIRTH_SABLE|REBIRTH_WARP|Sable détecté|Sable présent|Dimensional Sable|Missing or unsupported|requires" sable-test.log | head -80 || true
+          grep -q "REBIRTH_SELFTEST_OK eject" sable-test.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: sable-test
+          path: |
+            sable-test.log
+            run/logs/
+          retention-days: 7

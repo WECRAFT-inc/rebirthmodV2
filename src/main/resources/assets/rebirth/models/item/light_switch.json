@@ -1,0 +1,22 @@
+{
+ "parent": "rebirth:block/light_switch_on",
+ "display": {
+  "gui": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1.4,
+    1.4,
+    1.4
+   ]
+  }
+ }
+}

@@ -1,0 +1,137 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "rebirth:block/exterior_shutter_frame",
+  "slats": "rebirth:block/exterior_shutter_slats",
+  "frame": "rebirth:block/exterior_shutter_frame"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    9.75,
+    13.5
+   ],
+   "to": [
+    16,
+    13,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      12.75,
+      16,
+      16
+     ],
+     "texture": "#slats"
+    },
+    "south": {
+     "uv": [
+      0,
+      12.75,
+      16,
+      16
+     ],
+     "texture": "#slats"
+    },
+    "east": {
+     "uv": [
+      13.5,
+      12.75,
+      15.5,
+      16
+     ],
+     "texture": "#slats"
+    },
+    "west": {
+     "uv": [
+      13.5,
+      12.75,
+      15.5,
+      16
+     ],
+     "texture": "#slats"
+    },
+    "down": {
+     "uv": [
+      0,
+      13.5,
+      16,
+      15.5
+     ],
+     "texture": "#slats"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    9.75,
+    13
+   ],
+   "to": [
+    16,
+    11.25,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      14.5,
+      16,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "south": {
+     "uv": [
+      0,
+      14.5,
+      16,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "east": {
+     "uv": [
+      13,
+      14.5,
+      16,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "west": {
+     "uv": [
+      13,
+      14.5,
+      16,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "up": {
+     "uv": [
+      0,
+      13,
+      16,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "down": {
+     "uv": [
+      0,
+      13,
+      16,
+      16
+     ],
+     "texture": "#frame"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,350 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "rebirth:block/fe_converter_side",
+  "front": "rebirth:block/fe_converter_front",
+  "side": "rebirth:block/fe_converter_side"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    7
+   ],
+   "to": [
+    14,
+    15,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#front",
+     "uv": [
+      2,
+      1,
+      14,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#side",
+     "uv": [
+      2,
+      1,
+      14,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#side",
+     "uv": [
+      0,
+      1,
+      9,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#side",
+     "uv": [
+      7,
+      1,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#side",
+     "uv": [
+      2,
+      7,
+      14,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#side",
+     "uv": [
+      2,
+      0,
+      14,
+      9
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    15,
+    11
+   ],
+   "to": [
+    6,
+    16,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#side",
+     "uv": [
+      10,
+      0,
+      12,
+      1
+     ]
+    },
+    "south": {
+     "texture": "#side",
+     "uv": [
+      4,
+      0,
+      6,
+      1
+     ]
+    },
+    "east": {
+     "texture": "#side",
+     "uv": [
+      1,
+      0,
+      5,
+      1
+     ]
+    },
+    "west": {
+     "texture": "#side",
+     "uv": [
+      11,
+      0,
+      15,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#side",
+     "uv": [
+      4,
+      11,
+      6,
+      15
+     ]
+    },
+    "down": {
+     "texture": "#side",
+     "uv": [
+      4,
+      1,
+      6,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10,
+    15,
+    11
+   ],
+   "to": [
+    12,
+    16,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#side",
+     "uv": [
+      4,
+      0,
+      6,
+      1
+     ]
+    },
+    "south": {
+     "texture": "#side",
+     "uv": [
+      10,
+      0,
+      12,
+      1
+     ]
+    },
+    "east": {
+     "texture": "#side",
+     "uv": [
+      1,
+      0,
+      5,
+      1
+     ]
+    },
+    "west": {
+     "texture": "#side",
+     "uv": [
+      11,
+      0,
+      15,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#side",
+     "uv": [
+      10,
+      11,
+      12,
+      15
+     ]
+    },
+    "down": {
+     "texture": "#side",
+     "uv": [
+      10,
+      1,
+      12,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    3,
+    9
+   ],
+   "to": [
+    2,
+    12,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#side",
+     "uv": [
+      14,
+      4,
+      15,
+      13
+     ]
+    },
+    "south": {
+     "texture": "#side",
+     "uv": [
+      1,
+      4,
+      2,
+      13
+     ]
+    },
+    "east": {
+     "texture": "#side",
+     "uv": [
+      2,
+      4,
+      7,
+      13
+     ]
+    },
+    "west": {
+     "texture": "#side",
+     "uv": [
+      9,
+      4,
+      14,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#side",
+     "uv": [
+      1,
+      9,
+      2,
+      14
+     ]
+    },
+    "down": {
+     "texture": "#side",
+     "uv": [
+      1,
+      2,
+      2,
+      7
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    14,
+    3,
+    9
+   ],
+   "to": [
+    15,
+    12,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#side",
+     "uv": [
+      1,
+      4,
+      2,
+      13
+     ]
+    },
+    "south": {
+     "texture": "#side",
+     "uv": [
+      14,
+      4,
+      15,
+      13
+     ]
+    },
+    "east": {
+     "texture": "#side",
+     "uv": [
+      2,
+      4,
+      7,
+      13
+     ]
+    },
+    "west": {
+     "texture": "#side",
+     "uv": [
+      9,
+      4,
+      14,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#side",
+     "uv": [
+      14,
+      9,
+      15,
+      14
+     ]
+    },
+    "down": {
+     "texture": "#side",
+     "uv": [
+      14,
+      2,
+      15,
+      7
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:furnace",
+    "minecraft:smoker",
+    "minecraft:blast_furnace",
+    "minecraft:crafting_table",
+    "minecraft:brewing_stand",
+    "minecraft:stonecutter",
+    "minecraft:smithing_table",
+    "minecraft:loom",
+    "minecraft:cartography_table",
+    "minecraft:grindstone",
+    "minecraft:enchanting_table",
+    {
+      "id": "#c:workbenches",
+      "required": false
+    },
+    "rebirth:meridian_computer",
+    "rebirth:screen",
+    "rebirth:flatscreen",
+    "rebirth:transparentscreen",
+    "rebirth:screen_relay",
+    "rebirth:speaker",
+    "rebirth:camera",
+    "rebirth:security_gate",
+    "rebirth:fire_detector",
+    "rebirth:comlink",
+    "rebirth:hanging_display"
+  ]
+}

@@ -1,0 +1,178 @@
+package fr.wecraft.rebirth.network;
+
+import fr.wecraft.rebirth.gravitycore.GravitySync;
+import fr.wecraft.rebirth.section.ClientSections;
+import fr.wecraft.rebirth.space.ClientHyperspace;
+import fr.wecraft.rebirth.space.HyperspacePayload;
+import fr.wecraft.rebirth.section.SectionPayloads;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+public final class RebirthNetwork {
+    public static void register(RegisterPayloadHandlersEvent event) {
+        // Canal de mise à jour : facultatif et stable, pour qu'un client d'une autre version puisse toujours se connecter et se mettre à jour.
+        PayloadRegistrar upd = event.registrar("update1").optional();
+        upd.playToClient(fr.wecraft.rebirth.update.UpdatePayloads.Offer.TYPE, fr.wecraft.rebirth.update.UpdatePayloads.Offer.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.updOffer(p)));
+        upd.playToClient(fr.wecraft.rebirth.update.UpdatePayloads.Chunk.TYPE, fr.wecraft.rebirth.update.UpdatePayloads.Chunk.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.updChunk(p)));
+        upd.playToServer(fr.wecraft.rebirth.update.UpdatePayloads.Request.TYPE, fr.wecraft.rebirth.update.UpdatePayloads.Request.CODEC,
+                (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.update.ModUpdater.handleRequest(sp, p); }));
+        PayloadRegistrar registrar = event.registrar("1").optional();
+        registerUpdate(registrar);
+        // Le gestionnaire ne touche qu'à une classe de données commune : sûr sur serveur dédié.
+        registrar.playToClient(fr.wecraft.rebirth.chip.ChipPayloads.Sync.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.Sync.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.chipSync(p)));
+        registrar.playToClient(fr.wecraft.rebirth.chip.ChipPayloads.Model.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.Model.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.chipModel(p)));
+        registrar.playToClient(fr.wecraft.rebirth.chip.ChipPayloads.Path.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.Path.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.chipPath(p)));
+        registrar.playToServer(fr.wecraft.rebirth.chip.ChipPayloads.Action.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.Action.CODEC,
+                (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.chip.ChipService.onAction(sp, p.json()); }));
+        registrar.playToClient(EnvironmentPayload.TYPE, EnvironmentPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientEnvironment.update(payload)));
+        registrar.playToClient(GravityZonesPayload.TYPE, GravityZonesPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientGravityZones.update(payload)));
+        registrar.playToClient(GravitySync.Payload.TYPE, GravitySync.Payload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> GravitySync.handle(payload, ctx)));
+        registrar.playToClient(HyperspacePayload.TYPE, HyperspacePayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHyperspace.update(payload)));
+        registrar.playToClient(SectionPayloads.Definitions.TYPE, SectionPayloads.Definitions.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientSections.define(payload.sections())));
+        registrar.playToClient(SectionPayloads.Snapshot.TYPE, SectionPayloads.Snapshot.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientSections.applySnapshot(payload.sectionId(), payload.states())));
+        registrar.playToClient(SectionPayloads.Delta.TYPE, SectionPayloads.Delta.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientSections.applyDelta(payload.sectionId(), payload.indices(), payload.states())));
+        registrar.playToClient(fr.wecraft.rebirth.nav.PlanetsPayload.TYPE, fr.wecraft.rebirth.nav.PlanetsPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.nav.ClientPlanets.update(payload)));
+        registrar.playToClient(fr.wecraft.rebirth.safeline.SafelinePayload.TYPE, fr.wecraft.rebirth.safeline.SafelinePayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.safeline.ClientSafelines.update(payload)));
+        registrar.playToClient(fr.wecraft.rebirth.screen.ScreenPayloads.DisplayUrl.TYPE, fr.wecraft.rebirth.screen.ScreenPayloads.DisplayUrl.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.displayUrl(payload)));
+        registrar.playToClient(fr.wecraft.rebirth.screen.ScreenPayloads.OpenComputer.TYPE, fr.wecraft.rebirth.screen.ScreenPayloads.OpenComputer.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.openComputer(payload)));
+        registrar.playToClient(fr.wecraft.rebirth.identity.IdPayloads.Names.TYPE, fr.wecraft.rebirth.identity.IdPayloads.Names.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.names(payload)));
+        registrar.playToClient(fr.wecraft.rebirth.identity.IdPayloads.Panel.TYPE, fr.wecraft.rebirth.identity.IdPayloads.Panel.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.panel(payload)));
+        registrar.playToClient(fr.wecraft.rebirth.pa.PaAudio.Data.TYPE, fr.wecraft.rebirth.pa.PaAudio.Data.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.voiceData(payload)));
+        registrar.playToClient(fr.wecraft.rebirth.pa.PaAudio.Play.TYPE, fr.wecraft.rebirth.pa.PaAudio.Play.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.voicePlay(payload)));
+        registrar.playToClient(fr.wecraft.rebirth.identity.Uniforms.Sync.TYPE, fr.wecraft.rebirth.identity.Uniforms.Sync.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.uniforms(payload)));
+        registrar.playToClient(fr.wecraft.rebirth.camera.CameraHack.Cams.TYPE, fr.wecraft.rebirth.camera.CameraHack.Cams.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.chipCams(p)));
+        registrar.playToClient(fr.wecraft.rebirth.camera.CameraHack.Frame.TYPE, fr.wecraft.rebirth.camera.CameraHack.Frame.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.chipCamFrame(p)));
+        registrar.playToClient(fr.wecraft.rebirth.camera.CamTextures.Need.TYPE, fr.wecraft.rebirth.camera.CamTextures.Need.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.camTexNeed(p)));
+        registrar.playToServer(fr.wecraft.rebirth.camera.CamTextures.Data.TYPE, fr.wecraft.rebirth.camera.CamTextures.Data.CODEC,
+                (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.camera.CamTextures.receive(sp, p); }));
+        registrar.playToServer(fr.wecraft.rebirth.camera.CameraHack.Watch.TYPE, fr.wecraft.rebirth.camera.CameraHack.Watch.CODEC,
+                (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.camera.CameraHack.watch(sp, p.id()); }));
+        registrar.playToClient(fr.wecraft.rebirth.damage.Scorch.Sync.TYPE, fr.wecraft.rebirth.damage.Scorch.Sync.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.scorch(payload)));
+        registrar.playToClient(fr.wecraft.rebirth.damage.DamagePayloads.Panels.TYPE, fr.wecraft.rebirth.damage.DamagePayloads.Panels.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.damagePanels(payload)));
+        registrar.playToClient(fr.wecraft.rebirth.identity.Emotes.Sync.TYPE, fr.wecraft.rebirth.identity.Emotes.Sync.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.emote(payload)));
+        registrar.playToServer(fr.wecraft.rebirth.weapon.Weapons.Fire.TYPE, fr.wecraft.rebirth.weapon.Weapons.Fire.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.weapon.Weapons.fire(sp); }));
+        registrar.playToServer(fr.wecraft.rebirth.weapon.Weapons.Reload.TYPE, fr.wecraft.rebirth.weapon.Weapons.Reload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.weapon.Weapons.reload(sp, payload.cycle()); }));
+        registrar.playToClient(fr.wecraft.rebirth.weapon.Weapons.Recoil.TYPE, fr.wecraft.rebirth.weapon.Weapons.Recoil.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.recoil(payload)));
+        registrar.playToServer(fr.wecraft.rebirth.identity.UnitPatchItem.Edit.TYPE, fr.wecraft.rebirth.identity.UnitPatchItem.Edit.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.identity.UnitPatchItem.Edit.handle(sp, payload);
+                }));
+        registrar.playToServer(fr.wecraft.rebirth.identity.IdPayloads.Action.TYPE, fr.wecraft.rebirth.identity.IdPayloads.Action.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.identity.Identity.onAction(sp, payload.json());
+                }));
+        registrar.playToServer(fr.wecraft.rebirth.screen.ScreenPayloads.SetMode.TYPE, fr.wecraft.rebirth.screen.ScreenPayloads.SetMode.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp)
+                        fr.wecraft.rebirth.screen.Screens.setMode(sp, payload.pos(), payload.mode(), payload.page(), payload.text());
+                }));
+        registrar.playToServer(fr.wecraft.rebirth.screen.ScreenPayloads.RequestComputer.TYPE, fr.wecraft.rebirth.screen.ScreenPayloads.RequestComputer.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.screen.ComputerService.open(sp, payload.pos());
+                }));
+    }
+
+    /** Paquets de la grosse mise à jour (énergie, santé). */
+    static void registerUpdate(PayloadRegistrar r) {
+        r.playToClient(fr.wecraft.rebirth.screen.ScreenPayloads.OpenRelay.TYPE, fr.wecraft.rebirth.screen.ScreenPayloads.OpenRelay.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.relay(p)));
+        r.playToServer(fr.wecraft.rebirth.screen.ScreenPayloads.SetRelay.TYPE, fr.wecraft.rebirth.screen.ScreenPayloads.SetRelay.CODEC,
+                (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.screen.ScreenPayloads.handleSetRelay(sp, p); }));
+        r.playToClient(fr.wecraft.rebirth.power.PowerPayloads.PanelInfo.TYPE, fr.wecraft.rebirth.power.PowerPayloads.PanelInfo.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.powerPanel(p)));
+        r.playToClient(fr.wecraft.rebirth.power.PowerPayloads.Appliance.TYPE, fr.wecraft.rebirth.power.PowerPayloads.Appliance.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.appliance(p)));
+        r.playToClient(fr.wecraft.rebirth.power.PowerPayloads.Links.TYPE, fr.wecraft.rebirth.power.PowerPayloads.Links.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.links(p)));
+        r.playToServer(fr.wecraft.rebirth.power.PowerPayloads.Toggle.TYPE, fr.wecraft.rebirth.power.PowerPayloads.Toggle.CODEC,
+                (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.power.Appliances.toggle(sp, p.pos()); }));
+        r.playToServer(fr.wecraft.rebirth.power.PowerPayloads.PanelAction.TYPE, fr.wecraft.rebirth.power.PowerPayloads.PanelAction.CODEC,
+                (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.power.PowerPayloads.handleAction(sp, p); }));
+        r.playToClient(fr.wecraft.rebirth.health.Health.Sync.TYPE, fr.wecraft.rebirth.health.Health.Sync.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.body(p)));
+        r.playToServer(fr.wecraft.rebirth.health.Health.Treat.TYPE, fr.wecraft.rebirth.health.Health.Treat.CODEC,
+                (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.health.Health.handleTreat(sp, p); }));
+        r.playToServer(fr.wecraft.rebirth.health.Health.Examine.TYPE, fr.wecraft.rebirth.health.Health.Examine.CODEC,
+                (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.health.Health.handleExamine(sp, p); }));
+    }
+
+    /** Appels vers le client, isolés pour ne jamais charger de classe client sur un serveur dédié. */
+    private static final class ClientHooks {
+        static void chipSync(fr.wecraft.rebirth.chip.ChipPayloads.Sync p) { fr.wecraft.rebirth.client.chip.ClientChip.onSync(p.json()); }
+        static void chipModel(fr.wecraft.rebirth.chip.ChipPayloads.Model p) { fr.wecraft.rebirth.client.chip.ClientChip.onModel(p.json()); }
+        static void chipPath(fr.wecraft.rebirth.chip.ChipPayloads.Path p) { fr.wecraft.rebirth.client.chip.ClientChip.onPath(p); }
+        static void updOffer(fr.wecraft.rebirth.update.UpdatePayloads.Offer p) { fr.wecraft.rebirth.client.update.ClientUpdater.onOffer(p); }
+        static void updChunk(fr.wecraft.rebirth.update.UpdatePayloads.Chunk p) { fr.wecraft.rebirth.client.update.ClientUpdater.onChunk(p); }
+        static void relay(fr.wecraft.rebirth.screen.ScreenPayloads.OpenRelay p) { net.minecraft.client.Minecraft.getInstance().setScreen(new fr.wecraft.rebirth.client.identity.RelayScreen(p)); }
+        static void powerPanel(fr.wecraft.rebirth.power.PowerPayloads.PanelInfo p) { fr.wecraft.rebirth.client.ClientPower.panel(p); }
+        static void appliance(fr.wecraft.rebirth.power.PowerPayloads.Appliance p) { fr.wecraft.rebirth.client.ClientPower.appliance(p); }
+        static void links(fr.wecraft.rebirth.power.PowerPayloads.Links p) { fr.wecraft.rebirth.client.ClientPower.links(p); }
+        static void body(fr.wecraft.rebirth.health.Health.Sync p) { fr.wecraft.rebirth.client.health.ClientHealth.update(p.entity(), p.json()); }
+        static void displayUrl(fr.wecraft.rebirth.screen.ScreenPayloads.DisplayUrl p) {
+            fr.wecraft.rebirth.client.screen.ClientScreens.onDisplayUrl(p);
+        }
+
+        static void openComputer(fr.wecraft.rebirth.screen.ScreenPayloads.OpenComputer p) {
+            fr.wecraft.rebirth.client.screen.ClientScreens.onOpenComputer(p);
+        }
+
+        static void names(fr.wecraft.rebirth.identity.IdPayloads.Names p) {
+            fr.wecraft.rebirth.client.identity.ClientIdentity.onNames(p.json());
+        }
+
+        static void voiceData(fr.wecraft.rebirth.pa.PaAudio.Data p) {
+            fr.wecraft.rebirth.client.pa.ClientVoice.onData(p);
+        }
+
+        static void voicePlay(fr.wecraft.rebirth.pa.PaAudio.Play p) {
+            fr.wecraft.rebirth.client.pa.ClientVoice.onPlay(p);
+        }
+
+        static void recoil(fr.wecraft.rebirth.weapon.Weapons.Recoil r) {
+            fr.wecraft.rebirth.client.weapon.ClientGuns.recoil(r);
+        }
+
+        static void uniforms(fr.wecraft.rebirth.identity.Uniforms.Sync p) {
+            fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(p);
+        }
+
+        static void chipCams(fr.wecraft.rebirth.camera.CameraHack.Cams p) { fr.wecraft.rebirth.client.chip.ChipCams.onList(p.json()); }
+        static void camTexNeed(fr.wecraft.rebirth.camera.CamTextures.Need p) { fr.wecraft.rebirth.client.camera.CamTexClient.onNeed(p); }
+        static void chipCamFrame(fr.wecraft.rebirth.camera.CameraHack.Frame p) { fr.wecraft.rebirth.client.chip.ChipCams.onFrame(p.id(), p.w(), p.h(), p.px()); }
+
+        static void scorch(fr.wecraft.rebirth.damage.Scorch.Sync p) {
+            fr.wecraft.rebirth.client.damage.ClientScorch.onSync(p.pos(), p.lvl());
+        }
+
+        static void damagePanels(fr.wecraft.rebirth.damage.DamagePayloads.Panels p) {
+            fr.wecraft.rebirth.client.damage.ClientPanels.onSync(p.json());
+        }
+
+        static void emote(fr.wecraft.rebirth.identity.Emotes.Sync p) {
+            fr.wecraft.rebirth.client.emote.ClientEmotes.onSync(p);
+        }
+
+        static void panel(fr.wecraft.rebirth.identity.IdPayloads.Panel p) {
+            fr.wecraft.rebirth.client.identity.ClientIdentity.onPanel(p.kind(), p.json());
+        }
+    }
+
+    private RebirthNetwork() {}
+}

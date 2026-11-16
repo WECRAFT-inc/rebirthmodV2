@@ -1,0 +1,168 @@
+package fr.wecraft.rebirth.client;
+
+import org.joml.Matrix4f;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+
+import fr.wecraft.rebirth.nav.ClientPlanets;
+import fr.wecraft.rebirth.nav.Navigation;
+import fr.wecraft.rebirth.nav.PlanetsPayload;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/**
+ * Rendu des planètes : un cube géant texturé (pixels procéduraux) qui tourne lentement, entouré de couches
+ * d'atmosphère translucides. Au-delà de la distance d'affichage, la planète est rapprochée et réduite d'autant
+ * (même taille apparente) pour rester visible de très loin.
+ */
+public final class PlanetRenderer {
+    private static final float[][] FACES = {
+            // normale, puis 4 coins (sens trigonométrique vu de l'extérieur)
+            {0, 1, 0, -1, 1, -1, -1, 1, 1, 1, 1, 1, 1, 1, -1},
+            {0, -1, 0, -1, -1, -1, 1, -1, -1, 1, -1, 1, -1, -1, 1},
+            {0, 0, -1, -1, -1, -1, -1, 1, -1, 1, 1, -1, 1, -1, -1},
+            {0, 0, 1, -1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1},
+            {1, 0, 0, 1, -1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1},
+            {-1, 0, 0, -1, -1, -1, -1, -1, 1, -1, 1, 1, -1, 1, -1},
+    };
+    private static final Vec3 LIGHT = new Vec3(0.45, 0.7, 0.55).normalize();
+
+    public static void init() {
+        NeoForge.EVENT_BUS.addListener(PlanetRenderer::onRender);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+            ClientPlanets.clear();
+            PlanetTextures.clear();
+        });
+    }
+
+    private static void onRender(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+        Minecraft mc = Minecraft.getInstance();
+        PlanetsPayload data = ClientPlanets.current;
+        if (mc.level == null || data.planets().isEmpty() || !mc.level.dimension().location().toString().equals(data.dimension())) return;
+        Vec3 cam = event.getCamera().getPosition();
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        double time = (mc.level.getGameTime() + partial) / 20.0;
+        double maxD = Math.max(96, mc.gameRenderer.getDepthFar() * 0.7);
+        PoseStack pose = event.getPoseStack();
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        // Pas de brouillard sur les planètes : elles sont bien au-delà de la distance d'affichage
+        float fogStart = RenderSystem.getShaderFogStart(), fogEnd = RenderSystem.getShaderFogEnd();
+        RenderSystem.setShaderFogStart(1.0e6f);
+        RenderSystem.setShaderFogEnd(2.0e6f);
+        for (PlanetsPayload.Visual p : data.planets()) {
+            Vec3 center = new Vec3(p.x(), p.y(), p.z());
+            Vec3 rel = center.subtract(cam);
+            double d = rel.length();
+            double scale = d > maxD ? maxD / d : 1.0;
+            double size = p.size() * scale;
+            Vec3 at = rel.scale(scale);
+            float angle = (float) ((time * p.spin() * 6.0) % 360.0);
+
+            pose.pushPose();
+            pose.translate(at.x, at.y, at.z);
+            pose.mulPose(Axis.YP.rotationDegrees(angle));
+            float half = (float) (size * 0.5);
+            ResourceLocation tex = PlanetTextures.get(p.id(), p.style(), p.atmosphere());
+            boolean star = "star".equals(p.style());
+            cube(pose, buffers.getBuffer(RenderType.entitySolid(tex)), half, angle, true, 0xFFFFFFFF, star);
+            buffers.endBatch(RenderType.entitySolid(tex));
+            if (star) {
+                // Couronne : halos lumineux qui s'additionnent
+                VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
+                int rgb = p.atmosphere() & 0xFFFFFF;
+                for (int i = 0; i < 7; i++) cube(pose, glow, half * (1.05f + 0.14f * i * i * 0.35f + 0.05f * i), angle, false, ((int) (60 / (1 + i * 0.9)) << 24) | rgb, true);
+                buffers.endBatch(RenderType.lightning());
+                pose.popPose();
+                continue;
+            }
+
+            // Atmosphère : couches translucides de plus en plus fines
+            VertexConsumer air = buffers.getBuffer(RenderType.entityTranslucent(PlanetTextures.white()));
+            int rgb = p.atmosphere() & 0xFFFFFF;
+            for (int i = 0; i < 6; i++) {
+                float h = half * (1.02f + 0.022f * (i + 1) * (float) (Navigation.ATMOSPHERE_MARGIN / 0.12));
+                int alpha = new int[] {34, 24, 17, 12, 8, 5}[i];
+                cube(pose, air, h, angle, false, (alpha << 24) | rgb, false);
+            }
+            if (p.ring()) ring(pose, air, half, 0x90000000 | rgb);
+            buffers.endBatch(RenderType.entityTranslucent(PlanetTextures.white()));
+            pose.popPose();
+        }
+        RenderSystem.setShaderFogStart(fogStart);
+        RenderSystem.setShaderFogEnd(fogEnd);
+    }
+
+    private static void cube(PoseStack pose, VertexConsumer vc, float half, float angleDeg, boolean textured, int argb, boolean emissive) {
+        Matrix4f m = pose.last().pose();
+        double rad = Math.toRadians(angleDeg);
+        for (int f = 0; f < 6; f++) {
+            float[] F = FACES[f];
+            // Normale dans le monde (le cube tourne autour de Y) pour un éclairage fixe
+            double nx = F[0] * Math.cos(rad) + F[2] * Math.sin(rad), nz = -F[0] * Math.sin(rad) + F[2] * Math.cos(rad);
+            double lum = emissive ? 1.0 : 0.5 + 0.5 * Math.max(0, nx * LIGHT.x + F[1] * LIGHT.y + nz * LIGHT.z);
+            int a = (argb >>> 24) & 255;
+            int r = (int) (((argb >> 16) & 255) * (textured ? lum : 0.6 + 0.4 * lum));
+            int g = (int) (((argb >> 8) & 255) * (textured ? lum : 0.6 + 0.4 * lum));
+            int b = (int) ((argb & 255) * (textured ? lum : 0.6 + 0.4 * lum));
+            for (int k = 0; k < 4; k++) {
+                float x = F[3 + k * 3], y = F[4 + k * 3], z = F[5 + k * 3];
+                float u = 0, v = 0;
+                if (textured) {
+                    float[] uv = uv(f, x * 0.5f, y * 0.5f, z * 0.5f);
+                    u = uv[0];
+                    v = (f + uv[1]) / 6f;
+                }
+                vc.addVertex(m, x * half, y * half, z * half).setColor(r, g, b, a).setUv(u, v)
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose.last(), F[0], F[1], F[2]);
+            }
+        }
+    }
+
+    /** Coordonnées de texture d'un coin, inverses de la projection utilisée par PlanetTextures. */
+    private static float[] uv(int face, float x, float y, float z) {
+        return switch (face) {
+            case 0 -> new float[] {x + 0.5f, z + 0.5f};
+            case 1 -> new float[] {x + 0.5f, 0.5f - z};
+            case 2 -> new float[] {0.5f - x, 0.5f - y};
+            case 3 -> new float[] {x + 0.5f, 0.5f - y};
+            case 4 -> new float[] {0.5f - z, 0.5f - y};
+            default -> new float[] {z + 0.5f, 0.5f - y};
+        };
+    }
+
+    /** Anneau plat (carré évidé) autour de l'équateur. */
+    private static void ring(PoseStack pose, VertexConsumer vc, float half, int argb) {
+        Matrix4f m = pose.last().pose();
+        float in = half * 1.35f, out = half * 2.1f;
+        int a = (argb >>> 24) & 255, r = (argb >> 16) & 255, g = (argb >> 8) & 255, b = argb & 255;
+        float[][] quads = {
+                {-out, -out, out, -in}, {-out, in, out, out}, {-out, -in, -in, in}, {in, -in, out, in}
+        };
+        for (float[] q : quads) {
+            for (int side = 0; side < 2; side++) {
+                float ny = side == 0 ? 1 : -1;
+                float[][] c = side == 0
+                        ? new float[][] {{q[0], q[1]}, {q[0], q[3]}, {q[2], q[3]}, {q[2], q[1]}}
+                        : new float[][] {{q[0], q[1]}, {q[2], q[1]}, {q[2], q[3]}, {q[0], q[3]}};
+                for (float[] p : c) {
+                    vc.addVertex(m, p[0], 0, p[1]).setColor(r, g, b, a).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY)
+                            .setLight(LightTexture.FULL_BRIGHT).setNormal(pose.last(), 0, ny, 0);
+                }
+            }
+        }
+    }
+
+    private PlanetRenderer() {}
+}

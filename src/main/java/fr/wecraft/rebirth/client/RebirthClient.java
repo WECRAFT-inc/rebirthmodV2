@@ -1,0 +1,171 @@
+package fr.wecraft.rebirth.client;
+
+import fr.wecraft.rebirth.RebirthMod;
+import fr.wecraft.rebirth.space.ClientHyperspace;
+import net.minecraft.client.Minecraft;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.common.NeoForge;
+
+/** Point d'entrée client uniquement (jamais chargé sur serveur dédié). */
+@Mod(value = RebirthMod.MODID, dist = Dist.CLIENT)
+public class RebirthClient {
+
+    /** Touche du manuel de bord (wiki) : ouvre la page du bloc visé. J par défaut. */
+    public static final net.minecraft.client.KeyMapping MANUAL_KEY = new net.minecraft.client.KeyMapping(
+            "key.rebirth.manual", org.lwjgl.glfw.GLFW.GLFW_KEY_J, "key.categories.rebirth");
+
+    /** Menu de bord (puce, présentations, aide) : N. Menu admin : F9. Accepter une présentation : Y. */
+    public static final net.minecraft.client.KeyMapping MENU_KEY = new net.minecraft.client.KeyMapping(
+            "key.rebirth.menu", org.lwjgl.glfw.GLFW.GLFW_KEY_N, "key.categories.rebirth");
+    public static final net.minecraft.client.KeyMapping ADMIN_KEY = new net.minecraft.client.KeyMapping(
+            "key.rebirth.admin", org.lwjgl.glfw.GLFW.GLFW_KEY_F9, "key.categories.rebirth");
+    public static final net.minecraft.client.KeyMapping ACCEPT_KEY = new net.minecraft.client.KeyMapping(
+            "key.rebirth.accept", org.lwjgl.glfw.GLFW.GLFW_KEY_Y, "key.categories.rebirth");
+
+    /** Gestes : saluer (G), garde-à-vous (H), marche au pas (U). */
+    public static final net.minecraft.client.KeyMapping SALUTE_KEY = new net.minecraft.client.KeyMapping(
+            "key.rebirth.salute", org.lwjgl.glfw.GLFW.GLFW_KEY_G, "key.categories.rebirth");
+    public static final net.minecraft.client.KeyMapping ATTENTION_KEY = new net.minecraft.client.KeyMapping(
+            "key.rebirth.attention", org.lwjgl.glfw.GLFW.GLFW_KEY_H, "key.categories.rebirth");
+    public static final net.minecraft.client.KeyMapping MARCH_KEY = new net.minecraft.client.KeyMapping(
+            "key.rebirth.march", org.lwjgl.glfw.GLFW.GLFW_KEY_U, "key.categories.rebirth");
+
+    public RebirthClient(IEventBus modBus, ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, RebirthClientConfig.SPEC);
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        // Raccourci vers les volumes du mod depuis Options > Musique et sons
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Init.Post e) -> {
+            if (e.getScreen() instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen sos)
+                e.addListener(net.minecraft.client.gui.components.Button.builder(net.minecraft.network.chat.Component.translatable("rebirth.configuration.soundsButton"),
+                        b -> net.minecraft.client.Minecraft.getInstance().setScreen(new ConfigurationScreen(container, sos)))
+                        .bounds(sos.width - 128, 6, 122, 20).build());
+        });
+        modBus.addListener(RebirthClient::registerLayers);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
+                e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> fr.wecraft.rebirth.client.uniform.ClientUniforms.reload()));
+        // Uniformes : calque ajouté aux deux silhouettes de joueur
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers e) -> {
+            for (net.minecraft.client.resources.PlayerSkin.Model skin : e.getSkins()) {
+                if (e.getSkin(skin) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer r)
+                    r.addLayer(new fr.wecraft.rebirth.client.uniform.UniformLayer(r, e.getEntityModels()));
+            }
+        });
+        modBus.addListener(RebirthClient::registerSkies);
+        modBus.addListener(RebirthClient::registerFluidRendering);
+        fr.wecraft.rebirth.client.weapon.ClientGuns.init(modBus);
+        UpdateClient.init(modBus);
+        fr.wecraft.rebirth.client.chip.ClientChip.init(modBus);
+        fr.wecraft.rebirth.client.health.GearSlotFrames.init();
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.sound.AlarmVolume::onPlaySound);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.sound.AlarmVolume::onClientCommands);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.emote.ClientEmotes::onRenderHand);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent e) -> {
+            e.register(MANUAL_KEY); e.register(MENU_KEY); e.register(ADMIN_KEY); e.register(ACCEPT_KEY);
+            e.register(SALUTE_KEY); e.register(ATTENTION_KEY); e.register(MARCH_KEY);
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderNameTagEvent e) -> fr.wecraft.rebirth.client.identity.ClientIdentity.onNameTag(e));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.SCREEN.get(), fr.wecraft.rebirth.client.screen.ScreenRenderer::new));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerEntityRenderer(fr.wecraft.rebirth.registry.ModEntities.CORPSE.get(), fr.wecraft.rebirth.client.coroner.CorpseRenderer::new));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.HANGING_DISPLAY.get(), fr.wecraft.rebirth.client.display.HangingDisplayRenderer::new));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.PRESSURE_DOOR.get(), fr.wecraft.rebirth.client.PressureDoorRenderer::new));
+        if (fr.wecraft.rebirth.compat.RfCompat.loaded())
+            modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(RfClientHook::bind));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
+            Minecraft mc = Minecraft.getInstance();
+            fr.wecraft.rebirth.client.screen.ClientScreens.tick();
+            HyperspaceSounds.tick();
+            fr.wecraft.rebirth.client.emote.ClientEmotes.tick();
+            while (SALUTE_KEY.consumeClick()) if (mc.screen == null && mc.player != null) mc.player.connection.sendCommand("geste salut");
+            while (ATTENTION_KEY.consumeClick()) if (mc.screen == null && mc.player != null) mc.player.connection.sendCommand("geste gardeavous");
+            while (MARCH_KEY.consumeClick()) if (mc.screen == null && mc.player != null) mc.player.connection.sendCommand("geste marche");
+            while (MANUAL_KEY.consumeClick()) {
+                if (mc.screen == null && mc.player != null) fr.wecraft.rebirth.client.wiki.WikiScreen.openContextual();
+            }
+            while (MENU_KEY.consumeClick())
+                if (mc.screen == null && mc.player != null) fr.wecraft.rebirth.client.identity.ClientIdentity.send(fr.wecraft.rebirth.client.identity.ClientIdentity.act("menu"));
+            while (ADMIN_KEY.consumeClick())
+                if (mc.screen == null && mc.player != null) fr.wecraft.rebirth.client.identity.ClientIdentity.send(fr.wecraft.rebirth.client.identity.ClientIdentity.act("admin"));
+            while (ACCEPT_KEY.consumeClick())
+                if (mc.screen == null && mc.player != null) fr.wecraft.rebirth.client.identity.ClientIdentity.send(fr.wecraft.rebirth.client.identity.ClientIdentity.act("accept"));
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RecipesUpdatedEvent e) -> fr.wecraft.rebirth.client.wiki.WikiData.invalidate());
+        NeoForge.EVENT_BUS.addListener(RebirthClient::spaceFog);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+            ClientHyperspace.clear();
+            fr.wecraft.rebirth.safeline.ClientSafelines.clear();
+            fr.wecraft.rebirth.client.screen.ClientScreens.clear();
+            fr.wecraft.rebirth.client.emote.ClientEmotes.clear();
+            fr.wecraft.rebirth.client.pa.ClientVoice.clear();
+            fr.wecraft.rebirth.client.uniform.ClientUniforms.clear();
+        });
+        SafelineRenderer.init();
+        fr.wecraft.rebirth.client.damage.ClientPanels.init();
+        fr.wecraft.rebirth.client.damage.ClientScorch.init();
+        PlanetRenderer.init();
+        ClientSelfTest.init();
+        SectionRenderer.init();
+    }
+
+    /** Liaison du programme Meridian au bureau Refurbished Furniture (classe chargée seulement si le mod est là). */
+    private static final class RfClientHook {
+        static void bind() {
+            fr.wecraft.rebirth.compat.rf.MeridianProgramGraphics.bind();
+        }
+    }
+
+    private static void registerLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(RebirthMod.id("environment_hud"), new EnvironmentHud());
+        event.registerAboveAll(RebirthMod.id("hyperspace_timer"), new HyperspaceHud());
+        event.registerAboveAll(RebirthMod.id("star_hazard"), new StarHud());
+    }
+
+    /** Liquides du mod : texture de l'eau teintée (affichage dans les interfaces d'autres mods). */
+    private static void registerFluidRendering(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        for (fr.wecraft.rebirth.registry.ModFluids.Entry e : fr.wecraft.rebirth.registry.ModFluids.ALL) {
+            final int color = e.color;
+            event.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
+                @Override
+                public net.minecraft.resources.ResourceLocation getStillTexture() {
+                    return net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/water_still");
+                }
+
+                @Override
+                public net.minecraft.resources.ResourceLocation getFlowingTexture() {
+                    return net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/water_flow");
+                }
+
+                @Override
+                public int getTintColor() {
+                    return color;
+                }
+            }, e.type.get());
+        }
+    }
+
+    private static void registerSkies(RegisterDimensionSpecialEffectsEvent event) {
+        event.register(SpaceSkyEffects.ID, new SpaceSkyEffects());
+    }
+
+    /** Pas de brouillard coloré dans l'espace : l'horizon reste noir. */
+    private static void spaceFog(ViewportEvent.ComputeFogColor event) {
+        var level = Minecraft.getInstance().level;
+        if (level != null && level.effects() instanceof SpaceSkyEffects) {
+            event.setRed(0);
+            event.setGreen(0);
+            event.setBlue(0);
+        }
+    }
+}

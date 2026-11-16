@@ -1,0 +1,29 @@
+{
+  "values": [
+    "rebirth:p9",
+    "rebirth:vigile",
+    "rebirth:ar7",
+    "rebirth:breacher",
+    "rebirth:horizon",
+    "rebirth:ammo_9mm",
+    "rebirth:ammo_9mm_frangible",
+    "rebirth:ammo_45acp",
+    "rebirth:ammo_45acp_frangible",
+    "rebirth:ammo_556",
+    "rebirth:ammo_556_ap",
+    "rebirth:ammo_338",
+    "rebirth:ammo_12_buckshot",
+    "rebirth:ammo_12_slug",
+    "rebirth:gun_barrel",
+    "rebirth:gun_barrel_long",
+    "rebirth:gun_action",
+    "rebirth:intrusion_kit",
+    "#minecraft:swords",
+    "minecraft:bow",
+    "minecraft:crossbow",
+    "minecraft:trident",
+    "minecraft:mace",
+    "rebirth:eclat",
+    "rebirth:ammo_cell"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=north,half=lower,alert=false": {
+      "model": "rebirth:block/security_gate_lower_idle",
+      "y": 0
+    },
+    "facing=north,half=lower,alert=true": {
+      "model": "rebirth:block/security_gate_lower_alert",
+      "y": 0
+    },
+    "facing=north,half=upper,alert=false": {
+      "model": "rebirth:block/security_gate_upper_idle",
+      "y": 0
+    },
+    "facing=north,half=upper,alert=true": {
+      "model": "rebirth:block/security_gate_upper_alert",
+      "y": 0
+    },
+    "facing=east,half=lower,alert=false": {
+      "model": "rebirth:block/security_gate_lower_idle",
+      "y": 90
+    },
+    "facing=east,half=lower,alert=true": {
+      "model": "rebirth:block/security_gate_lower_alert",
+      "y": 90
+    },
+    "facing=east,half=upper,alert=false": {
+      "model": "rebirth:block/security_gate_upper_idle",
+      "y": 90
+    },
+    "facing=east,half=upper,alert=true": {
+      "model": "rebirth:block/security_gate_upper_alert",
+      "y": 90
+    },
+    "facing=south,half=lower,alert=false": {
+      "model": "rebirth:block/security_gate_lower_idle",
+      "y": 180
+    },
+    "facing=south,half=lower,alert=true": {
+      "model": "rebirth:block/security_gate_lower_alert",
+      "y": 180
+    },
+    "facing=south,half=upper,alert=false": {
+      "model": "rebirth:block/security_gate_upper_idle",
+      "y": 180
+    },
+    "facing=south,half=upper,alert=true": {
+      "model": "rebirth:block/security_gate_upper_alert",
+      "y": 180
+    },
+    "facing=west,half=lower,alert=false": {
+      "model": "rebirth:block/security_gate_lower_idle",
+      "y": 270
+    },
+    "facing=west,half=lower,alert=true": {
+      "model": "rebirth:block/security_gate_lower_alert",
+      "y": 270
+    },
+    "facing=west,half=upper,alert=false": {
+      "model": "rebirth:block/security_gate_upper_idle",
+      "y": 270
+    },
+    "facing=west,half=upper,alert=true": {
+      "model": "rebirth:block/security_gate_upper_alert",
+      "y": 270
+    }
+  }
+}

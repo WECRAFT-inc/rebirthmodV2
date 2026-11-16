@@ -1,0 +1,27 @@
+name = "rebirthproject"
+main = "src/index.js"
+compatibility_date = "2025-10-01"
+
+# La console (public/index.html) est générée par build.mjs à partir de site/console.html
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[vars]
+SHIP_ID = "meridian"
+# Console hébergée sur GitHub Pages : liens envoyés aux joueurs et origine autorisée à appeler l'API
+CONSOLE_URL = "https://wecraft-inc.github.io/MERIDIAN-ADMINISTRATION/"
+ALLOWED_ORIGINS = "https://wecraft-inc.github.io"
+
+[[durable_objects.bindings]]
+name = "SHIP"
+class_name = "Ship"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Ship"]
+
+# Secrets à créer une fois :
+#   npx wrangler secret put MOD_TOKEN       (partagé avec la config serveur du mod)
+#   npx wrangler secret put ADMIN_KEY       (ta clé pour la console admin hors jeu)
+#   npx wrangler secret put SESSION_SECRET  (longue chaîne aléatoire)

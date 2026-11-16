@@ -1,0 +1,1420 @@
+{
+  "entries": [
+    {
+      "id": "welcome",
+      "category": "Démarrer",
+      "title": "Bienvenue à bord",
+      "item": "rebirth:manual",
+      "text": [
+        "Ce manuel décrit tous les systèmes du vaisseau ajoutés par Rebirth : air, pression, gaz, gravité, énergie.",
+        "",
+        "# Ouvrir le manuel",
+        "- Clic droit avec le Manuel de bord (donné au premier passage à bord, ou : livre + pépite de fer).",
+        "- Touche J (réglable dans Contrôles > Rebirth) : ouvre directement la page du bloc que vous visez.",
+        "- La barre de recherche filtre les pages par titre et par contenu.",
+        "",
+        "# Lire les machines",
+        "- Clic droit main vide sur une machine : état, énergie, consommation, contenu de chaque port.",
+        "- Accroupi + clic droit main vide : action secondaire (récupérer le contenu, changer un réglage).",
+        "- Clic droit sur un tuyau : tous les volumes reliés et leurs pressions.",
+        "- Clic droit sur une bouche : composition complète de la pièce.",
+        "",
+        "# Par où commencer ?",
+        "1. Lisez « Le monde spatial » puis « Compartiments ».",
+        "2. Suivez « Boucle de survie complète » pour monter votre première installation.",
+        "3. En cas de machine à l'arrêt : page « Dépannage »."
+      ]
+    },
+    {
+      "id": "space",
+      "category": "Démarrer",
+      "title": "Le monde spatial",
+      "text": [
+        "Tout nouveau monde est vide : pas de terrain, apparition à Y = 100 dans un petit sas pressurisé.",
+        "",
+        "# Ce qui vous attend dehors",
+        "- Le vide spatial : 0 kPa. Sans lifepack, la décompression et l'asphyxie tuent en quelques secondes.",
+        "- L'apesanteur (0 g) partout tant que le générateur de gravité central ne tourne pas. Il n'agit qu'à l'intérieur de la coque.",
+        "- Un ciel étoilé, sans météo, à lumière constante.",
+        "",
+        "# Le sas d'apparition",
+        "Une pièce étanche avec une bouche de ventilation, remplie d'air standard (21,2 kPa d'O₂, 80 kPa de N₂). Son air n'est pas renouvelé : il faut vite produire de l'oxygène et capter le CO₂.",
+        "",
+        "> Le Nether et l'End restent normaux. Les mondes créés avant le mod ne sont pas modifiés."
+      ]
+    },
+    {
+      "id": "energy",
+      "category": "Démarrer",
+      "title": "Énergie (FE, W, J)",
+      "text": [
+        "L'énergie se compte en watts : chaque appareil a une puissance, le réseau fait la somme.",
+        "- Les machines centrales (réacteur, pile, batteries) produisent ; tout le reste consomme.",
+        "- Pour relier un mod à énergie FE : convertisseur FE (1 FE/t = 50 W), dans les deux sens.",
+        "",
+        "# Ordres de grandeur",
+        "- Réacteur à fusion : 2,5 MW. Électrolyseur industriel : ≈ 290 kW. Gravité à 1 g : 300 kW.",
+        "- Une lumière : 12 W. Une porte qui bouge : 1,5 kW (6 kW pour une grande).",
+        "> Le réglage chemistry.energyScale (1 = réaliste) divise les dépenses chimiques si besoin."
+      ]
+    },
+    {
+      "id": "compartments",
+      "category": "Atmosphère",
+      "title": "Compartiments",
+      "item": "rebirth:vent",
+      "text": [
+        "Un compartiment est une pièce étanche. Il est défini par une Bouche de ventilation.",
+        "",
+        "# Créer une pièce",
+        "1. Fermez complètement une pièce (blocs pleins, portes et trappes fermées, vitres).",
+        "2. Posez une bouche dans une paroi, face avant vers l'intérieur.",
+        "3. Clic droit sur la bouche : l'état passe à « Étanche » après l'analyse.",
+        "",
+        "# Règles",
+        "- L'air traverse tout ce qui ne bouche pas une face entière : dalles, escaliers, barreaux, portes ouvertes…",
+        "- Plusieurs bouches dans la même pièce = un seul compartiment.",
+        "- Ouvrir une porte entre deux pièces les fusionne (les gaz se mélangent) ; la refermer les sépare.",
+        "- Une ouverture vers l'espace = BRÈCHE : la pièce se vide (demi-vie de 4 s).",
+        "- Volume maximum : 20 000 blocs.",
+        "",
+        "# La face arrière",
+        "L'arrière de la bouche se raccorde aux tuyaux de gaz : c'est ainsi qu'une machine aspire l'air de la pièce ou y renvoie de l'oxygène.",
+        "! Une bouche dont la pièce est percée (ou qui donne dehors) relie votre réseau au vide spatial !"
+      ]
+    },
+    {
+      "id": "breathing",
+      "category": "Atmosphère",
+      "title": "Respirer : seuils et effets",
+      "text": [
+        "Chaque joueur consomme 0,015 mol d'O₂ par seconde et rejette 0,85 mol de CO₂ par mole consommée (valeurs accélérées pour le jeu).",
+        "",
+        "# Oxygène (pression partielle)",
+        "- 21 kPa : normal.",
+        "- < 16 kPa : hypoxie — lenteur, minage ralenti.",
+        "- < 10 kPa : hypoxie sévère — dégâts, faiblesse, nausée.",
+        "- < 6 kPa : asphyxie.",
+        "",
+        "# Pression totale",
+        "- < 50 kPa : basse pression — lenteur.",
+        "- < 20 kPa : décompression — dégâts importants.",
+        "",
+        "# CO₂",
+        "- > 2 kPa : faiblesse.",
+        "- > 5 kPa : intoxication — dégâts.",
+        "",
+        "Le HUD en haut à gauche affiche la pression, l'O₂, le CO₂ et la gravité.",
+        "> Créatif et spectateur sont exemptés."
+      ]
+    },
+    {
+      "id": "lifepack",
+      "category": "Atmosphère",
+      "title": "Lifepack",
+      "item": "rebirth:lifepack",
+      "text": [
+        "Réserve d'oxygène gazeux sous pression (20 MPa) pour survivre dans le vide ou un air vicié.",
+        "",
+        "- Gardez-le n'importe où dans l'inventaire : il s'active seul dès que l'air est irrespirable (O₂ < 16 kPa, pression < 50 kPa ou CO₂ > 5 kPa).",
+        "- Il protège alors de l'asphyxie et de la décompression.",
+        "- Capacité : 12 mol d'O₂ ≈ 13 minutes. La barre de l'objet montre le niveau (rouge sous 20 %).",
+        "- Plusieurs lifepacks : le moins plein est vidé en premier.",
+        "- Votre CO₂ continue d'être rejeté dans la pièce où vous êtes.",
+        "",
+        "# Recharger",
+        "Posez-le dans un Compresseur LIFEPACK (voir sa page)."
+      ]
+    },
+    {
+      "id": "decompression",
+      "category": "Atmosphère",
+      "title": "Décompression explosive",
+      "text": [
+        "Quand une pièce pressurisée s'ouvre brutalement sur le vide (mur détruit, porte extérieure ouverte, hublot cassé), la différence de pression expulse tout l'air d'un coup.",
+        "",
+        "# Ce qui se passe",
+        "- Alarme « DÉCOMPRESSION EXPLOSIVE », bruit de verre et sifflement.",
+        "- L'air s'échappe en quelques secondes (la pression est divisée par deux toutes les 0,6 s).",
+        "- Des jets de vapeur filent dans toute la pièce vers le trou, un panache sort à l'extérieur.",
+        "- Toutes les entités de la pièce (joueurs, créatures, objets au sol) sont aspirées vers le trou et éjectées dans l'espace, sans pouvoir résister. En apesanteur, elles continuent de dériver.",
+        "- Plus la pression est forte, plus l'aspiration est violente.",
+        "",
+        "# Qui résiste ?",
+        "- Les joueurs attachés par un câble SAFELINE à une poignée : ils restent au bout de leur câble.",
+        "- Les animaux tenus en laisse (attachés à une barrière).",
+        "- Les spectateurs. Le créatif est aspiré aussi (réglable : decompression.affectsCreative).",
+        "",
+        "# À savoir",
+        "- Seuil : il faut au moins 20 kPa d'écart avec l'extérieur.",
+        "- Un trou d'un seul bloc retient un joueur (trop grand pour passer) : il reste plaqué contre l'ouverture pendant que l'air fuit.",
+        "- Une fois le trou rebouché, la pièce redevient étanche… mais vide : il faut la re-pressuriser.",
+        "! Même attaché, il faut un lifepack : la pièce est vide en quelques secondes.",
+        "",
+        "# Commandes (op)",
+        "- /rebirth decompression on|off : active ou coupe l'aspiration (l'air fuit quand même).",
+        "- /rebirth vide on|off|defaut : force le vide (ou l'air) dans la dimension où vous êtes. L'espace du vaisseau et l'espace profond sont toujours vides par défaut."
+      ]
+    },
+    {
+      "id": "safeline",
+      "category": "Atmosphère",
+      "title": "SAFELINE",
+      "item": "rebirth:safeline_anchor",
+      "text": [
+        "Le câble de sécurité qui empêche d'être aspiré dans l'espace.",
+        "",
+        "# Mise en place",
+        "1. Posez une Poignée SAFELINE sur un mur, un sol ou un plafond (2 poignées : 3 lingots + 2 pépites de fer).",
+        "2. Clic droit sur la poignée avec un Câble SAFELINE (ficelle + chaînes + colorant jaune) : vous êtes attaché.",
+        "3. Clic droit sur la même poignée pour vous détacher : le câble vous est rendu.",
+        "",
+        "# Fonctionnement",
+        "- Le câble mesure 6 blocs : vous ne pouvez pas vous éloigner davantage de la poignée.",
+        "- Lors d'une décompression, vous êtes plaqué au bout du câble au lieu d'être éjecté.",
+        "- Clic droit avec un câble sur une autre poignée : vous changez de point d'attache sans consommer de câble.",
+        "- Le câble est visible (rayures jaunes et noires) pour tous les joueurs.",
+        "- Il est conservé à la déconnexion. Si la poignée est cassée ou si vous mourez, le câble tombe au sol.",
+        "> Idéal en EVA : attachez-vous près du sas avant de dépressuriser."
+      ]
+    },
+    {
+      "id": "pipes",
+      "category": "Réseau de gaz",
+      "title": "Tuyaux de gaz",
+      "item": "rebirth:gas_pipe",
+      "text": [
+        "Les tuyaux relient des volumes : pièces (via l'arrière des bouches), cuves, ports des machines.",
+        "",
+        "# Fonctionnement passif",
+        "- Toutes les 0,25 s, les pressions s'égalisent partiellement entre les volumes reliés.",
+        "- Les compositions se mélangent aussi (ventilation).",
+        "- Le gaz va toujours de la haute vers la basse pression : un tuyau seul ne pompe jamais.",
+        "- Rien ne se perd, sauf vers le vide spatial (bouche donnant dehors, dépressuriseur actif).",
+        "- Débit maximal : 400 mol/s (≈ 10 m³ d'air par seconde).",
+        "",
+        "# Conseils",
+        "- Faites un réseau par gaz : O₂, H₂, CO₂, CH₄… Un tuyau relié à deux sorties différentes les mélange.",
+        "- Les tuyaux sont étanches : ils peuvent traverser une paroi sans créer de brèche.",
+        "- Clic droit sur un tuyau : liste des volumes du réseau, pression et composition de chacun."
+      ]
+    },
+    {
+      "id": "directional_pipe",
+      "category": "Réseau de gaz",
+      "title": "Tuyau directionnel",
+      "item": "rebirth:directional_pipe",
+      "text": [
+        "Relie deux réseaux dans un seul sens. La flèche verte indique le sens : de l'extrémité bleue (entrée) vers l'orange (sortie).",
+        "",
+        "- Posé en regardant dans le sens voulu : la flèche part de vous.",
+        "- Clic droit : A → B, B → A, fermé (barre rouge). Accroupi + clic droit : état.",
+        "",
+        "# Avec ou sans énergie",
+        "- Sans FE : clapet anti-retour. Le gaz ne passe que s'il va naturellement dans le bon sens.",
+        "- Avec FE : pompe jusqu'à 40 mol/s, même contre la pression (jusqu'à 1 000 kPa côté sortie). Coût = travail de compression réel.",
+        "> Utile pour vider une pièce dans une cuve, ou pour empêcher un réseau de refluer."
+      ]
+    },
+    {
+      "id": "depressurizer",
+      "category": "Réseau de gaz",
+      "title": "Dépressuriseur",
+      "item": "rebirth:depressurizer",
+      "text": [
+        "Clapet vers l'espace. Se place à l'extérieur, relié par tuyau à la bouche d'une pièce (ou à une cuve).",
+        "",
+        "- Alimenté en redstone (levier, bouton, circuit) : il ouvre le réseau sur le vide et vide tout ce qui est relié.",
+        "- Non alimenté : fermé, il ne laisse rien passer.",
+        "- Face rouge vif = ouvert.",
+        "! Une pièce vidée tue ses occupants sans lifepack. Prévoyez un sas."
+      ]
+    },
+    {
+      "id": "gas_tank",
+      "category": "Réseau de gaz",
+      "title": "Cuve de gaz",
+      "item": "rebirth:gas_tank",
+      "text": [
+        "Réservoir de 2 m³, raccordable aux tuyaux sur ses six faces, sans limite de pression.",
+        "",
+        "- Clic droit : pression, quantité (mol), composition.",
+        "- Accroupi + clic droit : ouvre/ferme la vanne (dessus vert = ouverte, rouge = fermée). Fermée, la cuve est isolée du réseau.",
+        "- Clic droit avec une bouteille de gaz : la cuve et la bouteille s'équilibrent (on vide ou on remplit la bouteille selon les pressions).",
+        "",
+        "# Purger en 1 clic",
+        "Reliez la cuve à une bouche extérieure ou à un dépressuriseur, puis ouvrez la vanne : son contenu part dans l'espace.",
+        "",
+        "# Remplir haute pression",
+        "Un tuyau passif ne remplit la cuve qu'à la pression du réseau. Pour stocker davantage, mettez un Compresseur entre les deux.",
+        "! Casser une cuve libère son contenu dans la pièce voisine."
+      ]
+    },
+    {
+      "id": "machine_ports",
+      "category": "Réseau de gaz",
+      "title": "Ports des machines",
+      "text": [
+        "Toutes les machines du circuit des gaz suivent la même convention.",
+        "",
+        "- Face avant (écran) : tournée vers vous à la pose.",
+        "- Rond BLEU à l'arrière : entrée de gaz.",
+        "- Rond ORANGE dessus : sortie principale.",
+        "- Rond ORANGE sur le côté (à droite vu de face) : sortie secondaire (électrolyseur industriel : H₂).",
+        "",
+        "# Volumes tampons",
+        "Chaque port contient 1 m³ de gaz. La machine remplit ses sorties jusqu'à 1 000 kPa, puis s'arrête tant que rien ne les vide : pensez à raccorder toutes les sorties.",
+        "",
+        "# Sans tuyau à l'entrée",
+        "Le compresseur LIFEPACK aspire directement la pièce voisine si son entrée n'est pas raccordée."
+      ]
+    },
+    {
+      "id": "cartridges",
+      "category": "Production",
+      "title": "Cartouches et centrifugeuse",
+      "item": "rebirth:centrifuge",
+      "text": [
+        "La cartouche filtrante (papier + charbon + pépites) retient le CO₂ dans le recycleur atmosphérique. Elle s'encrasse et devient une Cartouche encrassée.",
+        "",
+        "# Changer la cartouche du recycleur",
+        "- Clic droit sur le recycleur avec une cartouche propre : elle est mise en place.",
+        "- Main vide sur un recycleur à cartouche encrassée : vous la récupérez.",
+        "! Sans cartouche utilisable, le recycleur ne capte plus le CO₂.",
+        "",
+        "# Centrifugeuse à particules",
+        "- Clic droit avec des cartouches encrassées (ou entonnoir) : nettoyées une par une, 10 s chacune, 3 kW.",
+        "- Rend une cartouche propre et le carbone qu'elle retenait (Poudre de carbone), poussé vers un coffre voisin.",
+        "- La cartouche propre attend d'être récupérée (accroupi + clic droit, ou entonnoir)."
+      ]
+    },
+    {
+      "id": "compressor",
+      "category": "Production",
+      "title": "Compresseur",
+      "item": "rebirth:compressor",
+      "text": [
+        "Aspire n'importe quel gaz à l'arrière et le refoule par le dessus jusqu'à 20 MPa.",
+        "",
+        "- Débit : 0,5 mol/s.",
+        "- Coût = travail de compression isotherme réel : n·R·T·ln(p sortie / p entrée). Plus la cuve est pleine, plus ça coûte.",
+        "- Usage typique : réseau basse pression → compresseur → cuve de gaz."
+      ]
+    },
+    {
+      "id": "condenser",
+      "category": "Production",
+      "title": "Condenseur et liquides",
+      "item": "rebirth:condenser",
+      "text": [
+        "Liquéfie une espèce choisie dans le gaz reçu à l'arrière : O₂, N₂, CH₄ ou H₂ (35 kJ/mol).",
+        "",
+        "- Accroupi + clic droit : change l'espèce (réservoir vide uniquement).",
+        "- Les autres gaz restent dans le port d'entrée : alimentez-le avec un gaz assez pur.",
+        "- Le liquide (réservoir de 16 000 mB) est poussé automatiquement vers les blocs voisins : cuve cryogénique, embouteilleur, catalyseur à ergol, tuyaux à fluides d'autres mods.",
+        "",
+        "# Densités réelles",
+        "- 1 mB d'O₂ liquide = 0,036 mol.",
+        "- 1 mB de CH₄ liquide = 0,026 mol.",
+        "- 1 mB de N₂ liquide = 0,029 mol.",
+        "- 1 mB d'H₂ liquide = 0,035 mol."
+      ]
+    },
+    {
+      "id": "cryo_tank",
+      "category": "Production",
+      "title": "Cuve cryogénique",
+      "item": "rebirth:cryo_tank",
+      "text": [
+        "Stocke 64 000 mB d'un liquide du mod (O₂, N₂, H₂, CH₄ liquides ou ergol).",
+        "- Remplissage : condenseur collé, tuyaux à fluides, ou clic droit avec une bouteille cryogénique pleine.",
+        "- Vidange : tuyaux à fluides, ou clic droit avec une bouteille cryogénique vide."
+      ]
+    },
+    {
+      "id": "bottler",
+      "category": "Production",
+      "title": "Embouteilleur et bouteilles",
+      "item": "rebirth:bottler",
+      "text": [
+        "Remplit le récipient posé dedans (clic droit avec la bouteille ; accroupi + clic droit pour la reprendre).",
+        "",
+        "# Bouteille de gaz",
+        "- Gaz pris à l'arrière, comprimé jusqu'à 20 MPa (0,05 m³ ≈ 410 mol).",
+        "- Énergie de compression réelle.",
+        "- Clic droit sur une cuve de gaz avec la bouteille : équilibrage.",
+        "",
+        "# Bouteille cryogénique",
+        "- Remplie avec le liquide du réservoir de l'embouteilleur (16 000 mB, alimenté par un condenseur ou des tuyaux).",
+        "- 4 000 mB par bouteille ; compatible avec les tuyaux à fluides."
+      ]
+    },
+    {
+      "id": "ergol",
+      "category": "Production",
+      "title": "Catalyseur à ergol",
+      "item": "rebirth:ergol_catalyst",
+      "text": [
+        "Mélange méthane liquide et oxygène liquide en proportion stœchiométrique (1 mol de CH₄ pour 2 mol d'O₂) : le carburant Ergol.",
+        "",
+        "- Les liquides entrent par n'importe quelle face (condenseurs collés, tuyaux, bouteilles).",
+        "- L'ergol se soutire par n'importe quelle face (bouteille cryogénique, tuyaux).",
+        "- Volume conservé : ≈ 1 mB de CH₄ liquide + 1,5 mB d'O₂ liquide → 2,5 mB d'ergol (densités réelles).",
+        "- Refroidissement : 20 FE/t."
+      ]
+    },
+    {
+      "id": "lifepack_compressor",
+      "category": "Production",
+      "title": "Compresseur LIFEPACK",
+      "item": "rebirth:lifepack_compressor",
+      "text": [
+        "Recharge les lifepacks. Sa membrane ne prélève que l'oxygène, comprimé à l'état gazeux à 20 MPa.",
+        "",
+        "- Clic droit avec un lifepack : le pose. Accroupi + clic droit : le reprend.",
+        "- Arrière raccordé : prélève l'O₂ du réseau (ex : sortie O₂ de l'électrolyseur industriel ou une cuve).",
+        "- Arrière libre : prélève l'O₂ de la pièce voisine, sans jamais la faire descendre sous 18 kPa.",
+        "- Débit : 0,1 mol/s → un lifepack vide est plein en 2 minutes."
+      ]
+    },
+    {
+      "id": "survival_loop",
+      "category": "Montages",
+      "title": "Boucle de survie complète",
+      "text": [
+        "Tout l'air du vaisseau est produit et recyclé dans la salle des machines, puis distribué par les gaines d'aération.",
+        "",
+        "# Schéma",
+        "- Réservoir d'eau → Électrolyseur industriel → O₂ (dessus) → gaines de soufflage → grilles des pièces.",
+        "- Électrolyseur (flanc droit) → H₂ → Réacteur à fusion / Pile à combustible / Recycleur.",
+        "- Grilles des pièces → gaines → Recycleur atmosphérique : capte le CO₂ (cartouche), Sabatier avec l'H₂ → eau récupérée.",
+        "- Climatisation centrale sur les mêmes gaines : consigne de température de toutes les pièces reliées.",
+        "",
+        "# Dimensionnement de départ",
+        "- 1 électrolyseur industriel ≈ 35 personnes.",
+        "- 1 recycleur ≈ tout l'équipage tant que sa cartouche tient.",
+        "! Ne reliez jamais le réseau O₂ et le réseau H₂ : les gaz se mélangeraient."
+      ]
+    },
+    {
+      "id": "airlock",
+      "category": "Montages",
+      "title": "Sas et dépressurisation",
+      "text": [
+        "# Faire un sas",
+        "1. Petite pièce entre deux portes (fermées = étanches), avec sa propre bouche.",
+        "2. Tuyau de la bouche du sas → dépressuriseur posé dehors, commandé par un levier.",
+        "3. Sur le même réseau : un tuyau directionnel (sens vers le sas, laissé FERMÉ) relié à une cuve ou un réseau d'air, pour re-pressuriser.",
+        "",
+        "# Sortir",
+        "1. Entrer, fermer la porte intérieure.",
+        "2. S'attacher à une poignée SAFELINE, puis activer le dépressuriseur (lifepack obligatoire !).",
+        "3. Ouvrir la porte extérieure.",
+        "",
+        "# Rentrer",
+        "1. Fermer la porte extérieure, couper le dépressuriseur.",
+        "2. Mettre le tuyau directionnel dans le sens « vers le sas » (alimenté en FE pour pomper) jusqu'à ≈ 100 kPa, puis le refermer.",
+        "3. Ouvrir la porte intérieure."
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "category": "Montages",
+      "title": "Dépannage",
+      "text": [
+        "Clic droit sur la machine : « À l'arrêt » + l'état des ports donne presque toujours la cause.",
+        "",
+        "# Causes fréquentes",
+        "- Pas de courant : pont délesté, plomb ouvert, ou appareil éteint (bandeau ⏻ dans son interface).",
+        "- Sortie pleine (≈ 1 000 kPa sur un port orange) : raccordez-la ou videz-la.",
+        "- Électrolyseur industriel : plus d'eau, H₂ non évacué.",
+        "- Recycleur : pas de cartouche ou cartouche encrassée.",
+        "- Condenseur : mauvaise espèce choisie, ou réservoir plein faute de bloc voisin pour recevoir le liquide.",
+        "- Machine en panne (avarie) : trousse à outils + pièces de remplacement.",
+        "",
+        "# Le réseau ne fait rien ?",
+        "- Clic droit sur un tuyau : s'il n'y a qu'un volume, rien n'est raccordé de l'autre côté.",
+        "- Une grille d'aération verrouillée (pièce en dépressurisation) ne laisse plus rien passer.",
+        "- Une pièce « Analyse en cours » n'échange pas encore : attendez quelques secondes.",
+        "- La vanne d'une cuve est peut-être fermée (dessus rouge)."
+      ]
+    },
+    {
+      "id": "gravity",
+      "category": "Gravité",
+      "title": "Générateur de gravité central",
+      "item": "rebirth:gravity_core",
+      "text": [
+        "Un seul grand générateur (3×3×3), installé dans sa propre salle des machines, crée la gravité de tout le vaisseau.",
+        "",
+        "- Il n'agit que sur ce qui se trouve à l'intérieur de la coque (les compartiments). Dehors, en EVA : 0 g.",
+        "- Clic droit : état et boutons de consigne (0 à 2 g). Ou /gravite <pos> <g>.",
+        "- Consommation : 50 kW + 250 kW par g. Il fait partie du support vie : il reste alimenté en délestage.",
+        "- Si le courant manque, la gravité baisse en proportion.",
+        "",
+        "# Effets sur le corps",
+        "- > 1 g : faim accrue.",
+        "- > 1,5 g : lenteur.",
+        "- > 2,5 g : lenteur II, minage ralenti, faiblesse.",
+        "- > 4 g : voile gris, dégâts légers.",
+        "- > 6 g : perte de connaissance, dégâts importants."
+      ]
+    },
+    {
+      "id": "gravzones",
+      "category": "Gravité",
+      "title": "Zones de gravité orientée",
+      "text": [
+        "Fait marcher sur les murs ou au plafond : la caméra, la hitbox et les déplacements suivent le nouveau « bas ».",
+        "",
+        "# Commandes (op)",
+        "- /rebirth gravzone pos1 puis pos2 : sélection (votre position, ou x y z).",
+        "- /rebirth gravzone create <nom> <up|down|north|south|east|west> [g]",
+        "- /rebirth gravzone direction <nom> <dir> — strength <nom> <g>",
+        "- /rebirth gravzone remove <nom> | list | clear",
+        "",
+        "> Les zones s'appliquent aux joueurs, créatures, objets lâchés et projectiles. Elles priment sur la gravité du compartiment.",
+        "",
+        "# Les blocs suivent",
+        "- Dans une zone, tous les blocs sont dessinés tournés vers le nouveau sol, y compris les blocs spéciaux (coffres, panneaux, bannières…).",
+        "- Leurs formes tournent aussi : collisions, contour de visée, clics. Une dalle posée « au sol » de la zone devient une dalle plaquée contre le mur où l'on marche.",
+        "- Les blocs ne changent pas vraiment : en retirant la zone, tout redevient comme avant."
+      ]
+    },
+    {
+      "id": "sections",
+      "category": "Gravité",
+      "title": "Sections pivotées",
+      "text": [
+        "Pour construire une salle entière « sur un mur » avec n'importe quels blocs (coffres, escaliers, redstone, machines).",
+        "",
+        "1. Sélectionnez le volume : /rebirth gravzone pos1 / pos2.",
+        "2. /rebirth section create <nom> <sol> [0-3] — sol = direction de la gravité, 0-3 = quart de tour.",
+        "3. /rebirth section goto <nom> : vous construisez la salle à l'endroit.",
+        "4. /rebirth section back : retour dans le vaisseau, où la salle apparaît pivotée.",
+        "",
+        "- /rebirth section list | remove <nom> [restore]",
+        "> Une zone de gravité est créée automatiquement avec la section."
+      ]
+    },
+    {
+      "id": "hyperspace",
+      "category": "Gravité",
+      "title": "Saut hyperespace",
+      "text": [
+        "- /rebirth hyperspace <secondes> [direction] : lance le saut pour tous les joueurs.",
+        "- /rebirth hyperspace stop : l'interrompt.",
+        "Vidéo de départ, tunnel en boucle, compte à rebours en haut de l'écran, puis sortie d'hyperespace."
+      ]
+    },
+    {
+      "id": "commands",
+      "category": "Gravité",
+      "title": "Commandes utiles",
+      "text": [
+        "- /rebirth info : état du compartiment où vous êtes.",
+        "- /rebirth list : tous les compartiments de la dimension.",
+        "- /rebirth rescan : force la ré-analyse des pièces.",
+        "- /rebirth atmo fill : air standard dans la pièce. atmo vacuum : la vide. atmo set <O₂> <N₂> <CO₂> (kPa).",
+        "- /gravite <pos> <g> : consigne du générateur de gravité central (ou /rebirth generator <pos> <g>).",
+        "> Toutes ces commandes demandent le niveau op 2."
+      ]
+    },
+    {
+      "id": "items",
+      "category": "Objets",
+      "title": "Objets du circuit",
+      "item": "rebirth:carbon",
+      "text": [
+        "- Poudre de carbone : 1 mol de C, rendue par la centrifugeuse.",
+        "- Cartouche filtrante : consommable du recycleur atmosphérique (papier + charbon + pépites de fer).",
+        "- Cartouche encrassée : à jeter ou à régénérer en centrifugeuse.",
+        "- Pièces de remplacement : consommées par toutes les réparations.",
+        "- Bouteille de gaz : n'importe quel mélange jusqu'à 20 MPa.",
+        "- Bouteille cryogénique : 4 000 mB de liquide.",
+        "- Lifepack : 12 mol d'O₂ pour respirer dans le vide."
+      ]
+    },
+    {
+      "id": "navigation",
+      "category": "Navigation",
+      "title": "Navigation interstellaire",
+      "text": [
+        "Le vaisseau saute d'un système planétaire à l'autre par l'hyperespace. Il ne se déplace jamais physiquement : pendant le saut, les planètes du système de départ disparaissent et celles du système d'arrivée apparaissent à la sortie d'hyperespace.",
+        "",
+        "# Portée et carburant",
+        "- Un saut ne peut pas dépasser 12 années-lumière : les systèmes lointains se rejoignent en plusieurs sauts.",
+        "- Chaque année-lumière consomme 0,5 g d'antimatière, prélevée dans les Cuves à Antimatière Pressurisée.",
+        "- Un admin peut aussi fixer le carburant à la main depuis l'ordinateur de bord ou par commande.",
+        "- Durée du saut : 5 min + 2 min par année-lumière, plafonnée à 1 h (environ 25 min pour 10 al). Un saut en cours à la fin d'une session reprend à la session suivante.",
+        "",
+        "# Lancer un saut",
+        "- Depuis la carte interstellaire du Meridian : les systèmes atteignables sont en surbrillance, un clic propose le saut.",
+        "- En jeu (op) : /rebirth nav jump <système>.",
+        "- Saut forcé, sans portée ni carburant : /rebirth forcehyperspace <destination> [durée] [direction].",
+        "",
+        "# La région",
+        "Rex Magna 1 est le carrefour : Kepler-442, Gliese 581, TRAPPIST-1 et Kronos sont à un saut ; Jovia-2 et HD 188753 à deux. Alpha Centauri (Proxima b) exige au moins six sauts. Le système solaire, point de départ, est à environ 3 000 années-lumière : hors de portée sans intervention d'un admin (saut forcé)."
+      ]
+    },
+    {
+      "id": "stars",
+      "category": "Navigation",
+      "title": "Étoiles",
+      "text": [
+        "Chaque système a son ou ses soleils, immenses et lumineux. Le vaisseau n'est jamais au centre du système : il est arrivé quelque part sur son orbite, souvent loin de l'étoile.",
+        "",
+        "# Danger",
+        "- À 4 rayons de l'étoile : alerte de proximité à l'écran.",
+        "- À 2,5 rayons : alerte rouge, bip, l'écran se teinte.",
+        "- À 1,6 rayon : on brûle. Au bout de 5 secondes, on explose (navette comprise).",
+        "! Il n'y a pas de dimension pour une étoile : s'en approcher de trop près suffit à mourir."
+      ]
+    },
+    {
+      "id": "planets",
+      "category": "Navigation",
+      "title": "Planètes et portails",
+      "text": [
+        "Chaque planète du système actuel flotte dans l'espace, en orbite autour de son étoile : un cube géant (plusieurs centaines de blocs) entourée de couches d'atmosphère. Les planètes sont loin les unes des autres ; la planète de mission est en général la plus proche du vaisseau.",
+        "",
+        "# Atterrir",
+        "- Entrez dans l'atmosphère (les couches translucides) : vous passez dans la dimension de la planète.",
+        "- Une navette Sable passe entière avec ses passagers (addon Dimensional Sable requis) ; à pied, on arrive posé au sol.",
+        "- Les dimensions planétaires sont plates : à vous d'y construire bases, mines et décors.",
+        "- Chaque planète a sa gravité (Kepler-442b : 1,5 g ; Néo-Titan : 0,14 g) et son atmosphère : respirable sur Proxima b ou à l'équateur de Gliese 581 c, mortelle ailleurs sans lifepack.",
+        "",
+        "# Repartir",
+        "Montez tout en haut de la dimension (24 blocs sous la hauteur maximale) : vous ressortez dans l'espace, juste au-dessus de la planète.",
+        "",
+        "# Restés en arrière",
+        "Si le vaisseau a sauté pendant que vous étiez sur une planète, vous pouvez quand même repartir : vous ressortez dans l'espace profond, une dimension vide où ne restent que les planètes et le soleil de ce système, sans le vaisseau.",
+        "- Depuis l'espace profond, on peut redescendre sur n'importe quelle planète du système, comme depuis le vaisseau.",
+        "- Quand le vaisseau revient dans ce système, tout ce qui attend dans l'espace profond (joueurs, navettes et leurs passagers) est ramené dans l'espace du vaisseau, à la même position.",
+        "! L'espace profond est le vide spatial : sans lifepack ni navette pressurisée, on n'y survit pas."
+      ]
+    },
+    {
+      "id": "rethium",
+      "category": "Navigation",
+      "title": "Rethium",
+      "text": [
+        "Beaucoup de planètes non habitables ont une atmosphère chargée de Rethium, un gaz qui ronge les coques.",
+        "",
+        "- Toutes les planètes à Rethium mènent à la même dimension.",
+        "- Dès l'arrivée, un compte à rebours de 15 s s'affiche.",
+        "- Si la navette n'est pas ressortie de l'atmosphère à temps, sa coque explose et tous ceux qui sont à l'intérieur meurent.",
+        "- Pour repartir : remonter tout en haut de la dimension, comme sur toute planète.",
+        "> Les planètes du système solaire et les planètes secondaires des autres systèmes sont à Rethium."
+      ]
+    },
+    {
+      "id": "antimatter",
+      "category": "Navigation",
+      "title": "Cuve à Antimatière Pressurisée",
+      "item": "rebirth:antimatter_tank",
+      "text": [
+        "Réserve de carburant des sauts.",
+        "",
+        "- Capacité : 10 g. La somme de toutes les cuves donne le carburant du vaisseau.",
+        "- Clic droit : charge de la cuve et carburant total.",
+        "- Clic droit avec une capsule d'antimatière : +2 g.",
+        "- Cassée par un joueur, elle garde sa charge dans l'objet.",
+        "- Un saut prélève l'antimatière proportionnellement dans toutes les cuves.",
+        "> Production : synthétiseur d'antimatière à partir de cristaux d'exotite (voir Moteur de saut)."
+      ]
+    },
+    {
+      "id": "comlink",
+      "category": "Navigation",
+      "title": "Liaison com",
+      "item": "rebirth:comlink",
+      "text": [
+        "Balise de suivi, sans alimentation. Posez-la sur une navette : sa position apparaît en direct sur la carte stellaire du Meridian, même quand la navette est sur une planète.",
+        "",
+        "- Nommez l'objet sur une enclume avant de le poser pour donner un nom à la navette.",
+        "- Clic droit : nom et identifiant de la balise.",
+        "- Les admins peuvent la renommer depuis le Meridian."
+      ]
+    },
+    {
+      "id": "nav_commands",
+      "category": "Navigation",
+      "title": "Commandes de navigation",
+      "text": [
+        "- /rebirth nav : système actuel, carburant, saut en cours.",
+        "- /rebirth nav systems : tous les systèmes, distance, coût, atteignable ou non.",
+        "- /rebirth nav jump <système> : saut normal.",
+        "- /rebirth forcehyperspace <destination> [secondes] [direction] : saut forcé.",
+        "- /rebirth nav system <système> : arrivée immédiate, sans animation.",
+        "- /rebirth nav fuel manual <g> | tanks : carburant fixé à la main ou calculé sur les cuves.",
+        "- /rebirth antimatter <x y z> <g> : charge d'une cuve.",
+        "- /rebirth nav planet <planète> : aller directement sur une planète.",
+        "- /rebirth nav reset : catalogue de navigation par défaut.",
+        "> Toutes ces commandes demandent le niveau op 2."
+      ]
+    },
+    {
+      "id": "screens",
+      "category": "Écrans",
+      "title": "Écrans",
+      "item": "rebirth:screen",
+      "text": [
+        "Trois écrans affichent le Meridian dans le vaisseau : l'écran (bloc plein), l'écran plat (2 pixels) et l'écran transparent (sans fond, pour les hublots et les vitres).",
+        "",
+        "- Plusieurs écrans identiques, côte à côte et tournés du même côté, forment un seul grand écran s'ils dessinent un rectangle plein (16 × 12 au maximum).",
+        "- Chaque écran a un identifiant (SCR-XXXX). Sur le site Meridian, page « Écrans », l'admin règle chaque écran ou chaque groupe : état du vaisseau, page Meridian (à un niveau d'accès choisi), texte ou adresse web. Un bouton remet tout par défaut.",
+        "- Le contenu vient d'un vrai navigateur : il faut le mod MCEF côté client. Sans MCEF, l'écran affiche son identifiant, ou le texte imposé par un relais.",
+        "> Ordre de priorité : relais en jeu, puis réglage de l'écran, puis réglage du groupe, puis l'écran d'état."
+      ]
+    },
+    {
+      "id": "screen_relay",
+      "category": "Écrans",
+      "title": "Relais écran",
+      "item": "rebirth:screen_relay",
+      "text": [
+        "Relie des écrans à un ordinateur de bord, qui peut alors reprendre la main sur ce qu'ils affichent.",
+        "",
+        "- Prenez le configurateur d'écrans, clic droit sur le relais pour le sélectionner.",
+        "- Clic droit sur chaque écran à relier (ou à détacher), puis sur l'ordinateur qui le pilotera.",
+        "- Accroupi + clic dans le vide : désélectionne le relais.",
+        "- Clic droit sur le relais : écrans reliés, ordinateur, mode actuel.",
+        "- Un relais pilote jusqu'à 64 écrans. Cassé, ses écrans reprennent le réglage du Meridian."
+      ]
+    },
+    {
+      "id": "meridian_computer",
+      "category": "Écrans",
+      "title": "Ordinateur de bord",
+      "item": "rebirth:meridian_computer",
+      "text": [
+        "Ouvre votre console Meridian personnelle (avec vos droits d'accès) et commande les relais qui lui sont reliés.",
+        "",
+        "- Recopie d'écran : les écrans suivent la page que vous ouvrez dans la console.",
+        "- Par défaut : les écrans affichent le réglage choisi par l'admin sur le site.",
+        "- Écran précis : la page ouverte (cherchez-la dans la console) ou un texte, figés sur les écrans.",
+        "- Sans MCEF, la console s'ouvre dans votre navigateur et la liste des pages remplace le navigateur intégré.",
+        "> Avec Refurbished Furniture : accroupi + clic droit ouvre le bureau de MrCrayfish (ses programmes), et le programme « Meridian » est installé dans tous les ordinateurs Refurbished. L'ordinateur de bord n'a pas besoin d'électricité."
+      ]
+    },
+    {
+      "id": "speaker",
+      "category": "Diffusion",
+      "title": "Haut-parleur",
+      "item": "rebirth:speaker",
+      "text": [
+        "Diffuse les alarmes, les signaux de passerelle et la voix des micros. Se fixe sur un mur, le sol ou le plafond.",
+        "",
+        "- Chaque haut-parleur a un identifiant (SPK-XXXX) et connaît la pièce où il se trouve.",
+        "- Sur le Meridian, page « Diffusion » : nom, groupe, activation un par un, par groupe ou partout.",
+        "- Alerte générale niveaux 1 à 5 : le son tourne en boucle sur les haut-parleurs ciblés (tous, un groupe ou une pièce) jusqu'à la levée de l'alerte.",
+        "- Signaux : changement de quart (3 fois, 5 s d'intervalle), début et fin de communication, bruit de grosse porte.",
+        "- Alarme de pièce : seulement les haut-parleurs de la pièce.",
+        "> L'admin peut enregistrer un message pour chaque niveau (au micro du site ou depuis un fichier) : il est joué par-dessus l'alarme à intervalle régulier, avec l'effet intercom. Le message passe par le mod : Simple Voice Chat n'est nécessaire que pour les micros."
+      ]
+    },
+    {
+      "id": "microphone",
+      "category": "Diffusion",
+      "title": "Micro de bord",
+      "item": "rebirth:microphone",
+      "text": [
+        "Clic droit pour passer à l'antenne : bip de début, puis votre voix (Simple Voice Chat) sort de tous les haut-parleurs ciblés avec un effet intercom. Re-clic : bip de fin.",
+        "",
+        "- Un seul joueur à la fois par micro ; l'antenne se coupe si vous vous éloignez de plus de 8 blocs.",
+        "- L'admin choisit sur le Meridian vers quels haut-parleurs chaque micro diffuse (tous, un groupe, une pièce)."
+      ]
+    },
+    {
+      "id": "crafting",
+      "category": "Équipage",
+      "title": "Fabrication réglementée",
+      "text": [
+        "L'ordinateur de bord décide qui peut fabriquer quoi (page « Fabrication » du Meridian, poste admin).",
+        "",
+        "- Libre : tout le monde utilise la recette normale.",
+        "- Réservé : seuls certains métiers ou certaines personnes obtiennent l'objet avec la recette normale.",
+        "- Interdit : personne.",
+        "- Recette de remplacement : une autre formule (grille 3×3) pour obtenir l'objet, ouverte à tous ou à certains seulement.",
+        "",
+        "> Les règles s'appliquent à l'établi et à la grille de l'inventaire. Le métier de chacun se règle dans sa fiche d'équipage du Meridian. Les règles restent appliquées si la liaison avec l'ordinateur de bord est coupée."
+      ]
+    },
+    {
+      "id": "pressure_door_3x3",
+      "category": "Portes",
+      "title": "Portes pressurisées",
+      "item": "rebirth:pressure_door_3x3",
+      "text": [
+        "17 tailles, de la trappe 1×1 au grand sas 12×7. Un seul objet à poser : la porte occupe toute sa taille.",
+        "",
+        "- Vue de face, la porte part de la case visée vers la droite et le haut. En visant le sol ou le plafond à la verticale, elle se pose à plat (trappe).",
+        "- Fermée, elle est étanche : elle sépare deux compartiments. Ouverte, l'air passe (attention à la décompression si l'autre côté est le vide).",
+        "- Clic droit pour ouvrir ou fermer, ou signal de redstone sur une de ses cases.",
+        "- Badge : avec l'ordinateur de bord, seules les personnes autorisées (règles d'accès du Meridian) peuvent l'ouvrir.",
+        "- Verrouillée : personne ne l'ouvre à la main. Scellée : elle se ferme et ne s'ouvre plus, même par redstone.",
+        "- Elle ne se referme pas sur quelqu'un (sauf scellé d'urgence). À partir de 4×3, le bruit de grosse porte.",
+        "- Casser une case fait tomber toute la porte."
+      ]
+    },
+    {
+      "id": "alarm_volume",
+      "category": "Sécurité",
+      "title": "Volume des alarmes",
+      "item": "rebirth:chip",
+      "text": [
+        "Les alarmes, klaxons et sirènes du bord ont leur propre volume, réglé par chaque joueur (50 % par défaut).",
+        "",
+        "# Régler",
+        "- Menu N › Aide › « Volume des alarmes… ».",
+        "- Ou la commande /alarmes.",
+        "- Le réglage s'ouvre tout seul la première fois que vous choisissez votre nom."
+      ]
+    },
+    {
+      "id": "card_reader",
+      "category": "Sécurité",
+      "title": "Lecteurs de carte",
+      "item": "rebirth:card_reader_managed",
+      "text": [
+        "Un lecteur posé à moins de 2 blocs d'une porte s'y lie. La porte ne s'ouvre alors plus qu'avec le lecteur.",
+        "",
+        "# Deux modèles",
+        "- Délié : la porte sort du système d'administration. Seules les cartes liées l'ouvrent.",
+        "- Administré : la console garde la main ; la puce autorisée ouvre aussi, sans carte.",
+        "",
+        "# Cartes d'accès",
+        "- Accroupi + clic droit sur un lecteur : lie la carte à la porte (tous ses lecteurs). Seulement la première : une fois une carte liée, plus aucune nouvelle carte.",
+        "- Copier une carte liée : carte liée + carte vierge à l'artisanat → 2 cartes liées.",
+        "- Même geste avec une carte déjà liée : la retire.",
+        "- Clic droit simple : ouvre ou ferme.",
+        "",
+        "# Fabrication",
+        "- Lecteur délié : 7 lingots de fer, 1 redstone, 1 pépite d'or.",
+        "- Lecteur administré : lecteur délié + comparateur.",
+        "- Cartes : papier + pépite d'or (×2)."
+      ]
+    },
+    {
+      "id": "ejection",
+      "category": "Sécurité",
+      "title": "Éjection d'une pièce",
+      "item": "rebirth:pressure_door",
+      "text": [
+        "Dernier recours : larguer une pièce entière dans le vide. Seules les pièces déclarées éjectables par l'organisation peuvent l'être ; elles ont toutes un mur sur l'extérieur.",
+        "",
+        "# Lancer l'éjection",
+        "- Console Meridian, page Procédures, depuis un terminal de la passerelle.",
+        "- Il faut les codes personnels de deux officiers différents (niveau 6 ou plus). N'importe qui peut les taper.",
+        "- Chaque officier lit son code sur la même page (« Mon code d'officier ») et peut le changer.",
+        "- Cinq codes faux bloquent le terminal une minute.",
+        "",
+        "# Déroulement",
+        "- Alarme et lumières rouges clignotantes dans la pièce et autour.",
+        "- Vagues de repères verts au sol : suivez-les vers les sorties.",
+        "- Les portes se ferment une à une, puis se scellent.",
+        "- La pièce se détache dans un jet de fumée et dérive lentement.",
+        "- Au bout de 25 minutes, elle explose et disparaît.",
+        "",
+        "# Annuler",
+        "- Jusqu'au détachement, depuis la passerelle, avec un code d'officier.",
+        "",
+        "! Qui reste dans la pièce part avec elle.",
+        "",
+        "# Organisateurs",
+        "- /ejectable <pos1> <pos2> [nom] : déclarer une pièce (murs compris, un mur sur le vide). Elle sera éjectée dans la direction que vous regardez (sinon vers un côté libre, jamais vers le bas).",
+        "- /ejectable liste, retirer <id>, tester <id>, annuler <id>.",
+        "- /ejectable section <anneau-numéro> [nom] : rendre éjectable une section d'anneau entière, avec toutes ses pièces.",
+        "- /undo eject <id> : remettre une pièce ou section éjectée comme avant (tests).",
+        "- /ejectable direction <id> : réorienter vers la direction regardée (jamais vers le bas)."
+      ]
+    },
+    {
+      "id": "fire",
+      "category": "Sécurité",
+      "title": "Incendies à bord",
+      "item": "rebirth:extinguisher",
+      "text": [
+        "Un foyer d'incendie brûle sur n'importe quel sol et ne s'éteint pas à la main.",
+        "",
+        "# Ce que fait le feu",
+        "- Chaque foyer brûle environ 0,45 mol d'O₂ par seconde et rejette autant de CO₂ dans la pièce.",
+        "- Tant qu'il a de l'air, il s'étend dans la même pièce, sur n'importe quel sol : câbles, isolants et mobilier brûlent, même sans bois.",
+        "- Il brûle ceux qui marchent dedans et enfume la pièce.",
+        "- La chaleur fragilise la coque : un bloc de paroi extérieure exposé au feu pendant environ 2 min 30 se fissure (fumée, craquements), puis cède sous la pression : la pièce est percée.",
+        "",
+        "# Comment l'éteindre",
+        "- Extincteur à CO₂ : maintenir clic droit vers les flammes (5 blocs de portée).",
+        "- Diffuseur anti-incendie : noie la pièce à l'azote jusqu'à étouffer le feu.",
+        "- Vider l'air de la pièce (dépressuriseur, ordre du Meridian) : sans oxygène, plus de feu.",
+        "! Le feu meurt sous 10 kPa d'O₂ ou sous 15 % d'O₂ dans l'air. Ces deux méthodes rendent aussi la pièce dangereuse pour l'équipage.",
+        "",
+        "# Le Meridian",
+        "- Seuls les détecteurs incendie signalent un feu à l'ordinateur de bord : sans détecteur, personne n'est prévenu.",
+        "- La console peut déclencher l'extinction à l'azote d'une pièce équipée d'un diffuseur."
+      ]
+    },
+    {
+      "id": "comms_faults",
+      "category": "Sécurité",
+      "title": "Pannes de communication",
+      "item": "rebirth:intrusion_kit",
+      "text": [
+        "# Brouillage",
+        "- Appels hachés et coupés, un appel sur deux n'aboutit pas, texte brouillé.",
+        "- Un boîtier d'intrusion utilisé accroupi, en l'air, brouille le réseau 3 minutes. A.T.L.A.S. localise la source au bout d'une minute.",
+        "",
+        "# Panne réseau",
+        "- Plus aucun appel possible.",
+        "",
+        "# Anomalie réseau",
+        "- Un appel peut tomber chez quelqu'un d'autre.",
+        "- Une tierce personne peut entendre la conversation.",
+        "",
+        "# Perte de liaison navette",
+        "- Impossible de joindre ceux qui sont hors du vaisseau (navette, planète)."
+      ]
+    },
+    {
+      "id": "fire_detector",
+      "category": "Sécurité",
+      "title": "Détecteur incendie",
+      "item": "rebirth:fire_detector",
+      "text": [
+        "Se fixe sur une paroi, de préférence au plafond, face vers la pièce.",
+        "",
+        "- Voit les foyers de sa pièce dans un rayon de 10 blocs (et le feu classique à 6 blocs).",
+        "- En alarme : voyant rouge, bip toutes les 2 s, signal redstone de puissance 15.",
+        "- Prévient le Meridian : l'alarme de toute la section (le groupe de pièces) se déclenche sur les haut-parleurs, et l'alerte apparaît sur l'écran des alertes de la passerelle.",
+        "! Le détecteur ne déclenche pas l'extinction : c'est à l'équipage de décider (extincteurs, diffuseurs, vidage de la pièce)."
+      ]
+    },
+    {
+      "id": "fire_suppressor",
+      "category": "Sécurité",
+      "title": "Diffuseur anti-incendie",
+      "item": "rebirth:fire_suppressor",
+      "text": [
+        "Se fixe au plafond, face vers la pièce. Il se raccorde par l'ARRIÈRE à un tuyau relié à une cuve d'azote (N₂).",
+        "",
+        "# Déclenchement",
+        "- Signal redstone (un bouton, un levier, ou le signal d'un détecteur si vous le câblez vous-même), ou",
+        "- Ordre du Meridian (« Extinction à l'azote » sur la fiche de la pièce) : 60 s.",
+        "",
+        "# Effet",
+        "- Ouvre le réseau d'azote sur la pièce : la pression monte, la part d'O₂ chute, le feu s'étouffe.",
+        "- Souffle aussi directement sur les foyers à moins de 5 blocs.",
+        "! Sans azote dans le réseau, le diffuseur ne fait rien. Pensez à garder une cuve de N₂ pleine (craqueur d'ammoniac)."
+      ]
+    },
+    {
+      "id": "extinguisher",
+      "category": "Sécurité",
+      "title": "Extincteur à CO₂",
+      "item": "rebirth:extinguisher",
+      "text": [
+        "- Maintenir clic droit vers les flammes : jet de 5 blocs qui éteint les foyers et les personnes en feu.",
+        "- Une charge dure 8 s de jet. Le CO₂ part dans la pièce : attention dans un petit local.",
+        "- Recharge : accroupi + clic droit sur une cuve de gaz contenant du CO₂ (environ 12 mol pour une charge complète)."
+      ]
+    },
+    {
+      "id": "central_air",
+      "category": "Réseau de gaz",
+      "title": "Aération : gaines et grilles",
+      "item": "rebirth:air_duct",
+      "text": [
+        "Tout l'air passe par les bouches d'aération. Rien n'est produit dans les pièces : tout vient de la salle des machines.",
+        "",
+        "# Le principe",
+        "- Salle des machines : électrolyseur industriel (O₂), recycleur atmosphérique (CO₂), climatisation centrale.",
+        "- Ces machines sont raccordées aux gaines de chaque pont.",
+        "- Deux grandes gaines d'aération traversent chaque pièce de chaque pont : une de soufflage, une de reprise.",
+        "- Dans chaque pièce, une grille sur chaque gaine : SOUFFLAGE (arrivée d'air neuf) et REPRISE (air vicié vers le recycleur).",
+        "",
+        "# Les grilles",
+        "- Accroupi + clic droit : LIBRE / SOUFFLAGE / REPRISE.",
+        "! Verrouillage automatique : si la pièce est percée ou que sa pression chute vite, ses grilles se ferment (volets rouges) pour ne pas vider tout le réseau. Elles se rouvrent 10 s après que la pièce est de nouveau étanche.",
+        "- La console d'administration peut fermer les grilles d'une pièce (page Réseau) : c'est « couper l'air ».",
+        "- Une grille fermée ne compte plus : la climatisation et le recycleur ne desservent plus la pièce.",
+        "",
+        "# Température d'une pièce",
+        "- La climatisation centrale tient la consigne de toutes les pièces reliées.",
+        "- Pour une pièce plus chaude ou plus froide : un chauffage ou un refroidisseur de pièce (électriques).",
+        "",
+        "# Bon à savoir",
+        "- Les gaines et les tuyaux de gaz forment un seul réseau : un tuyau se raccorde à une gaine.",
+        "- « Pressuriser » sur le Meridian pousse l'électrolyseur relié à la pièce (débit ×2 pendant 10 min)."
+      ]
+    },
+    {
+      "id": "power_grid",
+      "category": "Énergie",
+      "title": "Réseau électrique du vaisseau",
+      "item": "rebirth:deck_meter",
+      "text": [
+        "La salle des machines produit, tout le reste consomme : lumières, portes, établis, écrans, machines…",
+        "",
+        "# Compteurs",
+        "- Compteur de pont : un par pont. Tout appareil du pont y est rattaché automatiquement.",
+        "- Compteur de pièce (facultatif) : les appareils de la pièce s'y rattachent plutôt qu'au compteur de pont.",
+        "- Aucun branchement à faire : un appareil posé est rattaché tout seul.",
+        "",
+        "# Délestage",
+        "- Si la consommation dépasse la production (+ batteries), les plombs de pont sautent.",
+        "- Il ne reste alors que le support vie : air, lumières (en rouge), portes, ordinateurs et postes de travail, tables de craft, chaîne du carburant, gravité.",
+        "! Pour relancer : réarmer les plombs de pont (accroupi + clic droit sur le compteur de pont, ou console). Refusé tant que la production ne suffit pas : éteignez des appareils d'abord.",
+        "",
+        "# Avaries électriques (rares)",
+        "- Un plomb de pièce ou de pont saute sans surcharge : réarmez-le.",
+        "- Un incendie électrique se déclare près d'un compteur : éteignez-le, puis réparez le compteur (trousse + pièces).",
+        "",
+        "# Éteindre un appareil",
+        "- Bouton ⏻ dans le bandeau en haut de son interface, ou [Éteindre] dans le chat.",
+        "- Depuis la console : couper le courant d'une pièce entière."
+      ]
+    },
+    {
+      "id": "toolkit",
+      "category": "Énergie",
+      "title": "Trousse à outils",
+      "item": "rebirth:toolkit",
+      "text": [
+        "La trousse répare et diagnostique ; elle ne sert plus à brancher (tout est automatique).",
+        "",
+        "- Clic sur un compteur : état. Accroupi + clic : réparer et réarmer.",
+        "- Clic sur un appareil : son compteur et son état électrique.",
+        "- Réparations (machines en panne, fissures, panneaux EVA, blocs brûlés, colmatage) : consomment des pièces de remplacement.",
+        "",
+        "# Autres liaisons",
+        "- Diffuseur anti-incendie : clic sur le diffuseur, puis sur un tuyau de gaz proche (16 blocs).",
+        "- Panneau de sas : clic sur le panneau, puis porte intérieure, porte extérieure, et les bouches de la chambre."
+      ]
+    },
+    {
+      "id": "appliances",
+      "category": "Énergie",
+      "title": "Appareils ordinaires",
+      "item": "minecraft:furnace",
+      "text": [
+        "Four, fumoir, haut fourneau, alambic, établis, enclume de forge, table d'enchantement… consomment du courant.",
+        "- Un four alimenté n'a plus besoin de combustible (1,8 kW en cuisson).",
+        "- Éteint ou hors tension : l'interface refuse de s'ouvrir, un bandeau en haut de l'écran dit pourquoi et propose de le rallumer.",
+        "- Pour relier un mod à énergie FE : convertisseur FE (1 FE/t = 50 W), dans les deux sens."
+      ]
+    },
+    {
+      "id": "giant_machines",
+      "category": "Machines centrales",
+      "title": "Machines centrales",
+      "item": "rebirth:fusion_reactor",
+      "text": [
+        "Quelques grosses installations font tourner tout le vaisseau. Au départ, la salle des machines est réglée pour que tout fonctionne.",
+        "",
+        "# Production",
+        "- Réacteur à fusion (5×5×5) : 2,5 MW, consomme de l'hydrogène. Montée en puissance lente.",
+        "- Pile à combustible (3×3×2) : 250 kW de secours, H₂ à gauche, O₂ à droite.",
+        "- Banc de batteries (3×3×2) : 720 MJ, absorbe les pointes et tient le secours.",
+        "",
+        "# Support vie",
+        "- Électrolyseur industriel (3×4×3) : 1 mol/s d'eau → O₂ (dessus) + H₂ (flanc droit). ~35 personnes.",
+        "- Recycleur atmosphérique (3×3×3) : capte le CO₂ des pièces reliées (cartouche filtrante) ; avec de l'H₂, réaction de Sabatier (eau récupérée).",
+        "- Climatisation (3×3×2) : 300 kW thermiques, consigne de température des pièces reliées.",
+        "- Réservoir d'eau (3×4×3) : 256 000 mB.",
+        "- Générateur de gravité central (3×3×3) : toute la coque.",
+        "",
+        "> On pose un seul bloc : la machine occupe toute son emprise devant vous. Clic droit dessus : état et ports."
+      ]
+    },
+    {
+      "id": "jump_drive",
+      "category": "Navigation",
+      "title": "Moteur de saut",
+      "item": "rebirth:jump_drive",
+      "text": [
+        "Indispensable pour sauter : 7×7×12 blocs, antimatière et électricité.",
+        "- Il se charge sur le réseau (800 kW) jusqu'à 150 MJ ; le saut part quand le moteur est chargé et alimenté.",
+        "- En marche, ses anneaux tournent et s'illuminent ; il gronde, puis bourdonne doucement au repos.",
+        "",
+        "# Antimatière",
+        "- Le synthétiseur d'antimatière (5×4×7, 600 kW) transforme les cristaux d'exotite en antimatière et remplit le réservoir le plus proche (16 blocs).",
+        "- L'exotite ne se trouve que sous terre sur Io-2b, HD 188753 Ab et Néo-Titan (pioche en diamant)."
+      ]
+    },
+    {
+      "id": "airlock_panel",
+      "category": "Sécurité",
+      "title": "Panneau de sas",
+      "item": "rebirth:airlock_panel",
+      "text": [
+        "Gère deux portes et les bouches d'une chambre comme un vrai sas : jamais les deux portes ouvertes.",
+        "1. Trousse : panneau → porte intérieure → porte extérieure → bouches.",
+        "2. Clic sur le panneau : cycle vers l'autre côté (fermeture, pompage, ouverture).",
+        "- Accroupi + clic : état et pression.",
+        "- Depuis la console (Portes et accès) : cycler, verrouiller, ou réserver aux personnes autorisées sur la porte intérieure."
+      ]
+    },
+    {
+      "id": "workstations",
+      "category": "Sécurité",
+      "title": "Postes de travail",
+      "item": "rebirth:workstation_ingenieur",
+      "text": [
+        "Un poste par métier ouvre la console directement sur les pages de ce métier (ingénierie : énergie et réseaux ; médical : fiches médicales…).",
+        "- Consomme du courant : rattaché automatiquement au compteur de sa pièce (ou de son pont).",
+        "- Il faut porter une puce valide."
+      ]
+    },
+    {
+      "id": "health",
+      "category": "Santé",
+      "title": "Santé localisée",
+      "item": "rebirth:medkit",
+      "text": [
+        "Les dégâts touchent une partie du corps : tête, torse, bras, jambes. La mort vient de la tête, du torse ou du sang perdu.",
+        "",
+        "# Blessures",
+        "- Chute : jambes, avec risque de fracture.",
+        "- Coups et tirs : selon la hauteur de l'impact ; risque de saignement.",
+        "- Jambe touchée : on boite. Bras : on lâche prise. Tête : vertiges.",
+        "- Saignement : on perd du sang ; sous 3,6 L faiblesse, sous 2 L on perd la vue.",
+        "",
+        "# Soigner",
+        "- K : votre fiche médicale.",
+        "- Bandage (arrête un saignement), attelle (fracture : 6 min de consolidation), trousse de soins (+5), morphine (masque la douleur 3 min), poche de sang (+1,5 L).",
+        "- Clic avec l'objet : la fiche s'ouvre, cliquez la partie à soigner. Sur un autre joueur : clic sur lui.",
+        "",
+        "> Une fracture non immobilisée empêche la partie de guérir au-delà de la moitié."
+      ]
+    },
+    {
+      "id": "diseases",
+      "category": "Santé",
+      "title": "Maladies et laboratoire",
+      "item": "rebirth:blood_analyzer",
+      "text": [
+        "Certaines planètes portent des maladies : morsure ou griffure d'une bête, piqûre d'une plante, air respiré sans casque, contact avec un malade.",
+        "",
+        "# Diagnostic",
+        "1. Seringue sur le patient : prélèvement sanguin.",
+        "2. Microscope (10 s) : forme du pathogène observé.",
+        "3. Analyseur sanguin (30 s) : rapport d'analyse, le diagnostic s'affiche sur la console.",
+        "4. Synthétiseur pharmaceutique (60 s, une fiole vide) : 3 doses de traitement.",
+        "",
+        "# Se protéger",
+        "- Combinaison de protection sanitaire : la cagoule filtre l'air, la tenue complète bloque le contact.",
+        "! Elle ne protège pas du vide : ce n'est pas une EVA."
+      ]
+    },
+    {
+      "id": "mindows",
+      "category": "Sécurité",
+      "title": "Ordinateurs : Mindows",
+      "item": "rebirth:meridian_computer",
+      "text": [
+        "Les ordinateurs ouvrent le bureau Mindows. Meridian (la console du vaisseau) n'est plus qu'une application parmi d'autres.",
+        "",
+        "# Applications",
+        "- Meridian : la console, selon votre accréditation.",
+        "- BlocStore : installer ou retirer des applications sur cet ordinateur.",
+        "- Bibliothèque : notes, articles, fiches de pathologie et procédures. Ce que vous lisez dépend de votre niveau ; les procédures techniques sont en libre accès.",
+        "- Abysse : réseau anonyme pour échanger messages et photos sous pseudonyme.",
+        "- Jeux : Démineur spatial, Serpent orbital.",
+        "",
+        "# Publier",
+        "- Une note privée : tout le monde.",
+        "- Un document partagé : niveau 2. Une procédure : niveau 3. Une fiche de pathologie : niveau 4.",
+        "- On ne classe jamais un document au-dessus de son propre niveau.",
+        "",
+        "> Les écrans relais se règlent désormais sur le relais lui-même (clic droit)."
+      ]
+    },
+    {
+      "id": "gear_slots",
+      "category": "Démarrer",
+      "title": "Puce et LIFEPACK portés",
+      "item": "rebirth:lifepack",
+      "text": [
+        "L'inventaire de survie a deux emplacements à côté du personnage : la puce d'identité et un LIFEPACK.",
+        "- La puce portée là passe avant toutes celles du sac.",
+        "- Le LIFEPACK porté est utilisé en premier dans le vide.",
+        "- Une porte réglée sur « tout le monde » s'ouvre sans puce."
+      ]
+    },
+    {
+      "id": "puce_interface",
+      "category": "Équipage",
+      "title": "Interface de puce",
+      "item": "rebirth:chip",
+      "text": [
+        "La puce s’affiche par-dessus le jeu.",
+        "",
+        "- P : surimpression (horloge, quart, mobilisations, appels, GPS, canaux).",
+        "- O : écran de commande : appels, contacts, GPS, canaux, mobilisation.",
+        "",
+        "# GPS",
+        "- Choisissez une pièce ou un contact : l’itinéraire suit couloirs, escaliers et échelles, et ne passe que par les portes que votre puce ouvre.",
+        "- Une bande lumineuse au sol, visible de vous seul (surimpression active), montre le chemin.",
+        "",
+        "# Appels",
+        "- Contacts : les personnes qui se sont présentées à vous. Services : via le standard, qui transfère.",
+        "> Avec Simple Voice Chat, la voix passe filtrée façon téléphone ; sinon, messages."
+      ]
+    },
+    {
+      "id": "rations",
+      "category": "Équipage",
+      "title": "Rations et cuisine",
+      "item": "minecraft:crafting_table",
+      "text": [
+        "Toute la nourriture est en rations lyophilisées.",
+        "",
+        "- Chaude (aliment cuit) : nourrit plus, réchauffe 5 min.",
+        "- Froide (aliment cru) : nourrit moins, rafraîchit 5 min.",
+        "- Les plats se préparent sur n'importe quelle table de craft (établi alimenté)."
+      ]
+    },
+    {
+      "id": "ship_light",
+      "category": "Équipage",
+      "title": "Éclairage de bord",
+      "item": "rebirth:ship_light",
+      "text": [
+        "Les panneaux suivent la session : chaud au briefing, blanc le jour, ambre à la relève, bleu tamisé la nuit.",
+        "- Alarme d’une pièce : rouge dans la pièce.",
+        "- Alerte générale : jaune (1-2), orange (3), rouge (4-5) partout.",
+        "- Un interrupteur peut les éteindre et les rallumer (voir sa page).",
+        "> Recette : 3 lingots de fer, 2 vitres, 1 poudre lumineuse (×6)."
+      ]
+    },
+    {
+      "id": "light_switch",
+      "category": "Équipage",
+      "title": "Interrupteur",
+      "item": "rebirth:light_switch",
+      "text": [
+        "Un interrupteur mural qui allume ou éteint des éclairages de bord, et ouvre ou ferme des rideaux extérieurs.",
+        "",
+        "# Relier",
+        "1. Trousse à outils : clic sur l'interrupteur.",
+        "2. Clic sur chaque éclairage ou rideau à commander (re-clic = retirer). 48 liaisons, 32 blocs au plus.",
+        "- Un rideau relié entraîne tout son tablier.",
+        "",
+        "# Utiliser",
+        "- Clic droit : bascule. Si une lumière reliée est allumée, toutes s'éteignent ; sinon toutes s'allument. Pareil pour les rideaux.",
+        "- Une lumière éteinte à l'interrupteur ne consomme plus rien."
+      ]
+    },
+    {
+      "id": "exterior_shutter",
+      "category": "Équipage",
+      "title": "Rideaux extérieurs",
+      "item": "rebirth:exterior_shutter",
+      "text": [
+        "Des stores à lamelles posés dehors, contre les fenêtres, pour occulter la vue sur l'espace.",
+        "",
+        "- Posez-les sur la face extérieure de la vitre : le tablier se plaque contre elle.",
+        "- Plusieurs rideaux côte à côte ou superposés se raccordent en un seul tablier (un caisson en haut, des glissières sur les côtés).",
+        "- Tout le tablier s'enroule vers son caisson ou redescend : interrupteur relié à la trousse, bouton ou levier (signal de redstone) contre l'un des rideaux, ou clic droit.",
+        "- Se pose aussi à plat, sur une verrière ou sous un hublot de sol : le caisson se met du côté vers lequel vous regardez."
+      ]
+    },
+    {
+      "id": "damage",
+      "category": "Énergie",
+      "title": "Avaries des machines",
+      "item": "rebirth:repair_parts",
+      "text": [
+        "Une avarie laisse le bloc en place mais hors service. A.T.L.A.S. les signale toutes au journal et sur la page Avaries de la console Meridian, avec leurs coordonnées.",
+        "",
+        "# Machines",
+        "- Court-circuit : courant énorme, le plomb saute en boucle, risque d'incendie.",
+        "- Grillée : demande trop forte sur un panneau (produire trop n'abîme rien).",
+        "- Usure, choc d'explosion, incendie.",
+        "",
+        "# Coque",
+        "- Fissure : petite fuite d'air vers l'espace. On la repère au sifflement, au filet de gaz et aux craquelures du bloc. Elle s'élargit si on la laisse.",
+        "- Trou : accroupi + clic droit à la trousse sur le bord du trou soude une plaque de colmatage.",
+        "",
+        "# Conduites",
+        "- Fuite : un tuyau de gaz percé vide son réseau dans la pièce (ou dans le vide). Attention à l'hydrogène, au méthane et à l'ammoniac.",
+        "",
+        "# Extérieur (EVA)",
+        "- Anneau : la gravité des pièces voisines vacille.",
+        "- Moteur : saut impossible tant qu'il n'est pas réparé.",
+        "- Structure : de nouvelles fissures apparaissent autour toutes les quelques minutes.",
+        "- Sortez en combinaison EVA aux coordonnées données, repérez les étincelles. Clic droit à la trousse ouvre le panneau (le revêtement pivote et découvre les composants), accroupi + clic droit répare.",
+        "",
+        "# Pièces de rechange",
+        "Chaque réparation consomme des pièces de rechange : 1 lot (2 pour un panneau extérieur), sauf l'usure. Recette : 2 cuivre, 1 fer, 2 redstone → 2 lots.",
+        "",
+        "# Fuite et brèche de coque",
+        "- Fuite : un trou sombre dans la paroi, l'air s'en va. Accroupi + clic droit à la trousse, 1 lot de pièces.",
+        "- Brèche : la paroi est arrachée. Reboucher avec des blocs (ou plaque de colmatage à la trousse), puis repressuriser.",
+        "",
+        "# Fuite de carburant",
+        "- Une cuve d'antimatière siffle légèrement et se vide : la réparer à la trousse (1 lot)."
+      ]
+    },
+    {
+      "id": "cameras",
+      "category": "Sécurité",
+      "title": "Caméras de surveillance",
+      "item": "rebirth:camera",
+      "text": [
+        "La caméra filme en basse définition ce qu'elle voit et l'envoie à Meridian.",
+        "",
+        "# Régler",
+        "- Clic droit : tourner. Accroupi + clic droit : incliner.",
+        "- Depuis la console (page Caméras) : tourner, incliner, zoomer, renommer.",
+        "",
+        "# Regarder",
+        "- La page Caméras affiche jusqu'à 20 caméras à la fois.",
+        "- Chaque écran du vaisseau peut afficher sa propre caméra : un seul ordinateur et un seul relais suffisent pour une vingtaine d'écrans.",
+        "- Choisissez « Afficher sur un écran » sous une image, ou le mode Caméra dans la configuration d'un écran."
+      ]
+    },
+    {
+      "id": "grilles",
+      "category": "Air et pression",
+      "title": "Grilles de transfert",
+      "item": "rebirth:transfer_grille",
+      "text": [
+        "Une grille de transfert relie deux pièces voisines à travers un mur : l'air circule doucement de l'une à l'autre (une cabine ventilée par son couloir, par exemple).",
+        "",
+        "- Posez-la dans le mur, face vers la pièce à ventiler : la grille échange avec la pièce derrière elle.",
+        "- Le volet se ferme tout seul si une des deux pièces fuit ou si l'écart de pression dépasse 40 kPa : un petit trou ne vide pas tout le vaisseau.",
+        "- En cas de brèche, les portes pressurisées ouvertes autour de la pièce percée se ferment d’urgence.",
+        "",
+        "# Vitesse de fuite",
+        "Une pièce percée se vide d'autant plus vite que le trou est grand et la pièce petite : quelques secondes pour une cabine avec un trou d'un mètre carré, plusieurs minutes pour une grande soute avec une fissure."
+      ]
+    },
+    {
+      "id": "coroner",
+      "category": "Santé",
+      "title": "Morts, housses et morgue",
+      "item": "rebirth:body_bag",
+      "text": [
+        "À la mort, le corps reste sur place avec tout l'inventaire du défunt.",
+        "",
+        "- Clic droit sur le corps : fouiller. Avec une housse mortuaire vide : y placer le corps.",
+        "- Housse pleine : clic droit pour le rapport du légiste (une fois), accroupi + clic droit sur un bloc pour la vider.",
+        "- La morgue conserve les housses. Un corps laissé dehors se décompose au bout de 30 minutes (spores, nausée).",
+        "- Funérailles spatiales : un corps (ou une housse posée) dans un sas est éjecté quand la porte extérieure s'ouvre."
+      ]
+    },
+    {
+      "id": "extinguisher-jet",
+      "category": "Incendie",
+      "title": "Propulsion à l'extincteur",
+      "item": "rebirth:extinguisher",
+      "text": [
+        "En l'air, et surtout en apesanteur, le jet de l'extincteur vous pousse dans la direction opposée au regard.",
+        "",
+        "- Visez derrière vous et maintenez clic droit pour avancer.",
+        "- Il ne reste plus de chute après une propulsion : la vitesse de chute est remise à zéro."
+      ]
+    },
+    {
+      "id": "nitrogen",
+      "category": "Machines centrales",
+      "title": "Chaîne de l'azote",
+      "item": "rebirth:biomass_tank",
+      "text": [
+        "Les habitants du vaisseau produisent des déchets organiques. Le compacteur central les reçoit par les évacuations et les presse en blocs.",
+        "",
+        "# Compacteur de déchets (3×3×2)",
+        "- Électrique (6 kW pendant le pressage). Débit : quelques blocs par heure, plus avec chaque joueur à bord.",
+        "- Main vide : récupérer les blocs. Trémie à l'arrière, en bas.",
+        "",
+        "# Cuve à biomasse (3×4×3)",
+        "- Clic droit avec des blocs de déchets (ou trémie sur le dessus).",
+        "- Digestion à 37 °C : ammoniac (NH₃, flanc droit), biogaz (méthane, flanc gauche) et engrais azoté (main vide ou arrière).",
+        "",
+        "# Craqueur d'ammoniac (3×3×2)",
+        "- 2 NH₃ → N₂ + 3 H₂ sur un lit catalytique à 700 °C, ~18 kW à plein régime.",
+        "- NH₃ flanc gauche · azote sur le dessus · hydrogène flanc droit.",
+        "- L'azote sert à remplir les pièces (pression), à l'extinction des incendies ; l'hydrogène repart vers la fusion ou le recycleur.",
+        "",
+        "L'engrais azoté s'utilise comme de la poudre d'os, en mieux."
+      ]
+    },
+    {
+      "id": "climate",
+      "category": "Air et pression",
+      "title": "Chauffages et refroidisseurs",
+      "item": "rebirth:heater",
+      "text": [
+        "Deux appareils muraux électriques pour régler une pièce sans attendre la climatisation centrale.",
+        "",
+        "- Chauffage : 4 kW, toute l'électricité devient chaleur.",
+        "- Refroidisseur : retire 4 kW de chaleur pour 1,6 kW électriques.",
+        "- Clic droit : thermostat +1 °C ; accroupi : −1 °C. Ils s'allument et s'éteignent tout seuls autour de la consigne.",
+        "- Rattachés tout seuls au compteur de leur pièce (ou de leur pont) ; bouton ⏻ pour les éteindre.",
+        "> Un chauffage tire 4 kW en continu : en délestage il s'éteint (ce n'est pas de la survie)."
+      ]
+    },
+    {
+      "id": "cam-hack",
+      "category": "Sécurité",
+      "title": "Détourner une caméra",
+      "item": "rebirth:intrusion_kit",
+      "text": [
+        "Avec un boîtier d'intrusion, on peut détourner le flux d'une caméra vers sa propre puce.",
+        "",
+        "- Clic droit sur la caméra avec le boîtier, puis restez à côté (12 s).",
+        "- Le flux apparaît dans la puce, onglet Caméras (O). On peut l'épingler à la surimpression (P).",
+        "- A.T.L.A.S. repère parfois l'accès et le consigne au journal de sécurité."
+      ]
+    },
+    {
+      "id": "portable_camera",
+      "category": "Sécurité",
+      "title": "Caméra portative",
+      "item": "rebirth:portable_camera",
+      "text": [
+        "Une caméra qui filme ce que voit son porteur, où qu'elle soit dans l'inventaire.",
+        "",
+        "# Utiliser",
+        "- Clic droit : allumer ou éteindre (elle brille quand elle filme).",
+        "- Son code à 5 caractères s'affiche au survol de l'objet.",
+        "",
+        "# Regarder le flux",
+        "- Console Meridian, page Caméras, panneau « Caméras portatives » : entrer le code.",
+        "- Ou application Surveillance de Mindows, onglet « Caméra portative ».",
+        "- Le code suffit : pas besoin d'accréditation.",
+        "",
+        "# Fabrication",
+        "- 4 lingots de fer, 1 vitre, 1 poudre de redstone."
+      ]
+    },
+    {
+      "id": "autopsy",
+      "category": "Santé",
+      "title": "Autopsie",
+      "item": "rebirth:autopsy_table",
+      "text": [
+        "La table d'autopsie (deux blocs de long, comme un lit) établit un rapport complet à partir d'une housse mortuaire pleine.",
+        "",
+        "- Clic droit avec la housse : le corps est posé sur la table.",
+        "- Main vide : l'autopsie commence (45 s, restez à côté). Accroupi main vide : reprendre la housse.",
+        "- Le rapport (carnet signé) donne l'identité génétique (qui peut contredire la puce portée), l'heure et la cause du décès, les lésions région par région, la perte de sang, toutes les pathologies, même non diagnostiquées, la toxicologie, les conditions ambiantes et les objets retrouvés.",
+        "- Le résumé part au journal de médecine légale."
+      ]
+    },
+    {
+      "id": "atlas",
+      "category": "Meridian",
+      "title": "A.T.L.A.S.",
+      "item": "rebirth:meridian_computer",
+      "text": [
+        "A.T.L.A.S. (Alterra Tactical Life-support & Adaptive System) est l'ordinateur de bord du Meridian.",
+        "",
+        "- Il surveille l'air, l'énergie, la coque et l'équipage, signe le journal et répond sur la page Discussion.",
+        "- La console Meridian est son interface : on y pilote le vaisseau, A.T.L.A.S. exécute."
+      ]
+    }
+  ]
+}

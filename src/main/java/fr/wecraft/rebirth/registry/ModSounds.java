@@ -1,0 +1,56 @@
+package fr.wecraft.rebirth.registry;
+
+import fr.wecraft.rebirth.RebirthMod;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Sons du bord : alarmes des haut-parleurs, signaux de passerelle, portes. */
+public final class ModSounds {
+    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, RebirthMod.MODID);
+
+    private static DeferredHolder<SoundEvent, SoundEvent> reg(String name) {
+        // Portée fixe de 64 blocs : les alarmes s'entendent dans toute la coursive.
+        return SOUNDS.register(name, () -> SoundEvent.createFixedRangeEvent(RebirthMod.id(name), 64f));
+    }
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALARM_1 = reg("alarm.level1");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALARM_2 = reg("alarm.level2");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALARM_3 = reg("alarm.level3");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALARM_4 = reg("alarm.level4");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALARM_5 = reg("alarm.level5");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COMM_START = reg("alarm.comm_start");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COMM_END = reg("alarm.comm_end");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHIFT_CHANGE = reg("alarm.shift_change");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BIG_DOOR = reg("door.big");
+    /** Support des messages vocaux enregistrés (le flux réel est fourni par le client). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> PA_VOICE = reg("pa.voice");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> HYPER_CHARGE = SOUNDS.register("hyperspace.charge", () -> SoundEvent.createVariableRangeEvent(RebirthMod.id("hyperspace.charge")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> HYPER_LOOP = SOUNDS.register("hyperspace.loop", () -> SoundEvent.createVariableRangeEvent(RebirthMod.id("hyperspace.loop")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> HYPER_EXIT = SOUNDS.register("hyperspace.exit", () -> SoundEvent.createVariableRangeEvent(RebirthMod.id("hyperspace.exit")));
+
+    private ModSounds() {}
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_PISTOL = reg("gun.pistol");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_SMG = reg("gun.smg");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_RIFLE = reg("gun.rifle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_SHOTGUN = reg("gun.shotgun");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_SNIPER = reg("gun.sniper");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_BLASTER = reg("gun.blaster");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_BLASTER_FAR = reg("gun.blaster.far");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_RELOAD = reg("gun.reload");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_EMPTY = reg("gun.empty");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_PISTOL_FAR = reg("gun.pistol.far");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_SMG_FAR = reg("gun.smg.far");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_RIFLE_FAR = reg("gun.rifle.far");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_SHOTGUN_FAR = reg("gun.shotgun.far");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_SNIPER_FAR = reg("gun.sniper.far");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_CASING = reg("gun.casing");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUN_BOLT = reg("gun.bolt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GATE_ALARM = reg("gate.alarm");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> COUGH = SOUNDS.register("health.cough", () -> SoundEvent.createVariableRangeEvent(RebirthMod.id("health.cough")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> BREAKER_TRIP = SOUNDS.register("power.trip", () -> SoundEvent.createVariableRangeEvent(RebirthMod.id("power.trip")));
+}

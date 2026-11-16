@@ -1,0 +1,32 @@
+{
+  "replace": false,
+  "values": [
+    "rebirth:vent",
+    "rebirth:gas_pipe",
+    "rebirth:directional_pipe",
+    "rebirth:depressurizer",
+    "rebirth:gas_tank",
+    "rebirth:cryo_tank",
+    "rebirth:compressor",
+    "rebirth:condenser",
+    "rebirth:bottler",
+    "rebirth:ergol_catalyst",
+    "rebirth:lifepack_compressor",
+    "rebirth:centrifuge",
+    "rebirth:giant_part",
+    "rebirth:fusion_reactor",
+    "rebirth:fuel_cell",
+    "rebirth:battery_bank",
+    "rebirth:industrial_electrolyzer",
+    "rebirth:atmo_recycler",
+    "rebirth:hvac",
+    "rebirth:water_tank",
+    "rebirth:jump_drive",
+    "rebirth:antimatter_synth",
+    "rebirth:waste_compactor",
+    "rebirth:biomass_tank",
+    "rebirth:ammonia_cracker",
+    "rebirth:biowaste",
+    "rebirth:air_duct"
+  ]
+}

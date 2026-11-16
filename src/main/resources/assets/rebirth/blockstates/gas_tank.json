@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=true": {
+      "model": "rebirth:block/gas_tank_open"
+    },
+    "open=false": {
+      "model": "rebirth:block/gas_tank_closed"
+    }
+  }
+}

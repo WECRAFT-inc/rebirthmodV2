@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "rebirth:workstation_securite_console"
+  }
+ ],
+ "result": {
+  "id": "rebirth:workstation_securite_wall",
+  "count": 1
+ }
+}

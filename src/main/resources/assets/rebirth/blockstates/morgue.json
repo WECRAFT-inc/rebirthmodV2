@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "rebirth:block/morgue"
+    },
+    "facing=east": {
+      "model": "rebirth:block/morgue",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "rebirth:block/morgue",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "rebirth:block/morgue",
+      "y": 270
+    }
+  }
+}

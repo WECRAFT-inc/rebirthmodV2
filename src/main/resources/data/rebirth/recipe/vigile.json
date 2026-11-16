@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BAA",
+    "F  "
+  ],
+  "key": {
+    "B": {
+      "item": "rebirth:gun_barrel"
+    },
+    "A": {
+      "item": "rebirth:gun_action"
+    },
+    "F": {
+      "item": "rebirth:gun_frame"
+    }
+  },
+  "result": {
+    "id": "rebirth:vigile",
+    "count": 1
+  }
+}

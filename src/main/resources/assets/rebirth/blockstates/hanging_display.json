@@ -1,0 +1,52 @@
+{
+ "variants": {
+  "facing=north,mount=ceiling": {
+   "model": "rebirth:block/hanging_display",
+   "y": 0
+  },
+  "facing=east,mount=ceiling": {
+   "model": "rebirth:block/hanging_display",
+   "y": 90
+  },
+  "facing=south,mount=ceiling": {
+   "model": "rebirth:block/hanging_display",
+   "y": 180
+  },
+  "facing=west,mount=ceiling": {
+   "model": "rebirth:block/hanging_display",
+   "y": 270
+  },
+  "facing=north,mount=wall": {
+   "model": "rebirth:block/hanging_display_wall",
+   "y": 0
+  },
+  "facing=east,mount=wall": {
+   "model": "rebirth:block/hanging_display_wall",
+   "y": 90
+  },
+  "facing=south,mount=wall": {
+   "model": "rebirth:block/hanging_display_wall",
+   "y": 180
+  },
+  "facing=west,mount=wall": {
+   "model": "rebirth:block/hanging_display_wall",
+   "y": 270
+  },
+  "facing=north,mount=floor": {
+   "model": "rebirth:block/hanging_display_floor",
+   "y": 0
+  },
+  "facing=east,mount=floor": {
+   "model": "rebirth:block/hanging_display_floor",
+   "y": 90
+  },
+  "facing=south,mount=floor": {
+   "model": "rebirth:block/hanging_display_floor",
+   "y": 180
+  },
+  "facing=west,mount=floor": {
+   "model": "rebirth:block/hanging_display_floor",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "rebirth:block/safeline_anchor"
+    },
+    "facing=down": {
+      "model": "rebirth:block/safeline_anchor",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "rebirth:block/safeline_anchor",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "rebirth:block/safeline_anchor",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "rebirth:block/safeline_anchor",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "rebirth:block/safeline_anchor",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

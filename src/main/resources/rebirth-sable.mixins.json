@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "fr.wecraft.rebirth.compat.sable.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SableDimensionGravityMixin",
+    "SableSubLevelGravityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

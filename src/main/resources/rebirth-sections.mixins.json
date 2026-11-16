@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.wecraft.rebirth.section.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LevelSectionCollisionMixin",
+    "ServerLevelSectionMixin",
+    "ServerGamePacketListenerSectionMixin",
+    "ServerPlayerGameModeSectionMixin",
+    "PlayerSectionMixin"
+  ],
+  "client": [
+    "client.GameRendererSectionMixin",
+    "client.MultiPlayerGameModeSectionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

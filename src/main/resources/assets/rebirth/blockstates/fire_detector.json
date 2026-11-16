@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "rebirth:block/fire_detector"
+    },
+    "active=true,facing=north": {
+      "model": "rebirth:block/fire_detector_on"
+    },
+    "active=false,facing=south": {
+      "model": "rebirth:block/fire_detector",
+      "y": 180
+    },
+    "active=true,facing=south": {
+      "model": "rebirth:block/fire_detector_on",
+      "y": 180
+    },
+    "active=false,facing=east": {
+      "model": "rebirth:block/fire_detector",
+      "y": 90
+    },
+    "active=true,facing=east": {
+      "model": "rebirth:block/fire_detector_on",
+      "y": 90
+    },
+    "active=false,facing=west": {
+      "model": "rebirth:block/fire_detector",
+      "y": 270
+    },
+    "active=true,facing=west": {
+      "model": "rebirth:block/fire_detector_on",
+      "y": 270
+    },
+    "active=false,facing=up": {
+      "model": "rebirth:block/fire_detector",
+      "x": 270
+    },
+    "active=true,facing=up": {
+      "model": "rebirth:block/fire_detector_on",
+      "x": 270
+    },
+    "active=false,facing=down": {
+      "model": "rebirth:block/fire_detector",
+      "x": 90
+    },
+    "active=true,facing=down": {
+      "model": "rebirth:block/fire_detector_on",
+      "x": 90
+    }
+  }
+}

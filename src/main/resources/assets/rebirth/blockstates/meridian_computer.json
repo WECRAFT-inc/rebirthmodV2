@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "rebirth:block/meridian_computer"
+    },
+    "facing=east": {
+      "model": "rebirth:block/meridian_computer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "rebirth:block/meridian_computer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "rebirth:block/meridian_computer",
+      "y": 270
+    }
+  }
+}

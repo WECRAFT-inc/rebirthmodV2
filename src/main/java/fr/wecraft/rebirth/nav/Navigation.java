@@ -1,0 +1,852 @@
+package fr.wecraft.rebirth.nav;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
+
+import fr.wecraft.rebirth.RebirthConfig;
+import fr.wecraft.rebirth.RebirthMod;
+import fr.wecraft.rebirth.space.Hyperspace;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Navigation interstellaire : système actuel, carburant (antimatière), sauts en hyperespace,
+ * planètes-portails posées dans l'espace et transferts vers leurs dimensions (joueurs, créatures, navettes Sable).
+ *
+ * Le vaisseau ne se déplace jamais : pendant un saut, les planètes du système de départ disparaissent,
+ * celles du système d'arrivée apparaissent à la fin de l'animation.
+ */
+public final class Navigation {
+    /** Facteur de taille et de puissance des explosions au Rethium. */
+    private static final float RETHIUM_BLAST = 10f;
+    public static final ResourceKey<DamageType> RETHIUM_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, RebirthMod.id("rethium"));
+    /** Marge de l'atmosphère autour du cube planétaire (fraction de la taille). */
+    public static final double ATMOSPHERE_MARGIN = 0.12;
+    private static final int PORTAL_INTERVAL = 4;
+    private static final long COOLDOWN_TICKS = 100;
+
+    private static MinecraftServer server;
+    private static NavCatalog catalog;
+    private static NavState state;
+    private static final Map<UUID, Long> cooldown = new HashMap<>();
+    /** Planète par laquelle une entité/navette est entrée (pour la ramener au bon endroit). */
+    /** Dimension d'attente : là où ressortent ceux qui quittent une planète d'un système que le vaisseau a quitté. */
+    public static final String DEEP_SPACE = "rebirth:deep_space";
+    /** Arrivée dans la dimension Rethium (tick serveur). */
+    private static final Map<UUID, Long> rethiumSince = new HashMap<>();
+    private static boolean warnedNoWarp;
+
+    // =================================================================== état
+
+    @Nullable
+    public static NavCatalog catalogOrNull() {
+        return catalog;
+    }
+
+    public static NavCatalog catalog() {
+        if (catalog == null) catalog = NavCatalog.loadDefault();
+        return catalog;
+    }
+
+    @Nullable
+    public static MinecraftServer server() {
+        return server;
+    }
+
+    public static NavCatalog.StarSystem currentSystem() {
+        NavCatalog.StarSystem s = catalog().system(state == null ? null : state.current);
+        return s != null ? s : catalog().system(catalog().start);
+    }
+
+    public static boolean jumping() {
+        return state != null && state.jumpTo != null;
+    }
+
+    @Nullable
+    public static String jumpTarget() {
+        return state == null ? null : state.jumpTo;
+    }
+
+    public static int jumpSeconds() {
+        return state == null ? 0 : state.jumpSeconds;
+    }
+
+    /** Planètes présentes dans l'espace (aucune pendant un saut). */
+    public static List<NavCatalog.Planet> placedPlanets() {
+        if (jumping()) return List.of();
+        NavCatalog.StarSystem s = currentSystem();
+        return s == null ? List.of() : s.planets;
+    }
+
+    private static void putOrigin(UUID id, String planet) {
+        if (state != null && !planet.equals(state.origins.put(id.toString(), planet))) state.setDirty();
+    }
+
+    @Nullable
+    public static ServerLevel deepLevel(MinecraftServer srv) {
+        return level(srv, DEEP_SPACE);
+    }
+
+    /** Système où cette entité (ou navette) est restée en rade, ou null. */
+    @Nullable
+    public static NavCatalog.StarSystem strandedSystem(UUID id) {
+        return state == null ? null : catalog().system(state.stranded.get(id.toString()));
+    }
+
+    public static boolean isDeepSpace(Level level) {
+        return level.dimension().location().toString().equals(DEEP_SPACE);
+    }
+
+    /** Étoiles visibles par cette entité : celles du système du vaisseau, ou de son système d'attente. */
+    public static List<NavCatalog.Sun> sunsFor(Entity e) {
+        if (isDeepSpace(e.level())) {
+            NavCatalog.StarSystem s = strandedSystem(e.getUUID());
+            return s == null || s.suns == null ? List.of() : s.suns;
+        }
+        return placedSuns();
+    }
+
+    /** Système d'une planète (par id, sinon par dimension). */
+    @Nullable
+    private static NavCatalog.StarSystem systemOf(@Nullable NavCatalog.Planet p) {
+        if (p == null) return null;
+        for (NavCatalog.StarSystem s : catalog().systems) for (NavCatalog.Planet q : s.planets) if (q == p) return s;
+        return null;
+    }
+
+    public static ServerLevel spaceLevel(MinecraftServer srv) {
+        ServerLevel l = level(srv, RebirthConfig.SPACE_DIMENSION.get());
+        return l != null ? l : srv.overworld();
+    }
+
+    @Nullable
+    public static ServerLevel level(MinecraftServer srv, String dimension) {
+        ResourceLocation rl = ResourceLocation.tryParse(dimension);
+        return rl == null ? null : srv.getLevel(ResourceKey.create(Registries.DIMENSION, rl));
+    }
+
+    // =================================================================== carburant
+
+    public static String fuelMode() {
+        return state == null ? "tanks" : state.fuelMode;
+    }
+
+    /** Antimatière disponible (g). */
+    public static double fuel() {
+        if (state == null) return 0;
+        if ("manual".equals(state.fuelMode)) return state.manualFuel;
+        double sum = 0;
+        for (double g : state.tanks.values()) sum += g;
+        return sum;
+    }
+
+    public static void setFuelManual(double grams) {
+        state.fuelMode = "manual";
+        state.manualFuel = Math.max(0, grams);
+        state.setDirty();
+        MeridianNav.markDirty();
+    }
+
+    public static void setFuelFromTanks() {
+        state.fuelMode = "tanks";
+        state.setDirty();
+        MeridianNav.markDirty();
+    }
+
+    public static String tankKey(Level level, BlockPos pos) {
+        return level.dimension().location() + "|" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
+    }
+
+    public static double tank(Level level, BlockPos pos) {
+        if (state == null) return 0;
+        return state.tanks.getOrDefault(tankKey(level, pos), 0.0);
+    }
+
+    public static void setTank(Level level, BlockPos pos, double grams) {
+        if (state == null) return;
+        state.tanks.put(tankKey(level, pos), Math.max(0, Math.min(RebirthConfig.ANTIMATTER_TANK_CAPACITY_G.get(), grams)));
+        state.setDirty();
+        MeridianNav.markDirty();
+    }
+
+    public static void removeTank(Level level, BlockPos pos) {
+        if (state != null && state.tanks.remove(tankKey(level, pos)) != null) { state.setDirty(); MeridianNav.markDirty(); }
+    }
+
+    /** Clés des cuves d'antimatière connues (« dimension|x,y,z »). */
+    public static java.util.List<String> tankKeys() {
+        return state == null ? java.util.List.of() : new java.util.ArrayList<>(state.tanks.keySet());
+    }
+
+    /** Fuite : retire une fraction du contenu de cette cuve. */
+    public static void drainTank(Level level, BlockPos pos, double fraction) {
+        if (state == null) return;
+        String k = tankKey(level, pos);
+        Double g = state.tanks.get(k);
+        if (g == null || g <= 0) return;
+        state.tanks.put(k, Math.max(0, g * (1 - fraction)));
+        state.setDirty();
+        MeridianNav.markDirty();
+    }
+
+    public static int tankCount() {
+        return state == null ? 0 : state.tanks.size();
+    }
+
+    /** Prélève l'antimatière d'un saut, proportionnellement dans chaque cuve. */
+    private static void consume(double grams) {
+        if ("manual".equals(state.fuelMode)) {
+            state.manualFuel = Math.max(0, state.manualFuel - grams);
+        } else {
+            double total = fuel();
+            if (total <= 0) return;
+            double k = Math.max(0, 1 - grams / total);
+            state.tanks.replaceAll((key, g) -> g * k);
+        }
+        state.setDirty();
+    }
+
+    // =================================================================== sauts
+
+    public static double distanceTo(NavCatalog.StarSystem to) {
+        return NavCatalog.distanceLy(currentSystem(), to);
+    }
+
+    public static double fuelFor(NavCatalog.StarSystem to) {
+        return distanceTo(to) * catalog().jump.fuelPerLy;
+    }
+
+    public static int durationFor(NavCatalog.StarSystem to) {
+        NavCatalog.Jump j = catalog().jump;
+        return (int) Math.round(Math.min(j.maxSeconds > 0 ? j.maxSeconds : 3600, j.baseSeconds + j.secondsPerLy * distanceTo(to)));
+    }
+
+    /** Raison pour laquelle ce système n'est pas atteignable, ou null. */
+    @Nullable
+    public static String unreachable(NavCatalog.StarSystem to) {
+        if (to == currentSystem()) return "Vous êtes déjà dans ce système.";
+        double d = distanceTo(to);
+        if (d > catalog().jump.maxLy + 1e-6) {
+            return String.format(Locale.ROOT, "Hors de portée : %.1f al (saut maximal %.0f al).", d, catalog().jump.maxLy);
+        }
+        double need = fuelFor(to);
+        if (fuel() + 1e-9 < need) return String.format(Locale.ROOT, "Antimatière insuffisante : %.2f g requis, %.2f g disponibles.", need, fuel());
+        return null;
+    }
+
+    /** Saut normal (portée et carburant vérifiés). Renvoie une erreur, ou null si le saut est lancé. */
+    @Nullable
+    public static String jump(String systemId, String by) {
+        if (state == null) return "Navigation non initialisée.";
+        if (jumping() || Hyperspace.isActive()) return "Un saut est déjà en cours.";
+        NavCatalog.StarSystem to = catalog().system(systemId);
+        if (to == null) return "Système inconnu : " + systemId;
+        String why = unreachable(to);
+        if (why != null) return why;
+        String drive = fr.wecraft.rebirth.giant.JumpDrive.notReady(server);
+        if (drive != null) return drive;
+        fr.wecraft.rebirth.giant.JumpDrive.discharge();
+        consume(fuelFor(to));
+        begin(to, durationFor(to), headingTo(to), by);
+        return null;
+    }
+
+    /** Saut forcé (admin) : ni portée ni carburant. */
+    @Nullable
+    public static String forceJump(String systemId, @Nullable Integer seconds, @Nullable Direction direction, String by) {
+        if (state == null) return "Navigation non initialisée.";
+        NavCatalog.StarSystem to = catalog().system(systemId);
+        if (to == null) return "Système inconnu : " + systemId;
+        if (jumping()) state.jumpTo = null;
+        int s = seconds != null ? seconds : (to == currentSystem() ? 10 : durationFor(to));
+        begin(to, Math.max(1, s), direction != null ? direction : headingTo(to), by);
+        return null;
+    }
+
+    /** Arrivée immédiate (admin, sans animation). */
+    public static void setSystem(String systemId) {
+        state.current = systemId;
+        state.jumpTo = null;
+        state.setDirty();
+        syncAll();
+        MeridianNav.changed();
+    }
+
+    private static Direction headingTo(NavCatalog.StarSystem to) {
+        NavCatalog.StarSystem from = currentSystem();
+        double dx = to.x - from.x, dy = to.y - from.y;
+        if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? Direction.EAST : Direction.WEST;
+        return dy > 0 ? Direction.SOUTH : Direction.NORTH;
+    }
+
+    private static void begin(NavCatalog.StarSystem to, int seconds, Direction dir, String by) {
+        state.jumpTo = to.id;
+        state.jumpSeconds = seconds;
+        state.jumpDirection = dir.getName();
+        state.jumpElapsedMs = 0;
+        state.setDirty();
+        Hyperspace.start(server, seconds, dir);
+        syncAll(); // les planètes de départ disparaissent
+        server.getPlayerList().broadcastSystemMessage(Component.translatable("nav.rebirth.jump_started", to.name, seconds)
+                .withStyle(ChatFormatting.AQUA), false);
+        RebirthMod.LOGGER.info("Saut vers {} ({} s), demandé par {}", to.id, seconds, by);
+        MeridianNav.event(by, "lance un saut vers " + to.name + " (" + seconds + " s).");
+        MeridianNav.changed();
+    }
+
+    private static void arrive() {
+        NavCatalog.StarSystem to = catalog().system(state.jumpTo);
+        state.current = to != null ? to.id : state.current;
+        state.jumpTo = null;
+        state.setDirty();
+        syncAll();
+        if (to != null) {
+            server.getPlayerList().broadcastSystemMessage(Component.translatable("nav.rebirth.arrived", to.name).withStyle(ChatFormatting.AQUA), false);
+            MeridianNav.event("NAVIGATION", "Arrivée dans le système " + to.name + ".");
+        }
+        MeridianNav.changed();
+    }
+
+    // =================================================================== catalogue
+
+    /** Remplace le catalogue (édition par le Meridian ou commande). */
+    public static void setCatalog(NavCatalog c, boolean persist) {
+        catalog = c;
+        if (state != null) {
+            if (persist) state.catalogJson = c.toJson();
+            if (c.system(state.current) == null) state.current = c.start;
+            state.setDirty();
+        }
+        syncAll();
+    }
+
+    public static void resetCatalog() {
+        state.catalogJson = null;
+        setCatalog(NavCatalog.loadDefault(), false);
+        MeridianNav.changed();
+    }
+
+    // =================================================================== liaisons com
+
+    public static Map<String, NavState.ComLinkInfo> comlinks() {
+        return state == null ? Map.of() : state.comlinks;
+    }
+
+    public static void updateComLink(String id, String name, Level level, Vec3 worldPos, boolean onSubLevel) {
+        if (state == null) return;
+        NavState.ComLinkInfo c = state.comlinks.computeIfAbsent(id, k -> new NavState.ComLinkInfo());
+        c.id = id;
+        c.name = name;
+        c.dimension = level.dimension().location().toString();
+        c.x = worldPos.x;
+        c.y = worldPos.y;
+        c.z = worldPos.z;
+        c.onSubLevel = onSubLevel;
+        c.lastSeen = System.currentTimeMillis();
+        state.setDirty();
+        MeridianNav.markDirty();
+    }
+
+    /** Renommages demandés à distance (Meridian), appliqués au bloc à son prochain passage. */
+    private static final Map<String, String> PENDING_RENAMES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void renameComLink(String id, String name) {
+        NavState.ComLinkInfo c = state == null ? null : state.comlinks.get(id);
+        if (c != null) {
+            c.name = name;
+            state.setDirty();
+        }
+        PENDING_RENAMES.put(id, name);
+        MeridianNav.changed();
+    }
+
+    /** Nom imposé à distance pour ce bloc, consommé une fois. */
+    @Nullable
+    public static String takeRename(String id) {
+        return PENDING_RENAMES.remove(id);
+    }
+
+    public static void removeComLink(String id) {
+        if (state != null && state.comlinks.remove(id) != null) state.setDirty();
+    }
+
+    /** Étoiles du système actuel (aucune pendant un saut). */
+    public static List<NavCatalog.Sun> placedSuns() {
+        if (jumping()) return List.of();
+        NavCatalog.StarSystem s = currentSystem();
+        return s == null || s.suns == null ? List.of() : s.suns;
+    }
+
+    // =================================================================== synchronisation client
+
+    private static PlanetsPayload payload() {
+        return payload(jumping() ? null : currentSystem(), RebirthConfig.SPACE_DIMENSION.get(), currentSystem());
+    }
+
+    /** Planètes et étoiles de « shown » (aucune si null), affichées dans « dimension ». */
+    private static PlanetsPayload payload(@Nullable NavCatalog.StarSystem shown, String dimension, @Nullable NavCatalog.StarSystem named) {
+        List<PlanetsPayload.Visual> list = new ArrayList<>();
+        for (NavCatalog.Planet p : shown == null ? List.<NavCatalog.Planet>of() : shown.planets) {
+            int color = 0xAACCFF;
+            try {
+                color = Integer.parseInt(p.atmosphere.replace("#", ""), 16);
+            } catch (Exception ignored) {
+            }
+            list.add(new PlanetsPayload.Visual(p.id, p.name, p.x(), p.y(), p.z(), (float) p.size, p.style == null ? "rocky_grey" : p.style,
+                    color, (float) p.spin, p.ring, p.rethium));
+        }
+        NavCatalog.StarSystem s = named;
+        for (NavCatalog.Sun sun : shown == null || shown.suns == null ? List.<NavCatalog.Sun>of() : shown.suns) {
+            int color = 0xFFF0C0;
+            try {
+                color = Integer.parseInt(sun.color.replace("#", ""), 16);
+            } catch (Exception ignored) {
+            }
+            list.add(new PlanetsPayload.Visual("sun:" + sun.name, sun.name, sun.x(), sun.y(), sun.z(), (float) sun.size, "star", color, 0.05f, false, false));
+        }
+        return new PlanetsPayload(dimension, s == null ? "" : s.name, list);
+    }
+
+    public static void syncAll() {
+        if (server == null) return;
+        PlanetsPayload main = payload();
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) PacketDistributor.sendToPlayer(p, isDeepSpace(p.level()) ? strandedPayload(p) : main);
+    }
+
+    public static void sync(ServerPlayer p) {
+        PacketDistributor.sendToPlayer(p, isDeepSpace(p.level()) ? strandedPayload(p) : payload());
+    }
+
+    private static PlanetsPayload strandedPayload(ServerPlayer p) {
+        NavCatalog.StarSystem s = strandedSystem(p.getUUID());
+        return payload(s, DEEP_SPACE, s);
+    }
+
+    // =================================================================== événements
+
+    @SubscribeEvent
+    public void onServerStarted(ServerStartedEvent e) {
+        server = e.getServer();
+        state = NavState.get(server);
+        NavCatalog c = null;
+        if (state.catalogJson != null) {
+            try {
+                c = NavCatalog.parse(state.catalogJson);
+            } catch (Exception ex) {
+                RebirthMod.LOGGER.error("Catalogue de navigation sauvegardé illisible, retour au catalogue par défaut", ex);
+            }
+        }
+        NavCatalog def = NavCatalog.loadDefault();
+        if (c != null && c.version < def.version) {
+            // Nouvelle version du catalogue d'origine (étoiles, orbites…) : on remplace l'ancienne copie.
+            RebirthMod.LOGGER.info("Catalogue de navigation : passage de la version {} à {} (catalogue d'origine)", c.version, def.version);
+            c = null;
+            state.catalogJson = null;
+            state.setDirty();
+        }
+        catalog = c != null ? c : def;
+        if (state.current == null || catalog.system(state.current) == null) {
+            state.current = catalog.start;
+            state.setDirty();
+        }
+        // Saut interrompu par un arrêt du serveur : on reprend l'animation pour la durée restante
+        if (state.jumpTo != null) {
+            int remaining = (int) Math.max(5, state.jumpSeconds - state.jumpElapsedMs / 1000);
+            state.jumpSeconds = remaining;
+            state.jumpElapsedMs = 0;
+            Hyperspace.start(server, remaining, Direction.byName(state.jumpDirection) != null ? Direction.byName(state.jumpDirection) : Direction.NORTH);
+        }
+        RebirthMod.LOGGER.info("Navigation : système {} ({} systèmes au catalogue), antimatière {} g", state.current, catalog.systems.size(),
+                String.format(Locale.ROOT, "%.2f", fuel()));
+    }
+
+    @SubscribeEvent
+    public void onServerStopped(ServerStoppedEvent e) {
+        server = null;
+        state = null;
+        catalog = null;
+        cooldown.clear();
+        rethiumSince.clear();
+    }
+
+    @SubscribeEvent
+    public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p) sync(p);
+    }
+
+    @SubscribeEvent
+    public void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p) sync(p);
+    }
+
+    @SubscribeEvent
+    public void onTick(ServerTickEvent.Post e) {
+        if (state == null) return;
+        MinecraftServer srv = e.getServer();
+        long now = srv.getTickCount();
+
+        if (state.jumpTo != null) {
+            if (!Hyperspace.isActive()) {
+                // Animation interrompue (/rebirth hyperspace stop) : sortie de saut prématurée, on reste au départ
+                state.jumpTo = null;
+                state.setDirty();
+                syncAll();
+                MeridianNav.changed();
+            } else {
+                long elapsed = Hyperspace.elapsedMillis(srv);
+                if (now % 20 == 0) {
+                    state.jumpElapsedMs = elapsed;
+                    state.setDirty();
+                }
+                if (elapsed >= Hyperspace.TIMER_DELAY_MS + state.jumpSeconds * 1000L) arrive();
+            }
+        }
+
+        if (now % PORTAL_INTERVAL == 0) {
+            portals(srv, now);
+            returns(srv, now);
+            strandedPortals(srv, now);
+        }
+        if (now % 20 == 7) rescue(srv, now);
+        if (now % 10 == 0) rethium(srv, now);
+        if (now % 1200 == 0) cooldown.values().removeIf(t -> t < now);
+    }
+
+    // =================================================================== portails
+
+    public static AABB portalBox(NavCatalog.Planet p) {
+        double h = p.size * (0.5 + ATMOSPHERE_MARGIN);
+        return new AABB(p.x() - h, p.y() - h, p.z() - h, p.x() + h, p.y() + h, p.z() + h);
+    }
+
+    private static boolean onCooldown(UUID id, long now) {
+        Long t = cooldown.get(id);
+        return t != null && t > now;
+    }
+
+    /** Point d'arrivée dans la dimension de la planète, en conservant la disposition des arrivants. */
+    private static Vec3 arrivalPoint(NavCatalog.Planet p, Vec3 entry) {
+        double half = p.size * 0.5;
+        double dx = Math.max(-half, Math.min(half, entry.x - p.x()));
+        double dz = Math.max(-half, Math.min(half, entry.z - p.z()));
+        return new Vec3(dx, RebirthConfig.PLANET_ARRIVAL_Y.get(), dz);
+    }
+
+    private static void portals(MinecraftServer srv, long now) {
+        ServerLevel space = spaceLevel(srv);
+        for (NavCatalog.Planet p : placedPlanets()) enter(srv, space, p, now, null);
+    }
+
+    /** Dans la dimension d'attente : chaque naufragé voit (et peut rejoindre) les planètes de son propre système. */
+    private static void strandedPortals(MinecraftServer srv, long now) {
+        ServerLevel deep = deepLevel(srv);
+        if (deep == null || state.stranded.isEmpty()) return;
+        java.util.Set<String> systems = new java.util.HashSet<>(state.stranded.values());
+        for (String sid : systems) {
+            NavCatalog.StarSystem s = catalog().system(sid);
+            if (s == null) continue;
+            for (NavCatalog.Planet p : s.planets) enter(srv, deep, p, now, sid);
+        }
+    }
+
+    /** Passage vers la planète p depuis « from » ; onlySystem : ne prendre que les naufragés de ce système. */
+    private static void enter(MinecraftServer srv, ServerLevel from, NavCatalog.Planet p, long now, @Nullable String onlySystem) {
+        {
+            AABB box = portalBox(p);
+            ServerLevel dest = level(srv, p.dimension);
+            if (dest == null) return;
+            ServerLevel space = from;
+            // Navettes Sable : elles passent entières, passagers compris
+            for (Object sub : SableCompat.intersecting(space, box)) {
+                UUID id = SableCompat.id(sub);
+                if (id == null || onCooldown(id, now)) continue;
+                if (onlySystem != null && !onlySystem.equals(state.stranded.get(id.toString()))) continue;
+                AABB b = SableCompat.bounds(sub);
+                Vec3 at = arrivalPoint(p, b != null ? b.getCenter() : new Vec3(p.x(), p.y(), p.z()));
+                // Toujours bien au-dessus du terrain construit (chunk chargé avant de lire la hauteur).
+                at = new Vec3(at.x, Math.max(at.y, ground(dest, at).y + 48 + (b != null ? b.getYsize() : 0)), at.z);
+                if (SableCompat.warp(sub, dest, at)) {
+                    cooldown.put(id, now + COOLDOWN_TICKS);
+                    putOrigin(id, p.id);
+                    if (p.rethium) rethiumSince.put(id, now);
+                    RebirthMod.LOGGER.info("Navette « {} » → {}", SableCompat.name(sub), p.dimension);
+                } else if (!warnedNoWarp) {
+                    warnedNoWarp = true;
+                    srv.getPlayerList().broadcastSystemMessage(Component.translatable("nav.rebirth.no_warp").withStyle(ChatFormatting.GOLD), false);
+                }
+            }
+            // Entités (à pied, en scaphandre, objets) : téléportées
+            for (Entity ent : space.getEntities((Entity) null, box, en -> en.isAlive() && !en.isSpectator() && !en.isPassenger())) {
+                if (onCooldown(ent.getUUID(), now)) continue;
+                if (onlySystem != null && !onlySystem.equals(state.stranded.get(ent.getUUID().toString()))) continue;
+                send(ent, dest, ground(dest, arrivalPoint(p, ent.position())), now);
+                putOrigin(ent.getUUID(), p.id);
+                if (p.rethium) rethiumSince.put(ent.getUUID(), now);
+                if (ent instanceof ServerPlayer pl) {
+                    pl.displayClientMessage(Component.translatable(p.rethium ? "nav.rebirth.entered_rethium" : "nav.rebirth.entered", p.name)
+                            .withStyle(p.rethium ? ChatFormatting.RED : ChatFormatting.AQUA), true);
+                }
+            }
+        }
+    }
+
+    /** À pied : on arrive posé au sol (les navettes, elles, arrivent en altitude). */
+    private static Vec3 ground(ServerLevel dest, Vec3 pos) {
+        // Sans chunk chargé, la carte des hauteurs renvoie le fond du monde : on arriverait sous terre.
+        dest.getChunk(net.minecraft.util.Mth.floor(pos.x) >> 4, net.minecraft.util.Mth.floor(pos.z) >> 4);
+        int h = dest.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(pos.x), (int) Math.floor(pos.z));
+        return new Vec3(pos.x, Math.max(dest.getMinBuildHeight() + 1, h) + 0.1, pos.z);
+    }
+
+    private static void send(Entity ent, ServerLevel dest, Vec3 pos, long now) {
+        cooldown.put(ent.getUUID(), now + COOLDOWN_TICKS);
+        for (Entity passenger : ent.getIndirectPassengers()) cooldown.put(passenger.getUUID(), now + COOLDOWN_TICKS);
+        ent.changeDimension(new DimensionTransition(dest, pos, ent.getDeltaMovement().scale(0.2), ent.getYRot(), ent.getXRot(),
+                DimensionTransition.DO_NOTHING));
+    }
+
+    /** Planète vers laquelle ressortir d'une dimension planétaire. */
+    @Nullable
+    private static NavCatalog.Planet exitPlanet(String dimension, @Nullable UUID id) {
+        String o = id == null ? null : state.origins.get(id.toString());
+        for (NavCatalog.Planet p : placedPlanets()) if (p.id.equals(o) && dimension.equals(p.dimension)) return p;
+        for (NavCatalog.Planet p : placedPlanets()) if (dimension.equals(p.dimension)) return p;
+        return null;
+    }
+
+    /** Planète d'origine dans tout le catalogue (le vaisseau a pu changer de système entre-temps). */
+    @Nullable
+    private static NavCatalog.Planet anyPlanet(String dimension, @Nullable UUID id) {
+        String o = id == null ? null : state.origins.get(id.toString());
+        NavCatalog.Planet p = o == null ? null : catalog().planet(o);
+        if (p != null && dimension.equals(p.dimension)) return p;
+        String sys = id == null ? null : state.stranded.get(id.toString());
+        NavCatalog.StarSystem s = catalog().system(sys);
+        if (s != null) for (NavCatalog.Planet q : s.planets) if (dimension.equals(q.dimension)) return q;
+        for (NavCatalog.StarSystem t : catalog().systems) for (NavCatalog.Planet q : t.planets) if (dimension.equals(q.dimension)) return q;
+        return null;
+    }
+
+    /**
+     * Où ressortir d'une planète : dans l'espace du vaisseau si la planète est dans son système (et qu'il ne saute pas),
+     * sinon dans la dimension d'attente, au même endroit du système abandonné. Renvoie null pour « espace du vaisseau ».
+     */
+    @Nullable
+    private static NavCatalog.StarSystem leftBehind(String dimension, UUID id) {
+        if (exitPlanet(dimension, id) != null) return null;
+        NavCatalog.StarSystem s = systemOf(anyPlanet(dimension, id));
+        if (s == null || (!jumping() && s.id.equals(currentSystem().id))) return null;
+        return s;
+    }
+
+    private static void strand(UUID id, NavCatalog.StarSystem s) {
+        if (!s.id.equals(state.stranded.put(id.toString(), s.id))) state.setDirty();
+    }
+
+    private static void unstrand(UUID id) {
+        if (state.stranded.remove(id.toString()) != null) state.setDirty();
+    }
+
+    /**
+     * Le vaisseau est (de retour) dans le système d'un naufragé : on le ramène dans l'espace du vaisseau,
+     * exactement à la même position, avec sa navette.
+     */
+    private static void rescue(MinecraftServer srv, long now) {
+        if (jumping() || state.stranded.isEmpty()) return;
+        ServerLevel deep = deepLevel(srv);
+        if (deep == null) return;
+        String cur = currentSystem().id;
+        ServerLevel space = spaceLevel(srv);
+        for (Object sub : SableCompat.intersecting(deep, new AABB(-3.0e7, -2048, -3.0e7, 3.0e7, 4096, 3.0e7))) {
+            UUID id = SableCompat.id(sub);
+            AABB b = SableCompat.bounds(sub);
+            if (id == null || b == null || !cur.equals(state.stranded.get(id.toString()))) continue;
+            for (Entity on : deep.getEntities((Entity) null, b.inflate(2), Entity::isAlive)) unstrand(on.getUUID());
+            if (SableCompat.warp(sub, space, b.getCenter())) {
+                unstrand(id);
+                cooldown.put(id, now + COOLDOWN_TICKS);
+                RebirthMod.LOGGER.info("Navette « {} » récupérée dans l'espace profond", SableCompat.name(sub));
+            }
+        }
+        List<Entity> back = new ArrayList<>();
+        for (Entity ent : deep.getAllEntities()) {
+            if (!ent.isAlive() || ent.isPassenger()) continue;
+            String sys = state.stranded.get(ent.getUUID().toString());
+            // Passagers d'une navette déjà rapatriée (étiquette effacée) ou naufragés de ce système.
+            if (cur.equals(sys)) back.add(ent);
+        }
+        for (Entity ent : back) {
+            unstrand(ent.getUUID());
+            send(ent, space, ent.position(), now);
+            if (ent instanceof ServerPlayer pl) pl.displayClientMessage(Component.translatable("nav.rebirth.rescued", currentSystem().name).withStyle(ChatFormatting.AQUA), false);
+        }
+    }
+
+    /** Point de sortie dans l'espace, juste au-dessus de l'atmosphère de la planète. */
+    private static Vec3 exitPoint(@Nullable NavCatalog.Planet p, Vec3 from) {
+        if (p == null) {
+            NavCatalog.Ship s = catalog().ship;
+            return new Vec3(s.x + from.x * 0.2, s.y + 40, s.z + 600 + from.z * 0.2);
+        }
+        double half = p.size * 0.5;
+        double dx = Math.max(-half, Math.min(half, from.x));
+        double dz = Math.max(-half, Math.min(half, from.z));
+        return new Vec3(p.x() + dx, p.y() + p.size * (0.5 + ATMOSPHERE_MARGIN) + 30, p.z() + dz);
+    }
+
+    public static boolean isPlanetDimension(ServerLevel level) {
+        String dim = level.dimension().location().toString();
+        if (NavCatalog.RETHIUM_DIMENSION.equals(dim)) return true;
+        for (NavCatalog.StarSystem s : catalog().systems) for (NavCatalog.Planet p : s.planets) if (dim.equals(p.dimension)) return true;
+        return false;
+    }
+
+    public static int exitHeight(ServerLevel level) {
+        return level.getMaxBuildHeight() - 24;
+    }
+
+    private static void returns(MinecraftServer srv, long now) {
+        ServerLevel space = spaceLevel(srv);
+        ServerLevel deep = deepLevel(srv);
+        for (ServerLevel level : srv.getAllLevels()) {
+            if (level == space || !isPlanetDimension(level)) continue;
+            String dim = level.dimension().location().toString();
+            int exitY = exitHeight(level);
+            AABB top = new AABB(-3.0e7, exitY, -3.0e7, 3.0e7, level.getMaxBuildHeight() + 512, 3.0e7);
+            for (Object sub : SableCompat.intersecting(level, top)) {
+                UUID id = SableCompat.id(sub);
+                AABB b = SableCompat.bounds(sub);
+                if (id == null || b == null || b.minY < exitY || onCooldown(id, now)) continue;
+                NavCatalog.StarSystem lost = deep == null ? null : leftBehind(dim, id);
+                if (lost == null && jumping()) continue; // pas de dimension d'attente : on patiente comme avant
+                NavCatalog.Planet p = lost != null ? anyPlanet(dim, id) : exitPlanet(dim, id);
+                if (lost != null) {
+                    strand(id, lost);
+                    // Tout ce qui est à bord reste du même système.
+                    for (Entity on : level.getEntities((Entity) null, b.inflate(2), Entity::isAlive)) strand(on.getUUID(), lost);
+                } else unstrand(id);
+                if (SableCompat.warp(sub, lost != null ? deep : space, exitPoint(p, b.getCenter()))) {
+                    cooldown.put(id, now + COOLDOWN_TICKS);
+                    rethiumSince.remove(id);
+                    if (lost != null) RebirthMod.LOGGER.info("Navette « {} » : le vaisseau a quitté {}, sortie dans l'espace profond", SableCompat.name(sub), lost.id);
+                }
+            }
+            List<Entity> leaving = new ArrayList<>();
+            for (Entity ent : level.getAllEntities()) {
+                if (ent.getY() > exitY && ent.isAlive() && !ent.isPassenger() && !ent.isSpectator() && !onCooldown(ent.getUUID(), now)) leaving.add(ent);
+            }
+            for (Entity ent : leaving) {
+                NavCatalog.StarSystem lost = deep == null ? null : leftBehind(dim, ent.getUUID());
+                if (lost == null && jumping()) continue;
+                rethiumSince.remove(ent.getUUID());
+                if (lost != null) {
+                    strand(ent.getUUID(), lost);
+                    send(ent, deep, exitPoint(anyPlanet(dim, ent.getUUID()), ent.position()), now);
+                    if (ent instanceof ServerPlayer pl) pl.sendSystemMessage(Component.translatable("nav.rebirth.stranded", lost.name).withStyle(ChatFormatting.GOLD));
+                    continue;
+                }
+                unstrand(ent.getUUID());
+                NavCatalog.Planet p = exitPlanet(dim, ent.getUUID());
+                if (p == null && ent instanceof ServerPlayer pl) pl.sendSystemMessage(Component.translatable("nav.rebirth.planet_gone").withStyle(ChatFormatting.GOLD));
+                send(ent, space, exitPoint(p, ent.position()), now);
+            }
+        }
+    }
+
+    // =================================================================== Rethium
+
+    private static void rethium(MinecraftServer srv, long now) {
+        ServerLevel level = level(srv, NavCatalog.RETHIUM_DIMENSION);
+        if (level == null) return;
+        int limit = RebirthConfig.RETHIUM_SECONDS.get() * 20;
+        // Navettes : elles explosent
+        for (Object sub : SableCompat.intersecting(level, new AABB(-3.0e7, -2048, -3.0e7, 3.0e7, 4096, 3.0e7))) {
+            UUID id = SableCompat.id(sub);
+            if (id == null) continue;
+            long since = rethiumSince.computeIfAbsent(id, k -> now);
+            if (now - since >= limit) {
+                AABB b = SableCompat.bounds(sub);
+                if (b != null) blast(level, b);
+                rethiumSince.put(id, now + 20L * 3600); // une seule explosion
+            }
+        }
+        // Êtres vivants : compte à rebours puis explosion
+        List<LivingEntity> doomed = new ArrayList<>();
+        for (Entity ent : level.getAllEntities()) {
+            if (!(ent instanceof LivingEntity le) || !le.isAlive() || le.isSpectator()) continue;
+            long since = rethiumSince.computeIfAbsent(ent.getUUID(), k -> now);
+            long left = limit - (now - since);
+            if (left <= 0) doomed.add(le);
+            else if (ent instanceof ServerPlayer p) {
+                p.displayClientMessage(Component.translatable("nav.rebirth.rethium_countdown", (left + 19) / 20)
+                        .withStyle(ChatFormatting.RED, ChatFormatting.BOLD), true);
+            }
+        }
+        for (LivingEntity le : doomed) {
+            level.explode(null, le.getX(), le.getY(), le.getZ(), 6.0f * RETHIUM_BLAST, true, Level.ExplosionInteraction.TNT);
+            le.hurt(level.damageSources().source(RETHIUM_DAMAGE), Float.MAX_VALUE);
+            rethiumSince.remove(le.getUUID());
+        }
+        // Nettoyage : ceux qui sont partis
+        Iterator<Map.Entry<UUID, Long>> it = rethiumSince.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, Long> en = it.next();
+            if (now - en.getValue() > limit + 20L * 7200) it.remove();
+        }
+    }
+
+    /** La coque cède : explosions réparties sur toute la navette. */
+    private static void blast(ServerLevel level, AABB b) {
+        RebirthMod.LOGGER.info("Rethium : explosion d'une navette ({})", b);
+        // Explosion principale ×10, puis la coque est déchiquetée par des charges réparties.
+        Vec3 c = b.getCenter();
+        level.explode(null, c.x, c.y, c.z, 7.0f * RETHIUM_BLAST, true, Level.ExplosionInteraction.TNT);
+        int nx = Math.max(1, (int) Math.ceil(b.getXsize() / 8)), ny = Math.max(1, (int) Math.ceil(b.getYsize() / 8)), nz = Math.max(1, (int) Math.ceil(b.getZsize() / 8));
+        for (int i = 0; i < nx; i++) for (int j = 0; j < ny; j++) for (int k = 0; k < nz; k++) {
+            double x = b.minX + (i + 0.5) * b.getXsize() / nx, y = b.minY + (j + 0.5) * b.getYsize() / ny, z = b.minZ + (k + 0.5) * b.getZsize() / nz;
+            level.explode(null, x, y, z, 7.0f, true, Level.ExplosionInteraction.TNT);
+        }
+        for (Entity e : level.getEntities((Entity) null, b.inflate(4), en -> en instanceof LivingEntity && en.isAlive())) {
+            e.hurt(level.damageSources().source(RETHIUM_DAMAGE), Float.MAX_VALUE);
+        }
+    }
+
+    /** Envoie un joueur sur une planète (admin, tests). */
+    public static boolean visit(ServerPlayer player, NavCatalog.Planet p) {
+        ServerLevel dest = level(player.server, p.dimension);
+        if (dest == null) return false;
+        long now = player.server.getTickCount();
+        putOrigin(player.getUUID(), p.id);
+        if (p.rethium) rethiumSince.put(player.getUUID(), now);
+        send(player, dest, ground(dest, new Vec3(0.5, 0, 0.5)), now);
+        return true;
+    }
+}

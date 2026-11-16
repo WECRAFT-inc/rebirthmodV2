@@ -1,0 +1,1816 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north",
+    "up": "false"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_housing"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "up": "false",
+    "cover": "4"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "up": "false",
+    "cover": "1"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_1"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "up": "false",
+    "cover": "2"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_2"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "up": "false",
+    "cover": "3"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_3"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "up": "true",
+    "cover": "4"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "up": "true",
+    "cover": "1"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_1"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "up": "true",
+    "cover": "2"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_2"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "up": "true",
+    "cover": "3"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_3"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "down": "false",
+    "cover": "4"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_bottom"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "left": "false"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "right": "false"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "up": "false"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_housing",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "up": "false",
+    "cover": "4"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "up": "false",
+    "cover": "1"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "up": "false",
+    "cover": "2"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "up": "false",
+    "cover": "3"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "up": "true",
+    "cover": "4"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "up": "true",
+    "cover": "1"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "up": "true",
+    "cover": "2"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "up": "true",
+    "cover": "3"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "down": "false",
+    "cover": "4"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_bottom",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "left": "false"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "right": "false"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "up": "false"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_housing",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "up": "false",
+    "cover": "4"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "up": "false",
+    "cover": "1"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "up": "false",
+    "cover": "2"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "up": "false",
+    "cover": "3"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_3",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "up": "true",
+    "cover": "4"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "up": "true",
+    "cover": "1"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "up": "true",
+    "cover": "2"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "up": "true",
+    "cover": "3"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_3",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "down": "false",
+    "cover": "4"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_bottom",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "left": "false"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "right": "false"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "up": "false"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_housing",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "up": "false",
+    "cover": "4"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "up": "false",
+    "cover": "1"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "up": "false",
+    "cover": "2"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_2",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "up": "false",
+    "cover": "3"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_3",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "up": "true",
+    "cover": "4"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "up": "true",
+    "cover": "1"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "up": "true",
+    "cover": "2"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_2",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "up": "true",
+    "cover": "3"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_3",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "down": "false",
+    "cover": "4"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_bottom",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "left": "false"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "right": "false"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "up": "false",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_housing",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "4",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "1",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_1",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "2",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_2",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "3",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_3",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "4",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "1",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_1",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "2",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_2",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "3",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_3",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "down": "false",
+    "cover": "4",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_bottom",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "left": "false",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_left",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "right": "false",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_right",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "up": "false",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_housing",
+    "x": 270,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "4",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top",
+    "x": 270,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "1",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_1",
+    "x": 270,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "2",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_2",
+    "x": 270,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "3",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_3",
+    "x": 270,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "4",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full",
+    "x": 270,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "1",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_1",
+    "x": 270,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "2",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_2",
+    "x": 270,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "3",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_3",
+    "x": 270,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "down": "false",
+    "cover": "4",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_bottom",
+    "x": 270,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "left": "false",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_left",
+    "x": 270,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "right": "false",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_right",
+    "x": 270,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "up": "false",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_housing",
+    "x": 270,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "4",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top",
+    "x": 270,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "1",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_1",
+    "x": 270,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "2",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_2",
+    "x": 270,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "3",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_3",
+    "x": 270,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "4",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full",
+    "x": 270,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "1",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_1",
+    "x": 270,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "2",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_2",
+    "x": 270,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "3",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_3",
+    "x": 270,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "down": "false",
+    "cover": "4",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_bottom",
+    "x": 270,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "left": "false",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_left",
+    "x": 270,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "right": "false",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_right",
+    "x": 270,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "up": "false",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_housing",
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "4",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top",
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "1",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_1",
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "2",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_2",
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "false",
+    "cover": "3",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_3",
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "4",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full",
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "1",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_1",
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "2",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_2",
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "up": "true",
+    "cover": "3",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_3",
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "open": "false",
+    "down": "false",
+    "cover": "4",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_bottom",
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "left": "false",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_left",
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "right": "false",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_right",
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "up": "false",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_housing",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "4",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "1",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_1",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "2",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_2",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "3",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_3",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "4",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "1",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_1",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "2",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_2",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "3",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_3",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "down": "false",
+    "cover": "4",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_bottom",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "left": "false",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_left",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "right": "false",
+    "roll": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_right",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "up": "false",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_housing",
+    "x": 90,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "4",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top",
+    "x": 90,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "1",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_1",
+    "x": 90,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "2",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_2",
+    "x": 90,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "3",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_3",
+    "x": 90,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "4",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full",
+    "x": 90,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "1",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_1",
+    "x": 90,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "2",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_2",
+    "x": 90,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "3",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_3",
+    "x": 90,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "down": "false",
+    "cover": "4",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_bottom",
+    "x": 90,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "left": "false",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_left",
+    "x": 90,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "right": "false",
+    "roll": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_right",
+    "x": 90,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "up": "false",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_housing",
+    "x": 90,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "4",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top",
+    "x": 90,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "1",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_1",
+    "x": 90,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "2",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_2",
+    "x": 90,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "3",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_3",
+    "x": 90,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "4",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full",
+    "x": 90,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "1",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_1",
+    "x": 90,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "2",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_2",
+    "x": 90,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "3",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_3",
+    "x": 90,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "down": "false",
+    "cover": "4",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_bottom",
+    "x": 90,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "left": "false",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_left",
+    "x": 90,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "right": "false",
+    "roll": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_right",
+    "x": 90,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "up": "false",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_housing",
+    "x": 90,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "4",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top",
+    "x": 90,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "1",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_1",
+    "x": 90,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "2",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_2",
+    "x": 90,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "false",
+    "cover": "3",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_top_3",
+    "x": 90,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "4",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full",
+    "x": 90,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "1",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_1",
+    "x": 90,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "2",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_2",
+    "x": 90,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "up": "true",
+    "cover": "3",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_slats_full_3",
+    "x": 90,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "open": "false",
+    "down": "false",
+    "cover": "4",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_bottom",
+    "x": 90,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "left": "false",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_left",
+    "x": 90,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "right": "false",
+    "roll": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/exterior_shutter_rail_right",
+    "x": 90,
+    "y": 270
+   }
+  }
+ ]
+}

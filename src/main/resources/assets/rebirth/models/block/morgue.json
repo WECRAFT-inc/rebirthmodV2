@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "rebirth:block/morgue_front",
+    "side": "rebirth:block/morgue_side",
+    "top": "rebirth:block/morgue_side"
+  }
+}

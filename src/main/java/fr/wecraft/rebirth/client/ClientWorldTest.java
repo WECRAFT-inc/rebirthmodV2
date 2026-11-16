@@ -1,0 +1,293 @@
+package fr.wecraft.rebirth.client;
+
+import java.util.Base64;
+
+import org.joml.Vector3f;
+
+import com.mojang.blaze3d.platform.NativeImage;
+
+import fr.wecraft.rebirth.RebirthMod;
+import fr.wecraft.rebirth.gravity.GravityZone;
+import fr.wecraft.rebirth.gravity.GravityZoneManager;
+import fr.wecraft.rebirth.gravitycore.api.GravityChangerAPI;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Test visuel CI : crée un monde, construit une pièce aux murs de couleurs différentes, met la gravité vers le mur
+ * nord et capture l'écran à plusieurs moments. Les captures sont écrites en base64 dans le journal
+ * (lignes REBIRTH_SHOT) avec l'orientation de la caméra, pour être analysées hors du jeu.
+ */
+public final class ClientWorldTest {
+    /** La pièce de test est décalée pour ne pas écraser le sas d'apparition. */
+    private static final int OX = 30;
+    private static boolean started;
+    private static int ticks = -1;
+
+    /** Lance la création du monde de test (depuis l'écran titre). */
+    public static void start(Minecraft mc) {
+        started = true;
+        LevelSettings settings = new LevelSettings("rebirth_selftest", GameType.CREATIVE, false, Difficulty.PEACEFUL,
+                true, new GameRules(), WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows().createFreshLevel("rebirth_selftest", settings, new WorldOptions(1L, false, false),
+                WorldPresets::createNormalWorldDimensions, mc.screen);
+    }
+
+    public static boolean isRunning() {
+        return started;
+    }
+
+    /** Appelé à chaque tick client une fois le test lancé. */
+    public static void tick(Minecraft mc) {
+        if (mc.level == null || mc.player == null) return;
+        ticks++;
+        MinecraftServer server = mc.getSingleplayerServer();
+        if (server == null) return;
+        switch (ticks) {
+            case 40 -> server.execute(() -> buildRoom(server));
+            case 80 -> capture(mc, "1_normal");
+            case 90 -> server.execute(() -> GravityZoneManager.get(server.overworld()).put(server.overworld(),
+                    GravityZone.of("selftest_wall", new BlockPos(OX - 4, 96, -4), new BlockPos(OX + 4, 105, 4), new Vec3(0, 0, -1), 1.0)));
+            case 100 -> capture(mc, "2_falling");
+            case 180 -> capture(mc, "3_landed");
+            case 190 -> mc.player.setXRot(70.0F);
+            case 200 -> capture(mc, "4_look_down");
+            case 210 -> {
+                mc.player.setXRot(0.0F);
+                mc.player.setYRot(90.0F);
+            }
+            case 220 -> capture(mc, "5_turned");
+            case 230 -> {
+                RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK world");
+                fr.wecraft.rebirth.client.wiki.WikiScreen.open("giant_machines");
+            }
+            case 250 -> {
+                capture(mc, "6_wiki");
+                int n = fr.wecraft.rebirth.client.wiki.WikiData.entries().size();
+                boolean page = mc.screen instanceof fr.wecraft.rebirth.client.wiki.WikiScreen w && w.current() != null
+                        && "giant_machines".equals(w.current().id());
+                if (n >= 20 && page) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK wiki entries={}", n);
+                else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL wiki entries={} page={}", n, page);
+                fr.wecraft.rebirth.client.wiki.WikiScreen.open("survival_loop");
+            }
+            case 262 -> capture(mc, "7_wiki_loop");
+            case 270 -> {
+                mc.setScreen(null);
+                // Vue sur la Terre (système solaire, planète de départ) depuis l'espace
+                server.execute(() -> {
+                    ServerPlayer pl = server.getPlayerList().getPlayers().get(0);
+                    pl.getAbilities().flying = true;
+                    pl.onUpdateAbilities();
+                    pl.teleportTo(server.overworld(), 1100.5, 100.0, 0.5, -161.6F, 2.0F); // Mercure, catalogue v2
+                });
+            }
+            case 300 -> {
+                var vis = fr.wecraft.rebirth.nav.ClientPlanets.current.planets();
+                int stars = (int) vis.stream().filter(v -> "star".equals(v.style())).count(), n = vis.size() - stars;
+                capture(mc, "8_planet");
+                if (n == 8 && stars >= 1) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK planets count={} stars={}", n, stars);
+                else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL planets count={} stars={}", n, stars);
+            }
+            case 310 -> server.execute(() -> buildScreens(server));
+            case 370 -> {
+                capture(mc, "9_screens");
+                RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK screens_client mcef={}", fr.wecraft.rebirth.client.screen.ClientScreens.mcefPresent());
+            }
+            case 375 -> server.execute(() -> buildDoors(server));
+            case 386 -> capture(mc, "10_doors");
+            case 388 -> fr.wecraft.rebirth.client.identity.ClientIdentity.onPanel("menu",
+                    "{\"rp\":\"Lt. Ada Okafor\",\"offers\":1,\"worn\":{\"serial\":4217,\"name\":\"Ada Okafor\",\"own\":true,\"valid\":true},"
+                    + "\"chips\":[{\"serial\":4217,\"name\":\"Ada Okafor\"},{\"serial\":1093,\"name\":\"Marc Venn\"}],\"near\":[{\"name\":\"Marc Venn\"}],\"tickets\":[]}");
+            case 390 -> RebirthMod.LOGGER.info("REBIRTH_STATE menu screen={}", mc.screen == null ? "aucun" : mc.screen.getClass().getSimpleName());
+            case 400 -> capture(mc, "11_menu");
+            case 406 -> { mc.setScreen(null); server.execute(() -> buildFittings(server)); }
+            case 424 -> capture(mc, "12_fittings");
+            case 426 -> {
+                // Emplacement « puce » en créatif : le client envoie l'emplacement, le serveur doit le garder.
+                net.minecraft.world.item.ItemStack chip = new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.CHIP.get());
+                mc.gameMode.handleCreativeModeItemAdd(chip, fr.wecraft.rebirth.health.Gear.firstMenuSlot + fr.wecraft.rebirth.health.Gear.CHIP);
+            }
+            case 429 -> server.execute(() -> {
+                var sp = server.getPlayerList().getPlayers().get(0);
+                boolean ok = !fr.wecraft.rebirth.health.Gear.chip(sp).isEmpty();
+                if (ok) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK gearslot");
+                else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL gearslot : la puce posée en créatif n'est pas arrivée côté serveur");
+            });
+            case 434 -> mc.stop();
+            default -> {}
+        }
+    }
+
+    /** Mur avec une porte 4×3 qui s'ouvre et une trappe 1×1. */
+    private static void buildDoors(net.minecraft.server.MinecraftServer server) {
+        net.minecraft.server.level.ServerLevel lvl = server.overworld();
+        int z = 614, y = 116;
+        for (int x = 893; x <= 907; x++)
+            for (int yy = y - 1; yy <= y + 5; yy++) {
+                net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(x, yy, z);
+                lvl.setBlock(p, ((x + yy) % 4 == 0 ? net.minecraft.world.level.block.Blocks.SEA_LANTERN : net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ).defaultBlockState(), 3);
+            }
+        for (int x = 893; x <= 907; x++) for (int zz = z; zz <= z + 8; zz++)
+            lvl.setBlock(new net.minecraft.core.BlockPos(x, y - 1, zz), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 3);
+        for (int x = 898; x <= 901; x++) for (int yy = y; yy <= y + 2; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        fr.wecraft.rebirth.door.PressureDoorBlockEntity d = fr.wecraft.rebirth.door.Doors.placeForTest(lvl, new net.minecraft.core.BlockPos(898, y, z), 4, 3,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP);
+        d.setOpen(true);
+        lvl.setBlock(new net.minecraft.core.BlockPos(904, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        fr.wecraft.rebirth.door.Doors.placeForTest(lvl, new net.minecraft.core.BlockPos(904, y, z), 1, 1,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP);
+        ServerPlayer pl = server.getPlayerList().getPlayers().get(0);
+        pl.teleportTo(lvl, 900.0, y, z + 7.5, 180.0F, 5.0F);
+    }
+
+    /** Fenêtres à rideaux extérieurs (un tablier fermé 3×2, un ouvert 2×2), un interrupteur, une table d'autopsie occupée. */
+    private static void buildFittings(net.minecraft.server.MinecraftServer server) {
+        net.minecraft.server.level.ServerLevel lvl = server.overworld();
+        int z = 640, y = 116;
+        for (int x = 893; x <= 907; x++) {
+            for (int yy = y - 1; yy <= y + 5; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 3);
+            for (int zz = z; zz <= z + 8; zz++) lvl.setBlock(new net.minecraft.core.BlockPos(x, y - 1, zz), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 3);
+            for (int zz = z + 1; zz <= z + 8; zz++) for (int yy = y; yy <= y + 5; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, zz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        }
+        java.util.List<net.minecraft.core.BlockPos> sh = new java.util.ArrayList<>();
+        for (int x = 895; x <= 897; x++) for (int yy = y + 1; yy <= y + 2; yy++) sh.add(new net.minecraft.core.BlockPos(x, yy, z));
+        for (int x = 902; x <= 903; x++) for (int yy = y + 1; yy <= y + 2; yy++) sh.add(new net.minecraft.core.BlockPos(x, yy, z));
+        for (var w : sh) {
+            lvl.setBlock(w, net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState(), 3);
+            lvl.setBlock(w.south(), fr.wecraft.rebirth.registry.ModBlocks.EXTERIOR_SHUTTER.get().defaultBlockState()
+                    .setValue(fr.wecraft.rebirth.local.ExteriorShutterBlock.FACING, net.minecraft.core.Direction.SOUTH)
+                    .setValue(fr.wecraft.rebirth.local.ExteriorShutterBlock.OPEN, w.getX() > 900), 3);
+        }
+        for (var w : sh) { var p = w.south(); lvl.setBlock(p, fr.wecraft.rebirth.local.ExteriorShutterBlock.connect(lvl, p, lvl.getBlockState(p)), 3); }
+        // Verrière au sol : rideau posé à plat (vers le haut), caisson côté nord
+        java.util.List<net.minecraft.core.BlockPos> flat = new java.util.ArrayList<>();
+        for (int x = 898; x <= 901; x++) for (int zz = z + 5; zz <= z + 6; zz++) flat.add(new net.minecraft.core.BlockPos(x, y, zz));
+        for (var p : flat) {
+            lvl.setBlock(p.below(), net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState(), 3);
+            lvl.setBlock(p, fr.wecraft.rebirth.registry.ModBlocks.EXTERIOR_SHUTTER.get().defaultBlockState()
+                    .setValue(fr.wecraft.rebirth.local.ExteriorShutterBlock.FACING, net.minecraft.core.Direction.UP)
+                    .setValue(fr.wecraft.rebirth.local.ExteriorShutterBlock.ROLL, net.minecraft.core.Direction.NORTH)
+                    .setValue(fr.wecraft.rebirth.local.ExteriorShutterBlock.COVER, p.getX() >= 900 ? 2 : 4), 3);
+        }
+        for (var p : flat) lvl.setBlock(p, fr.wecraft.rebirth.local.ExteriorShutterBlock.connect(lvl, p, lvl.getBlockState(p)), 3);
+        lvl.setBlock(new net.minecraft.core.BlockPos(900, y + 1, z + 1), fr.wecraft.rebirth.registry.ModBlocks.LIGHT_SWITCH.get().defaultBlockState()
+                .setValue(fr.wecraft.rebirth.local.LightSwitchBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+        var t = fr.wecraft.rebirth.registry.ModBlocks.AUTOPSY_TABLE.get().defaultBlockState()
+                .setValue(fr.wecraft.rebirth.coroner.AutopsyTableBlock.FACING, net.minecraft.core.Direction.EAST)
+                .setValue(fr.wecraft.rebirth.coroner.AutopsyTableBlock.OCCUPIED, true);
+        lvl.setBlock(new net.minecraft.core.BlockPos(898, y, z + 3), t.setValue(fr.wecraft.rebirth.coroner.AutopsyTableBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT), 3);
+        lvl.setBlock(new net.minecraft.core.BlockPos(899, y, z + 3), t.setValue(fr.wecraft.rebirth.coroner.AutopsyTableBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD), 3);
+        ServerPlayer pl = server.getPlayerList().getPlayers().get(0);
+        pl.teleportTo(lvl, 900.0, y + 0.5, z + 8.5, 180.0F, 12.0F);
+    }
+
+    /** Mur d'écrans (4×2 avec texte de relais, écran plat, écran transparent sur fond de pierre) face au joueur. */
+    private static void buildScreens(net.minecraft.server.MinecraftServer server) {
+        net.minecraft.server.level.ServerLevel lvl = server.overworld();
+        int z = 595, y = 118, dx = 900 - 3000;
+        for (int x = 2993 + dx; x <= 3005 + dx; x++)
+            for (int yy = y - 2; yy <= y + 3; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, z - 1), ((x + yy) % 3 == 0 ? net.minecraft.world.level.block.Blocks.SEA_LANTERN : net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ).defaultBlockState(), 3);
+        java.util.function.BiConsumer<net.minecraft.core.BlockPos, net.minecraft.world.level.block.Block> put = (p, b) ->
+                lvl.setBlock(p, b.defaultBlockState().setValue(fr.wecraft.rebirth.screen.ScreenBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+        for (int x = 2998 + dx; x <= 3001 + dx; x++)
+            for (int yy = y; yy <= y + 1; yy++) put.accept(new net.minecraft.core.BlockPos(x, yy, z), fr.wecraft.rebirth.registry.ModBlocks.SCREEN.get());
+        put.accept(new net.minecraft.core.BlockPos(3003 + dx, y + 1, z), fr.wecraft.rebirth.registry.ModBlocks.FLATSCREEN.get());
+        put.accept(new net.minecraft.core.BlockPos(2995 + dx, y + 1, z), fr.wecraft.rebirth.registry.ModBlocks.TRANSPARENT_SCREEN.get());
+        put.accept(new net.minecraft.core.BlockPos(2996 + dx, y + 1, z), fr.wecraft.rebirth.registry.ModBlocks.TRANSPARENT_SCREEN.get());
+        fr.wecraft.rebirth.screen.ScreenFormation.recompute(lvl, new net.minecraft.core.BlockPos(2998 + dx, y, z));
+        fr.wecraft.rebirth.screen.ScreenFormation.recompute(lvl, new net.minecraft.core.BlockPos(3003 + dx, y + 1, z));
+        fr.wecraft.rebirth.screen.ScreenFormation.recompute(lvl, new net.minecraft.core.BlockPos(2995 + dx, y + 1, z));
+        net.minecraft.core.BlockPos relay = new net.minecraft.core.BlockPos(3000 + dx, y - 1, z + 1);
+        lvl.setBlock(relay, fr.wecraft.rebirth.registry.ModBlocks.SCREEN_RELAY.get().defaultBlockState(), 3);
+        if (lvl.getBlockEntity(relay) instanceof fr.wecraft.rebirth.screen.ScreenRelayBlockEntity r) {
+            r.toggleScreen(new net.minecraft.core.BlockPos(2999 + dx, y, z));
+            r.setMode("text", "", "SAUT HYPERSPATIAL DANS 30 s\nAccrochez-vous", "");
+        }
+        ServerPlayer pl = server.getPlayerList().getPlayers().get(0);
+        pl.teleportTo(lvl, 900.0, y - 0.5, z + 6.5, 180.0F, 0.0F);
+    }
+
+    /**
+     * Pièce intérieure x,z ∈ [-4,4], y ∈ [96,105]. Sol (y=95) planches, plafond laine blanche, mur nord pierre,
+     * sud verre, est laine rouge, ouest laine bleue : chaque direction est reconnaissable sur les captures.
+     */
+    private static void buildRoom(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        for (int x = OX - 5; x <= OX + 5; x++) {
+            for (int y = 95; y <= 106; y++) {
+                for (int z = -5; z <= 5; z++) {
+                    BlockState state;
+                    if (y == 95) state = Blocks.OAK_PLANKS.defaultBlockState();
+                    else if (y == 106) state = Blocks.WHITE_WOOL.defaultBlockState();
+                    else if (z == -5) state = Blocks.STONE.defaultBlockState();
+                    else if (z == 5) state = Blocks.GLASS.defaultBlockState();
+                    else if (x == OX + 5) state = Blocks.RED_WOOL.defaultBlockState();
+                    else if (x == OX - 5) state = Blocks.BLUE_WOOL.defaultBlockState();
+                    else state = Blocks.AIR.defaultBlockState();
+                    level.setBlock(new BlockPos(x, y, z), state, Block.UPDATE_ALL);
+                }
+            }
+        }
+        level.setBlock(new BlockPos(OX, 101, -5), Blocks.GLOWSTONE.defaultBlockState(), Block.UPDATE_ALL);
+        ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+        player.getAbilities().flying = false;
+        player.onUpdateAbilities();
+        player.teleportTo(level, OX + 0.5, 96.0, 0.5, 180.0F, 0.0F);
+    }
+
+    private static void capture(Minecraft mc, String name) {
+        Camera camera = mc.gameRenderer.getMainCamera();
+        Vector3f look = camera.getLookVector(), up = camera.getUpVector();
+        RebirthMod.LOGGER.info("REBIRTH_STATE {} gravity={} pos={} onGround={} yRot={} xRot={} look=({},{},{}) up=({},{},{})",
+                name, GravityChangerAPI.getGravityDirection(mc.player), mc.player.position(), mc.player.onGround(),
+                mc.player.getYRot(), mc.player.getXRot(), r(look.x), r(look.y), r(look.z), r(up.x), r(up.y), r(up.z));
+        try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            // Luminosité moyenne (zone centrale, hors HUD) : une vue « dans le mur » est quasi noire
+            long sum = 0;
+            int count = 0;
+            for (int y = image.getHeight() / 4; y < image.getHeight() * 3 / 4; y += 4) {
+                for (int x = image.getWidth() / 4; x < image.getWidth() * 3 / 4; x += 4) {
+                    int c = image.getPixelRGBA(x, y);
+                    sum += (c & 0xFF) + ((c >> 8) & 0xFF) + ((c >> 16) & 0xFF);
+                    count += 3;
+                }
+            }
+            double luminance = count == 0 ? 0 : sum / (double) count;
+            boolean mustBeLit = !name.startsWith("2_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu");
+            if (mustBeLit && luminance < 25) {
+                RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL view {} trop sombre (luminosité {})", name, Math.round(luminance));
+            } else {
+                RebirthMod.LOGGER.info("REBIRTH_VIEW {} luminosité={}", name, Math.round(luminance));
+            }
+            String data = Base64.getEncoder().encodeToString(image.asByteArray());
+            int chunk = 6000, n = (data.length() + chunk - 1) / chunk;
+            for (int i = 0; i < n; i++) {
+                RebirthMod.LOGGER.info("REBIRTH_SHOT {} {} {} {}", name, i, n, data.substring(i * chunk, Math.min(data.length(), (i + 1) * chunk)));
+            }
+        } catch (Exception e) {
+            RebirthMod.LOGGER.error("Capture impossible", e);
+        }
+    }
+
+    private static String r(float v) {
+        return String.format(java.util.Locale.ROOT, "%.2f", v);
+    }
+
+    private ClientWorldTest() {}
+}

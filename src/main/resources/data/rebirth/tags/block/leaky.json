@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:leaves",
+    "minecraft:iron_bars",
+    "minecraft:scaffolding",
+    "minecraft:chain"
+  ]
+}

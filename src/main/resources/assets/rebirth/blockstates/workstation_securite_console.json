@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/workstation_securite_console"
+  },
+  "facing=east": {
+   "model": "rebirth:block/workstation_securite_console",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/workstation_securite_console",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/workstation_securite_console",
+   "y": 270
+  }
+ }
+}

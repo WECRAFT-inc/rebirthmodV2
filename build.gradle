@@ -1,0 +1,130 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'idea'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        configureEach {
+            // Auto-test CI : ./gradlew runServer -Prebirth.selftest=true
+            def selftest = (project.findProperty('rebirth.selftest') ?: 'false').toString()
+            systemProperty 'rebirth.selftest', selftest
+            // En auto-test, Mixin exporte les classes transformées pour vérifier chaque injection (tools/check_mixins.py)
+            systemProperty 'mixin.debug.export', selftest
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+// API minimale de Refurbished Furniture (signatures seulement) : sert à compiler la compatibilité,
+// n'est jamais incluse dans le .jar ni chargée en jeu (le vrai mod fournit ces classes s'il est installé).
+sourceSets {
+    rfstubs
+}
+neoForge.addModdingDependenciesTo(sourceSets.rfstubs)
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = "https://api.modrinth.com/maven" } }
+        filter { includeGroup "maven.modrinth" }
+    }
+    exclusiveContent {
+        forRepository { maven { url = "https://maven.maxhenkel.de/repository/public" } }
+        filter { includeGroup "de.maxhenkel.voicechat" }
+    }
+}
+
+dependencies {
+    // Aucune dépendance obligatoire : l'énergie (FE) et les fluides passent par les
+    // capabilities standard de NeoForge, ce qui couvre Create (pompes/tuyaux),
+    // Mekanism, Thermal, Immersive Engineering, etc.
+
+    // Lithium présent dans les parties de test (CI) : vérifie la compatibilité des mixins à chaque build.
+    // Uniquement à l'exécution en développement : n'est pas inclus dans le .jar.
+    runtimeOnly "maven.modrinth:lithium:mc1.21.1-0.15.4-neoforge"
+
+    // Compatibilités facultatives, compilées mais jamais exigées en jeu :
+    // MCEF (navigateur intégré des écrans et ordinateurs) et Refurbished Furniture (ordinateurs de MrCrayfish).
+    compileOnly "maven.modrinth:mcef:euXLgkSB"
+    // Simple Voice Chat (facultatif) : micros et messages dans les haut-parleurs.
+    compileOnly "de.maxhenkel.voicechat:voicechat-api:2.5.0"
+    compileOnly sourceSets.rfstubs.output
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+
+// Catalogue de navigation par défaut : source unique partagée avec le Meridian (site + Worker)
+tasks.named('processResources', ProcessResources) {
+    from(file('meridian/shared/nav-default.json')) {
+        into 'data/rebirth/nav'
+        rename { 'default.json' }
+    }
+}

@@ -1,0 +1,142 @@
+package fr.wecraft.rebirth.client.chip;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import fr.wecraft.rebirth.chip.ChipData;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.util.FormattedCharSequence;
+
+import static fr.wecraft.rebirth.client.chip.ChipUi.*;
+
+/** Surimpression de la puce : horloge et quart, alertes, appels, GPS (modèle 3D du vaisseau), canaux. */
+public class ChipHud implements LayeredDraw.Layer {
+    static final int W = 172;
+
+    @Override
+    public void render(GuiGraphics g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui || !ClientChip.overlay() || mc.screen instanceof ChipScreen) return;
+        float time = (mc.player.tickCount + delta.getGameTimeDeltaPartialTick(false)) / 20f;
+        int x = g.guiWidth() - W - 8, y = 8;
+        if (!ChipCams.pinned.isEmpty()) {
+            int ch = W * 54 / 96;
+            panel(g, x - 3, g.guiHeight() - ch - 14, W + 6, ch + 6, AMB);
+            ChipCams.draw(g, ChipCams.pinned, x, g.guiHeight() - ch - 11, W, ch);
+        }
+        JsonObject d = ClientChip.data;
+        boolean chip = ChipData.bool(d, "chip");
+        ClientChip.Clock c = ClientChip.clock();
+
+        // ---- en-tête : puce, nom, heure, phase, quart
+        int h = chip ? 52 : 40;
+        panel(g, x, y, W, h, CY);
+        icon(g, Icon.CHIP, x + 6, y + 6, CY);
+        caps(g, "Puce", x + 18, y + 6, CY);
+        JsonObject me = ClientChip.me();
+        String name = chip ? ChipData.str(me, "n", "") : "Aucune puce valide";
+        text(g, trim(name, W - 70), x + 18, y + 14, chip ? TXT : RED);
+        g.pose().pushPose(); g.pose().translate(x + W - 6 - Math.round(font().width(c.time()) * 1.5f), y + 6, 0); g.pose().scale(1.5f, 1.5f, 1);
+        g.drawString(font(), c.time(), 0, 0, TXT, false); g.pose().popPose();
+        dot(g, x + 7, y + 27, c.color());
+        caps(g, c.phase(), x + 14, y + 26, c.color());
+        if (chip) {
+            small(g, trim(c.shift() + (c.cycle().isEmpty() ? "" : " · " + c.cycle()), Math.round((W - 12) / 0.75f)), x + 6, y + 36, MUTED);
+            bar(g, x + 6, y + 44, W - 12, 3, c.onDuty() ? 1 - c.frac() : 0, c.onDuty() ? (c.frac() > 0.9f ? AMB : CY) : FAINT);
+        }
+        y += h + 5;
+        if (!chip) { hints(g, x, y); return; }
+
+        // ---- mobilisations
+        for (JsonElement e : ClientChip.arr("mob")) {
+            JsonObject m = e.getAsJsonObject();
+            boolean acked = ChipData.bool(m, "acked");
+            int col = acked ? AMB : ((int) (time * 3) % 2 == 0 ? RED : 0xFFB02020);
+            var lines = wrap(ChipData.str(m, "text", ""), W - 14);
+            int hh = 22 + lines.size() * 10 + (acked ? 0 : 8);
+            panel(g, x, y, W, hh, col);
+            if (!acked) g.fill(x + 1, y + 1, x + W - 1, y + hh - 1, 0x30FF2020);
+            icon(g, Icon.ALERT, x + 6, y + 5, col);
+            caps(g, acked ? "Mobilisation · réponse envoyée" : "Mobilisation", x + 18, y + 6, col);
+            int ly = y + 17;
+            for (FormattedCharSequence l : lines) { g.drawString(font(), l, x + 6, ly, TXT, false); ly += 10; }
+            if (!acked) small(g, "[" + key(ClientChip.MENU_KEY) + "] répondre « J'arrive »", x + 6, y + hh - 9, MUTED);
+            y += hh + 5;
+        }
+        // ---- appels
+        for (JsonElement e : ClientChip.arr("calls")) {
+            JsonObject k = e.getAsJsonObject();
+            String st = ChipData.str(k, "state", "");
+            boolean ring = st.equals("in");
+            int col = ring ? ((int) (time * 2) % 2 == 0 ? AMB : 0xFFB07A20) : st.equals("active") ? GREEN : CY;
+            panel(g, x, y, W, 30, col);
+            icon(g, Icon.PHONE, x + 6, y + 6, col);
+            caps(g, switch (st) { case "in" -> "Appel entrant"; case "out" -> "Appel en cours…"; case "queue" -> "Attente du standard"; default -> "En communication"; }, x + 18, y + 7, col);
+            text(g, trim(ChipData.str(k, "peer", ""), W - 14), x + 6, y + 17, TXT);
+            if (st.equals("active")) small(g, since(ChipData.str(k, "t", "0")), x + W - 28, y + 7, MUTED);
+            y += 35;
+        }
+        JsonArray board = ClientChip.arr("board");
+        if (!board.isEmpty()) {
+            panel(g, x, y, W, 18, AMB);
+            icon(g, Icon.PHONE, x + 6, y + 5, AMB);
+            caps(g, "Standard · " + board.size() + " en attente", x + 18, y + 6, AMB);
+            y += 23;
+        }
+        // ---- GPS
+        if (ClientChip.gpsActive()) {
+            int vh = 104;
+            panel(g, x, y, W, vh + 26, CY);
+            icon(g, Icon.PIN, x + 6, y + 5, CY);
+            caps(g, "GPS", x + 18, y + 6, CY);
+            text(g, trim(ClientChip.gpsTarget, W - 50), x + 38, y + 4, TXT);
+            if (!ClientChip.gpsStatus.isEmpty()) small(g, trim(ClientChip.gpsStatus, Math.round((W - 12) / 0.75f)), x + 6, y + 15, AMB);
+            Ship3D.render(g, x + 3, y + 23, W - 6, vh, mc.player.getYRot(), 52, 1f,
+                    mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), ClientChip.path, time);
+            y += vh + 31;
+        }
+        // ---- canaux
+        y = channel(g, x, y, "Canal général", ClientChip.arr("general"), 2);
+        if (ChipData.bool(me, "crew")) y = channel(g, x, y, "Canal équipage", ClientChip.arr("crew"), 2);
+        hints(g, x, y);
+    }
+
+    private static void hints(GuiGraphics g, int x, int y) {
+        String s = "[" + key(ClientChip.MENU_KEY) + "] commandes   [" + key(ClientChip.OVERLAY_KEY) + "] masquer";
+        small(g, s, x + W - smallWidth(s), y, FAINT);
+    }
+
+    private static int channel(GuiGraphics g, int x, int y, String title, JsonArray msgs, int max) {
+        if (msgs.isEmpty()) return y;
+        int n = Math.min(max, msgs.size());
+        java.util.List<Object[]> rows = new java.util.ArrayList<>();
+        int hh = 16;
+        for (int i = msgs.size() - n; i < msgs.size(); i++) {
+            JsonObject m = msgs.get(i).getAsJsonObject();
+            var l = wrap(ChipData.str(m, "text", ""), W - 14);
+            if (l.size() > 3) l = l.subList(0, 3);
+            rows.add(new Object[]{ChipData.str(m, "from", ""), l});
+            hh += 9 + l.size() * 10;
+        }
+        panel(g, x, y, W, hh, CY_DIM);
+        icon(g, Icon.CHAT, x + 6, y + 5, CY_DIM);
+        caps(g, title, x + 18, y + 6, CY_DIM);
+        int ly = y + 16;
+        for (Object[] r : rows) {
+            small(g, (String) r[0], x + 6, ly, CY); ly += 9;
+            @SuppressWarnings("unchecked") java.util.List<FormattedCharSequence> l = (java.util.List<FormattedCharSequence>) r[1];
+            for (FormattedCharSequence s : l) { g.drawString(font(), s, x + 6, ly, TXT, false); ly += 10; }
+        }
+        return y + hh + 5;
+    }
+
+    /** Durée d'un appel en cours. */
+    static String since(String t) {
+        try { long s = Math.max(0, (System.currentTimeMillis() - Long.parseLong(t)) / 1000); return String.format("%02d:%02d", s / 60, s % 60); }
+        catch (Exception e) { return ""; }
+    }
+}

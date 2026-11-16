@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "rebirth:block/depressurizer_off"
+    },
+    "powered=true": {
+      "model": "rebirth:block/depressurizer_on"
+    }
+  }
+}

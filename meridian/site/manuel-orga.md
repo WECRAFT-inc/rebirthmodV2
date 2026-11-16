@@ -1,0 +1,371 @@
+# Meridian III — Manuel de fonctionnement et inventaire du mod Rebirth
+
+## Le vaisseau en une page
+
+Le Meridian III fonctionne seul au début de l'aventure : la salle des machines est réglée pour que tout roule tant que personne n'y touche. Ce manuel explique aux ingénieurs comment chaque système marche, comment il tombe en panne et comment le relancer, puis inventorie tout ce que le mod Rebirth ajoute.
+
+- **Meridian** désigne le vaisseau et sa console d'administration (site web et écrans de bord).
+- **A.T.L.A.S.** (Alterra Tactical Life-support & Adaptive System) est l'ordinateur de bord : il surveille, journalise et exécute les ordres donnés depuis la console.
+- Le vaisseau est découpé en **ponts**, chaque pont en **pièces** (compartiments étanches). Une salle des machines centrale produit le courant, l'air, le climat ; une salle dédiée abrite le générateur de gravité.
+- Les joueurs ne construisent pas les systèmes : ils les **exploitent, les dérèglent et les réparent**. Chaque bloc montre son état au clic droit.
+
+Conventions : *clic* = clic droit ; *accroupi + clic* = maj + clic droit ; les puissances sont en watts (W, kW, MW), les pressions en kPa (101,3 kPa = air normal).
+
+## Énergie
+
+Le réacteur à fusion produit 2,5 MW pour tout le vaisseau ; tout le reste consomme, et si la demande dépasse l'offre, les plombs de pont sautent et seule la survie reste alimentée.
+
+### Production
+
+| Machine | Taille | Puissance | Remarques |
+| --- | --- | --- | --- |
+| Réacteur à fusion | 5×5×5 | 2,5 MW | Brûle de l'hydrogène (ports sur les flancs), montée en régime lente |
+| Pile à combustible de secours | 3×3×2 | 250 kW | H₂ à gauche, O₂ à droite ; prend le relais après la production principale |
+| Banc de batteries | 3×3×2 | ±400 kW, 720 MJ | Se charge avec le surplus, absorbe les pointes |
+| Convertisseur FE | 1 bloc | 1 FE/t = 50 W | Passerelle avec les mods à énergie FE, dans les deux sens |
+
+### Compteurs
+
+- **Compteur de pont** : un par pont. Tout appareil du pont s'y rattache automatiquement.
+- **Compteur de pièce** (facultatif) : les appareils de la pièce s'y rattachent plutôt qu'au compteur de pont.
+- Aucun câble, aucun branchement : un appareil posé est rattaché tout seul. Clic sur un compteur : production, demande, appareils rattachés.
+- Tout consomme : lumières (12 W), portes (25 W au repos, 1,5 kW en mouvement, 6 kW pour une grande), établis, fours, écrans, ordinateurs, machines.
+- Chaque appareil a un bouton **⏻ Éteindre / Allumer** dans le bandeau en haut de son interface, ou dans le chat (/courant).
+
+### Délestage et survie
+
+Quand demande > production + décharge des batteries, A.T.L.A.S. fait sauter les plombs des ponts qui portent de la charge non vitale. Restent alimentés :
+
+- l'air (électrolyseur, recycleur, climatisation, grilles, compresseurs, condenseur) ;
+- les lumières, qui passent au **rouge** ;
+- les portes, ordinateurs, postes de travail, écrans, relais, haut-parleurs, micros, liaison com ;
+- les tables de craft ;
+- la chaîne du carburant (catalyseur à ergol, craqueur d'ammoniac) et la gravité ;
+- la sécurité incendie et les panneaux de sas.
+
+Pour relancer :
+
+1. Éteindre des appareils non vitaux (fours, chauffages, machines secondaires).
+2. Réarmer les plombs de pont : accroupi + clic sur le compteur de pont, ou page Énergie de la console.
+3. Le réarmement est **refusé** tant que la production ne couvre pas la demande du pont.
+
+Si même la survie n'est plus couverte, le mode passe en **pénurie** : tout est rationné au prorata, la gravité baisse, les machines ralentissent.
+
+### Avaries électriques
+
+| Avarie | Fréquence par défaut | Effet | Réparation |
+| --- | --- | --- | --- |
+| Plomb de pièce ou de pont qui saute sans surcharge | ~0,25 par heure (vaisseau) | La pièce s'éteint, ou tout le pont passe en survie | Réarmer le compteur |
+| Incendie électrique près d'un compteur | ~0,1 par heure | Foyers autour du compteur, compteur abîmé | Éteindre le feu, puis trousse + pièces de rechange |
+| Court-circuit d'une machine | Rare (avaries) | Tire un courant énorme, fait sauter son plomb en boucle | Trousse + pièces |
+
+Les deux premières se déclenchent aussi à la main depuis le poste admin (catalogue d'avaries : « Plomb de pièce qui saute », « Plomb de pont qui saute », « Incendie électrique »).
+
+## Air et climat
+
+Tout l'air est produit et recyclé dans la salle des machines, puis distribué par deux grandes gaines d'aération qui traversent chaque pièce de chaque pont ; rien n'est produit dans les pièces.
+
+[[schema:chaine-gaz]]
+
+### Machines de l'air
+
+| Machine | Taille | Ce qu'elle fait | À surveiller |
+| --- | --- | --- | --- |
+| Électrolyseur industriel | 3×4×3 | 1 mol/s d'eau → O₂ (dessus) + H₂ (flanc droit), ~35 personnes, ≈ 290 kW | Eau du réservoir, H₂ évacué |
+| Recycleur atmosphérique | 3×3×3 | Capte le CO₂ des pièces reliées ; avec de l'H₂, Sabatier → méthane + eau | Cartouche filtrante (clic avec une cartouche propre ; main vide pour retirer l'encrassée) |
+| Climatisation centrale | 3×3×2 | 300 kW thermiques, consigne des pièces reliées (21 °C par défaut) | Consigne réglable par pièce depuis la console |
+| Chauffage / refroidisseur de pièce | 1 bloc mural | 4 kW de chaleur ; le refroidisseur retire 4 kW pour 1,6 kW | Thermostat : clic +1 °C, accroupi −1 °C |
+
+### Gaines et grilles
+
+[[schema:distribution]]
+
+- **Gaine d'aération** : gros conduit (12×12), même réseau que les tuyaux de gaz ; un tuyau se raccorde à une gaine.
+- **Grille d'aération** (bouche) : se raccorde à la gaine par l'arrière. Accroupi + clic : LIBRE, SOUFFLAGE (entre jusqu'à 101,3 kPa et 21,2 kPa d'O₂) ou REPRISE (l'air vicié repart).
+- **Verrouillage automatique** : pièce percée ou pression qui chute de plus de 1,5 kPa/s → ses grilles se ferment (volets rouges) pour que le réseau ne se vide pas. Elles se rouvrent 10 s après que la pièce est de nouveau étanche. Les grilles d'un sas en sont exemptées.
+- **Couper l'air** d'une pièce : la console ferme ses grilles (page Réseaux). Une grille fermée ne compte plus pour le recycleur ni la climatisation.
+- **Grille de transfert** : passe l'air à travers une paroi entre deux pièces, jusqu'à égaliser ; se ferme si un côté est percé.
+
+### Respirer
+
+| Mesure | Normal | Danger |
+| --- | --- | --- |
+| O₂ (pression partielle) | 21 kPa | < 16 hypoxie, < 10 sévère, < 6 asphyxie |
+| Pression totale | 101 kPa | < 50 lenteur, < 20 décompression |
+| CO₂ | 0,04 kPa | > 2 faiblesse, > 5 intoxication |
+
+« Pressuriser » (console) double le débit de l'électrolyseur relié à la pièce pendant 10 min. Une pièce vidée a perdu son azote : sans N₂ dans les gaines, elle remonte en O₂ seul et la pression reste basse.
+
+## Eau, azote et carburant
+
+L'eau sert d'abord à produire l'oxygène ; l'azote vient des déchets de l'équipage ; le carburant des sauts est l'antimatière, l'ergol sert aux navettes.
+
+### Eau
+
+- **Réservoir d'eau** (3×4×3) : 256 000 mB. L'électrolyseur y puise 1 mol/s (18 mB/s) à plein régime ; le recycleur en rend une partie (Sabatier).
+- **Conduites d'eau** : l'eau passe du réservoir le plus plein vers le moins plein (1 000 mB par échange).
+- **Réserve affichée** (page Réserves) : tous les réservoirs du vaisseau + l'eau des conduites (250 mB par tronçon, au taux de remplissage de son réseau).
+- Il n'y a plus de système d'eaux usées.
+
+### Chaîne de l'azote
+
+1. **Compacteur de déchets** (3×3×2, 6 kW en pressage) : presse les déchets de l'équipage en blocs de déchets biologiques ; le débit augmente avec le nombre de joueurs à bord. Main vide pour récupérer les blocs.
+2. **Cuve à biomasse** (3×4×3) : clic avec les blocs (ou trémie dessus). Digestion à 37 °C → ammoniac NH₃ (flanc droit), biogaz CH₄ (flanc gauche), engrais azoté.
+3. **Craqueur d'ammoniac** (3×3×2, ~18 kW) : 2 NH₃ → N₂ (dessus) + 3 H₂ (flanc droit).
+
+L'azote repressurise les pièces vidées et alimente les diffuseurs anti-incendie ; l'hydrogène repart vers la fusion ou le recycleur.
+
+### Gaz et liquides
+
+| Bloc | Rôle |
+| --- | --- |
+| Tuyau de gaz | Passif : pressions et mélanges s'égalisent (400 mol/s au plus) |
+| Tuyau directionnel | Clapet anti-retour ; pompe jusqu'à 40 mol/s s'il est alimenté |
+| Cuve de gaz | 2 m³, vanne au-dessus (accroupi + clic) |
+| Compresseur | Jusqu'à 20 MPa |
+| Condenseur | Liquéfie O₂, N₂, CH₄ ou H₂ (accroupi + clic pour choisir) ; réservoir de 16 000 mB |
+| Cuve cryogénique, embouteilleur | Stockent et mettent en bouteille les liquides |
+| Catalyseur à ergol | CH₄ liquide + 2 O₂ liquide → Ergol |
+| Dépressuriseur | Vide une pièce vers l'extérieur |
+
+### Antimatière et saut
+
+- **Cuve à Antimatière Pressurisée** : 10 g chacune ; la somme des cuves = le carburant. Capsule d'antimatière : +2 g.
+- **Synthétiseur d'antimatière** (5×4×7, 600 kW) : cristaux d'exotite → antimatière vers la cuve la plus proche (16 blocs). L'exotite se mine sur Io-2b, HD 188753 Ab et Néo-Titan (pioche en diamant).
+- Un saut consomme 0,5 g par année-lumière.
+
+## Gravité, coque, sas et EVA
+
+Un seul générateur crée la gravité de toute la coque ; dehors, c'est le vide à 0 g, où l'on ne sort qu'en combinaison, attaché.
+
+### Gravité
+
+- **Générateur de gravité central** (3×3×3), dans sa propre salle des machines. Il agit sur tous les compartiments du vaisseau, et seulement à l'intérieur de la coque.
+- Consigne 0 à 2 g : boutons dans son état (clic) ou `/gravite <pos> <g>` (à 10 blocs, ou op).
+- Consommation : 50 kW + 250 kW par g (300 kW à 1 g). Il fait partie de la survie ; si le courant manque, la gravité baisse en proportion.
+- Effets : > 1 g faim accrue ; > 1,5 g lenteur ; > 2,5 g faiblesse, minage ralenti ; > 4 g voile gris ; > 6 g perte de connaissance.
+- Pour l'équipe de construction : zones de gravité orientée et sections pivotées (`/rebirth gravzone`, `/rebirth section`) permettent de marcher sur les murs.
+
+### Portes et sas
+
+- **Portes pressurisées** : 17 tailles, de la trappe 1×1 au grand sas 12×7. Fermées, elles sont étanches. Elles s'ouvrent selon les règles d'accès de la console (puce). Verrouillée : plus d'ouverture à la main ; scellée : plus d'ouverture du tout. Elles marchent même sans courant.
+- **Lecteurs de carte** : posé à moins de 2 blocs d'une porte, un lecteur s'y lie ; la porte ne s'ouvre plus qu'avec lui (clic direct refusé). Lecteur **délié** : la porte sort de l'administration (la console la montre mais ne peut plus l'ouvrir, la verrouiller ni la sceller) et ne s'ouvre qu'avec une carte liée. Lecteur **administré** : la console garde la main, et la puce autorisée ouvre aussi sans carte. **Carte d'accès** (papier + pépite d'or, ×2) : accroupi + clic droit sur un lecteur pour la lier à la porte (tous ses lecteurs) — n'importe qui peut lier la première carte d'une porte, ensuite plus aucune nouvelle carte ne peut l'être ; pour en avoir d'autres, on copie la carte liée (carte liée + carte vierge à l'établi ou dans l'artisanat de l'inventaire → 2 cartes liées). Même geste avec une carte liée pour la retirer (la porte accepte alors de nouveau une première carte). Clic droit simple pour ouvrir ou fermer.
+- **Fiche des machines** : au clic, elle indique le compteur qui les alimente et ses coordonnées.
+- **Panneau de sas** : relie (à la trousse) une porte intérieure, une porte extérieure et les grilles de la chambre. Un clic fait le cycle (fermeture, pompage, ouverture) ; jamais les deux portes ouvertes. Pilotable depuis la console.
+
+### Décompression
+
+Une pièce qui s'ouvre sur le vide perd son air en quelques secondes (pression divisée par deux toutes les 0,6 s) et aspire tout vers le trou. Seuls résistent les joueurs attachés par SAFELINE.
+
+### Pièces éjectables
+
+Une pièce peut être larguée dans le vide si l'organisation l'a déclarée éjectable : `/ejectable <pos1> <pos2> [nom]` (opérateur), murs compris. La commande refuse une zone dont aucun mur ne donne sur le vide. La pièce sera éjectée dans la direction que regarde l'organisateur quand il tape la commande ; si un mur du vaisseau est devant, elle part vers un autre côté libre, jamais vers le bas. Pas de limite pratique de taille (jusqu'à 4 millions de blocs de volume). Jamais d'éjection vers le bas ; `/ejectable direction <id>` réoriente une pièce déjà déclarée vers la direction regardée (pratique pour les pièces enregistrées avant ce réglage), et `/ejectable liste` montre la direction de chacune. Les objets lâchés par une pièce détruite ou supprimée par `/undo eject` sont supprimés aussitôt, autour de la pièce (pas à son emplacement d'origine). Une section d'anneau entière, avec toutes ses pièces, se déclare avec `/ejectable section <anneau-numéro> [nom]` (par exemple `R1-3`, suggestions à la tabulation) : l'extérieur de l'anneau doit donner sur le vide, et la section éjectable apparaît dans la console sous son nom de section. `/ejectable liste` montre les pièces et leur état, `/ejectable retirer <id>` en retire une, `/ejectable tester <id>` lance la séquence sans codes et `/ejectable annuler <id>` l'arrête avant le détachement. Pour les tests, `/undo eject <id>` remet une pièce ou une section éjectée là où elle était, comme si de rien n'était : l'entité en dérive disparaît, les blocs reviennent (avec leur contenu), les portes sont descellées et la pièce redevient arrimée.
+
+À bord, l'éjection exige les codes personnels de deux officiers différents de niveau 6 ou plus. Chaque officier voit son code dans Procédures (« Mon code d'officier ») ; n'importe qui peut le saisir, mais seulement depuis un terminal marqué « passerelle » (Structure → Terminaux). Le poste admin voit et renouvelle tous les codes. Cinq codes faux bloquent le terminal une minute.
+
+Séquence, environ 32 s : alarme et lumières rouges clignotantes dans la pièce et 12 blocs autour, vagues de particules vertes au sol qui mènent aux portes, fermeture des portes une à une (à partir de 15 s), scellage (28 s), puis détachement. Avec Sable / Create Aeronautics, la pièce devient une entité physique qui part dans un jet de fumée à 12 blocs/s, ralentit progressivement sur une quarantaine de blocs puis dérive lentement à partir d'environ 50 blocs ; sans Sable, ses blocs disparaissent. Au bout de 25 minutes, elle est supprimée avec des explosions là où elle se trouve. Les portes restent scellées sur le trou.
+
+### Sortir en EVA
+
+1. Combinaison EVA complète (casque, torse, jambes, bottes) et un Lifepack (12 mol d'O₂, ≈ 13 min ; recharge au compresseur LIFEPACK).
+2. Dans le sas, s'attacher : clic avec un câble SAFELINE sur une poignée SAFELINE (câble de 6 blocs).
+3. Cycler le sas vers l'extérieur.
+4. Dehors, l'extincteur à CO₂ sert de propulseur : visez derrière vous et maintenez le clic.
+
+## Avaries et réparations
+
+Toutes les réparations se font à la trousse à outils, accroupi + clic, et consomment des pièces de rechange (1 lot ; 2 pour un panneau extérieur ; rien pour l'usure). A.T.L.A.S. signale chaque avarie au journal et sur la page Avaries, avec ses coordonnées.
+
+| Avarie | Comment la repérer | Effet | Réparation |
+| --- | --- | --- | --- |
+| Machine en panne (court-circuit, grillée, usure, choc, incendie) | Étincelles, état « en panne » au clic | La machine s'arrête ; un court-circuit fait sauter son plomb | Accroupi + clic, 1 lot |
+| Fuite de coque (aléatoire ou déclenchée) | Trou sombre dans la paroi, sifflement, filet de gaz | Fuite d'air vers l'espace, qui s'élargit ; le bloc reste en place | Colmater, 1 lot |
+| Brèche (déclenchée par l'admin sur une pièce) | Paroi arrachée, décompression | L'épaisseur du mur donnant sur le vide disparaît, pièce vidée | Reboucher avec des blocs, ou accroupi + clic sur le bord : plaque de colmatage, 1 lot |
+| Fuite de carburant | Léger sifflement près d'une cuve d'antimatière | La cuve perd 0,5 % par minute | Accroupi + clic sur la cuve, 1 lot |
+| Fuite de conduite | Gaz qui s'échappe d'un tuyau | Le réseau se vide dans la pièce (H₂, CH₄, NH₃ : danger) | Accroupi + clic, 1 lot |
+| Panneau extérieur : anneau | Avarie EVA | La gravité des pièces voisines vacille | EVA : clic ouvre le panneau, accroupi + clic répare, 2 lots |
+| Panneau extérieur : moteur | Avarie EVA | Saut impossible | Idem, 2 lots |
+| Panneau extérieur : structure | Avarie EVA | Nouvelles fissures autour toutes les quelques minutes | Idem, 2 lots |
+| Gravité déréglée / coupée (pièce) | Gravité qui saute ou tombe à 0 | 0 à 3 g au hasard avec pics brefs à 4 g, ou 0 g | Levée par l'admin |
+| Brouillage réseau | Appels hachés | Un appel sur deux échoue, coupures, texte brouillé | Lever l'avarie, ou trouver le brouilleur (boîtier d'intrusion accroupi en l'air, 3 min, localisé après 1 min) |
+| Panne réseau | Plus d'appels | Aucun appel possible, appels en cours coupés | Levée par l'admin |
+| Anomalie réseau | Mauvais correspondant | 1 appel sur 3 tombe chez quelqu'un d'autre ; une tierce personne entend la voix et lit le texte | Levée par l'admin |
+| Perte de liaison navette | Correspondant injoignable | Plus d'appel avec ceux qui sont hors du vaisseau (navette Sable, autre dimension) | Levée par l'admin |
+| Blocs brûlés | Suie noire sur sols et parois | Visuel, persiste jusqu'à réparation | Accroupi + clic : nettoie 3×3×3 blocs pour 1 lot |
+
+### Incendies
+
+- Un foyer brûle 0,45 mol d'O₂/s, rejette du CO₂, s'étend dans la pièce et noircit les blocs qu'il touche. Exposée ~2 min 30, la coque se fissure puis cède.
+- Le feu meurt sous 10 kPa d'O₂ ou 15 % d'O₂.
+- Éteindre : extincteur à CO₂ (5 blocs), diffuseur anti-incendie à l'azote (redstone ou console, 60 s), ou vider la pièce.
+- Seul un détecteur incendie prévient A.T.L.A.S. ; il ne déclenche pas l'extinction lui-même.
+
+### Pièces de rechange
+
+Recette : 2 cuivre + 1 fer + 2 redstone → 2 lots. Fréquences par défaut réglables dans la configuration du mod (pannes de machines, fissures, fuites, avaries extérieures par heure).
+
+## Navigation
+
+Le vaisseau ne se déplace jamais physiquement : il saute d'un système à l'autre par l'hyperespace, 12 années-lumière au plus par saut.
+
+- **Moteur de saut** (7×7×12) : se charge sur le réseau (800 kW) jusqu'à 150 MJ ; le saut part quand il est chargé et alimenté. Une avarie « moteur » (EVA) l'empêche.
+- **Carburant** : 0,5 g d'antimatière par année-lumière, prélevé dans toutes les cuves.
+- **Durée** : 5 min + 2 min par année-lumière, plafonnée à 1 h. Un saut en cours à la fin d'une session reprend à la suivante.
+- **Lancer** : carte interstellaire de la console (systèmes atteignables en surbrillance), ou `/rebirth nav jump <système>` (op). Saut forcé : `/rebirth forcehyperspace`.
+- **La région** : Rex Magna 1 est le carrefour (Kepler-442, Gliese 581, TRAPPIST-1, Kronos à un saut ; Jovia-2 et HD 188753 à deux ; Alpha Centauri à six au moins).
+
+### Planètes
+
+- Chaque planète est un cube géant entouré de couches d'atmosphère ; on y entre en traversant l'atmosphère (à pied ou en navette).
+- Chaque planète a sa gravité et son air : respirable sur Proxima b ou à l'équateur de Gliese 581 c, mortel ailleurs sans lifepack.
+- On repart en montant tout en haut de la dimension. Resté en arrière après un saut : on ressort dans l'espace profond, récupéré quand le vaisseau revient.
+- **Rethium** : beaucoup de planètes non habitables en ont ; une navette qui n'en sort pas en 15 s explose.
+- **Liaison com** : balise posée sur une navette, visible en direct sur la carte stellaire de la console.
+
+## Équipage
+
+La puce d'identité est la clé de tout : portes, consoles, nom connu des autres ; le reste de la vie à bord passe par le menu N, les gestes et la console.
+
+### Identité et puce
+
+- **Puce d'identité** : portée dans son emplacement dédié (à côté du personnage), elle passe avant celles du sac. Une puce ramassée donne l'identité de son propriétaire aux yeux du vaisseau.
+- **Se présenter** : personne ne connaît votre nom tant que vous ne vous êtes pas présenté (menu N). Au-dessus des têtes : le nom connu, sinon « Inconnu ».
+- **Interface de puce** : P = surimpression (horloge, quart, appels, GPS), O = commandes (appels, contacts, GPS, canaux, caméras détournées).
+- **Menu N** : carte d'identité (visage, puce portée et son état), puis quatre onglets : se présenter (à la personne visée, à tous, sous pseudonyme, vraie identité), puces sur soi, gestes, aide (demande au staff).
+
+### Uniformes, grades et gestes
+
+- La tenue vient de l'ordinateur de bord : le commandement donne un grade, le grade porte un modèle d'uniforme et des insignes (écusson d'unité). L'uniforme se dessine par-dessus l'armure ; seule la ceinture trahit le matériau porté.
+- **G** : salut militaire. **H** : garde-à-vous (rompu en bougeant). **U** : marche au pas. `/repos` arrête.
+- Le simulateur d'uniformes (onglet voisin de ce manuel) montre le rendu de chaque uniforme sur un skin.
+
+### Santé
+
+- Blessures localisées (tête, torse, bras, jambes), fractures, saignements ; **K** ouvre la fiche médicale.
+- Soins : bandage, attelle, trousse de soins, morphine, poche de sang.
+- Maladies planétaires : seringue → microscope → analyseur sanguin → synthétiseur pharmaceutique (3 doses). Tenue de protection sanitaire contre la contagion (pas contre le vide).
+- **Morts** : le corps reste avec son inventaire ; housse mortuaire, morgue, funérailles par le sas. **Table d'autopsie** (deux blocs de long) : 45 s, rapport signé (identité génétique, cause et heure du décès, lésions, toxicologie).
+
+### Vie à bord
+
+- **Rations** lyophilisées : chaude (cuite) nourrit plus et réchauffe, froide rafraîchit. Les plats se préparent sur n'importe quelle table de craft alimentée.
+- **Fabrication réglementée** : la console décide qui peut fabriquer quoi (libre, réservé, interdit, recette de remplacement).
+- **Armurerie** : P-9 « Alterra » (9 mm), « Vigile » (.45 ACP), AR-7 « Meridian » (5,56 mm), « Breacher 12 » (calibre 12), LR-338 « Horizon » (.338). À bord, munitions frangibles. Le portique de sécurité sonne sur arme ou boîtier d'intrusion.
+- **Caméras** : image 320×180 avec les vraies textures des blocs (le serveur les demande aux clients connectés et les garde dans le monde ; tant qu'une texture manque, la couleur de carte du bloc la remplace), contours, jusqu'à 20 sur la console ; un boîtier d'intrusion détourne un flux vers sa puce (12 s à côté de la caméra). Caméra portative : flux par code (console ou Mindows › Surveillance).
+- **Éclairage de bord** : suit la session (chaud, blanc, ambre, bleu nuit), rouge en alarme ou en délestage, éteint si la pièce n'a plus de courant.
+
+### Volume des alarmes
+
+Chaque joueur règle le volume des alarmes, klaxons et sirènes du bord (50 % par défaut) : menu N › Aide › « Volume des alarmes… », ou `/alarmes`. Le réglage s'ouvre tout seul la première fois qu'un joueur choisit son nom RP.
+
+### Gravité des entités
+
+La gravité du vaisseau s'applique à toutes les entités, pas seulement aux joueurs : PNJ, animaux et monstres, mais aussi bateaux, wagonnets, objets au sol, blocs qui tombent et projectiles (0 g dans le vide, gravité de la pièce dans un compartiment, zones de gravité orientée).
+
+### Interrupteurs et rideaux extérieurs
+
+- **Interrupteur** (mural) : clic droit pour basculer. Il allume ou éteint les éclairages de bord reliés (une lumière éteinte ne consomme rien) et ouvre ou ferme les rideaux reliés.
+- Relier à la trousse : clic sur l'interrupteur, puis sur chaque lumière ou rideau (re-clic = retirer) ; 48 liaisons, 32 blocs au plus.
+- **Rideau extérieur à lamelles** : posé dehors, contre la vitre. Les rideaux voisins se raccordent en un seul tablier (caisson en haut, glissières sur les côtés) qui s'enroule vers son caisson ou redescend (posé contre une vitre verticale, une verrière ou un hublot de sol : le caisson se place du côté vers lequel on regarde) en un peu plus d'une seconde par rangée : interrupteur, bouton ou levier contre l'un d'eux, ou clic droit (un second clic pendant le mouvement l'inverse).
+
+## Console Meridian
+
+La console est l'interface d'A.T.L.A.S. : on y lit l'état du vaisseau et on y donne les ordres, selon le niveau de sa puce et le poste utilisé. À gauche, les pages sont rangées par poste : « Mon poste » en premier, puis « Pour tous », puis les autres postes, repliés. La case Rechercher (touche /) trouve une page, une action, une pièce, une personne ou un article du manuel, parmi ce que la puce peut voir et faire ; Entrée ouvre le premier résultat.
+
+| Page | Pour les ingénieurs |
+| --- | --- |
+| Énergie | Production, demande, batteries ; schéma du réseau (salle des machines → compteurs de pont → compteurs de pièce) ; réarmer ou ouvrir un plomb ; éteindre un appareil à distance ; machines en panne |
+| Réseaux | Plan de chaque pont en cinq vues : Électricité, Aération, Conduites de gaz, Chaleur, Respirabilité. Clic sur une pièce : mesures, consigne de température, **couper le courant**, **fermer les grilles** (couper l'air) |
+| Atmosphère | Pressuriser, vider, extinction à l'azote d'une pièce |
+| Avaries | Toutes les avaries avec coordonnées ; poste admin : déclencher ou lever une avarie |
+| Réserves et soute | Rations, médicaments, pièces de rechange, eau (réservoirs + conduites), carburant, O₂ |
+| Caméras | Mur de 20 flux, orientation, zoom, affichage sur un écran du bord |
+| Portes et accès, Carte interstellaire, Équipage, Diffusion | Accès, sauts, personnel, alertes générales |
+
+Permissions propres aux ingénieurs (niveau par défaut 4) : réarmer ou ouvrir les plombs, éteindre un appareil, couper le courant d'une pièce, fermer les grilles d'une pièce. Les niveaux se changent dans la page Structure.
+
+## Démarrage et rendements initiaux
+
+Avec les réglages par défaut, le courant a une marge confortable, mais l'eau d'un seul réservoir ne tient pas les 9 sessions (31 h 30) : il faut plus de réservoirs au départ, ou des missions de ravitaillement.
+
+### Bilan électrique de départ
+
+| Poste | Puissance |
+| --- | --- |
+| Réacteur à fusion (production) | 2,5 MW |
+| Électrolyseur industriel (30 personnes) | ≈ 260 kW |
+| Générateur de gravité à 1 g | 300 kW |
+| Climatisation centrale | 3 à 103 kW |
+| Recycleur atmosphérique | ≈ 26 kW |
+| Éclairage, portes, postes, écrans | quelques dizaines de kW |
+| Moteur de saut en charge | 800 kW (pendant la charge) |
+| **Total en charge de saut** | **≈ 1,5 MW, soit 1 MW de marge** |
+
+### Bilan de l'eau (un réservoir de 256 000 mB)
+
+Chaque personne consomme 0,015 mol/s d'O₂, soit 0,54 mB/s d'eau. Le recycleur en rend une partie, limitée par l'hydrogène qui reste après le réacteur.
+
+| Équipage | Perte nette d'eau | Autonomie d'un réservoir | Réservoirs pour 31 h 30 |
+| --- | --- | --- | --- |
+| 10 personnes | ≈ 16 m³/h | ≈ 16 h | 2 |
+| 20 personnes | ≈ 26 m³/h | ≈ 10 h | 4 |
+| 30 personnes | ≈ 36 m³/h | ≈ 7 h | 5 |
+
+Estimation à vérifier en session de test (fuites et repressurisations non comptées). Le recycleur stocke l'eau récupérée dans son propre réservoir (32 000 mB) : reliez-le au réservoir par une conduite d'eau.
+
+### Cartouches et pièces
+
+- Une cartouche filtrante retient 48 mol de carbone, soit ≈ 4 000 mol de CO₂ capté : environ **3 h pour 30 personnes**, donc une cartouche par session.
+- Prévoir en soute : 10 cartouches, une centrifugeuse, 30 lots de pièces de rechange.
+
+### Liste de contrôle avant la première session
+
+- [ ] Un compteur de pont sur chaque pont ; compteurs de pièce là où l'on veut isoler une pièce.
+- [ ] Deux gaines par pont, une grille de soufflage et une de reprise dans chaque pièce.
+- [ ] Électrolyseur (dessus) et cuve d'azote raccordés aux gaines de soufflage ; recycleur (dessus) aux gaines de reprise ; climatisation sur les mêmes gaines.
+- [ ] H₂ de l'électrolyseur vers le réacteur et le recycleur.
+- [ ] Réservoirs d'eau en nombre (tableau ci-dessus), recycleur relié par une conduite d'eau.
+- [ ] Générateur de gravité à 1 g, cuves d'antimatière remplies.
+- [ ] Page Énergie : mode « Réseau normal », aucun plomb sauté.
+- [ ] Pièces éjectables déclarées (/ejectable), terminaux de la passerelle cochés dans Structure, officiers de niveau 6 au moins prévenus de leur code.
+
+## Inventaire du mod
+
+Le mod ajoute 91 blocs et une soixantaine d'objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
+
+| Système | Blocs et objets |
+| --- | --- |
+| Machines centrales | Réacteur à fusion, Pile à combustible de secours, Banc de batteries, Électrolyseur industriel, Recycleur atmosphérique, Centrale de climatisation, Réservoir d'eau, Générateur de gravité central, Moteur de saut, Synthétiseur d'antimatière |
+| Électricité | Compteur de pont, Compteur de pièce, Convertisseur FE, Trousse à outils |
+| Aération et climat | Gaine d'aération, Bouche (grille) d'aération, Grille de transfert d'air, Chauffage électrique, Refroidisseur électrique |
+| Gaz et liquides | Tuyau de gaz, Tuyau directionnel, Cuve de gaz, Compresseur, Condenseur, Cuve cryogénique, Embouteilleur, Catalyseur à ergol, Dépressuriseur, Conduite d'eau ; objets : Bouteille de gaz, Bouteille cryogénique |
+| Filtration | Centrifugeuse à particules ; objets : Cartouche filtrante, Cartouche encrassée, Poudre de carbone |
+| Azote | Compacteur de déchets, Cuve à biomasse, Craqueur d'ammoniac, Déchets biologiques compactés ; objet : Engrais azoté |
+| Carburant et saut | Cuve à Antimatière Pressurisée, Minerai d'exotite ; objets : Capsule d'antimatière, Cristal d'exotite |
+| Coque, portes, sas | Porte pressurisée (17 tailles), Panneau de sas, Plaque de colmatage ; objet : Pièces de rechange |
+| EVA et survie | Poignée SAFELINE, Compresseur LIFEPACK ; objets : Câble SAFELINE, Lifepack, Casque, Combinaison (torse, jambes), Bottes EVA |
+| Incendie | Foyer d'incendie, Détecteur incendie, Diffuseur anti-incendie (azote) ; objet : Extincteur à CO₂ |
+| Ordinateur et écrans | Ordinateur de bord, Écran, Écran plat, Écran transparent, Relais écran, Haut-parleur, Micro de bord, Toile suspendue ; objet : Configurateur d'écrans |
+| Postes de travail | Bureau, Console et Terminal mural pour 9 métiers : ingénierie, médical, pilotage, sécurité, recherche, commandement, logistique, communications, agronomie |
+| Sécurité | Caméra de surveillance, Portique de sécurité ; objets : Boîtier d'intrusion (piratage, détournement de caméra, brouilleur), Caméra portative |
+| Navigation | Liaison com |
+| Identité et uniformes | Objets : Puce d'identité, Écusson d'unité, Manuel de bord ; uniformes et insignes attribués par grade depuis la console |
+| Santé | Microscope, Analyseur sanguin, Synthétiseur pharmaceutique ; objets : Bandage, Attelle, Trousse de soins, Morphine, Poche de sang, Seringue, Prélèvement sanguin, Traitement, Rapport d'analyse, tenue de protection sanitaire (4 pièces) |
+| Morts | Table d'autopsie, Tiroirs de morgue ; objet : Housse mortuaire |
+| Armement | 5 armes, 9 munitions (9 mm, .45 ACP et leurs frangibles, 5,56 mm et perforantes, calibre 12 chevrotine et balle, .338 Lapua), cellule d'énergie ; pièces : canon, canon long, mécanisme, carcasse, crosse, lunette |
+| Éclairage et fenêtres | Éclairage de bord, Interrupteur, Rideau extérieur à lamelles |
+
+### Systèmes sans bloc propre
+
+- **Atmosphère** : compartiments étanches détectés automatiquement, respiration (O₂, CO₂, pression), température.
+- **Décompression explosive** et **fissures** (fuites, jets de gaz visibles).
+- **Gravité** : par compartiment, zones orientées, sections pivotées.
+- **Hyperespace** : vidéo de départ, tunnel, compte à rebours ; planètes, Rethium, espace profond.
+- **Gestes** : salut (G), garde-à-vous (H), marche au pas (U).
+- **Puce** : surimpression (P), commandes (O), menu N, fiche médicale (K).
+- **Rations** : toute la nourriture en rations chaudes ou froides, cuisine à la table de craft.
+- **Fabrication réglementée** par la console.
+- **Suie** des incendies, persistante jusqu'à réparation.
+- **Pièces éjectables** : /ejectable (pièce) ou /ejectable section (section d'anneau), double code d'officier, dérive puis destruction à 25 min.
+- **Caméra portative** : code à 5 caractères, flux sur la console (page Caméras) ou dans Mindows › Surveillance ; caméras fixes réservées à l'accréditation et aux postes Sécurité et Commandement.
+- **Console Meridian** et **A.T.L.A.S.** (journal, discussion, alertes).

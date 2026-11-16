@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "rebirth:block/ergol_catalyst"
+    },
+    "facing=east": {
+      "model": "rebirth:block/ergol_catalyst",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "rebirth:block/ergol_catalyst",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "rebirth:block/ergol_catalyst",
+      "y": 270
+    }
+  }
+}

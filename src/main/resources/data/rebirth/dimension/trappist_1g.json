@@ -1,0 +1,30 @@
+{
+  "type": "rebirth:planet",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "rebirth:planet_trappist_1g",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:stone",
+          "height": 51
+        },
+        {
+          "block": "minecraft:blue_ice",
+          "height": 6
+        },
+        {
+          "block": "minecraft:snow_block",
+          "height": 6
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

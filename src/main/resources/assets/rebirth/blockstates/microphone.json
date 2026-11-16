@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "rebirth:block/microphone"
+    },
+    "facing=south": {
+      "model": "rebirth:block/microphone",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "rebirth:block/microphone",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "rebirth:block/microphone",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "rebirth:block/microphone",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "rebirth:block/microphone",
+      "x": 90
+    }
+  }
+}

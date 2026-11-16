@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/workstation_agronome"
+  },
+  "facing=east": {
+   "model": "rebirth:block/workstation_agronome",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/workstation_agronome",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/workstation_agronome",
+   "y": 270
+  }
+ }
+}

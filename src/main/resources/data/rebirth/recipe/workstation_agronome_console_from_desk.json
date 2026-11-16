@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "rebirth:workstation_agronome"
+  }
+ ],
+ "result": {
+  "id": "rebirth:workstation_agronome_console",
+  "count": 1
+ }
+}

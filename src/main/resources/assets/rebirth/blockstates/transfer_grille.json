@@ -1,0 +1,48 @@
+{
+  "variants": {
+    "facing=north,closed=false": {
+      "model": "rebirth:block/transfer_grille"
+    },
+    "facing=north,closed=true": {
+      "model": "rebirth:block/transfer_grille_closed"
+    },
+    "facing=east,closed=false": {
+      "model": "rebirth:block/transfer_grille",
+      "y": 90
+    },
+    "facing=east,closed=true": {
+      "model": "rebirth:block/transfer_grille_closed",
+      "y": 90
+    },
+    "facing=south,closed=false": {
+      "model": "rebirth:block/transfer_grille",
+      "y": 180
+    },
+    "facing=south,closed=true": {
+      "model": "rebirth:block/transfer_grille_closed",
+      "y": 180
+    },
+    "facing=west,closed=false": {
+      "model": "rebirth:block/transfer_grille",
+      "y": 270
+    },
+    "facing=west,closed=true": {
+      "model": "rebirth:block/transfer_grille_closed",
+      "y": 270
+    },
+    "facing=up,closed=false": {
+      "model": "rebirth:block/transfer_grille_vertical"
+    },
+    "facing=up,closed=true": {
+      "model": "rebirth:block/transfer_grille_vertical_closed"
+    },
+    "facing=down,closed=false": {
+      "model": "rebirth:block/transfer_grille_vertical",
+      "x": 180
+    },
+    "facing=down,closed=true": {
+      "model": "rebirth:block/transfer_grille_vertical_closed",
+      "x": 180
+    }
+  }
+}

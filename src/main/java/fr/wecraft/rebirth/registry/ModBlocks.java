@@ -1,0 +1,226 @@
+package fr.wecraft.rebirth.registry;
+
+import fr.wecraft.rebirth.RebirthMod;
+import fr.wecraft.rebirth.block.CryoTankBlock;
+import fr.wecraft.rebirth.block.DepressurizerBlock;
+import fr.wecraft.rebirth.block.DirectionalPipeBlock;
+import fr.wecraft.rebirth.block.GasMachineBlock;
+import fr.wecraft.rebirth.block.GasPipeBlock;
+import fr.wecraft.rebirth.block.GasTankBlock;
+import fr.wecraft.rebirth.block.VentBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModBlocks {
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(RebirthMod.MODID);
+
+    private static BlockBehaviour.Properties machine() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL)
+                .strength(3.5f, 6.0f)
+                .sound(SoundType.METAL)
+                .noOcclusion()          // modèles non pleins : sinon le sol dessous n'est pas dessiné (« trou » vers le vide)
+                .requiresCorrectToolForDrops();
+    }
+
+    private static BlockBehaviour.Properties pipe() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL)
+                .strength(1.5f, 6.0f)
+                .sound(SoundType.COPPER)
+                .noOcclusion()
+                .requiresCorrectToolForDrops();
+    }
+
+    /** Bouche de ventilation : ancre d'un compartiment scellé (face avant dans la pièce, arrière vers les tuyaux). */
+    public static final DeferredBlock<VentBlock> VENT = BLOCKS.register("vent", () -> new VentBlock(machine()));
+    /** Grille de transfert : relie une pièce sans bouche à la pièce voisine (couloir) à travers la paroi. */
+    public static final DeferredBlock<VentBlock> TRANSFER_GRILLE = BLOCKS.register("transfer_grille", () -> new VentBlock(machine()));
+    /** Filtreur à CO₂ (ancien « épurateur ») : capte le CO₂ et le renvoie vers le séparateur. */
+
+    // --- Circuit des gaz ---
+    public static final DeferredBlock<GasPipeBlock> GAS_PIPE = BLOCKS.register("gas_pipe", () -> new GasPipeBlock(pipe()));
+    public static final DeferredBlock<fr.wecraft.rebirth.block.AirDuctBlock> AIR_DUCT = BLOCKS.register("air_duct", () -> new fr.wecraft.rebirth.block.AirDuctBlock(pipe()));
+    public static final DeferredBlock<DirectionalPipeBlock> DIRECTIONAL_PIPE = BLOCKS.register("directional_pipe", () -> new DirectionalPipeBlock(pipe()));
+    public static final DeferredBlock<DepressurizerBlock> DEPRESSURIZER = BLOCKS.register("depressurizer", () -> new DepressurizerBlock(machine()));
+    public static final DeferredBlock<GasTankBlock> GAS_TANK = BLOCKS.register("gas_tank", () -> new GasTankBlock(machine()));
+    public static final DeferredBlock<CryoTankBlock> CRYO_TANK = BLOCKS.register("cryo_tank", () -> new CryoTankBlock(machine()));
+    public static final DeferredBlock<GasMachineBlock> COMPRESSOR = BLOCKS.register("compressor",
+            () -> new GasMachineBlock(machine(), ModBlockEntities.COMPRESSOR));
+    public static final DeferredBlock<GasMachineBlock> CONDENSER = BLOCKS.register("condenser",
+            () -> new GasMachineBlock(machine(), ModBlockEntities.CONDENSER));
+    public static final DeferredBlock<GasMachineBlock> BOTTLER = BLOCKS.register("bottler",
+            () -> new GasMachineBlock(machine(), ModBlockEntities.BOTTLER));
+    public static final DeferredBlock<GasMachineBlock> ERGOL_CATALYST = BLOCKS.register("ergol_catalyst",
+            () -> new GasMachineBlock(machine(), ModBlockEntities.ERGOL_CATALYST));
+    public static final DeferredBlock<GasMachineBlock> LIFEPACK_COMPRESSOR = BLOCKS.register("lifepack_compressor",
+            () -> new GasMachineBlock(machine(), ModBlockEntities.LIFEPACK_COMPRESSOR));
+
+    /** Centrifugeuse à particules : nettoie les cartouches encrassées et récupère le carbone. */
+    public static final DeferredBlock<GasMachineBlock> CENTRIFUGE = BLOCKS.register("centrifuge",
+            () -> new GasMachineBlock(machine(), ModBlockEntities.CENTRIFUGE));
+
+    /** Poignée SAFELINE : point d'attache des câbles de sécurité. */
+    public static final DeferredBlock<fr.wecraft.rebirth.block.SafelineAnchorBlock> SAFELINE_ANCHOR = BLOCKS.register("safeline_anchor",
+            () -> new fr.wecraft.rebirth.block.SafelineAnchorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW)
+                    .strength(2.0f, 6.0f).sound(SoundType.CHAIN).noOcclusion().requiresCorrectToolForDrops()));
+
+    /** Cuve à antimatière pressurisée : carburant des sauts. */
+    public static final DeferredBlock<fr.wecraft.rebirth.block.AntimatterTankBlock> ANTIMATTER_TANK = BLOCKS.register("antimatter_tank",
+            () -> new fr.wecraft.rebirth.block.AntimatterTankBlock(machine().lightLevel(s -> 7)));
+    /** Liaison com : balise de suivi des navettes (sans alimentation). */
+    public static final DeferredBlock<fr.wecraft.rebirth.block.ComLinkBlock> COMLINK = BLOCKS.register("comlink",
+            () -> new fr.wecraft.rebirth.block.ComLinkBlock(machine().noOcclusion().lightLevel(s -> 4)));
+
+    /* ----- Écrans Meridian ----- */
+    private static BlockBehaviour.Properties screenProps() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5f, 4.0f).sound(SoundType.METAL)
+                .noOcclusion().lightLevel(s -> 3).isViewBlocking((s, l, p) -> false);
+    }
+    public static final DeferredBlock<fr.wecraft.rebirth.screen.ScreenBlock> SCREEN = BLOCKS.register("screen",
+            () -> new fr.wecraft.rebirth.screen.ScreenBlock(fr.wecraft.rebirth.screen.ScreenBlock.Kind.SCREEN, screenProps()));
+    public static final DeferredBlock<fr.wecraft.rebirth.screen.ScreenBlock> FLATSCREEN = BLOCKS.register("flatscreen",
+            () -> new fr.wecraft.rebirth.screen.ScreenBlock(fr.wecraft.rebirth.screen.ScreenBlock.Kind.FLAT, screenProps()));
+    public static final DeferredBlock<fr.wecraft.rebirth.screen.ScreenBlock> TRANSPARENT_SCREEN = BLOCKS.register("transparentscreen",
+            () -> new fr.wecraft.rebirth.screen.ScreenBlock(fr.wecraft.rebirth.screen.ScreenBlock.Kind.TRANSPARENT, screenProps().sound(SoundType.GLASS)));
+    public static final DeferredBlock<fr.wecraft.rebirth.screen.ScreenRelayBlock> SCREEN_RELAY = BLOCKS.register("screen_relay",
+            () -> new fr.wecraft.rebirth.screen.ScreenRelayBlock(machine()));
+    public static final DeferredBlock<fr.wecraft.rebirth.screen.MeridianComputerBlock> MERIDIAN_COMPUTER = BLOCKS.register("meridian_computer",
+            () -> new fr.wecraft.rebirth.screen.MeridianComputerBlock(machine().noOcclusion().lightLevel(s -> 5)));
+
+    /* ----- Diffusion ----- */
+    public static final DeferredBlock<fr.wecraft.rebirth.pa.PaDeviceBlock> SPEAKER = BLOCKS.register("speaker",
+            () -> new fr.wecraft.rebirth.pa.PaDeviceBlock(true, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5f, 4.0f).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredBlock<fr.wecraft.rebirth.pa.PaDeviceBlock> MICROPHONE = BLOCKS.register("microphone",
+            () -> new fr.wecraft.rebirth.pa.PaDeviceBlock(false, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5f, 4.0f).sound(SoundType.METAL).noOcclusion()));
+
+    /* ----- Portes pressurisées ----- */
+    public static final DeferredBlock<fr.wecraft.rebirth.door.PressureDoorBlock> PRESSURE_DOOR = BLOCKS.register("pressure_door",
+            () -> new fr.wecraft.rebirth.door.PressureDoorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(25f, 1200f)
+                    .sound(SoundType.NETHERITE_BLOCK).noOcclusion().requiresCorrectToolForDrops().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)));
+
+    /* ---------------- Incendie */
+    public static final DeferredBlock<fr.wecraft.rebirth.fire.ShipFireBlock> SHIP_FIRE = BLOCKS.register("ship_fire",
+            () -> new fr.wecraft.rebirth.fire.ShipFireBlock(BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).noCollission()
+                    .strength(-1.0f, 3600000f).lightLevel(s -> 15).sound(SoundType.WOOL).noLootTable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).noOcclusion()));
+    public static final DeferredBlock<fr.wecraft.rebirth.fire.FireDeviceBlock> FIRE_DETECTOR = BLOCKS.register("fire_detector",
+            () -> new fr.wecraft.rebirth.fire.FireDeviceBlock(true, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0f, 3.0f).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredBlock<fr.wecraft.rebirth.fire.FireDeviceBlock> FIRE_SUPPRESSOR = BLOCKS.register("fire_suppressor",
+            () -> new fr.wecraft.rebirth.fire.FireDeviceBlock(false, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5f, 6.0f).sound(SoundType.METAL).noOcclusion()));
+
+    private ModBlocks() {}
+
+    public static final DeferredBlock<fr.wecraft.rebirth.display.HangingDisplayBlock> HANGING_DISPLAY = BLOCKS.register("hanging_display",
+            () -> new fr.wecraft.rebirth.display.HangingDisplayBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.8f).sound(SoundType.METAL).noOcclusion()));
+
+    public static final DeferredBlock<fr.wecraft.rebirth.weapon.SecurityGateBlock> SECURITY_GATE = BLOCKS.register("security_gate",
+            () -> new fr.wecraft.rebirth.weapon.SecurityGateBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5f, 6f).sound(SoundType.METAL)
+                    .noOcclusion().lightLevel(s -> s.getValue(fr.wecraft.rebirth.weapon.SecurityGateBlock.ALERT) ? 7 : 2)));
+
+    /* ================================================================ Grosse mise à jour : énergie, machines, santé */
+    private static BlockBehaviour.Properties giant() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(8f, 1200f).sound(SoundType.NETHERITE_BLOCK).noOcclusion()
+                .requiresCorrectToolForDrops().isViewBlocking((s, l, p) -> false).lightLevel(s -> 6);
+    }
+    private static BlockBehaviour.Properties device() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 6f).sound(SoundType.METAL).noOcclusion();
+    }
+    public static final DeferredBlock<fr.wecraft.rebirth.chip.ShipLightBlock> SHIP_LIGHT = BLOCKS.register("ship_light",
+            () -> new fr.wecraft.rebirth.chip.ShipLightBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0f, 4f).sound(SoundType.GLASS).noOcclusion()
+                    .lightLevel(s -> s.getValue(fr.wecraft.rebirth.chip.ShipLightBlock.AMBIANCE).light)));
+    public static final DeferredBlock<fr.wecraft.rebirth.camera.CameraBlock> CAMERA = BLOCKS.register("camera",
+            () -> new fr.wecraft.rebirth.camera.CameraBlock(machine().strength(2f, 6f)));
+    public static final DeferredBlock<fr.wecraft.rebirth.coroner.AutopsyTableBlock> AUTOPSY_TABLE = BLOCKS.register("autopsy_table",
+            () -> new fr.wecraft.rebirth.coroner.AutopsyTableBlock(machine()));
+    public static final DeferredBlock<fr.wecraft.rebirth.coroner.MorgueBlock> MORGUE = BLOCKS.register("morgue",
+            () -> new fr.wecraft.rebirth.coroner.MorgueBlock(machine().strength(3f, 6f)));
+    public static final DeferredBlock<fr.wecraft.rebirth.power.ToolkitBlock> TOOLKIT = BLOCKS.register("toolkit",
+            () -> new fr.wecraft.rebirth.power.ToolkitBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(0.8f).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredBlock<fr.wecraft.rebirth.power.PowerPanelBlock> POWER_PANEL = BLOCKS.register("power_panel",
+            () -> new fr.wecraft.rebirth.power.PowerPanelBlock(device().lightLevel(s -> s.getValue(fr.wecraft.rebirth.power.PowerPanelBlock.STATE) == 0 ? 4 : 1)));
+    public static final DeferredBlock<fr.wecraft.rebirth.power.DeckMeterBlock> DECK_METER = BLOCKS.register("deck_meter",
+            () -> new fr.wecraft.rebirth.power.DeckMeterBlock(device().lightLevel(s -> s.getValue(fr.wecraft.rebirth.power.PowerPanelBlock.STATE) == 0 ? 5 : 1)));
+    public static final DeferredBlock<fr.wecraft.rebirth.power.FeConverterBlock> FE_CONVERTER = BLOCKS.register("fe_converter", () -> new fr.wecraft.rebirth.power.FeConverterBlock(machine()));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantPartBlock> GIANT_PART = BLOCKS.register("giant_part",
+            () -> new fr.wecraft.rebirth.giant.GiantPartBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(8f, 1200f).sound(SoundType.NETHERITE_BLOCK)
+                    .noOcclusion().noLootTable().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).lightLevel(s -> 0)));
+    public static final DeferredBlock<fr.wecraft.rebirth.water.WaterPipeBlock> WATER_PIPE = BLOCKS.register("water_pipe", () -> new fr.wecraft.rebirth.water.WaterPipeBlock(pipe()));
+    public static final DeferredBlock<net.minecraft.world.level.block.DropExperienceBlock> EXOTITE_ORE = BLOCKS.register("exotite_ore",
+            () -> new net.minecraft.world.level.block.DropExperienceBlock(net.minecraft.util.valueproviders.UniformInt.of(3, 7),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(6f, 9f).sound(SoundType.AMETHYST).requiresCorrectToolForDrops().lightLevel(s -> 5)));
+    public static final DeferredBlock<fr.wecraft.rebirth.door.reader.CardReaderBlock> CARD_READER_UNLINKED = BLOCKS.register("card_reader_unlinked", () -> new fr.wecraft.rebirth.door.reader.CardReaderBlock(device().noCollission(), false));
+    public static final DeferredBlock<fr.wecraft.rebirth.door.reader.CardReaderBlock> CARD_READER_MANAGED = BLOCKS.register("card_reader_managed", () -> new fr.wecraft.rebirth.door.reader.CardReaderBlock(device().noCollission(), true));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.LightSwitchBlock> LIGHT_SWITCH = BLOCKS.register("light_switch", () -> new fr.wecraft.rebirth.local.LightSwitchBlock(device().noCollission()));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.ExteriorShutterBlock> EXTERIOR_SHUTTER = BLOCKS.register("exterior_shutter", () -> new fr.wecraft.rebirth.local.ExteriorShutterBlock(machine().noOcclusion()));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.AirlockPanelBlock> AIRLOCK_PANEL = BLOCKS.register("airlock_panel", () -> new fr.wecraft.rebirth.local.AirlockPanelBlock(device().lightLevel(s -> 3)));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_INGENIEUR = BLOCKS.register("workstation_ingenieur", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "ingenieur"));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_MEDECIN = BLOCKS.register("workstation_medecin", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "medecin"));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_PILOTE = BLOCKS.register("workstation_pilote", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "pilote"));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_SECURITE = BLOCKS.register("workstation_securite", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "securite"));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_CHERCHEUR = BLOCKS.register("workstation_chercheur", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "chercheur"));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_COMMANDEMENT = BLOCKS.register("workstation_commandement", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "commandement"));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_LOGISTIQUE = BLOCKS.register("workstation_logistique", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "logistique"));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_COMMUNICATIONS = BLOCKS.register("workstation_communications", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "communications"));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_AGRONOME = BLOCKS.register("workstation_agronome", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "agronome"));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_INGENIEUR_CONSOLE = BLOCKS.register("workstation_ingenieur_console", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "ingenieur", fr.wecraft.rebirth.local.WorkstationBlock.Style.CONSOLE));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_INGENIEUR_WALL = BLOCKS.register("workstation_ingenieur_wall", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "ingenieur", fr.wecraft.rebirth.local.WorkstationBlock.Style.WALL));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_MEDECIN_CONSOLE = BLOCKS.register("workstation_medecin_console", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "medecin", fr.wecraft.rebirth.local.WorkstationBlock.Style.CONSOLE));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_MEDECIN_WALL = BLOCKS.register("workstation_medecin_wall", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "medecin", fr.wecraft.rebirth.local.WorkstationBlock.Style.WALL));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_PILOTE_CONSOLE = BLOCKS.register("workstation_pilote_console", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "pilote", fr.wecraft.rebirth.local.WorkstationBlock.Style.CONSOLE));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_PILOTE_WALL = BLOCKS.register("workstation_pilote_wall", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "pilote", fr.wecraft.rebirth.local.WorkstationBlock.Style.WALL));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_SECURITE_CONSOLE = BLOCKS.register("workstation_securite_console", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "securite", fr.wecraft.rebirth.local.WorkstationBlock.Style.CONSOLE));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_SECURITE_WALL = BLOCKS.register("workstation_securite_wall", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "securite", fr.wecraft.rebirth.local.WorkstationBlock.Style.WALL));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_CHERCHEUR_CONSOLE = BLOCKS.register("workstation_chercheur_console", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "chercheur", fr.wecraft.rebirth.local.WorkstationBlock.Style.CONSOLE));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_CHERCHEUR_WALL = BLOCKS.register("workstation_chercheur_wall", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "chercheur", fr.wecraft.rebirth.local.WorkstationBlock.Style.WALL));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_COMMANDEMENT_CONSOLE = BLOCKS.register("workstation_commandement_console", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "commandement", fr.wecraft.rebirth.local.WorkstationBlock.Style.CONSOLE));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_COMMANDEMENT_WALL = BLOCKS.register("workstation_commandement_wall", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "commandement", fr.wecraft.rebirth.local.WorkstationBlock.Style.WALL));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_LOGISTIQUE_CONSOLE = BLOCKS.register("workstation_logistique_console", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "logistique", fr.wecraft.rebirth.local.WorkstationBlock.Style.CONSOLE));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_LOGISTIQUE_WALL = BLOCKS.register("workstation_logistique_wall", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "logistique", fr.wecraft.rebirth.local.WorkstationBlock.Style.WALL));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_COMMUNICATIONS_CONSOLE = BLOCKS.register("workstation_communications_console", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "communications", fr.wecraft.rebirth.local.WorkstationBlock.Style.CONSOLE));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_COMMUNICATIONS_WALL = BLOCKS.register("workstation_communications_wall", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "communications", fr.wecraft.rebirth.local.WorkstationBlock.Style.WALL));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_AGRONOME_CONSOLE = BLOCKS.register("workstation_agronome_console", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "agronome", fr.wecraft.rebirth.local.WorkstationBlock.Style.CONSOLE));
+    public static final DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock> WORKSTATION_AGRONOME_WALL = BLOCKS.register("workstation_agronome_wall", () -> new fr.wecraft.rebirth.local.WorkstationBlock(device().lightLevel(s -> 5), "agronome", fr.wecraft.rebirth.local.WorkstationBlock.Style.WALL));
+    public static java.util.List<DeferredBlock<fr.wecraft.rebirth.local.WorkstationBlock>> workstations() {
+        return java.util.List.of(WORKSTATION_INGENIEUR, WORKSTATION_INGENIEUR_CONSOLE, WORKSTATION_INGENIEUR_WALL, WORKSTATION_MEDECIN, WORKSTATION_MEDECIN_CONSOLE, WORKSTATION_MEDECIN_WALL, WORKSTATION_PILOTE, WORKSTATION_PILOTE_CONSOLE, WORKSTATION_PILOTE_WALL, WORKSTATION_SECURITE, WORKSTATION_SECURITE_CONSOLE, WORKSTATION_SECURITE_WALL, WORKSTATION_CHERCHEUR, WORKSTATION_CHERCHEUR_CONSOLE, WORKSTATION_CHERCHEUR_WALL, WORKSTATION_COMMANDEMENT, WORKSTATION_COMMANDEMENT_CONSOLE, WORKSTATION_COMMANDEMENT_WALL, WORKSTATION_LOGISTIQUE, WORKSTATION_LOGISTIQUE_CONSOLE, WORKSTATION_LOGISTIQUE_WALL, WORKSTATION_COMMUNICATIONS, WORKSTATION_COMMUNICATIONS_CONSOLE, WORKSTATION_COMMUNICATIONS_WALL, WORKSTATION_AGRONOME, WORKSTATION_AGRONOME_CONSOLE, WORKSTATION_AGRONOME_WALL);
+    }
+    public static final DeferredBlock<fr.wecraft.rebirth.health.LabBlock> MICROSCOPE = BLOCKS.register("microscope", () -> new fr.wecraft.rebirth.health.LabBlock(device().lightLevel(s -> s.getValue(fr.wecraft.rebirth.health.LabBlock.LIT) ? 7 : 2), fr.wecraft.rebirth.health.LabBlock.Kind.MICROSCOPE));
+    public static final DeferredBlock<fr.wecraft.rebirth.health.LabBlock> BLOOD_ANALYZER = BLOCKS.register("blood_analyzer", () -> new fr.wecraft.rebirth.health.LabBlock(device().lightLevel(s -> s.getValue(fr.wecraft.rebirth.health.LabBlock.LIT) ? 7 : 2), fr.wecraft.rebirth.health.LabBlock.Kind.ANALYZER));
+    public static final DeferredBlock<fr.wecraft.rebirth.health.LabBlock> PHARMA_SYNTHESIZER = BLOCKS.register("pharma_synthesizer", () -> new fr.wecraft.rebirth.health.LabBlock(device().lightLevel(s -> s.getValue(fr.wecraft.rebirth.health.LabBlock.LIT) ? 7 : 2), fr.wecraft.rebirth.health.LabBlock.Kind.SYNTHESIZER));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> FUSION_REACTOR = BLOCKS.register("fusion_reactor",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Machines.FUSION, () -> ModBlockEntities.FUSION_REACTOR.get(), fr.wecraft.rebirth.giant.Machines.Fusion::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> FUEL_CELL = BLOCKS.register("fuel_cell",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Machines.FUEL_CELL, () -> ModBlockEntities.FUEL_CELL.get(), fr.wecraft.rebirth.giant.Machines.FuelCell::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> BATTERY_BANK = BLOCKS.register("battery_bank",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Machines.BATTERY, () -> ModBlockEntities.BATTERY_BANK.get(), fr.wecraft.rebirth.giant.Machines.Battery::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> INDUSTRIAL_ELECTROLYZER = BLOCKS.register("industrial_electrolyzer",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Machines.ELECTROLYZER, () -> ModBlockEntities.INDUSTRIAL_ELECTROLYZER.get(), fr.wecraft.rebirth.giant.Machines.Electrolyzer::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> ATMO_RECYCLER = BLOCKS.register("atmo_recycler",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Machines.RECYCLER, () -> ModBlockEntities.ATMO_RECYCLER.get(), fr.wecraft.rebirth.giant.Machines.Recycler::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> HVAC = BLOCKS.register("hvac",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Machines.HVAC, () -> ModBlockEntities.HVAC.get(), fr.wecraft.rebirth.giant.Machines.Hvac::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> WATER_TANK = BLOCKS.register("water_tank",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Machines.WATER_TANK, () -> ModBlockEntities.WATER_TANK.get(), fr.wecraft.rebirth.giant.Machines.WaterTank::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> JUMP_DRIVE = BLOCKS.register("jump_drive",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.JumpDrive.SPEC, () -> ModBlockEntities.JUMP_DRIVE.get(), fr.wecraft.rebirth.giant.JumpDrive::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> WASTE_COMPACTOR = BLOCKS.register("waste_compactor",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Nitrogen.COMPACTOR, () -> ModBlockEntities.WASTE_COMPACTOR.get(), fr.wecraft.rebirth.giant.Nitrogen.Compactor::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> BIOMASS_TANK = BLOCKS.register("biomass_tank",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Nitrogen.DIGESTER, () -> ModBlockEntities.BIOMASS_TANK.get(), fr.wecraft.rebirth.giant.Nitrogen.Digester::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> AMMONIA_CRACKER = BLOCKS.register("ammonia_cracker",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Nitrogen.CRACKER, () -> ModBlockEntities.AMMONIA_CRACKER.get(), fr.wecraft.rebirth.giant.Nitrogen.Cracker::new));
+    /** Déchets organiques compactés (produits par le compacteur, digérés par la cuve à biomasse). */
+    /** Plaque soudée sur un trou de coque (posée à la trousse à outils). */
+    public static final DeferredBlock<Block> HULL_PATCH = BLOCKS.register("hull_patch", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5f, 9f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+    public static final DeferredBlock<Block> BIOWASTE = BLOCKS.register("biowaste", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.8f).sound(SoundType.MUD)));
+    public static final DeferredBlock<fr.wecraft.rebirth.climate.ClimateBlock> HEATER = BLOCKS.register("heater", () -> new fr.wecraft.rebirth.climate.ClimateBlock(machine(), false));
+    public static final DeferredBlock<fr.wecraft.rebirth.climate.ClimateBlock> COOLER = BLOCKS.register("cooler", () -> new fr.wecraft.rebirth.climate.ClimateBlock(machine(), true));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> GRAVITY_CORE = BLOCKS.register("gravity_core",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.GravityCore.SPEC, () -> ModBlockEntities.GRAVITY_CORE.get(), fr.wecraft.rebirth.giant.GravityCore::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> ANTIMATTER_SYNTH = BLOCKS.register("antimatter_synth",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.AntimatterSynth.SPEC, () -> ModBlockEntities.ANTIMATTER_SYNTH.get(), fr.wecraft.rebirth.giant.AntimatterSynth::new));
+}

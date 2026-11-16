@@ -1,0 +1,27 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/camera"
+  },
+  "facing=south": {
+   "model": "rebirth:block/camera",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "rebirth:block/camera",
+   "y": 90
+  },
+  "facing=west": {
+   "model": "rebirth:block/camera",
+   "y": 270
+  },
+  "facing=down": {
+   "model": "rebirth:block/camera",
+   "x": 90
+  },
+  "facing=up": {
+   "model": "rebirth:block/camera",
+   "x": 270
+  }
+ }
+}

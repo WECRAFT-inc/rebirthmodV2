@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "rebirth:block/condenser"
+    },
+    "facing=east": {
+      "model": "rebirth:block/condenser",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "rebirth:block/condenser",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "rebirth:block/condenser",
+      "y": 270
+    }
+  }
+}

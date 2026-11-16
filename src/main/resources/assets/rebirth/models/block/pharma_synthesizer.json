@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "rebirth:block/pharma_synthesizer_front",
+    "side": "rebirth:block/lab_side",
+    "top": "rebirth:block/lab_top",
+    "bottom": "rebirth:block/lab_top"
+  }
+}

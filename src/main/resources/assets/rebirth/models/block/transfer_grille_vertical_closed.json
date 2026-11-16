@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/orientable_vertical",
+  "textures": {
+    "front": "rebirth:block/transfer_grille_front_closed",
+    "side": "rebirth:block/vent_side"
+  }
+}

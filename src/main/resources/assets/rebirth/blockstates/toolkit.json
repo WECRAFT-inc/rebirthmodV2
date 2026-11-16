@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "rebirth:block/toolkit"
+    },
+    "facing=east": {
+      "model": "rebirth:block/toolkit",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "rebirth:block/toolkit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "rebirth:block/toolkit",
+      "y": 270
+    }
+  }
+}

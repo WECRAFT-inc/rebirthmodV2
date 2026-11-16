@@ -1,0 +1,22 @@
+{
+ "parent": "rebirth:block/card_reader_unlinked",
+ "display": {
+  "gui": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1.2,
+    1.2,
+    1.2
+   ]
+  }
+ }
+}

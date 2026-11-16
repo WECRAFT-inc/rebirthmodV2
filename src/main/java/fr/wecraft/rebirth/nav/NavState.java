@@ -1,0 +1,129 @@
+package fr.wecraft.rebirth.nav;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** Données persistantes de navigation (dans l'Overworld) : catalogue, système actuel, carburant, saut, liaisons com. */
+public final class NavState extends SavedData {
+    private static final String ID = "rebirth_navigation";
+
+    /** Catalogue édité (null = catalogue par défaut du mod). */
+    @Nullable
+    String catalogJson;
+    @Nullable
+    String current;
+    /** "tanks" : somme des cuves à antimatière ; "manual" : valeur fixée par un admin. */
+    String fuelMode = "tanks";
+    double manualFuel;
+    /** Cuves à antimatière : "dimension|x,y,z" → grammes. Fait autorité même quand la cuve n'est pas chargée. */
+    final Map<String, Double> tanks = new LinkedHashMap<>();
+    /** Saut en cours : destination, durée (s), direction, tick serveur de départ ; null = aucun. */
+    @Nullable
+    String jumpTo;
+    int jumpSeconds;
+    String jumpDirection = "north";
+    long jumpElapsedMs;
+    /** Liaisons com : id → (nom, dimension, position). */
+    final Map<String, ComLinkInfo> comlinks = new LinkedHashMap<>();
+    /** Naufragés de l'espace profond : UUID (entité ou navette) → système où ils sont restés. */
+    final Map<String, String> stranded = new LinkedHashMap<>();
+    /** Dernière planète visitée : UUID → id de planète (pour ressortir au bon endroit). */
+    final Map<String, String> origins = new LinkedHashMap<>();
+
+    public static final class ComLinkInfo {
+        public String id, name, dimension;
+        public double x, y, z;
+        public long lastSeen;
+        public boolean onSubLevel;
+
+        CompoundTag save() {
+            CompoundTag t = new CompoundTag();
+            t.putString("id", id);
+            t.putString("name", name == null ? id : name);
+            t.putString("dim", dimension == null ? "" : dimension);
+            t.putDouble("x", x);
+            t.putDouble("y", y);
+            t.putDouble("z", z);
+            t.putLong("seen", lastSeen);
+            t.putBoolean("sub", onSubLevel);
+            return t;
+        }
+
+        static ComLinkInfo load(CompoundTag t) {
+            ComLinkInfo c = new ComLinkInfo();
+            c.id = t.getString("id");
+            c.name = t.getString("name");
+            c.dimension = t.getString("dim");
+            c.x = t.getDouble("x");
+            c.y = t.getDouble("y");
+            c.z = t.getDouble("z");
+            c.lastSeen = t.getLong("seen");
+            c.onSubLevel = t.getBoolean("sub");
+            return c;
+        }
+    }
+
+    public static NavState get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(NavState::new, NavState::load, null), ID);
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        if (catalogJson != null) tag.putString("catalog", catalogJson);
+        if (current != null) tag.putString("current", current);
+        tag.putString("fuelMode", fuelMode);
+        tag.putDouble("manualFuel", manualFuel);
+        CompoundTag t = new CompoundTag();
+        tanks.forEach(t::putDouble);
+        tag.put("tanks", t);
+        if (jumpTo != null) {
+            CompoundTag j = new CompoundTag();
+            j.putString("to", jumpTo);
+            j.putInt("seconds", jumpSeconds);
+            j.putString("dir", jumpDirection);
+            j.putLong("elapsed", jumpElapsedMs);
+            tag.put("jump", j);
+        }
+        CompoundTag c = new CompoundTag();
+        comlinks.forEach((k, v) -> c.put(k, v.save()));
+        tag.put("comlinks", c);
+        CompoundTag st = new CompoundTag();
+        stranded.forEach(st::putString);
+        tag.put("stranded", st);
+        CompoundTag or = new CompoundTag();
+        origins.forEach(or::putString);
+        tag.put("origins", or);
+        return tag;
+    }
+
+    private static NavState load(CompoundTag tag, HolderLookup.Provider registries) {
+        NavState s = new NavState();
+        if (tag.contains("catalog")) s.catalogJson = tag.getString("catalog");
+        if (tag.contains("current")) s.current = tag.getString("current");
+        s.fuelMode = tag.contains("fuelMode") ? tag.getString("fuelMode") : "tanks";
+        s.manualFuel = tag.getDouble("manualFuel");
+        CompoundTag t = tag.getCompound("tanks");
+        for (String k : t.getAllKeys()) s.tanks.put(k, t.getDouble(k));
+        if (tag.contains("jump")) {
+            CompoundTag j = tag.getCompound("jump");
+            s.jumpTo = j.getString("to");
+            s.jumpSeconds = j.getInt("seconds");
+            s.jumpDirection = j.getString("dir");
+            s.jumpElapsedMs = j.getLong("elapsed");
+        }
+        CompoundTag c = tag.getCompound("comlinks");
+        for (String k : c.getAllKeys()) s.comlinks.put(k, ComLinkInfo.load(c.getCompound(k)));
+        CompoundTag st = tag.getCompound("stranded");
+        for (String k : st.getAllKeys()) s.stranded.put(k, st.getString(k));
+        CompoundTag or = tag.getCompound("origins");
+        for (String k : or.getAllKeys()) s.origins.put(k, or.getString(k));
+        return s;
+    }
+}

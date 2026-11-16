@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/fe_converter"
+  },
+  "facing=east": {
+   "model": "rebirth:block/fe_converter",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/fe_converter",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/fe_converter",
+   "y": 270
+  }
+ }
+}

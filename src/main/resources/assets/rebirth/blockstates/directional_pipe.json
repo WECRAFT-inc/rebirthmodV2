@@ -1,0 +1,73 @@
+{
+  "variants": {
+    "facing=north,mode=forward": {
+      "model": "rebirth:block/directional_pipe_forward"
+    },
+    "facing=north,mode=backward": {
+      "model": "rebirth:block/directional_pipe_backward"
+    },
+    "facing=north,mode=closed": {
+      "model": "rebirth:block/directional_pipe_closed"
+    },
+    "facing=east,mode=forward": {
+      "model": "rebirth:block/directional_pipe_forward",
+      "y": 90
+    },
+    "facing=east,mode=backward": {
+      "model": "rebirth:block/directional_pipe_backward",
+      "y": 90
+    },
+    "facing=east,mode=closed": {
+      "model": "rebirth:block/directional_pipe_closed",
+      "y": 90
+    },
+    "facing=south,mode=forward": {
+      "model": "rebirth:block/directional_pipe_forward",
+      "y": 180
+    },
+    "facing=south,mode=backward": {
+      "model": "rebirth:block/directional_pipe_backward",
+      "y": 180
+    },
+    "facing=south,mode=closed": {
+      "model": "rebirth:block/directional_pipe_closed",
+      "y": 180
+    },
+    "facing=west,mode=forward": {
+      "model": "rebirth:block/directional_pipe_forward",
+      "y": 270
+    },
+    "facing=west,mode=backward": {
+      "model": "rebirth:block/directional_pipe_backward",
+      "y": 270
+    },
+    "facing=west,mode=closed": {
+      "model": "rebirth:block/directional_pipe_closed",
+      "y": 270
+    },
+    "facing=up,mode=forward": {
+      "model": "rebirth:block/directional_pipe_forward",
+      "x": 270
+    },
+    "facing=up,mode=backward": {
+      "model": "rebirth:block/directional_pipe_backward",
+      "x": 270
+    },
+    "facing=up,mode=closed": {
+      "model": "rebirth:block/directional_pipe_closed",
+      "x": 270
+    },
+    "facing=down,mode=forward": {
+      "model": "rebirth:block/directional_pipe_forward",
+      "x": 90
+    },
+    "facing=down,mode=backward": {
+      "model": "rebirth:block/directional_pipe_backward",
+      "x": 90
+    },
+    "facing=down,mode=closed": {
+      "model": "rebirth:block/directional_pipe_closed",
+      "x": 90
+    }
+  }
+}

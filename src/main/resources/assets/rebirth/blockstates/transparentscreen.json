@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "rebirth:block/transparentscreen"
+    },
+    "facing=east": {
+      "model": "rebirth:block/transparentscreen",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "rebirth:block/transparentscreen",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "rebirth:block/transparentscreen",
+      "y": 270
+    }
+  }
+}

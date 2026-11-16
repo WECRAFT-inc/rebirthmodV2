@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "rebirth:block/airlock_panel"
+    },
+    "facing=east": {
+      "model": "rebirth:block/airlock_panel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "rebirth:block/airlock_panel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "rebirth:block/airlock_panel",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LAK",
+    "IF "
+  ],
+  "key": {
+    "L": {
+      "item": "rebirth:gun_barrel_long"
+    },
+    "A": {
+      "item": "rebirth:gun_action"
+    },
+    "K": {
+      "item": "rebirth:gun_stock"
+    },
+    "F": {
+      "item": "rebirth:gun_frame"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "rebirth:breacher",
+    "count": 1
+  }
+}

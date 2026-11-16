@@ -1,0 +1,17 @@
+{
+  "decks": [{ "id": "P1", "name": "Pont 1", "kind": "hull", "order": 0, "y0": 200, "y1": 215 }],
+  "rooms": [
+    { "id": "z-1", "deck": "P1", "name": "Passerelle", "rects": [[0, 0, 60, 30]] },
+    { "id": "z-2", "deck": "P1", "name": "Coursive", "kind": "corridor", "rects": [[0, 30, 120, 38]] },
+    { "id": "z-3", "deck": "P1", "name": "Cabine 101", "rects": [[60, 0, 90, 30], [90, 10, 120, 30]] }
+  ],
+  "doors": [
+    { "id": "7", "deck": "P1", "x": 30, "z": 30, "rooms": ["z-1", "z-2"], "size": "3×3" },
+    { "id": "9", "deck": "P1", "x": 75, "z": 30, "rooms": ["z-3", "z-2"], "size": "1×2" }
+  ],
+  "valves": [
+    { "id": "v-1-o2", "room": "z-1", "kind": "o2", "open": true },
+    { "id": "v-3-vent", "room": "z-3", "kind": "vent", "open": false }
+  ],
+  "terminals": [{ "id": "T-1", "room": "z-1", "name": "Console passerelle" }]
+}

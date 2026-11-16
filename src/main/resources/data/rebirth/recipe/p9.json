@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BA",
+    "F "
+  ],
+  "key": {
+    "B": {
+      "item": "rebirth:gun_barrel"
+    },
+    "A": {
+      "item": "rebirth:gun_action"
+    },
+    "F": {
+      "item": "rebirth:gun_frame"
+    }
+  },
+  "result": {
+    "id": "rebirth:p9",
+    "count": 1
+  }
+}
