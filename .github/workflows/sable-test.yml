@@ -48,7 +48,7 @@ jobs:
           grep -E "REBIRTH_SELFTEST|REBIRTH_SABLE|REBIRTH_WARP|Sable détecté|Sable présent|Dimensional Sable|Missing or unsupported|requires" sable-test.log | head -80 || true
           grep -q "REBIRTH_SELFTEST_OK eject" sable-test.log
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         continue-on-error: true
         with:
           name: sable-test

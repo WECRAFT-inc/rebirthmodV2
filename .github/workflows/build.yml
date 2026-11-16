@@ -37,14 +37,17 @@ jobs:
           chmod +x ./gradlew
           ./gradlew build --no-configuration-cache -Pmod_version=${{ steps.ver.outputs.v }}
 
+      # Sur main, le .jar part dans la release : pas besoin d'artefact. Sur les autres branches, gardé 3 jours.
+      # (Le quota de stockage des artefacts est commun à toute l'organisation.)
       - name: Upload .jar
+        if: github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@v4
-        continue-on-error: true   # quota de stockage GitHub plein : ne bloque pas les tests
+        continue-on-error: true
         with:
           name: rebirth-jar
           path: build/libs/*.jar
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 3
 
       # Lance un vrai serveur : applique tous les mixins et vérifie qu'une entité bascule dans une zone de gravité.
       - name: Self-test serveur
@@ -88,11 +91,12 @@ jobs:
           python3 tools/check_mixins.py src/main/java/fr/wecraft/rebirth/section/mixin run/.mixin.out/class | tee -a mixin-check.log
           if grep -q "MIXIN_MISSING" mixin-check.log; then exit 1; fi
 
-      - name: Logs des self-tests
-        if: always()
+      - name: Logs des self-tests (seulement en cas d'échec)
+        if: failure()
         uses: actions/upload-artifact@v4
-        continue-on-error: true   # quota de stockage GitHub plein : ne bloque pas les tests
+        continue-on-error: true
         with:
+          retention-days: 7
           name: selftest-logs
           path: |
             server-test.log
