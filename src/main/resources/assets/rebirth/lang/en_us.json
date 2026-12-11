@@ -568,5 +568,6 @@
   "block.rebirth.hull_patch": "Hull Patch",
   "block.rebirth.autopsy_table": "Autopsy Table",
   "block.rebirth.deck_meter": "Deck Meter",
-  "block.rebirth.gravity_core": "Central Gravity Generator"
+  "block.rebirth.gravity_core": "Central Gravity Generator",
+  "block.rebirth.meridian_model": "Meridian scale model"
 }

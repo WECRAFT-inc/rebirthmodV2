@@ -14,6 +14,7 @@ public final class ModItems {
 
     public static final DeferredItem<BlockItem> SHIP_LIGHT = ITEMS.registerSimpleBlockItem("ship_light", ModBlocks.SHIP_LIGHT);
     public static final DeferredItem<BlockItem> CAMERA = ITEMS.registerSimpleBlockItem("camera", ModBlocks.CAMERA);
+    public static final DeferredItem<BlockItem> MERIDIAN_MODEL = ITEMS.registerSimpleBlockItem("meridian_model", ModBlocks.MERIDIAN_MODEL);
     public static final DeferredItem<BlockItem> AUTOPSY_TABLE = ITEMS.registerSimpleBlockItem("autopsy_table", ModBlocks.AUTOPSY_TABLE);
     public static final DeferredItem<BlockItem> MORGUE = ITEMS.registerSimpleBlockItem("morgue", ModBlocks.MORGUE);
     public static final DeferredItem<fr.wecraft.rebirth.coroner.BodyBagItem> BODY_BAG = ITEMS.registerItem("body_bag", p -> new fr.wecraft.rebirth.coroner.BodyBagItem(p.stacksTo(16)));

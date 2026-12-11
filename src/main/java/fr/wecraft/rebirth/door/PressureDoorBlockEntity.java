@@ -99,6 +99,11 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
     public boolean isOpen() { return open; }
     public boolean isLocked() { return locked; }
     public boolean isLockedDown() { return lockdown; }
+    /** Style d'habillage ; -1 = celui de la taille. */
+    private int style = -1;
+    public DoorStyle style() { return style < 0 ? DoorStyle.auto(w, h, doorId) : DoorStyle.byIndex(style); }
+    /** Passe au style suivant (clic accroupi d'un admin). */
+    public DoorStyle cycleStyle() { style = (style().ordinal() + 1) % DoorStyle.values().length; sync(); return style(); }
 
     public float progress(float partial) {
         return prevProgress + (progress - prevProgress) * partial;
@@ -298,6 +303,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         tag.putBoolean("locked", locked);
         tag.putBoolean("lockdown", lockdown);
         tag.putFloat("progress", progress);
+        if (style >= 0) tag.putInt("style", style);
         if (!cards.isEmpty()) {
             net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
             for (String c : cards) l.add(net.minecraft.nbt.StringTag.valueOf(c));
@@ -324,6 +330,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         open = tag.getBoolean("open");
         locked = tag.getBoolean("locked");
         lockdown = tag.getBoolean("lockdown");
+        style = tag.contains("style") ? tag.getInt("style") : -1;
         cards.clear();
         for (var c : tag.getList("cards", 8)) cards.add(c.getAsString());
         readers.clear();

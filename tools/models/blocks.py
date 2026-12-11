@@ -1,0 +1,632 @@
+"""Refonte des modèles de blocs du mod (Java, 16 px/bloc, avant = nord).
+python3 blocks.py [noms…] [--write] [--sheet out.png]
+Chaque modèle a son atlas peint dans textures/block/gen/<nom>.png ; les écrans d'origine
+(icônes de face avant) sont repris tels quels au centre de la façade."""
+import sys, os, json
+import numpy as np
+from PIL import Image
+SKILL = "/root/.claude/skills/synced/7a325ac5-f4a7-4fc9-b400-990d6dbaa051_5f1e9307-5b06-4983-be06-3f7cf67d4dab/modelisation-3d-minecraft/scripts"
+sys.path.insert(0, SKILL)
+from mcmodel import Model, Mat, RAMPS, ramp  # noqa
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "main", "resources", "assets", "rebirth")
+MODELS = os.path.join(ROOT, "models", "block")
+GEN = os.path.join(ROOT, "textures", "block", "gen")
+
+# ---------------------------------------------------------------- matériaux communs
+STEEL = Mat(RAMPS["steel_cool"], "painted", wear=0.12, under=RAMPS["dark_metal"], name="acier")
+STEEL_W = Mat(RAMPS["white_plastic"], "plastic", name="blanc")
+DARK = Mat(RAMPS["gunmetal"], "metal", name="sombre")
+DARKER = Mat(RAMPS["dark_metal"], "metal", seams=False, name="noir")
+RUBBER = Mat(RAMPS["rubber"], "rubber", name="caoutchouc")
+BRASS = Mat(RAMPS["brass"], "metal", seams=False, name="laiton")
+COPPER = Mat(RAMPS["copper"], "metal", seams=False, name="cuivre")
+GLASS = Mat(RAMPS["glass_cyan"], "glass", alpha=255, name="verre")
+HAZ = dict(a=RAMPS["hazard_yellow"], b=RAMPS["dark_metal"], period=6, worn=True)
+
+def accent_mat(name):
+    return Mat(RAMPS[name], "painted", wear=0.15, under=RAMPS["dark_metal"], name="accent_" + name)
+
+def fix_angle(e):
+    """Java n'accepte que ±22.5/45 : une rotation de 67.5 devient -22.5 sur un pavé tourné d'un quart de tour."""
+    r = e.get("rotation")
+    if not r or abs(r["angle"]) <= 45: return
+    sg = 1 if r["angle"] > 0 else -1
+    r["angle"] -= 90 * sg
+    a = "xyz".index(r["axis"]); i, k = [t for t in range(3) if t != a]
+    o = r["origin"]
+    c = [(e["from"][t] + e["to"][t]) / 2 for t in range(3)]
+    h = [(e["to"][t] - e["from"][t]) / 2 for t in range(3)]
+    # quart de tour du centre autour de l'origine, demi-tailles échangées
+    ci, ck = c[i] - o[i], c[k] - o[k]
+    c[i], c[k] = o[i] - sg * ck, o[k] + sg * ci
+    h[i], h[k] = h[k], h[i]
+    e["from"] = [round(c[t] - h[t], 4) for t in range(3)]
+    e["to"] = [round(c[t] + h[t], 4) for t in range(3)]
+    cyc = {"y": ["north", "east", "south", "west"], "x": ["north", "up", "south", "down"], "z": ["up", "east", "down", "west"]}[r["axis"]]
+    f = e["faces"]; nf = {}
+    for n, d in f.items():
+        nf[cyc[(cyc.index(n) + 1) % 4] if n in cyc else n] = d
+    e["faces"] = nf
+
+class Spec:
+    def __init__(self, name):
+        self.name = name
+        self.m = Model(name, fmt="java_block", seed=abs(hash(name)) % 1000, ao=0.5)
+        self.g = self.m.group("bloc")
+        self.extra = []        # éléments ajoutés à la main (icône d'origine…)
+        self.textures = {}
+        self.glow = set()      # noms de cubes lumineux
+        self.particle = None
+        self.post = None
+
+    def icon(self, tex, frm, to, uv=(0, 0, 16, 16), face="north", glow=False):
+        """Plaque portant une texture d'origine (écran, pictogramme)."""
+        key = "i%d" % len(self.textures)
+        self.textures[key] = tex
+        e = {"from": list(frm), "to": list(to), "faces": {face: {"uv": list(uv), "texture": "#" + key}}}
+        if glow: e["neoforge_data"] = {"block_light": 12, "sky_light": 15}
+        self.extra.append(e)
+        return e
+
+    def json(self):
+        j = self.m.to_java_json("rebirth:block/gen/" + self.name)
+        for e, c in zip(j["elements"], self.m.cubes):
+            if c.name in self.glow or c.name.startswith("glow"):
+                e["neoforge_data"] = {"block_light": 12, "sky_light": 15}
+            e.pop("name", None)
+        for e in j["elements"]:
+            fix_angle(e)
+        j["elements"] += self.extra
+        j["textures"].update({k: v for k, v in self.textures.items()})
+        j["textures"]["particle"] = self.particle or j["textures"]["0"]
+        j.pop("credit", None)
+        j["credit"] = "Rebirth — tools/models/blocks.py"
+        j = {"parent": "minecraft:block/block", **j}
+        if self.post: j = self.post(j)
+        return j
+
+# ---------------------------------------------------------------- gabarits
+def chassis(s, body=STEEL, accent="orange_paint", port_in=True, port_up=False, vents=True, top_grill=True):
+    """Machine pleine (16³) : socle sombre étagé, montants d'angle, corps en retrait, chapeau, ports."""
+    g = s.g
+    A = accent_mat(accent)
+    socle = g.cube("socle", (0, 0, 0), (16, 2, 16), DARKER)
+    socle.decal("north", "hazard", rect=(0, 0, 16, 2), **HAZ)
+    g.cube("plinthe", (0.5, 2, 0.5), (15.5, 2.5, 15.5), DARK, faces=("north", "south", "east", "west", "up"))
+    corps = g.cube("corps", (1, 2.5, 1), (15, 13.5, 15), body)
+    if vents:
+        corps.decal(["east", "west"], "vent", rect=(3, 2, -3, 5), dir="h", step=2)
+        corps.decal(["east", "west"], "panel", rect=(2, 1, -2, -1), inset=True, screws=True)
+    for i, (x, z) in enumerate(((0, 0), (14, 0), (0, 14), (14, 14))):
+        p = g.cube(f"montant_{i}", (x, 2, z), (x + 2, 14, z + 2), DARK, texkey="montant")
+    chap = g.cube("chapeau", (0, 13.5, 0), (16, 16, 16), DARK)
+    if top_grill and not port_up:
+        chap.decal("up", "grill", rect=(4, 4, 8, 8))
+    g.cube("filet", (1, 13.2, 0.6), (15, 13.6, 1), A, faces=("north",))
+    g.cube("glow_ligne", (2, 12.6, 0.7), (14, 12.9, 1), Mat(RAMPS["cyan_glow"], "emissive"), faces=("north",), shade=False)
+    if port_in:
+        b = g.cube("port_entree", (4, 4, 15), (12, 12, 16), DARKER, faces=("south",))
+        b.decal("south", "panel", rect=(0, 0, 8, 8), inset=True, screws=True)
+        g.cube("bague_entree", (5, 5, 15.5), (11, 11, 16.25), Mat(RAMPS["blue_paint"], "painted", wear=0.2, under=RAMPS["dark_metal"]), faces=("south", "east", "west", "up", "down"))
+        g.cube("trou_entree", (6, 6, 16.25), (10, 10, 16.3), Mat(RAMPS["rubber"], "flat"), faces=("south",))
+    if port_up:
+        g.cube("bague_sortie", (4.5, 16, 4.5), (11.5, 16.5, 11.5), Mat(RAMPS["orange_paint"], "painted", wear=0.2, under=RAMPS["dark_metal"]))
+        g.cube("trou_sortie", (5.5, 16.5, 5.5), (10.5, 16.55, 10.5), Mat(RAMPS["rubber"], "flat"), faces=("up",))
+    return g
+
+def facade(s, icon_tex, uv=(2, 2, 14, 14), glow=False):
+    """Façade avant : cadre sombre en saillie, écran/pictogramme d'origine, voyants."""
+    g = s.g
+    g.cube("cadre_h", (2, 12, 0.2), (14, 13, 1), DARKER, faces=("north", "down", "up"))
+    g.cube("cadre_b", (2, 3, 0.2), (14, 4, 1), DARKER, faces=("north", "up", "down"))
+    g.cube("cadre_g", (2, 4, 0.2), (3, 12, 1), DARKER, faces=("north", "east", "west"))
+    g.cube("cadre_d", (13, 4, 0.2), (14, 12, 1), DARKER, faces=("north", "east", "west"))
+    s.icon(icon_tex, (3, 4, 0.6), (13, 12, 0.6), uv=uv, glow=glow)
+    l = g.cube("voyants", (3, 2.6, 0.5), (8, 3, 1), DARKER, faces=("north",))
+    l.decal("north", "lights", rect=(0, 0, 5, 1), colors=[RAMPS["green_glow"], RAMPS["amber_glow"], RAMPS["red_glow"]], step=2)
+    g.cube("poignee_g", (0.5, 6, -0.3), (1.5, 10, 0.5), RUBBER)
+    g.cube("poignee_d", (14.5, 6, -0.3), (15.5, 10, 0.5), RUBBER)
+
+# ---------------------------------------------------------------- recettes
+RECIPES = {}
+def recipe(*names):
+    def deco(fn):
+        for n in names: RECIPES[n] = fn
+        return fn
+    return deco
+
+def machine(name, front, accent, port_in=True, port_up=False, body=STEEL, glow=False):
+    s = Spec(name)
+    chassis(s, body=body, accent=accent, port_in=port_in, port_up=port_up)
+    facade(s, "rebirth:block/" + front, glow=glow)
+    s.particle = "rebirth:block/machine_side"
+    return s
+
+@recipe("compressor")
+def _(n): return machine(n, "compressor_front", "orange_paint", port_up=True)
+@recipe("condenser")
+def _(n): return machine(n, "condenser_front", "blue_paint")
+@recipe("bottler")
+def _(n): return machine(n, "bottler_front", "teal_paint")
+@recipe("lifepack_compressor")
+def _(n): return machine(n, "lifepack_compressor_front", "green_paint")
+@recipe("ergol_catalyst")
+def _(n): return machine(n, "ergol_catalyst_front", "red_paint", port_in=False)
+
+
+T = "rebirth:block/"
+GLOWM = lambda r: Mat(RAMPS[r], "emissive")
+
+def side_module(s, kind, A=None):
+    """Module collé sur le flanc est (dépasse d'au plus 1 px)."""
+    g = s.g
+    if kind == "pipes":
+        for i, y in enumerate((5, 9)):
+            g.cube(f"tuyau_{i}", (15.2, y, 2), (16.6, y + 1.4, 14), COPPER, texkey="tuyau")
+            g.cube(f"collier_{i}a", (15, y - 0.3, 4), (16.8, y + 1.7, 5), DARK, texkey="collier")
+            g.cube(f"collier_{i}b", (15, y - 0.3, 11), (16.8, y + 1.7, 12), DARK, texkey="collier")
+    elif kind == "tank":
+        g.cylinder("reservoir", (15.5, 8, 8), 2.6, 8, A or COPPER, axis="y", segments=4)
+        g.cube("cerclage", (14.6, 10.5, 5.2), (16.4, 11.2, 10.8), DARK)
+    elif kind == "gauge":
+        c = g.cube("manometre", (15, 7, 5), (16.4, 11, 9), DARK)
+        c.decal("east", "gauge", rect=(0, 0, 4, 4))
+
+def machine(name, front, accent, port_in=True, port_up=False, body=STEEL, glow=False, side=None, top_icon=None):
+    s = Spec(name)
+    chassis(s, body=body, accent=accent, port_in=port_in, port_up=port_up, top_grill=top_icon is None)
+    facade(s, T + front, glow=glow)
+    if side: side_module(s, side, accent_mat(accent))
+    if top_icon: s.icon(T + top_icon, (3, 16.01, 3), (13, 16.01, 13), uv=(3, 3, 13, 13), face="up")
+    s.particle = T + "machine_side"
+    return s
+
+@recipe("compressor")
+def _(n): return machine(n, "compressor_front", "orange_paint", port_up=True, side="pipes")
+@recipe("condenser")
+def _(n): return machine(n, "condenser_front", "blue_paint", side="tank")
+@recipe("bottler")
+def _(n): return machine(n, "bottler_front", "teal_paint", side="gauge")
+@recipe("lifepack_compressor")
+def _(n): return machine(n, "lifepack_compressor_front", "green_paint", side="pipes")
+@recipe("ergol_catalyst")
+def _(n): return machine(n, "ergol_catalyst_front", "red_paint", port_in=False, side="tank")
+@recipe("centrifuge")
+def _(n): return machine(n, "centrifuge_front", "hazard_yellow", port_in=False, top_icon="centrifuge_top", side="gauge")
+
+@recipe("depressurizer_off", "depressurizer_on")
+def _(n):
+    on = n.endswith("_on")
+    s = Spec(n); g = s.g
+    g.cube("socle", (0, 0, 0), (16, 2, 16), DARKER).decal("sides", "hazard", rect=(0, 0, 16, 2), **HAZ)
+    g.cube("chapeau", (0, 14, 0), (16, 16, 16), DARK).decal("up", "grill", rect=(3, 3, 10, 10))
+    for i, (x, z) in enumerate(((0, 0), (14, 0), (0, 14), (14, 14))):
+        g.cube(f"montant_{i}", (x, 2, z), (x + 2, 14, z + 2), DARK, texkey="montant")
+    core = g.cube("glow_coeur" if on else "coeur", (3, 3, 3), (13, 13, 13), GLOWM("red_glow") if on else DARKER)
+    for f, (a, b) in {"north": ((2, 2, 1), (14, 14, 2)), "south": ((2, 2, 14), (14, 14, 15)), "west": ((1, 2, 2), (2, 14, 14)), "east": ((14, 2, 2), (15, 14, 14))}.items():
+        gr = g.cube("grille_" + f, a, b, DARK, texkey="grille")
+        gr.decal(f, "grill", rect=(1, 1, -1, -1))
+    s.particle = T + "depressurizer_" + ("on" if on else "off")
+    return s
+
+def lab(n, front, on, size=((1, 0, 2), (15, 12, 14)), lid=True):
+    s = Spec(n); g = s.g
+    (x0, y0, z0), (x1, y1, z1) = size
+    W = STEEL_W; TEAL = Mat(RAMPS["teal_paint"], "plastic", name="teal")
+    g.cube("pied", (x0 + 0.5, y0, z0 + 0.5), (x1 - 0.5, y0 + 1.5, z1 - 0.5), DARKER)
+    body = g.cube("corps", (x0, y0 + 1.5, z0 + 1), (x1, y1 - 2, z1), W)
+    body.decal(["east", "west"], "vent", rect=(2, 2, -2, 3), dir="h", step=2)
+    g.cube("liseré", (x0 - 0.01, y0 + 2.5, z0 + 0.9), (x1 + 0.01, y0 + 3.2, z1 + 0.01), TEAL, faces=("north", "east", "west", "south"))
+    g.cube("pupitre", (x0 + 0.5, y1 - 2, z0 + 1), (x1 - 0.5, y1 - 1.2, z1 - 0.5), W)
+    cap = g.cube("capot", (x0 + 1, y1 - 1.2, z0 + 3), (x1 - 1, y1, z1 - 1), W)
+    cap.decal("up", "panel", rect=(1, 1, -1, -1), inset=True, screws=False)
+    # écran incliné d'origine
+    h = y1 - 2 - (y0 + 2.5)
+    g.cube("cadre_ecran", (x0 + 1.5, y0 + 3.5, z0 + 0.4), (x1 - 1.5, y1 - 2.3, z0 + 1), DARKER, faces=("north", "east", "west", "up", "down"))
+    s.icon(T + front, (x0 + 2.2, y0 + 4, z0 + 0.35), (x1 - 2.2, y1 - 2.8, z0 + 0.35), uv=(2, 2, 14, 12), glow=on)
+    l = g.cube("glow_voyant" if on else "voyant", (x1 - 3, y1 - 1.9, z0 + 0.6), (x1 - 2, y1 - 1.4, z0 + 1), GLOWM("green_glow") if on else DARKER, faces=("north",))
+    s.particle = T + "lab_side"
+    return s
+
+@recipe("blood_analyzer", "blood_analyzer_on")
+def _(n):
+    on = n.endswith("_on")
+    s = lab(n, "blood_analyzer_front" + ("_on" if on else ""), on)
+    g = s.g
+    for i, x in enumerate((4, 7, 10)):  # tubes à essai dans le portoir
+        g.cube(f"tube_{i}", (x, 12, 10.5), (x + 1.4, 14.5, 11.9), Mat(RAMPS["red_paint"], "plastic"), texkey="tube")
+    g.cube("portoir", (3, 12, 10), (12.5, 12.8, 12.5), DARK)
+    return s
+
+@recipe("pharma_synthesizer", "pharma_synthesizer_on")
+def _(n):
+    on = n.endswith("_on")
+    s = lab(n, "pharma_synthesizer_front" + ("_on" if on else ""), on, size=((0, 0, 0), (16, 14, 16)))
+    g = s.g
+    g.cylinder("cuve", (8, 15, 10), 3, 2.5, Mat(RAMPS["glass_cyan"], "glass", alpha=255), axis="y", segments=4)
+    g.cube("bec", (7.3, 14, 4), (8.7, 15.3, 7), DARK)
+    return s
+
+@recipe("morgue")
+def _(n):
+    s = Spec(n); g = s.g
+    g.cube("socle", (0, 0, 0), (16, 1.5, 16), DARKER)
+    g.cube("caisson", (0.5, 1.5, 1), (15.5, 15, 16), Mat(RAMPS["chrome"], "metal", name="inox"))
+    g.cube("chapeau", (0, 15, 0.5), (16, 16, 16), DARK)
+    for i, y in enumerate((2, 8.5)):
+        d = g.cube(f"porte_{i}", (1, y, 0.3), (15, y + 6, 1), Mat(RAMPS["chrome"], "metal", seams=False), texkey="porte")
+        d.decal("north", "panel", rect=(1, 1, -1, -1), inset=True, screws=False)
+        g.cube(f"poignee_{i}", (5, y + 2.6, -0.6), (11, y + 3.4, 0.3), DARK, texkey="poignee")
+        t = g.cube(f"etiquette_{i}", (11.5, y + 4.2, 0.1), (14, y + 5.4, 0.3), STEEL_W, faces=("north",), texkey="etiq")
+    g.cube("glow_bandeau", (2, 14.7, 0.6), (14, 15, 1), GLOWM("cyan_glow"), faces=("north",), shade=False)
+    s.particle = T + "morgue_side"
+    return s
+
+def wall_box(s, x0, y0, x1, y1, depth=3, mat=DARK, frame=DARKER):
+    """Boîtier mural (adossé au sud) : platine, coque à chanfrein, vis."""
+    g = s.g
+    g.cube("platine", (x0 - 0.5, y0 - 0.5, 15.5), (x1 + 0.5, y1 + 0.5, 16), frame).decal("north", "screws", rect=(0, 0, -0, -0))
+    g.cube("coque", (x0, y0, 16 - depth), (x1, y1, 15.5), mat)
+    g.cube("chanfrein", (x0 + 0.5, y0 + 0.5, 16 - depth - 0.5), (x1 - 0.5, y1 - 0.5, 16 - depth), mat, faces=("north", "east", "west", "up", "down"))
+    return 16 - depth - 0.5
+
+@recipe("power_panel_0", "power_panel_1", "power_panel_2", "deck_meter_0", "deck_meter_1", "deck_meter_2")
+def _(n):
+    s = Spec(n); g = s.g
+    z = wall_box(s, 2, 1, 14, 15, depth=2.5)
+    s.icon(T + n, (2.8, 1.8, z - 0.05), (13.2, 14.2, z - 0.05), uv=(1, 1, 15, 15), glow=True)
+    g.cube("charniere_h", (1.4, 12, 13), (2, 14, 15.5), DARKER, texkey="ch")
+    g.cube("charniere_b", (1.4, 2, 13), (2, 4, 15.5), DARKER, texkey="ch")
+    g.cube("cable", (7, -0.01, 14), (9, 1.5, 15.5), RUBBER)
+    s.particle = T + "power_panel_side"
+    return s
+
+@recipe("airlock_panel")
+def _(n):
+    s = Spec(n); g = s.g
+    z = wall_box(s, 3, 2, 13, 14, depth=1.6)
+    s.icon(T + "airlock_panel_idle", (3.6, 2.6, z - 0.05), (12.4, 13.4, z - 0.05), uv=(3.5, 2.5, 12.5, 13.5), glow=True)
+    g.cube("visiere", (2.6, 13.6, 13.4), (13.4, 14.3, 15.5), Mat(RAMPS["orange_paint"], "painted", wear=0.2, under=RAMPS["dark_metal"]))
+    s.particle = T + "airlock_panel_idle"
+    return s
+
+@recipe("card_reader_managed", "card_reader_unlinked")
+def _(n):
+    s = Spec(n); g = s.g
+    z = wall_box(s, 5, 3, 11, 13, depth=1.4)
+    s.icon(T + n, (5.5, 3.5, z - 0.05), (10.5, 12.5, z - 0.05), uv=(5.5, 3.5, 10.5, 12.5), glow=True)
+    g.cube("fente", (5.6, 8, z - 0.7), (10.4, 8.6, z), DARKER)
+    s.particle = T + n
+    return s
+
+@recipe("light_switch_off", "light_switch_on")
+def _(n):
+    on = n.endswith("_on")
+    s = Spec(n); g = s.g
+    z = wall_box(s, 5, 4, 11, 12, depth=1.2, mat=STEEL_W, frame=Mat(RAMPS["ivory"], "plastic"))
+    g.cube("bascule", (6.5, 7 if on else 5.5, z - 1.4), (9.5, 10.5 if on else 9, z), DARK)
+    g.cube("glow_temoin" if on else "temoin", (7.5, 11, z - 0.3), (8.5, 11.5, z), GLOWM("green_glow") if on else Mat(RAMPS["red_paint"], "plastic"), faces=("north",))
+    s.particle = T + "light_switch_plate"
+    return s
+
+@recipe("fire_detector", "fire_detector_on")
+def _(n):
+    on = n.endswith("_on")
+    s = Spec(n); g = s.g
+    g.cube("socle", (4.5, 4.5, 15), (11.5, 11.5, 16), STEEL_W)
+    g.cube("socle2", (5, 5, 14.5), (11, 11, 15), Mat(RAMPS["ivory"], "plastic"))
+    d = g.cube("dome", (5.8, 5.8, 13.6), (10.2, 10.2, 14.5), STEEL_W)
+    d.decal("north", "grill", rect=(1, 1, 3, 3))
+    g.cube("glow_led" if on else "led", (9, 9, 13.3), (9.8, 9.8, 13.6), GLOWM("red_glow") if on else Mat(RAMPS["red_paint"], "plastic"))
+    s.particle = T + "fire_detector_side"
+    return s
+
+@recipe("fire_suppressor", "fire_suppressor_on")
+def _(n):
+    on = n.endswith("_on")
+    s = Spec(n); g = s.g
+    RED = Mat(RAMPS["red_paint"], "painted", wear=0.2, under=RAMPS["dark_metal"])
+    g.cube("platine", (4, 4, 15.3), (12, 12, 16), RED).decal("north", "screws", rect=(0, 0, 8, 8))
+    g.cube("corps", (6, 6, 12.9), (10, 10, 15.3), Mat(RAMPS["chrome"], "metal"))
+    g.cube("corps2", (6.5, 5.5, 13.2), (9.5, 10.5, 15.3), Mat(RAMPS["chrome"], "metal"))
+    g.cube("deflecteur", (5, 5, 12.4), (11, 11, 12.9), RED)
+    for i, (x, y) in enumerate(((7.4, 10.6), (7.4, 4.6), (4.6, 7.4), (10.6, 7.4))):
+        g.cube(f"buse_{i}", (x, y, 12.1), (x + 1.2, y + 1.2, 12.4), GLOWM("cyan_glow") if on else DARK, texkey="buse")
+    s.particle = T + "fire_suppressor_side"
+    return s
+
+@recipe("speaker")
+def _(n):
+    s = Spec(n); g = s.g
+    z = wall_box(s, 3, 3, 13, 13, depth=3.6)
+    g.cube("membrane", (4.5, 5, z - 0.4), (11.5, 12, z), RUBBER)
+    g.cube("membrane2", (5.5, 6, z - 0.8), (10.5, 11, z - 0.4), RUBBER)
+    g.cube("ogive", (7, 7, z - 1), (9, 9, z - 0.4), DARK)
+    g.cube("grille_bas", (4, 3.6, z - 0.3), (12, 4.6, z), DARKER).decal("north", "vent", rect=(0, 0, 8, 1), dir="v", step=2)
+    s.particle = T + "speaker_front"
+    return s
+
+@recipe("microphone")
+def _(n):
+    s = Spec(n); g = s.g
+    z = wall_box(s, 5, 4, 11, 8, depth=1.5)
+    g.cube("bras", (7.4, 7, 12.5), (8.6, 8, 14.5), DARK)
+    g.cube("col", (7.4, 7.5, 11.5), (8.6, 11, 12.5), DARK)
+    m = g.cube("capsule", (6.5, 10, 10.5), (9.5, 12.5, 13), RUBBER)
+    m.decal("north", "grill", rect=(0, 0, 3, 3))
+    g.cube("glow_temoin", (7.6, 5, z - 0.3), (8.4, 5.6, z), GLOWM("red_glow"), faces=("north",))
+    s.particle = T + "microphone_front"
+    return s
+
+@recipe("ship_light")
+def _(n):
+    s = Spec(n); g = s.g
+    g.cube("cadre", (1, 1, 15), (15, 15, 16), DARK)
+    g.cube("rebord", (1.5, 1.5, 14.4), (14.5, 14.5, 15), STEEL)
+    g.cube("glow_diffuseur", (2.5, 2.5, 14.1), (13.5, 13.5, 14.4), GLOWM("amber_glow") if False else Mat(ramp("#f4f1e4"), "emissive", hot=True), shade=False)
+    for i in range(3):
+        g.cube(f"lame_{i}", (2.5, 4.6 + i * 3.4, 13.8), (13.5, 5.2 + i * 3.4, 14.1), STEEL, texkey="lame")
+    s.particle = T + "ship_light_frame"
+    return s
+
+def radiator(n, hot, on):
+    s = Spec(n); g = s.g
+    body = STEEL_W
+    acc = Mat(RAMPS["orange_paint" if hot else "blue_paint"], "painted", wear=0.1, under=RAMPS["steel_cool"])
+    g.cube("dos", (1, 1, 15), (15, 13, 16), DARK)
+    for i in range(6):
+        x = 1.5 + i * 2.25
+        g.cube(f"ailette_{i}", (x, 1.5, 11.5), (x + 1.6, 12.5, 15), body, texkey="ailette")
+        if on: g.cube(f"glow_ailette_{i}", (x + 0.4, 2.5, 11.4), (x + 1.2, 11.5, 11.5), GLOWM("amber_glow" if hot else "cyan_glow"), faces=("north",), texkey="gl", shade=False)
+    g.cube("collecteur_h", (1, 12.5, 11), (15, 13.5, 15.5), acc)
+    g.cube("collecteur_b", (1, 0.5, 11), (15, 1.5, 15.5), acc)
+    for i, x in enumerate((2, 13)):
+        g.cube(f"pied_{i}", (x, 0, 12), (x + 1, 0.5, 15), DARKER)
+    g.cube("vanne", (13.6, 13.5, 12.5), (14.8, 14.8, 13.7), Mat(RAMPS["red_paint"], "plastic"))
+    s.particle = T + ("heater_side" if hot else "cooler_side")
+    return s
+
+@recipe("heater", "heater_on")
+def _(n): return radiator(n, True, n.endswith("_on"))
+@recipe("cooler", "cooler_on")
+def _(n): return radiator(n, False, n.endswith("_on"))
+
+@recipe("fe_converter")
+def _(n):
+    s = Spec(n); g = s.g
+    g.cube("dos", (1, 0, 14), (15, 16, 16), DARKER)
+    b = g.cube("armoire", (1.5, 1, 7.5), (14.5, 15, 14), Mat(RAMPS["hazard_yellow"], "painted", wear=0.3, under=RAMPS["dark_metal"]))
+    b.decal(["east", "west"], "vent", rect=(1, 2, -1, 4), dir="h", step=2)
+    b.decal("north", "hazard", rect=(0, 0, 13, 1.5), **HAZ)
+    g.cube("cadre", (3, 4, 7), (13, 13, 7.5), DARKER, faces=("north",))
+    s.icon(T + "fe_converter_front", (3.5, 4.5, 6.95), (12.5, 12.5, 6.95), uv=(3, 3, 13, 13), glow=True)
+    for i, x in enumerate((3, 6.5, 10)):
+        g.cube(f"cable_{i}", (x, 15, 9), (x + 2, 16, 13), RUBBER, texkey="cable")
+    g.cube("sectionneur", (12.6, 2, 6.5), (13.6, 3.5, 7.5), Mat(RAMPS["red_paint"], "plastic"))
+    s.particle = T + "fe_converter_side"
+    return s
+
+def tank(n, side, top, shell, glow_ramp, glow_on=True):
+    s = Spec(n); g = s.g
+    g.cube("socle", (1.5, 0, 1.5), (14.5, 2, 14.5), DARKER).decal("sides", "hazard", rect=(0, 0, 13, 2), **HAZ)
+    g.cylinder("fut", (8, 9, 8), 5.6, 13, shell, axis="y", segments=4)
+    for i, y in enumerate((3, 14)):
+        g.cylinder(f"frette_{i}", (8, y + 0.6, 8), 6.1, 1.2, DARK, axis="y", segments=4)
+    for i, (x, z) in enumerate(((2.3, 2.3), (12.2, 2.3), (2.3, 12.2), (12.2, 12.2))):
+        g.cube(f"montant_{i}", (x, 2, z), (x + 1.5, 15.5, z + 1.5), DARK, texkey="montant")
+    g.cube("fenetre_cadre", (5.5, 5, 1.8), (10.5, 13, 2.4), DARKER, faces=("north", "east", "west", "up", "down"))
+    s.icon(T + side, (6, 5.5, 1.75), (10, 12.5, 1.75), uv=(6, 3, 10, 13), glow=glow_on)
+    g.cube("couvercle", (4, 15.5, 4), (12, 16.5, 12), DARK)
+    s.icon(T + top, (4.5, 16.51, 4.5), (11.5, 16.51, 11.5), uv=(4.5, 4.5, 11.5, 11.5), face="up")
+    g.cube("vanne", (7, 16.5, 7), (9, 17, 9), Mat(RAMPS["red_paint"], "plastic"))
+    s.particle = T + side
+    return s
+
+@recipe("antimatter_tank")
+def _(n): return tank(n, "antimatter_tank_side", "antimatter_tank_top", Mat(RAMPS["gunmetal"], "metal"), "purple_glow")
+@recipe("cryo_tank")
+def _(n): return tank(n, "cryo_tank_side", "cryo_tank_top", STEEL_W, "cyan_glow")
+@recipe("gas_tank_closed", "gas_tank_open")
+def _(n): return tank(n, "gas_tank_side", "gas_tank_top_" + ("open" if n.endswith("open") else "closed"), STEEL, "cyan_glow", glow_on=False)
+
+@recipe("comlink")
+def _(n):
+    s = Spec(n); g = s.g
+    g.cube("socle", (3, 0, 3), (13, 1.5, 13), DARKER)
+    b = g.cube("boitier", (4, 1.5, 4), (12, 7, 12), DARK)
+    b.decal("north", "lights", rect=(1, 1, 6, 1), colors=[RAMPS["green_glow"], RAMPS["cyan_glow"]], step=2)
+    b.decal(["east", "west"], "vent", rect=(1, 2, -1, 2), dir="h", step=2)
+    g.cube("mat", (7.4, 7, 7.4), (8.6, 14, 8.6), Mat(RAMPS["chrome"], "metal"))
+    g.cube("parabole", (5, 9.5, 5), (11, 10, 11), STEEL_W)
+    g.cube("cornet", (7, 10, 7), (9, 11.5, 9), DARK)
+    g.cube("glow_balise", (7.5, 14, 7.5), (8.5, 15, 8.5), GLOWM("red_glow"))
+    s.particle = T + "comlink"
+    return s
+
+@recipe("screen_relay")
+def _(n):
+    s = Spec(n); g = s.g
+    g.cube("pieds", (3.5, 0, 4.5), (12.5, 1, 12.5), RUBBER)
+    b = g.cube("boitier", (3, 1, 4), (13, 5, 13), DARK)
+    b.decal("north", "lights", rect=(1, 1, 8, 1), colors=[RAMPS["green_glow"], RAMPS["green_glow"], RAMPS["amber_glow"]], step=2)
+    b.decal("up", "vent", rect=(1, 1, 8, 7), dir="h", step=2)
+    for i, x in enumerate((4, 11)):
+        g.cube(f"antenne_{i}", (x, 5, 11), (x + 1, 12.5, 12), RUBBER, texkey="ant")
+    s.particle = T + "screen_relay"
+    return s
+
+@recipe("meridian_computer")
+def _(n):
+    s = Spec(n); g = s.g
+    g.cube("socle", (1, 0, 1), (15, 1, 15), DARKER)
+    b = g.cube("tour", (2, 1, 5), (14, 14, 15), Mat(RAMPS["gunmetal"], "metal"))
+    b.decal(["east", "west"], "vent", rect=(1, 2, -1, 6), dir="h", step=2)
+    g.cube("bezel", (2.5, 4, 3.5), (13.5, 13.5, 5), DARKER)
+    s.icon(T + "meridian_computer_front", (3.3, 4.8, 3.45), (12.7, 12.8, 3.45), uv=(2, 2, 14, 12), glow=True)
+    k = g.cube("clavier", (3, 1, 1.5), (13, 2, 5), DARK)
+    k.decal("up", "pixels", rect=(1, 1, 8, 2), rows=["k.k.k.k.", ".k.k.k.k"], palette={"k": RAMPS["steel_cool"][4]})
+    g.cube("glow_bandeau", (3, 2.8, 3.5), (13, 3.2, 4.9), GLOWM("cyan_glow"), faces=("north",), shade=False)
+    s.particle = T + "meridian_computer_side"
+    return s
+
+@recipe("toolkit")
+def _(n):
+    s = Spec(n); g = s.g
+    R = Mat(RAMPS["red_paint"], "painted", wear=0.3, under=RAMPS["dark_metal"])
+    c = g.cube("caisse", (3, 0, 5), (13, 5, 11), R)
+    c.decal("north", "panel", rect=(1, 1, -1, -1), inset=True, screws=False)
+    g.cube("couvercle", (2.8, 5, 4.8), (13.2, 6.2, 11.2), R)
+    g.cube("charniere", (3, 4.6, 10.9), (13, 5.4, 11.4), DARK)
+    for i, x in enumerate((3.4, 11.6)):
+        g.cube(f"loquet_{i}", (x, 3.5, 4.6), (x + 1, 5.6, 5), Mat(RAMPS["chrome"], "metal"), texkey="loq")
+    g.cube("poignee_g", (5.5, 6.2, 7.5), (6.3, 8, 8.5), DARK)
+    g.cube("poignee_d", (9.7, 6.2, 7.5), (10.5, 8, 8.5), DARK)
+    g.cube("poignee", (5.5, 7.4, 7.5), (10.5, 8.2, 8.5), RUBBER)
+    s.particle = T + "toolkit"
+    return s
+
+@recipe("camera")
+def _(n):
+    s = Spec(n); g = s.g
+    g.cube("platine", (6, 6, 15.4), (10, 10, 16), DARK)
+    g.cube("rotule", (7.2, 7.2, 13.5), (8.8, 8.8, 15.4), DARKER)
+    b = g.cube("boitier", (5, 6, 6), (11, 10.5, 14), STEEL_W)
+    b.decal(["east", "west"], "stripe", rect=(0, 1, 0, 1), ramp=RAMPS["blue_paint"])
+    g.cube("visiere", (4.6, 10.5, 4.5), (11.4, 11.2, 13), STEEL_W)
+    g.cube("bague", (5.8, 6.6, 5.2), (10.2, 10, 6), DARKER)
+    g.cube("glow_objectif", (6.8, 7.4, 5), (9.2, 9.6, 5.2), GLOWM("cyan_glow"), faces=("north",))
+    g.cube("glow_rec", (9.8, 9.6, 5.8), (10.4, 10.1, 6), GLOWM("red_glow"), faces=("north",))
+    s.particle = T + "camera_body"
+    return s
+
+@recipe("safeline_anchor")
+def _(n):
+    s = Spec(n); g = s.g
+    Y = Mat(RAMPS["hazard_yellow"], "painted", wear=0.35, under=RAMPS["dark_metal"])
+    g.cube("platine", (3.5, 0, 3.5), (12.5, 1, 12.5), DARK).decal("up", "screws", rect=(0, 0, 9, 9))
+    g.cube("pied_g", (5, 1, 7), (6.5, 4, 9), Y); g.cube("pied_d", (9.5, 1, 7), (11, 4, 9), Y)
+    g.cube("arceau", (5, 4, 7), (11, 5.2, 9), Y)
+    g.cube("anneau", (7.2, 5.2, 7.5), (8.8, 6.4, 8.5), Mat(RAMPS["chrome"], "metal"))
+    s.particle = T + "safeline_anchor"
+    return s
+
+
+
+def to_vertical(j):
+    """Tourne un modèle « avant au nord » pour qu'il regarde vers le haut (modèles *_vertical)."""
+    ren = {"north": "up", "up": "south", "south": "down", "down": "north", "east": "east", "west": "west"}
+    for e in j["elements"]:
+        (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+        e["from"], e["to"] = [x0, 16 - z1, y0], [x1, 16 - z0, y1]
+        if "rotation" in e:
+            r = e["rotation"]; ox, oy, oz = r["origin"]; r["origin"] = [ox, 16 - oz, oy]
+            if r["axis"] != "x": r["axis"] = {"y": "z", "z": "y"}[r["axis"]]; r["angle"] = -r["angle"] if r["axis"] == "y" else r["angle"]
+        f2 = {}
+        for f, d in e["faces"].items():
+            d = dict(d)
+            if f in ("east", "west"): d["rotation"] = 90 if f == "east" else 270
+            f2[ren[f]] = d
+        e["faces"] = f2
+    return j
+
+def vent(n, front, closed, grille=False):
+    s = Spec(n); g = s.g
+    side = Mat(RAMPS["steel_cool"], "metal", name="coque")
+    # coque pleine avec une niche à l'avant
+    g.cube("fond", (0, 0, 3), (16, 16, 16), side, faces=("south", "east", "west", "up", "down"))
+    g.cube("cadre_h", (0, 13, 0), (16, 16, 3), DARK, faces=("north", "east", "west", "up", "down")).decal("north", "screws", rect=(0, 0, 16, 3))
+    g.cube("cadre_b", (0, 0, 0), (16, 3, 3), DARK, faces=("north", "east", "west", "up", "down")).decal("north", "screws", rect=(0, 0, 16, 3))
+    g.cube("cadre_g", (0, 3, 0), (3, 13, 3), DARK, faces=("north", "east", "west"))
+    g.cube("cadre_d", (13, 3, 0), (16, 13, 3), DARK, faces=("north", "east", "west"))
+    g.cube("niche", (3, 3, 2.9), (13, 13, 3), DARKER, faces=("north",))
+    if grille:
+        g.cube("grille", (3, 3, 1.6), (13, 13, 2), Mat(RAMPS["gunmetal"], "metal"), faces=("north", "south")).decal("north", "grill", rect=(0, 0, 10, 10))
+        if closed:
+            g.cube("volet", (3, 3, 0.8), (13, 13, 1.4), Mat(RAMPS["red_paint"], "painted", wear=0.3, under=RAMPS["dark_metal"])).decal("north", "hazard", rect=(0, 0, 10, 2), **HAZ)
+    elif closed:
+        g.cube("volet", (3, 3, 1.6), (13, 13, 2.4), Mat(RAMPS["steel_warm"], "metal")).decal("north", "panel", rect=(1, 1, -1, -1), inset=True, screws=True)
+    else:
+        for i in range(4):
+            y = 4 + i * 2.5
+            g.cube(f"lame_{i}", (3, y, 1), (13, y + 0.6, 2.8), Mat(RAMPS["gunmetal"], "metal", seams=False), rotation=(-22.5, 0, 0), origin=(8, y + 0.3, 1.9), texkey="lame")
+    s.particle = T + "vent_side"
+    return s
+
+@recipe("vent", "vent_closed", "vent_vertical", "vent_vertical_closed")
+def _(n):
+    s = vent(n, "vent_front", n.endswith("closed"))
+    if "vertical" in n: s.post = to_vertical
+    return s
+
+@recipe("transfer_grille", "transfer_grille_closed", "transfer_grille_vertical", "transfer_grille_vertical_closed")
+def _(n):
+    s = vent(n, "transfer_grille_front", n.endswith("closed"), grille=True)
+    if "vertical" in n: s.post = to_vertical
+    return s
+
+@recipe("hull_patch")
+def _(n):
+    s = Spec(n); g = s.g
+    H = Mat(RAMPS["steel_warm"], "painted", wear=0.4, under=RAMPS["rust"])
+    c = g.cube("bloc", (0, 0, 0), (16, 16, 16), H)
+    c.decal("all", "panel", rect=(1, 1, -1, -1), inset=False, screws=True)
+    c.decal("all", "cracks", n=2)
+    for f, (a, b) in {"north": ((5, 5, -0.5), (11, 11, 0)), "south": ((5, 5, 16), (11, 11, 16.5)), "east": ((16, 5, 5), (16.5, 11, 11)),
+                      "west": ((-0.5, 5, 5), (0, 11, 11)), "up": ((5, 16, 5), (11, 16.5, 11)), "down": ((5, -0.5, 5), (11, 0, 11))}.items():
+        p = g.cube("rustine_" + f, a, b, Mat(RAMPS["orange_paint"], "painted", wear=0.5, under=RAMPS["dark_metal"]), texkey="rustine")
+        p.decal("all", "screws", rect=(0, 0, 6, 6))
+    s.particle = T + "hull_patch"
+    return s
+
+@recipe("biowaste")
+def _(n):
+    s = Spec(n); g = s.g
+    G = Mat(RAMPS["olive_drab"], "painted", wear=0.35, under=RAMPS["dark_metal"])
+    g.cube("socle", (1, 0, 1), (15, 1, 15), DARKER)
+    b = g.cube("cuve", (1.5, 1, 1.5), (14.5, 13, 14.5), G)
+    b.decal("sides", "hazard", rect=(0, 9, 13, 2), **HAZ)
+    for i, y in enumerate((3, 9)):
+        g.cube(f"cercle_{i}", (1.2, y, 1.2), (14.8, y + 1, 14.8), DARK, texkey="cercle")
+    g.cube("couvercle", (1, 13, 1), (15, 14.5, 15), DARK)
+    g.cube("trappe", (4, 14.5, 4), (12, 15, 12), G).decal("up", "panel", rect=(1, 1, -1, -1), inset=True, screws=True)
+    g.cube("poignee", (7, 15, 6), (9, 16, 10), RUBBER)
+    s.particle = T + "biowaste"
+    return s
+
+def build(name):
+    return RECIPES[name](name)
+
+def write(s):
+    os.makedirs(GEN, exist_ok=True)
+    j = s.json()
+    s.m.bake()
+    Image.fromarray(s.m.atlas).save(os.path.join(GEN, s.name + ".png"))
+    with open(os.path.join(MODELS, s.name + ".json"), "w") as fh:
+        json.dump(j, fh, indent=1)
+    return j
+
+def sheet(specs, path, size=300):
+    from jrender import render
+    cols = 6
+    rows = (len(specs) + cols - 1) // cols
+    out = Image.new("RGB", (size * cols, size * rows), (40, 43, 52))
+    for i, s in enumerate(specs):
+        j = s.json(); s.m.bake()
+        tex = {"rebirth:block/gen/" + s.name: Image.fromarray(s.m.atlas).convert("RGBA")}
+        for k, v in j["textures"].items():
+            if v.startswith("rebirth:block/") and v not in tex:
+                p = os.path.join(ROOT, "textures", "block", v.split("block/")[1] + ".png")
+                if os.path.exists(p): tex[v] = Image.open(p).convert("RGBA")
+        out.paste(render(j, tex, 35, 28, size), ((i % cols) * size, (i // cols) * size))
+    out.save(path)
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    names = args or list(RECIPES)
+    specs = [build(n) for n in names]
+    if "--sheet" in sys.argv:
+        sheet(specs, "/tmp/work/blocks_sheet.png", size=240)
+    if "--write" in sys.argv:
+        for s in specs: write(s)
+        print("écrit :", ", ".join(s.name for s in specs))

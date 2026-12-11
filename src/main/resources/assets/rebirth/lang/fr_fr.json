@@ -568,5 +568,6 @@
   "block.rebirth.hull_patch": "Plaque de colmatage",
   "block.rebirth.autopsy_table": "Table d'autopsie",
   "block.rebirth.deck_meter": "Compteur de pont",
-  "block.rebirth.gravity_core": "Générateur de gravité central"
+  "block.rebirth.gravity_core": "Générateur de gravité central",
+  "block.rebirth.meridian_model": "Maquette du Meridian"
 }

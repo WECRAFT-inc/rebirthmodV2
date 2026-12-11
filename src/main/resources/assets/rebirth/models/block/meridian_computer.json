@@ -1,146 +1,342 @@
 {
-  "parent": "minecraft:block/block",
-  "textures": {
-    "particle": "rebirth:block/meridian_computer_side",
-    "front": "rebirth:block/meridian_computer_front",
-    "side": "rebirth:block/meridian_computer_side"
-  },
-  "elements": [
-    {
-      "from": [
-        1,
-        0,
-        1
-      ],
-      "to": [
-        15,
-        2,
-        15
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side"
-        }
-      }
+ "parent": "minecraft:block/block",
+ "texture_size": [
+  64,
+  64
+ ],
+ "textures": {
+  "0": "rebirth:block/gen/meridian_computer",
+  "particle": "rebirth:block/meridian_computer_side",
+  "i0": "rebirth:block/meridian_computer_front"
+ },
+ "elements": [
+  {
+   "from": [
+    1.0,
+    0.0,
+    1.0
+   ],
+   "to": [
+    15.0,
+    1.0,
+    15.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      10.5,
+      6.75,
+      14.0,
+      7.0
+     ],
+     "texture": "#0"
     },
-    {
-      "from": [
-        2,
-        2,
-        3
-      ],
-      "to": [
-        14,
-        14,
-        13
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#front"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side"
-        }
-      }
+    "south": {
+     "uv": [
+      0.0,
+      7.75,
+      3.5,
+      8.0
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      3.5,
+      7.75,
+      7.0,
+      8.0
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      7.0,
+      7.75,
+      10.5,
+      8.0
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      0.0,
+      0.0,
+      3.5,
+      3.5
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      3.5,
+      0.0,
+      7.0,
+      3.5
+     ],
+     "texture": "#0"
     }
-  ]
+   }
+  },
+  {
+   "from": [
+    2.0,
+    1.0,
+    5.0
+   ],
+   "to": [
+    14.0,
+    14.0,
+    15.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      7.0,
+      0.0,
+      10.0,
+      3.25
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      10.0,
+      0.0,
+      13.0,
+      3.25
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      13.0,
+      0.0,
+      15.5,
+      3.25
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      3.5,
+      2.5,
+      6.75
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      2.5,
+      3.5,
+      5.5,
+      6.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      5.5,
+      3.5,
+      8.5,
+      6.0
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    2.5,
+    4.0,
+    3.5
+   ],
+   "to": [
+    13.5,
+    13.5,
+    5.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8.5,
+      3.5,
+      11.25,
+      6.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      11.25,
+      3.5,
+      14.0,
+      6.0
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      14.0,
+      3.5,
+      14.5,
+      6.0
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      14.5,
+      3.5,
+      15.0,
+      6.0
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      5.0,
+      6.75,
+      7.75,
+      7.25
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      7.75,
+      6.75,
+      10.5,
+      7.25
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    3.0,
+    1.0,
+    1.5
+   ],
+   "to": [
+    13.0,
+    2.0,
+    5.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      10.5,
+      7.75,
+      13.0,
+      8.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      13.0,
+      7.75,
+      15.5,
+      8.0
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      2.5,
+      8.0,
+      3.5,
+      8.25
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      3.5,
+      8.0,
+      4.5,
+      8.25
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      0.0,
+      6.75,
+      2.5,
+      7.75
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      2.5,
+      6.75,
+      5.0,
+      7.75
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    3.0,
+    2.8,
+    3.5
+   ],
+   "to": [
+    13.0,
+    3.2,
+    4.9
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      8.0,
+      2.5,
+      8.25
+     ],
+     "texture": "#0"
+    }
+   },
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 12,
+    "sky_light": 15
+   }
+  },
+  {
+   "from": [
+    3.3,
+    4.8,
+    3.45
+   ],
+   "to": [
+    12.7,
+    12.8,
+    3.45
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      2,
+      14,
+      12
+     ],
+     "texture": "#i0"
+    }
+   },
+   "neoforge_data": {
+    "block_light": 12,
+    "sky_light": 15
+   }
+  }
+ ],
+ "credit": "Rebirth \u2014 tools/models/blocks.py"
 }

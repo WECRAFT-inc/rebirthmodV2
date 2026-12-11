@@ -1,78 +1,305 @@
 {
-  "parent": "minecraft:block/block",
-  "textures": {
-    "particle": "rebirth:block/airlock_panel_idle",
-    "front": "rebirth:block/airlock_panel_idle",
-    "side": "rebirth:block/power_panel_side"
-  },
-  "elements": [
-    {
-      "from": [
-        3,
-        2,
-        14
-      ],
-      "to": [
-        13,
-        14,
-        16
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#front"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            2,
-            16
-          ],
-          "texture": "#side"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            2,
-            16
-          ],
-          "texture": "#side"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            2
-          ],
-          "texture": "#side"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            2
-          ],
-          "texture": "#side"
-        }
-      }
+ "parent": "minecraft:block/block",
+ "texture_size": [
+  64,
+  32
+ ],
+ "textures": {
+  "0": "rebirth:block/gen/airlock_panel",
+  "particle": "rebirth:block/airlock_panel_idle",
+  "i0": "rebirth:block/airlock_panel_idle"
+ },
+ "elements": [
+  {
+   "from": [
+    2.5,
+    1.5,
+    15.5
+   ],
+   "to": [
+    13.5,
+    14.5,
+    16.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      0.0,
+      2.75,
+      6.5
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      2.75,
+      0.0,
+      5.5,
+      6.5
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      5.5,
+      0.0,
+      5.75,
+      6.5
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      5.75,
+      0.0,
+      6.0,
+      6.5
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      10.5,
+      6.5,
+      13.25,
+      7.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      13.25,
+      6.5,
+      16.0,
+      7.0
+     ],
+     "texture": "#0"
     }
-  ]
+   }
+  },
+  {
+   "from": [
+    3.0,
+    2.0,
+    14.4
+   ],
+   "to": [
+    13.0,
+    14.0,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.0,
+      0.0,
+      8.5,
+      6.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      8.5,
+      0.0,
+      11.0,
+      6.0
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      11.0,
+      0.0,
+      11.5,
+      6.0
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      11.5,
+      0.0,
+      12.0,
+      6.0
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      5.5,
+      6.5,
+      8.0,
+      7.5
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      8.0,
+      6.5,
+      10.5,
+      7.5
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    3.5,
+    2.5,
+    13.9
+   ],
+   "to": [
+    12.5,
+    13.5,
+    14.4
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      12.0,
+      0.0,
+      14.25,
+      5.5
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      14.25,
+      0.0,
+      14.5,
+      5.5
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      14.5,
+      0.0,
+      14.75,
+      5.5
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      5.5,
+      8.0,
+      7.75,
+      8.5
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      7.75,
+      8.0,
+      10.0,
+      8.5
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    2.6,
+    13.6,
+    13.4
+   ],
+   "to": [
+    13.4,
+    14.3,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      8.0,
+      2.75,
+      8.5
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      2.75,
+      8.0,
+      5.5,
+      8.5
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      10.0,
+      8.0,
+      10.75,
+      8.5
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      10.75,
+      8.0,
+      11.5,
+      8.5
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      0.0,
+      6.5,
+      2.75,
+      8.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      2.75,
+      6.5,
+      5.5,
+      8.0
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    3.6,
+    2.6,
+    13.85
+   ],
+   "to": [
+    12.4,
+    13.4,
+    13.85
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3.5,
+      2.5,
+      12.5,
+      13.5
+     ],
+     "texture": "#i0"
+    }
+   },
+   "neoforge_data": {
+    "block_light": 12,
+    "sky_light": 15
+   }
+  }
+ ],
+ "credit": "Rebirth \u2014 tools/models/blocks.py"
 }
