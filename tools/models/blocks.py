@@ -36,6 +36,7 @@ class Spec:
         self.textures = {}
         self.glow = set()      # noms de cubes lumineux
         self.particle = None
+        self.post = None
 
     def icon(self, tex, frm, to, uv=(0, 0, 16, 16), face="north", glow=False):
         """Plaque portant une texture d'origine (écran, pictogramme)."""
@@ -58,6 +59,7 @@ class Spec:
         j.pop("credit", None)
         j["credit"] = "Rebirth — tools/models/blocks.py"
         j = {"parent": "minecraft:block/block", **j}
+        if self.post: j = self.post(j)
         return j
 
 # ---------------------------------------------------------------- gabarits
@@ -485,6 +487,88 @@ def _(n):
     s.particle = T + "safeline_anchor"
     return s
 
+
+
+def to_vertical(j):
+    """Tourne un modèle « avant au nord » pour qu'il regarde vers le haut (modèles *_vertical)."""
+    ren = {"north": "up", "up": "south", "south": "down", "down": "north", "east": "east", "west": "west"}
+    for e in j["elements"]:
+        (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+        e["from"], e["to"] = [x0, 16 - z1, y0], [x1, 16 - z0, y1]
+        if "rotation" in e:
+            r = e["rotation"]; ox, oy, oz = r["origin"]; r["origin"] = [ox, 16 - oz, oy]
+            if r["axis"] != "x": r["axis"] = {"y": "z", "z": "y"}[r["axis"]]; r["angle"] = -r["angle"] if r["axis"] == "y" else r["angle"]
+        f2 = {}
+        for f, d in e["faces"].items():
+            d = dict(d)
+            if f in ("east", "west"): d["rotation"] = 90 if f == "east" else 270
+            f2[ren[f]] = d
+        e["faces"] = f2
+    return j
+
+def vent(n, front, closed, grille=False):
+    s = Spec(n); g = s.g
+    side = Mat(RAMPS["steel_cool"], "metal", name="coque")
+    # coque pleine avec une niche à l'avant
+    g.cube("fond", (0, 0, 3), (16, 16, 16), side, faces=("south", "east", "west", "up", "down"))
+    g.cube("cadre_h", (0, 13, 0), (16, 16, 3), DARK, faces=("north", "east", "west", "up", "down")).decal("north", "screws", rect=(0, 0, 16, 3))
+    g.cube("cadre_b", (0, 0, 0), (16, 3, 3), DARK, faces=("north", "east", "west", "up", "down")).decal("north", "screws", rect=(0, 0, 16, 3))
+    g.cube("cadre_g", (0, 3, 0), (3, 13, 3), DARK, faces=("north", "east", "west"))
+    g.cube("cadre_d", (13, 3, 0), (16, 13, 3), DARK, faces=("north", "east", "west"))
+    g.cube("niche", (3, 3, 2.9), (13, 13, 3), DARKER, faces=("north",))
+    if grille:
+        g.cube("grille", (3, 3, 1.6), (13, 13, 2), Mat(RAMPS["gunmetal"], "metal"), faces=("north", "south")).decal("north", "grill", rect=(0, 0, 10, 10))
+        if closed:
+            g.cube("volet", (3, 3, 0.8), (13, 13, 1.4), Mat(RAMPS["red_paint"], "painted", wear=0.3, under=RAMPS["dark_metal"])).decal("north", "hazard", rect=(0, 0, 10, 2), **HAZ)
+    elif closed:
+        g.cube("volet", (3, 3, 1.6), (13, 13, 2.4), Mat(RAMPS["steel_warm"], "metal")).decal("north", "panel", rect=(1, 1, -1, -1), inset=True, screws=True)
+    else:
+        for i in range(4):
+            y = 4 + i * 2.5
+            g.cube(f"lame_{i}", (3, y, 1), (13, y + 0.6, 2.8), Mat(RAMPS["gunmetal"], "metal", seams=False), rotation=(-22.5, 0, 0), origin=(8, y + 0.3, 1.9), texkey="lame")
+    s.particle = T + "vent_side"
+    return s
+
+@recipe("vent", "vent_closed", "vent_vertical", "vent_vertical_closed")
+def _(n):
+    s = vent(n, "vent_front", n.endswith("closed"))
+    if "vertical" in n: s.post = to_vertical
+    return s
+
+@recipe("transfer_grille", "transfer_grille_closed", "transfer_grille_vertical", "transfer_grille_vertical_closed")
+def _(n):
+    s = vent(n, "transfer_grille_front", n.endswith("closed"), grille=True)
+    if "vertical" in n: s.post = to_vertical
+    return s
+
+@recipe("hull_patch")
+def _(n):
+    s = Spec(n); g = s.g
+    H = Mat(RAMPS["steel_warm"], "painted", wear=0.4, under=RAMPS["rust"])
+    c = g.cube("bloc", (0, 0, 0), (16, 16, 16), H)
+    c.decal("all", "panel", rect=(1, 1, -1, -1), inset=False, screws=True)
+    c.decal("all", "cracks", n=2)
+    for f, (a, b) in {"north": ((5, 5, -0.5), (11, 11, 0)), "south": ((5, 5, 16), (11, 11, 16.5)), "east": ((16, 5, 5), (16.5, 11, 11)),
+                      "west": ((-0.5, 5, 5), (0, 11, 11)), "up": ((5, 16, 5), (11, 16.5, 11)), "down": ((5, -0.5, 5), (11, 0, 11))}.items():
+        p = g.cube("rustine_" + f, a, b, Mat(RAMPS["orange_paint"], "painted", wear=0.5, under=RAMPS["dark_metal"]), texkey="rustine")
+        p.decal("all", "screws", rect=(0, 0, 6, 6))
+    s.particle = T + "hull_patch"
+    return s
+
+@recipe("biowaste")
+def _(n):
+    s = Spec(n); g = s.g
+    G = Mat(RAMPS["olive_drab"], "painted", wear=0.35, under=RAMPS["dark_metal"])
+    g.cube("socle", (1, 0, 1), (15, 1, 15), DARKER)
+    b = g.cube("cuve", (1.5, 1, 1.5), (14.5, 13, 14.5), G)
+    b.decal("sides", "hazard", rect=(0, 9, 13, 2), **HAZ)
+    for i, y in enumerate((3, 9)):
+        g.cube(f"cercle_{i}", (1.2, y, 1.2), (14.8, y + 1, 14.8), DARK, texkey="cercle")
+    g.cube("couvercle", (1, 13, 1), (15, 14.5, 15), DARK)
+    g.cube("trappe", (4, 14.5, 4), (12, 15, 12), G).decal("up", "panel", rect=(1, 1, -1, -1), inset=True, screws=True)
+    g.cube("poignee", (7, 15, 6), (9, 16, 10), RUBBER)
+    s.particle = T + "biowaste"
+    return s
 
 def build(name):
     return RECIPES[name](name)
