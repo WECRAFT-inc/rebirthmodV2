@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import fr.wecraft.rebirth.RebirthMod;
+import fr.wecraft.rebirth.door.DoorStyle;
 import fr.wecraft.rebirth.door.PressureDoorBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -21,11 +22,12 @@ import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 
 /**
- * Porte pressurisée : cadre et panneaux coulissants (deux battants qui rentrent dans le cadre, ou un seul pour
- * les portes d'un bloc de large), avec un voyant d'état de chaque côté.
+ * Porte pressurisée : cadre et battants selon le style de la porte (voir {@link DoorStyle}) — deux battants
+ * latéraux, un battant coulissant, un rideau qui monte ou une mâchoire haut/bas — avec joints, bandes peintes,
+ * hublots, poignée ou bandes de danger, et un voyant d'état.
  */
 public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlockEntity> {
-    private static final float F = 2f / 16, PN0 = 6f / 16, PN1 = 10f / 16, FN0 = 5f / 16, FN1 = 11f / 16;
+    private static final float PX = 1f / 16, PN0 = 6f / 16, PN1 = 10f / 16;
 
     public PressureDoorRenderer(BlockEntityRendererProvider.Context ctx) {
     }
@@ -34,59 +36,139 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         return Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(RebirthMod.id("block/" + name));
     }
 
+    /** Contexte d'un rendu : ouverture (bords intérieurs du cadre) et porte. */
+    private static final class Ctx {
+        PressureDoorBlockEntity be; VertexConsumer vc; PoseStack pose; float F; int w, h;
+    }
+
     @Override
     public void render(PressureDoorBlockEntity be, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         if (!be.isController() || be.doorId().isEmpty()) return;
         int w = be.width(), h = be.height();
         float p = be.progress(partial);
+        DoorStyle st = be.style();
         Direction r = be.right(), u = be.up(), n = be.normal();
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
         pose.mulPose(new Matrix4f(r.getStepX(), r.getStepY(), r.getStepZ(), 0, u.getStepX(), u.getStepY(), u.getStepZ(), 0,
                 n.getStepX(), n.getStepY(), n.getStepZ(), 0, 0, 0, 0, 1));
         pose.translate(-0.5, -0.5, -0.5);
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
-        TextureAtlasSprite panel = sprite("door_panel"), frame = sprite("door_frame");
-        int lt = light(be, w / 2, h / 2);
+        Ctx c = new Ctx();
+        c.be = be; c.pose = pose; c.w = w; c.h = h;
+        c.vc = buffers.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
+        c.F = Math.min(st.framepx * PX, Math.min(w, h) * 0.2f);
+        float F = c.F;
+        float fz = (st.framepx >= 3 ? 4f : 5f) / 16, FN0 = fz, FN1 = 1 - fz;
+        TextureAtlasSprite frame = sprite(st.frame);
 
-        // Cadre
-        box(vc, pose, 0, 0, FN0, F, h, FN1, frame, -1, lt);
-        box(vc, pose, w - F, 0, FN0, w, h, FN1, frame, -1, lt);
-        box(vc, pose, F, h - F, FN0, w - F, h, FN1, frame, -1, lt);
-        box(vc, pose, F, 0, FN0, w - F, F, FN1, frame, -1, lt);
+        // Cadre (et son seuil sombre côté intérieur)
+        box(c.vc, pose, 0, 0, FN0, F, h, FN1, frame, -1, light(be, 0, h / 2));
+        box(c.vc, pose, w - F, 0, FN0, w, h, FN1, frame, -1, light(be, w - 1, h / 2));
+        box(c.vc, pose, F, h - F, FN0, w - F, h, FN1, frame, -1, light(be, w / 2, h - 1));
+        box(c.vc, pose, F, 0, FN0, w - F, F, FN1, frame, -1, light(be, w / 2, 0));
+        if (st.hazard && w >= 2) {
+            // bandes de danger sur le seuil
+            TextureAtlasSprite hz = sprite("door_hazard");
+            box(c.vc, pose, F, F - 0.6f * PX, FN0 - 0.2f * PX, w - F, F, FN1 + 0.2f * PX, hz, -1, light(be, w / 2, 0));
+        }
 
-        // Panneaux, coupés au bord intérieur du cadre
+        // Battants
         if (p < 0.999f) {
-            if (w >= 2) {
-                float half = w / 2f, s = p * (half - F);
-                panelPart(vc, pose, be, F - s, half - s, F, h - F, panel);
-                panelPart(vc, pose, be, half + s, w - F + s, F, h - F, panel);
-            } else {
-                float s = p * (h - 2 * F);
-                panelPart(vc, pose, be, F, w - F, F + s, h - F + s, panel);
+            int mode = st.mode.ordinal();
+            if (w < 2 && (st.mode == DoorStyle.Mode.SPLIT || st.mode == DoorStyle.Mode.SIDE)) mode = DoorStyle.Mode.UP.ordinal();
+            float half = w / 2f, mid = h / 2f;
+            switch (DoorStyle.Mode.values()[mode]) {
+                case SPLIT -> {
+                    float s = p * (half - F);
+                    leaf(c, st, F, half, F, h - F, -s, 0, 1);
+                    leaf(c, st, half, w - F, F, h - F, s, 0, -1);
+                }
+                case SIDE -> leaf(c, st, F, w - F, F, h - F, p * (w - 2 * F), 0, -1);
+                case UP -> leaf(c, st, F, w - F, F, h - F, 0, p * (h - 2 * F), -2);
+                case JAW -> {
+                    float s = p * (mid - F);
+                    leaf(c, st, F, w - F, mid, h - F, 0, s, -2);
+                    leaf(c, st, F, w - F, F, mid, 0, -s, 2);
+                }
             }
         }
 
         // Voyants : vert ouvert, blanc fermé, orange verrouillé, rouge scellé
         int col = be.isLockedDown() ? 0xFFFF3030 : be.isLocked() ? 0xFFFFA020 : be.isOpen() ? 0xFF40FF70 : 0xFFE8F4FF;
         float cx = w / 2f;
-        box(vc, pose, cx - 0.12f, h - F * 0.75f, FN0 - 0.01f, cx + 0.12f, h - F * 0.25f, FN1 + 0.01f, frame, col, LightTexture.FULL_BRIGHT);
+        box(c.vc, pose, cx - 0.12f, h - F * 0.75f, FN0 - 0.01f, cx + 0.12f, h - F * 0.25f, FN1 + 0.01f, frame, col, LightTexture.FULL_BRIGHT);
         pose.popPose();
     }
 
-    /** Panneau découpé par case (texture répétée bloc par bloc), limité à l'ouverture. */
-    private void panelPart(VertexConsumer vc, PoseStack pose, PressureDoorBlockEntity be, float u0, float u1, float v0, float v1, TextureAtlasSprite sp) {
-        int w = be.width(), h = be.height();
-        float a0 = Math.max(u0, F), a1 = Math.min(u1, w - F), b0 = Math.max(v0, F), b1 = Math.min(v1, h - F);
+    /**
+     * Un battant fermé en [x0,x1]×[y0,y1], décalé de (dx,dy). edge : bord qui reçoit le joint
+     * (1 droite, -1 gauche, 2 haut, -2 bas).
+     */
+    private void leaf(Ctx c, DoorStyle st, float x0, float x1, float y0, float y1, float dx, float dy, int edge) {
+        TextureAtlasSprite panel = sprite(st.panel);
+        part(c, x0 + dx, x1 + dx, y0 + dy, y1 + dy, PN0, PN1, panel, dx, dy);
+        float lw = x1 - x0, lh = y1 - y0, d = 0.35f * PX;
+        // Joint caoutchouc sur le bord de rencontre
+        TextureAtlasSprite seal = sprite("door_seal");
+        float t = 1.5f * PX;
+        switch (edge) {
+            case 1 -> part(c, x1 - t + dx, x1 + dx, y0 + dy, y1 + dy, PN0 - d, PN1 + d, seal, 0, 0);
+            case -1 -> part(c, x0 + dx, x0 + t + dx, y0 + dy, y1 + dy, PN0 - d, PN1 + d, seal, 0, 0);
+            case 2 -> part(c, x0 + dx, x1 + dx, y1 - t + dy, y1 + dy, PN0 - d, PN1 + d, seal, 0, 0);
+            case -2 -> part(c, x0 + dx, x1 + dx, y0 + dy, y0 + t + dy, PN0 - d, PN1 + d, seal, 0, 0);
+            default -> { }
+        }
+        // Bandes de danger le long de la mâchoire / au pied
+        if (st.hazard && (st.mode == DoorStyle.Mode.JAW || st.mode == DoorStyle.Mode.SPLIT)) {
+            TextureAtlasSprite hz = sprite("door_hazard");
+            float bh = Math.min(0.5f, lh * 0.18f);
+            if (st.mode == DoorStyle.Mode.JAW) {
+                float yb = edge == 2 ? y1 - t - bh : y0 + t;
+                part(c, x0 + dx, x1 + dx, yb + dy, yb + bh + dy, PN0 - 0.2f * PX, PN1 + 0.2f * PX, hz, dx, dy);
+            } else part(c, x0 + dx, x1 + dx, y0 + dy, y0 + bh + dy, PN0 - 0.2f * PX, PN1 + 0.2f * PX, hz, dx, dy);
+        }
+        // Bande peinte horizontale
+        if (st.stripe != null) {
+            float ys = y0 + Math.max(0.35f, lh * 0.38f);
+            part(c, x0 + dx, x1 + dx, ys + dy, ys + 2.5f * PX + dy, PN0 - 0.25f * PX, PN1 + 0.25f * PX, sprite(st.stripe), 0, 0);
+        }
+        // Hublot : vitre en retrait dans un encadrement
+        if (st.window && lh >= 1.2f) {
+            float ww = Math.min(lw * 0.5f, 0.75f), wh = Math.min(lh * 0.28f, 1f);
+            float cx = edge == 1 ? x1 - lw * 0.42f : edge == -1 && st.mode == DoorStyle.Mode.SPLIT ? x0 + lw * 0.42f : (x0 + x1) / 2;
+            float wy = y0 + lh * 0.58f, a = cx - ww / 2, b = cx + ww / 2, e = 1.2f * PX;
+            TextureAtlasSprite fr = sprite(st.frame), gl = sprite("door_glass");
+            part(c, a + dx, b + dx, wy + dy, wy + wh + dy, PN0 - 0.08f * PX, PN1 + 0.08f * PX, gl, 0, 0);
+            part(c, a - e + dx, b + e + dx, wy - e + dy, wy + dy, PN0 - d, PN1 + d, fr, 0, 0);
+            part(c, a - e + dx, b + e + dx, wy + wh + dy, wy + wh + e + dy, PN0 - d, PN1 + d, fr, 0, 0);
+            part(c, a - e + dx, a + dx, wy + dy, wy + wh + dy, PN0 - d, PN1 + d, fr, 0, 0);
+            part(c, b + dx, b + e + dx, wy + dy, wy + wh + dy, PN0 - d, PN1 + d, fr, 0, 0);
+        }
+        // Poignée jaune (rideau de service)
+        if (st.handle) {
+            float hw = Math.min(lw * 0.5f, 0.6f), cx = (x0 + x1) / 2, hy = y0 + Math.min(0.3f, lh * 0.25f);
+            part(c, cx - hw / 2 + dx, cx + hw / 2 + dx, hy + dy, hy + 2 * PX + dy, PN0 - PX, PN1 + PX, sprite("door_handle"), 0, 0);
+        }
+    }
+
+    /**
+     * Pavé limité à l'ouverture, découpé pour que la texture se répète bloc par bloc ; (tx,ty) = décalage de la
+     * texture (elle glisse avec le battant).
+     */
+    private void part(Ctx c, float u0, float u1, float v0, float v1, float z0, float z1, TextureAtlasSprite sp, float tx, float ty) {
+        float a0 = Math.max(u0, c.F), a1 = Math.min(u1, c.w - c.F), b0 = Math.max(v0, c.F), b1 = Math.min(v1, c.h - c.F);
         if (a1 - a0 < 1e-3 || b1 - b0 < 1e-3) return;
-        for (int cu = (int) Math.floor(a0); cu < Math.ceil(a1); cu++)
-            for (int cv = (int) Math.floor(b0); cv < Math.ceil(b1); cv++) {
-                float x0 = Math.max(a0, cu), x1 = Math.min(a1, cu + 1), y0 = Math.max(b0, cv), y1 = Math.min(b1, cv + 1);
-                if (x1 - x0 < 1e-3 || y1 - y0 < 1e-3) continue;
-                // La texture suit le panneau (elle glisse avec lui).
-                float shift = u0 - F;
-                boxUv(vc, pose, x0, y0, PN0, x1, y1, PN1, sp, x0 - shift, x1 - shift, y0, y1, -1, light(be, cu, cv));
+        // découpe sur les bords de tuile de la texture
+        for (float x = a0; x < a1 - 1e-4; ) {
+            float xe = Math.min(a1, (float) Math.floor(x - tx + 1e-4) + 1 + tx);
+            for (float y = b0; y < b1 - 1e-4; ) {
+                float ye = Math.min(b1, (float) Math.floor(y - ty + 1e-4) + 1 + ty);
+                int lt = light(c.be, (int) Math.floor((x + xe) / 2), (int) Math.floor((y + ye) / 2));
+                boxUv(c.vc, c.pose, x, y, z0, xe, ye, z1, sp, x - tx, xe - tx, y - ty, ye - ty, -1, lt);
+                y = ye;
             }
+            x = xe;
+        }
     }
 
     private static int light(PressureDoorBlockEntity be, int u, int v) {
@@ -103,7 +185,7 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
     /** Pavé texturé ; (su0..su1, sv0..sv1) = position dans la texture, en blocs (repliée dans [0, 1]). */
     private static void boxUv(VertexConsumer vc, PoseStack pose, float x0, float y0, float z0, float x1, float y1, float z1, TextureAtlasSprite sp,
                               float su0, float su1, float sv0, float sv1, int color, int light) {
-        float fu = (float) Math.floor(su0), fv = (float) Math.floor(sv0);
+        float fu = (float) Math.floor(su0 + 1e-4f), fv = (float) Math.floor(sv0 + 1e-4f);
         float ua = sp.getU(Math.max(0, Math.min(1, su0 - fu))), ub = sp.getU(Math.max(0, Math.min(1, su1 - fu))),
               va = sp.getV(Math.max(0, Math.min(1, 1 - (sv1 - fv)))), vb = sp.getV(Math.max(0, Math.min(1, 1 - (sv0 - fv))));
         float eu = sp.getU(Math.min(1, z1 - z0)), e0 = sp.getU0(), ev = sp.getV(Math.min(1, z1 - z0)), f0 = sp.getV0();
