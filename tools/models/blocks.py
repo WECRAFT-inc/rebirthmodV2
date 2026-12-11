@@ -27,6 +27,28 @@ HAZ = dict(a=RAMPS["hazard_yellow"], b=RAMPS["dark_metal"], period=6, worn=True)
 def accent_mat(name):
     return Mat(RAMPS[name], "painted", wear=0.15, under=RAMPS["dark_metal"], name="accent_" + name)
 
+def fix_angle(e):
+    """Java n'accepte que ±22.5/45 : une rotation de 67.5 devient -22.5 sur un pavé tourné d'un quart de tour."""
+    r = e.get("rotation")
+    if not r or abs(r["angle"]) <= 45: return
+    sg = 1 if r["angle"] > 0 else -1
+    r["angle"] -= 90 * sg
+    a = "xyz".index(r["axis"]); i, k = [t for t in range(3) if t != a]
+    o = r["origin"]
+    c = [(e["from"][t] + e["to"][t]) / 2 for t in range(3)]
+    h = [(e["to"][t] - e["from"][t]) / 2 for t in range(3)]
+    # quart de tour du centre autour de l'origine, demi-tailles échangées
+    ci, ck = c[i] - o[i], c[k] - o[k]
+    c[i], c[k] = o[i] - sg * ck, o[k] + sg * ci
+    h[i], h[k] = h[k], h[i]
+    e["from"] = [round(c[t] - h[t], 4) for t in range(3)]
+    e["to"] = [round(c[t] + h[t], 4) for t in range(3)]
+    cyc = {"y": ["north", "east", "south", "west"], "x": ["north", "up", "south", "down"], "z": ["up", "east", "down", "west"]}[r["axis"]]
+    f = e["faces"]; nf = {}
+    for n, d in f.items():
+        nf[cyc[(cyc.index(n) + 1) % 4] if n in cyc else n] = d
+    e["faces"] = nf
+
 class Spec:
     def __init__(self, name):
         self.name = name
@@ -53,6 +75,8 @@ class Spec:
             if c.name in self.glow or c.name.startswith("glow"):
                 e["neoforge_data"] = {"block_light": 12, "sky_light": 15}
             e.pop("name", None)
+        for e in j["elements"]:
+            fix_angle(e)
         j["elements"] += self.extra
         j["textures"].update({k: v for k, v in self.textures.items()})
         j["textures"]["particle"] = self.particle or j["textures"]["0"]
