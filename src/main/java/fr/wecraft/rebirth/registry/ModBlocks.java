@@ -223,4 +223,6 @@ public final class ModBlocks {
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.GravityCore.SPEC, () -> ModBlockEntities.GRAVITY_CORE.get(), fr.wecraft.rebirth.giant.GravityCore::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> ANTIMATTER_SYNTH = BLOCKS.register("antimatter_synth",
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.AntimatterSynth.SPEC, () -> ModBlockEntities.ANTIMATTER_SYNTH.get(), fr.wecraft.rebirth.giant.AntimatterSynth::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.block.ShipModelBlock> MERIDIAN_MODEL = BLOCKS.register("meridian_model",
+            () -> new fr.wecraft.rebirth.block.ShipModelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.8f, 3f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 3)));
 }

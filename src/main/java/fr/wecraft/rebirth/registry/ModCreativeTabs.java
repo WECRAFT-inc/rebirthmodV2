@@ -64,6 +64,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.ACCESS_CARD.get());
                 out.accept(ModItems.EXTERIOR_SHUTTER.get());
                 out.accept(ModItems.CAMERA.get());
+                out.accept(ModItems.MERIDIAN_MODEL.get());
                 out.accept(ModItems.MORGUE.get());
                 out.accept(ModItems.AUTOPSY_TABLE.get());
                 out.accept(ModItems.BODY_BAG.get());
