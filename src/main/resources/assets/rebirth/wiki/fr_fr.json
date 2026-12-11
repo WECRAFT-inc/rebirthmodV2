@@ -749,6 +749,9 @@
       "text": [
         "17 tailles, de la trappe 1×1 au grand sas 12×7. Un seul objet à poser : la porte occupe toute sa taille.",
         "",
+        "# Styles",
+        "Cinq styles : coursive (deux battants, hublots), médical (un battant blanc qui coulisse), service (rideau qui monte), sécurité (blindée, bandes de danger) et hangar (mâchoire qui s'ouvre en haut et en bas). Le style vient de la taille ; un organisateur (créatif ou opérateur) le change en cliquant sur la porte accroupi, main vide.",
+        "",
         "- Vue de face, la porte part de la case visée vers la droite et le haut. En visant le sol ou le plafond à la verticale, elle se pose à plat (trappe).",
         "- Fermée, elle est étanche : elle sépare deux compartiments. Ouverte, l'air passe (attention à la décompression si l'autre côté est le vide).",
         "- Clic droit pour ouvrir ou fermer, ou signal de redstone sur une de ses cases.",
@@ -1414,6 +1417,18 @@
         "",
         "- Il surveille l'air, l'énergie, la coque et l'équipage, signe le journal et répond sur la page Discussion.",
         "- La console Meridian est son interface : on y pilote le vaisseau, A.T.L.A.S. exécute."
+      ]
+    },
+    {
+      "id": "meridian_model",
+      "category": "Objets",
+      "title": "Maquette du Meridian",
+      "item": "rebirth:meridian_model",
+      "text": [
+        "Le Meridian en modèle réduit, sur un socle d'acier et de laiton : un objet de déco à poser sur un bureau, orientable comme un meuble.",
+        "",
+        "# Fabrication",
+        "Quartz, poudre de glowstone et quartz sur la ligne du haut ; pépite de fer, dalle de bois, pépite de fer en dessous."
       ]
     }
   ]
