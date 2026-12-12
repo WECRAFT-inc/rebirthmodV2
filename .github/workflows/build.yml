@@ -65,6 +65,7 @@ jobs:
           grep -q "REBIRTH_SELFTEST_OK space" server-test.log
           grep -q "REBIRTH_SELFTEST_OK airlock" server-test.log
           grep -q "REBIRTH_SELFTEST_OK motion" server-test.log
+          grep -q "REBIRTH_SELFTEST_OK prefab-airlock" server-test.log
           grep -q "REBIRTH_SELFTEST_OK gas" server-test.log
           grep -q "REBIRTH_SELFTEST_OK decompression" server-test.log
           grep -q "REBIRTH_SELFTEST_OK nav" server-test.log
@@ -79,7 +80,7 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1
           timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --no-configuration-cache -Prebirth.selftest=true -Pmod_version=${{ steps.ver.outputs.v }} 2>&1 | tee client-test.log || true
           grep -E "REBIRTH_SELFTEST|REBIRTH_MIXIN_AUDIT|Mixin apply|InvalidInjection|InjectionError|MixinApplyError" client-test.log || true
-          if grep -qE "REBIRTH_SELFTEST_FAIL|MixinApplyError|InvalidInjectionException|InjectionError|Failed to load model rebirth:" client-test.log; then echo "Échec détecté"; exit 1; fi
+          if grep -qE "REBIRTH_SELFTEST_FAIL|MixinApplyError|InvalidInjectionException|InjectionError|Failed to load model rebirth:|REBIRTH_VISUALS_FAIL" client-test.log; then echo "Échec détecté"; exit 1; fi
           grep -q "REBIRTH_SELFTEST_OK client" client-test.log
           grep -q "REBIRTH_SELFTEST_OK video" client-test.log
           grep -q "REBIRTH_SELFTEST_OK world" client-test.log
@@ -87,6 +88,7 @@ jobs:
           grep -q "REBIRTH_SELFTEST_OK planets" client-test.log
           grep -q "REBIRTH_SELFTEST_OK screens_client" client-test.log
           grep -q "REBIRTH_SELFTEST_OK gearslot" client-test.log
+          grep -q "REBIRTH_SELFTEST_OK visuals" client-test.log
 
       # Chaque injection du moteur de gravité doit être réellement appliquée (classes exportées par Mixin).
       - name: Vérification des injections

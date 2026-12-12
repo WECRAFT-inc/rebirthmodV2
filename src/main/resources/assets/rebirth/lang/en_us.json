@@ -585,5 +585,6 @@
   "item.rebirth.airlock_gate_lateral": "Airlock Side Door",
   "item.rebirth.airlock_gate_ramp": "Airlock Ramp",
   "item.rebirth.airlock_gate_lift_up": "Airlock Lift (up)",
-  "item.rebirth.airlock_gate_lift_down": "Airlock Lift (down)"
+  "item.rebirth.airlock_gate_lift_down": "Airlock Lift (down)",
+  "rebirth.configuration.visuals": "Visual effects"
 }

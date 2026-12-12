@@ -129,9 +129,43 @@ public final class ClientWorldTest {
                 if (ok) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK gearslot");
                 else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL gearslot : la puce posée en créatif n'est pas arrivée côté serveur");
             });
-            case 434 -> mc.stop();
+            case 432 -> server.execute(() -> buildPrefabAirlock(server));
+            case 450 -> capture(mc, "13_prefab_airlock");
+            case 452 -> RebirthVisuals.forceForTest(0);
+            case 456 -> capture(mc, "14_visuals_off");
+            case 458 -> RebirthVisuals.forceForTest(2);
+            case 466 -> {
+                capture(mc, "15_visuals_high");
+                if (RebirthVisuals.active() && !RebirthVisuals.failed()) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK visuals");
+                else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL visuals active={} failed={}", RebirthVisuals.active(), RebirthVisuals.failed());
+                RebirthVisuals.forceForTest(-1);
+            }
+            case 470 -> mc.stop();
             default -> {}
         }
+    }
+
+    /** Sas préfabriqué « drone » à section voûtée, porte latérale ouverte et rampe abaissée, vu de trois quarts. */
+    private static void buildPrefabAirlock(net.minecraft.server.MinecraftServer server) {
+        net.minecraft.server.level.ServerLevel lvl = server.overworld();
+        int y = 116, z = 680;
+        for (int x = 880; x <= 920; x++) for (int zz = z - 4; zz <= z + 20; zz++) {
+            lvl.setBlock(new net.minecraft.core.BlockPos(x, y - 2, zz), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 3);
+            for (int yy = y - 1; yy <= y + 9; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, zz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        }
+        var geo = new fr.wecraft.rebirth.airlock.AirlockGeo(new net.minecraft.core.BlockPos(896, y - 1, z), net.minecraft.core.Direction.EAST,
+                net.minecraft.core.Direction.UP, net.minecraft.core.Direction.SOUTH, 5, 4, 5, fr.wecraft.rebirth.airlock.AirlockShape.VAULT);
+        String err = fr.wecraft.rebirth.airlock.AirlockKitItem.build(lvl, geo, true);
+        if (err != null) { RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL prefab_client {}", err); return; }
+        if (lvl.getBlockEntity(geo.cell(0, 0, 0)) instanceof fr.wecraft.rebirth.airlock.AirlockCoreBlockEntity core) {
+            core.installGate(lvl, geo.cell(3, 2, geo.D() - 1), net.minecraft.core.Direction.SOUTH, fr.wecraft.rebirth.airlock.GateType.RAMP, null);
+            core.installGate(lvl, geo.cell(geo.W() - 1, 2, 3), net.minecraft.core.Direction.EAST, fr.wecraft.rebirth.airlock.GateType.LATERAL, null);
+            core.installGate(lvl, geo.cell(3, geo.H() - 1, 3), net.minecraft.core.Direction.UP, fr.wecraft.rebirth.airlock.GateType.LIFT_UP, null);
+            for (var g : core.gates()) if (lvl.getBlockEntity(g.door()) instanceof fr.wecraft.rebirth.door.PressureDoorBlockEntity d && !g.type().lift()) d.setOpen(true);
+            RebirthMod.LOGGER.info("REBIRTH_STATE prefab gates={}", core.gates().size());
+        }
+        ServerPlayer pl = server.getPlayerList().getPlayers().get(0);
+        pl.teleportTo(lvl, 910.5, y + 3, z + 15.5, 135.0F, 18.0F);
     }
 
     /** Mur avec une porte 4×3 qui s'ouvre et une trappe 1×1. */

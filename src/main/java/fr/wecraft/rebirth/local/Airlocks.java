@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 /** Sas connus (chargés) : télémétrie, réglages et ordres du site. */
 public final class Airlocks {
     private Airlocks() {}
-    static final Set<AirlockPanelBlockEntity> LOADED = Collections.newSetFromMap(new WeakHashMap<>());
+    public static final Set<AirlockPanelBlockEntity> LOADED = Collections.newSetFromMap(new WeakHashMap<>());
 
     private static AirlockPanelBlockEntity find(String id) {
         for (AirlockPanelBlockEntity b : LOADED) if (!b.isRemoved() && b.airlockId().equals(id)) return b;

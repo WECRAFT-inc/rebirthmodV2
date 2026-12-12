@@ -1,0 +1,111 @@
+{
+  "targets": [
+    "swap",
+    "bright",
+    "bloom_a",
+    "bloom_b"
+  ],
+  "passes": [
+    {
+      "name": "rebirth:bright",
+      "intarget": "minecraft:main",
+      "outtarget": "bright"
+    },
+    {
+      "name": "rebirth:blur",
+      "intarget": "bright",
+      "outtarget": "bloom_a",
+      "uniforms": [
+        {
+          "name": "BlurDir",
+          "values": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Radius",
+          "values": [
+            9.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rebirth:blur",
+      "intarget": "bloom_a",
+      "outtarget": "bloom_b",
+      "uniforms": [
+        {
+          "name": "BlurDir",
+          "values": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Radius",
+          "values": [
+            9.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rebirth:blur",
+      "intarget": "bloom_b",
+      "outtarget": "bloom_a",
+      "uniforms": [
+        {
+          "name": "BlurDir",
+          "values": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Radius",
+          "values": [
+            22.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rebirth:blur",
+      "intarget": "bloom_a",
+      "outtarget": "bloom_b",
+      "uniforms": [
+        {
+          "name": "BlurDir",
+          "values": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Radius",
+          "values": [
+            22.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rebirth:grade",
+      "intarget": "minecraft:main",
+      "outtarget": "swap",
+      "auxtargets": [
+        {
+          "name": "BloomSampler",
+          "id": "bloom_b"
+        }
+      ]
+    },
+    {
+      "name": "rebirth:copy",
+      "intarget": "swap",
+      "outtarget": "minecraft:main"
+    }
+  ]
+}
