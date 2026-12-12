@@ -109,6 +109,26 @@ public final class ModItems {
     public static final DeferredItem<Item> EXOTITE = ITEMS.registerItem("exotite", p -> new Item(p.rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final DeferredItem<BlockItem> CARD_READER_UNLINKED = ITEMS.registerSimpleBlockItem("card_reader_unlinked", ModBlocks.CARD_READER_UNLINKED);
     public static final DeferredItem<BlockItem> CARD_READER_MANAGED = ITEMS.registerSimpleBlockItem("card_reader_managed", ModBlocks.CARD_READER_MANAGED);
+    public static final DeferredItem<BlockItem> AIRLOCK_HULL = ITEMS.registerSimpleBlockItem("airlock_hull", ModBlocks.AIRLOCK_HULL);
+    public static final DeferredItem<BlockItem> AIRLOCK_FRAME = ITEMS.registerSimpleBlockItem("airlock_frame", ModBlocks.AIRLOCK_FRAME);
+    public static final DeferredItem<BlockItem> AIRLOCK_FLOOR = ITEMS.registerSimpleBlockItem("airlock_floor", ModBlocks.AIRLOCK_FLOOR);
+    public static final DeferredItem<BlockItem> AIRLOCK_LIGHT = ITEMS.registerSimpleBlockItem("airlock_light", ModBlocks.AIRLOCK_LIGHT);
+    public static final DeferredItem<BlockItem> AIRLOCK_PLATFORM = ITEMS.registerSimpleBlockItem("airlock_platform", ModBlocks.AIRLOCK_PLATFORM);
+    public static final DeferredItem<BlockItem> AIRLOCK_CORE = ITEMS.registerSimpleBlockItem("airlock_core", ModBlocks.AIRLOCK_CORE);
+    public static final DeferredItem<fr.wecraft.rebirth.airlock.AirlockKitItem> AIRLOCK_KIT_HUMAN = ITEMS.registerItem("airlock_kit_human",
+            p -> new fr.wecraft.rebirth.airlock.AirlockKitItem(fr.wecraft.rebirth.airlock.AirlockKitItem.Preset.HUMAN, p.stacksTo(16)));
+    public static final DeferredItem<fr.wecraft.rebirth.airlock.AirlockKitItem> AIRLOCK_KIT_DRONE = ITEMS.registerItem("airlock_kit_drone",
+            p -> new fr.wecraft.rebirth.airlock.AirlockKitItem(fr.wecraft.rebirth.airlock.AirlockKitItem.Preset.DRONE, p.stacksTo(16)));
+    public static final DeferredItem<fr.wecraft.rebirth.airlock.AirlockKitItem> AIRLOCK_KIT_SHIP = ITEMS.registerItem("airlock_kit_ship",
+            p -> new fr.wecraft.rebirth.airlock.AirlockKitItem(fr.wecraft.rebirth.airlock.AirlockKitItem.Preset.SHIP, p.stacksTo(16)));
+    public static final DeferredItem<fr.wecraft.rebirth.airlock.AirlockGateItem> AIRLOCK_GATE_LATERAL = ITEMS.registerItem("airlock_gate_lateral",
+            p -> new fr.wecraft.rebirth.airlock.AirlockGateItem(fr.wecraft.rebirth.airlock.GateType.LATERAL, p.stacksTo(16)));
+    public static final DeferredItem<fr.wecraft.rebirth.airlock.AirlockGateItem> AIRLOCK_GATE_RAMP = ITEMS.registerItem("airlock_gate_ramp",
+            p -> new fr.wecraft.rebirth.airlock.AirlockGateItem(fr.wecraft.rebirth.airlock.GateType.RAMP, p.stacksTo(16)));
+    public static final DeferredItem<fr.wecraft.rebirth.airlock.AirlockGateItem> AIRLOCK_GATE_LIFT_UP = ITEMS.registerItem("airlock_gate_lift_up",
+            p -> new fr.wecraft.rebirth.airlock.AirlockGateItem(fr.wecraft.rebirth.airlock.GateType.LIFT_UP, p.stacksTo(16)));
+    public static final DeferredItem<fr.wecraft.rebirth.airlock.AirlockGateItem> AIRLOCK_GATE_LIFT_DOWN = ITEMS.registerItem("airlock_gate_lift_down",
+            p -> new fr.wecraft.rebirth.airlock.AirlockGateItem(fr.wecraft.rebirth.airlock.GateType.LIFT_DOWN, p.stacksTo(16)));
     public static final DeferredItem<Item> CARD_HOLDER = ITEMS.registerItem("card_holder", fr.wecraft.rebirth.door.reader.CardHolderItem::new);
     public static final DeferredItem<Item> ACCESS_CARD = ITEMS.registerItem("access_card", p -> new fr.wecraft.rebirth.door.reader.AccessCardItem(p.stacksTo(16)));
     public static final DeferredItem<BlockItem> LIGHT_SWITCH = ITEMS.registerSimpleBlockItem("light_switch", ModBlocks.LIGHT_SWITCH);

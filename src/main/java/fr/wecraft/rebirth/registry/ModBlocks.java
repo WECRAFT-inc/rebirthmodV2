@@ -227,4 +227,15 @@ public final class ModBlocks {
             () -> new fr.wecraft.rebirth.block.ShipModelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.8f, 3f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 3)));
     public static final DeferredBlock<fr.wecraft.rebirth.nav.HelmBlock> HELM = BLOCKS.register("helm",
             () -> new fr.wecraft.rebirth.nav.HelmBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 6f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 5)));
+    // Sas préfabriqué (structure posée par un kit, voir airlock.AirlockKitItem)
+    private static BlockBehaviour.Properties hull() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(6f, 12f).sound(SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops();
+    }
+    public static final DeferredBlock<Block> AIRLOCK_HULL = BLOCKS.register("airlock_hull", () -> new Block(hull()));
+    public static final DeferredBlock<Block> AIRLOCK_FRAME = BLOCKS.register("airlock_frame", () -> new Block(hull()));
+    public static final DeferredBlock<Block> AIRLOCK_FLOOR = BLOCKS.register("airlock_floor", () -> new Block(hull()));
+    public static final DeferredBlock<Block> AIRLOCK_LIGHT = BLOCKS.register("airlock_light", () -> new Block(hull().lightLevel(s -> 13)));
+    public static final DeferredBlock<Block> AIRLOCK_PLATFORM = BLOCKS.register("airlock_platform", () -> new Block(hull()));
+    public static final DeferredBlock<fr.wecraft.rebirth.airlock.AirlockCoreBlock> AIRLOCK_CORE = BLOCKS.register("airlock_core",
+            () -> new fr.wecraft.rebirth.airlock.AirlockCoreBlock(hull().lightLevel(s -> 4)));
 }

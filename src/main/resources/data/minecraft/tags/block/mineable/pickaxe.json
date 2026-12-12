@@ -90,6 +90,12 @@
     "rebirth:light_switch",
     "rebirth:exterior_shutter",
     "rebirth:card_reader_unlinked",
-    "rebirth:card_reader_managed"
+    "rebirth:card_reader_managed",
+    "rebirth:airlock_hull",
+    "rebirth:airlock_frame",
+    "rebirth:airlock_floor",
+    "rebirth:airlock_light",
+    "rebirth:airlock_platform",
+    "rebirth:airlock_core"
   ]
 }

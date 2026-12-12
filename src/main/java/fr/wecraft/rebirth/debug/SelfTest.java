@@ -129,13 +129,21 @@ public final class SelfTest {
     private ScreenSelfTest screenTest;
     private DamageSelfTest damageTest;
     private EjectSelfTest ejectTest;
+    private AirlockSelfTest prefabTest;
 
     @SubscribeEvent
     public void onTick(ServerTickEvent.Post event) {
+        if (prefabTest != null) {
+            if (prefabTest.tick()) {
+                prefabTest = null;
+                event.getServer().halt(false);
+            }
+            return;
+        }
         if (ejectTest != null) {
             if (ejectTest.tick()) {
                 ejectTest = null;
-                event.getServer().halt(false);
+                prefabTest = new AirlockSelfTest(event.getServer().overworld());
             }
             return;
         }

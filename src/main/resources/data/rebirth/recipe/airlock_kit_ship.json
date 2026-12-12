@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "KKK",
+    "KBK",
+    "KKK"
+  ],
+  "key": {
+    "K": {
+      "item": "rebirth:airlock_kit_drone"
+    },
+    "B": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "rebirth:airlock_kit_ship",
+    "count": 1
+  }
+}

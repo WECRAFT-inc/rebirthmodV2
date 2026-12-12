@@ -84,6 +84,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
 
     /** Passage par un lecteur : carte reconnue, ou (lecteur administré, sans carte) puce autorisée. */
     public void useByReader(ServerPlayer p, boolean byCard, boolean ok) {
+        if (!gate.isEmpty()) { useBy(p); return; }
         if (lockdown) { p.displayClientMessage(Component.translatable("door.rebirth.sealed", doorId).withStyle(ChatFormatting.RED), true); deny(); return; }
         if (locked) { p.displayClientMessage(Component.translatable("door.rebirth.locked", doorId).withStyle(ChatFormatting.GOLD), true); deny(); return; }
         if (!ok) { p.displayClientMessage(Component.literal(byCard ? "Carte non reconnue." : "Accès refusé : présentez une carte d'accès.").withStyle(ChatFormatting.RED), true); deny(); return; }
@@ -156,7 +157,22 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
     /* ------------------------------------------------------------ manœuvre */
 
     /** Clic d'un joueur sur la porte. */
+    /** Porte d'un sas préfabriqué (type de porte, voir airlock.GateType) : seul le boîtier de commande la manœuvre. */
+    private String gate = "";
+    public String gate() { return gate; }
+    public void setupGate(String type, DoorStyle st) {
+        gate = type;
+        style = st.ordinal();
+        locked = true;
+        sync();
+    }
+
     void useBy(ServerPlayer p) {
+        if (!gate.isEmpty()) {
+            p.displayClientMessage(Component.literal("Porte de sas : elle se manœuvre depuis le panneau de sas.").withStyle(ChatFormatting.GOLD), true);
+            deny();
+            return;
+        }
         if (hasReaders()) {
             p.displayClientMessage(Component.literal("Cette porte s'ouvre avec son lecteur de carte.").withStyle(ChatFormatting.GRAY), true);
             return;
@@ -271,7 +287,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
             BlockPos q = part(u, v);
             if (!q.equals(broken) && level.getBlockState(q).is(ModBlocks.PRESSURE_DOOR.get())) level.setBlock(q, Blocks.AIR.defaultBlockState(), 3 | Block.UPDATE_SUPPRESS_DROPS);
         }
-        net.minecraft.world.item.Item item = DoorSizes.item(w, h);
+        net.minecraft.world.item.Item item = gate.isEmpty() ? DoorSizes.item(w, h) : fr.wecraft.rebirth.airlock.AirlockGateItem.itemFor(gate);
         if (item != null) Block.popResource(level, broken, new net.minecraft.world.item.ItemStack(item));
         Doors.forget(doorId);
     }
@@ -304,6 +320,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         tag.putBoolean("lockdown", lockdown);
         tag.putFloat("progress", progress);
         if (style >= 0) tag.putInt("style", style);
+        if (!gate.isEmpty()) tag.putString("gate", gate);
         if (!cards.isEmpty()) {
             net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
             for (String c : cards) l.add(net.minecraft.nbt.StringTag.valueOf(c));
@@ -331,6 +348,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         locked = tag.getBoolean("locked");
         lockdown = tag.getBoolean("lockdown");
         style = tag.contains("style") ? tag.getInt("style") : -1;
+        gate = tag.getString("gate");
         cards.clear();
         for (var c : tag.getList("cards", 8)) cards.add(c.getAsString());
         readers.clear();

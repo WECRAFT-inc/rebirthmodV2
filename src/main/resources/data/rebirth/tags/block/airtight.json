@@ -27,6 +27,12 @@
     "rebirth:biomass_tank",
     "rebirth:ammonia_cracker",
     "rebirth:biowaste",
-    "rebirth:air_duct"
+    "rebirth:air_duct",
+    "rebirth:airlock_hull",
+    "rebirth:airlock_frame",
+    "rebirth:airlock_floor",
+    "rebirth:airlock_light",
+    "rebirth:airlock_platform",
+    "rebirth:airlock_core"
   ]
 }

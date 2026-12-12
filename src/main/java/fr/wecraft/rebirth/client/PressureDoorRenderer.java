@@ -38,7 +38,7 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
 
     /** Contexte d'un rendu : ouverture (bords intérieurs du cadre) et porte. */
     private static final class Ctx {
-        PressureDoorBlockEntity be; VertexConsumer vc; PoseStack pose; float F; int w, h;
+        PressureDoorBlockEntity be; VertexConsumer vc; PoseStack pose; float F; int w, h; boolean clip = true;
     }
 
     @Override
@@ -73,7 +73,7 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         }
 
         // Battants
-        if (p < 0.999f) {
+        if (p < 0.999f || st.mode == DoorStyle.Mode.RAMP) {
             int mode = st.mode.ordinal();
             if (w < 2 && (st.mode == DoorStyle.Mode.SPLIT || st.mode == DoorStyle.Mode.SIDE)) mode = DoorStyle.Mode.UP.ordinal();
             float half = w / 2f, mid = h / 2f;
@@ -89,6 +89,17 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
                     float s = p * (mid - F);
                     leaf(c, st, F, w - F, mid, h - F, 0, s, -2);
                     leaf(c, st, F, w - F, F, mid, 0, -s, 2);
+                }
+                case RAMP -> {
+                    // Pont-levis : bascule autour du bord bas, vers l'extérieur (+n), un peu au-delà de l'horizontale.
+                    pose.pushPose();
+                    pose.translate(0, F, 0.5f);
+                    pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(p * 100f));
+                    pose.translate(0, -F, -0.5f);
+                    c.clip = false;
+                    leaf(c, st, F, w - F, F, h - F, 0, 0, 2);
+                    c.clip = true;
+                    pose.popPose();
                 }
             }
         }

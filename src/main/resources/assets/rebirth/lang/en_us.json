@@ -571,5 +571,19 @@
   "block.rebirth.gravity_core": "Central Gravity Generator",
   "block.rebirth.meridian_model": "Meridian scale model",
   "item.rebirth.card_holder": "Card holder",
-  "block.rebirth.helm": "Helm console"
+  "block.rebirth.helm": "Helm console",
+  "block.rebirth.airlock_hull": "Airlock Hull",
+  "block.rebirth.airlock_frame": "Airlock Frame",
+  "block.rebirth.airlock_floor": "Airlock Floor",
+  "block.rebirth.airlock_light": "Airlock Ceiling Light",
+  "block.rebirth.airlock_platform": "Lift Platform",
+  "block.rebirth.airlock_core": "Airlock Core",
+  "item.rebirth.airlock_kit": "Prefab Airlock %s (%s×%s×%s)",
+  "item.rebirth.airlock_kit_human": "Prefab Airlock (human)",
+  "item.rebirth.airlock_kit_drone": "Prefab Airlock (drone)",
+  "item.rebirth.airlock_kit_ship": "Prefab Airlock (ship)",
+  "item.rebirth.airlock_gate_lateral": "Airlock Side Door",
+  "item.rebirth.airlock_gate_ramp": "Airlock Ramp",
+  "item.rebirth.airlock_gate_lift_up": "Airlock Lift (up)",
+  "item.rebirth.airlock_gate_lift_down": "Airlock Lift (down)"
 }

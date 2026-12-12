@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "FIF",
+    "FPF",
+    "FCF"
+  ],
+  "key": {
+    "F": {
+      "item": "rebirth:airlock_frame"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "C": {
+      "item": "minecraft:chain"
+    }
+  },
+  "result": {
+    "id": "rebirth:airlock_gate_ramp",
+    "count": 1
+  }
+}
