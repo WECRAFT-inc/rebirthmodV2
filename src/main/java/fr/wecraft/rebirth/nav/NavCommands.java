@@ -28,6 +28,24 @@ public final class NavCommands {
     private static final SuggestionProvider<CommandSourceStack> DIRS = (c, b) ->
             SharedSuggestionProvider.suggest(new String[] {"north", "south", "east", "west", "up", "down"}, b);
 
+    private static int galaxy(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, int count, long seed) {
+        NavCatalog cat = Navigation.catalog().copy();
+        int n = cat.generateGalaxy(count, seed, Navigation.time());
+        Navigation.setCatalog(cat, true);
+        MeridianNav.changed();
+        return ok(c, Component.literal(n + " systèmes générés (graine " + seed + "), visibles sur la carte interstellaire."));
+    }
+
+    private static int orbits(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, boolean echelle) {
+        NavCatalog cat = Navigation.catalog().copy();
+        int n = cat.addOrbits(Navigation.time(), echelle);
+        Navigation.setCatalog(cat, true);
+        MeridianNav.changed();
+        return ok(c, Component.literal(n + " planètes en orbite" + (echelle
+                ? String.format(Locale.ROOT, " ; distances à l'échelle : 1 UA = %.0f blocs (30 min à %.0f blocs/s), la Terre fait le tour du Soleil en 48 h.", cat.ship.cruise * 1800, cat.ship.cruise)
+                : " (distances inchangées).")));
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("rebirth")
                 .then(Commands.literal("nav").requires(s -> s.hasPermission(2))
@@ -54,7 +72,44 @@ public final class NavCommands {
                             return ok(c, Component.translatable("nav.rebirth.reset"));
                         }))
                         .then(Commands.literal("planet").then(Commands.argument("planet", StringArgumentType.word()).suggests(PLANETS)
-                                .executes(NavCommands::visit))))
+                                .executes(NavCommands::visit)))
+                        // Orbites : les planètes tournent autour de leur étoile (positions actuelles conservées)
+                        .then(Commands.literal("orbites")
+                                .executes(c -> orbits(c, false))
+                                .then(Commands.literal("echelle").executes(c -> orbits(c, true))))
+                        .then(Commands.literal("galaxie").then(Commands.literal("generer").then(Commands.argument("nombre", IntegerArgumentType.integer(1, 500))
+                                .executes(c -> galaxy(c, IntegerArgumentType.getInteger(c, "nombre"), System.currentTimeMillis()))
+                                .then(Commands.argument("graine", com.mojang.brigadier.arguments.LongArgumentType.longArg())
+                                        .executes(c -> galaxy(c, IntegerArgumentType.getInteger(c, "nombre"), com.mojang.brigadier.arguments.LongArgumentType.getLong(c, "graine")))))))
+                        // Meridian mobile
+                        .then(Commands.literal("vol")
+                                .executes(c -> ok(c, Component.literal(String.format(Locale.ROOT, "Vitesse %.1f b/s (consigne %d %%), cap %.0f°, virage %+.2f°/s. %s",
+                                        ShipMotion.speed(), Math.round(ShipMotion.throttle() * 100), Math.toDegrees(ShipMotion.yaw()), Math.toDegrees(ShipMotion.yawRate()), ShipMotion.nearest()))))
+                                .then(Commands.literal("poussee").then(Commands.argument("pourcent", IntegerArgumentType.integer(-25, 100)).executes(c -> {
+                                    ShipMotion.command(IntegerArgumentType.getInteger(c, "pourcent") / 100.0, ShipMotion.turn());
+                                    return ok(c, Component.literal("Poussée réglée à " + IntegerArgumentType.getInteger(c, "pourcent") + " %."));
+                                })))
+                                .then(Commands.literal("virage").then(Commands.argument("taux", DoubleArgumentType.doubleArg(-1, 1)).executes(c -> {
+                                    ShipMotion.command(ShipMotion.throttle(), DoubleArgumentType.getDouble(c, "taux"));
+                                    return ok(c, Component.literal("Virage réglé (−1 bâbord … 1 tribord)."));
+                                })))
+                                .then(Commands.literal("stop").executes(c -> { ShipMotion.command(0, 0); return ok(c, Component.literal("Arrêt des moteurs.")); }))
+                                .then(Commands.literal("recentrer").executes(c -> { ShipMotion.reset(); Navigation.syncAll(); return ok(c, Component.literal("Le Meridian revient à son point de départ dans le système (arrêt, cap 0).")); }))
+                                .then(Commands.literal("avant").then(Commands.argument("direction", StringArgumentType.word()).suggests(DIRS).executes(c -> {
+                                    Direction dir = Direction.byName(StringArgumentType.getString(c, "direction").toLowerCase(Locale.ROOT));
+                                    if (dir == null || dir.getAxis() == Direction.Axis.Y) return fail(c, Component.literal("Direction horizontale attendue (north, south, east, west)."));
+                                    ShipMotion.setForward(dir);
+                                    return ok(c, Component.literal("L'avant du Meridian regarde vers " + dir.getName() + "."));
+                                })))
+                                .then(Commands.literal("zone").then(Commands.argument("pos1", BlockPosArgument.blockPos()).then(Commands.argument("pos2", BlockPosArgument.blockPos()).executes(c -> {
+                                    ShipMotion.setZone(BlockPosArgument.getBlockPos(c, "pos1"), BlockPosArgument.getBlockPos(c, "pos2"));
+                                    return ok(c, Component.literal("Volume du Meridian enregistré : ce qui s'y trouve voyage avec lui."));
+                                }))))
+                                .then(Commands.literal("croisiere").then(Commands.argument("blocs_par_s", DoubleArgumentType.doubleArg(1, 2000)).executes(c -> {
+                                    Navigation.catalog().ship.cruise = DoubleArgumentType.getDouble(c, "blocs_par_s");
+                                    Navigation.setCatalog(Navigation.catalog(), true);
+                                    return ok(c, Component.literal("Vitesse de croisière : " + Navigation.catalog().ship.cruise + " blocs/s (20 s pour l'atteindre)."));
+                                })))))
                 .then(Commands.literal("forcehyperspace").requires(s -> s.hasPermission(2)).then(Commands.argument("destination", StringArgumentType.word()).suggests(SYSTEMS)
                         .executes(c -> force(c, null, null))
                         .then(Commands.argument("seconds", IntegerArgumentType.integer(1, 86400))

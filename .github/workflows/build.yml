@@ -64,6 +64,7 @@ jobs:
           grep -q "REBIRTH_SELFTEST_OK interaction" server-test.log
           grep -q "REBIRTH_SELFTEST_OK space" server-test.log
           grep -q "REBIRTH_SELFTEST_OK airlock" server-test.log
+          grep -q "REBIRTH_SELFTEST_OK motion" server-test.log
           grep -q "REBIRTH_SELFTEST_OK gas" server-test.log
           grep -q "REBIRTH_SELFTEST_OK decompression" server-test.log
           grep -q "REBIRTH_SELFTEST_OK nav" server-test.log

@@ -146,6 +146,15 @@ Un seul générateur crée la gravité de toute la coque ; dehors, c'est le vide
 - Effets : > 1 g faim accrue ; > 1,5 g lenteur ; > 2,5 g faiblesse, minage ralenti ; > 4 g voile gris ; > 6 g perte de connaissance.
 - Pour l'équipe de construction : zones de gravité orientée et sections pivotées (`/rebirth gravzone`, `/rebirth section`) permettent de marcher sur les murs.
 
+### Meridian mobile (pilotage)
+Le Meridian ne bouge pas dans le monde : c'est l'univers qui défile. **Poste de pilotage** (verre, redstone, boussole, fer) : poussée par crans de 10 %, virage, arrêt ; il affiche vitesse, cap et astre le plus proche. Ce qui flotte dehors (navettes Create Aeronautics, scaphandriers, objets) reçoit le mouvement inverse : quand le vaisseau accélère ou vire, cela prend du retard ou tourne réellement autour de lui.
+- `/rebirth nav vol` : état du vol ; `vol poussee <-25..100>`, `vol virage <-1..1>`, `vol stop`, `vol recentrer` (retour au point de départ du système).
+- `vol avant <north|south|east|west>` : direction de l'avant du Meridian dans le monde (par défaut east).
+- `vol zone <pos1> <pos2>` : volume du vaisseau ; ce qui s'y trouve voyage avec lui (par défaut : l'enveloppe des pièces étanches + 8 blocs).
+- `vol croisiere <blocs/s>` : vitesse de croisière (40 par défaut).
+- `/rebirth nav orbites` met les planètes en orbite autour de leur étoile en gardant leur place actuelle ; `orbites echelle` rapporte aussi les distances : 1 UA (la Terre) = 30 min à la croisière, la Terre fait le tour du Soleil en 48 h.
+Depuis une planète, le ciel montre les autres planètes à leur place réelle et le Meridian là où il se trouve.
+
 ### Portes et sas
 
 - **Portes pressurisées** : 17 tailles, de la trappe 1×1 au grand sas 12×7. Fermées, elles sont étanches. Elles s'ouvrent selon les règles d'accès de la console (puce). Verrouillée : plus d'ouverture à la main ; scellée : plus d'ouverture du tout. Elles marchent même sans courant. Cinq styles : **coursive** (deux battants latéraux, hublots, bande bleue), **médical** (un battant blanc qui coulisse, hublot), **service** (rideau qui monte, poignée jaune), **sécurité** (blindage, bandes de danger) et **hangar** (mâchoire qui s'ouvre en haut et en bas). Chaque porte prend d'office le style de sa taille ; un organisateur (créatif ou opérateur) en change en cliquant dessus accroupi, main vide.

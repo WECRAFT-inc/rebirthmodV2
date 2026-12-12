@@ -570,5 +570,6 @@
   "block.rebirth.deck_meter": "Compteur de pont",
   "block.rebirth.gravity_core": "Générateur de gravité central",
   "block.rebirth.meridian_model": "Maquette du Meridian",
-  "item.rebirth.card_holder": "Porte-carte"
+  "item.rebirth.card_holder": "Porte-carte",
+  "block.rebirth.helm": "Poste de pilotage"
 }

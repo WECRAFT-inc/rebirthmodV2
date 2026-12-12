@@ -1430,6 +1430,27 @@
         "# Fabrication",
         "Quartz, poudre de glowstone et quartz sur la ligne du haut ; pépite de fer, dalle de bois, pépite de fer en dessous."
       ]
+    },
+    {
+      "id": "helm",
+      "category": "Navigation",
+      "title": "Poste de pilotage",
+      "item": "rebirth:helm",
+      "text": [
+        "Le Meridian se pilote depuis un poste de pilotage. Clic droit : commande de vol.",
+        "",
+        "# Comment ça bouge",
+        "Le vaisseau ne bouge jamais dans le monde : c'est l'univers qui défile autour de lui. Les planètes et les étoiles se rapprochent, s'éloignent et tournent quand il vire, et le ciel étoilé tourne avec elles.",
+        "Ce qui flotte dehors (navettes, scaphandriers, objets) n'est pas emporté : quand le Meridian accélère ou vire, ça prend du retard ou tourne autour de lui, comme s'il avançait vraiment. Les manœuvres des navettes s'y ajoutent.",
+        "",
+        "# Commandes",
+        "- Poussée par crans de 10 % (jusqu'à 100 % de la croisière, un peu de marche arrière).",
+        "- Virage bâbord ou tribord, cap fixe, arrêt.",
+        "- L'écran donne la vitesse, le cap et l'astre le plus proche avec le temps pour l'atteindre.",
+        "",
+        "# Orbites",
+        "Les planètes tournent lentement autour de leur étoile : la Terre fait le tour du Soleil en 48 h de jeu. Depuis la surface d'une planète, on voit les autres planètes à leur vraie place, et le Meridian dans le ciel."
+      ]
     }
   ]
 }

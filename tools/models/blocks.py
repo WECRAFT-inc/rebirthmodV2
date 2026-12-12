@@ -594,6 +594,32 @@ def _(n):
     s.particle = T + "biowaste"
     return s
 
+
+@recipe("helm")
+def _(n):
+    """Poste de pilotage : socle, pupitre incliné à double écran, manette des gaz et volant de cap."""
+    s = Spec(n); g = s.g
+    g.cube("socle", (1, 0, 1), (15, 1.5, 15), DARKER).decal("north", "hazard", rect=(0, 0, 14, 1.5), **HAZ)
+    b = g.cube("pied", (3, 1.5, 6), (13, 9, 14), DARK)
+    b.decal(["east", "west"], "vent", rect=(2, 2, -2, 3), dir="h", step=2)
+    top = g.cube("pupitre", (1.5, 9, 3), (14.5, 10.5, 15), STEEL, rotation=(22.5, 0, 0), origin=(8, 9, 9))
+    for i, (x0, x1) in enumerate(((2.5, 7.6), (8.4, 13.5))):
+        c = g.cube(f"cadre_{i}", (x0, 10.5, 5.5), (x1, 10.9, 12.5), DARKER, faces=("up",), rotation=(22.5, 0, 0), origin=(8, 9, 9), texkey="cadre")
+        g.cube(f"glow_ecran_{i}", (x0 + 0.4, 10.9, 6), (x1 - 0.4, 11.0, 12), Mat(RAMPS["cyan_glow"], "emissive"), faces=("up",), rotation=(22.5, 0, 0), origin=(8, 9, 9), texkey="ecran", shade=False)
+    g.cube("rebord", (1.5, 9, 2.4), (14.5, 11.5, 3.2), DARK)
+    # manette des gaz
+    g.cube("glissiere", (11.5, 11.2, 3.4), (13.5, 11.8, 6.5), DARKER)
+    g.cube("manette", (12, 11.8, 4.2), (13, 14, 5.2), Mat(RAMPS["red_paint"], "plastic"))
+    # volant de cap
+    g.cube("axe", (7.5, 11.3, 2.6), (8.5, 12.3, 4), DARK)
+    g.cube("volant_h", (5, 13.4, 2.2), (11, 14.2, 3.0), RUBBER)
+    g.cube("volant_b", (5, 10.6, 2.2), (11, 11.4, 3.0), RUBBER)
+    g.cube("volant_g", (4.2, 10.6, 2.2), (5, 14.2, 3.0), RUBBER)
+    g.cube("volant_d", (11, 10.6, 2.2), (11.8, 14.2, 3.0), RUBBER)
+    g.cube("glow_voyant", (3, 11.5, 2.3), (4, 12.1, 2.5), GLOWM("green_glow"), faces=("north",))
+    s.particle = T + "machine_side"
+    return s
+
 def build(name):
     return RECIPES[name](name)
 

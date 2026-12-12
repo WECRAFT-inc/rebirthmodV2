@@ -75,7 +75,10 @@ public class SpaceSkyEffects extends DimensionSpecialEffects {
         if (HyperspaceVideo.update(ClientHyperspace.elapsed())) {
             renderTunnel(modelViewMatrix, ClientHyperspace.axis());
         } else {
-            renderStars(modelViewMatrix);
+            // Meridian mobile : le ciel étoilé tourne avec l'univers quand le vaisseau vire
+            Matrix4f mv = new Matrix4f(modelViewMatrix);
+            if (ClientShipPose.ready() && fr.wecraft.rebirth.nav.ClientPlanets.current.framed()) mv.rotateY((float) -ClientShipPose.yaw(partialTick));
+            renderStars(mv);
         }
 
         RenderSystem.enableCull();

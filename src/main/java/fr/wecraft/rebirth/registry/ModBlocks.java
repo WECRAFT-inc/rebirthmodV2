@@ -225,4 +225,6 @@ public final class ModBlocks {
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.AntimatterSynth.SPEC, () -> ModBlockEntities.ANTIMATTER_SYNTH.get(), fr.wecraft.rebirth.giant.AntimatterSynth::new));
     public static final DeferredBlock<fr.wecraft.rebirth.block.ShipModelBlock> MERIDIAN_MODEL = BLOCKS.register("meridian_model",
             () -> new fr.wecraft.rebirth.block.ShipModelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.8f, 3f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 3)));
+    public static final DeferredBlock<fr.wecraft.rebirth.nav.HelmBlock> HELM = BLOCKS.register("helm",
+            () -> new fr.wecraft.rebirth.nav.HelmBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 6f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 5)));
 }

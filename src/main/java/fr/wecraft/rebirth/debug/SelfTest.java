@@ -199,6 +199,30 @@ public final class SelfTest {
         event.getServer().halt(false);
     }
 
+    /** Meridian mobile : en avançant et en virant, les astres se déplacent autour du vaisseau, à distance cohérente. */
+    public static void checkMotion(MinecraftServer server) {
+        try {
+            var sys = fr.wecraft.rebirth.nav.Navigation.currentSystem();
+            var planet = sys == null || sys.planets.isEmpty() ? null : sys.planets.get(0);
+            if (planet == null) { RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL motion aucune planète"); return; }
+            fr.wecraft.rebirth.nav.ShipMotion.reset();
+            net.minecraft.world.phys.Vec3 a = fr.wecraft.rebirth.nav.ShipMotion.anchor();
+            net.minecraft.world.phys.Vec3 w0 = fr.wecraft.rebirth.nav.ShipMotion.world(planet.pos);   // orbites ignorées : position catalogue
+            fr.wecraft.rebirth.nav.ShipMotion.command(1, 1);
+            for (int i = 0; i < 400; i++) fr.wecraft.rebirth.nav.ShipMotion.tick(server);
+            net.minecraft.world.phys.Vec3 w1 = fr.wecraft.rebirth.nav.ShipMotion.world(planet.pos);
+            net.minecraft.world.phys.Vec3 S = fr.wecraft.rebirth.nav.ShipMotion.shipPos();
+            double dWorld = w1.distanceTo(a), dSys = S.distanceTo(new net.minecraft.world.phys.Vec3(planet.x(), planet.y(), planet.z()));
+            double speed = fr.wecraft.rebirth.nav.ShipMotion.speed(), yaw = fr.wecraft.rebirth.nav.ShipMotion.yaw();
+            fr.wecraft.rebirth.nav.ShipMotion.reset();
+            if (speed > 1 && yaw > 0.01 && w1.distanceTo(w0) > 10 && Math.abs(dWorld - dSys) < 1e-6)
+                RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK motion speed={} yaw={} moved={}", speed, yaw, w1.distanceTo(w0));
+            else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL motion speed={} yaw={} moved={} dW={} dS={}", speed, yaw, w1.distanceTo(w0), dWorld, dSys);
+        } catch (Throwable t) {
+            RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL motion", t);
+        }
+    }
+
     /** Sas d'apparition : compartiment étanche et respirable autour du point d'apparition. */
     private static void checkAirlock(MinecraftServer server) {
         ServerLevel ow = server.overworld();
@@ -208,6 +232,7 @@ public final class SelfTest {
         if (vacuum && airlock != null && airlock.status() == fr.wecraft.rebirth.atmosphere.Compartment.Status.SEALED
                 && airlock.o2KPa() > 20) {
             RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK airlock volume={} o2={}", airlock.volume(), airlock.o2KPa());
+            checkMotion(server);
         } else {
             RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL airlock vacuum={} compartment={} vent={} be={} wall={}", vacuum,
                     airlock == null ? "aucun" : airlock.status() + " o2=" + airlock.o2KPa(),
