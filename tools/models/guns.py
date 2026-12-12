@@ -47,7 +47,7 @@ def p9():
     g.cube("glow_point_av", (7.85, 11.5, 0.45), (8.15, 11.7, 0.55), CYAN, faces=("south",))
     g.cube("chien", (7.6, 9.5, 9.2), (8.4, 10.6, 9.7), DK)
     trigger(g, 3.4, 7.0)
-    grip(g, 6.0, 1.2, 7.4, 2.0, 18, POLY)
+    grip(g, 6.0, 1.2, 7.4, 2.0, 22.5, POLY)
     g.cube("accent", (6.9, 9.0, 4.0), (9.1, 9.3, 8.6), ORANGE)
     return m, "p9"
 
@@ -63,7 +63,7 @@ def vigile():
     g.cube("glow_reticule", (7.6, 12.6, 4.95), (8.4, 13.2, 5.0), Mat(RAMPS["red_glow"], "emissive"), faces=("north",))
     g.cube("chargeur", (7.3, 3.2, 3.0), (8.7, 8.5, 5.0), POLY, rotation=(-22.5, 0, 0), origin=(8, 8.5, 4))
     trigger(g, 6.4, 8.5)
-    grip(g, 8.6, 3.6, 8.6, 2.0, 20)
+    grip(g, 8.6, 3.6, 8.6, 2.0, 22.5)
     g.cube("crosse_tige_h", (7.5, 10.4, 12.5), (8.5, 11.0, 17.3), ST)
     g.cube("crosse_tige_b", (7.5, 8.6, 12.5), (8.5, 9.2, 17.3), ST)
     g.cube("crosse_talon", (7.2, 7.8, 17.0), (8.8, 11.8, 17.8), RUB)
@@ -108,7 +108,7 @@ def breacher():
         g.cube(f"cartouche_{i}", (9.05, 8.8 + 0, 4.0 + i * 1.6), (9.9, 10.2, 5.2 + i * 1.6), RED, texkey="cart")
     g.cube("porte_cart", (9.0, 8.6, 3.6), (9.4, 10.4, 10.4), DK)
     trigger(g, 8.0, 8.4)
-    grip(g, 10.0, 3.6, 8.2, 2.0, 25)
+    grip(g, 10.0, 3.6, 8.2, 2.0, 22.5)
     st = g.cube("crosse", (7.1, 6.0, 12.0), (8.9, 10.6, 21.4), OLIVE)
     st.decal(["east", "west"], "panel", rect=(1, 1, -1, -1), inset=True, screws=False)
     g.cube("crosse_talon", (7.0, 5.6, 21.4), (9.0, 11.0, 22.8), RUB)
@@ -131,7 +131,7 @@ def horizon():
     g.cube("verrou", (9.05, 10.4, 12.0), (10.4, 10.9, 12.6), ST); g.cube("verrou_boule", (10.2, 10.1, 11.9), (10.9, 10.9, 12.8), DK)
     g.cube("chargeur", (7.3, 6.8, 9.0), (8.7, 9.0, 11.4), POLY)
     trigger(g, 12.0, 9.0)
-    grip(g, 14.0, 4.6, 9.0, 2.0, 25, OLIVE)
+    grip(g, 14.0, 4.6, 9.0, 2.0, 22.5, OLIVE)
     st = g.cube("crosse", (7.1, 6.6, 15.0), (8.9, 11.2, 28.8), OLIVE)
     st.decal(["east", "west"], "panel", rect=(1, 1, -1, -1), inset=True, screws=False)
     g.cube("joue", (7.2, 11.2, 17.0), (8.8, 12.0, 23.0), RUB)
@@ -153,7 +153,7 @@ def eclat():
     g.cube("aileron", (7.7, 11.6, 1.0), (8.3, 12.45, 7.0), BLUE)
     g.cube("carcasse", (7.1, 7.0, 1.0), (8.9, 8.2, 8.4), POLY)
     trigger(g, 3.2, 7.0)
-    grip(g, 5.6, 1.3, 7.4, 2.0, 18, POLY)
+    grip(g, 5.6, 1.3, 7.4, 2.0, 22.5, POLY)
     g.cube("glow_jauge", (7.4, 1.6, 7.6), (8.6, 4.6, 7.7), CYAN, faces=("south",), rotation=(22.5, 0, 0), origin=(8, 7.4, 6.9))
     return m, "eclat"
 
