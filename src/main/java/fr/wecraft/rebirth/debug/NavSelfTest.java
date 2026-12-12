@@ -171,6 +171,7 @@ final class NavSelfTest {
             return;
         }
         strandedAt = e.position();
+        fr.wecraft.rebirth.nav.ShipMotion.reset(); // pose neutre : le repère du système coïncide avec le monde
         Navigation.setSystem("kronos"); // le vaisseau revient : récupération au même endroit
     }
 
