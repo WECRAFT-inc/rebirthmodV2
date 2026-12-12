@@ -41,6 +41,7 @@ public class RebirthClient {
 
     public RebirthClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, RebirthClientConfig.SPEC);
+        ShaderPackInstaller.install();
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         // Raccourci vers les volumes du mod depuis Options > Musique et sons
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Init.Post e) -> {

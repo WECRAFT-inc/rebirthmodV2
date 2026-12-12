@@ -90,6 +90,18 @@ jobs:
           grep -q "REBIRTH_SELFTEST_OK gearslot" client-test.log
           grep -q "REBIRTH_SELFTEST_OK visuals" client-test.log
 
+      # Même parcours avec Sodium + Iris et le pack de shaders Rebirth allumé : compilation des shaders et captures.
+      - name: Self-test client (Iris + pack Rebirth)
+        continue-on-error: true
+        run: |
+          export LIBGL_ALWAYS_SOFTWARE=1
+          rm -rf run/saves/rebirth_selftest
+          mkdir -p run/shaderpacks run/config && rm -rf run/shaderpacks/Rebirth && cp -r shaderpack run/shaderpacks/Rebirth
+          printf 'shaderPack=Rebirth\nenableShaders=true\n' > run/config/iris.properties
+          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --no-configuration-cache -Prebirth.iris=true -Prebirth.selftest=true -Pmod_version=${{ steps.ver.outputs.v }} 2>&1 | tee iris-test.log || true
+          grep -iE "\[iris|shader.*(error|fail)|REBIRTH_SELFTEST|compil" iris-test.log | grep -v REBIRTH_SHOT | head -80 || true
+          grep -q "REBIRTH_SELFTEST_OK world" iris-test.log
+
       # Chaque injection du moteur de gravité doit être réellement appliquée (classes exportées par Mixin).
       - name: Vérification des injections
         run: |

@@ -28,7 +28,7 @@ public final class RebirthVisuals {
     public static int level() {
         if (forced >= 0) return forced;
         if (SHADER_PACKS) return 0;
-        return RebirthClientConfig.SPEC.isLoaded() ? RebirthClientConfig.VISUALS.get() : 2;
+        return RebirthClientConfig.SPEC.isLoaded() ? RebirthClientConfig.VISUALS.get() : 0;
     }
 
     public static void set(int lvl) {

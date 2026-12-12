@@ -22,7 +22,7 @@ public final class RebirthClientConfig {
         b.pop();
         b.push("image");
         VISUALS = b.comment("Effets visuels Rebirth (post-traitement) : 0 désactivés, 1 légers (étalonnage, vignette), 2 complets (halo lumineux). Désactivés d'office avec Iris / Oculus.")
-                .translation("rebirth.configuration.visuals").defineInRange("visuals", 2, 0, 2);
+                .translation("rebirth.configuration.visuals").defineInRange("visuals", 0, 0, 2);
         b.pop();
         SPEC = b.build();
     }
