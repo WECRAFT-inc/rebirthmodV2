@@ -437,8 +437,8 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
             if (be.liftDir == 0 && powered) be.startLift(l, -1);
             return;
         }
-        // 2. Fermer le côté qu'on quitte
-        if (!be.allClosed(!toOut)) { be.setGates(!toOut, false); return; }
+        // 2. Fermer le côté qu'on quitte (portes intérieures quand on sort)
+        if (!be.allClosed(toOut)) { be.setGates(toOut, false); return; }
         // 3. Pomper vers les pressions du côté visé
         Compartment ch = be.chamber(l);
         double[] goal = be.side(l, !toOut);
@@ -448,8 +448,8 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
             if (be.timer % 40 == 0) l.playSound(null, pos, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.6f, toOut ? 0.6f : 1.1f);
             if (be.timer < 20 * 120) return;
         }
-        // 4. Ouvrir, puis sortir la plateforme
-        be.setGates(toOut, true);
+        // 4. Ouvrir le côté visé (portes extérieures quand on sort), puis sortir la plateforme
+        be.setGates(!toOut, true);
         if (toOut && be.liftOuter()) {
             Gate g = be.liftGate();
             PressureDoorBlockEntity d = g == null ? null : be.door(g);
@@ -499,8 +499,8 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         double p = ch == null ? -1 : ch.pressureKPa();
         String ph = switch (phase) {
             case IDLE -> outside ? "ouvert côté extérieur" : "ouvert côté vaisseau";
-            case TO_OUTSIDE -> "sortie : " + (!allClosed(true) ? "fermeture…" : "dépressurisation…");
-            case TO_INSIDE -> "entrée : " + (lift > 0 || liftDir != 0 ? "plateforme…" : !allClosed(false) ? "fermeture…" : "pressurisation…");
+            case TO_OUTSIDE -> "sortie : " + (!allClosed(true) ? "fermeture…" : liftDir != 0 ? "plateforme…" : "pompage…");
+            case TO_INSIDE -> "entrée : " + (lift > 0 || liftDir != 0 ? "plateforme…" : !allClosed(false) ? "fermeture…" : "pompage…");
         };
         String dims = geo == null ? "" : " · " + geo.w() + "×" + geo.h() + "×" + geo.d() + " " + geo.shape().label.toLowerCase();
         return Component.literal("[Sas" + dims + "] " + ph + (p >= 0 ? String.format(" · %.0f kPa", p) : "") + " · " + gates.size() + " porte(s)")

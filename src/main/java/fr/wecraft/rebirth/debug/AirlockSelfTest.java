@@ -59,7 +59,7 @@ final class AirlockSelfTest {
                     report.append(" out=").append(core.outside()).append(" phase=").append(core.phase());
                     BlockPos top = geo.cell(2, geo.H(), 2);
                     if (!core.outside() || core.phase() != AirlockCoreBlockEntity.Phase.IDLE || !level.getBlockState(top).is(ModBlocks.AIRLOCK_PLATFORM.get()))
-                        fail("sortie outside=" + core.outside() + " phase=" + core.phase() + " top=" + level.getBlockState(top));
+                        fail("sortie outside=" + core.outside() + " phase=" + core.phase() + " top=" + level.getBlockState(top) + " " + core.status(level).getString());
                     String c2 = core.cycle(level, false);
                     if (c2 != null) fail("cycle in " + c2);
                 }
