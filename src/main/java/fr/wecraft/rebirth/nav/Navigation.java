@@ -440,18 +440,26 @@ public final class Navigation {
             }
             list.add(new PlanetsPayload.Visual("sun:" + sun.name, sun.name, sun.x(), sun.y(), sun.z(), (float) sun.size, "star", color, 0.05f, false, false, null));
         }
-        return new PlanetsPayload(dimension, s == null ? "" : s.name, list, !DEEP_SPACE.equals(dimension));
+        return new PlanetsPayload(dimension, s == null ? "" : s.name, list, !DEEP_SPACE.equals(dimension), "");
     }
 
     public static void syncAll() {
         if (server == null) return;
         PlanetsPayload main = payload();
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) PacketDistributor.sendToPlayer(p, isDeepSpace(p.level()) ? strandedPayload(p) : main);
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) PacketDistributor.sendToPlayer(p, isDeepSpace(p.level()) ? strandedPayload(p) : withHere(main, p));
     }
 
     public static void sync(ServerPlayer p) {
-        PacketDistributor.sendToPlayer(p, isDeepSpace(p.level()) ? strandedPayload(p) : payload());
+        PacketDistributor.sendToPlayer(p, isDeepSpace(p.level()) ? strandedPayload(p) : withHere(payload(), p));
         if (state != null) ShipMotion.sync(server, p);
+    }
+
+    /** Ajoute la planète où se trouve le joueur (pour dessiner le ciel vu depuis sa surface). */
+    private static PlanetsPayload withHere(PlanetsPayload base, ServerPlayer pl) {
+        String dim = pl.level().dimension().location().toString();
+        if (dim.equals(base.dimension()) || state == null) return base;
+        NavCatalog.Planet here = exitPlanet(dim, pl.getUUID());
+        return here == null ? base : new PlanetsPayload(base.dimension(), base.system(), base.planets(), base.framed(), here.id);
     }
 
     private static PlanetsPayload strandedPayload(ServerPlayer p) {

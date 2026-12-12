@@ -120,6 +120,7 @@ public class RebirthClient {
         fr.wecraft.rebirth.client.damage.ClientScorch.init();
         PlanetRenderer.init();
         ClientShipPose.init();
+        PlanetSkyRenderer.init();
         ClientSelfTest.init();
         SectionRenderer.init();
     }

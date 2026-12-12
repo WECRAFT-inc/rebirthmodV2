@@ -9,8 +9,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Serveur → client : planètes visibles dans l'espace (système actuel), pour le rendu. */
-/** framed : positions dans le repère du système, à placer autour du Meridian mobile (voir ShipFrame). */
-public record PlanetsPayload(String dimension, String system, List<Visual> planets, boolean framed) implements CustomPacketPayload {
+/** here : planète où se trouve le joueur (ciel vu depuis la surface), sinon "".
+ * framed : positions dans le repère du système, à placer autour du Meridian mobile (voir ShipFrame). */
+public record PlanetsPayload(String dimension, String system, List<Visual> planets, boolean framed, String here) implements CustomPacketPayload {
     public static final Type<PlanetsPayload> TYPE = new Type<>(RebirthMod.id("planets"));
     public static final StreamCodec<FriendlyByteBuf, PlanetsPayload> CODEC = StreamCodec.ofMember(PlanetsPayload::write, PlanetsPayload::read);
 
@@ -28,6 +29,7 @@ public record PlanetsPayload(String dimension, String system, List<Visual> plane
         buf.writeUtf(dimension);
         buf.writeUtf(system);
         buf.writeBoolean(framed);
+        buf.writeUtf(here == null ? "" : here);
         buf.writeVarInt(planets.size());
         for (Visual v : planets) {
             buf.writeUtf(v.id());
@@ -49,6 +51,7 @@ public record PlanetsPayload(String dimension, String system, List<Visual> plane
     private static PlanetsPayload read(FriendlyByteBuf buf) {
         String dim = buf.readUtf(), sys = buf.readUtf();
         boolean framed = buf.readBoolean();
+        String here = buf.readUtf();
         int n = buf.readVarInt();
         List<Visual> list = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
@@ -63,7 +66,7 @@ public record PlanetsPayload(String dimension, String system, List<Visual> plane
             if (buf.readBoolean()) { orbit = new double[7]; for (int k = 0; k < 7; k++) orbit[k] = buf.readDouble(); }
             list.add(new Visual(id, name, x, y, z, size, style, atm, spin, ring, reth, orbit));
         }
-        return new PlanetsPayload(dim, sys, list, framed);
+        return new PlanetsPayload(dim, sys, list, framed, here);
     }
 
     @Override

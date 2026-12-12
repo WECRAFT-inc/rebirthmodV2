@@ -86,37 +86,41 @@ public final class PlanetRenderer {
 
             pose.pushPose();
             pose.translate(at.x, at.y, at.z);
-            pose.mulPose(Axis.YP.rotationDegrees(angle));
-            float half = (float) (size * 0.5);
-            ResourceLocation tex = PlanetTextures.get(p.id(), p.style(), p.atmosphere());
-            boolean star = "star".equals(p.style());
-            cube(pose, buffers.getBuffer(RenderType.entitySolid(tex)), half, angle, true, 0xFFFFFFFF, star);
-            buffers.endBatch(RenderType.entitySolid(tex));
-            if (star) {
-                // Couronne : halos lumineux qui s'additionnent
-                VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
-                int rgb = p.atmosphere() & 0xFFFFFF;
-                for (int i = 0; i < 7; i++) cube(pose, glow, half * (1.05f + 0.14f * i * i * 0.35f + 0.05f * i), angle, false, ((int) (60 / (1 + i * 0.9)) << 24) | rgb, true);
-                buffers.endBatch(RenderType.lightning());
-                pose.popPose();
-                continue;
-            }
-
-            // Atmosphère : couches translucides de plus en plus fines
-            VertexConsumer air = buffers.getBuffer(RenderType.entityTranslucent(PlanetTextures.white()));
-            int rgb = p.atmosphere() & 0xFFFFFF;
-            for (int i = 0; i < 6; i++) {
-                float h = half * (1.02f + 0.022f * (i + 1) * (float) (Navigation.ATMOSPHERE_MARGIN / 0.12));
-                int alpha = new int[] {34, 24, 17, 12, 8, 5}[i];
-                cube(pose, air, h, angle, false, (alpha << 24) | rgb, false);
-            }
-            if (p.ring()) ring(pose, air, half, 0x90000000 | rgb);
-            buffers.endBatch(RenderType.entityTranslucent(PlanetTextures.white()));
+            drawBody(pose, buffers, p, (float) (size * 0.5), angle);
             pose.popPose();
         }
         RenderSystem.setShaderFogStart(fogStart);
         RenderSystem.setShaderFogEnd(fogEnd);
     }
+
+
+    /** Dessine un astre déjà placé (repère centré sur lui) : cube texturé, couronne ou atmosphère et anneau. */
+    static void drawBody(PoseStack pose, MultiBufferSource.BufferSource buffers, PlanetsPayload.Visual p, float half, float angle) {
+        pose.mulPose(Axis.YP.rotationDegrees(angle));
+        ResourceLocation tex = PlanetTextures.get(p.id(), p.style(), p.atmosphere());
+        boolean star = "star".equals(p.style());
+        cube(pose, buffers.getBuffer(RenderType.entitySolid(tex)), half, angle, true, 0xFFFFFFFF, star);
+        buffers.endBatch(RenderType.entitySolid(tex));
+        int rgb = p.atmosphere() & 0xFFFFFF;
+        if (star) {
+            // Couronne : halos lumineux qui s'additionnent
+            VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
+            for (int i = 0; i < 7; i++) cube(pose, glow, half * (1.05f + 0.14f * i * i * 0.35f + 0.05f * i), angle, false, ((int) (60 / (1 + i * 0.9)) << 24) | rgb, true);
+            buffers.endBatch(RenderType.lightning());
+            return;
+        }
+        // Atmosphère : couches translucides de plus en plus fines
+        VertexConsumer air = buffers.getBuffer(RenderType.entityTranslucent(PlanetTextures.white()));
+        for (int i = 0; i < 6; i++) {
+            float h = half * (1.02f + 0.022f * (i + 1) * (float) (Navigation.ATMOSPHERE_MARGIN / 0.12));
+            int alpha = new int[] {34, 24, 17, 12, 8, 5}[i];
+            cube(pose, air, h, angle, false, (alpha << 24) | rgb, false);
+        }
+        if (p.ring()) ring(pose, air, half, 0x90000000 | rgb);
+        buffers.endBatch(RenderType.entityTranslucent(PlanetTextures.white()));
+    }
+
+    static void setLight(Vec3 dir) { light = dir; }
 
     private static void cube(PoseStack pose, VertexConsumer vc, float half, float angleDeg, boolean textured, int argb, boolean emissive) {
         Matrix4f m = pose.last().pose();
