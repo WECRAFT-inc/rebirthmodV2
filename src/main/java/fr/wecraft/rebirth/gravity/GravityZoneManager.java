@@ -1,5 +1,7 @@
 package fr.wecraft.rebirth.gravity;
 
+import net.minecraft.core.BlockPos;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -33,6 +35,8 @@ public class GravityZoneManager extends SavedData {
     private final Map<String, GravityZone> zones = new LinkedHashMap<>();
     /** Mobs actuellement sous l'effet d'une zone (pour leur rendre leur gravité en sortie). */
     private final Set<UUID> affectedMobs = new HashSet<>();
+    /** Zones dont l'intensité suit le générateur de gravité de la pièce qui les contient. */
+    private final Set<String> autoZones = new HashSet<>();
     /** Zones chargées pas encore publiées pour la rotation des formes de blocs. */
     private boolean shapesPublished;
 
@@ -70,7 +74,42 @@ public class GravityZoneManager extends SavedData {
         broadcast(level);
     }
 
+    public boolean isAuto(String name) { return autoZones.contains(name); }
+
+    /** L'intensité de la zone suit (ou non) la gravité produite par le générateur du vaisseau dans sa pièce. */
+    public void setAuto(ServerLevel level, String name, boolean auto) {
+        if (auto ? autoZones.add(name) : autoZones.remove(name)) setDirty();
+        if (auto) followGenerators(level);
+    }
+
+    /** Recopie dans les zones « générateur » la gravité de la pièce qui contient leur centre (diffusée si elle change). */
+    private void followGenerators(ServerLevel level) {
+        if (autoZones.isEmpty()) return;
+        boolean changed = false;
+        fr.wecraft.rebirth.atmosphere.CompartmentManager cm = fr.wecraft.rebirth.atmosphere.CompartmentManager.get(level);
+        for (String n : autoZones) {
+            GravityZone z = zones.get(n);
+            if (z == null) continue;
+            Vec3 c = z.box().getCenter();
+            fr.wecraft.rebirth.atmosphere.Compartment comp = cm.at(BlockPos.containing(c));
+            if (comp == null) {
+                // centre dans un mur ou une cloison : on essaie les coins intérieurs
+                for (BlockPos p : new BlockPos[] {z.min(), z.max(), z.min().offset(1, 1, 1), z.max().offset(-1, -1, -1)}) {
+                    comp = cm.at(p);
+                    if (comp != null) break;
+                }
+            }
+            double g = comp != null ? comp.gravity() : fr.wecraft.rebirth.atmosphere.CompartmentManager.defaultGravity(level);
+            if (Math.abs(g - z.strength()) > 0.005) {
+                zones.put(n, z.withStrength(g));
+                changed = true;
+            }
+        }
+        if (changed) { setDirty(); broadcast(level); }
+    }
+
     public boolean remove(ServerLevel level, String name) {
+        autoZones.remove(name);
         boolean removed = zones.remove(name) != null;
         if (removed) {
             setDirty();
@@ -82,6 +121,7 @@ public class GravityZoneManager extends SavedData {
     public int clear(ServerLevel level) {
         int n = zones.size();
         zones.clear();
+        autoZones.clear();
         setDirty();
         broadcast(level);
         return n;
@@ -110,6 +150,7 @@ public class GravityZoneManager extends SavedData {
             shapesPublished = true;
             GravityShapes.setServerZones(level.dimension(), zones());
         }
+        if (level.getGameTime() % 20 == 7) followGenerators(level);
         Set<UUID> now = new HashSet<>();
         if (!zones.isEmpty()) {
             List<GravityZone> list = new ArrayList<>(zones.values());
@@ -140,6 +181,9 @@ public class GravityZoneManager extends SavedData {
         ListTag list = new ListTag();
         for (GravityZone z : zones.values()) list.add(z.save());
         tag.put("zones", list);
+        ListTag auto = new ListTag();
+        for (String n : autoZones) auto.add(net.minecraft.nbt.StringTag.valueOf(n));
+        tag.put("auto", auto);
         return tag;
     }
 
@@ -150,6 +194,8 @@ public class GravityZoneManager extends SavedData {
             GravityZone z = GravityZone.load(list.getCompound(i));
             m.zones.put(z.name(), z);
         }
+        ListTag auto = tag.getList("auto", Tag.TAG_STRING);
+        for (int i = 0; i < auto.size(); i++) m.autoZones.add(auto.getString(i));
         return m;
     }
 }

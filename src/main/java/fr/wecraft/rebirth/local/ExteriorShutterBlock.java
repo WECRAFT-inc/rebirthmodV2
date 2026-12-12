@@ -80,7 +80,8 @@ public class ExteriorShutterBlock extends Block {
         return Shapes.box(mn[0], mn[1], mn[2], mx[0], mx[1], mx[2]);
     }
     private static VoxelShape[] shapes(Direction f, Direction u) {
-        return SHAPES.computeIfAbsent(f.ordinal() * 6 + u.ordinal(), k -> new VoxelShape[] {place(0, 0, 13, 16, 16, 16, f, u), place(0, 13, 11, 16, 16, 16, f, u)});
+        return SHAPES.computeIfAbsent(f.ordinal() * 6 + u.ordinal(), k -> new VoxelShape[] {place(0, 0, 13, 16, 16, 16, f, u), place(0, 13, 11, 16, 16, 16, f, u),
+                place(0, 0, 13, 2, 16, 16, f, u), place(14, 0, 13, 16, 16, 16, f, u)});
     }
 
     public ExteriorShutterBlock(Properties p) {
@@ -129,8 +130,17 @@ public class ExteriorShutterBlock extends Block {
         return connect(level, pos, s);
     }
 
+    /**
+     * Fermé : le tablier. Ouvert : seul le caisson (case du haut du tablier) et les montants des bords gardent une
+     * forme ; les cases intermédiaires sont libres, sinon chaque case gardait un rebord qui bloquait le passage.
+     */
     @Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
-        return shapes(s.getValue(FACING), upOf(s))[s.getValue(OPEN) ? 1 : 0];
+        VoxelShape[] sh = shapes(s.getValue(FACING), upOf(s));
+        if (!s.getValue(OPEN)) return sh[0];
+        VoxelShape out = s.getValue(UP) ? Shapes.empty() : sh[1];
+        if (!s.getValue(LEFT)) out = Shapes.or(out, sh[2]);
+        if (!s.getValue(RIGHT)) out = Shapes.or(out, sh[3]);
+        return out;
     }
 
     @Override protected boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) { return s.getValue(OPEN); }

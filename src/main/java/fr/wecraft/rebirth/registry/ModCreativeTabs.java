@@ -62,6 +62,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.CARD_READER_UNLINKED.get());
                 out.accept(ModItems.CARD_READER_MANAGED.get());
                 out.accept(ModItems.ACCESS_CARD.get());
+                out.accept(ModItems.CARD_HOLDER.get());
                 out.accept(ModItems.EXTERIOR_SHUTTER.get());
                 out.accept(ModItems.CAMERA.get());
                 out.accept(ModItems.MERIDIAN_MODEL.get());

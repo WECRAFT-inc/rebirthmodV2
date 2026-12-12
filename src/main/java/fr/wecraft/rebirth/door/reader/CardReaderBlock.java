@@ -83,6 +83,16 @@ public class CardReaderBlock extends BaseEntityBlock {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof CardHolderItem) {
+            if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof CardReaderBlockEntity be) {
+                PressureDoorBlockEntity d = be.door(sl);
+                if (d == null) { sp.displayClientMessage(Component.literal("Lecteur lié à aucune porte.").withStyle(ChatFormatting.GOLD), true); return ItemInteractionResult.CONSUME; }
+                boolean ok = false;
+                for (String id : CardHolderItem.ids(stack)) if (d.cardOk(id)) { ok = true; break; }
+                d.useByReader(sp, true, ok);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!(stack.getItem() instanceof AccessCardItem)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof CardReaderBlockEntity be) {
             PressureDoorBlockEntity d = be.door(sl);

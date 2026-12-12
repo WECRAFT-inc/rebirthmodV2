@@ -71,13 +71,13 @@
     "client.PlayerRendererMixin",
     "client.RemotePlayerEntityMixin",
     "client.ScreenEffectRendererMixin",
-    "client.BlockRenderDispatcherGravityMixin",
     "client.BlockEntityRenderDispatcherGravityMixin",
     "client.HumanoidModelEmoteMixin",
     "client.SoundVolumeMixin",
     "client.ArmorLayerUniformMixin",
     "client.CreativeGearMixin",
-    "client.CreativeSlotWrapperAccessor"
+    "client.CreativeSlotWrapperAccessor",
+    "client.ParticleGravityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

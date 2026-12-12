@@ -26,6 +26,9 @@ public class AccessCardItem extends Item {
 
     private static CompoundTag tag(ItemStack st) { return st.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag(); }
 
+    /** Identifiant déjà attribué, ou "" (carte vierge) — sans en créer. */
+    public static String existingId(ItemStack st) { return tag(st).getString("cardId"); }
+
     public static String id(ItemStack st, RandomSource r) {
         String id = tag(st).getString("cardId");
         if (!id.isEmpty()) return id;
