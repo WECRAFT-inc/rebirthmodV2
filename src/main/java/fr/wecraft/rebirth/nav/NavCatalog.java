@@ -345,7 +345,12 @@ public final class NavCatalog {
     }
 
     public static NavCatalog loadDefault() {
-        try (Reader r = new InputStreamReader(NavCatalog.class.getResourceAsStream(DEFAULT_RESOURCE), StandardCharsets.UTF_8)) {
+        return loadResource(DEFAULT_RESOURCE);
+    }
+
+    /** Catalogue embarqué : "/data/rebirth/nav/default.json" (galaxie réelle) ou "/data/rebirth/nav/ancien.json". */
+    public static NavCatalog loadResource(String path) {
+        try (Reader r = new InputStreamReader(NavCatalog.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {
             NavCatalog c = GSON.fromJson(r, NavCatalog.class);
             c.sanitize();
             return c;

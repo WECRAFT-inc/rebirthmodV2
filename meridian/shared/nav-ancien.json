@@ -1,0 +1,1698 @@
+{
+ "version": 2,
+ "jump": {
+  "maxLy": 12,
+  "fuelPerLy": 0.5,
+  "baseSeconds": 300,
+  "secondsPerLy": 120,
+  "maxSeconds": 3600
+ },
+ "ship": {
+  "x": 0,
+  "y": 100,
+  "z": 0
+ },
+ "start": "sol",
+ "systems": [
+  {
+   "id": "sol",
+   "name": "Système solaire",
+   "x": -2400,
+   "y": 1800,
+   "star": "Naine jaune (G2V)",
+   "color": "#fff1a8",
+   "description": "Berceau de l'humanité. Toutes ses planètes sont aujourd'hui saturées de Rethium.",
+   "planets": [
+    {
+     "id": "mercure",
+     "name": "Mercure",
+     "pos": [
+      1300,
+      80,
+      -600
+     ],
+     "size": 168,
+     "style": "rocky_grey",
+     "atmosphere": "#bbbbbb",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "venus",
+     "name": "Vénus",
+     "pos": [
+      2789,
+      -117,
+      -15548
+     ],
+     "size": 338,
+     "style": "toxic_yellow",
+     "atmosphere": "#f0d27a",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "terre",
+     "name": "Terre",
+     "pos": [
+      -6548,
+      314,
+      -20000
+     ],
+     "size": 364,
+     "style": "earth",
+     "atmosphere": "#8cc8ff",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "mars",
+     "name": "Mars",
+     "pos": [
+      -4840,
+      -430,
+      -22507
+     ],
+     "size": 260,
+     "style": "desert_red",
+     "atmosphere": "#e0a080",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "jupiter",
+     "name": "Jupiter",
+     "pos": [
+      -1964,
+      422,
+      -24938
+     ],
+     "size": 780,
+     "style": "gas_orange",
+     "atmosphere": "#e8c79a",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "saturne",
+     "name": "Saturne",
+     "pos": [
+      2643,
+      -136,
+      6263
+     ],
+     "size": 676,
+     "style": "gas_pale",
+     "atmosphere": "#f0e2b0",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "ring": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "uranus",
+     "name": "Uranus",
+     "pos": [
+      4980,
+      163,
+      -29389
+     ],
+     "size": 494,
+     "style": "ice_cyan",
+     "atmosphere": "#a8f0f0",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "neptune",
+     "name": "Neptune",
+     "pos": [
+      20248,
+      401,
+      -9047
+     ],
+     "size": 468,
+     "style": "ice_blue",
+     "atmosphere": "#7aa8ff",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "ceinture_sol",
+     "name": "Ceinture d'astéroïdes",
+     "pos": [
+      -1000,
+      -3500
+     ],
+     "radius": 540,
+     "density": "forte",
+     "show": true
+    }
+   ],
+   "suns": [
+    {
+     "name": "Soleil",
+     "pos": [
+      -2748,
+      -14,
+      -10156
+     ],
+     "size": 2400,
+     "color": "#fff1b0"
+    }
+   ]
+  },
+  {
+   "id": "rex_magna_1",
+   "name": "Rex Magna 1",
+   "x": 0,
+   "y": 0,
+   "star": "Naine orange (K3V)",
+   "color": "#ffb060",
+   "description": "Carrefour de la région : la plupart des systèmes voisins sont à un saut.",
+   "planets": [
+    {
+     "id": "rex_magna_1a",
+     "name": "Rex Magna 1-a",
+     "pos": [
+      2100,
+      220,
+      -1500
+     ],
+     "size": 576,
+     "style": "gas_purple",
+     "atmosphere": "#c9a0ff",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "rex_magna_1b",
+     "name": "Rex Magna 1-b",
+     "pos": [
+      18842,
+      164,
+      2041
+     ],
+     "size": 338,
+     "style": "rocky_dark",
+     "atmosphere": "#9aa4b0",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "ceinture_rex",
+     "name": "Ceinture de Rex",
+     "pos": [
+      1000,
+      2500
+     ],
+     "radius": 480,
+     "density": "moyenne",
+     "show": true
+    }
+   ],
+   "suns": [
+    {
+     "name": "Rex Magna",
+     "pos": [
+      12834,
+      -158,
+      3344
+     ],
+     "size": 2000,
+     "color": "#ffb36a"
+    }
+   ]
+  },
+  {
+   "id": "kronos",
+   "name": "Kronos",
+   "x": -9,
+   "y": -4,
+   "star": "Naine jaune (G8V)",
+   "color": "#ffe08a",
+   "description": "Géante gazeuse annelée et sa grande lune brumeuse.",
+   "planets": [
+    {
+     "id": "kronos_planet",
+     "name": "Kronos",
+     "pos": [
+      6695,
+      817,
+      13917
+     ],
+     "size": 754,
+     "style": "gas_pale",
+     "atmosphere": "#f4dca0",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "ring": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "neo_titan",
+     "name": "Néo-Titan (équivalent de Titan)",
+     "pos": [
+      1500,
+      120,
+      1300
+     ],
+     "size": 360,
+     "style": "titan",
+     "atmosphere": "#d9a45a",
+     "spin": 0.4,
+     "dimension": "rebirth:neo_titan",
+     "rethium": false,
+     "env": {
+      "g": 0.14,
+      "t": -179,
+      "atm": {
+       "N2": 140,
+       "CH4": 7
+      }
+     },
+     "info": [
+      {
+       "k": "Particularité",
+       "v": "Océan souterrain liquide",
+       "show": true
+      },
+      {
+       "k": "Pôles",
+       "v": "Lacs d'hydrocarbures liquides",
+       "show": true
+      },
+      {
+       "k": "Saisons",
+       "v": "Oui",
+       "show": true
+      },
+      {
+       "k": "Ressource",
+       "v": "Diazote (N₂) en grande quantité",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "−179 °C",
+       "show": true
+      },
+      {
+       "k": "Gravité",
+       "v": "0,14 g",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "N₂ 95 %, CH₄ 5 % · 147 kPa",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Non respirable, combinaison et lifepack",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "ondine",
+     "name": "Ondine",
+     "pos": [
+      18000,
+      486,
+      3208
+     ],
+     "size": 234,
+     "style": "ice_white",
+     "atmosphere": "#e8f4ff",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "anneaux_kronos",
+     "name": "Débris des anneaux",
+     "pos": [
+      -1500,
+      -750
+     ],
+     "radius": 420,
+     "density": "forte",
+     "show": true
+    }
+   ],
+   "suns": [
+    {
+     "name": "Kronos A",
+     "pos": [
+      9413,
+      422,
+      7974
+     ],
+     "size": 2200,
+     "color": "#ffe08a"
+    }
+   ]
+  },
+  {
+   "id": "alpha_centauri",
+   "name": "Alpha Centauri",
+   "x": 58,
+   "y": -20,
+   "star": "Étoiles A, B et naine rouge Proxima",
+   "color": "#ffd0a0",
+   "description": "Le système le plus lointain de la région : il faut au moins six sauts depuis Rex Magna 1.",
+   "planets": [
+    {
+     "id": "proxima_b",
+     "name": "Proxima b du Centaure",
+     "pos": [
+      1900,
+      100,
+      -1000
+     ],
+     "size": 384,
+     "style": "earth",
+     "atmosphere": "#9cd0ff",
+     "spin": 0.4,
+     "dimension": "rebirth:proxima_b",
+     "rethium": false,
+     "env": {
+      "g": 1.1,
+      "t": 12,
+      "atm": {
+       "N2": 78,
+       "O2": 21,
+       "CO2": 0.4
+      }
+     },
+     "info": [
+      {
+       "k": "Particularité",
+       "v": "Très semblable à la Terre",
+       "show": true
+      },
+      {
+       "k": "Gravité",
+       "v": "1,1 g",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "≈ 12 °C",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "Respirable · 100 kPa",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Habitable",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "proxima_d",
+     "name": "Proxima d",
+     "pos": [
+      2002,
+      417,
+      -2383
+     ],
+     "size": 234,
+     "style": "rocky_grey",
+     "atmosphere": "#bbbbbb",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "nuage_centauri",
+     "name": "Nuage de poussières",
+     "pos": [
+      0,
+      -2500
+     ],
+     "radius": 600,
+     "density": "faible",
+     "show": true
+    }
+   ],
+   "suns": [
+    {
+     "name": "Alpha Centauri A",
+     "pos": [
+      -944,
+      146,
+      -10128
+     ],
+     "size": 2500,
+     "color": "#fff0c0"
+    },
+    {
+     "name": "Alpha Centauri B",
+     "pos": [
+      4120,
+      433,
+      -4065
+     ],
+     "size": 2000,
+     "color": "#ffc98a"
+    },
+    {
+     "name": "Proxima",
+     "pos": [
+      -6430,
+      -18,
+      -14477
+     ],
+     "size": 900,
+     "color": "#ff7050"
+    }
+   ]
+  },
+  {
+   "id": "jovia_2",
+   "name": "Jovia-2",
+   "x": 14,
+   "y": 10,
+   "star": "Naine jaune (G5V)",
+   "color": "#fff0a0",
+   "description": "Géante gazeuse et ses lunes volcaniques.",
+   "planets": [
+    {
+     "id": "jovia_2_planet",
+     "name": "Jovia-2",
+     "pos": [
+      -5066,
+      128,
+      -10685
+     ],
+     "size": 780,
+     "style": "gas_orange",
+     "atmosphere": "#e8b888",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "io_2b",
+     "name": "IO-2b",
+     "pos": [
+      1300,
+      80,
+      -1300
+     ],
+     "size": 288,
+     "style": "io",
+     "atmosphere": "#f2e070",
+     "spin": 0.4,
+     "dimension": "rebirth:io_2b",
+     "rethium": false,
+     "env": {
+      "g": 0.18,
+      "t": -143,
+      "atm": {
+       "CO2": 0.0005
+      }
+     },
+     "info": [
+      {
+       "k": "Particularité",
+       "v": "Activité sismique extrême",
+       "show": true
+      },
+      {
+       "k": "Radiations",
+       "v": "Très fortes",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "−143 °C",
+       "show": true
+      },
+      {
+       "k": "Ressource",
+       "v": "Soufre",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "Quasi nulle (vide)",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Hostile",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "europa_2",
+     "name": "Europa-2",
+     "pos": [
+      -7447,
+      166,
+      -5746
+     ],
+     "size": 260,
+     "style": "ice_white",
+     "atmosphere": "#e8f4ff",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Jovia",
+     "pos": [
+      1840,
+      375,
+      -10439
+     ],
+     "size": 2200,
+     "color": "#fff0a0"
+    }
+   ]
+  },
+  {
+   "id": "trappist_1",
+   "name": "TRAPPIST-1",
+   "x": 5,
+   "y": -9,
+   "star": "Naine rouge ultra-froide (M8V)",
+   "color": "#ff7060",
+   "description": "Sept planètes rocheuses serrées autour d'une petite étoile rouge.",
+   "planets": [
+    {
+     "id": "trappist_1b",
+     "name": "TRAPPIST-1 b",
+     "pos": [
+      1000,
+      120,
+      -600
+     ],
+     "size": 288,
+     "style": "lava",
+     "atmosphere": "#ff9060",
+     "spin": 0.4,
+     "dimension": "rebirth:trappist_1b",
+     "rethium": false,
+     "env": {
+      "g": 1.0,
+      "t": 230,
+      "atm": {
+       "CO2": 1
+      }
+     },
+     "info": [
+      {
+       "k": "Température",
+       "v": "≈ 230 °C",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "Presque inexistante",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Non habitable",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "trappist_1c",
+     "name": "TRAPPIST-1 c",
+     "pos": [
+      -4029,
+      -618,
+      -10026
+     ],
+     "size": 299,
+     "style": "rocky_dark",
+     "atmosphere": "#9aa4b0",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "trappist_1d",
+     "name": "TRAPPIST-1 d",
+     "pos": [
+      6895,
+      -45,
+      -16985
+     ],
+     "size": 234,
+     "style": "ocean",
+     "atmosphere": "#80b0ff",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "trappist_1e",
+     "name": "TRAPPIST-1 e",
+     "pos": [
+      -2200,
+      140,
+      -1500
+     ],
+     "size": 288,
+     "style": "ocean_ice",
+     "atmosphere": "#a8d8ff",
+     "spin": 0.4,
+     "dimension": "rebirth:trappist_1e",
+     "rethium": false,
+     "env": {
+      "g": 0.82,
+      "t": -20,
+      "atm": {
+       "N2": 70,
+       "O2": 12,
+       "CO2": 2
+      }
+     },
+     "info": [
+      {
+       "k": "Particularité",
+       "v": "Océans possibles, glace en surface",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "≈ −20 °C",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "Pauvre en oxygène (12 kPa)",
+       "show": true
+      },
+      {
+       "k": "Gravité",
+       "v": "0,82 g",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Respirable avec assistance",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "trappist_1f",
+     "name": "TRAPPIST-1 f",
+     "pos": [
+      -8957,
+      -689,
+      -13321
+     ],
+     "size": 338,
+     "style": "ice_blue",
+     "atmosphere": "#9ab8ff",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "trappist_1g",
+     "name": "TRAPPIST-1 g",
+     "pos": [
+      -600,
+      240,
+      -3100
+     ],
+     "size": 336,
+     "style": "ice_white",
+     "atmosphere": "#e0f0ff",
+     "spin": 0.4,
+     "dimension": "rebirth:trappist_1g",
+     "rethium": false,
+     "env": {
+      "g": 1.0,
+      "t": -75,
+      "atm": {
+       "N2": 150,
+       "CO2": 50
+      }
+     },
+     "info": [
+      {
+       "k": "Température",
+       "v": "≈ −75 °C",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "Épaisse, N₂ et CO₂ · 200 kPa",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Non respirable",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "trappist_1h",
+     "name": "TRAPPIST-1 h",
+     "pos": [
+      9526,
+      -660,
+      -19771
+     ],
+     "size": 208,
+     "style": "ice_grey",
+     "atmosphere": "#c8d0d8",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "TRAPPIST-1",
+     "pos": [
+      962,
+      -489,
+      -11648
+     ],
+     "size": 900,
+     "color": "#ff6050"
+    }
+   ]
+  },
+  {
+   "id": "kepler_442",
+   "name": "Kepler-442",
+   "x": 8,
+   "y": 3,
+   "star": "Géante rouge",
+   "color": "#ff8a60",
+   "description": "Une étoile rouge : 30 % de lumière en moins sur ses planètes.",
+   "planets": [
+    {
+     "id": "kepler_442b",
+     "name": "Kepler-442b",
+     "pos": [
+      -1600,
+      120,
+      -1300
+     ],
+     "size": 480,
+     "style": "ocean_cold",
+     "atmosphere": "#9ad0ff",
+     "spin": 0.4,
+     "dimension": "rebirth:kepler_442b",
+     "rethium": false,
+     "env": {
+      "g": 1.5,
+      "t": -40,
+      "atm": {
+       "H2": 150,
+       "N2": 90,
+       "O2": 5,
+       "CO2": 5
+      }
+     },
+     "info": [
+      {
+       "k": "Particularité",
+       "v": "Reçoit 30 % de lumière en moins (géante rouge)",
+       "show": true
+      },
+      {
+       "k": "Taille",
+       "v": "1,34 × la Terre",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "Semblable à la Terre",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "−40 °C au maximum",
+       "show": true
+      },
+      {
+       "k": "Eau",
+       "v": "Liquide en surface grâce à la forte pression",
+       "show": true
+      },
+      {
+       "k": "Gravité",
+       "v": "1,5 g",
+       "show": true
+      },
+      {
+       "k": "Ressources",
+       "v": "Eau en grande quantité, atmosphère riche en hydrogène : planète à carburant",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Bof habitable",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "kepler_442c",
+     "name": "Kepler-442c",
+     "pos": [
+      -10504,
+      32,
+      -13862
+     ],
+     "size": 390,
+     "style": "gas_purple",
+     "atmosphere": "#c9a0ff",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Kepler-442",
+     "pos": [
+      -13206,
+      -416,
+      -4175
+     ],
+     "size": 3600,
+     "color": "#ff7a50"
+    }
+   ]
+  },
+  {
+   "id": "gliese_581",
+   "name": "Gliese 581",
+   "x": -6,
+   "y": 7,
+   "star": "Naine rouge (M3V)",
+   "color": "#ff9070",
+   "description": "Planète en rotation synchrone : une face brûlante, une face gelée, une bande habitable.",
+   "planets": [
+    {
+     "id": "gliese_581c",
+     "name": "Gliese 581 c",
+     "pos": [
+      1400,
+      100,
+      1600
+     ],
+     "size": 384,
+     "style": "tidal",
+     "atmosphere": "#ffd8a0",
+     "spin": 0.4,
+     "dimension": "rebirth:gliese_581c",
+     "rethium": false,
+     "env": {
+      "g": 1.0,
+      "t": 20,
+      "atm": {
+       "N2": 78,
+       "O2": 21,
+       "CO2": 0.5
+      }
+     },
+     "info": [
+      {
+       "k": "Particularité",
+       "v": "Verrouillage gravitationnel : face chaude, face froide",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "Semblable à la Terre",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "0 à 40 °C à l'équateur",
+       "show": true
+      },
+      {
+       "k": "Eau",
+       "v": "Liquide à l'équateur",
+       "show": true
+      },
+      {
+       "k": "Ressources",
+       "v": "Faune, flore, ressources vivantes",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Habitable à l'équateur",
+       "show": true
+      },
+      {
+       "k": "Note",
+       "v": "Désillusion potentielle",
+       "show": false
+      }
+     ]
+    },
+    {
+     "id": "gliese_581b",
+     "name": "Gliese 581 b",
+     "pos": [
+      6680,
+      768,
+      16103
+     ],
+     "size": 572,
+     "style": "gas_blue",
+     "atmosphere": "#90b8ff",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "gliese_581e",
+     "name": "Gliese 581 e",
+     "pos": [
+      12194,
+      857,
+      18140
+     ],
+     "size": 234,
+     "style": "lava",
+     "atmosphere": "#ff8050",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Gliese 581",
+     "pos": [
+      7622,
+      438,
+      11230
+     ],
+     "size": 1200,
+     "color": "#ff8a64"
+    }
+   ]
+  },
+  {
+   "id": "hd_188753",
+   "name": "HD 188753",
+   "x": -15,
+   "y": 12,
+   "star": "Système triple (trois soleils)",
+   "color": "#ffe8c0",
+   "description": "Trois étoiles en orbite serrée. Ciel toujours éclairé.",
+   "planets": [
+    {
+     "id": "hd_188753_ab",
+     "name": "HD 188753 Ab",
+     "pos": [
+      -1300,
+      140,
+      -1500
+     ],
+     "size": 528,
+     "style": "lava_methane",
+     "atmosphere": "#ffb070",
+     "spin": 0.4,
+     "dimension": "rebirth:hd_188753_ab",
+     "rethium": false,
+     "env": {
+      "g": 2.2,
+      "t": 1000,
+      "atm": {
+       "CO2": 300,
+       "CH4": 150,
+       "N2": 50
+      }
+     },
+     "info": [
+      {
+       "k": "Particularité",
+       "v": "Trois soleils",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "5 à 6 fois la Terre",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "≈ 1 000 °C en surface",
+       "show": true
+      },
+      {
+       "k": "Eau",
+       "v": "Aucune eau liquide",
+       "show": true
+      },
+      {
+       "k": "Minerais",
+       "v": "Abondants",
+       "show": true
+      },
+      {
+       "k": "Surface",
+       "v": "Gaz et geysers de méthane brûlant (mortels)",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Non habitable",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "hd_188753_ac",
+     "name": "HD 188753 Ac",
+     "pos": [
+      -1227,
+      413,
+      -7566
+     ],
+     "size": 442,
+     "style": "gas_orange",
+     "atmosphere": "#f0b080",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "debris_hd",
+     "name": "Champ de débris stellaires",
+     "pos": [
+      500,
+      -2250
+     ],
+     "radius": 600,
+     "density": "forte",
+     "show": true
+    }
+   ],
+   "suns": [
+    {
+     "name": "HD 188753 A",
+     "pos": [
+      6260,
+      -3,
+      -7051
+     ],
+     "size": 2600,
+     "color": "#fff4d0"
+    },
+    {
+     "name": "HD 188753 Ba",
+     "pos": [
+      8179,
+      186,
+      75
+     ],
+     "size": 1700,
+     "color": "#ffd0a0"
+    },
+    {
+     "name": "HD 188753 Bb",
+     "pos": [
+      6324,
+      -260,
+      -13551
+     ],
+     "size": 1300,
+     "color": "#ffb080"
+    }
+   ]
+  },
+  {
+   "id": "vesta_nebula",
+   "name": "Nébuleuse de Vesta",
+   "x": 16,
+   "y": -11,
+   "star": "Proto-étoile",
+   "color": "#ff8a70",
+   "description": "Système relais sur la route d'Alpha Centauri.",
+   "planets": [
+    {
+     "id": "vesta_nebula_b",
+     "name": "Nébuleuse de Vesta b",
+     "pos": [
+      1500,
+      120,
+      -1250
+     ],
+     "size": 312,
+     "style": "rocky_dark",
+     "atmosphere": "#9aa4b0",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "champ_vesta_nebula",
+     "name": "Champ de météorites",
+     "pos": [
+      -1250,
+      1500
+     ],
+     "radius": 510,
+     "density": "moyenne",
+     "show": true
+    }
+   ],
+   "suns": [
+    {
+     "name": "Nébuleuse de Vesta",
+     "pos": [
+      10143,
+      4,
+      7732
+     ],
+     "size": 1200,
+     "color": "#ff8a70"
+    }
+   ]
+  },
+  {
+   "id": "ross_128",
+   "name": "Ross 128",
+   "x": 27,
+   "y": -14,
+   "star": "Naine rouge",
+   "color": "#ff8a70",
+   "description": "Système relais sur la route d'Alpha Centauri.",
+   "planets": [
+    {
+     "id": "ross_128_b",
+     "name": "Ross 128 b",
+     "pos": [
+      1500,
+      120,
+      -1250
+     ],
+     "size": 312,
+     "style": "rocky_dark",
+     "atmosphere": "#9aa4b0",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "champ_ross_128",
+     "name": "Champ de météorites",
+     "pos": [
+      -1250,
+      1500
+     ],
+     "radius": 510,
+     "density": "moyenne",
+     "show": true
+    }
+   ],
+   "suns": [
+    {
+     "name": "Ross 128",
+     "pos": [
+      -2000,
+      -245,
+      9821
+     ],
+     "size": 1200,
+     "color": "#ff8a70"
+    }
+   ]
+  },
+  {
+   "id": "wolf_359",
+   "name": "Wolf 359",
+   "x": 38,
+   "y": -17,
+   "star": "Naine rouge",
+   "color": "#ff8a70",
+   "description": "Système relais sur la route d'Alpha Centauri.",
+   "planets": [
+    {
+     "id": "wolf_359_b",
+     "name": "Wolf 359 b",
+     "pos": [
+      1500,
+      120,
+      -1250
+     ],
+     "size": 312,
+     "style": "rocky_dark",
+     "atmosphere": "#9aa4b0",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "champ_wolf_359",
+     "name": "Champ de météorites",
+     "pos": [
+      -1250,
+      1500
+     ],
+     "radius": 510,
+     "density": "moyenne",
+     "show": true
+    }
+   ],
+   "suns": [
+    {
+     "name": "Wolf 359",
+     "pos": [
+      -7668,
+      -41,
+      -11451
+     ],
+     "size": 1200,
+     "color": "#ff8a70"
+    }
+   ]
+  },
+  {
+   "id": "lalande_21185",
+   "name": "Lalande 21185",
+   "x": 48,
+   "y": -19,
+   "star": "Naine rouge",
+   "color": "#ff8a70",
+   "description": "Système relais sur la route d'Alpha Centauri.",
+   "planets": [
+    {
+     "id": "lalande_21185_b",
+     "name": "Lalande 21185 b",
+     "pos": [
+      1500,
+      120,
+      -1250
+     ],
+     "size": 312,
+     "style": "rocky_dark",
+     "atmosphere": "#9aa4b0",
+     "spin": 0.4,
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Atmosphère",
+       "v": "Présence de Rethium : explosif pour les coques",
+       "show": true
+      },
+      {
+       "k": "Statut",
+       "v": "Approche déconseillée",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "id": "champ_lalande_21185",
+     "name": "Champ de météorites",
+     "pos": [
+      -1250,
+      1500
+     ],
+     "radius": 510,
+     "density": "moyenne",
+     "show": true
+    }
+   ],
+   "suns": [
+    {
+     "name": "Lalande 21185",
+     "pos": [
+      4573,
+      -13,
+      -9999
+     ],
+     "size": 1200,
+     "color": "#ff8a70"
+    }
+   ]
+  }
+ ]
+}

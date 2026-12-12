@@ -1,0 +1,2968 @@
+{
+ "version": 1,
+ "source": "Valeurs publiées arrondies (NASA Exoplanet Archive et littérature, état des connaissances mi-2026). Les caractéristiques de jeu des fiches détaillées sont des hypothèses cohérentes, signalées comme telles.",
+ "echelle": {
+  "ua_blocs": 72000.0,
+  "croisiere_blocs_s": 40.0,
+  "loi_distance": "a_jeu = a^0,6 UA",
+  "periode_terre_h": 48
+ },
+ "systemes": [
+  {
+   "id": "sol",
+   "nom": "Système solaire",
+   "etoile": {
+    "type": "G2V",
+    "teff_K": 5772,
+    "rayon_Rsol": 1.0,
+    "masse_Msol": 1.0
+   },
+   "distance_al": 0.0,
+   "ad_deg": 0,
+   "dec_deg": 0,
+   "xyz_al": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "note": "Le berceau ; envahi par le Rethium depuis l'ordre R-1.",
+   "planetes": [
+    {
+     "id": "mercure",
+     "nom": "Mercure",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.387,
+     "periode_j": 88.0,
+     "masse_Mterre": 0.055,
+     "rayon_Rterre": 0.38,
+     "gravite_g": 0.37,
+     "teq_K": 440,
+     "note": "Écarts de 430 °C le jour à −180 °C la nuit.",
+     "rethium": true
+    },
+    {
+     "id": "venus",
+     "nom": "Vénus",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.723,
+     "periode_j": 224.7,
+     "masse_Mterre": 0.815,
+     "rayon_Rterre": 0.95,
+     "gravite_g": 0.9,
+     "teq_K": 737,
+     "note": "Effet de serre extrême, 92 bar de CO₂.",
+     "rethium": true
+    },
+    {
+     "id": "terre",
+     "nom": "Terre",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 1.0,
+     "periode_j": 365.25,
+     "masse_Mterre": 1.0,
+     "rayon_Rterre": 1.0,
+     "gravite_g": 1.0,
+     "teq_K": 288,
+     "note": "Monde d'origine, perdu au Rethium.",
+     "rethium": true
+    },
+    {
+     "id": "mars",
+     "nom": "Mars",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 1.524,
+     "periode_j": 687.0,
+     "masse_Mterre": 0.107,
+     "rayon_Rterre": 0.53,
+     "gravite_g": 0.38,
+     "teq_K": 210,
+     "note": "Site du Silence rouge (2836).",
+     "rethium": false,
+     "fiche": {
+      "lore": "Site du Silence rouge (2836) : colonie perdue.",
+      "g": 0.38,
+      "t": -63,
+      "atm": {
+       "CO2": 0.6,
+       "N2": 0.02,
+       "Ar": 0.01
+      },
+      "respirable": "Non",
+      "zone_habitable": "Bord externe",
+      "jour": "Jour de 24 h 37 min.",
+      "particularites": [
+       "Atmosphère de 0,6 kPa : scaphandre complet",
+       "Ruines de la colonie (Silence rouge)"
+      ],
+      "catastrophes": [
+       "Tempêtes de poussière planétaires",
+       "Rayonnement (pas de champ magnétique)"
+      ],
+      "ressources": [
+       "Glace sous-sol et aux pôles",
+       "Fer, perchlorates"
+      ]
+     }
+    },
+    {
+     "id": "jupiter",
+     "nom": "Jupiter",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 5.2,
+     "periode_j": 4333,
+     "masse_Mterre": 317.8,
+     "rayon_Rterre": 11.21,
+     "gravite_g": 2.53,
+     "teq_K": 165,
+     "note": "Géante gazeuse, Grande Tache rouge.",
+     "rethium": true
+    },
+    {
+     "id": "saturne",
+     "nom": "Saturne",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 9.58,
+     "periode_j": 10759,
+     "masse_Mterre": 95.2,
+     "rayon_Rterre": 9.45,
+     "gravite_g": 1.07,
+     "teq_K": 134,
+     "note": "Anneaux de glace.",
+     "rethium": true
+    },
+    {
+     "id": "uranus",
+     "nom": "Uranus",
+     "statut": "confirmée",
+     "type": "géante de glaces / Neptune",
+     "a_UA": 19.2,
+     "periode_j": 30687,
+     "masse_Mterre": 14.5,
+     "rayon_Rterre": 4.01,
+     "gravite_g": 0.9,
+     "teq_K": 76,
+     "note": "Géante de glaces couchée sur le côté.",
+     "rethium": true
+    },
+    {
+     "id": "neptune",
+     "nom": "Neptune",
+     "statut": "confirmée",
+     "type": "géante de glaces / Neptune",
+     "a_UA": 30.1,
+     "periode_j": 60190,
+     "masse_Mterre": 17.1,
+     "rayon_Rterre": 3.88,
+     "gravite_g": 1.14,
+     "teq_K": 72,
+     "note": "Vents les plus rapides du système.",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "alpha_centauri",
+   "nom": "Alpha du Centaure",
+   "etoile": {
+    "type": "G2V+K1V+M5.5V",
+    "teff_K": 5790,
+    "rayon_Rsol": 1.22,
+    "masse_Msol": 1.1
+   },
+   "distance_al": 4.37,
+   "ad_deg": 219.9,
+   "dec_deg": -60.8,
+   "xyz_al": [
+    -1.64,
+    -1.37,
+    -3.81
+   ],
+   "note": "Trois étoiles : A, B et la naine rouge Proxima.",
+   "planetes": [
+    {
+     "id": "proxima_b",
+     "nom": "Proxima b (AUBE)",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.0485,
+     "periode_j": 11.19,
+     "masse_min_Mterre": 1.07,
+     "rayon_Rterre": 1.07,
+     "gravite_g_estimee": 0.93,
+     "teq_K": 234,
+     "note": "Monde candidat AUBE ; en rotation synchrone probable.",
+     "rethium": false,
+     "fiche": {
+      "lore": "AUBE — monde candidat du programme Meridian.",
+      "g": 1.1,
+      "t": 12,
+      "atm": {
+       "N2": 78,
+       "O2": 21,
+       "CO2": 0.4
+      },
+      "respirable": "Oui (hypothèse de jeu : canon AUBE)",
+      "zone_habitable": "Oui",
+      "jour": "Rotation synchrone probable : face jour permanente, face nuit glacée ; vie possible sur le terminateur.",
+      "particularites": [
+       "Éruptions de Proxima : rayonnement UV et X intenses, abris nécessaires",
+       "Vents violents du côté jour vers le côté nuit"
+      ],
+      "catastrophes": [
+       "Super-éruption stellaire (coupure radio, rayonnement)",
+       "Tempêtes de terminateur",
+       "Effondrement de glaciers côté nuit"
+      ],
+      "ressources": [
+       "Eau liquide sur le terminateur",
+       "Fer, silicates"
+      ]
+     }
+    },
+    {
+     "id": "proxima_d",
+     "nom": "Proxima d",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.029,
+     "periode_j": 5.12,
+     "masse_min_Mterre": 0.26,
+     "rayon_estime_Rterre": 0.7,
+     "gravite_g_estimee": 0.54,
+     "teq_K": 360,
+     "note": "Sous-terre très proche de l'étoile.",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "barnard",
+   "nom": "Étoile de Barnard",
+   "etoile": {
+    "type": "M4V",
+    "teff_K": 3200,
+    "rayon_Rsol": 0.19,
+    "masse_Msol": 0.16
+   },
+   "distance_al": 5.96,
+   "ad_deg": 269.45,
+   "dec_deg": 4.69,
+   "xyz_al": [
+    -0.06,
+    -5.94,
+    0.49
+   ],
+   "note": "Naine rouge ancienne, la plus rapide du ciel.",
+   "planetes": [
+    {
+     "id": "barnard_b",
+     "nom": "Barnard b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.023,
+     "periode_j": 3.15,
+     "masse_min_Mterre": 0.3,
+     "rayon_estime_Rterre": 0.72,
+     "gravite_g_estimee": 0.57,
+     "teq_K": 400,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "barnard_c",
+     "nom": "Barnard c",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.027,
+     "periode_j": 4.12,
+     "masse_min_Mterre": 0.34,
+     "rayon_estime_Rterre": 0.75,
+     "gravite_g_estimee": 0.61,
+     "teq_K": 370,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "barnard_d",
+     "nom": "Barnard d",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.019,
+     "periode_j": 2.34,
+     "masse_min_Mterre": 0.26,
+     "rayon_estime_Rterre": 0.7,
+     "gravite_g_estimee": 0.54,
+     "teq_K": 440,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "barnard_e",
+     "nom": "Barnard e",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.038,
+     "periode_j": 6.74,
+     "masse_min_Mterre": 0.19,
+     "rayon_estime_Rterre": 0.64,
+     "gravite_g_estimee": 0.47,
+     "teq_K": 320,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "wolf_359",
+   "nom": "Wolf 359",
+   "etoile": {
+    "type": "M6V",
+    "teff_K": 2800,
+    "rayon_Rsol": 0.14,
+    "masse_Msol": 0.11
+   },
+   "distance_al": 7.86,
+   "ad_deg": 164.12,
+   "dec_deg": 7.0,
+   "xyz_al": [
+    -7.5,
+    2.13,
+    0.96
+   ],
+   "note": "Naine rouge éruptive.",
+   "planetes": [
+    {
+     "id": "wolf_359_b",
+     "nom": "Wolf 359 b",
+     "statut": "candidate",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.018,
+     "periode_j": 2.69,
+     "masse_min_Mterre": 3.8,
+     "rayon_estime_Rterre": 2.08,
+     "gravite_g_estimee": 0.88,
+     "teq_K": 430,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "lalande_21185",
+   "nom": "Lalande 21185",
+   "etoile": {
+    "type": "M2V",
+    "teff_K": 3550,
+    "rayon_Rsol": 0.39,
+    "masse_Msol": 0.39
+   },
+   "distance_al": 8.31,
+   "ad_deg": 165.83,
+   "dec_deg": 35.97,
+   "xyz_al": [
+    -6.52,
+    1.65,
+    4.88
+   ],
+   "note": "Naine rouge brillante de la Grande Ourse.",
+   "planetes": [
+    {
+     "id": "lalande_21185_b",
+     "nom": "Lalande 21185 b",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.079,
+     "periode_j": 12.95,
+     "masse_min_Mterre": 2.7,
+     "rayon_estime_Rterre": 1.73,
+     "gravite_g_estimee": 0.91,
+     "teq_K": 370,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "lalande_21185_c",
+     "nom": "Lalande 21185 c",
+     "statut": "confirmée",
+     "type": "géante de glaces / Neptune",
+     "a_UA": 2.9,
+     "periode_j": 2946,
+     "masse_min_Mterre": 14.0,
+     "rayon_estime_Rterre": 4.27,
+     "gravite_g_estimee": 0.77,
+     "teq_K": 60,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "epsilon_eridani",
+   "nom": "Epsilon de l'Éridan",
+   "etoile": {
+    "type": "K2V",
+    "teff_K": 5080,
+    "rayon_Rsol": 0.74,
+    "masse_Msol": 0.82
+   },
+   "distance_al": 10.5,
+   "ad_deg": 53.23,
+   "dec_deg": -9.46,
+   "xyz_al": [
+    6.2,
+    8.3,
+    -1.73
+   ],
+   "note": "Jeune étoile entourée de ceintures de débris.",
+   "planetes": [
+    {
+     "id": "epsilon_eridani_b",
+     "nom": "Epsilon Eridani b",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 3.5,
+     "periode_j": 2690,
+     "masse_Mterre": 210,
+     "rayon_Rterre": 12.0,
+     "gravite_g": 1.46,
+     "teq_K": 115,
+     "note": "Géante dans une ceinture d'astéroïdes.",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "ross_128",
+   "nom": "Ross 128",
+   "etoile": {
+    "type": "M4V",
+    "teff_K": 3190,
+    "rayon_Rsol": 0.2,
+    "masse_Msol": 0.17
+   },
+   "distance_al": 11.0,
+   "ad_deg": 176.94,
+   "dec_deg": 0.8,
+   "xyz_al": [
+    -10.98,
+    0.59,
+    0.15
+   ],
+   "note": "Naine rouge calme, peu d'éruptions.",
+   "planetes": [
+    {
+     "id": "ross_128_b",
+     "nom": "Ross 128 b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.0496,
+     "periode_j": 9.87,
+     "masse_min_Mterre": 1.4,
+     "rayon_Rterre": 1.1,
+     "gravite_g_estimee": 1.16,
+     "teq_K": 280,
+     "note": "Tempérée, étoile calme.",
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "g": 1.16,
+      "t": -10,
+      "atm": {
+       "N2": 70,
+       "CO2": 3
+      },
+      "respirable": "Non",
+      "zone_habitable": "Bord interne (tempérée)",
+      "jour": "Rotation synchrone probable.",
+      "particularites": [
+       "Étoile très calme : peu d'éruptions",
+       "Proche de la Terre (11 al)"
+      ],
+      "catastrophes": [
+       "Tempêtes de poussière",
+       "Gel nocturne"
+      ],
+      "ressources": [
+       "Minerais",
+       "Glace aux pôles"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "tau_ceti",
+   "nom": "Tau de la Baleine",
+   "etoile": {
+    "type": "G8V",
+    "teff_K": 5340,
+    "rayon_Rsol": 0.79,
+    "masse_Msol": 0.78
+   },
+   "distance_al": 11.9,
+   "ad_deg": 26.02,
+   "dec_deg": -15.94,
+   "xyz_al": [
+    10.28,
+    5.02,
+    -3.27
+   ],
+   "note": "Proche cousine du Soleil, disque de débris dense.",
+   "planetes": [
+    {
+     "id": "tau_ceti_g",
+     "nom": "Tau Ceti g",
+     "statut": "candidate",
+     "type": "rocheuse",
+     "a_UA": 0.133,
+     "periode_j": 20.0,
+     "masse_min_Mterre": 1.75,
+     "rayon_estime_Rterre": 1.16,
+     "gravite_g_estimee": 1.29,
+     "teq_K": 470,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "tau_ceti_h",
+     "nom": "Tau Ceti h",
+     "statut": "candidate",
+     "type": "rocheuse",
+     "a_UA": 0.243,
+     "periode_j": 49.4,
+     "masse_min_Mterre": 1.83,
+     "rayon_estime_Rterre": 1.18,
+     "gravite_g_estimee": 1.32,
+     "teq_K": 350,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "tau_ceti_e",
+     "nom": "Tau Ceti e",
+     "statut": "candidate",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.538,
+     "periode_j": 162.9,
+     "masse_min_Mterre": 3.93,
+     "rayon_estime_Rterre": 2.12,
+     "gravite_g_estimee": 0.87,
+     "teq_K": 240,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "tau_ceti_f",
+     "nom": "Tau Ceti f",
+     "statut": "candidate",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 1.334,
+     "periode_j": 636.1,
+     "masse_min_Mterre": 3.93,
+     "rayon_estime_Rterre": 2.12,
+     "gravite_g_estimee": 0.87,
+     "teq_K": 150,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "gliese_1061",
+   "nom": "Gliese 1061",
+   "etoile": {
+    "type": "M5.5V",
+    "teff_K": 2950,
+    "rayon_Rsol": 0.16,
+    "masse_Msol": 0.12
+   },
+   "distance_al": 12.0,
+   "ad_deg": 53.99,
+   "dec_deg": -44.51,
+   "xyz_al": [
+    5.03,
+    6.92,
+    -8.41
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "gliese_1061_b",
+     "nom": "Gliese 1061 b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.021,
+     "periode_j": 3.2,
+     "masse_min_Mterre": 1.4,
+     "rayon_estime_Rterre": 1.1,
+     "gravite_g_estimee": 1.17,
+     "teq_K": 410,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "gliese_1061_c",
+     "nom": "Gliese 1061 c",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.035,
+     "periode_j": 6.69,
+     "masse_min_Mterre": 1.7,
+     "rayon_estime_Rterre": 1.15,
+     "gravite_g_estimee": 1.28,
+     "teq_K": 275,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "gliese_1061_d",
+     "nom": "Gliese 1061 d",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.054,
+     "periode_j": 13.03,
+     "masse_min_Mterre": 1.6,
+     "rayon_estime_Rterre": 1.14,
+     "gravite_g_estimee": 1.24,
+     "teq_K": 220,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "yz_ceti",
+   "nom": "YZ de la Baleine",
+   "etoile": {
+    "type": "M4.5V",
+    "teff_K": 3150,
+    "rayon_Rsol": 0.16,
+    "masse_Msol": 0.14
+   },
+   "distance_al": 12.1,
+   "ad_deg": 18.13,
+   "dec_deg": -16.99,
+   "xyz_al": [
+    11.0,
+    3.6,
+    -3.54
+   ],
+   "note": "Champ magnétique planétaire possiblement détecté (aurores).",
+   "planetes": [
+    {
+     "id": "yz_ceti_b",
+     "nom": "YZ Ceti b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.016,
+     "periode_j": 2.02,
+     "masse_min_Mterre": 0.7,
+     "rayon_estime_Rterre": 0.91,
+     "gravite_g_estimee": 0.85,
+     "teq_K": 470,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "yz_ceti_c",
+     "nom": "YZ Ceti c",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.022,
+     "periode_j": 3.06,
+     "masse_min_Mterre": 1.14,
+     "rayon_estime_Rterre": 1.04,
+     "gravite_g_estimee": 1.06,
+     "teq_K": 410,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "yz_ceti_d",
+     "nom": "YZ Ceti d",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.028,
+     "periode_j": 4.66,
+     "masse_min_Mterre": 1.09,
+     "rayon_estime_Rterre": 1.02,
+     "gravite_g_estimee": 1.04,
+     "teq_K": 360,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "luyten",
+   "nom": "Étoile de Luyten",
+   "etoile": {
+    "type": "M3.5V",
+    "teff_K": 3380,
+    "rayon_Rsol": 0.29,
+    "masse_Msol": 0.29
+   },
+   "distance_al": 12.35,
+   "ad_deg": 111.85,
+   "dec_deg": 5.23,
+   "xyz_al": [
+    -4.58,
+    11.42,
+    1.13
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "luyten_c",
+     "nom": "Luyten c",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.036,
+     "periode_j": 4.72,
+     "masse_min_Mterre": 1.18,
+     "rayon_estime_Rterre": 1.05,
+     "gravite_g_estimee": 1.08,
+     "teq_K": 410,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "luyten_b",
+     "nom": "Luyten b",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.091,
+     "periode_j": 18.65,
+     "masse_min_Mterre": 2.89,
+     "rayon_estime_Rterre": 1.79,
+     "gravite_g_estimee": 0.9,
+     "teq_K": 260,
+     "note": "Super-Terre dans la zone habitable.",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "teegarden",
+   "nom": "Étoile de Teegarden",
+   "etoile": {
+    "type": "M7V",
+    "teff_K": 2900,
+    "rayon_Rsol": 0.11,
+    "masse_Msol": 0.1
+   },
+   "distance_al": 12.5,
+   "ad_deg": 43.25,
+   "dec_deg": 16.88,
+   "xyz_al": [
+    8.71,
+    8.2,
+    3.63
+   ],
+   "note": "Naine rouge ultra-froide.",
+   "planetes": [
+    {
+     "id": "teegarden_b",
+     "nom": "Teegarden b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.026,
+     "periode_j": 4.91,
+     "masse_min_Mterre": 1.05,
+     "rayon_Rterre": 1.02,
+     "gravite_g_estimee": 1.01,
+     "teq_K": 264,
+     "note": "Indice de similarité terrestre parmi les plus élevés.",
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "g": 1.01,
+      "t": 8,
+      "atm": {
+       "N2": 85,
+       "CO2": 4,
+       "O2": 6
+      },
+      "respirable": "Non (masque enrichi en O₂ suffisant à l'effort léger — hypothèse de jeu)",
+      "zone_habitable": "Oui",
+      "jour": "Rotation synchrone ; année de 5 jours.",
+      "particularites": [
+       "Un des indices de similarité terrestre les plus hauts",
+       "Naine ultra-froide : lumière quasi infrarouge"
+      ],
+      "catastrophes": [
+       "Éruptions de l'étoile",
+       "Gel brutal hors terminateur"
+      ],
+      "ressources": [
+       "Eau",
+       "Fer"
+      ]
+     }
+    },
+    {
+     "id": "teegarden_c",
+     "nom": "Teegarden c",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.045,
+     "periode_j": 11.41,
+     "masse_min_Mterre": 1.11,
+     "rayon_estime_Rterre": 1.03,
+     "gravite_g_estimee": 1.05,
+     "teq_K": 200,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "teegarden_d",
+     "nom": "Teegarden d",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.079,
+     "periode_j": 26.13,
+     "masse_min_Mterre": 0.82,
+     "rayon_estime_Rterre": 0.95,
+     "gravite_g_estimee": 0.91,
+     "teq_K": 150,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "wolf_1061",
+   "nom": "Wolf 1061",
+   "etoile": {
+    "type": "M3V",
+    "teff_K": 3340,
+    "rayon_Rsol": 0.31,
+    "masse_Msol": 0.29
+   },
+   "distance_al": 14.0,
+   "ad_deg": 247.58,
+   "dec_deg": -12.66,
+   "xyz_al": [
+    -5.21,
+    -12.63,
+    -3.07
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "wolf_1061_b",
+     "nom": "Wolf 1061 b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.038,
+     "periode_j": 4.89,
+     "masse_min_Mterre": 1.9,
+     "rayon_estime_Rterre": 1.19,
+     "gravite_g_estimee": 1.34,
+     "teq_K": 440,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "wolf_1061_c",
+     "nom": "Wolf 1061 c",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.089,
+     "periode_j": 17.87,
+     "masse_min_Mterre": 3.4,
+     "rayon_estime_Rterre": 1.96,
+     "gravite_g_estimee": 0.88,
+     "teq_K": 280,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "wolf_1061_d",
+     "nom": "Wolf 1061 d",
+     "statut": "confirmée",
+     "type": "géante de glaces / Neptune",
+     "a_UA": 0.47,
+     "periode_j": 217.2,
+     "masse_min_Mterre": 7.7,
+     "rayon_estime_Rterre": 3.07,
+     "gravite_g_estimee": 0.82,
+     "teq_K": 120,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "gliese_876",
+   "nom": "Gliese 876",
+   "etoile": {
+    "type": "M4V",
+    "teff_K": 3350,
+    "rayon_Rsol": 0.38,
+    "masse_Msol": 0.37
+   },
+   "distance_al": 15.2,
+   "ad_deg": 343.32,
+   "dec_deg": -14.26,
+   "xyz_al": [
+    14.11,
+    -4.23,
+    -3.74
+   ],
+   "note": "Trois planètes en résonance 1:2:4.",
+   "planetes": [
+    {
+     "id": "gliese_876_d",
+     "nom": "Gliese 876 d",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.021,
+     "periode_j": 1.94,
+     "masse_min_Mterre": 6.8,
+     "rayon_estime_Rterre": 2.87,
+     "gravite_g_estimee": 0.83,
+     "teq_K": 590,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "gliese_876_c",
+     "nom": "Gliese 876 c",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 0.13,
+     "periode_j": 30.1,
+     "masse_min_Mterre": 226,
+     "rayon_estime_Rterre": 11.28,
+     "gravite_g_estimee": 1.77,
+     "teq_K": 240,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "gliese_876_b",
+     "nom": "Gliese 876 b",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 0.21,
+     "periode_j": 61.1,
+     "masse_min_Mterre": 725,
+     "rayon_estime_Rterre": 11.91,
+     "gravite_g_estimee": 5.11,
+     "teq_K": 190,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "gliese_876_e",
+     "nom": "Gliese 876 e",
+     "statut": "confirmée",
+     "type": "géante de glaces / Neptune",
+     "a_UA": 0.33,
+     "periode_j": 124.3,
+     "masse_min_Mterre": 14.6,
+     "rayon_estime_Rterre": 4.37,
+     "gravite_g_estimee": 0.76,
+     "teq_K": 150,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "gliese_832",
+   "nom": "Gliese 832",
+   "etoile": {
+    "type": "M2V",
+    "teff_K": 3590,
+    "rayon_Rsol": 0.48,
+    "masse_Msol": 0.45
+   },
+   "distance_al": 16.2,
+   "ad_deg": 323.39,
+   "dec_deg": -49.0,
+   "xyz_al": [
+    8.53,
+    -6.34,
+    -12.23
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "gliese_832_b",
+     "nom": "Gliese 832 b",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 3.4,
+     "periode_j": 3657,
+     "masse_min_Mterre": 216,
+     "rayon_estime_Rterre": 11.27,
+     "gravite_g_estimee": 1.7,
+     "teq_K": 70,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "eridani_82",
+   "nom": "82 de l'Éridan",
+   "etoile": {
+    "type": "G6V",
+    "teff_K": 5400,
+    "rayon_Rsol": 0.92,
+    "masse_Msol": 0.85
+   },
+   "distance_al": 19.7,
+   "ad_deg": 49.98,
+   "dec_deg": -43.07,
+   "xyz_al": [
+    9.25,
+    11.02,
+    -13.45
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "eridani_82_b",
+     "nom": "82 Eridani b",
+     "statut": "candidate",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.12,
+     "periode_j": 18.3,
+     "masse_min_Mterre": 2.7,
+     "rayon_estime_Rterre": 1.73,
+     "gravite_g_estimee": 0.91,
+     "teq_K": 600,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "eridani_82_c",
+     "nom": "82 Eridani c",
+     "statut": "candidate",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.21,
+     "periode_j": 40.1,
+     "masse_min_Mterre": 2.4,
+     "rayon_estime_Rterre": 1.62,
+     "gravite_g_estimee": 0.92,
+     "teq_K": 460,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "eridani_82_d",
+     "nom": "82 Eridani d",
+     "statut": "candidate",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.35,
+     "periode_j": 90.3,
+     "masse_min_Mterre": 4.8,
+     "rayon_estime_Rterre": 2.37,
+     "gravite_g_estimee": 0.85,
+     "teq_K": 350,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "gliese_581",
+   "nom": "Gliese 581",
+   "etoile": {
+    "type": "M3V",
+    "teff_K": 3480,
+    "rayon_Rsol": 0.3,
+    "masse_Msol": 0.31
+   },
+   "distance_al": 20.5,
+   "ad_deg": 229.86,
+   "dec_deg": -7.72,
+   "xyz_al": [
+    -13.1,
+    -15.53,
+    -2.75
+   ],
+   "note": "Naine rouge de la Balance.",
+   "planetes": [
+    {
+     "id": "gliese_581e",
+     "nom": "Gliese 581 e",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.028,
+     "periode_j": 3.15,
+     "masse_min_Mterre": 1.7,
+     "rayon_estime_Rterre": 1.15,
+     "gravite_g_estimee": 1.28,
+     "teq_K": 470,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "gliese_581b",
+     "nom": "Gliese 581 b",
+     "statut": "confirmée",
+     "type": "géante de glaces / Neptune",
+     "a_UA": 0.041,
+     "periode_j": 5.37,
+     "masse_min_Mterre": 15.8,
+     "rayon_estime_Rterre": 4.04,
+     "gravite_g_estimee": 0.97,
+     "teq_K": 390,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "gliese_581c",
+     "nom": "Gliese 581 c",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.073,
+     "periode_j": 12.92,
+     "masse_min_Mterre": 5.5,
+     "rayon_Rterre": 1.6,
+     "gravite_g_estimee": 2.15,
+     "teq_K": 300,
+     "note": "Bord chaud de la zone habitable.",
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "g": 2.15,
+      "t": 60,
+      "atm": {
+       "N2": 300,
+       "CO2": 120,
+       "H2O": 20
+      },
+      "respirable": "Non",
+      "zone_habitable": "Bord chaud",
+      "jour": "Rotation synchrone : désert brûlant côté jour, glace côté nuit.",
+      "particularites": [
+       "Gravité double : chutes dangereuses, équipements lourds",
+       "Effet de serre marqué"
+      ],
+      "catastrophes": [
+       "Tempêtes de vapeur au terminateur",
+       "Glissements de terrain"
+      ],
+      "ressources": [
+       "Sels minéraux",
+       "Eau sur la face nuit"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "ltt_1445",
+   "nom": "LTT 1445 A",
+   "etoile": {
+    "type": "M3V",
+    "teff_K": 3340,
+    "rayon_Rsol": 0.27,
+    "masse_Msol": 0.26
+   },
+   "distance_al": 22.4,
+   "ad_deg": 45.46,
+   "dec_deg": -16.59,
+   "xyz_al": [
+    15.06,
+    15.3,
+    -6.4
+   ],
+   "note": "Triple système de naines rouges.",
+   "planetes": [
+    {
+     "id": "ltt_1445_c",
+     "nom": "LTT 1445 A c",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.027,
+     "periode_j": 3.12,
+     "masse_Mterre": 1.5,
+     "rayon_Rterre": 1.15,
+     "gravite_g": 1.13,
+     "teq_K": 510,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "ltt_1445_b",
+     "nom": "LTT 1445 A b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.038,
+     "periode_j": 5.36,
+     "masse_Mterre": 2.9,
+     "rayon_Rterre": 1.3,
+     "gravite_g": 1.72,
+     "teq_K": 430,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "ltt_1445_d",
+     "nom": "LTT 1445 A d",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.09,
+     "periode_j": 24.3,
+     "masse_min_Mterre": 2.7,
+     "rayon_estime_Rterre": 1.73,
+     "gravite_g_estimee": 0.91,
+     "teq_K": 280,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "gliese_667",
+   "nom": "Gliese 667 C",
+   "etoile": {
+    "type": "M1.5V",
+    "teff_K": 3350,
+    "rayon_Rsol": 0.42,
+    "masse_Msol": 0.33
+   },
+   "distance_al": 23.6,
+   "ad_deg": 259.75,
+   "dec_deg": -34.99,
+   "xyz_al": [
+    -3.44,
+    -19.03,
+    -13.53
+   ],
+   "note": "Étoile d'un système triple.",
+   "planetes": [
+    {
+     "id": "gliese_667_cb",
+     "nom": "Gliese 667 Cb",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.05,
+     "periode_j": 7.2,
+     "masse_min_Mterre": 5.6,
+     "rayon_estime_Rterre": 2.58,
+     "gravite_g_estimee": 0.84,
+     "teq_K": 450,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "gliese_667_cc",
+     "nom": "Gliese 667 Cc",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.125,
+     "periode_j": 28.1,
+     "masse_min_Mterre": 3.8,
+     "rayon_estime_Rterre": 2.08,
+     "gravite_g_estimee": 0.88,
+     "teq_K": 277,
+     "note": "Zone habitable.",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "gliese_357",
+   "nom": "Gliese 357",
+   "etoile": {
+    "type": "M2.5V",
+    "teff_K": 3500,
+    "rayon_Rsol": 0.34,
+    "masse_Msol": 0.34
+   },
+   "distance_al": 31.0,
+   "ad_deg": 144.0,
+   "dec_deg": -21.66,
+   "xyz_al": [
+    -23.31,
+    16.93,
+    -11.44
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "gliese_357_b",
+     "nom": "Gliese 357 b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.035,
+     "periode_j": 3.93,
+     "masse_Mterre": 1.84,
+     "rayon_Rterre": 1.22,
+     "gravite_g": 1.24,
+     "teq_K": 525,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "gliese_357_c",
+     "nom": "Gliese 357 c",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.061,
+     "periode_j": 9.12,
+     "masse_min_Mterre": 3.4,
+     "rayon_estime_Rterre": 1.96,
+     "gravite_g_estimee": 0.88,
+     "teq_K": 400,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "gliese_357_d",
+     "nom": "Gliese 357 d",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.204,
+     "periode_j": 55.7,
+     "masse_min_Mterre": 6.1,
+     "rayon_estime_Rterre": 2.7,
+     "gravite_g_estimee": 0.83,
+     "teq_K": 220,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "gliese_436",
+   "nom": "Gliese 436",
+   "etoile": {
+    "type": "M2.5V",
+    "teff_K": 3420,
+    "rayon_Rsol": 0.42,
+    "masse_Msol": 0.45
+   },
+   "distance_al": 31.9,
+   "ad_deg": 175.55,
+   "dec_deg": 26.7,
+   "xyz_al": [
+    -28.41,
+    2.21,
+    14.33
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "gliese_436_b",
+     "nom": "Gliese 436 b",
+     "statut": "confirmée",
+     "type": "géante de glaces / Neptune",
+     "a_UA": 0.029,
+     "periode_j": 2.64,
+     "masse_Mterre": 22.1,
+     "rayon_Rterre": 4.2,
+     "gravite_g": 1.25,
+     "teq_K": 700,
+     "note": "Neptune chaude qui perd son atmosphère en queue de comète.",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "l_98_59",
+   "nom": "L 98-59",
+   "etoile": {
+    "type": "M3V",
+    "teff_K": 3410,
+    "rayon_Rsol": 0.3,
+    "masse_Msol": 0.27
+   },
+   "distance_al": 34.6,
+   "ad_deg": 124.53,
+   "dec_deg": -68.31,
+   "xyz_al": [
+    -7.25,
+    10.53,
+    -32.15
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "l_98_59_b",
+     "nom": "L 98-59 b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.022,
+     "periode_j": 2.25,
+     "masse_Mterre": 0.4,
+     "rayon_Rterre": 0.85,
+     "gravite_g": 0.55,
+     "teq_K": 610,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "l_98_59_c",
+     "nom": "L 98-59 c",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.032,
+     "periode_j": 3.69,
+     "masse_Mterre": 2.2,
+     "rayon_Rterre": 1.38,
+     "gravite_g": 1.16,
+     "teq_K": 520,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "l_98_59_d",
+     "nom": "L 98-59 d",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.049,
+     "periode_j": 7.45,
+     "masse_Mterre": 1.9,
+     "rayon_Rterre": 1.52,
+     "gravite_g": 0.82,
+     "teq_K": 415,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "l_98_59_e",
+     "nom": "L 98-59 e",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.072,
+     "periode_j": 12.8,
+     "masse_min_Mterre": 3.0,
+     "rayon_estime_Rterre": 1.83,
+     "gravite_g_estimee": 0.9,
+     "teq_K": 340,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "l_98_59_f",
+     "nom": "L 98-59 f",
+     "statut": "candidate",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.1,
+     "periode_j": 23.1,
+     "masse_min_Mterre": 2.5,
+     "rayon_estime_Rterre": 1.66,
+     "gravite_g_estimee": 0.91,
+     "teq_K": 285,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "trappist_1",
+   "nom": "TRAPPIST-1",
+   "etoile": {
+    "type": "M8V",
+    "teff_K": 2570,
+    "rayon_Rsol": 0.12,
+    "masse_Msol": 0.09
+   },
+   "distance_al": 40.7,
+   "ad_deg": 346.62,
+   "dec_deg": -5.04,
+   "xyz_al": [
+    39.44,
+    -9.38,
+    -3.58
+   ],
+   "note": "Sept planètes rocheuses serrées autour d'une naine ultra-froide.",
+   "planetes": [
+    {
+     "id": "trappist_1b",
+     "nom": "TRAPPIST-1 b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.0115,
+     "periode_j": 1.51,
+     "masse_Mterre": 1.37,
+     "rayon_Rterre": 1.12,
+     "gravite_g": 1.09,
+     "teq_K": 400,
+     "note": "",
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "g": 1.09,
+      "t": 230,
+      "atm": {
+       "CO2": 2,
+       "SO2": 0.1
+      },
+      "respirable": "Non",
+      "zone_habitable": "Non (trop chaud)",
+      "jour": "Rotation synchrone ; année de 36 heures.",
+      "particularites": [
+       "Atmosphère mince ou absente (mesures JWST 2023)",
+       "Face jour brûlante, roches en fusion par endroits"
+      ],
+      "catastrophes": [
+       "Volcanisme de marée",
+       "Rayonnement de l'étoile à courte distance"
+      ],
+      "ressources": [
+       "Métaux lourds en surface",
+       "Soufre"
+      ]
+     }
+    },
+    {
+     "id": "trappist_1c",
+     "nom": "TRAPPIST-1 c",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.0158,
+     "periode_j": 2.42,
+     "masse_Mterre": 1.31,
+     "rayon_Rterre": 1.1,
+     "gravite_g": 1.08,
+     "teq_K": 340,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "trappist_1d",
+     "nom": "TRAPPIST-1 d",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.0223,
+     "periode_j": 4.05,
+     "masse_Mterre": 0.39,
+     "rayon_Rterre": 0.79,
+     "gravite_g": 0.62,
+     "teq_K": 288,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "trappist_1e",
+     "nom": "TRAPPIST-1 e",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.0293,
+     "periode_j": 6.1,
+     "masse_Mterre": 0.69,
+     "rayon_Rterre": 0.92,
+     "gravite_g": 0.82,
+     "teq_K": 250,
+     "note": "",
+     "rethium": false,
+     "fiche": {
+      "lore": "Candidat possible (CENDRILLON ?).",
+      "g": 0.82,
+      "t": -5,
+      "atm": {
+       "N2": 60,
+       "CO2": 8,
+       "O2": 2
+      },
+      "respirable": "Non (O₂ trop faible) — scaphandre ou masque enrichi",
+      "zone_habitable": "Oui",
+      "jour": "Rotation synchrone ; année de 6 jours terrestres.",
+      "particularites": [
+       "Océan possible sous une banquise côté nuit",
+       "Lumière rouge sombre : plantes noires ou pourpres"
+      ],
+      "catastrophes": [
+       "Éruptions de TRAPPIST-1",
+       "Séismes de marée (planètes voisines très proches)"
+      ],
+      "ressources": [
+       "Glace d'eau",
+       "Fer"
+      ]
+     }
+    },
+    {
+     "id": "trappist_1f",
+     "nom": "TRAPPIST-1 f",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.0385,
+     "periode_j": 9.21,
+     "masse_Mterre": 1.04,
+     "rayon_Rterre": 1.05,
+     "gravite_g": 0.94,
+     "teq_K": 218,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "trappist_1g",
+     "nom": "TRAPPIST-1 g",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.0469,
+     "periode_j": 12.35,
+     "masse_Mterre": 1.32,
+     "rayon_Rterre": 1.13,
+     "gravite_g": 1.03,
+     "teq_K": 198,
+     "note": "",
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "g": 1.03,
+      "t": -60,
+      "atm": {
+       "N2": 40,
+       "CO2": 12
+      },
+      "respirable": "Non",
+      "zone_habitable": "Bord externe",
+      "jour": "Rotation synchrone.",
+      "particularites": [
+       "Surface glacée, densité faible : jusqu'à 20 % d'eau en masse",
+       "Les autres planètes TRAPPIST visibles plus grosses que la Lune"
+      ],
+      "catastrophes": [
+       "Geysers de glace",
+       "Effondrements de crevasses"
+      ],
+      "ressources": [
+       "Glace en quantité",
+       "Gaz carbonique"
+      ]
+     }
+    },
+    {
+     "id": "trappist_1h",
+     "nom": "TRAPPIST-1 h",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.0619,
+     "periode_j": 18.77,
+     "masse_Mterre": 0.33,
+     "rayon_Rterre": 0.76,
+     "gravite_g": 0.57,
+     "teq_K": 173,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "cancri_55",
+   "nom": "55 du Cancer",
+   "etoile": {
+    "type": "K0IV-V",
+    "teff_K": 5200,
+    "rayon_Rsol": 0.94,
+    "masse_Msol": 0.91
+   },
+   "distance_al": 41.0,
+   "ad_deg": 133.15,
+   "dec_deg": 28.33,
+   "xyz_al": [
+    -24.68,
+    26.33,
+    19.46
+   ],
+   "note": "Système à cinq planètes, étoile double.",
+   "planetes": [
+    {
+     "id": "cancri_55_e",
+     "nom": "55 Cancri e",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.0154,
+     "periode_j": 0.74,
+     "masse_Mterre": 8.0,
+     "rayon_Rterre": 1.88,
+     "gravite_g": 2.26,
+     "teq_K": 2000,
+     "note": "Monde de lave, atmosphère secondaire possible.",
+     "rethium": true
+    },
+    {
+     "id": "cancri_55_b",
+     "nom": "55 Cancri b",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 0.113,
+     "periode_j": 14.65,
+     "masse_min_Mterre": 264,
+     "rayon_estime_Rterre": 11.33,
+     "gravite_g_estimee": 2.06,
+     "teq_K": 700,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "cancri_55_c",
+     "nom": "55 Cancri c",
+     "statut": "confirmée",
+     "type": "géante de glaces / Neptune",
+     "a_UA": 0.237,
+     "periode_j": 44.4,
+     "masse_min_Mterre": 54,
+     "rayon_estime_Rterre": 5.95,
+     "gravite_g_estimee": 1.53,
+     "teq_K": 470,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "cancri_55_f",
+     "nom": "55 Cancri f",
+     "statut": "confirmée",
+     "type": "géante de glaces / Neptune",
+     "a_UA": 0.77,
+     "periode_j": 260,
+     "masse_min_Mterre": 47,
+     "rayon_estime_Rterre": 5.6,
+     "gravite_g_estimee": 1.5,
+     "teq_K": 260,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "cancri_55_d",
+     "nom": "55 Cancri d",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 5.9,
+     "periode_j": 5169,
+     "masse_min_Mterre": 1210,
+     "rayon_estime_Rterre": 12.5,
+     "gravite_g_estimee": 7.74,
+     "teq_K": 110,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "hd_40307",
+   "nom": "HD 40307",
+   "etoile": {
+    "type": "K2.5V",
+    "teff_K": 4950,
+    "rayon_Rsol": 0.72,
+    "masse_Msol": 0.77
+   },
+   "distance_al": 42.0,
+   "ad_deg": 88.52,
+   "dec_deg": -60.02,
+   "xyz_al": [
+    0.54,
+    20.98,
+    -36.38
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "hd_40307_b",
+     "nom": "HD 40307 b",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.047,
+     "periode_j": 4.31,
+     "masse_min_Mterre": 4.0,
+     "rayon_estime_Rterre": 2.14,
+     "gravite_g_estimee": 0.87,
+     "teq_K": 800,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "hd_40307_c",
+     "nom": "HD 40307 c",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.081,
+     "periode_j": 9.62,
+     "masse_min_Mterre": 6.6,
+     "rayon_estime_Rterre": 2.82,
+     "gravite_g_estimee": 0.83,
+     "teq_K": 600,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "hd_40307_d",
+     "nom": "HD 40307 d",
+     "statut": "confirmée",
+     "type": "géante de glaces / Neptune",
+     "a_UA": 0.134,
+     "periode_j": 20.4,
+     "masse_min_Mterre": 8.8,
+     "rayon_estime_Rterre": 3.31,
+     "gravite_g_estimee": 0.8,
+     "teq_K": 470,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "hd_40307_g",
+     "nom": "HD 40307 g",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.6,
+     "periode_j": 197.8,
+     "masse_min_Mterre": 7.1,
+     "rayon_estime_Rterre": 2.94,
+     "gravite_g_estimee": 0.82,
+     "teq_K": 230,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "upsilon_andromedae",
+   "nom": "Upsilon d'Andromède",
+   "etoile": {
+    "type": "F8V",
+    "teff_K": 6100,
+    "rayon_Rsol": 1.48,
+    "masse_Msol": 1.27
+   },
+   "distance_al": 44.0,
+   "ad_deg": 24.2,
+   "dec_deg": 41.4,
+   "xyz_al": [
+    30.1,
+    13.53,
+    29.1
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "ups_and_b",
+     "nom": "Upsilon Andromedae b",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 0.059,
+     "periode_j": 4.62,
+     "masse_min_Mterre": 219,
+     "rayon_estime_Rterre": 11.28,
+     "gravite_g_estimee": 1.72,
+     "teq_K": 1500,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "ups_and_c",
+     "nom": "Upsilon Andromedae c",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 0.83,
+     "periode_j": 241.3,
+     "masse_min_Mterre": 630,
+     "rayon_estime_Rterre": 11.79,
+     "gravite_g_estimee": 4.53,
+     "teq_K": 400,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "ups_and_d",
+     "nom": "Upsilon Andromedae d",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 2.53,
+     "periode_j": 1276,
+     "masse_min_Mterre": 1300,
+     "rayon_estime_Rterre": 12.5,
+     "gravite_g_estimee": 8.32,
+     "teq_K": 220,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "uma_47",
+   "nom": "47 de la Grande Ourse",
+   "etoile": {
+    "type": "G1V",
+    "teff_K": 5890,
+    "rayon_Rsol": 1.17,
+    "masse_Msol": 1.03
+   },
+   "distance_al": 46.0,
+   "ad_deg": 164.87,
+   "dec_deg": 40.43,
+   "xyz_al": [
+    -33.8,
+    9.14,
+    29.83
+   ],
+   "note": "Analogue du système solaire.",
+   "planetes": [
+    {
+     "id": "uma_47_b",
+     "nom": "47 UMa b",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 2.1,
+     "periode_j": 1078,
+     "masse_min_Mterre": 795,
+     "rayon_estime_Rterre": 12.0,
+     "gravite_g_estimee": 5.52,
+     "teq_K": 190,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "uma_47_c",
+     "nom": "47 UMa c",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 3.6,
+     "periode_j": 2391,
+     "masse_min_Mterre": 172,
+     "rayon_estime_Rterre": 11.22,
+     "gravite_g_estimee": 1.37,
+     "teq_K": 145,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "uma_47_d",
+     "nom": "47 UMa d",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 11.6,
+     "periode_j": 14002,
+     "masse_min_Mterre": 521,
+     "rayon_estime_Rterre": 11.66,
+     "gravite_g_estimee": 3.84,
+     "teq_K": 80,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "gj_1214",
+   "nom": "GJ 1214",
+   "etoile": {
+    "type": "M4.5V",
+    "teff_K": 3100,
+    "rayon_Rsol": 0.21,
+    "masse_Msol": 0.18
+   },
+   "distance_al": 47.8,
+   "ad_deg": 258.83,
+   "dec_deg": 4.96,
+   "xyz_al": [
+    -9.23,
+    -46.72,
+    4.13
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "gj_1214_b",
+     "nom": "GJ 1214 b",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.014,
+     "periode_j": 1.58,
+     "masse_Mterre": 8.2,
+     "rayon_Rterre": 2.74,
+     "gravite_g": 1.09,
+     "teq_K": 550,
+     "note": "Mini-Neptune à brume épaisse.",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "lhs_1140",
+   "nom": "LHS 1140",
+   "etoile": {
+    "type": "M4.5V",
+    "teff_K": 3100,
+    "rayon_Rsol": 0.21,
+    "masse_Msol": 0.18
+   },
+   "distance_al": 48.8,
+   "ad_deg": 11.25,
+   "dec_deg": -15.27,
+   "xyz_al": [
+    46.17,
+    9.18,
+    -12.85
+   ],
+   "note": "Naine rouge calme de la Baleine.",
+   "planetes": [
+    {
+     "id": "lhs_1140_c",
+     "nom": "LHS 1140 c",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.027,
+     "periode_j": 3.78,
+     "masse_Mterre": 1.9,
+     "rayon_Rterre": 1.27,
+     "gravite_g": 1.18,
+     "teq_K": 420,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "lhs_1140_b",
+     "nom": "LHS 1140 b",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.0946,
+     "periode_j": 24.74,
+     "masse_Mterre": 5.6,
+     "rayon_Rterre": 1.73,
+     "gravite_g": 1.87,
+     "teq_K": 226,
+     "note": "Monde-océan glacé possible (THALASSA ?).",
+     "rethium": false,
+     "fiche": {
+      "lore": "Candidat possible (THALASSA ?).",
+      "g": 1.87,
+      "t": -10,
+      "atm": {
+       "N2": 120,
+       "CO2": 15,
+       "O2": 4
+      },
+      "respirable": "Non",
+      "zone_habitable": "Oui",
+      "jour": "Rotation synchrone probable : « œil » d'océan liquide sous l'étoile, glace ailleurs.",
+      "particularites": [
+       "Monde-océan possible (densité faible, 2024)",
+       "Étoile très calme : rayonnement modéré"
+      ],
+      "catastrophes": [
+       "Tempêtes océaniques permanentes au point substellaire",
+       "Banquise instable"
+      ],
+      "ressources": [
+       "Eau liquide abondante",
+       "Sel"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "pegasi_51",
+   "nom": "51 de Pégase",
+   "etoile": {
+    "type": "G2IV",
+    "teff_K": 5770,
+    "rayon_Rsol": 1.24,
+    "masse_Msol": 1.11
+   },
+   "distance_al": 50.6,
+   "ad_deg": 344.37,
+   "dec_deg": 20.77,
+   "xyz_al": [
+    45.56,
+    -12.75,
+    17.94
+   ],
+   "note": "Première exoplanète autour d'une étoile type Soleil (1995).",
+   "planetes": [
+    {
+     "id": "pegasi_51_b",
+     "nom": "51 Pegasi b (Dimidium)",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 0.052,
+     "periode_j": 4.23,
+     "masse_min_Mterre": 150,
+     "rayon_estime_Rterre": 11.19,
+     "gravite_g_estimee": 1.2,
+     "teq_K": 1250,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "beta_pictoris",
+   "nom": "Bêta du Peintre",
+   "etoile": {
+    "type": "A6V",
+    "teff_K": 8050,
+    "rayon_Rsol": 1.5,
+    "masse_Msol": 1.8
+   },
+   "distance_al": 63.4,
+   "ad_deg": 86.82,
+   "dec_deg": -51.07,
+   "xyz_al": [
+    2.21,
+    39.78,
+    -49.32
+   ],
+   "note": "Étoile jeune (~20 Ma), immense disque de débris.",
+   "planetes": [
+    {
+     "id": "beta_pic_c",
+     "nom": "Bêta Pictoris c",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 2.7,
+     "periode_j": 1200,
+     "masse_Mterre": 2700,
+     "rayon_estime_Rterre": 12.5,
+     "gravite_g_estimee": 17.28,
+     "teq_K": 400,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "beta_pic_b",
+     "nom": "Bêta Pictoris b",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 10.0,
+     "periode_j": 8400,
+     "masse_Mterre": 3500,
+     "rayon_Rterre": 16.0,
+     "gravite_g": 13.67,
+     "teq_K": 1700,
+     "note": "Encore chaude de sa formation.",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "hd_189733",
+   "nom": "HD 189733",
+   "etoile": {
+    "type": "K1.5V",
+    "teff_K": 5050,
+    "rayon_Rsol": 0.76,
+    "masse_Msol": 0.81
+   },
+   "distance_al": 64.5,
+   "ad_deg": 300.18,
+   "dec_deg": 22.71,
+   "xyz_al": [
+    29.91,
+    -51.43,
+    24.9
+   ],
+   "note": "Étoile double du Petit Renard.",
+   "planetes": [
+    {
+     "id": "hd_189733_b",
+     "nom": "HD 189733 b",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 0.031,
+     "periode_j": 2.22,
+     "masse_Mterre": 359,
+     "rayon_Rterre": 12.7,
+     "gravite_g": 2.23,
+     "teq_K": 1200,
+     "note": "Pluie de verre latérale à 8 000 km/h.",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "toi_700",
+   "nom": "TOI-700",
+   "etoile": {
+    "type": "M2V",
+    "teff_K": 3480,
+    "rayon_Rsol": 0.42,
+    "masse_Msol": 0.42
+   },
+   "distance_al": 101.4,
+   "ad_deg": 97.1,
+   "dec_deg": -65.58,
+   "xyz_al": [
+    -5.18,
+    41.6,
+    -92.33
+   ],
+   "note": "Naine rouge calme de la Dorade.",
+   "planetes": [
+    {
+     "id": "toi_700_b",
+     "nom": "TOI-700 b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.068,
+     "periode_j": 9.98,
+     "masse_min_Mterre": 1.1,
+     "rayon_Rterre": 1.04,
+     "gravite_g_estimee": 1.02,
+     "teq_K": 415,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "toi_700_c",
+     "nom": "TOI-700 c",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.093,
+     "periode_j": 16.05,
+     "masse_min_Mterre": 7.5,
+     "rayon_Rterre": 2.65,
+     "gravite_g_estimee": 1.07,
+     "teq_K": 355,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "toi_700_e",
+     "nom": "TOI-700 e",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.134,
+     "periode_j": 27.8,
+     "masse_min_Mterre": 0.8,
+     "rayon_Rterre": 0.95,
+     "gravite_g_estimee": 0.89,
+     "teq_K": 270,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "toi_700_d",
+     "nom": "TOI-700 d",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.163,
+     "periode_j": 37.4,
+     "masse_min_Mterre": 1.7,
+     "rayon_Rterre": 1.14,
+     "gravite_g_estimee": 1.31,
+     "teq_K": 269,
+     "note": "Zone habitable, rayon terrestre.",
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "g": 1.31,
+      "t": -5,
+      "atm": {
+       "N2": 95,
+       "CO2": 6,
+       "O2": 1
+      },
+      "respirable": "Non",
+      "zone_habitable": "Oui",
+      "jour": "Rotation synchrone ; année de 37 jours.",
+      "particularites": [
+       "Taille terrestre, étoile calme",
+       "Lumière rouge, ciel sombre en plein jour"
+      ],
+      "catastrophes": [
+       "Rares éruptions stellaires",
+       "Tempêtes de terminateur"
+      ],
+      "ressources": [
+       "Eau probable",
+       "Silicates"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "k2_18",
+   "nom": "K2-18",
+   "etoile": {
+    "type": "M2.5V",
+    "teff_K": 3460,
+    "rayon_Rsol": 0.41,
+    "masse_Msol": 0.36
+   },
+   "distance_al": 124.0,
+   "ad_deg": 172.56,
+   "dec_deg": 7.59,
+   "xyz_al": [
+    -121.88,
+    15.92,
+    16.38
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "k2_18_c",
+     "nom": "K2-18 c",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.06,
+     "periode_j": 8.96,
+     "masse_min_Mterre": 5.6,
+     "rayon_estime_Rterre": 2.58,
+     "gravite_g_estimee": 0.84,
+     "teq_K": 360,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "k2_18_b",
+     "nom": "K2-18 b",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.143,
+     "periode_j": 32.94,
+     "masse_Mterre": 8.6,
+     "rayon_Rterre": 2.61,
+     "gravite_g": 1.26,
+     "teq_K": 255,
+     "note": "Monde « hycéen » possible : océan sous atmosphère d'hydrogène.",
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "g": 1.26,
+      "t": 10,
+      "atm": {
+       "H2": 800,
+       "CH4": 10,
+       "CO2": 10,
+       "H2O": 30
+      },
+      "respirable": "Non (hydrogène) — mais pression élevée vivable en scaphandre lourd",
+      "zone_habitable": "Oui",
+      "jour": "Rotation synchrone probable.",
+      "particularites": [
+       "Monde « hycéen » possible : océan global sous hydrogène",
+       "Pas de sol rocheux accessible en surface (hypothèse de jeu : îles de glace)"
+      ],
+      "catastrophes": [
+       "Houles géantes",
+       "Remontées de gaz"
+      ],
+      "ressources": [
+       "Méthane",
+       "Eau",
+       "Hydrogène"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "hr_8799",
+   "nom": "HR 8799",
+   "etoile": {
+    "type": "A5V",
+    "teff_K": 7430,
+    "rayon_Rsol": 1.34,
+    "masse_Msol": 1.5
+   },
+   "distance_al": 133.0,
+   "ad_deg": 346.87,
+   "dec_deg": 21.13,
+   "xyz_al": [
+    120.81,
+    -28.18,
+    47.94
+   ],
+   "note": "Quatre géantes photographiées directement.",
+   "planetes": [
+    {
+     "id": "hr_8799_e",
+     "nom": "HR 8799 e",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 16.4,
+     "periode_j": 18000,
+     "masse_Mterre": 3000,
+     "rayon_estime_Rterre": 12.5,
+     "gravite_g_estimee": 19.2,
+     "teq_K": 1150,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "hr_8799_d",
+     "nom": "HR 8799 d",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 27.0,
+     "periode_j": 37000,
+     "masse_Mterre": 3000,
+     "rayon_estime_Rterre": 12.5,
+     "gravite_g_estimee": 19.2,
+     "teq_K": 1100,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "hr_8799_c",
+     "nom": "HR 8799 c",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 42.0,
+     "periode_j": 82000,
+     "masse_Mterre": 3000,
+     "rayon_estime_Rterre": 12.5,
+     "gravite_g_estimee": 19.2,
+     "teq_K": 1100,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "hr_8799_b",
+     "nom": "HR 8799 b",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 68.0,
+     "periode_j": 165000,
+     "masse_Mterre": 2200,
+     "rayon_estime_Rterre": 12.5,
+     "gravite_g_estimee": 14.08,
+     "teq_K": 900,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "hd_188753",
+   "nom": "HD 188753",
+   "etoile": {
+    "type": "K0V (triple)",
+    "teff_K": 5750,
+    "rayon_Rsol": 1.1,
+    "masse_Msol": 1.06
+   },
+   "distance_al": 149.0,
+   "ad_deg": 298.9,
+   "dec_deg": 41.87,
+   "xyz_al": [
+    53.62,
+    -97.14,
+    99.45
+   ],
+   "note": "Système triple : trois soleils dans le ciel.",
+   "planetes": [
+    {
+     "id": "hd_188753_ab",
+     "nom": "HD 188753 Ab",
+     "statut": "contestée",
+     "type": "géante gazeuse",
+     "a_UA": 0.045,
+     "periode_j": 3.35,
+     "masse_Mterre": 362,
+     "rayon_estime_Rterre": 11.46,
+     "gravite_g_estimee": 2.76,
+     "teq_K": 1300,
+     "note": "Annoncée en 2005, non confirmée depuis.",
+     "rethium": false,
+     "fiche": {
+      "lore": "Planète contestée : sur place, une géante chaude bien réelle.",
+      "g": 2.4,
+      "t": 1000,
+      "atm": {
+       "H2": 900,
+       "He": 300,
+       "CH4": 20
+      },
+      "respirable": "Non",
+      "zone_habitable": "Non",
+      "jour": "Trois soleils : jamais de vraie nuit.",
+      "particularites": [
+       "Jupiter chaud : on ne s'y pose pas, on y plonge en sonde",
+       "Ciel à trois soleils"
+      ],
+      "catastrophes": [
+       "Vents supersoniques",
+       "Pluies de silicates"
+      ],
+      "ressources": [
+       "Hélium-3 (écopage)",
+       "Hydrogène"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "hd_209458",
+   "nom": "HD 209458",
+   "etoile": {
+    "type": "G0V",
+    "teff_K": 6070,
+    "rayon_Rsol": 1.16,
+    "masse_Msol": 1.12
+   },
+   "distance_al": 157.0,
+   "ad_deg": 330.79,
+   "dec_deg": 18.88,
+   "xyz_al": [
+    129.66,
+    -72.5,
+    50.8
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "hd_209458_b",
+     "nom": "HD 209458 b (Osiris)",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 0.047,
+     "periode_j": 3.52,
+     "masse_Mterre": 219,
+     "rayon_Rterre": 15.1,
+     "gravite_g": 0.96,
+     "teq_K": 1450,
+     "note": "S'évapore : nuage d'hydrogène en queue.",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "kepler_16",
+   "nom": "Kepler-16",
+   "etoile": {
+    "type": "K+M (binaire)",
+    "teff_K": 4450,
+    "rayon_Rsol": 0.65,
+    "masse_Msol": 0.69
+   },
+   "distance_al": 245.0,
+   "ad_deg": 289.08,
+   "dec_deg": 51.76,
+   "xyz_al": [
+    49.57,
+    -143.31,
+    192.43
+   ],
+   "note": "Deux soleils : couchers doubles.",
+   "planetes": [
+    {
+     "id": "kepler_16_b",
+     "nom": "Kepler-16 b",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 0.705,
+     "periode_j": 228.8,
+     "masse_Mterre": 105,
+     "rayon_Rterre": 8.4,
+     "gravite_g": 1.49,
+     "teq_K": 200,
+     "note": "Planète circumbinaire (« Tatooine »).",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "kepler_1649",
+   "nom": "Kepler-1649",
+   "etoile": {
+    "type": "M5V",
+    "teff_K": 3240,
+    "rayon_Rsol": 0.23,
+    "masse_Msol": 0.2
+   },
+   "distance_al": 301.0,
+   "ad_deg": 291.0,
+   "dec_deg": 41.0,
+   "xyz_al": [
+    81.41,
+    -212.08,
+    197.47
+   ],
+   "note": "Coordonnées approchées.",
+   "planetes": [
+    {
+     "id": "kepler_1649_b",
+     "nom": "Kepler-1649 b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.051,
+     "periode_j": 8.69,
+     "masse_min_Mterre": 1.0,
+     "rayon_Rterre": 1.02,
+     "gravite_g_estimee": 0.96,
+     "teq_K": 480,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "kepler_1649_c",
+     "nom": "Kepler-1649 c",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.083,
+     "periode_j": 19.54,
+     "masse_min_Mterre": 1.2,
+     "rayon_Rterre": 1.06,
+     "gravite_g_estimee": 1.07,
+     "teq_K": 234,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "kepler_186",
+   "nom": "Kepler-186",
+   "etoile": {
+    "type": "M1V",
+    "teff_K": 3790,
+    "rayon_Rsol": 0.52,
+    "masse_Msol": 0.54
+   },
+   "distance_al": 579.0,
+   "ad_deg": 298.65,
+   "dec_deg": 43.95,
+   "xyz_al": [
+    199.86,
+    -365.81,
+    401.84
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "kepler_186_b",
+     "nom": "Kepler-186 b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.038,
+     "periode_j": 3.89,
+     "masse_min_Mterre": 1.2,
+     "rayon_Rterre": 1.07,
+     "gravite_g_estimee": 1.05,
+     "teq_K": 580,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "kepler_186_c",
+     "nom": "Kepler-186 c",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.057,
+     "periode_j": 7.27,
+     "masse_min_Mterre": 1.9,
+     "rayon_Rterre": 1.25,
+     "gravite_g_estimee": 1.22,
+     "teq_K": 470,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "kepler_186_d",
+     "nom": "Kepler-186 d",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.086,
+     "periode_j": 13.34,
+     "masse_min_Mterre": 2.5,
+     "rayon_Rterre": 1.39,
+     "gravite_g_estimee": 1.29,
+     "teq_K": 380,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "kepler_186_e",
+     "nom": "Kepler-186 e",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.12,
+     "periode_j": 22.41,
+     "masse_min_Mterre": 2.2,
+     "rayon_Rterre": 1.33,
+     "gravite_g_estimee": 1.24,
+     "teq_K": 320,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "kepler_186_f",
+     "nom": "Kepler-186 f",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.43,
+     "periode_j": 129.9,
+     "masse_min_Mterre": 1.5,
+     "rayon_Rterre": 1.17,
+     "gravite_g_estimee": 1.1,
+     "teq_K": 188,
+     "note": "Première planète de taille terrestre en zone habitable (2014).",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "kepler_22",
+   "nom": "Kepler-22",
+   "etoile": {
+    "type": "G5V",
+    "teff_K": 5520,
+    "rayon_Rsol": 0.98,
+    "masse_Msol": 0.97
+   },
+   "distance_al": 635.0,
+   "ad_deg": 289.22,
+   "dec_deg": 47.88,
+   "xyz_al": [
+    140.2,
+    -402.15,
+    471.01
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "kepler_22_b",
+     "nom": "Kepler-22 b",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.85,
+     "periode_j": 289.9,
+     "masse_min_Mterre": 9.1,
+     "rayon_Rterre": 2.1,
+     "gravite_g_estimee": 2.06,
+     "teq_K": 262,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "kepler_62",
+   "nom": "Kepler-62",
+   "etoile": {
+    "type": "K2V",
+    "teff_K": 4925,
+    "rayon_Rsol": 0.64,
+    "masse_Msol": 0.69
+   },
+   "distance_al": 990.0,
+   "ad_deg": 283.21,
+   "dec_deg": 45.35,
+   "xyz_al": [
+    158.99,
+    -677.34,
+    704.3
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "kepler_62_b",
+     "nom": "Kepler-62 b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.056,
+     "periode_j": 5.71,
+     "masse_min_Mterre": 2.1,
+     "rayon_Rterre": 1.31,
+     "gravite_g_estimee": 1.22,
+     "teq_K": 750,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "kepler_62_c",
+     "nom": "Kepler-62 c",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.093,
+     "periode_j": 12.44,
+     "masse_min_Mterre": 0.1,
+     "rayon_Rterre": 0.54,
+     "gravite_g_estimee": 0.34,
+     "teq_K": 580,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "kepler_62_d",
+     "nom": "Kepler-62 d",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.12,
+     "periode_j": 18.16,
+     "masse_min_Mterre": 5.5,
+     "rayon_Rterre": 1.95,
+     "gravite_g_estimee": 1.45,
+     "teq_K": 510,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "kepler_62_e",
+     "nom": "Kepler-62 e",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.427,
+     "periode_j": 122.4,
+     "masse_min_Mterre": 4.5,
+     "rayon_Rterre": 1.61,
+     "gravite_g_estimee": 1.74,
+     "teq_K": 270,
+     "note": "",
+     "rethium": true
+    },
+    {
+     "id": "kepler_62_f",
+     "nom": "Kepler-62 f",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.718,
+     "periode_j": 267.3,
+     "masse_min_Mterre": 2.8,
+     "rayon_Rterre": 1.41,
+     "gravite_g_estimee": 1.41,
+     "teq_K": 208,
+     "note": "",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "kepler_442",
+   "nom": "Kepler-442",
+   "etoile": {
+    "type": "K1V",
+    "teff_K": 4400,
+    "rayon_Rsol": 0.6,
+    "masse_Msol": 0.61
+   },
+   "distance_al": 1206.0,
+   "ad_deg": 285.36,
+   "dec_deg": 39.28,
+   "xyz_al": [
+    247.27,
+    -900.17,
+    763.53
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "kepler_442b",
+     "nom": "Kepler-442 b",
+     "statut": "confirmée",
+     "type": "rocheuse",
+     "a_UA": 0.409,
+     "periode_j": 112.3,
+     "masse_min_Mterre": 2.3,
+     "rayon_Rterre": 1.34,
+     "gravite_g_estimee": 1.28,
+     "teq_K": 233,
+     "note": "Parmi les mondes les plus propices connus.",
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "g": 1.3,
+      "t": -2,
+      "atm": {
+       "N2": 110,
+       "O2": 8,
+       "CO2": 1.5
+      },
+      "respirable": "Non (O₂ partiel insuffisant)",
+      "zone_habitable": "Oui",
+      "jour": "Rotation libre probable : jours et nuits.",
+      "particularites": [
+       "Super-Terre : gravité forte, endurance réduite",
+       "Lumière orangée d'une naine K"
+      ],
+      "catastrophes": [
+       "Tempêtes de glace",
+       "Coulées de boue au dégel"
+      ],
+      "ressources": [
+       "Eau",
+       "Métaux"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "wasp_12",
+   "nom": "WASP-12",
+   "etoile": {
+    "type": "F9V",
+    "teff_K": 6300,
+    "rayon_Rsol": 1.6,
+    "masse_Msol": 1.4
+   },
+   "distance_al": 1400.0,
+   "ad_deg": 97.64,
+   "dec_deg": 29.67,
+   "xyz_al": [
+    -161.72,
+    1205.65,
+    693.01
+   ],
+   "note": "",
+   "planetes": [
+    {
+     "id": "wasp_12_b",
+     "nom": "WASP-12 b",
+     "statut": "confirmée",
+     "type": "géante gazeuse",
+     "a_UA": 0.023,
+     "periode_j": 1.09,
+     "masse_Mterre": 467,
+     "rayon_Rterre": 21.3,
+     "gravite_g": 1.03,
+     "teq_K": 2580,
+     "note": "Dévorée par son étoile, en forme d'œuf.",
+     "rethium": true
+    }
+   ]
+  },
+  {
+   "id": "kepler_452",
+   "nom": "Kepler-452",
+   "etoile": {
+    "type": "G2V",
+    "teff_K": 5760,
+    "rayon_Rsol": 1.11,
+    "masse_Msol": 1.04
+   },
+   "distance_al": 1800.0,
+   "ad_deg": 296.0,
+   "dec_deg": 44.28,
+   "xyz_al": [
+    564.92,
+    -1158.26,
+    1256.7
+   ],
+   "note": "« Cousine de la Terre ».",
+   "planetes": [
+    {
+     "id": "kepler_452_b",
+     "nom": "Kepler-452 b",
+     "statut": "confirmée",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 1.046,
+     "periode_j": 384.8,
+     "masse_min_Mterre": 5.0,
+     "rayon_Rterre": 1.63,
+     "gravite_g_estimee": 1.88,
+     "teq_K": 265,
+     "note": "Année de 385 jours autour d'une étoile type Soleil.",
+     "rethium": true
+    }
+   ]
+  }
+ ],
+ "totaux": {
+  "systemes": 45,
+  "planetes": 120,
+  "fiches_detaillees": 13,
+  "envahies_rethium": 107
+ }
+}

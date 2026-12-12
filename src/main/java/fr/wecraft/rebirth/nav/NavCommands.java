@@ -28,6 +28,15 @@ public final class NavCommands {
     private static final SuggestionProvider<CommandSourceStack> DIRS = (c, b) ->
             SharedSuggestionProvider.suggest(new String[] {"north", "south", "east", "west", "up", "down"}, b);
 
+    private static int loadCatalog(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, String path, String label) {
+        NavCatalog cat = NavCatalog.loadResource(path);
+        if (cat.systems.isEmpty()) return fail(c, Component.literal("Catalogue illisible : " + path));
+        Navigation.setCatalog(cat, true);
+        ShipMotion.reset();
+        MeridianNav.changed();
+        return ok(c, Component.literal("Catalogue chargé : " + label + ". Le Meridian est dans « " + Navigation.currentSystem().name + " »."));
+    }
+
     private static int galaxy(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, int count, long seed) {
         NavCatalog cat = Navigation.catalog().copy();
         int n = cat.generateGalaxy(count, seed, Navigation.time());
@@ -93,6 +102,9 @@ public final class NavCommands {
                                 .executes(c -> galaxy(c, IntegerArgumentType.getInteger(c, "nombre"), System.currentTimeMillis()))
                                 .then(Commands.argument("graine", com.mojang.brigadier.arguments.LongArgumentType.longArg())
                                         .executes(c -> galaxy(c, IntegerArgumentType.getInteger(c, "nombre"), com.mojang.brigadier.arguments.LongArgumentType.getLong(c, "graine")))))))
+                        .then(Commands.literal("catalogue")
+                                .then(Commands.literal("reel").executes(c -> loadCatalog(c, NavCatalog.DEFAULT_RESOURCE, "galaxie réelle (45 systèmes, 120 planètes)")))
+                                .then(Commands.literal("ancien").executes(c -> loadCatalog(c, "/data/rebirth/nav/ancien.json", "ancien catalogue (systèmes de fiction)"))))
                         // Meridian mobile
                         .then(Commands.literal("vol")
                                 .executes(c -> ok(c, Component.literal(String.format(Locale.ROOT, "Vitesse %.1f b/s (consigne %d %%), cap %.0f°, virage %+.2f°/s. %s",
