@@ -67,11 +67,11 @@ public final class Navigation {
     // =================================================================== état
 
     @Nullable
-    @Nullable
     static NavState stateOrNull() {
         return state;
     }
 
+    @Nullable
     public static NavCatalog catalogOrNull() {
         return catalog;
     }
