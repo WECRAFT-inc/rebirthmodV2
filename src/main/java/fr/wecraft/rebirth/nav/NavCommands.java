@@ -28,6 +28,14 @@ public final class NavCommands {
     private static final SuggestionProvider<CommandSourceStack> DIRS = (c, b) ->
             SharedSuggestionProvider.suggest(new String[] {"north", "south", "east", "west", "up", "down"}, b);
 
+    private static int galaxy(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, int count, long seed) {
+        NavCatalog cat = Navigation.catalog().copy();
+        int n = cat.generateGalaxy(count, seed, Navigation.time());
+        Navigation.setCatalog(cat, true);
+        MeridianNav.changed();
+        return ok(c, Component.literal(n + " systèmes générés (graine " + seed + "), visibles sur la carte interstellaire."));
+    }
+
     private static int orbits(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, boolean echelle) {
         NavCatalog cat = Navigation.catalog().copy();
         int n = cat.addOrbits(Navigation.time(), echelle);
@@ -69,6 +77,10 @@ public final class NavCommands {
                         .then(Commands.literal("orbites")
                                 .executes(c -> orbits(c, false))
                                 .then(Commands.literal("echelle").executes(c -> orbits(c, true))))
+                        .then(Commands.literal("galaxie").then(Commands.literal("generer").then(Commands.argument("nombre", IntegerArgumentType.integer(1, 500))
+                                .executes(c -> galaxy(c, IntegerArgumentType.getInteger(c, "nombre"), System.currentTimeMillis()))
+                                .then(Commands.argument("graine", com.mojang.brigadier.arguments.LongArgumentType.longArg())
+                                        .executes(c -> galaxy(c, IntegerArgumentType.getInteger(c, "nombre"), com.mojang.brigadier.arguments.LongArgumentType.getLong(c, "graine")))))))
                         // Meridian mobile
                         .then(Commands.literal("vol")
                                 .executes(c -> ok(c, Component.literal(String.format(Locale.ROOT, "Vitesse %.1f b/s (consigne %d %%), cap %.0f°, virage %+.2f°/s. %s",

@@ -198,6 +198,78 @@ public final class NavCatalog {
         return n;
     }
 
+    /**
+     * Génère des systèmes procéduraux autour de la galaxie existante (graine reproductible) : étoile de type et de
+     * couleur variés, 1 à 8 planètes en orbite (rocheuses près de l'étoile, géantes et glaces plus loin), noms
+     * de catalogue. Les planètes mènent à la dimension générique (rethium) tant qu'aucune n'est assignée.
+     * Renvoie le nombre de systèmes ajoutés.
+     */
+    public int generateGalaxy(int count, long seed, double t) {
+        java.util.Random r = new java.util.Random(seed);
+        String[][] stars = {{"naine rouge", "#ff9a6a", "1400"}, {"naine orange", "#ffc070", "1800"}, {"jaune", "#fff0c0", "2400"},
+                {"blanche", "#f4f6ff", "2800"}, {"géante bleue", "#a8c4ff", "4200"}, {"géante rouge", "#ff7a50", "5200"}};
+        String[] inner = {"rocky_grey", "rocky_dark", "lava", "desert_red", "io", "toxic_yellow"},
+                mid = {"earth", "ocean", "ocean_cold", "tidal", "titan", "desert_red"},
+                outer = {"gas_orange", "gas_pale", "gas_purple", "gas_blue", "ice_white", "ice_blue", "ice_cyan", "ice_grey"};
+        String[] prefix = {"HD", "Gliese", "Kepler", "TOI", "Wolf", "Ross", "LHS", "GJ", "Lacaille", "Struve"};
+        double au = Math.max(1, ship.cruise) * 1800.0;
+        double minX = 0, maxX = 0, minY = 0, maxY = 0;
+        for (StarSystem s : systems) { minX = Math.min(minX, s.x); maxX = Math.max(maxX, s.x); minY = Math.min(minY, s.y); maxY = Math.max(maxY, s.y); }
+        double span = Math.max(30, Math.max(maxX - minX, maxY - minY)) * 1.6;
+        int added = 0;
+        for (int i = 0; i < count * 20 && added < count; i++) {
+            double x = (minX + maxX) / 2 + (r.nextDouble() - 0.5) * span, y = (minY + maxY) / 2 + (r.nextDouble() - 0.5) * span;
+            double nearest = Double.MAX_VALUE;
+            for (StarSystem s : systems) nearest = Math.min(nearest, Math.hypot(s.x - x, s.y - y));
+            // ni trop près d'un autre système, ni hors de portée de saut
+            if (nearest < 2.5 || nearest > jump.maxLy * 0.9) continue;
+            String[] st = stars[r.nextInt(stars.length)];
+            StarSystem s = new StarSystem();
+            String num = prefix[r.nextInt(prefix.length)] + " " + (100 + r.nextInt(900));
+            s.id = num.toLowerCase(java.util.Locale.ROOT).replace(' ', '_') + "_" + added;
+            s.name = num;
+            s.star = st[0];
+            s.color = st[1];
+            s.description = "Système généré : étoile " + st[0] + ".";
+            s.x = Math.round(x * 10) / 10.0;
+            s.y = Math.round(y * 10) / 10.0;
+            Sun sun = new Sun();
+            sun.name = num;
+            sun.color = st[1];
+            sun.size = Double.parseDouble(st[2]);
+            sun.pos = new double[] {0, 100, -au * 0.6};
+            s.suns.add(sun);
+            int n = 1 + r.nextInt(8);
+            double radius = au * (0.35 + r.nextDouble() * 0.2);
+            for (int k = 0; k < n; k++) {
+                Planet p = new Planet();
+                p.id = s.id + "_" + (char) ('b' + k);
+                p.name = num + " " + (char) ('b' + k);
+                double rel = radius / au;
+                String[] pool = rel < 0.7 ? inner : rel < 2 ? mid : outer;
+                p.style = pool[r.nextInt(pool.length)];
+                p.size = p.style.startsWith("gas") ? 700 + r.nextInt(900) : 180 + r.nextInt(420);
+                p.ring = p.style.startsWith("gas") && r.nextInt(3) == 0;
+                p.atmosphere = p.style.startsWith("gas") || p.style.startsWith("ocean") || p.style.equals("earth") ? "#9cc8ff" : p.style.startsWith("lava") ? "#ff9a50" : "#c8c8d0";
+                p.spin = 0.2 + r.nextDouble() * 0.6;
+                Orbit o = new Orbit();
+                o.center = sun.pos.clone();
+                o.radius = radius;
+                o.periodHours = 48 * Math.pow(radius / au, 1.5);
+                o.phase = r.nextDouble() * 360;
+                o.incl = (r.nextDouble() - 0.5) * 6;
+                p.orbit = o;
+                p.pos = o.at(t);
+                s.planets.add(p);
+                radius *= 1.4 + r.nextDouble() * 0.6;
+            }
+            systems.add(s);
+            added++;
+        }
+        sanitize();
+        return added;
+    }
+
     private static Sun nearestSun(StarSystem s, double[] pos) {
         Sun best = s.suns.get(0);
         double bd = Double.MAX_VALUE;
