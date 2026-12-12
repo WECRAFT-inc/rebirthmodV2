@@ -729,7 +729,8 @@ public final class Navigation {
             AABB b = SableCompat.bounds(sub);
             if (id == null || b == null || !cur.equals(state.stranded.get(id.toString()))) continue;
             for (Entity on : deep.getEntities((Entity) null, b.inflate(2), Entity::isAlive)) unstrand(on.getUUID());
-            if (SableCompat.warp(sub, space, b.getCenter())) {
+            // Positions de l'espace profond = repère du système : on les replace autour du Meridian mobile
+            if (SableCompat.warp(sub, space, ShipMotion.world(b.getCenter().x, b.getCenter().y, b.getCenter().z))) {
                 unstrand(id);
                 cooldown.put(id, now + COOLDOWN_TICKS);
                 RebirthMod.LOGGER.info("Navette « {} » récupérée dans l'espace profond", SableCompat.name(sub));
@@ -744,13 +745,18 @@ public final class Navigation {
         }
         for (Entity ent : back) {
             unstrand(ent.getUUID());
-            send(ent, space, ent.position(), now);
+            send(ent, space, ShipMotion.world(ent.getX(), ent.getY(), ent.getZ()), now);
             if (ent instanceof ServerPlayer pl) pl.displayClientMessage(Component.translatable("nav.rebirth.rescued", currentSystem().name).withStyle(ChatFormatting.AQUA), false);
         }
     }
 
     /** Point de sortie dans l'espace, juste au-dessus de l'atmosphère de la planète. */
     private static Vec3 exitPoint(@Nullable NavCatalog.Planet p, Vec3 from) {
+        return exitPoint(p, from, true);
+    }
+
+    /** framed : sortie dans l'espace du Meridian mobile ; sinon dans la dimension d'attente (positions du catalogue). */
+    private static Vec3 exitPoint(@Nullable NavCatalog.Planet p, Vec3 from, boolean framed) {
         if (p == null) {
             NavCatalog.Ship s = catalog().ship;
             return new Vec3(s.x + from.x * 0.2, s.y + 40, s.z + 600 + from.z * 0.2);
@@ -758,9 +764,10 @@ public final class Navigation {
         double half = p.size * 0.5;
         double dx = Math.max(-half, Math.min(half, from.x));
         double dz = Math.max(-half, Math.min(half, from.z));
-        // Sortie au-dessus de la planète, là où elle se trouve maintenant autour du Meridian mobile
-        Vec3 c = ShipMotion.world(p.posAt(time()));
-        Vec3 off = ShipFrame.rotY(new Vec3(dx, 0, dz), -ShipMotion.yaw());
+        // Sortie au-dessus de la planète, là où elle se trouve maintenant (autour du Meridian mobile si framed)
+        double[] q = p.posAt(time());
+        Vec3 c = framed ? ShipMotion.world(q) : new Vec3(q[0], q[1], q[2]);
+        Vec3 off = framed ? ShipFrame.rotY(new Vec3(dx, 0, dz), -ShipMotion.yaw()) : new Vec3(dx, 0, dz);
         return new Vec3(c.x + off.x, c.y + p.size * (0.5 + ATMOSPHERE_MARGIN) + 30, c.z + off.z);
     }
 
@@ -795,7 +802,7 @@ public final class Navigation {
                     // Tout ce qui est à bord reste du même système.
                     for (Entity on : level.getEntities((Entity) null, b.inflate(2), Entity::isAlive)) strand(on.getUUID(), lost);
                 } else unstrand(id);
-                if (SableCompat.warp(sub, lost != null ? deep : space, exitPoint(p, b.getCenter()))) {
+                if (SableCompat.warp(sub, lost != null ? deep : space, exitPoint(p, b.getCenter(), lost == null))) {
                     cooldown.put(id, now + COOLDOWN_TICKS);
                     rethiumSince.remove(id);
                     if (lost != null) RebirthMod.LOGGER.info("Navette « {} » : le vaisseau a quitté {}, sortie dans l'espace profond", SableCompat.name(sub), lost.id);
@@ -811,7 +818,7 @@ public final class Navigation {
                 rethiumSince.remove(ent.getUUID());
                 if (lost != null) {
                     strand(ent.getUUID(), lost);
-                    send(ent, deep, exitPoint(anyPlanet(dim, ent.getUUID()), ent.position()), now);
+                    send(ent, deep, exitPoint(anyPlanet(dim, ent.getUUID()), ent.position(), false), now);
                     if (ent instanceof ServerPlayer pl) pl.sendSystemMessage(Component.translatable("nav.rebirth.stranded", lost.name).withStyle(ChatFormatting.GOLD));
                     continue;
                 }
