@@ -58,7 +58,7 @@ public class GiantRenderer<T extends GiantCoreBlockEntity> implements BlockEntit
         pose.translate(-o[0], -o[1], -o[2]);
     }
 
-    private static void box(VertexConsumer vc, PoseStack.Pose p, BoxModel.El e, int light, float r, float g, float b) {
+    public static void box(VertexConsumer vc, PoseStack.Pose p, BoxModel.El e, int light, float r, float g, float b) {
         float x0 = e.from[0], y0 = e.from[1], z0 = e.from[2], x1 = e.to[0], y1 = e.to[1], z1 = e.to[2];
         face(vc, p, e, "north", new float[] {x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0}, 0, 0, -1, light, r, g, b);
         face(vc, p, e, "south", new float[] {x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1}, 0, 0, 1, light, r, g, b);

@@ -87,6 +87,7 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         if (eva) {
             helmet.copyFrom(m.head); helmet.render(pose, vc, light, ov);
             plss.copyFrom(m.body); plss.render(pose, vc, light, ov);
+            SuitGear.render(pose, buffers, light, m, suit);
             return;
         }
         if (UniformPainter.cap(t)) for (ModelPart part : new ModelPart[] {crown, band, visor}) { part.copyFrom(m.head); part.render(pose, vc, light, ov); }
