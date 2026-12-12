@@ -108,6 +108,7 @@ public final class ModItems {
     public static final DeferredItem<Item> EXOTITE = ITEMS.registerItem("exotite", p -> new Item(p.rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final DeferredItem<BlockItem> CARD_READER_UNLINKED = ITEMS.registerSimpleBlockItem("card_reader_unlinked", ModBlocks.CARD_READER_UNLINKED);
     public static final DeferredItem<BlockItem> CARD_READER_MANAGED = ITEMS.registerSimpleBlockItem("card_reader_managed", ModBlocks.CARD_READER_MANAGED);
+    public static final DeferredItem<Item> CARD_HOLDER = ITEMS.registerItem("card_holder", fr.wecraft.rebirth.door.reader.CardHolderItem::new);
     public static final DeferredItem<Item> ACCESS_CARD = ITEMS.registerItem("access_card", p -> new fr.wecraft.rebirth.door.reader.AccessCardItem(p.stacksTo(16)));
     public static final DeferredItem<BlockItem> LIGHT_SWITCH = ITEMS.registerSimpleBlockItem("light_switch", ModBlocks.LIGHT_SWITCH);
     public static final DeferredItem<BlockItem> EXTERIOR_SHUTTER = ITEMS.registerSimpleBlockItem("exterior_shutter", ModBlocks.EXTERIOR_SHUTTER);

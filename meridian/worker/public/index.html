@@ -212,7 +212,10 @@ svg .hit:hover{filter:brightness(1.45)}
 .code.ok{border:1px solid var(--ok);color:var(--ok)}
 .mw-pad{padding:12px;overflow:auto;height:100%;box-sizing:border-box}
 .mw-deny{border:1px solid var(--red);padding:14px;margin-top:6px}.mw-deny b{color:var(--red);letter-spacing:.12em;text-transform:uppercase}
-.ejcode{width:130px;font-family:var(--mono,monospace);letter-spacing:.25em;text-align:center}
+.ejcode{width:130px;font-family:var(--mono,monospace);letter-spacing:.25em;text-align:center;-webkit-text-security:disc}
+.ejwrap{display:inline-flex;flex-direction:column;gap:4px;align-items:stretch}
+.ejpad{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:130px}
+.ejpad .kp{padding:3px 0;min-width:0;font-family:var(--mono,monospace)}
 .gauge{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-bottom:12px}
 .gauge div{border:1px solid var(--ln);padding:8px 10px;background:rgba(3,8,12,.35)}
 .gauge span{display:block;font-size:10px;letter-spacing:.16em;color:var(--mu);text-transform:uppercase}
@@ -4477,7 +4480,12 @@ PAGE.procs = () => {
 };
 const EJ_STATE = { attached: ["ok", "Arrimée"], ejecting: ["red", "Séquence en cours"], drifting: ["amb", "En dérive"], ejected: ["gone", "Détruite"] };
 function ejState(s) { const [c, l] = EJ_STATE[s.state] || EJ_STATE.attached; return `<span class="st ${c}">${l}</span>${s.state === "drifting" && s.removeAt ? ` <span class="m dim" style="font-size:11.5px">destruction dans <span data-cdm="${s.removeAt}">--:--</span></span>` : ""}`; }
-function codeInput(id, dis) { return `<input type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="6 chiffres" id="ejc-${esc(id)}" class="ejcode"${dis ? " disabled" : ""}>`; }
+/* Saisie des codes : champ masqué + pavé numérique cliquable. Dans l'ordinateur en jeu (navigateur intégré), le
+   clavier n'atteint pas toujours les champs mot de passe : le pavé marche à la souris partout. */
+function codeInput(id, dis) {
+  const k = d => `<button class="b sm kp" data-fn="ejKey" data-arg="${esc(id)}|${d}"${dis ? " disabled" : ""}>${d}</button>`;
+  return `<span class="ejwrap"><input type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="6 chiffres" id="ejc-${esc(id)}" class="ejcode"${dis ? " disabled" : ""}><span class="ejpad">${["1","2","3","4","5","6","7","8","9","⌫","0","C"].map(k).join("")}</span></span>`;
+}
 function procsUrgence() {
   const active = V.procs.filter(p => p.status === "wait" || p.status === "countdown" || p.status === "running");
   const secs = Object.values(V.sections).filter(s => s.eject);
@@ -5503,6 +5511,14 @@ PAGE.energy = () => {
 };
 PAGE.orga = orgaPage;
 Object.assign(FN, orgaFns());
+FN.ejKey = (el) => {
+  const [id, k] = el.dataset.arg.split("|");
+  const inp = document.getElementById("ejc-" + id);
+  if (!inp || inp.disabled) return;
+  if (k === "⌫") inp.value = inp.value.slice(0, -1);
+  else if (k === "C") inp.value = "";
+  else if (inp.value.length < 6) inp.value += k;
+};
 FN.ejStart = (el) => { act({ type: "proc.eject.start", section: el.dataset.arg, code: (document.getElementById("ejc-" + el.dataset.arg) || {}).value || "" }, "Premier code accepté : il faut maintenant celui d’un second officier."); };
 FN.ejConfirm = (el) => { act({ type: "proc.confirm", id: el.dataset.arg, code: (document.getElementById("ejc-" + el.dataset.arg) || {}).value || "" }, "Second code accepté : séquence d’éjection engagée."); };
 FN.ejCancel = (el) => { act({ type: "proc.cancel", id: el.dataset.arg, code: (document.getElementById("ejc-" + el.dataset.arg) || {}).value || "" }, "Éjection annulée."); };

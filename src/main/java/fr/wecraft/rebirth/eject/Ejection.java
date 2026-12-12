@@ -632,20 +632,38 @@ public final class Ejection {
     }
 
     /** Garde chargés les tronçons (3 × 3) autour de la pièce en dérive, et suit son déplacement. */
+    /**
+     * Rayon (en tronçons) à garder chargé autour de la pièce : toute son emprise plus une marge. Une grosse structure
+     * qui déborde sur des tronçons non chargés est figée par le moteur physique (ni mouvement, ni dérive).
+     */
+    static int loadRadius(Zone z) {
+        int half = Math.max(z.max.getX() - z.min.getX(), z.max.getZ() - z.min.getZ()) / 2 + 1;
+        return Math.min(12, (half + 15) / 16 + 1);
+    }
+
     static void keepLoaded(ServerLevel lvl, Zone z, Vec3 at) {
         long c = net.minecraft.world.level.ChunkPos.asLong(BlockPos.containing(at));
         if (c == z.forced) return;
         release(lvl, z);
-        int cx = net.minecraft.world.level.ChunkPos.getX(c), cz = net.minecraft.world.level.ChunkPos.getZ(c);
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) lvl.setChunkForced(cx + dx, cz + dz, true);
+        int cx = net.minecraft.world.level.ChunkPos.getX(c), cz = net.minecraft.world.level.ChunkPos.getZ(c), r = loadRadius(z);
+        for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) lvl.setChunkForced(cx + dx, cz + dz, true);
         z.forced = c;
     }
 
     static void release(ServerLevel lvl, Zone z) {
         if (z.forced == Long.MIN_VALUE) return;
-        int cx = net.minecraft.world.level.ChunkPos.getX(z.forced), cz = net.minecraft.world.level.ChunkPos.getZ(z.forced);
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) lvl.setChunkForced(cx + dx, cz + dz, false);
+        int cx = net.minecraft.world.level.ChunkPos.getX(z.forced), cz = net.minecraft.world.level.ChunkPos.getZ(z.forced), r = loadRadius(z);
+        for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) lvl.setChunkForced(cx + dx, cz + dz, false);
         z.forced = Long.MIN_VALUE;
+    }
+
+    /**
+     * Particules visibles de loin (jusqu'à 512 blocs) : l'envoi normal ne touche que les joueurs à moins de 32 blocs
+     * de chaque particule, si bien qu'autour d'une grande pièce on ne voyait ni fumée ni explosion.
+     */
+    static <T extends net.minecraft.core.particles.ParticleOptions> void fx(ServerLevel lvl, T type, double x, double y, double zz, int count, double dx, double dy, double dz, double speed) {
+        for (net.minecraft.server.level.ServerPlayer p : lvl.players())
+            if (p.distanceToSqr(x, y, zz) < 512 * 512) lvl.sendParticles(p, type, true, x, y, zz, count, dx, dy, dz, speed);
     }
 
     /** Lumière imposée par une séquence en cours (clignotement rouge), ou null. */
@@ -751,7 +769,7 @@ public final class Ejection {
             }
             if (t > T_SEAL && t % 10 == 0) for (int k = 0; k < 6; k++) {
                 Vec3 p = edgePoint(z, lvl.random);
-                lvl.sendParticles(ParticleTypes.CLOUD, p.x, p.y, p.z, 2, .1, .1, .1, .02);
+                fx(lvl, ParticleTypes.CLOUD, p.x, p.y, p.z, 2, .1, .1, .1, .02);
             }
             return;
         }
@@ -828,11 +846,11 @@ public final class Ejection {
         for (var e : r.floor.long2IntEntrySet()) {
             if (e.getIntValue() % 6 != phase) continue;
             BlockPos p = BlockPos.of(e.getLongKey());
-            r.level.sendParticles(EXIT, p.getX() + .5, p.getY() + .06, p.getZ() + .5, 1, .18, 0, .18, 0);
+            fx(r.level, EXIT, p.getX() + .5, p.getY() + .06, p.getZ() + .5, 1, .18, 0, .18, 0);
         }
         if (r.t % 20 == 0) for (PressureDoorBlockEntity d : r.doors) {
             AABB b = d.box();
-            r.level.sendParticles(ParticleTypes.HAPPY_VILLAGER, b.getCenter().x, b.minY + .2, b.getCenter().z, 6, (b.maxX - b.minX) / 3, .1, (b.maxZ - b.minZ) / 3, 0);
+            fx(r.level, ParticleTypes.HAPPY_VILLAGER, b.getCenter().x, b.minY + .2, b.getCenter().z, 6, (b.maxX - b.minX) / 3, .1, (b.maxZ - b.minZ) / 3, 0);
         }
     }
 
@@ -851,10 +869,14 @@ public final class Ejection {
     private static void smokeJet(Run r) {
         Zone z = r.zone;
         Vec3 n = Vec3.atLowerCornerOf(z.out.getNormal());
-        for (int k = 0; k < 14; k++) {
+        AABB b = z.box();
+        double area = z.out.getAxis() == Direction.Axis.X ? (b.maxY - b.minY) * (b.maxZ - b.minZ)
+                : z.out.getAxis() == Direction.Axis.Y ? (b.maxX - b.minX) * (b.maxZ - b.minZ) : (b.maxX - b.minX) * (b.maxY - b.minY);
+        int jets = (int) Math.max(14, Math.min(90, area / 12));   // plus la face est grande, plus il y a de fumée
+        for (int k = 0; k < jets; k++) {
             Vec3 p = edgePoint(z, r.level.random);
-            r.level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, p.x, p.y, p.z, 0, n.x, n.y, n.z, 0.35);
-            r.level.sendParticles(ParticleTypes.CLOUD, p.x, p.y, p.z, 0, n.x, n.y, n.z, 0.6);
+            fx(r.level, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, p.x, p.y, p.z, 0, n.x, n.y, n.z, 0.35);
+            fx(r.level, ParticleTypes.CLOUD, p.x, p.y, p.z, 0, n.x, n.y, n.z, 0.6);
         }
         Vec3 c = z.center();
         if (r.t % 20 == 0) r.level.playSound(null, c.x, c.y, c.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 3f, 0.4f);
@@ -898,10 +920,10 @@ public final class Ejection {
 
     private static void explode(ServerLevel lvl, AABB b) {
         Vec3 c = b.getCenter();
-        lvl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 2, (b.maxX - b.minX) / 4, (b.maxY - b.minY) / 4, (b.maxZ - b.minZ) / 4, 0);
-        lvl.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 30, (b.maxX - b.minX) / 2, (b.maxY - b.minY) / 2, (b.maxZ - b.minZ) / 2, 0);
-        lvl.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y, c.z, 60, (b.maxX - b.minX) / 2, (b.maxY - b.minY) / 2, (b.maxZ - b.minZ) / 2, 0.05);
-        lvl.sendParticles(ParticleTypes.LAVA, c.x, c.y, c.z, 25, (b.maxX - b.minX) / 2, (b.maxY - b.minY) / 2, (b.maxZ - b.minZ) / 2, 0);
+        fx(lvl, ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 2, (b.maxX - b.minX) / 4, (b.maxY - b.minY) / 4, (b.maxZ - b.minZ) / 4, 0);
+        fx(lvl, ParticleTypes.EXPLOSION, c.x, c.y, c.z, 30, (b.maxX - b.minX) / 2, (b.maxY - b.minY) / 2, (b.maxZ - b.minZ) / 2, 0);
+        fx(lvl, ParticleTypes.LARGE_SMOKE, c.x, c.y, c.z, 60, (b.maxX - b.minX) / 2, (b.maxY - b.minY) / 2, (b.maxZ - b.minZ) / 2, 0.05);
+        fx(lvl, ParticleTypes.LAVA, c.x, c.y, c.z, 25, (b.maxX - b.minX) / 2, (b.maxY - b.minY) / 2, (b.maxZ - b.minZ) / 2, 0);
         lvl.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 8f, 0.6f);
         lvl.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 8f, 0.4f);
     }
@@ -922,7 +944,7 @@ public final class Ejection {
             Vec3 p = SableEject.position(lvl, z.sub);
             if (p != null) { z.last = p; st.setDirty(); keepLoaded(lvl, z, p); }
             if (p != null && server.getTickCount() % 60 == 0)
-                lvl.sendParticles(ParticleTypes.SMOKE, p.x, p.y, p.z, 4, .8, .8, .8, .01);
+                fx(lvl, ParticleTypes.SMOKE, p.x, p.y, p.z, 4, .8, .8, .8, .01);
             if (now >= z.removeAt) {
                 Vec3 at = p != null ? p : z.last;
                 if (SableEject.remove(lvl, z.sub) || p == null) {

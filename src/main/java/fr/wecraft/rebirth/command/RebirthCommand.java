@@ -44,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
  * /rebirth gravzone pos1 [pos] | pos2 [pos]
  * /rebirth gravzone create <nom> <direction> [g]          direction : up/down/north/south/east/west
  * /rebirth gravzone direction <nom> <direction>
- * /rebirth gravzone strength <nom> <g>
+ * /rebirth gravzone strength <nom> <g> | generateur      (generateur : suit la gravité produite par le générateur)
  * /rebirth gravzone remove <nom> | list | clear
  * /rebirth section create <nom> <sol> [rotation 0-3]     (volume pos1/pos2 ; sol = direction de la gravité)
  * /rebirth section remove <nom> [restore] | list | goto <nom> | back
@@ -149,8 +149,20 @@ public final class RebirthCommand {
                                         .executes(ctx -> modify(ctx, z -> z.withDirection(namedDirection(ctx)))))))
                 .then(Commands.literal("strength")
                         .then(Commands.argument("name", StringArgumentType.word()).suggests(ZONE_NAMES)
+                                .then(Commands.literal("generateur").executes(ctx -> {
+                                    ServerLevel level = ctx.getSource().getLevel();
+                                    GravityZoneManager m = GravityZoneManager.get(level);
+                                    String name = StringArgumentType.getString(ctx, "name");
+                                    if (m.get(name) == null) throw UNKNOWN_ZONE.create();
+                                    m.setAuto(level, name, true);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("Zone " + name + " : l'intensité suit désormais le générateur de gravité du vaisseau (direction inchangée)."), true);
+                                    return 1;
+                                }))
                                 .then(Commands.argument("g", DoubleArgumentType.doubleArg(0, 12))
-                                        .executes(ctx -> modify(ctx, z -> z.withStrength(DoubleArgumentType.getDouble(ctx, "g")))))))
+                                        .executes(ctx -> {
+                                            GravityZoneManager.get(ctx.getSource().getLevel()).setAuto(ctx.getSource().getLevel(), StringArgumentType.getString(ctx, "name"), false);
+                                            return modify(ctx, z -> z.withStrength(DoubleArgumentType.getDouble(ctx, "g")));
+                                        }))))
                 .then(Commands.literal("remove")
                         .then(Commands.argument("name", StringArgumentType.word()).suggests(ZONE_NAMES)
                                 .executes(RebirthCommand::removeZone)))

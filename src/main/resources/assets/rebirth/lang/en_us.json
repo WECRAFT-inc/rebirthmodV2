@@ -569,5 +569,6 @@
   "block.rebirth.autopsy_table": "Autopsy Table",
   "block.rebirth.deck_meter": "Deck Meter",
   "block.rebirth.gravity_core": "Central Gravity Generator",
-  "block.rebirth.meridian_model": "Meridian scale model"
+  "block.rebirth.meridian_model": "Meridian scale model",
+  "item.rebirth.card_holder": "Card holder"
 }

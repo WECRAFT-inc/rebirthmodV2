@@ -50,6 +50,10 @@ public class RebirthClient {
                         .bounds(sos.width - 128, 6, 122, 20).build());
         });
         modBus.addListener(RebirthClient::registerLayers);
+        // Zones de gravité : modèles de blocs tournés vers le nouveau sol (compatible Sodium / Embeddium).
+        modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult e) ->
+                e.getModels().replaceAll((k, m) -> "inventory".equals(k.variant()) || "standalone".equals(k.variant())
+                        || m instanceof fr.wecraft.rebirth.client.gravity.GravityRotatedModel ? m : new fr.wecraft.rebirth.client.gravity.GravityRotatedModel(m)));
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
                 e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> fr.wecraft.rebirth.client.uniform.ClientUniforms.reload()));
         // Uniformes : calque ajouté aux deux silhouettes de joueur
