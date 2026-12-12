@@ -22,8 +22,8 @@ vec3 shoulder(vec3 c) {
 
 vec3 grade(vec3 base, vec3 col, vec2 d, float r2) {
     col = shoulder(col);
-    // Contraste en S léger, ombres légèrement froides, saturation +8 %
-    col = mix(col, col * col * (3.0 - 2.0 * col), 0.22);
+    // Tons moyens légèrement relevés (les ombres ne sont jamais assombries), ombres un peu froides, saturation +8 %
+    col = col + 0.10 * col * (1.0 - col);
     float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
     col = mix(col, col * vec3(0.94, 1.0, 1.07), (1.0 - l) * 0.3);
     col = mix(vec3(l), col, 1.08);

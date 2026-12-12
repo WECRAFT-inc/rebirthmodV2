@@ -60,6 +60,7 @@ public final class ClientWorldTest {
         MinecraftServer server = mc.getSingleplayerServer();
         if (server == null) return;
         switch (ticks) {
+            case 1 -> RebirthVisuals.forceForTest(0); // captures comparables : effets visuels testés à part (tick 458)
             case 40 -> server.execute(() -> buildRoom(server));
             case 80 -> capture(mc, "1_normal");
             case 90 -> server.execute(() -> GravityZoneManager.get(server.overworld()).put(server.overworld(),
