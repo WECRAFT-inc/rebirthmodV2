@@ -247,7 +247,7 @@ public final class RebirthConfig {
                 .define("bulletsBreakGlass", true);
         JUMP_CHARGE_J = B.comment("Moteur de saut : énergie électrique à accumuler avant un saut (J).").defineInRange("jumpChargeJ", 1.5e8, 1.0, 1.0e13);
         JUMP_CHARGE_W = B.comment("Moteur de saut : puissance de charge (W).").defineInRange("jumpChargeW", 800_000.0, 1.0, 1.0e10);
-        ANTIMATTER_GRAMS_PER_CRYSTAL = B.comment("Synthétiseur : antimatière tirée d'un cristal d'exotite (g).").defineInRange("antimatterGramsPerCrystal", 0.05, 0.0, 1000.0);
+        ANTIMATTER_GRAMS_PER_CRYSTAL = B.comment("Synthétiseur : matière noire tirée d'un cristal d'exotite (g).").defineInRange("antimatterGramsPerCrystal", 0.05, 0.0, 1000.0);
         ANTIMATTER_SECONDS_PER_CRYSTAL = B.comment("Synthétiseur : durée de traitement d'un cristal (s).").defineInRange("antimatterSecondsPerCrystal", 60.0, 1.0, 100000.0);
         FUSION_RATED_W = B.comment("Réacteur à fusion : puissance nominale (W). 2,5 MW couvrent un vaisseau de 60 personnes avec la charge du moteur de saut ; ~1 mol/s d H₂ à plein régime.").defineInRange("fusionRatedWatts", 2.5e6, 1000.0, 1.0e10);
         INDUSTRIAL_ELECTROLYZER_MOL_PER_SECOND = B.comment("Électrolyseur industriel : eau décomposée (mol/s). 1 mol/s ≈ O₂ pour 35 personnes.")
@@ -300,9 +300,9 @@ public final class RebirthConfig {
         B.push("navigation");
         SPACE_DIMENSION = B.comment("Dimension où se trouve le vaisseau et où apparaissent les planètes.")
                 .define("spaceDimension", "minecraft:overworld");
-        ANTIMATTER_TANK_CAPACITY_G = B.comment("Capacité d'une cuve à antimatière pressurisée (g).")
+        ANTIMATTER_TANK_CAPACITY_G = B.comment("Capacité d'une cuve de matière noire pressurisée (g).")
                 .defineInRange("antimatterTankCapacityG", 10.0, 0.1, 1.0e6);
-        ANTIMATTER_CAPSULE_G = B.comment("Antimatière d'une capsule (g).")
+        ANTIMATTER_CAPSULE_G = B.comment("Matière noire d'une capsule (g).")
                 .defineInRange("antimatterCapsuleG", 2.0, 0.01, 1.0e6);
         RETHIUM_SECONDS = B.comment("Délai (s) pour quitter l'atmosphère d'une planète à Rethium avant l'explosion.")
                 .defineInRange("rethiumSeconds", 15, 1, 3600);

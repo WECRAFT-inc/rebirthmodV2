@@ -98,7 +98,7 @@ Tout l'air est produit et recyclé dans la salle des machines, puis distribué p
 
 ## Eau, azote et carburant
 
-L'eau sert d'abord à produire l'oxygène ; l'azote vient des déchets de l'équipage ; le carburant des sauts est l'antimatière, l'ergol sert aux navettes.
+L'eau sert d'abord à produire l'oxygène ; l'azote vient des déchets de l'équipage ; le carburant des sauts est la matière noire, l'ergol sert aux navettes.
 
 ### Eau
 
@@ -128,10 +128,10 @@ L'azote repressurise les pièces vidées et alimente les diffuseurs anti-incendi
 | Catalyseur à ergol | CH₄ liquide + 2 O₂ liquide → Ergol |
 | Dépressuriseur | Vide une pièce vers l'extérieur |
 
-### Antimatière et saut
+### Matière noire et saut
 
-- **Cuve à Antimatière Pressurisée** : 10 g chacune ; la somme des cuves = le carburant. Capsule d'antimatière : +2 g.
-- **Synthétiseur d'antimatière** (5×4×7, 600 kW) : cristaux d'exotite → antimatière vers la cuve la plus proche (16 blocs). L'exotite se mine sur Io-2b, HD 188753 Ab et Néo-Titan (pioche en diamant).
+- **Cuve de matière noire pressurisée** : 10 g chacune ; la somme des cuves = le carburant. Capsule de matière noire : +2 g.
+- **Condenseur de matière noire** (5×4×7, 600 kW) : cristaux d'exotite → matière noire vers la cuve la plus proche (16 blocs). L'exotite se mine sur Io-2b, HD 188753 Ab et Néo-Titan (pioche en diamant).
 - Un saut consomme 0,5 g par année-lumière.
 
 ## Gravité, coque, sas et EVA
@@ -191,7 +191,7 @@ Toutes les réparations se font à la trousse à outils, accroupi + clic, et con
 | Machine en panne (court-circuit, grillée, usure, choc, incendie) | Étincelles, état « en panne » au clic | La machine s'arrête ; un court-circuit fait sauter son plomb | Accroupi + clic, 1 lot |
 | Fuite de coque (aléatoire ou déclenchée) | Trou sombre dans la paroi, sifflement, filet de gaz | Fuite d'air vers l'espace, qui s'élargit ; le bloc reste en place | Colmater, 1 lot |
 | Brèche (déclenchée par l'admin sur une pièce) | Paroi arrachée, décompression | L'épaisseur du mur donnant sur le vide disparaît, pièce vidée | Reboucher avec des blocs, ou accroupi + clic sur le bord : plaque de colmatage, 1 lot |
-| Fuite de carburant | Léger sifflement près d'une cuve d'antimatière | La cuve perd 0,5 % par minute | Accroupi + clic sur la cuve, 1 lot |
+| Fuite de carburant | Léger sifflement près d'une cuve de matière noire | La cuve perd 0,5 % par minute | Accroupi + clic sur la cuve, 1 lot |
 | Fuite de conduite | Gaz qui s'échappe d'un tuyau | Le réseau se vide dans la pièce (H₂, CH₄, NH₃ : danger) | Accroupi + clic, 1 lot |
 | Panneau extérieur : anneau | Avarie EVA | La gravité des pièces voisines vacille | EVA : clic ouvre le panneau, accroupi + clic répare, 2 lots |
 | Panneau extérieur : moteur | Avarie EVA | Saut impossible | Idem, 2 lots |
@@ -219,7 +219,7 @@ Recette : 2 cuivre + 1 fer + 2 redstone → 2 lots. Fréquences par défaut rég
 Le vaisseau ne se déplace jamais physiquement : il saute d'un système à l'autre par l'hyperespace, 12 années-lumière au plus par saut.
 
 - **Moteur de saut** (7×7×12) : se charge sur le réseau (800 kW) jusqu'à 150 MJ ; le saut part quand il est chargé et alimenté. Une avarie « moteur » (EVA) l'empêche.
-- **Carburant** : 0,5 g d'antimatière par année-lumière, prélevé dans toutes les cuves.
+- **Carburant** : 0,5 g de matière noire par année-lumière, prélevé dans toutes les cuves.
 - **Durée** : 5 min + 2 min par année-lumière, plafonnée à 1 h. Un saut en cours à la fin d'une session reprend à la suivante.
 - **Lancer** : carte interstellaire de la console (systèmes atteignables en surbrillance), ou `/rebirth nav jump <système>` (op). Saut forcé : `/rebirth forcehyperspace`.
 - **La région** : Rex Magna 1 est le carrefour (Kepler-442, Gliese 581, TRAPPIST-1, Kronos à un saut ; Jovia-2 et HD 188753 à deux ; Alpha Centauri à six au moins).
@@ -335,7 +335,7 @@ Estimation à vérifier en session de test (fuites et repressurisations non comp
 - [ ] Électrolyseur (dessus) et cuve d'azote raccordés aux gaines de soufflage ; recycleur (dessus) aux gaines de reprise ; climatisation sur les mêmes gaines.
 - [ ] H₂ de l'électrolyseur vers le réacteur et le recycleur.
 - [ ] Réservoirs d'eau en nombre (tableau ci-dessus), recycleur relié par une conduite d'eau.
-- [ ] Générateur de gravité à 1 g, cuves d'antimatière remplies.
+- [ ] Générateur de gravité à 1 g, cuves de matière noire remplies.
 - [ ] Page Énergie : mode « Réseau normal », aucun plomb sauté.
 - [ ] Pièces éjectables déclarées (/ejectable), terminaux de la passerelle cochés dans Structure, officiers de niveau 6 au moins prévenus de leur code.
 
@@ -345,13 +345,13 @@ Le mod ajoute 91 blocs et une soixantaine d'objets, regroupés ici par système.
 
 | Système | Blocs et objets |
 | --- | --- |
-| Machines centrales | Réacteur à fusion, Pile à combustible de secours, Banc de batteries, Électrolyseur industriel, Recycleur atmosphérique, Centrale de climatisation, Réservoir d'eau, Générateur de gravité central, Moteur de saut, Synthétiseur d'antimatière |
+| Machines centrales | Réacteur à fusion, Pile à combustible de secours, Banc de batteries, Électrolyseur industriel, Recycleur atmosphérique, Centrale de climatisation, Réservoir d'eau, Générateur de gravité central, Moteur de saut, Condenseur de matière noire |
 | Électricité | Compteur de pont, Compteur de pièce, Convertisseur FE, Trousse à outils |
 | Aération et climat | Gaine d'aération, Bouche (grille) d'aération, Grille de transfert d'air, Chauffage électrique, Refroidisseur électrique |
 | Gaz et liquides | Tuyau de gaz, Tuyau directionnel, Cuve de gaz, Compresseur, Condenseur, Cuve cryogénique, Embouteilleur, Catalyseur à ergol, Dépressuriseur, Conduite d'eau ; objets : Bouteille de gaz, Bouteille cryogénique |
 | Filtration | Centrifugeuse à particules ; objets : Cartouche filtrante, Cartouche encrassée, Poudre de carbone |
 | Azote | Compacteur de déchets, Cuve à biomasse, Craqueur d'ammoniac, Déchets biologiques compactés ; objet : Engrais azoté |
-| Carburant et saut | Cuve à Antimatière Pressurisée, Minerai d'exotite ; objets : Capsule d'antimatière, Cristal d'exotite |
+| Carburant et saut | Cuve de matière noire pressurisée, Minerai d'exotite ; objets : Capsule de matière noire, Cristal d'exotite |
 | Coque, portes, sas | Porte pressurisée (17 tailles), Panneau de sas, Plaque de colmatage ; objet : Pièces de rechange |
 | EVA et survie | Poignée SAFELINE, Compresseur LIFEPACK ; objets : Câble SAFELINE, Lifepack, Casque, Combinaison (torse, jambes), Bottes EVA |
 | Incendie | Foyer d'incendie, Détecteur incendie, Diffuseur anti-incendie (azote) ; objet : Extincteur à CO₂ |

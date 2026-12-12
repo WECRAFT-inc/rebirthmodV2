@@ -34,7 +34,7 @@ public final class NavCatalog {
     public static final class Jump {
         /** Distance maximale d'un saut (al), quel que soit le carburant. */
         public double maxLy = 12;
-        /** Antimatière consommée par année-lumière (g). */
+        /** Matière noire consommée par année-lumière (g). */
         public double fuelPerLy = 0.5;
         /** Durée d'un saut : base + par al, plafonnée (événement en sessions de 3 h 30 : ~25 min pour 10 al). */
         public double baseSeconds = 300;
@@ -204,7 +204,23 @@ public final class NavCatalog {
      * de catalogue. Les planètes mènent à la dimension générique (rethium) tant qu'aucune n'est assignée.
      * Renvoie le nombre de systèmes ajoutés.
      */
+    /** Un système procédural précis à la position (x, y) en années-lumière (anomalies de saut). */
+    public StarSystem generateAt(double x, double y, long seed, double t) {
+        int before = systems.size();
+        double[] lim = {jump.maxLy};
+        jump.maxLy = 1e9;   // pas de contrainte de distance pour ce placement
+        generateGalaxyAt(1, seed, t, x, y);
+        jump.maxLy = lim[0];
+        StarSystem s = systems.get(systems.size() - 1);
+        if (systems.size() > before) { s.name = "Anomalie " + s.name; s.description = "Région détectée après une anomalie hyperspatiale."; }
+        return s;
+    }
+
     public int generateGalaxy(int count, long seed, double t) {
+        return generateGalaxyAt(count, seed, t, Double.NaN, Double.NaN);
+    }
+
+    private int generateGalaxyAt(int count, long seed, double t, double fx, double fy) {
         java.util.Random r = new java.util.Random(seed);
         String[][] stars = {{"naine rouge", "#ff9a6a", "1400"}, {"naine orange", "#ffc070", "1800"}, {"jaune", "#fff0c0", "2400"},
                 {"blanche", "#f4f6ff", "2800"}, {"géante bleue", "#a8c4ff", "4200"}, {"géante rouge", "#ff7a50", "5200"}};
@@ -218,11 +234,12 @@ public final class NavCatalog {
         double span = Math.max(30, Math.max(maxX - minX, maxY - minY)) * 1.6;
         int added = 0;
         for (int i = 0; i < count * 20 && added < count; i++) {
-            double x = (minX + maxX) / 2 + (r.nextDouble() - 0.5) * span, y = (minY + maxY) / 2 + (r.nextDouble() - 0.5) * span;
+            boolean fixed = !Double.isNaN(fx);
+            double x = fixed ? fx : (minX + maxX) / 2 + (r.nextDouble() - 0.5) * span, y = fixed ? fy : (minY + maxY) / 2 + (r.nextDouble() - 0.5) * span;
             double nearest = Double.MAX_VALUE;
             for (StarSystem s : systems) nearest = Math.min(nearest, Math.hypot(s.x - x, s.y - y));
             // ni trop près d'un autre système, ni hors de portée de saut
-            if (nearest < 2.5 || nearest > jump.maxLy * 0.9) continue;
+            if (!fixed && (nearest < 2.5 || nearest > jump.maxLy * 0.9)) continue;
             String[] st = stars[r.nextInt(stars.length)];
             StarSystem s = new StarSystem();
             String num = prefix[r.nextInt(prefix.length)] + " " + (100 + r.nextInt(900));

@@ -129,7 +129,7 @@ ingenieur: [
 - Climatisation centrale : tient la consigne de température des pièces reliées.
 - Générateur de gravité central : toute la coque, 50 kW + 250 kW par g. Il n’agit qu’à l’intérieur.
 - Réservoir d’eau : 256 000 mB. La réserve d’eau compte tous les réservoirs et l’eau des conduites.
-- Moteur de saut : se charge sur le réseau ; antimatière produite à partir d’exotite (Io-2b, HD 188753 Ab, Néo-Titan).`],
+- Moteur de saut : se charge sur le réseau ; matière noire produite à partir d’exotite (Io-2b, HD 188753 Ab, Néo-Titan).`],
 ["Le circuit de l’air", `L’air n’est pas fabriqué à partir de rien : chaque atome passe par une machine, et chaque transformation coûte de l’énergie.
 [[schema:chaine-gaz]]
 - Électrolyseur industriel : l’eau devient O₂ (vers les gaines) et H₂ (réacteur, pile, recycleur).
@@ -219,7 +219,7 @@ medecin: [
 pilote: [
 ["Sauter d’un système à l’autre", `Le vaisseau saute par l’hyperespace. Les planètes du départ disparaissent, celles de l’arrivée apparaissent à la sortie.
 - Portée : 12 années-lumière par saut au plus.
-- Carburant : 0,5 g d’antimatière par année-lumière, prélevés dans toutes les cuves.
+- Carburant : 0,5 g d’matière noire par année-lumière, prélevés dans toutes les cuves.
 - Durée : 5 min + 2 min par année-lumière, 1 h au plus. Un saut de 10 al dure environ 25 minutes.
 - Lancement : carte interstellaire de la console, les systèmes atteignables sont en surbrillance.
 > Un saut en cours à la fin d’une session reprend à la session suivante.`],
@@ -227,9 +227,9 @@ pilote: [
 - Jovia-2 et HD 188753 : deux sauts.
 - Alpha Centauri (Proxima b) : six sauts au moins, par une chaîne de systèmes relais.
 - Le système solaire est à environ 3 000 al, hors de portée.`],
-["Antimatière", `- Chaque Cuve à Antimatière Pressurisée contient 10 g ; la somme des cuves donne le carburant du vaisseau.
+["Matière noire", `- Chaque Cuve de matière noire pressurisée contient 10 g ; la somme des cuves donne le carburant du vaisseau.
 - Une capsule ajoute 2 g. Il n’y a pas de production à bord : c’est une ressource rare.
-> Avant un saut, vérifiez qu’il restera assez d’antimatière pour revenir.`],
+> Avant un saut, vérifiez qu’il restera assez d’matière noire pour revenir.`],
 ["Étoiles", `Le vaisseau n’est jamais au centre d’un système : il arrive quelque part sur son orbite.
 - À 4 rayons de l’étoile : alerte de proximité.
 - À 2,5 rayons : alerte rouge.
@@ -308,7 +308,7 @@ commandement: [
 - Mobilisation : choisissez les groupes, le motif, un point de rendez-vous. Réservé aux urgences réelles, noté au journal. Les réponses « J’arrive » s’affichent en direct.`],
 ["Réserves et soute", `L’inventaire est automatique : toutes les 30 s, le mod compte les coffres et réservoirs des pièces du vaisseau.
 - Vivres, médical et pièces : comptés dans les coffres. Le comptage peut dériver : un magasinier ou le chef de soute fait un recompte (page Réserves et soute) pour corriger l’écart.
-- Eau, ergols, oxygène et antimatière : jaugés dans les réservoirs, sans erreur possible.`],
+- Eau, ergols, oxygène et matière noire : jaugés dans les réservoirs, sans erreur possible.`],
 ["Niveaux et permissions", `- 0 non assigné, 1 colon, 2 travailleur, 3 technicien ou militaire, 4 officier, 5 chef de service, 6 second, 7 capitaine.
 - Chaque action de la console exige un niveau minimum, réglable sur la page Structure.
 - On ne peut pas donner un niveau égal ou supérieur au sien, ni modifier un supérieur.`],

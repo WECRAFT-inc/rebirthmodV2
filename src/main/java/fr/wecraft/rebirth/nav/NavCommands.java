@@ -47,6 +47,18 @@ public final class NavCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
+        // /hyperspace anomalie nextjump : le prochain saut arrive dans un système à mi-chemin (admins)
+        d.register(Commands.literal("hyperspace").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("anomalie")
+                        .then(Commands.literal("nextjump").executes(c -> {
+                            Navigation.armAnomaly(true);
+                            return ok(c, Component.literal("Anomalie armée : le prochain saut sortira dans un système situé à peu près entre le départ et la destination."));
+                        }))
+                        .then(Commands.literal("annuler").executes(c -> {
+                            Navigation.armAnomaly(false);
+                            return ok(c, Component.literal("Anomalie désarmée."));
+                        }))
+                        .executes(c -> ok(c, Component.literal(Navigation.anomalyArmed() ? "Anomalie armée pour le prochain saut." : "Aucune anomalie armée.")))));
         d.register(Commands.literal("rebirth")
                 .then(Commands.literal("nav").requires(s -> s.hasPermission(2))
                         .executes(NavCommands::status)

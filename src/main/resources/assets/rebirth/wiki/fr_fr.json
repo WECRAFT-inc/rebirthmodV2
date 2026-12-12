@@ -544,7 +544,7 @@
         "",
         "# Portée et carburant",
         "- Un saut ne peut pas dépasser 12 années-lumière : les systèmes lointains se rejoignent en plusieurs sauts.",
-        "- Chaque année-lumière consomme 0,5 g d'antimatière, prélevée dans les Cuves à Antimatière Pressurisée.",
+        "- Chaque année-lumière consomme 0,5 g de matière noire, prélevée dans les Cuves à Matière noire Pressurisée.",
         "- Un admin peut aussi fixer le carburant à la main depuis l'ordinateur de bord ou par commande.",
         "- Durée du saut : 5 min + 2 min par année-lumière, plafonnée à 1 h (environ 25 min pour 10 al). Un saut en cours à la fin d'une session reprend à la session suivante.",
         "",
@@ -611,17 +611,17 @@
     {
       "id": "antimatter",
       "category": "Navigation",
-      "title": "Cuve à Antimatière Pressurisée",
+      "title": "Cuve de matière noire pressurisée",
       "item": "rebirth:antimatter_tank",
       "text": [
         "Réserve de carburant des sauts.",
         "",
         "- Capacité : 10 g. La somme de toutes les cuves donne le carburant du vaisseau.",
         "- Clic droit : charge de la cuve et carburant total.",
-        "- Clic droit avec une capsule d'antimatière : +2 g.",
+        "- Clic droit avec une capsule de matière noire : +2 g.",
         "- Cassée par un joueur, elle garde sa charge dans l'objet.",
-        "- Un saut prélève l'antimatière proportionnellement dans toutes les cuves.",
-        "> Production : synthétiseur d'antimatière à partir de cristaux d'exotite (voir Moteur de saut)."
+        "- Un saut prélève la matière noire proportionnellement dans toutes les cuves.",
+        "> Production : condenseur de matière noire à partir de cristaux d'exotite (voir Moteur de saut)."
       ]
     },
     {
@@ -1036,12 +1036,12 @@
       "title": "Moteur de saut",
       "item": "rebirth:jump_drive",
       "text": [
-        "Indispensable pour sauter : 7×7×12 blocs, antimatière et électricité.",
+        "Indispensable pour sauter : 7×7×12 blocs, matière noire et électricité.",
         "- Il se charge sur le réseau (800 kW) jusqu'à 150 MJ ; le saut part quand le moteur est chargé et alimenté.",
         "- En marche, ses anneaux tournent et s'illuminent ; il gronde, puis bourdonne doucement au repos.",
         "",
-        "# Antimatière",
-        "- Le synthétiseur d'antimatière (5×4×7, 600 kW) transforme les cristaux d'exotite en antimatière et remplit le réservoir le plus proche (16 blocs).",
+        "# Matière noire",
+        "- Le condenseur de matière noire (5×4×7, 600 kW) transforme les cristaux d'exotite en matière noire et remplit le réservoir le plus proche (16 blocs).",
         "- L'exotite ne se trouve que sous terre sur Io-2b, HD 188753 Ab et Néo-Titan (pioche en diamant)."
       ]
     },
@@ -1257,7 +1257,7 @@
         "- Brèche : la paroi est arrachée. Reboucher avec des blocs (ou plaque de colmatage à la trousse), puis repressuriser.",
         "",
         "# Fuite de carburant",
-        "- Une cuve d'antimatière siffle légèrement et se vide : la réparer à la trousse (1 lot)."
+        "- Une cuve de matière noire siffle légèrement et se vide : la réparer à la trousse (1 lot)."
       ]
     },
     {

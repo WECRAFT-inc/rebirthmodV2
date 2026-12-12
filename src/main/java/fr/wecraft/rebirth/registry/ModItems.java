@@ -57,7 +57,7 @@ public final class ModItems {
     public static final DeferredItem<fr.wecraft.rebirth.item.AntimatterTankItem> ANTIMATTER_TANK = ITEMS.registerItem("antimatter_tank",
             p -> new fr.wecraft.rebirth.item.AntimatterTankItem(ModBlocks.ANTIMATTER_TANK.get(), p.stacksTo(1)));
     public static final DeferredItem<BlockItem> COMLINK = ITEMS.registerSimpleBlockItem("comlink", ModBlocks.COMLINK);
-    /** Capsule d'antimatière (fournie par les admins : aucune production pour l'instant). */
+    /** Capsule de matière noire (fournie par les admins : aucune production pour l'instant). */
     public static final DeferredItem<Item> ANTIMATTER_CAPSULE = ITEMS.registerItem("antimatter_capsule",
             p -> new Item(p.stacksTo(16).rarity(net.minecraft.world.item.Rarity.EPIC)));
 

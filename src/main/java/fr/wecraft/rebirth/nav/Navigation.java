@@ -38,7 +38,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Navigation interstellaire : système actuel, carburant (antimatière), sauts en hyperespace,
+ * Navigation interstellaire : système actuel, carburant (matière noire), sauts en hyperespace,
  * planètes-portails posées dans l'espace et transferts vers leurs dimensions (joueurs, créatures, navettes Sable).
  *
  * Le vaisseau ne se déplace jamais : pendant un saut, les planètes du système de départ disparaissent,
@@ -164,7 +164,7 @@ public final class Navigation {
         return state == null ? "tanks" : state.fuelMode;
     }
 
-    /** Antimatière disponible (g). */
+    /** Matière noire disponible (g). */
     public static double fuel() {
         if (state == null) return 0;
         if ("manual".equals(state.fuelMode)) return state.manualFuel;
@@ -206,7 +206,7 @@ public final class Navigation {
         if (state != null && state.tanks.remove(tankKey(level, pos)) != null) { state.setDirty(); MeridianNav.markDirty(); }
     }
 
-    /** Clés des cuves d'antimatière connues (« dimension|x,y,z »). */
+    /** Clés des cuves de matière noire connues (« dimension|x,y,z »). */
     public static java.util.List<String> tankKeys() {
         return state == null ? java.util.List.of() : new java.util.ArrayList<>(state.tanks.keySet());
     }
@@ -226,7 +226,7 @@ public final class Navigation {
         return state == null ? 0 : state.tanks.size();
     }
 
-    /** Prélève l'antimatière d'un saut, proportionnellement dans chaque cuve. */
+    /** Prélève la matière noire d'un saut, proportionnellement dans chaque cuve. */
     private static void consume(double grams) {
         if ("manual".equals(state.fuelMode)) {
             state.manualFuel = Math.max(0, state.manualFuel - grams);
@@ -263,7 +263,7 @@ public final class Navigation {
             return String.format(Locale.ROOT, "Hors de portée : %.1f al (saut maximal %.0f al).", d, catalog().jump.maxLy);
         }
         double need = fuelFor(to);
-        if (fuel() + 1e-9 < need) return String.format(Locale.ROOT, "Antimatière insuffisante : %.2f g requis, %.2f g disponibles.", need, fuel());
+        if (fuel() + 1e-9 < need) return String.format(Locale.ROOT, "Matière noire insuffisante : %.2f g requis, %.2f g disponibles.", need, fuel());
         return null;
     }
 
@@ -280,8 +280,40 @@ public final class Navigation {
         if (drive != null) return drive;
         fr.wecraft.rebirth.giant.JumpDrive.discharge();
         consume(fuelFor(to));
-        begin(to, durationFor(to), headingTo(to), by);
+        begin(to, durationFor(to), ShipMotion.forwardDirection(), by);
         return null;
+    }
+
+    /** Le prochain saut sera détourné vers un système situé à peu près entre le départ et la destination. */
+    public static void armAnomaly(boolean on) {
+        if (state == null) return;
+        state.anomalyNext = on;
+        state.setDirty();
+    }
+
+    public static boolean anomalyArmed() { return state != null && state.anomalyNext; }
+
+    /**
+     * Système d'arrivée d'un saut détourné : le système existant le plus proche du milieu du trajet (hors départ et
+     * destination), dans un rayon d'un tiers du trajet ; sinon un système d'anomalie créé à mi-chemin.
+     */
+    private static NavCatalog.StarSystem anomalyTarget(NavCatalog.StarSystem from, NavCatalog.StarSystem to) {
+        java.util.Random r = new java.util.Random();
+        double mx = (from.x + to.x) / 2 + (r.nextDouble() - 0.5) * 0.2 * Math.abs(to.x - from.x);
+        double my = (from.y + to.y) / 2 + (r.nextDouble() - 0.5) * 0.2 * Math.abs(to.y - from.y);
+        double trip = Math.hypot(to.x - from.x, to.y - from.y);
+        NavCatalog.StarSystem best = null;
+        double bd = trip / 3;
+        for (NavCatalog.StarSystem s : catalog().systems) {
+            if (s == from || s == to) continue;
+            double d = Math.hypot(s.x - mx, s.y - my);
+            if (d < bd) { bd = d; best = s; }
+        }
+        if (best != null) return best;
+        NavCatalog cat = catalog().copy();
+        NavCatalog.StarSystem made = cat.generateAt(mx, my, System.nanoTime(), time());
+        setCatalog(cat, true);
+        return catalog().system(made.id);
     }
 
     /** Saut forcé (admin) : ni portée ni carburant. */
@@ -292,8 +324,44 @@ public final class Navigation {
         if (to == null) return "Système inconnu : " + systemId;
         if (jumping()) state.jumpTo = null;
         int s = seconds != null ? seconds : (to == currentSystem() ? 10 : durationFor(to));
-        begin(to, Math.max(1, s), direction != null ? direction : headingTo(to), by);
+        begin(to, Math.max(1, s), direction != null ? direction : ShipMotion.forwardDirection(), by);
         return null;
+    }
+
+    /** Rayon (blocs, autour du volume du vaisseau) dans lequel navettes et scaphandriers sont emportés par un saut. */
+    public static final double CARRY_RADIUS = 256;
+
+    /**
+     * Au départ d'un saut : ce qui flotte trop loin du Meridian n'est pas emporté et reste dans le système de départ
+     * (dimension d'attente, à sa position dans ce système), jusqu'à ce que le vaisseau y revienne.
+     */
+    private static void leaveBehind(@Nullable NavCatalog.StarSystem from) {
+        if (from == null || server == null) return;
+        ServerLevel space = spaceLevel(server), deep = deepLevel(server);
+        if (space == null || deep == null) return;
+        AABB carry = ShipMotion.zone(server).inflate(CARRY_RADIUS);
+        long now = server.getTickCount();
+        if (SableCompat.available()) {
+            for (Object sub : SableCompat.intersecting(space, new AABB(-3.0e7, -2048, -3.0e7, 3.0e7, 4096, 3.0e7))) {
+                UUID id = SableCompat.id(sub);
+                AABB b = SableCompat.bounds(sub);
+                if (id == null || b == null || carry.intersects(b)) continue;
+                strand(id, from);
+                for (Entity on : space.getEntities((Entity) null, b.inflate(2), Entity::isAlive)) strand(on.getUUID(), from);
+                if (SableCompat.warp(sub, deep, ShipMotion.toSystem(b.getCenter())))
+                    RebirthMod.LOGGER.info("Navette « {} » laissée dans {} (trop loin du Meridian au saut)", SableCompat.name(sub), from.id);
+            }
+        }
+        List<Entity> left = new ArrayList<>();
+        for (Entity e : space.getAllEntities()) {
+            if (!e.isAlive() || e.isPassenger() || carry.contains(e.position()) || SableCompat.onSubLevel(space, e.position())) continue;
+            left.add(e);
+        }
+        for (Entity e : left) {
+            strand(e.getUUID(), from);
+            send(e, deep, ShipMotion.toSystem(e.position()), now);
+            if (e instanceof ServerPlayer pl) pl.displayClientMessage(Component.literal("Le Meridian a sauté sans vous : vous restez dans le système " + from.name + ".").withStyle(ChatFormatting.RED), false);
+        }
     }
 
     /** Arrivée immédiate (admin, sans animation). */
@@ -312,7 +380,25 @@ public final class Navigation {
         return dy > 0 ? Direction.SOUTH : Direction.NORTH;
     }
 
+    /**
+     * Le saut ne téléporte rien : derrière l'animation, l'univers se déplace pour placer le Meridian dans le système
+     * visé. Tout ce qui est assez près du vaisseau (navettes, scaphandriers, objets) est emporté avec lui ; ce qui est
+     * plus loin reste dans le système de départ (dimension d'attente) jusqu'au retour du Meridian.
+     */
     private static void begin(NavCatalog.StarSystem to, int seconds, Direction dir, String by) {
+        NavCatalog.StarSystem from = currentSystem();
+        state.jumpAnnounced = to.id;
+        if (state.anomalyNext && from != null && to != from) {
+            NavCatalog.StarSystem detour = anomalyTarget(from, to);
+            if (detour != null) {
+                RebirthMod.LOGGER.info("Anomalie : le saut vers {} sera détourné vers {}", to.id, detour.id);
+                MeridianNav.event("ADMIN", "Anomalie armée : le saut vers " + to.name + " arrivera dans " + detour.name + ".");
+                to = detour;
+            }
+            state.anomalyNext = false;
+        }
+        state.jumpFrom = from == null ? null : from.id;
+        leaveBehind(from);
         state.jumpTo = to.id;
         state.jumpSeconds = seconds;
         state.jumpDirection = dir.getName();
@@ -320,7 +406,8 @@ public final class Navigation {
         state.setDirty();
         Hyperspace.start(server, seconds, dir);
         syncAll(); // les planètes de départ disparaissent
-        server.getPlayerList().broadcastSystemMessage(Component.translatable("nav.rebirth.jump_started", to.name, seconds)
+        NavCatalog.StarSystem shown = catalog().system(state.jumpAnnounced);
+        server.getPlayerList().broadcastSystemMessage(Component.translatable("nav.rebirth.jump_started", shown != null ? shown.name : to.name, seconds)
                 .withStyle(ChatFormatting.AQUA), false);
         RebirthMod.LOGGER.info("Saut vers {} ({} s), demandé par {}", to.id, seconds, by);
         MeridianNav.event(by, "lance un saut vers " + to.name + " (" + seconds + " s).");
@@ -329,14 +416,21 @@ public final class Navigation {
 
     private static void arrive() {
         NavCatalog.StarSystem to = catalog().system(state.jumpTo);
+        NavCatalog.StarSystem from = catalog().system(state.jumpFrom);
+        boolean detoured = state.jumpAnnounced != null && !state.jumpAnnounced.equals(state.jumpTo);
         state.current = to != null ? to.id : state.current;
         state.jumpTo = null;
+        state.jumpFrom = null;
+        state.jumpAnnounced = null;
         state.setDirty();
-        ShipMotion.reset();
+        if (to != null) ShipMotion.arriveIn(to, from);
+        else ShipMotion.reset();
         syncAll();
         if (to != null) {
-            server.getPlayerList().broadcastSystemMessage(Component.translatable("nav.rebirth.arrived", to.name).withStyle(ChatFormatting.AQUA), false);
-            MeridianNav.event("NAVIGATION", "Arrivée dans le système " + to.name + ".");
+            server.getPlayerList().broadcastSystemMessage((detoured
+                    ? Component.literal("⚠ Anomalie hyperspatiale : sortie de saut imprévue dans le système " + to.name + ".").withStyle(ChatFormatting.GOLD)
+                    : Component.translatable("nav.rebirth.arrived", to.name).withStyle(ChatFormatting.AQUA)), false);
+            MeridianNav.event("NAVIGATION", (detoured ? "Sortie de saut imprévue (anomalie) dans le système " : "Arrivée dans le système ") + to.name + ".");
         }
         MeridianNav.changed();
     }
@@ -501,7 +595,7 @@ public final class Navigation {
             state.jumpElapsedMs = 0;
             Hyperspace.start(server, remaining, Direction.byName(state.jumpDirection) != null ? Direction.byName(state.jumpDirection) : Direction.NORTH);
         }
-        RebirthMod.LOGGER.info("Navigation : système {} ({} systèmes au catalogue), antimatière {} g", state.current, catalog.systems.size(),
+        RebirthMod.LOGGER.info("Navigation : système {} ({} systèmes au catalogue), matière noire {} g", state.current, catalog.systems.size(),
                 String.format(Locale.ROOT, "%.2f", fuel()));
     }
 

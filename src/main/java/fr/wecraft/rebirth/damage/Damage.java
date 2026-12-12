@@ -61,7 +61,7 @@ public final class Damage extends SavedData {
 
     public enum Kind {
         SHORT("short", "Court-circuit"), BURNT("burnt", "Grillé (surcharge)"), WORN("worn", "Panne d'usure"), IMPACT("impact", "Endommagé par un choc"),
-        CRACK("crack", "Fuite de coque"), LEAK("leak", "Fuite de conduite"), FUEL("fuel", "Fuite d'antimatière"),
+        CRACK("crack", "Fuite de coque"), LEAK("leak", "Fuite de conduite"), FUEL("fuel", "Fuite de matière noire"),
         RING("ring", "Fixation d'anneau endommagée"), ENGINE("engine", "Moteur endommagé"), STRUCT("struct", "Structure endommagée");
         public final String id, label;
         Kind(String id, String label) { this.id = id; this.label = label; }
@@ -144,7 +144,7 @@ public final class Damage extends SavedData {
         f.label = switch (kind) {
             case CRACK -> "Paroi (" + st.getBlock().getName().getString() + ")";
             case RING -> "Panneau de fixation d'anneau";
-            case FUEL -> "Cuve d'antimatière";
+            case FUEL -> "Cuve de matière noire";
             case ENGINE -> "Panneau moteur";
             case STRUCT -> "Panneau de structure";
             default -> be instanceof PowerNode n ? n.powerLabel() : st.getBlock().getName().getString();

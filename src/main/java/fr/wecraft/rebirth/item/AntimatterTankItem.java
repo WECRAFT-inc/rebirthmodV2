@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 
-/** Cuve à antimatière en main : affiche sa charge. */
+/** Cuve à matière noire en main : affiche sa charge. */
 public class AntimatterTankItem extends BlockItem {
     public AntimatterTankItem(Block block, Properties properties) {
         super(block, properties);

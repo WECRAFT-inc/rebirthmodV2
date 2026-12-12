@@ -39,7 +39,7 @@ import net.neoforged.neoforge.items.IItemHandler;
  * Inventaire automatique du vaisseau, toutes les 30 s : on parcourt les coffres (et tout stockage d'objets) et les
  * réservoirs des pièces pressurisées du vaisseau, et on additionne les ressources.
  *   vivres (rations, en points de nutrition), fournitures médicales, pièces de rechange : objets ;
- *   eau, ergols (carburant), oxygène (cuves de gaz + LOX), antimatière (cuves dédiées) : réservoirs.
+ *   eau, ergols (carburant), oxygène (cuves de gaz + LOX), matière noire (cuves dédiées) : réservoirs.
  * Le site applique ensuite les erreurs de comptage (objets seulement) et les recomptes de la soute.
  */
 public final class ShipInventory {

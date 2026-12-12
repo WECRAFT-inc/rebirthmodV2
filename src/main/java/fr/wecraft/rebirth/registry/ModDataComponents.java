@@ -29,7 +29,7 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidContent>> FLUID =
             COMPONENTS.registerComponentType("fluid", b -> b.persistent(SimpleFluidContent.CODEC).networkSynchronized(SimpleFluidContent.STREAM_CODEC));
 
-    /** Antimatière stockée dans une cuve ramassée (g). */
+    /** Matière noire stockée dans une cuve ramassée (g). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> ANTIMATTER =
             COMPONENTS.registerComponentType("antimatter", b -> b.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
 
