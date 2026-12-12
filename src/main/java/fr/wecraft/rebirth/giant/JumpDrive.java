@@ -18,7 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Moteur de saut (7 × 7 × 12) : ses condensateurs accumulent l'énergie électrique du saut ; l'antimatière des cuves
+ * Moteur de saut (7 × 7 × 12) : ses condensateurs accumulent l'énergie électrique du saut ; la matière noire des cuves
  * fournit le reste. Il faut un moteur chargé et sous tension pour sauter. Il gronde et s'illumine pendant le saut,
  * ronronne au repos une fois chargé.
  */
@@ -57,7 +57,7 @@ public class JumpDrive extends GiantCoreBlockEntity {
     @Override
     protected void info(List<Component> l) {
         l.add(Component.literal(String.format(java.util.Locale.ROOT, "Condensateurs : %.0f %% (%.0f / %.0f MJ)", charge / cap() * 100, charge / 1e6, cap() / 1e6)));
-        l.add(Component.literal(Hyperspace.isActive() ? "Saut en cours." : charge >= cap() * 0.99 ? "Prêt au saut (antimatière : cuves du vaisseau)." : "En charge…")
+        l.add(Component.literal(Hyperspace.isActive() ? "Saut en cours." : charge >= cap() * 0.99 ? "Prêt au saut (matière noire : cuves du vaisseau)." : "En charge…")
                 .withStyle(charge >= cap() * 0.99 ? ChatFormatting.GREEN : ChatFormatting.GOLD));
     }
 

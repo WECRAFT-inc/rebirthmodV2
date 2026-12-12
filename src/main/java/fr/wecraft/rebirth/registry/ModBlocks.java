@@ -69,7 +69,7 @@ public final class ModBlocks {
             () -> new fr.wecraft.rebirth.block.SafelineAnchorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW)
                     .strength(2.0f, 6.0f).sound(SoundType.CHAIN).noOcclusion().requiresCorrectToolForDrops()));
 
-    /** Cuve à antimatière pressurisée : carburant des sauts. */
+    /** Cuve à matière noire pressurisée : carburant des sauts. */
     public static final DeferredBlock<fr.wecraft.rebirth.block.AntimatterTankBlock> ANTIMATTER_TANK = BLOCKS.register("antimatter_tank",
             () -> new fr.wecraft.rebirth.block.AntimatterTankBlock(machine().lightLevel(s -> 7)));
     /** Liaison com : balise de suivi des navettes (sans alimentation). */

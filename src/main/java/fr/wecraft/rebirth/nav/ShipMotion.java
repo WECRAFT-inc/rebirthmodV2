@@ -62,6 +62,39 @@ public final class ShipMotion {
         syncCountdown = 0;
     }
 
+    public static Direction forwardDirection() {
+        Vec3 f = forward();
+        return Direction.getNearest(f.x, 0, f.z);
+    }
+
+    /** Position dans le repère du système d'un point du monde (inverse de world()). */
+    public static Vec3 toSystem(Vec3 w) {
+        return shipPos().add(ShipFrame.rotY(w.subtract(anchor()), yaw()));
+    }
+
+    /**
+     * Sortie de saut : le Meridian se place en bordure du système visé, du côté d'où il vient, la proue tournée vers
+     * l'étoile (à ~0,8 UA, ou plus loin pour une étoile géante). Vitesse et virage remis à zéro.
+     */
+    public static void arriveIn(NavCatalog.StarSystem to, NavCatalog.StarSystem from) {
+        NavState s = st();
+        if (s == null) return;
+        reset();
+        if (to.suns == null || to.suns.isEmpty()) return;
+        NavCatalog.Sun sun = to.suns.get(0);
+        double au = Math.max(1, Navigation.catalog().ship.cruise) * 1800.0;
+        double dist = Math.max(sun.size * 4, au * 0.8);
+        Vec3 dir = from == null ? new Vec3(1, 0, 0) : new Vec3(from.x - to.x, 0, from.y - to.y);
+        if (dir.lengthSqr() < 1e-9) dir = new Vec3(1, 0, 0);
+        dir = dir.normalize();
+        Vec3 star = new Vec3(sun.x(), sun.y(), sun.z());
+        Vec3 S = star.add(dir.scale(dist));
+        Vec3 toStar = dir.scale(-1), f = forward();
+        s.sx = S.x; s.sy = star.y; s.sz = S.z;
+        s.yaw = Math.atan2(f.z * toStar.x - f.x * toStar.z, f.x * toStar.x + f.z * toStar.z);
+        s.setDirty();
+    }
+
     public static Vec3 forward() {
         NavState s = st();
         Direction d = s == null ? Direction.EAST : Direction.byName(s.forward);

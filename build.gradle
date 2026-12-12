@@ -127,4 +127,12 @@ tasks.named('processResources', ProcessResources) {
         into 'data/rebirth/nav'
         rename { 'default.json' }
     }
+    // Ancien catalogue (systèmes de fiction) et base de la galaxie réelle
+    from(file('meridian/shared/nav-ancien.json')) {
+        into 'data/rebirth/nav'
+        rename { 'ancien.json' }
+    }
+    from(file('meridian/shared/galaxie-reelle.json')) {
+        into 'data/rebirth/nav'
+    }
 }

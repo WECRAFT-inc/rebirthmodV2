@@ -25,9 +25,9 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
- * Synthétiseur d'antimatière (5 × 4 × 7) : l'exotite, un cristal qui ne se forme que sous les champs magnétiques
+ * Condenseur de matière noire (5 × 4 × 7) : l'exotite, un cristal qui ne se forme que sous les champs magnétiques
  * intenses de quelques planètes, piège des antiprotons dans son réseau. Le synthétiseur la broie sous vide, freine
- * ces antiprotons dans un anneau, les apparie à des positons et stocke l'antihydrogène dans les cuves à antimatière
+ * ces antiprotons dans un anneau, les apparie à des positons et stocke l'antihydrogène dans les cuves de matière noire
  * voisines (16 blocs). Très gourmand : 600 kW pendant le traitement.
  */
 public class AntimatterSynth extends GiantCoreBlockEntity {
@@ -88,9 +88,9 @@ public class AntimatterSynth extends GiantCoreBlockEntity {
     @Override
     protected void info(List<Component> l) {
         l.add(Component.literal(String.format(java.util.Locale.ROOT, "Exotite en attente : %d · cycle %.0f %%", input.getStackInSlot(0).getCount(), progress * 100)));
-        l.add(Component.literal(String.format(java.util.Locale.ROOT, "%.3f g d'antimatière par cristal, %.0f s par cristal, 600 kW.",
+        l.add(Component.literal(String.format(java.util.Locale.ROOT, "%.3f g de matière noire par cristal, %.0f s par cristal, 600 kW.",
                 RebirthConfig.ANTIMATTER_GRAMS_PER_CRYSTAL.get(), RebirthConfig.ANTIMATTER_SECONDS_PER_CRYSTAL.get())).withStyle(ChatFormatting.GRAY));
-        l.add(Component.literal("Clic droit avec de l'exotite (ou trémie en façade, en bas). Il faut une cuve à antimatière à moins de 16 blocs.").withStyle(ChatFormatting.DARK_GRAY));
+        l.add(Component.literal("Clic droit avec de l'exotite (ou trémie en façade, en bas). Il faut une cuve de matière noire à moins de 16 blocs.").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     @Override protected void removed() {

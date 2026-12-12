@@ -19,15 +19,19 @@ public final class NavState extends SavedData {
     String catalogJson;
     @Nullable
     String current;
-    /** "tanks" : somme des cuves à antimatière ; "manual" : valeur fixée par un admin. */
+    /** "tanks" : somme des cuves de matière noire ; "manual" : valeur fixée par un admin. */
     String fuelMode = "tanks";
     double manualFuel;
-    /** Cuves à antimatière : "dimension|x,y,z" → grammes. Fait autorité même quand la cuve n'est pas chargée. */
+    /** Cuves à matière noire : "dimension|x,y,z" → grammes. Fait autorité même quand la cuve n'est pas chargée. */
     final Map<String, Double> tanks = new LinkedHashMap<>();
     /** Saut en cours : destination, durée (s), direction, tick serveur de départ ; null = aucun. */
     @Nullable
     String jumpTo;
     int jumpSeconds;
+    /** Système de départ du saut en cours ; destination annoncée (≠ jumpTo si une anomalie détourne le saut). */
+    String jumpFrom, jumpAnnounced;
+    /** Le prochain saut sera détourné vers un système à mi-chemin (commande admin). */
+    boolean anomalyNext;
     String jumpDirection = "north";
     long jumpElapsedMs;
     /** Meridian mobile : position dans le système, cap relatif (rad), vitesses et consignes (voir ShipMotion). */
@@ -87,6 +91,7 @@ public final class NavState extends SavedData {
         if (catalogJson != null) tag.putString("catalog", catalogJson);
         if (current != null) tag.putString("current", current);
         tag.putString("fuelMode", fuelMode);
+        tag.putBoolean("anomalyNext", anomalyNext);
         tag.putDouble("manualFuel", manualFuel);
         CompoundTag t = new CompoundTag();
         tanks.forEach(t::putDouble);
@@ -97,6 +102,8 @@ public final class NavState extends SavedData {
             j.putInt("seconds", jumpSeconds);
             j.putString("dir", jumpDirection);
             j.putLong("elapsed", jumpElapsedMs);
+            if (jumpFrom != null) j.putString("from", jumpFrom);
+            if (jumpAnnounced != null) j.putString("announced", jumpAnnounced);
             tag.put("jump", j);
         }
         CompoundTag m = new CompoundTag();
@@ -132,7 +139,10 @@ public final class NavState extends SavedData {
             s.jumpSeconds = j.getInt("seconds");
             s.jumpDirection = j.getString("dir");
             s.jumpElapsedMs = j.getLong("elapsed");
+            if (j.contains("from")) s.jumpFrom = j.getString("from");
+            if (j.contains("announced")) s.jumpAnnounced = j.getString("announced");
         }
+        s.anomalyNext = tag.getBoolean("anomalyNext");
         if (tag.contains("motion")) {
             CompoundTag m = tag.getCompound("motion");
             s.poseSet = m.getBoolean("set");

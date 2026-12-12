@@ -86,6 +86,10 @@ final class NavSelfTest {
         if (cat.systems.size() < 13 || !"sol".equals(Navigation.currentSystem().id) || Navigation.placedPlanets().size() != 8) {
             fail("catalog systems=" + cat.systems.size() + " current=" + Navigation.currentSystem().id + " planets=" + Navigation.placedPlanets().size());
         }
+        // La suite du test utilise les systèmes de l'ancien catalogue (dimensions de test : Kronos, Néo-Titan…)
+        Navigation.setCatalog(NavCatalog.loadResource("/data/rebirth/nav/ancien.json"), false);
+        fr.wecraft.rebirth.nav.ShipMotion.reset();
+        cat = Navigation.catalog();
         Navigation.setSystem("kronos");
         NavCatalog.Planet titan = cat.planet("neo_titan");
         ServerLevel space = Navigation.spaceLevel(server);
@@ -167,6 +171,7 @@ final class NavSelfTest {
             return;
         }
         strandedAt = e.position();
+        fr.wecraft.rebirth.nav.ShipMotion.reset(); // pose neutre : le repère du système coïncide avec le monde
         Navigation.setSystem("kronos"); // le vaisseau revient : récupération au même endroit
     }
 

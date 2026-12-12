@@ -1,51 +1,84 @@
 {
  "version": 2,
  "jump": {
-  "maxLy": 12,
-  "fuelPerLy": 0.5,
+  "maxLy": 2000,
+  "fuelPerLy": 0.15,
   "baseSeconds": 300,
-  "secondsPerLy": 120,
+  "secondsPerLy": 3,
   "maxSeconds": 3600
  },
  "ship": {
-  "x": 0,
-  "y": 100,
-  "z": 0
+  "x": 0.0,
+  "y": 100.0,
+  "z": 0.0,
+  "cruise": 40.0
  },
  "start": "sol",
  "systems": [
   {
    "id": "sol",
    "name": "Système solaire",
-   "x": -2400,
-   "y": 1800,
-   "star": "Naine jaune (G2V)",
-   "color": "#fff1a8",
-   "description": "Berceau de l'humanité. Toutes ses planètes sont aujourd'hui saturées de Rethium.",
+   "star": "G2V",
+   "color": "#fff1b0",
+   "description": "Le berceau ; envahi par le Rethium depuis l'ordre R-1.",
+   "x": 0.0,
+   "y": 0.0,
    "planets": [
     {
      "id": "mercure",
      "name": "Mercure",
+     "size": 177,
+     "spin": 0.47,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 40734,
+      "periodHours": 20.426,
+      "phase": 341,
+      "incl": 2.1
+     },
      "pos": [
-      1300,
-      80,
-      -600
+      38514.9,
+      100.0,
+      -70861.8
      ],
-     "size": 168,
-     "style": "rocky_grey",
-     "atmosphere": "#bbbbbb",
-     "spin": 0.4,
+     "style": "toxic_yellow",
+     "atmosphere": "#f0e080",
      "dimension": "rebirth:rethium",
      "rethium": true,
      "info": [
       {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Approche déconseillée",
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,387 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "88 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "0,06 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "0,38 R⊕",
        "show": true
       }
      ]
@@ -53,26 +86,58 @@
     {
      "id": "venus",
      "name": "Vénus",
+     "size": 350,
+     "spin": 0.29,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 59267,
+      "periodHours": 35.848,
+      "phase": 262,
+      "incl": 0.6
+     },
      "pos": [
-      2789,
-      -117,
-      -15548
+      -8248.4,
+      100.0,
+      -116290.6
      ],
-     "size": 338,
-     "style": "toxic_yellow",
-     "atmosphere": "#f0d27a",
-     "spin": 0.4,
+     "style": "io",
+     "atmosphere": "#ffd080",
      "dimension": "rebirth:rethium",
      "rethium": true,
      "info": [
       {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Approche déconseillée",
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,723 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "224,7 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "0,81 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "0,95 R⊕",
        "show": true
       }
      ]
@@ -80,26 +145,58 @@
     {
      "id": "terre",
      "name": "Terre",
-     "pos": [
-      -6548,
-      314,
-      -20000
-     ],
      "size": 364,
-     "style": "earth",
-     "atmosphere": "#8cc8ff",
-     "spin": 0.4,
+     "spin": 0.22,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 72000,
+      "periodHours": 48.0,
+      "phase": 156,
+      "incl": 0.5
+     },
+     "pos": [
+      -65775.3,
+      100.0,
+      -28315.0
+     ],
+     "style": "tidal",
+     "atmosphere": "#c8d0e0",
      "dimension": "rebirth:rethium",
      "rethium": true,
      "info": [
       {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Approche déconseillée",
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "1 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "365,2 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "1 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1 R⊕",
        "show": true
       }
      ]
@@ -107,26 +204,102 @@
     {
      "id": "mars",
      "name": "Mars",
+     "size": 227,
+     "spin": 0.23,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 92709,
+      "periodHours": 70.134,
+      "phase": 38,
+      "incl": -1.5
+     },
      "pos": [
-      -4840,
-      -430,
-      -22507
+      73056.0,
+      100.0,
+      -522.4
      ],
-     "size": 260,
      "style": "desert_red",
-     "atmosphere": "#e0a080",
-     "spin": 0.4,
+     "atmosphere": "#ffb08a",
      "dimension": "rebirth:rethium",
-     "rethium": true,
+     "rethium": false,
+     "env": {
+      "g": 0.38,
+      "t": -63,
+      "atm": {
+       "CO2": 0.6,
+       "N2": 0.02,
+       "Ar": 0.01
+      }
+     },
      "info": [
       {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
+       "k": "Meridian",
+       "v": "Site du Silence rouge (2836) : colonie perdue.",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Approche déconseillée",
+       "k": "Particularité",
+       "v": "Atmosphère de 0,6 kPa : scaphandre complet",
+       "show": true
+      },
+      {
+       "k": "Gravité",
+       "v": "0,38 g",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "≈ -63 °C",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "0,6 kPa · CO2, N2, Ar",
+       "show": true
+      },
+      {
+       "k": "Respirable",
+       "v": "Non",
+       "show": true
+      },
+      {
+       "k": "Zone habitable",
+       "v": "Bord externe",
+       "show": true
+      },
+      {
+       "k": "Dangers",
+       "v": "Tempêtes de poussière planétaires ; Rayonnement (pas de champ magnétique)",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "1,524 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "687 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "0,11 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "0,53 R⊕",
        "show": true
       }
      ]
@@ -134,26 +307,58 @@
     {
      "id": "jupiter",
      "name": "Jupiter",
+     "size": 2230,
+     "spin": 0.33,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 193613,
+      "periodHours": 211.663,
+      "phase": 283,
+      "incl": -2.5
+     },
      "pos": [
-      -1964,
-      422,
-      -24938
+      43553.4,
+      100.0,
+      -246250.7
      ],
-     "size": 780,
-     "style": "gas_orange",
-     "atmosphere": "#e8c79a",
-     "spin": 0.4,
+     "style": "gas_pale",
+     "atmosphere": "#f0e8d0",
      "dimension": "rebirth:rethium",
      "rethium": true,
      "info": [
       {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Approche déconseillée",
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "5,2 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "11,9 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "317,8 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "11,21 R⊕",
        "show": true
       }
      ]
@@ -161,27 +366,58 @@
     {
      "id": "saturne",
      "name": "Saturne",
+     "size": 1962,
+     "spin": 0.69,
+     "ring": true,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 279352,
+      "periodHours": 366.835,
+      "phase": 243,
+      "incl": -2.5
+     },
      "pos": [
-      2643,
-      -136,
-      6263
+      -126823.2,
+      100.0,
+      -306504.5
      ],
-     "size": 676,
      "style": "gas_pale",
-     "atmosphere": "#f0e2b0",
-     "spin": 0.4,
+     "atmosphere": "#f0e8d0",
      "dimension": "rebirth:rethium",
      "rethium": true,
-     "ring": true,
      "info": [
       {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Approche déconseillée",
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "9,58 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "29,5 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "95,2 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "9,45 R⊕",
        "show": true
       }
      ]
@@ -189,26 +425,58 @@
     {
      "id": "uranus",
      "name": "Uranus",
+     "size": 1031,
+     "spin": 0.39,
+     "ring": true,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 423949,
+      "periodHours": 685.823,
+      "phase": 279,
+      "incl": 2.8
+     },
      "pos": [
-      4980,
-      163,
-      -29389
+      66320.2,
+      100.0,
+      -476329.1
      ],
-     "size": 494,
-     "style": "ice_cyan",
-     "atmosphere": "#a8f0f0",
-     "spin": 0.4,
+     "style": "ice_blue",
+     "atmosphere": "#c8ccd8",
      "dimension": "rebirth:rethium",
      "rethium": true,
      "info": [
       {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Approche déconseillée",
+       "k": "Type",
+       "v": "géante de glaces / Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "19,2 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "84 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "14,5 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "4,01 R⊕",
        "show": true
       }
      ]
@@ -216,26 +484,58 @@
     {
      "id": "neptune",
      "name": "Neptune",
+     "size": 1006,
+     "spin": 0.69,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 555229,
+      "periodHours": 1027.901,
+      "phase": 88,
+      "incl": 0.8
+     },
      "pos": [
-      20248,
-      401,
-      -9047
+      19377.2,
+      100.0,
+      497291.1
      ],
-     "size": 468,
      "style": "ice_blue",
-     "atmosphere": "#7aa8ff",
-     "spin": 0.4,
+     "atmosphere": "#c8ccd8",
      "dimension": "rebirth:rethium",
      "rethium": true,
      "info": [
       {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Approche déconseillée",
+       "k": "Type",
+       "v": "géante de glaces / Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "30,1 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "164,8 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "17,1 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "3,88 R⊕",
        "show": true
       }
      ]
@@ -244,12 +544,12 @@
    "fields": [
     {
      "id": "ceinture_sol",
-     "name": "Ceinture d'astéroïdes",
+     "name": "Ceinture principale",
      "pos": [
-      -1000,
-      -3500
+      130662,
+      -57600
      ],
-     "radius": 540,
+     "radius": 2500,
      "density": "forte",
      "show": true
     }
@@ -257,283 +557,49 @@
    "suns": [
     {
      "name": "Soleil",
+     "color": "#fff1b0",
      "pos": [
-      -2748,
-      -14,
-      -10156
+      0.0,
+      100.0,
+      -57600.0
      ],
-     "size": 2400,
-     "color": "#fff1b0"
-    }
-   ]
-  },
-  {
-   "id": "rex_magna_1",
-   "name": "Rex Magna 1",
-   "x": 0,
-   "y": 0,
-   "star": "Naine orange (K3V)",
-   "color": "#ffb060",
-   "description": "Carrefour de la région : la plupart des systèmes voisins sont à un saut.",
-   "planets": [
-    {
-     "id": "rex_magna_1a",
-     "name": "Rex Magna 1-a",
-     "pos": [
-      2100,
-      220,
-      -1500
-     ],
-     "size": 576,
-     "style": "gas_purple",
-     "atmosphere": "#c9a0ff",
-     "spin": 0.4,
-     "dimension": "rebirth:rethium",
-     "rethium": true,
-     "info": [
-      {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Approche déconseillée",
-       "show": true
-      }
-     ]
-    },
-    {
-     "id": "rex_magna_1b",
-     "name": "Rex Magna 1-b",
-     "pos": [
-      18842,
-      164,
-      2041
-     ],
-     "size": 338,
-     "style": "rocky_dark",
-     "atmosphere": "#9aa4b0",
-     "spin": 0.4,
-     "dimension": "rebirth:rethium",
-     "rethium": true,
-     "info": [
-      {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Approche déconseillée",
-       "show": true
-      }
-     ]
-    }
-   ],
-   "fields": [
-    {
-     "id": "ceinture_rex",
-     "name": "Ceinture de Rex",
-     "pos": [
-      1000,
-      2500
-     ],
-     "radius": 480,
-     "density": "moyenne",
-     "show": true
-    }
-   ],
-   "suns": [
-    {
-     "name": "Rex Magna",
-     "pos": [
-      12834,
-      -158,
-      3344
-     ],
-     "size": 2000,
-     "color": "#ffb36a"
-    }
-   ]
-  },
-  {
-   "id": "kronos",
-   "name": "Kronos",
-   "x": -9,
-   "y": -4,
-   "star": "Naine jaune (G8V)",
-   "color": "#ffe08a",
-   "description": "Géante gazeuse annelée et sa grande lune brumeuse.",
-   "planets": [
-    {
-     "id": "kronos_planet",
-     "name": "Kronos",
-     "pos": [
-      6695,
-      817,
-      13917
-     ],
-     "size": 754,
-     "style": "gas_pale",
-     "atmosphere": "#f4dca0",
-     "spin": 0.4,
-     "dimension": "rebirth:rethium",
-     "rethium": true,
-     "ring": true,
-     "info": [
-      {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Approche déconseillée",
-       "show": true
-      }
-     ]
-    },
-    {
-     "id": "neo_titan",
-     "name": "Néo-Titan (équivalent de Titan)",
-     "pos": [
-      1500,
-      120,
-      1300
-     ],
-     "size": 360,
-     "style": "titan",
-     "atmosphere": "#d9a45a",
-     "spin": 0.4,
-     "dimension": "rebirth:neo_titan",
-     "rethium": false,
-     "env": {
-      "g": 0.14,
-      "t": -179,
-      "atm": {
-       "N2": 140,
-       "CH4": 7
-      }
-     },
-     "info": [
-      {
-       "k": "Particularité",
-       "v": "Océan souterrain liquide",
-       "show": true
-      },
-      {
-       "k": "Pôles",
-       "v": "Lacs d'hydrocarbures liquides",
-       "show": true
-      },
-      {
-       "k": "Saisons",
-       "v": "Oui",
-       "show": true
-      },
-      {
-       "k": "Ressource",
-       "v": "Diazote (N₂) en grande quantité",
-       "show": true
-      },
-      {
-       "k": "Température",
-       "v": "−179 °C",
-       "show": true
-      },
-      {
-       "k": "Gravité",
-       "v": "0,14 g",
-       "show": true
-      },
-      {
-       "k": "Atmosphère",
-       "v": "N₂ 95 %, CH₄ 5 % · 147 kPa",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Non respirable, combinaison et lifepack",
-       "show": true
-      }
-     ]
-    },
-    {
-     "id": "ondine",
-     "name": "Ondine",
-     "pos": [
-      18000,
-      486,
-      3208
-     ],
-     "size": 234,
-     "style": "ice_white",
-     "atmosphere": "#e8f4ff",
-     "spin": 0.4,
-     "dimension": "rebirth:rethium",
-     "rethium": true,
-     "info": [
-      {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Approche déconseillée",
-       "show": true
-      }
-     ]
-    }
-   ],
-   "fields": [
-    {
-     "id": "anneaux_kronos",
-     "name": "Débris des anneaux",
-     "pos": [
-      -1500,
-      -750
-     ],
-     "radius": 420,
-     "density": "forte",
-     "show": true
-    }
-   ],
-   "suns": [
-    {
-     "name": "Kronos A",
-     "pos": [
-      9413,
-      422,
-      7974
-     ],
-     "size": 2200,
-     "color": "#ffe08a"
+     "size": 2000
     }
    ]
   },
   {
    "id": "alpha_centauri",
-   "name": "Alpha Centauri",
-   "x": 58,
-   "y": -20,
-   "star": "Étoiles A, B et naine rouge Proxima",
-   "color": "#ffd0a0",
-   "description": "Le système le plus lointain de la région : il faut au moins six sauts depuis Rex Magna 1.",
+   "name": "Alpha du Centaure",
+   "star": "G2V+K1V+M5.5V",
+   "color": "#fff1b0",
+   "description": "Trois étoiles : A, B et la naine rouge Proxima.",
+   "x": -1.64,
+   "y": -1.37,
    "planets": [
     {
      "id": "proxima_b",
-     "name": "Proxima b du Centaure",
+     "name": "Proxima b (AUBE)",
+     "size": 383,
+     "spin": 0.76,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 11716,
+      "periodHours": 3.151,
+      "phase": 340,
+      "incl": 2.0
+     },
      "pos": [
-      1900,
-      100,
-      -1000
+      11009.4,
+      100.0,
+      -61607.1
      ],
-     "size": 384,
      "style": "earth",
      "atmosphere": "#9cd0ff",
-     "spin": 0.4,
      "dimension": "rebirth:proxima_b",
      "rethium": false,
      "env": {
@@ -547,8 +613,13 @@
      },
      "info": [
       {
+       "k": "Meridian",
+       "v": "AUBE — monde candidat du programme Meridian.",
+       "show": true
+      },
+      {
        "k": "Particularité",
-       "v": "Très semblable à la Terre",
+       "v": "Éruptions de Proxima : rayonnement UV et X intenses, abris nécessaires",
        "show": true
       },
       {
@@ -563,12 +634,47 @@
       },
       {
        "k": "Atmosphère",
-       "v": "Respirable · 100 kPa",
+       "v": "99,4 kPa · N2, O2, CO2",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Habitable",
+       "k": "Respirable",
+       "v": "Oui (hypothèse de jeu : canon AUBE)",
+       "show": true
+      },
+      {
+       "k": "Zone habitable",
+       "v": "Oui",
+       "show": true
+      },
+      {
+       "k": "Dangers",
+       "v": "Super-éruption stellaire (coupure radio, rayonnement) ; Tempêtes de terminateur ; Effondrement de glaciers côté nuit",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,049 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "11,2 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,07 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,07 R⊕",
        "show": true
       }
      ]
@@ -576,26 +682,631 @@
     {
      "id": "proxima_d",
      "name": "Proxima d",
+     "size": 277,
+     "spin": 0.21,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 8605,
+      "periodHours": 1.983,
+      "phase": 322,
+      "incl": 1.1
+     },
      "pos": [
-      2002,
-      417,
-      -2383
+      6781.2,
+      100.0,
+      -62898.0
      ],
-     "size": 234,
-     "style": "rocky_grey",
-     "atmosphere": "#bbbbbb",
-     "spin": 0.4,
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
      "dimension": "rebirth:rethium",
      "rethium": true,
      "info": [
       {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
        "show": true
       },
       {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,029 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "5,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 0,26 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 0,7 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Alpha du Centaure",
+     "color": "#fff1b0",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 2253
+    }
+   ]
+  },
+  {
+   "id": "barnard",
+   "name": "Étoile de Barnard",
+   "star": "M4V",
+   "color": "#ff9a6a",
+   "description": "Naine rouge ancienne, la plus rapide du ciel.",
+   "x": -0.06,
+   "y": -5.94,
+   "planets": [
+    {
+     "id": "barnard_b",
+     "name": "Barnard b",
+     "size": 285,
+     "spin": 0.45,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 7488,
+      "periodHours": 1.61,
+      "phase": 29,
+      "incl": 1.9
+     },
+     "pos": [
+      6549.2,
+      100.0,
+      -53969.7
+     ],
+     "style": "rocky_dark",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
        "k": "Statut",
-       "v": "Approche déconseillée",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,023 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "3,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 0,3 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 0,72 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "barnard_c",
+     "name": "Barnard c",
+     "size": 293,
+     "spin": 0.24,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 8244,
+      "periodHours": 1.86,
+      "phase": 253,
+      "incl": 1.0
+     },
+     "pos": [
+      -2410.4,
+      100.0,
+      -65484.0
+     ],
+     "style": "rocky_dark",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,027 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "4,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 0,34 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 0,75 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "barnard_d",
+     "name": "Barnard d",
+     "size": 277,
+     "spin": 0.26,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 6677,
+      "periodHours": 1.356,
+      "phase": 230,
+      "incl": -0.9
+     },
+     "pos": [
+      -4291.9,
+      100.0,
+      -62714.9
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,019 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "2,3 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 0,26 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 0,7 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "barnard_e",
+     "name": "Barnard e",
+     "size": 260,
+     "spin": 0.36,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 10121,
+      "periodHours": 2.53,
+      "phase": 9,
+      "incl": -1.6
+     },
+     "pos": [
+      9995.9,
+      100.0,
+      -56016.8
+     ],
+     "style": "rocky_dark",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,038 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "6,7 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 0,19 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 0,64 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Étoile de Barnard",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 738
+    }
+   ]
+  },
+  {
+   "id": "wolf_359",
+   "name": "Wolf 359",
+   "star": "M6V",
+   "color": "#ff9a6a",
+   "description": "Naine rouge éruptive.",
+   "x": -7.5,
+   "y": 2.13,
+   "planets": [
+    {
+     "id": "wolf_359_b",
+     "name": "Wolf 359 b",
+     "size": 631,
+     "spin": 0.37,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 6464,
+      "periodHours": 1.291,
+      "phase": 343,
+      "incl": -1.2
+     },
+     "pos": [
+      6181.5,
+      100.0,
+      -59489.9
+     ],
+     "style": "rocky_dark",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,018 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "2,7 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 3,8 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 2,08 R⊕",
+       "show": true
+      },
+      {
+       "k": "Existence",
+       "v": "candidate",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Wolf 359",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 615
+    }
+   ]
+  },
+  {
+   "id": "lalande_21185",
+   "name": "Lalande 21185",
+   "star": "M2V",
+   "color": "#ff9a6a",
+   "description": "Naine rouge brillante de la Grande Ourse.",
+   "x": -6.52,
+   "y": 1.65,
+   "planets": [
+    {
+     "id": "lalande_21185_b",
+     "name": "Lalande 21185 b",
+     "size": 548,
+     "spin": 0.41,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 15700,
+      "periodHours": 4.888,
+      "phase": 105,
+      "incl": 1.8
+     },
+     "pos": [
+      -4063.5,
+      100.0,
+      -42434.6
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,079 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "12,9 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 2,7 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,73 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "lalande_21185_c",
+     "name": "Lalande 21185 c",
+     "size": 1081,
+     "spin": 0.69,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 136386,
+      "periodHours": 125.141,
+      "phase": 5,
+      "incl": 1.5
+     },
+     "pos": [
+      135867.5,
+      100.0,
+      -45713.1
+     ],
+     "style": "ice_blue",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante de glaces / Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "2,9 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "8,1 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 14 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 4,27 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Lalande 21185",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1137
+    }
+   ]
+  },
+  {
+   "id": "epsilon_eridani",
+   "name": "Epsilon de l'Éridan",
+   "star": "K2V",
+   "color": "#ffc070",
+   "description": "Jeune étoile entourée de ceintures de débris.",
+   "x": 6.2,
+   "y": 8.3,
+   "planets": [
+    {
+     "id": "epsilon_eridani_b",
+     "name": "Epsilon Eridani b",
+     "size": 2347,
+     "spin": 0.62,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 152677,
+      "periodHours": 148.219,
+      "phase": 113,
+      "incl": 0.5
+     },
+     "pos": [
+      -59655.6,
+      100.0,
+      82939.8
+     ],
+     "style": "gas_purple",
+     "atmosphere": "#d8c0ff",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "3,5 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "7,4 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "210 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "12 R⊕",
        "show": true
       }
      ]
@@ -603,543 +1314,132 @@
    ],
    "fields": [
     {
-     "id": "nuage_centauri",
-     "name": "Nuage de poussières",
+     "id": "ceinture_eps_eri",
+     "name": "Ceinture intérieure",
      "pos": [
-      0,
-      -2500
+      -139189,
+      -57600
      ],
-     "radius": 600,
-     "density": "faible",
+     "radius": 2200,
+     "density": "forte",
      "show": true
     }
    ],
    "suns": [
     {
-     "name": "Alpha Centauri A",
+     "name": "Epsilon de l'Éridan",
+     "color": "#ffc070",
      "pos": [
-      -944,
-      146,
-      -10128
+      0.0,
+      100.0,
+      -57600.0
      ],
-     "size": 2500,
-     "color": "#fff0c0"
-    },
-    {
-     "name": "Alpha Centauri B",
-     "pos": [
-      4120,
-      433,
-      -4065
-     ],
-     "size": 2000,
-     "color": "#ffc98a"
-    },
-    {
-     "name": "Proxima",
-     "pos": [
-      -6430,
-      -18,
-      -14477
-     ],
-     "size": 900,
-     "color": "#ff7050"
+     "size": 1669
     }
    ]
   },
   {
-   "id": "jovia_2",
-   "name": "Jovia-2",
-   "x": 14,
-   "y": 10,
-   "star": "Naine jaune (G5V)",
-   "color": "#fff0a0",
-   "description": "Géante gazeuse et ses lunes volcaniques.",
+   "id": "ross_128",
+   "name": "Ross 128",
+   "star": "M4V",
+   "color": "#ff9a6a",
+   "description": "Naine rouge calme, peu d'éruptions.",
+   "x": -10.98,
+   "y": 0.59,
    "planets": [
     {
-     "id": "jovia_2_planet",
-     "name": "Jovia-2",
-     "pos": [
-      -5066,
-      128,
-      -10685
-     ],
-     "size": 780,
-     "style": "gas_orange",
-     "atmosphere": "#e8b888",
-     "spin": 0.4,
-     "dimension": "rebirth:rethium",
-     "rethium": true,
-     "info": [
-      {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Approche déconseillée",
-       "show": true
-      }
-     ]
-    },
-    {
-     "id": "io_2b",
-     "name": "IO-2b",
-     "pos": [
-      1300,
-      80,
-      -1300
-     ],
-     "size": 288,
-     "style": "io",
-     "atmosphere": "#f2e070",
-     "spin": 0.4,
-     "dimension": "rebirth:io_2b",
-     "rethium": false,
-     "env": {
-      "g": 0.18,
-      "t": -143,
-      "atm": {
-       "CO2": 0.0005
-      }
+     "id": "ross_128_b",
+     "name": "Ross 128 b",
+     "size": 391,
+     "spin": 0.52,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 11875,
+      "periodHours": 3.215,
+      "phase": 23,
+      "incl": 1.9
      },
-     "info": [
-      {
-       "k": "Particularité",
-       "v": "Activité sismique extrême",
-       "show": true
-      },
-      {
-       "k": "Radiations",
-       "v": "Très fortes",
-       "show": true
-      },
-      {
-       "k": "Température",
-       "v": "−143 °C",
-       "show": true
-      },
-      {
-       "k": "Ressource",
-       "v": "Soufre",
-       "show": true
-      },
-      {
-       "k": "Atmosphère",
-       "v": "Quasi nulle (vide)",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Hostile",
-       "show": true
-      }
-     ]
-    },
-    {
-     "id": "europa_2",
-     "name": "Europa-2",
      "pos": [
-      -7447,
-      166,
-      -5746
+      10930.7,
+      100.0,
+      -52960.2
      ],
-     "size": 260,
-     "style": "ice_white",
-     "atmosphere": "#e8f4ff",
-     "spin": 0.4,
-     "dimension": "rebirth:rethium",
-     "rethium": true,
-     "info": [
-      {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Approche déconseillée",
-       "show": true
-      }
-     ]
-    }
-   ],
-   "fields": [],
-   "suns": [
-    {
-     "name": "Jovia",
-     "pos": [
-      1840,
-      375,
-      -10439
-     ],
-     "size": 2200,
-     "color": "#fff0a0"
-    }
-   ]
-  },
-  {
-   "id": "trappist_1",
-   "name": "TRAPPIST-1",
-   "x": 5,
-   "y": -9,
-   "star": "Naine rouge ultra-froide (M8V)",
-   "color": "#ff7060",
-   "description": "Sept planètes rocheuses serrées autour d'une petite étoile rouge.",
-   "planets": [
-    {
-     "id": "trappist_1b",
-     "name": "TRAPPIST-1 b",
-     "pos": [
-      1000,
-      120,
-      -600
-     ],
-     "size": 288,
-     "style": "lava",
-     "atmosphere": "#ff9060",
-     "spin": 0.4,
-     "dimension": "rebirth:trappist_1b",
-     "rethium": false,
-     "env": {
-      "g": 1.0,
-      "t": 230,
-      "atm": {
-       "CO2": 1
-      }
-     },
-     "info": [
-      {
-       "k": "Température",
-       "v": "≈ 230 °C",
-       "show": true
-      },
-      {
-       "k": "Atmosphère",
-       "v": "Presque inexistante",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Non habitable",
-       "show": true
-      }
-     ]
-    },
-    {
-     "id": "trappist_1c",
-     "name": "TRAPPIST-1 c",
-     "pos": [
-      -4029,
-      -618,
-      -10026
-     ],
-     "size": 299,
      "style": "rocky_dark",
-     "atmosphere": "#9aa4b0",
-     "spin": 0.4,
+     "atmosphere": "#c8c8d0",
      "dimension": "rebirth:rethium",
-     "rethium": true,
-     "info": [
-      {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Approche déconseillée",
-       "show": true
-      }
-     ]
-    },
-    {
-     "id": "trappist_1d",
-     "name": "TRAPPIST-1 d",
-     "pos": [
-      6895,
-      -45,
-      -16985
-     ],
-     "size": 234,
-     "style": "ocean",
-     "atmosphere": "#80b0ff",
-     "spin": 0.4,
-     "dimension": "rebirth:rethium",
-     "rethium": true,
-     "info": [
-      {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Approche déconseillée",
-       "show": true
-      }
-     ]
-    },
-    {
-     "id": "trappist_1e",
-     "name": "TRAPPIST-1 e",
-     "pos": [
-      -2200,
-      140,
-      -1500
-     ],
-     "size": 288,
-     "style": "ocean_ice",
-     "atmosphere": "#a8d8ff",
-     "spin": 0.4,
-     "dimension": "rebirth:trappist_1e",
      "rethium": false,
      "env": {
-      "g": 0.82,
-      "t": -20,
+      "g": 1.16,
+      "t": -10,
       "atm": {
        "N2": 70,
-       "O2": 12,
-       "CO2": 2
+       "CO2": 3
       }
      },
      "info": [
       {
        "k": "Particularité",
-       "v": "Océans possibles, glace en surface",
-       "show": true
-      },
-      {
-       "k": "Température",
-       "v": "≈ −20 °C",
-       "show": true
-      },
-      {
-       "k": "Atmosphère",
-       "v": "Pauvre en oxygène (12 kPa)",
+       "v": "Étoile très calme : peu d'éruptions",
        "show": true
       },
       {
        "k": "Gravité",
-       "v": "0,82 g",
+       "v": "1,16 g",
        "show": true
       },
-      {
-       "k": "Statut",
-       "v": "Respirable avec assistance",
-       "show": true
-      }
-     ]
-    },
-    {
-     "id": "trappist_1f",
-     "name": "TRAPPIST-1 f",
-     "pos": [
-      -8957,
-      -689,
-      -13321
-     ],
-     "size": 338,
-     "style": "ice_blue",
-     "atmosphere": "#9ab8ff",
-     "spin": 0.4,
-     "dimension": "rebirth:rethium",
-     "rethium": true,
-     "info": [
-      {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Approche déconseillée",
-       "show": true
-      }
-     ]
-    },
-    {
-     "id": "trappist_1g",
-     "name": "TRAPPIST-1 g",
-     "pos": [
-      -600,
-      240,
-      -3100
-     ],
-     "size": 336,
-     "style": "ice_white",
-     "atmosphere": "#e0f0ff",
-     "spin": 0.4,
-     "dimension": "rebirth:trappist_1g",
-     "rethium": false,
-     "env": {
-      "g": 1.0,
-      "t": -75,
-      "atm": {
-       "N2": 150,
-       "CO2": 50
-      }
-     },
-     "info": [
       {
        "k": "Température",
-       "v": "≈ −75 °C",
+       "v": "≈ -1 °C",
        "show": true
       },
       {
        "k": "Atmosphère",
-       "v": "Épaisse, N₂ et CO₂ · 200 kPa",
+       "v": "73 kPa · N2, CO2",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Non respirable",
-       "show": true
-      }
-     ]
-    },
-    {
-     "id": "trappist_1h",
-     "name": "TRAPPIST-1 h",
-     "pos": [
-      9526,
-      -660,
-      -19771
-     ],
-     "size": 208,
-     "style": "ice_grey",
-     "atmosphere": "#c8d0d8",
-     "spin": 0.4,
-     "dimension": "rebirth:rethium",
-     "rethium": true,
-     "info": [
-      {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
+       "k": "Respirable",
+       "v": "Non",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Approche déconseillée",
-       "show": true
-      }
-     ]
-    }
-   ],
-   "fields": [],
-   "suns": [
-    {
-     "name": "TRAPPIST-1",
-     "pos": [
-      962,
-      -489,
-      -11648
-     ],
-     "size": 900,
-     "color": "#ff6050"
-    }
-   ]
-  },
-  {
-   "id": "kepler_442",
-   "name": "Kepler-442",
-   "x": 8,
-   "y": 3,
-   "star": "Géante rouge",
-   "color": "#ff8a60",
-   "description": "Une étoile rouge : 30 % de lumière en moins sur ses planètes.",
-   "planets": [
-    {
-     "id": "kepler_442b",
-     "name": "Kepler-442b",
-     "pos": [
-      -1600,
-      120,
-      -1300
-     ],
-     "size": 480,
-     "style": "ocean_cold",
-     "atmosphere": "#9ad0ff",
-     "spin": 0.4,
-     "dimension": "rebirth:kepler_442b",
-     "rethium": false,
-     "env": {
-      "g": 1.5,
-      "t": -40,
-      "atm": {
-       "H2": 150,
-       "N2": 90,
-       "O2": 5,
-       "CO2": 5
-      }
-     },
-     "info": [
-      {
-       "k": "Particularité",
-       "v": "Reçoit 30 % de lumière en moins (géante rouge)",
+       "k": "Zone habitable",
+       "v": "Bord interne (tempérée)",
        "show": true
       },
       {
-       "k": "Taille",
-       "v": "1,34 × la Terre",
+       "k": "Dangers",
+       "v": "Tempêtes de poussière ; Gel nocturne",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,05 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "9,9 jours",
        "show": true
       },
       {
        "k": "Masse",
-       "v": "Semblable à la Terre",
+       "v": "≥ 1,4 M⊕",
        "show": true
       },
       {
-       "k": "Température",
-       "v": "−40 °C au maximum",
-       "show": true
-      },
-      {
-       "k": "Eau",
-       "v": "Liquide en surface grâce à la forte pression",
-       "show": true
-      },
-      {
-       "k": "Gravité",
-       "v": "1,5 g",
-       "show": true
-      },
-      {
-       "k": "Ressources",
-       "v": "Eau en grande quantité, atmosphère riche en hydrogène : planète à carburant",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Bof habitable",
-       "show": true
-      }
-     ]
-    },
-    {
-     "id": "kepler_442c",
-     "name": "Kepler-442c",
-     "pos": [
-      -10504,
-      32,
-      -13862
-     ],
-     "size": 390,
-     "style": "gas_purple",
-     "atmosphere": "#c9a0ff",
-     "spin": 0.4,
-     "dimension": "rebirth:rethium",
-     "rethium": true,
-     "info": [
-      {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Approche déconseillée",
+       "k": "Rayon",
+       "v": "1,1 R⊕",
        "show": true
       }
      ]
@@ -1148,137 +1448,2062 @@
    "fields": [],
    "suns": [
     {
-     "name": "Kepler-442",
+     "name": "Ross 128",
+     "color": "#ff9a6a",
      "pos": [
-      -13206,
-      -416,
-      -4175
+      0.0,
+      100.0,
+      -57600.0
      ],
-     "size": 3600,
-     "color": "#ff7a50"
+     "size": 761
+    }
+   ]
+  },
+  {
+   "id": "tau_ceti",
+   "name": "Tau de la Baleine",
+   "star": "G8V",
+   "color": "#fff1b0",
+   "description": "Proche cousine du Soleil, disque de débris dense.",
+   "x": 10.28,
+   "y": 5.02,
+   "planets": [
+    {
+     "id": "tau_ceti_g",
+     "name": "Tau Ceti g",
+     "size": 408,
+     "spin": 0.48,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 21461,
+      "periodHours": 7.811,
+      "phase": 184,
+      "incl": 2.1
+     },
+     "pos": [
+      -21408.4,
+      100.0,
+      -59097.0
+     ],
+     "style": "rocky_grey",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,133 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "20 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,75 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,16 R⊕",
+       "show": true
+      },
+      {
+       "k": "Existence",
+       "v": "candidate",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "tau_ceti_h",
+     "name": "Tau Ceti h",
+     "size": 411,
+     "spin": 0.35,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 30810,
+      "periodHours": 13.437,
+      "phase": 354,
+      "incl": -0.8
+     },
+     "pos": [
+      30641.5,
+      100.0,
+      -60820.6
+     ],
+     "style": "ocean_cold",
+     "atmosphere": "#9ad0e8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,243 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "49,4 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,83 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,18 R⊕",
+       "show": true
+      },
+      {
+       "k": "Existence",
+       "v": "candidate",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "tau_ceti_e",
+     "name": "Tau Ceti e",
+     "size": 640,
+     "spin": 0.57,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 49637,
+      "periodHours": 27.475,
+      "phase": 312,
+      "incl": 1.3
+     },
+     "pos": [
+      33213.4,
+      100.0,
+      -94487.2
+     ],
+     "style": "ice_white",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,538 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "162,9 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 3,93 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 2,12 R⊕",
+       "show": true
+      },
+      {
+       "k": "Existence",
+       "v": "candidate",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "tau_ceti_f",
+     "name": "Tau Ceti f",
+     "size": 640,
+     "spin": 0.21,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 85591,
+      "periodHours": 62.213,
+      "phase": 128,
+      "incl": 0.7
+     },
+     "pos": [
+      -52694.8,
+      100.0,
+      9846.3
+     ],
+     "style": "ice_grey",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "1,334 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "636,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 3,93 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 2,12 R⊕",
+       "show": true
+      },
+      {
+       "k": "Existence",
+       "v": "candidate",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Tau de la Baleine",
+     "color": "#fff1b0",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1736
+    }
+   ]
+  },
+  {
+   "id": "gliese_1061",
+   "name": "Gliese 1061",
+   "star": "M5.5V",
+   "color": "#ff9a6a",
+   "description": "Étoile M5.5V à 12 al.",
+   "x": 5.03,
+   "y": 6.92,
+   "planets": [
+    {
+     "id": "gliese_1061_b",
+     "name": "Gliese 1061 b",
+     "size": 390,
+     "spin": 0.66,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 7090,
+      "periodHours": 1.483,
+      "phase": 179,
+      "incl": 1.0
+     },
+     "pos": [
+      -7089.2,
+      100.0,
+      -57476.3
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,021 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "3,2 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,4 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,1 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "gliese_1061_c",
+     "name": "Gliese 1061 c",
+     "size": 405,
+     "spin": 0.48,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 9633,
+      "periodHours": 2.349,
+      "phase": 279,
+      "incl": -0.8
+     },
+     "pos": [
+      1507.0,
+      100.0,
+      -67114.7
+     ],
+     "style": "rocky_dark",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,035 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "6,7 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,7 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,15 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "gliese_1061_d",
+     "name": "Gliese 1061 d",
+     "size": 400,
+     "spin": 0.33,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 12496,
+      "periodHours": 3.471,
+      "phase": 56,
+      "incl": 0.4
+     },
+     "pos": [
+      6987.6,
+      100.0,
+      -47240.4
+     ],
+     "style": "ice_white",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,054 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "13 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,6 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,14 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Gliese 1061",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 666
+    }
+   ]
+  },
+  {
+   "id": "yz_ceti",
+   "name": "YZ de la Baleine",
+   "star": "M4.5V",
+   "color": "#ff9a6a",
+   "description": "Champ magnétique planétaire possiblement détecté (aurores).",
+   "x": 11.0,
+   "y": 3.6,
+   "planets": [
+    {
+     "id": "yz_ceti_b",
+     "name": "YZ Ceti b",
+     "size": 339,
+     "spin": 0.38,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 6023,
+      "periodHours": 1.161,
+      "phase": 303,
+      "incl": -1.5
+     },
+     "pos": [
+      3280.3,
+      100.0,
+      -62651.2
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,016 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "2 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 0,7 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 0,91 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "yz_ceti_c",
+     "name": "YZ Ceti c",
+     "size": 374,
+     "spin": 0.3,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 7291,
+      "periodHours": 1.547,
+      "phase": 221,
+      "incl": 2.2
+     },
+     "pos": [
+      -5502.6,
+      100.0,
+      -62383.3
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,022 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "3,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,14 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,04 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "yz_ceti_d",
+     "name": "YZ Ceti d",
+     "size": 370,
+     "spin": 0.77,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 8426,
+      "periodHours": 1.922,
+      "phase": 308,
+      "incl": -1.6
+     },
+     "pos": [
+      5187.6,
+      100.0,
+      -64239.9
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,028 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "4,7 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,09 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,02 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "YZ de la Baleine",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 666
+    }
+   ]
+  },
+  {
+   "id": "luyten",
+   "name": "Étoile de Luyten",
+   "star": "M3.5V",
+   "color": "#ff9a6a",
+   "description": "Étoile M3.5V à 12,3 al.",
+   "x": -4.58,
+   "y": 11.42,
+   "planets": [
+    {
+     "id": "luyten_c",
+     "name": "Luyten c",
+     "size": 376,
+     "spin": 0.77,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 9797,
+      "periodHours": 2.409,
+      "phase": 354,
+      "incl": 0.9
+     },
+     "pos": [
+      9743.8,
+      100.0,
+      -58624.1
+     ],
+     "style": "rocky_dark",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,036 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "4,7 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,18 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,05 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "luyten_b",
+     "name": "Luyten b",
+     "size": 564,
+     "spin": 0.73,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 17091,
+      "periodHours": 5.551,
+      "phase": 36,
+      "incl": -1.0
+     },
+     "pos": [
+      13826.6,
+      100.0,
+      -47554.4
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,091 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "18,6 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 2,89 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,79 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Étoile de Luyten",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 952
+    }
+   ]
+  },
+  {
+   "id": "teegarden",
+   "name": "Étoile de Teegarden",
+   "star": "M7V",
+   "color": "#ff9a6a",
+   "description": "Naine rouge ultra-froide.",
+   "x": 8.71,
+   "y": 8.2,
+   "planets": [
+    {
+     "id": "teegarden_b",
+     "name": "Teegarden b",
+     "size": 369,
+     "spin": 0.51,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 8060,
+      "periodHours": 1.798,
+      "phase": 323,
+      "incl": -2.8
+     },
+     "pos": [
+      6436.7,
+      100.0,
+      -62450.4
+     ],
+     "style": "earth",
+     "atmosphere": "#a8d0f0",
+     "dimension": "rebirth:rethium",
+     "rethium": false,
+     "env": {
+      "g": 1.01,
+      "t": 8,
+      "atm": {
+       "N2": 85,
+       "CO2": 4,
+       "O2": 6
+      }
+     },
+     "info": [
+      {
+       "k": "Particularité",
+       "v": "Un des indices de similarité terrestre les plus hauts",
+       "show": true
+      },
+      {
+       "k": "Gravité",
+       "v": "1,01 g",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "≈ 8 °C",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "95 kPa · N2, CO2, O2",
+       "show": true
+      },
+      {
+       "k": "Respirable",
+       "v": "Non (masque enrichi en O₂ suffisant à l'effort léger — hypothèse de jeu)",
+       "show": true
+      },
+      {
+       "k": "Zone habitable",
+       "v": "Oui",
+       "show": true
+      },
+      {
+       "k": "Dangers",
+       "v": "Éruptions de l'étoile ; Gel brutal hors terminateur",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,026 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "4,9 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,05 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,02 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "teegarden_c",
+     "name": "Teegarden c",
+     "size": 372,
+     "spin": 0.51,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 11201,
+      "periodHours": 2.945,
+      "phase": 216,
+      "incl": -0.8
+     },
+     "pos": [
+      -9061.9,
+      100.0,
+      -64183.8
+     ],
+     "style": "ice_white",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,045 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "11,4 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,11 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,03 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "teegarden_d",
+     "name": "Teegarden d",
+     "size": 350,
+     "spin": 0.42,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 15700,
+      "periodHours": 4.888,
+      "phase": 201,
+      "incl": 1.7
+     },
+     "pos": [
+      -14657.5,
+      100.0,
+      -63226.5
+     ],
+     "style": "ice_grey",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,079 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "26,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 0,82 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 0,95 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Étoile de Teegarden",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 532
+    }
+   ]
+  },
+  {
+   "id": "wolf_1061",
+   "name": "Wolf 1061",
+   "star": "M3V",
+   "color": "#ff9a6a",
+   "description": "Étoile M3V à 14 al.",
+   "x": -5.21,
+   "y": -12.63,
+   "planets": [
+    {
+     "id": "wolf_1061_b",
+     "name": "Wolf 1061 b",
+     "size": 415,
+     "spin": 0.64,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 10121,
+      "periodHours": 2.53,
+      "phase": 197,
+      "incl": 0.1
+     },
+     "pos": [
+      -9678.3,
+      100.0,
+      -60559.0
+     ],
+     "style": "rocky_grey",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,038 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "4,9 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,9 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,19 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "wolf_1061_c",
+     "name": "Wolf 1061 c",
+     "size": 603,
+     "spin": 0.24,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 16864,
+      "periodHours": 5.441,
+      "phase": 52,
+      "incl": -1.3
+     },
+     "pos": [
+      10382.7,
+      100.0,
+      -44310.8
+     ],
+     "style": "rocky_dark",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,089 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "17,9 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 3,4 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,96 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "wolf_1061_d",
+     "name": "Wolf 1061 d",
+     "size": 845,
+     "spin": 0.31,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 45771,
+      "periodHours": 24.329,
+      "phase": 128,
+      "incl": 2.5
+     },
+     "pos": [
+      -28179.5,
+      100.0,
+      -21531.9
+     ],
+     "style": "ice_blue",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante de glaces / Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,47 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "217,2 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 7,7 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 3,07 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Wolf 1061",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 990
+    }
+   ]
+  },
+  {
+   "id": "gliese_876",
+   "name": "Gliese 876",
+   "star": "M4V",
+   "color": "#ff9a6a",
+   "description": "Trois planètes en résonance 1:2:4.",
+   "x": 14.11,
+   "y": -4.23,
+   "planets": [
+    {
+     "id": "gliese_876_d",
+     "name": "Gliese 876 d",
+     "size": 803,
+     "spin": 0.71,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 7090,
+      "periodHours": 1.483,
+      "phase": 65,
+      "incl": 1.1
+     },
+     "pos": [
+      2996.5,
+      100.0,
+      -51174.0
+     ],
+     "style": "toxic_yellow",
+     "atmosphere": "#f0e080",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,021 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "1,9 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 6,8 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 2,87 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "gliese_876_c",
+     "name": "Gliese 876 c",
+     "size": 2241,
+     "spin": 0.59,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 21169,
+      "periodHours": 7.652,
+      "phase": 67,
+      "incl": -1.1
+     },
+     "pos": [
+      8271.4,
+      100.0,
+      -38113.9
+     ],
+     "style": "gas_blue",
+     "atmosphere": "#a8c8ff",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,13 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "30,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 226 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 11,28 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "gliese_876_b",
+     "name": "Gliese 876 b",
+     "size": 2334,
+     "spin": 0.48,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 28227,
+      "periodHours": 11.783,
+      "phase": 258,
+      "incl": 1.0
+     },
+     "pos": [
+      -5868.7,
+      100.0,
+      -85210.1
+     ],
+     "style": "gas_orange",
+     "atmosphere": "#ffd0a0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,21 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "61,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 725 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 11,91 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "gliese_876_e",
+     "name": "Gliese 876 e",
+     "size": 1100,
+     "spin": 0.73,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 37020,
+      "periodHours": 17.697,
+      "phase": 83,
+      "incl": 1.9
+     },
+     "pos": [
+      4511.6,
+      100.0,
+      -20855.6
+     ],
+     "style": "ice_blue",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante de glaces / Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,33 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "124,3 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 14,6 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 4,37 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Gliese 876",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1119
+    }
+   ]
+  },
+  {
+   "id": "gliese_832",
+   "name": "Gliese 832",
+   "star": "M2V",
+   "color": "#ff9a6a",
+   "description": "Étoile M2V à 16,2 al.",
+   "x": 8.53,
+   "y": -6.34,
+   "planets": [
+    {
+     "id": "gliese_832_b",
+     "name": "Gliese 832 b",
+     "size": 2239,
+     "spin": 0.5,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 150044,
+      "periodHours": 144.402,
+      "phase": 211,
+      "incl": -2.8
+     },
+     "pos": [
+      -128613.2,
+      100.0,
+      -134878.6
+     ],
+     "style": "gas_purple",
+     "atmosphere": "#d8c0ff",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "3,4 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "10 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 216 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 11,27 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Gliese 832",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1288
+    }
+   ]
+  },
+  {
+   "id": "eridani_82",
+   "name": "82 de l'Éridan",
+   "star": "G6V",
+   "color": "#fff1b0",
+   "description": "Étoile G6V à 19,7 al.",
+   "x": 9.25,
+   "y": 11.02,
+   "planets": [
+    {
+     "id": "eridani_82_b",
+     "name": "82 Eridani b",
+     "size": 548,
+     "spin": 0.2,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 20176,
+      "periodHours": 7.12,
+      "phase": 112,
+      "incl": 2.2
+     },
+     "pos": [
+      -7558.2,
+      100.0,
+      -38892.9
+     ],
+     "style": "rocky_grey",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,12 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "18,3 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 2,7 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,73 R⊕",
+       "show": true
+      },
+      {
+       "k": "Existence",
+       "v": "candidate",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "eridani_82_c",
+     "name": "82 Eridani c",
+     "size": 522,
+     "spin": 0.57,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 28227,
+      "periodHours": 11.783,
+      "phase": 154,
+      "incl": 0.3
+     },
+     "pos": [
+      -25370.2,
+      100.0,
+      -45226.1
+     ],
+     "style": "rocky_dark",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,21 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "40,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 2,4 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,62 R⊕",
+       "show": true
+      },
+      {
+       "k": "Existence",
+       "v": "candidate",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "eridani_82_d",
+     "name": "82 Eridani d",
+     "size": 695,
+     "spin": 0.26,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 38351,
+      "periodHours": 18.66,
+      "phase": 58,
+      "incl": -3.0
+     },
+     "pos": [
+      20322.8,
+      100.0,
+      -25076.8
+     ],
+     "style": "tidal",
+     "atmosphere": "#c8d0e0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,35 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "90,3 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 4,8 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 2,37 R⊕",
+       "show": true
+      },
+      {
+       "k": "Existence",
+       "v": "candidate",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "82 de l'Éridan",
+     "color": "#fff1b0",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1902
     }
    ]
   },
   {
    "id": "gliese_581",
    "name": "Gliese 581",
-   "x": -6,
-   "y": 7,
-   "star": "Naine rouge (M3V)",
-   "color": "#ff9070",
-   "description": "Planète en rotation synchrone : une face brûlante, une face gelée, une bande habitable.",
+   "star": "M3V",
+   "color": "#ff9a6a",
+   "description": "Naine rouge de la Balance.",
+   "x": -13.1,
+   "y": -15.53,
    "planets": [
     {
-     "id": "gliese_581c",
-     "name": "Gliese 581 c",
-     "pos": [
-      1400,
-      100,
-      1600
-     ],
-     "size": 384,
-     "style": "tidal",
-     "atmosphere": "#ffd8a0",
-     "spin": 0.4,
-     "dimension": "rebirth:gliese_581c",
-     "rethium": false,
-     "env": {
-      "g": 1.0,
-      "t": 20,
-      "atm": {
-       "N2": 78,
-       "O2": 21,
-       "CO2": 0.5
-      }
+     "id": "gliese_581e",
+     "name": "Gliese 581 e",
+     "size": 405,
+     "spin": 0.55,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 8426,
+      "periodHours": 1.922,
+      "phase": 49,
+      "incl": 2.7
      },
+     "pos": [
+      5528.0,
+      100.0,
+      -51240.7
+     ],
+     "style": "toxic_yellow",
+     "atmosphere": "#f0e080",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
      "info": [
       {
-       "k": "Particularité",
-       "v": "Verrouillage gravitationnel : face chaude, face froide",
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,028 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "3,1 jours",
        "show": true
       },
       {
        "k": "Masse",
-       "v": "Semblable à la Terre",
+       "v": "≥ 1,7 M⊕",
        "show": true
       },
       {
-       "k": "Température",
-       "v": "0 à 40 °C à l'équateur",
+       "k": "Rayon",
+       "v": "≈ 1,15 R⊕",
        "show": true
-      },
-      {
-       "k": "Eau",
-       "v": "Liquide à l'équateur",
-       "show": true
-      },
-      {
-       "k": "Ressources",
-       "v": "Faune, flore, ressources vivantes",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Habitable à l'équateur",
-       "show": true
-      },
-      {
-       "k": "Note",
-       "v": "Désillusion potentielle",
-       "show": false
       }
      ]
     },
     {
      "id": "gliese_581b",
      "name": "Gliese 581 b",
+     "size": 1037,
+     "spin": 0.33,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 10593,
+      "periodHours": 2.709,
+      "phase": 343,
+      "incl": -2.6
+     },
      "pos": [
-      6680,
-      768,
-      16103
+      10129.8,
+      100.0,
+      -60697.0
      ],
-     "size": 572,
-     "style": "gas_blue",
-     "atmosphere": "#90b8ff",
-     "spin": 0.4,
+     "style": "ice_blue",
+     "atmosphere": "#c8ccd8",
      "dimension": "rebirth:rethium",
      "rethium": true,
      "info": [
       {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Approche déconseillée",
+       "k": "Type",
+       "v": "géante de glaces / Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,041 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "5,4 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 15,8 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 4,04 R⊕",
        "show": true
       }
      ]
     },
     {
-     "id": "gliese_581e",
-     "name": "Gliese 581 e",
+     "id": "gliese_581c",
+     "name": "Gliese 581 c",
+     "size": 518,
+     "spin": 0.78,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 14974,
+      "periodHours": 4.552,
+      "phase": 35,
+      "incl": -2.3
+     },
      "pos": [
-      12194,
-      857,
-      18140
+      12265.7,
+      100.0,
+      -49011.5
      ],
-     "size": 234,
-     "style": "lava",
-     "atmosphere": "#ff8050",
-     "spin": 0.4,
-     "dimension": "rebirth:rethium",
-     "rethium": true,
+     "style": "tidal",
+     "atmosphere": "#e8c890",
+     "dimension": "rebirth:gliese_581c",
+     "rethium": false,
+     "env": {
+      "g": 2.15,
+      "t": 60,
+      "atm": {
+       "N2": 300,
+       "CO2": 120,
+       "H2O": 20
+      }
+     },
      "info": [
       {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
+       "k": "Particularité",
+       "v": "Gravité double : chutes dangereuses, équipements lourds",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Approche déconseillée",
+       "k": "Gravité",
+       "v": "2,15 g",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "≈ 6 °C",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "440 kPa · N2, CO2, H2O",
+       "show": true
+      },
+      {
+       "k": "Respirable",
+       "v": "Non",
+       "show": true
+      },
+      {
+       "k": "Zone habitable",
+       "v": "Bord chaud",
+       "show": true
+      },
+      {
+       "k": "Dangers",
+       "v": "Tempêtes de vapeur au terminateur ; Glissements de terrain",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,073 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "12,9 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 5,5 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,6 R⊕",
        "show": true
       }
      ]
@@ -1288,409 +3513,5269 @@
    "suns": [
     {
      "name": "Gliese 581",
+     "color": "#ff9a6a",
      "pos": [
-      7622,
-      438,
-      11230
+      0.0,
+      100.0,
+      -57600.0
      ],
-     "size": 1200,
-     "color": "#ff8a64"
+     "size": 971
+    }
+   ]
+  },
+  {
+   "id": "ltt_1445",
+   "name": "LTT 1445 A",
+   "star": "M3V",
+   "color": "#ff9a6a",
+   "description": "Triple système de naines rouges.",
+   "x": 15.06,
+   "y": 15.3,
+   "planets": [
+    {
+     "id": "ltt_1445_c",
+     "name": "LTT 1445 A c",
+     "size": 404,
+     "spin": 0.4,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 8244,
+      "periodHours": 1.86,
+      "phase": 310,
+      "incl": 0.3
+     },
+     "pos": [
+      5299.3,
+      100.0,
+      -63915.5
+     ],
+     "style": "rocky_grey",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,027 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "3,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "1,5 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,15 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "ltt_1445_b",
+     "name": "LTT 1445 A b",
+     "size": 443,
+     "spin": 0.47,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 10121,
+      "periodHours": 2.53,
+      "phase": 324,
+      "incl": -1.5
+     },
+     "pos": [
+      8187.7,
+      100.0,
+      -63548.7
+     ],
+     "style": "toxic_yellow",
+     "atmosphere": "#f0e080",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,038 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "5,4 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "2,9 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,3 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "ltt_1445_d",
+     "name": "LTT 1445 A d",
+     "size": 548,
+     "spin": 0.58,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 16978,
+      "periodHours": 5.496,
+      "phase": 64,
+      "incl": 0.4
+     },
+     "pos": [
+      7442.5,
+      100.0,
+      -42340.6
+     ],
+     "style": "tidal",
+     "atmosphere": "#c8d0e0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,09 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "24,3 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 2,7 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,73 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "LTT 1445 A",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 912
+    }
+   ]
+  },
+  {
+   "id": "gliese_667",
+   "name": "Gliese 667 C",
+   "star": "M1.5V",
+   "color": "#ff9a6a",
+   "description": "Étoile d'un système triple.",
+   "x": -3.44,
+   "y": -19.03,
+   "planets": [
+    {
+     "id": "gliese_667_cb",
+     "name": "Gliese 667 Cb",
+     "size": 741,
+     "spin": 0.59,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 11932,
+      "periodHours": 3.238,
+      "phase": 177,
+      "incl": -0.2
+     },
+     "pos": [
+      -11915.7,
+      100.0,
+      -56975.5
+     ],
+     "style": "toxic_yellow",
+     "atmosphere": "#f0e080",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,05 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "7,2 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 5,6 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 2,58 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "gliese_667_cc",
+     "name": "Gliese 667 Cc",
+     "size": 631,
+     "spin": 0.74,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 20677,
+      "periodHours": 7.387,
+      "phase": 254,
+      "incl": -1.6
+     },
+     "pos": [
+      -5699.2,
+      100.0,
+      -77475.6
+     ],
+     "style": "tidal",
+     "atmosphere": "#c8d0e0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,125 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "28,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 3,8 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 2,08 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Gliese 667 C",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1188
+    }
+   ]
+  },
+  {
+   "id": "gliese_357",
+   "name": "Gliese 357",
+   "star": "M2.5V",
+   "color": "#ff9a6a",
+   "description": "Étoile M2.5V à 31 al.",
+   "x": -23.31,
+   "y": 16.93,
+   "planets": [
+    {
+     "id": "gliese_357_b",
+     "name": "Gliese 357 b",
+     "size": 423,
+     "spin": 0.35,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 9633,
+      "periodHours": 2.349,
+      "phase": 264,
+      "incl": -2.0
+     },
+     "pos": [
+      -1006.9,
+      100.0,
+      -67180.5
+     ],
+     "style": "toxic_yellow",
+     "atmosphere": "#f0e080",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,035 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "3,9 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "1,84 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,22 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "gliese_357_c",
+     "name": "Gliese 357 c",
+     "size": 603,
+     "spin": 0.66,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 13444,
+      "periodHours": 3.873,
+      "phase": 326,
+      "incl": -2.1
+     },
+     "pos": [
+      11145.6,
+      100.0,
+      -65117.8
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,061 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "9,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 3,4 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,96 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "gliese_357_d",
+     "name": "Gliese 357 d",
+     "size": 767,
+     "spin": 0.69,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 27740,
+      "periodHours": 11.479,
+      "phase": 246,
+      "incl": 2.6
+     },
+     "pos": [
+      -11283.0,
+      100.0,
+      -82942.0
+     ],
+     "style": "ice_white",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,204 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "55,7 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 6,1 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 2,7 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Gliese 357",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1047
+    }
+   ]
+  },
+  {
+   "id": "gliese_436",
+   "name": "Gliese 436",
+   "star": "M2.5V",
+   "color": "#ff9a6a",
+   "description": "Étoile M2.5V à 31,9 al.",
+   "x": -28.41,
+   "y": 2.21,
+   "planets": [
+    {
+     "id": "gliese_436_b",
+     "name": "Gliese 436 b",
+     "size": 1068,
+     "spin": 0.76,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 8605,
+      "periodHours": 1.983,
+      "phase": 168,
+      "incl": -3.0
+     },
+     "pos": [
+      -8417.4,
+      100.0,
+      -55810.8
+     ],
+     "style": "gas_blue",
+     "atmosphere": "#a8c8ff",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante de glaces / Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,029 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "2,6 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "22,1 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "4,2 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Gliese 436",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1188
+    }
+   ]
+  },
+  {
+   "id": "l_98_59",
+   "name": "L 98-59",
+   "star": "M3V",
+   "color": "#ff9a6a",
+   "description": "Étoile M3V à 34,6 al.",
+   "x": -7.25,
+   "y": 10.53,
+   "planets": [
+    {
+     "id": "l_98_59_b",
+     "name": "L 98-59 b",
+     "size": 322,
+     "spin": 0.49,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 7291,
+      "periodHours": 1.547,
+      "phase": 308,
+      "incl": 0.3
+     },
+     "pos": [
+      4488.8,
+      100.0,
+      -63345.4
+     ],
+     "style": "io",
+     "atmosphere": "#ffd080",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,022 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "2,2 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "0,4 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "0,85 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "l_98_59_c",
+     "name": "L 98-59 c",
+     "size": 463,
+     "spin": 0.2,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 9129,
+      "periodHours": 2.167,
+      "phase": 354,
+      "incl": 2.0
+     },
+     "pos": [
+      9079.0,
+      100.0,
+      -58554.2
+     ],
+     "style": "rocky_grey",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,032 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "3,7 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "2,2 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,38 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "l_98_59_d",
+     "name": "L 98-59 d",
+     "size": 498,
+     "spin": 0.49,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 11788,
+      "periodHours": 3.18,
+      "phase": 355,
+      "incl": -2.3
+     },
+     "pos": [
+      11743.4,
+      100.0,
+      -58627.4
+     ],
+     "style": "rocky_dark",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,049 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "7,5 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "1,9 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,52 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "l_98_59_e",
+     "name": "L 98-59 e",
+     "size": 573,
+     "spin": 0.61,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 14850,
+      "periodHours": 4.496,
+      "phase": 37,
+      "incl": -1.5
+     },
+     "pos": [
+      11859.9,
+      100.0,
+      -48662.9
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,072 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "12,8 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 3 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,83 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "l_98_59_f",
+     "name": "L 98-59 f",
+     "size": 531,
+     "spin": 0.65,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 18086,
+      "periodHours": 6.043,
+      "phase": 167,
+      "incl": -3.0
+     },
+     "pos": [
+      -17622.1,
+      100.0,
+      -53531.6
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,1 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "23,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 2,5 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 1,66 R⊕",
+       "show": true
+      },
+      {
+       "k": "Existence",
+       "v": "candidate",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "L 98-59",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 971
+    }
+   ]
+  },
+  {
+   "id": "trappist_1",
+   "name": "TRAPPIST-1",
+   "star": "M8V",
+   "color": "#ff9a6a",
+   "description": "Sept planètes rocheuses serrées autour d'une naine ultra-froide.",
+   "x": 39.44,
+   "y": -9.38,
+   "planets": [
+    {
+     "id": "trappist_1b",
+     "name": "TRAPPIST-1 b",
+     "size": 396,
+     "spin": 0.3,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 4940,
+      "periodHours": 0.863,
+      "phase": 317,
+      "incl": 0.8
+     },
+     "pos": [
+      3613.1,
+      100.0,
+      -60969.3
+     ],
+     "style": "lava",
+     "atmosphere": "#ff9a50",
+     "dimension": "rebirth:trappist_1b",
+     "rethium": false,
+     "env": {
+      "g": 1.09,
+      "t": 230,
+      "atm": {
+       "CO2": 2,
+       "SO2": 0.1
+      }
+     },
+     "info": [
+      {
+       "k": "Particularité",
+       "v": "Atmosphère mince ou absente (mesures JWST 2023)",
+       "show": true
+      },
+      {
+       "k": "Gravité",
+       "v": "1,09 g",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "≈ 23 °C",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "2,1 kPa · CO2, SO2",
+       "show": true
+      },
+      {
+       "k": "Respirable",
+       "v": "Non",
+       "show": true
+      },
+      {
+       "k": "Zone habitable",
+       "v": "Non (trop chaud)",
+       "show": true
+      },
+      {
+       "k": "Dangers",
+       "v": "Volcanisme de marée ; Rayonnement de l'étoile à courte distance",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,011 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "1,5 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "1,37 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,12 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "trappist_1c",
+     "name": "TRAPPIST-1 c",
+     "size": 391,
+     "spin": 0.31,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 5978,
+      "periodHours": 1.148,
+      "phase": 102,
+      "incl": -1.8
+     },
+     "pos": [
+      -1242.8,
+      100.0,
+      -51753.0
+     ],
+     "style": "ocean_cold",
+     "atmosphere": "#9ad0e8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,016 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "2,4 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "1,31 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,1 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "trappist_1d",
+     "name": "TRAPPIST-1 d",
+     "size": 305,
+     "spin": 0.22,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 7350,
+      "periodHours": 1.566,
+      "phase": 279,
+      "incl": -2.9
+     },
+     "pos": [
+      1149.9,
+      100.0,
+      -64860.0
+     ],
+     "style": "tidal",
+     "atmosphere": "#c8d0e0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,022 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "4 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "0,39 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "0,79 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "trappist_1e",
+     "name": "TRAPPIST-1 e",
+     "size": 342,
+     "spin": 0.68,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 8659,
+      "periodHours": 2.002,
+      "phase": 70,
+      "incl": -0.3
+     },
+     "pos": [
+      2961.5,
+      100.0,
+      -49463.5
+     ],
+     "style": "ocean_ice",
+     "atmosphere": "#a8d8ff",
+     "dimension": "rebirth:trappist_1e",
+     "rethium": false,
+     "env": {
+      "g": 0.82,
+      "t": -5,
+      "atm": {
+       "N2": 60,
+       "CO2": 8,
+       "O2": 2
+      }
+     },
+     "info": [
+      {
+       "k": "Meridian",
+       "v": "Candidat possible (CENDRILLON ?).",
+       "show": true
+      },
+      {
+       "k": "Particularité",
+       "v": "Océan possible sous une banquise côté nuit",
+       "show": true
+      },
+      {
+       "k": "Gravité",
+       "v": "0,82 g",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "≈ -5 °C",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "70 kPa · N2, CO2, O2",
+       "show": true
+      },
+      {
+       "k": "Respirable",
+       "v": "Non (O₂ trop faible) — scaphandre ou masque enrichi",
+       "show": true
+      },
+      {
+       "k": "Zone habitable",
+       "v": "Oui",
+       "show": true
+      },
+      {
+       "k": "Dangers",
+       "v": "Éruptions de TRAPPIST-1 ; Séismes de marée (planètes voisines très proches)",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,029 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "6,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "0,69 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "0,92 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "trappist_1f",
+     "name": "TRAPPIST-1 f",
+     "size": 378,
+     "spin": 0.35,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 10200,
+      "periodHours": 2.56,
+      "phase": 332,
+      "incl": -1.9
+     },
+     "pos": [
+      9006.2,
+      100.0,
+      -62388.7
+     ],
+     "style": "ice_grey",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,038 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "9,2 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "1,04 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,05 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "trappist_1g",
+     "name": "TRAPPIST-1 g",
+     "size": 399,
+     "spin": 0.27,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 11482,
+      "periodHours": 3.057,
+      "phase": 93,
+      "incl": 1.6
+     },
+     "pos": [
+      -600.9,
+      100.0,
+      -46133.2
+     ],
+     "style": "ice_white",
+     "atmosphere": "#cfe6ff",
+     "dimension": "rebirth:trappist_1g",
+     "rethium": false,
+     "env": {
+      "g": 1.03,
+      "t": -60,
+      "atm": {
+       "N2": 40,
+       "CO2": 12
+      }
+     },
+     "info": [
+      {
+       "k": "Particularité",
+       "v": "Surface glacée, densité faible : jusqu'à 20 % d'eau en masse",
+       "show": true
+      },
+      {
+       "k": "Gravité",
+       "v": "1,03 g",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "≈ -6 °C",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "52 kPa · N2, CO2",
+       "show": true
+      },
+      {
+       "k": "Respirable",
+       "v": "Non",
+       "show": true
+      },
+      {
+       "k": "Zone habitable",
+       "v": "Bord externe",
+       "show": true
+      },
+      {
+       "k": "Dangers",
+       "v": "Geysers de glace ; Effondrements de crevasses",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,047 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "12,3 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "1,32 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,13 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "trappist_1h",
+     "name": "TRAPPIST-1 h",
+     "size": 296,
+     "spin": 0.78,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 13563,
+      "periodHours": 3.924,
+      "phase": 212,
+      "incl": -1.8
+     },
+     "pos": [
+      -11501.8,
+      100.0,
+      -64787.1
+     ],
+     "style": "ice_white",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,062 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "18,8 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "0,33 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "0,76 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "TRAPPIST-1",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 560
+    }
+   ]
+  },
+  {
+   "id": "cancri_55",
+   "name": "55 du Cancer",
+   "star": "K0IV-V",
+   "color": "#ffc070",
+   "description": "Système à cinq planètes, étoile double.",
+   "x": -24.68,
+   "y": 26.33,
+   "planets": [
+    {
+     "id": "cancri_55_e",
+     "name": "55 Cancri e",
+     "size": 584,
+     "spin": 0.27,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 5886,
+      "periodHours": 1.122,
+      "phase": 347,
+      "incl": -2.0
+     },
+     "pos": [
+      5735.5,
+      100.0,
+      -58924.1
+     ],
+     "style": "lava",
+     "atmosphere": "#ff9a50",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,015 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "0,7 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "8 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,88 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "cancri_55_b",
+     "name": "55 Cancri b",
+     "size": 2248,
+     "spin": 0.6,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 19462,
+      "periodHours": 6.745,
+      "phase": 50,
+      "incl": -0.8
+     },
+     "pos": [
+      12509.7,
+      100.0,
+      -42691.5
+     ],
+     "style": "gas_pale",
+     "atmosphere": "#f0e8d0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,113 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "14,7 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 264 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 11,33 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "cancri_55_c",
+     "name": "55 Cancri c",
+     "size": 1387,
+     "spin": 0.63,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 30352,
+      "periodHours": 13.138,
+      "phase": 261,
+      "incl": -2.7
+     },
+     "pos": [
+      -4748.0,
+      100.0,
+      -87577.9
+     ],
+     "style": "gas_blue",
+     "atmosphere": "#a8c8ff",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante de glaces / Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,237 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "44,4 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 54 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 5,95 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "cancri_55_f",
+     "name": "55 Cancri f",
+     "size": 1325,
+     "spin": 0.43,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 61550,
+      "periodHours": 37.939,
+      "phase": 135,
+      "incl": 2.4
+     },
+     "pos": [
+      -43522.3,
+      100.0,
+      -14077.7
+     ],
+     "style": "ice_blue",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante de glaces / Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,77 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "260 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 47 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 5,6 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "cancri_55_d",
+     "name": "55 Cancri d",
+     "size": 2400,
+     "spin": 0.33,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 208854,
+      "periodHours": 237.142,
+      "phase": 312,
+      "incl": -0.7
+     },
+     "pos": [
+      139750.9,
+      100.0,
+      -212809.1
+     ],
+     "style": "gas_pale",
+     "atmosphere": "#f0e8d0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "5,9 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "14,2 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1210 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 12,5 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "55 du Cancer",
+     "color": "#ffc070",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1927
+    }
+   ]
+  },
+  {
+   "id": "hd_40307",
+   "name": "HD 40307",
+   "star": "K2.5V",
+   "color": "#ffc070",
+   "description": "Étoile K2.5V à 42 al.",
+   "x": 0.54,
+   "y": 20.98,
+   "planets": [
+    {
+     "id": "hd_40307_b",
+     "name": "HD 40307 b",
+     "size": 645,
+     "spin": 0.26,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 11497,
+      "periodHours": 3.063,
+      "phase": 268,
+      "incl": -1.2
+     },
+     "pos": [
+      -401.2,
+      100.0,
+      -69090.2
+     ],
+     "style": "lava",
+     "atmosphere": "#ff9a50",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,047 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "4,3 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 4 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 2,14 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "hd_40307_c",
+     "name": "HD 40307 c",
+     "size": 793,
+     "spin": 0.45,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 15938,
+      "periodHours": 4.999,
+      "phase": 207,
+      "incl": 1.4
+     },
+     "pos": [
+      -14200.5,
+      100.0,
+      -64835.5
+     ],
+     "style": "rocky_dark",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,081 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "9,6 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 6,6 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 2,82 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "hd_40307_d",
+     "name": "HD 40307 d",
+     "size": 893,
+     "spin": 0.27,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 21557,
+      "periodHours": 7.864,
+      "phase": 75,
+      "incl": 1.3
+     },
+     "pos": [
+      5579.5,
+      100.0,
+      -36777.2
+     ],
+     "style": "gas_blue",
+     "atmosphere": "#a8c8ff",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante de glaces / Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,134 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "20,4 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 8,8 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 3,31 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "hd_40307_g",
+     "name": "HD 40307 g",
+     "size": 817,
+     "spin": 0.33,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 52994,
+      "periodHours": 30.309,
+      "phase": 130,
+      "incl": 0.0
+     },
+     "pos": [
+      -34063.6,
+      100.0,
+      -17004.6
+     ],
+     "style": "ice_white",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,6 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "197,8 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 7,1 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 2,94 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "HD 40307",
+     "color": "#ffc070",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1642
+    }
+   ]
+  },
+  {
+   "id": "upsilon_andromedae",
+   "name": "Upsilon d'Andromède",
+   "star": "F8V",
+   "color": "#f4f6ff",
+   "description": "Étoile F8V à 44 al.",
+   "x": 30.1,
+   "y": 13.53,
+   "planets": [
+    {
+     "id": "ups_and_b",
+     "name": "Upsilon Andromedae b",
+     "size": 2240,
+     "spin": 0.36,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 13178,
+      "periodHours": 3.758,
+      "phase": 118,
+      "incl": 1.1
+     },
+     "pos": [
+      -6186.6,
+      100.0,
+      -45964.7
+     ],
+     "style": "gas_orange",
+     "atmosphere": "#ffd0a0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,059 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "4,6 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 219 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 11,28 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "ups_and_c",
+     "name": "Upsilon Andromedae c",
+     "size": 2316,
+     "spin": 0.66,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 64384,
+      "periodHours": 40.589,
+      "phase": 186,
+      "incl": 0.1
+     },
+     "pos": [
+      -64031.5,
+      100.0,
+      -64330.0
+     ],
+     "style": "gas_pale",
+     "atmosphere": "#f0e8d0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,83 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "241,3 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 630 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 11,79 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "ups_and_d",
+     "name": "Upsilon Andromedae d",
+     "size": 2400,
+     "spin": 0.67,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 125662,
+      "periodHours": 110.675,
+      "phase": 59,
+      "incl": -2.6
+     },
+     "pos": [
+      64720.8,
+      100.0,
+      50113.6
+     ],
+     "style": "gas_blue",
+     "atmosphere": "#a8c8ff",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "2,53 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "3,5 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1300 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 12,5 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Upsilon d'Andromède",
+     "color": "#f4f6ff",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 2530
+    }
+   ]
+  },
+  {
+   "id": "uma_47",
+   "name": "47 de la Grande Ourse",
+   "star": "G1V",
+   "color": "#fff1b0",
+   "description": "Analogue du système solaire.",
+   "x": -33.8,
+   "y": 9.14,
+   "planets": [
+    {
+     "id": "uma_47_b",
+     "name": "47 UMa b",
+     "size": 2347,
+     "spin": 0.39,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 112374,
+      "periodHours": 93.592,
+      "phase": 15,
+      "incl": 0.8
+     },
+     "pos": [
+      108544.5,
+      100.0,
+      -28515.6
+     ],
+     "style": "gas_blue",
+     "atmosphere": "#a8c8ff",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "2,1 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "3 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 795 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 12 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "uma_47_c",
+     "name": "47 UMa c",
+     "size": 2231,
+     "spin": 0.77,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 155279,
+      "periodHours": 152.024,
+      "phase": 156,
+      "incl": 2.5
+     },
+     "pos": [
+      -141854.8,
+      100.0,
+      5557.8
+     ],
+     "style": "gas_pale",
+     "atmosphere": "#f0e8d0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "3,6 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "6,5 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 172 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 11,22 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "uma_47_d",
+     "name": "47 UMa d",
+     "size": 2296,
+     "spin": 0.71,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 313334,
+      "periodHours": 435.766,
+      "phase": 274,
+      "incl": 1.1
+     },
+     "pos": [
+      21857.1,
+      100.0,
+      -370170.6
+     ],
+     "style": "gas_blue",
+     "atmosphere": "#a8c8ff",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "11,6 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "38,3 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 521 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 11,66 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "47 de la Grande Ourse",
+     "color": "#fff1b0",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 2198
+    }
+   ]
+  },
+  {
+   "id": "gj_1214",
+   "name": "GJ 1214",
+   "star": "M4.5V",
+   "color": "#ff9a6a",
+   "description": "Étoile M4.5V à 47,8 al.",
+   "x": -9.23,
+   "y": -46.72,
+   "planets": [
+    {
+     "id": "gj_1214_b",
+     "name": "GJ 1214 b",
+     "size": 775,
+     "spin": 0.79,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 5559,
+      "periodHours": 1.03,
+      "phase": 311,
+      "incl": -2.0
+     },
+     "pos": [
+      3647.1,
+      100.0,
+      -61795.6
+     ],
+     "style": "toxic_yellow",
+     "atmosphere": "#f0e080",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,014 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "1,6 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "8,2 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "2,74 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "GJ 1214",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 784
+    }
+   ]
+  },
+  {
+   "id": "lhs_1140",
+   "name": "LHS 1140",
+   "star": "M4.5V",
+   "color": "#ff9a6a",
+   "description": "Naine rouge calme de la Baleine.",
+   "x": 46.17,
+   "y": 9.18,
+   "planets": [
+    {
+     "id": "lhs_1140_c",
+     "name": "LHS 1140 c",
+     "size": 435,
+     "spin": 0.74,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 8244,
+      "periodHours": 1.86,
+      "phase": 355,
+      "incl": 1.1
+     },
+     "pos": [
+      8212.9,
+      100.0,
+      -58318.5
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,027 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "3,8 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "1,9 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,27 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "lhs_1140_b",
+     "name": "LHS 1140 b",
+     "size": 549,
+     "spin": 0.59,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 17493,
+      "periodHours": 5.748,
+      "phase": 42,
+      "incl": 2.0
+     },
+     "pos": [
+      12999.9,
+      100.0,
+      -45894.8
+     ],
+     "style": "ocean",
+     "atmosphere": "#7ab8ff",
+     "dimension": "rebirth:rethium",
+     "rethium": false,
+     "env": {
+      "g": 1.87,
+      "t": -10,
+      "atm": {
+       "N2": 120,
+       "CO2": 15,
+       "O2": 4
+      }
+     },
+     "info": [
+      {
+       "k": "Meridian",
+       "v": "Candidat possible (THALASSA ?).",
+       "show": true
+      },
+      {
+       "k": "Particularité",
+       "v": "Monde-océan possible (densité faible, 2024)",
+       "show": true
+      },
+      {
+       "k": "Gravité",
+       "v": "1,87 g",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "≈ -1 °C",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "139 kPa · N2, CO2, O2",
+       "show": true
+      },
+      {
+       "k": "Respirable",
+       "v": "Non",
+       "show": true
+      },
+      {
+       "k": "Zone habitable",
+       "v": "Oui",
+       "show": true
+      },
+      {
+       "k": "Dangers",
+       "v": "Tempêtes océaniques permanentes au point substellaire ; Banquise instable",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,095 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "24,7 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "5,6 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,73 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "LHS 1140",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 784
+    }
+   ]
+  },
+  {
+   "id": "pegasi_51",
+   "name": "51 de Pégase",
+   "star": "G2IV",
+   "color": "#fff1b0",
+   "description": "Première exoplanète autour d'une étoile type Soleil (1995).",
+   "x": 45.56,
+   "y": -12.75,
+   "planets": [
+    {
+     "id": "pegasi_51_b",
+     "name": "51 Pegasi b (Dimidium)",
+     "size": 2227,
+     "spin": 0.41,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 12216,
+      "periodHours": 3.355,
+      "phase": 316,
+      "incl": 2.6
+     },
+     "pos": [
+      8787.6,
+      100.0,
+      -66086.1
+     ],
+     "style": "gas_orange",
+     "atmosphere": "#ffd0a0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,052 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "4,2 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 150 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 11,19 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "51 de Pégase",
+     "color": "#fff1b0",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 2276
+    }
+   ]
+  },
+  {
+   "id": "beta_pictoris",
+   "name": "Bêta du Peintre",
+   "star": "A6V",
+   "color": "#cad8ff",
+   "description": "Étoile jeune (~20 Ma), immense disque de débris.",
+   "x": 2.21,
+   "y": 39.78,
+   "planets": [
+    {
+     "id": "beta_pic_c",
+     "name": "Bêta Pictoris c",
+     "size": 2400,
+     "spin": 0.53,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 130662,
+      "periodHours": 117.346,
+      "phase": 125,
+      "incl": -1.8
+     },
+     "pos": [
+      -74944.9,
+      100.0,
+      49432.4
+     ],
+     "style": "gas_pale",
+     "atmosphere": "#f0e8d0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "2,7 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "3,3 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "2700 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 12,5 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "beta_pic_b",
+     "name": "Bêta Pictoris b",
+     "size": 2400,
+     "spin": 0.42,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 286637,
+      "periodHours": 381.278,
+      "phase": 40,
+      "incl": 0.4
+     },
+     "pos": [
+      219576.8,
+      100.0,
+      126646.8
+     ],
+     "style": "gas_orange",
+     "atmosphere": "#ffd0a0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "10 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "23 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "3500 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "16 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Bêta du Peintre",
+     "color": "#cad8ff",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 2551
+    }
+   ]
+  },
+  {
+   "id": "hd_189733",
+   "name": "HD 189733",
+   "star": "K1.5V",
+   "color": "#ffc070",
+   "description": "Étoile double du Petit Renard.",
+   "x": 29.91,
+   "y": -51.43,
+   "planets": [
+    {
+     "id": "hd_189733_b",
+     "name": "HD 189733 b",
+     "size": 2400,
+     "spin": 0.49,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 8957,
+      "periodHours": 2.106,
+      "phase": 96,
+      "incl": -2.6
+     },
+     "pos": [
+      -936.2,
+      100.0,
+      -48692.3
+     ],
+     "style": "gas_orange",
+     "atmosphere": "#ffd0a0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,031 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "2,2 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "359 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "12,7 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "HD 189733",
+     "color": "#ffc070",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1696
+    }
+   ]
+  },
+  {
+   "id": "toi_700",
+   "name": "TOI-700",
+   "star": "M2V",
+   "color": "#ff9a6a",
+   "description": "Naine rouge calme de la Dorade.",
+   "x": -5.18,
+   "y": 41.6,
+   "planets": [
+    {
+     "id": "toi_700_b",
+     "name": "TOI-700 b",
+     "size": 375,
+     "spin": 0.5,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 14350,
+      "periodHours": 4.271,
+      "phase": 197,
+      "incl": 0.7
+     },
+     "pos": [
+      -13722.5,
+      100.0,
+      -61795.4
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,068 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "10 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,1 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,04 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "toi_700_c",
+     "name": "TOI-700 c",
+     "size": 756,
+     "spin": 0.38,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 17315,
+      "periodHours": 5.661,
+      "phase": 55,
+      "incl": -2.1
+     },
+     "pos": [
+      9931.5,
+      100.0,
+      -43416.4
+     ],
+     "style": "tidal",
+     "atmosphere": "#c8d0e0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,093 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "16,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 7,5 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "2,65 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "toi_700_e",
+     "name": "TOI-700 e",
+     "size": 350,
+     "spin": 0.52,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 21557,
+      "periodHours": 7.864,
+      "phase": 251,
+      "incl": -2.9
+     },
+     "pos": [
+      -7018.4,
+      100.0,
+      -77982.9
+     ],
+     "style": "rocky_dark",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,134 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "27,8 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 0,8 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "0,95 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "toi_700_d",
+     "name": "TOI-700 d",
+     "size": 402,
+     "spin": 0.21,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 24246,
+      "periodHours": 9.38,
+      "phase": 162,
+      "incl": -0.6
+     },
+     "pos": [
+      -23059.6,
+      100.0,
+      -50107.5
+     ],
+     "style": "tidal",
+     "atmosphere": "#b8c8e0",
+     "dimension": "rebirth:rethium",
+     "rethium": false,
+     "env": {
+      "g": 1.31,
+      "t": -5,
+      "atm": {
+       "N2": 95,
+       "CO2": 6,
+       "O2": 1
+      }
+     },
+     "info": [
+      {
+       "k": "Particularité",
+       "v": "Taille terrestre, étoile calme",
+       "show": true
+      },
+      {
+       "k": "Gravité",
+       "v": "1,31 g",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "≈ -5 °C",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "102 kPa · N2, CO2, O2",
+       "show": true
+      },
+      {
+       "k": "Respirable",
+       "v": "Non",
+       "show": true
+      },
+      {
+       "k": "Zone habitable",
+       "v": "Oui",
+       "show": true
+      },
+      {
+       "k": "Dangers",
+       "v": "Rares éruptions stellaires ; Tempêtes de terminateur",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,163 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "37,4 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,7 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,14 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "TOI-700",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1188
+    }
+   ]
+  },
+  {
+   "id": "k2_18",
+   "name": "K2-18",
+   "star": "M2.5V",
+   "color": "#ff9a6a",
+   "description": "Étoile M2.5V à 124 al.",
+   "x": -121.88,
+   "y": 15.92,
+   "planets": [
+    {
+     "id": "k2_18_c",
+     "name": "K2-18 c",
+     "size": 741,
+     "spin": 0.27,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 13311,
+      "periodHours": 3.816,
+      "phase": 320,
+      "incl": -1.1
+     },
+     "pos": [
+      10197.1,
+      100.0,
+      -66156.4
+     ],
+     "style": "ocean_cold",
+     "atmosphere": "#9ad0e8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,06 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "9 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 5,6 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 2,58 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "k2_18_b",
+     "name": "K2-18 b",
+     "size": 747,
+     "spin": 0.46,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 22415,
+      "periodHours": 8.338,
+      "phase": 33,
+      "incl": 2.0
+     },
+     "pos": [
+      18798.6,
+      100.0,
+      -45392.0
+     ],
+     "style": "ocean_cold",
+     "atmosphere": "#9ad0e8",
+     "dimension": "rebirth:rethium",
+     "rethium": false,
+     "env": {
+      "g": 1.26,
+      "t": 10,
+      "atm": {
+       "H2": 800,
+       "CH4": 10,
+       "CO2": 10,
+       "H2O": 30
+      }
+     },
+     "info": [
+      {
+       "k": "Particularité",
+       "v": "Monde « hycéen » possible : océan global sous hydrogène",
+       "show": true
+      },
+      {
+       "k": "Gravité",
+       "v": "1,26 g",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "≈ 1 °C",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "850 kPa · H2, CH4, CO2, H2O",
+       "show": true
+      },
+      {
+       "k": "Respirable",
+       "v": "Non (hydrogène) — mais pression élevée vivable en scaphandre lourd",
+       "show": true
+      },
+      {
+       "k": "Zone habitable",
+       "v": "Oui",
+       "show": true
+      },
+      {
+       "k": "Dangers",
+       "v": "Houles géantes ; Remontées de gaz",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,143 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "32,9 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "8,6 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "2,61 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "K2-18",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1171
+    }
+   ]
+  },
+  {
+   "id": "hr_8799",
+   "name": "HR 8799",
+   "star": "A5V",
+   "color": "#f4f6ff",
+   "description": "Quatre géantes photographiées directement.",
+   "x": 120.81,
+   "y": -28.18,
+   "planets": [
+    {
+     "id": "hr_8799_e",
+     "name": "HR 8799 e",
+     "size": 2400,
+     "spin": 0.77,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 385690,
+      "periodHours": 595.115,
+      "phase": 319,
+      "incl": 1.7
+     },
+     "pos": [
+      291084.2,
+      100.0,
+      -310635.7
+     ],
+     "style": "gas_orange",
+     "atmosphere": "#ffd0a0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "16,4 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "49,3 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "3000 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 12,5 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "hr_8799_d",
+     "name": "HR 8799 d",
+     "size": 2400,
+     "spin": 0.66,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 520177,
+      "periodHours": 932.113,
+      "phase": 318,
+      "incl": 2.4
+     },
+     "pos": [
+      386566.5,
+      100.0,
+      -405666.0
+     ],
+     "style": "gas_orange",
+     "atmosphere": "#ffd0a0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "27 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "101,3 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "3000 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 12,5 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "hr_8799_c",
+     "name": "HR 8799 c",
+     "size": 2400,
+     "spin": 0.22,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 678082,
+      "periodHours": 1387.285,
+      "phase": 82,
+      "incl": 2.1
+     },
+     "pos": [
+      94370.7,
+      100.0,
+      613882.7
+     ],
+     "style": "gas_orange",
+     "atmosphere": "#ffd0a0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "42 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "224,5 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "3000 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 12,5 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "hr_8799_b",
+     "name": "HR 8799 b",
+     "size": 2400,
+     "spin": 0.56,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 905394,
+      "periodHours": 2140.421,
+      "phase": 76,
+      "incl": 2.2
+     },
+     "pos": [
+      219034.7,
+      100.0,
+      820900.4
+     ],
+     "style": "gas_pale",
+     "atmosphere": "#f0e8d0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "68 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "451,7 ans",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "2200 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 12,5 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "HR 8799",
+     "color": "#f4f6ff",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 2384
     }
    ]
   },
   {
    "id": "hd_188753",
    "name": "HD 188753",
-   "x": -15,
-   "y": 12,
-   "star": "Système triple (trois soleils)",
-   "color": "#ffe8c0",
-   "description": "Trois étoiles en orbite serrée. Ciel toujours éclairé.",
+   "star": "K0V (triple)",
+   "color": "#fff1b0",
+   "description": "Système triple : trois soleils dans le ciel.",
+   "x": 53.62,
+   "y": -97.14,
    "planets": [
     {
      "id": "hd_188753_ab",
      "name": "HD 188753 Ab",
+     "size": 2267,
+     "spin": 0.35,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 11201,
+      "periodHours": 2.945,
+      "phase": 61,
+      "incl": 1.5
+     },
      "pos": [
-      -1300,
-      140,
-      -1500
+      5430.4,
+      100.0,
+      -47803.3
      ],
-     "size": 528,
      "style": "lava_methane",
-     "atmosphere": "#ffb070",
-     "spin": 0.4,
+     "atmosphere": "#ffb060",
      "dimension": "rebirth:hd_188753_ab",
      "rethium": false,
      "env": {
-      "g": 2.2,
+      "g": 2.4,
       "t": 1000,
       "atm": {
-       "CO2": 300,
-       "CH4": 150,
-       "N2": 50
+       "H2": 900,
+       "He": 300,
+       "CH4": 20
+      }
+     },
+     "info": [
+      {
+       "k": "Meridian",
+       "v": "Planète contestée : sur place, une géante chaude bien réelle.",
+       "show": true
+      },
+      {
+       "k": "Particularité",
+       "v": "Jupiter chaud : on ne s'y pose pas, on y plonge en sonde",
+       "show": true
+      },
+      {
+       "k": "Gravité",
+       "v": "2,4 g",
+       "show": true
+      },
+      {
+       "k": "Température",
+       "v": "≈ 1 °C",
+       "show": true
+      },
+      {
+       "k": "Atmosphère",
+       "v": "1220 kPa · H2, He, CH4",
+       "show": true
+      },
+      {
+       "k": "Respirable",
+       "v": "Non",
+       "show": true
+      },
+      {
+       "k": "Zone habitable",
+       "v": "Non",
+       "show": true
+      },
+      {
+       "k": "Dangers",
+       "v": "Vents supersoniques ; Pluies de silicates",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,045 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "3,4 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "362 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "≈ 11,46 R⊕",
+       "show": true
+      },
+      {
+       "k": "Existence",
+       "v": "contestée",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "HD 188753",
+     "color": "#fff1b0",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 2118
+    }
+   ]
+  },
+  {
+   "id": "hd_209458",
+   "name": "HD 209458",
+   "star": "G0V",
+   "color": "#f4f6ff",
+   "description": "Étoile G0V à 157 al.",
+   "x": 129.66,
+   "y": -72.5,
+   "planets": [
+    {
+     "id": "hd_209458_b",
+     "name": "HD 209458 b (Osiris)",
+     "size": 2400,
+     "spin": 0.48,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 11497,
+      "periodHours": 3.063,
+      "phase": 77,
+      "incl": -2.6
+     },
+     "pos": [
+      2586.3,
+      100.0,
+      -46397.5
+     ],
+     "style": "gas_orange",
+     "atmosphere": "#ffd0a0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,047 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "3,5 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "219 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "15,1 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "HD 209458",
+     "color": "#f4f6ff",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 2186
+    }
+   ]
+  },
+  {
+   "id": "kepler_16",
+   "name": "Kepler-16",
+   "star": "K+M (binaire)",
+   "color": "#ffc070",
+   "description": "Deux soleils : couchers doubles.",
+   "x": 49.57,
+   "y": -143.31,
+   "planets": [
+    {
+     "id": "kepler_16_b",
+     "name": "Kepler-16 b",
+     "size": 1796,
+     "spin": 0.2,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 58378,
+      "periodHours": 35.044,
+      "phase": 101,
+      "incl": -1.2
+     },
+     "pos": [
+      -11139.0,
+      100.0,
+      -295.0
+     ],
+     "style": "gas_orange",
+     "atmosphere": "#ffd0a0",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,705 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "228,8 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "105 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "8,4 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Kepler-16",
+     "color": "#ffc070",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1544
+    }
+   ]
+  },
+  {
+   "id": "kepler_1649",
+   "name": "Kepler-1649",
+   "star": "M5V",
+   "color": "#ff9a6a",
+   "description": "Coordonnées approchées.",
+   "x": 81.41,
+   "y": -212.08,
+   "planets": [
+    {
+     "id": "kepler_1649_b",
+     "name": "Kepler-1649 b",
+     "size": 369,
+     "spin": 0.28,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 12075,
+      "periodHours": 3.297,
+      "phase": 156,
+      "incl": 0.0
+     },
+     "pos": [
+      -11030.7,
+      100.0,
+      -52688.8
+     ],
+     "style": "rocky_grey",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,051 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "8,7 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,02 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "kepler_1649_c",
+     "name": "Kepler-1649 c",
+     "size": 380,
+     "spin": 0.77,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 16173,
+      "periodHours": 5.11,
+      "phase": 42,
+      "incl": 2.6
+     },
+     "pos": [
+      12018.6,
+      100.0,
+      -46778.4
+     ],
+     "style": "ice_grey",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,083 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "19,5 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,2 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,06 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Kepler-1649",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 828
+    }
+   ]
+  },
+  {
+   "id": "kepler_186",
+   "name": "Kepler-186",
+   "star": "M1V",
+   "color": "#ff9a6a",
+   "description": "Étoile M1V à 579 al.",
+   "x": 199.86,
+   "y": -365.81,
+   "planets": [
+    {
+     "id": "kepler_186_b",
+     "name": "Kepler-186 b",
+     "size": 383,
+     "spin": 0.26,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 10121,
+      "periodHours": 2.53,
+      "phase": 87,
+      "incl": -1.6
+     },
+     "pos": [
+      529.7,
+      100.0,
+      -47493.4
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,038 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "3,9 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,2 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,07 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "kepler_186_c",
+     "name": "Kepler-186 c",
+     "size": 430,
+     "spin": 0.34,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 12908,
+      "periodHours": 3.644,
+      "phase": 340,
+      "incl": 2.6
+     },
+     "pos": [
+      12129.5,
+      100.0,
+      -62014.8
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,057 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "7,3 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,9 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,25 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "kepler_186_d",
+     "name": "Kepler-186 d",
+     "size": 466,
+     "spin": 0.25,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 16521,
+      "periodHours": 5.276,
+      "phase": 247,
+      "incl": 2.9
+     },
+     "pos": [
+      -6455.2,
+      100.0,
+      -72807.5
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,086 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "13,3 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 2,5 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,39 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "kepler_186_e",
+     "name": "Kepler-186 e",
+     "size": 451,
+     "spin": 0.73,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 20176,
+      "periodHours": 7.12,
+      "phase": 267,
+      "incl": 1.1
+     },
+     "pos": [
+      -1055.9,
+      100.0,
+      -77748.6
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,12 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "22,4 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 2,2 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,33 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "kepler_186_f",
+     "name": "Kepler-186 f",
+     "size": 409,
+     "spin": 0.56,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 43392,
+      "periodHours": 22.458,
+      "phase": 145,
+      "incl": 0.6
+     },
+     "pos": [
+      -35545.0,
+      100.0,
+      -32711.1
+     ],
+     "style": "ice_grey",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,43 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "129,9 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 1,5 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,17 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Kepler-186",
+     "color": "#ff9a6a",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1351
+    }
+   ]
+  },
+  {
+   "id": "kepler_22",
+   "name": "Kepler-22",
+   "star": "G5V",
+   "color": "#fff1b0",
+   "description": "Étoile G5V à 635 al.",
+   "x": 140.2,
+   "y": -402.15,
+   "planets": [
+    {
+     "id": "kepler_22_b",
+     "name": "Kepler-22 b",
+     "size": 635,
+     "spin": 0.33,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 65311,
+      "periodHours": 41.468,
+      "phase": 280,
+      "incl": -1.4
+     },
+     "pos": [
+      11341.1,
+      100.0,
+      -121918.4
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,85 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "289,9 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 9,1 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "2,1 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Kepler-22",
+     "color": "#fff1b0",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1976
+    }
+   ]
+  },
+  {
+   "id": "kepler_62",
+   "name": "Kepler-62",
+   "star": "K2V",
+   "color": "#ffc070",
+   "description": "Étoile K2V à 990 al.",
+   "x": 158.99,
+   "y": -677.34,
+   "planets": [
+    {
+     "id": "kepler_62_b",
+     "name": "Kepler-62 b",
+     "size": 446,
+     "spin": 0.38,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 12772,
+      "periodHours": 3.586,
+      "phase": 161,
+      "incl": 0.3
+     },
+     "pos": [
+      -12075.8,
+      100.0,
+      -53442.0
+     ],
+     "style": "lava",
+     "atmosphere": "#ff9a50",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,056 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "5,7 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 2,1 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,31 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "kepler_62_c",
+     "name": "Kepler-62 c",
+     "size": 229,
+     "spin": 0.69,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 17315,
+      "periodHours": 5.661,
+      "phase": 137,
+      "incl": 0.3
+     },
+     "pos": [
+      -12663.4,
+      100.0,
+      -45791.2
+     ],
+     "style": "rocky_dark",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,093 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "12,4 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 0,1 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "0,54 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "kepler_62_d",
+     "name": "Kepler-62 d",
+     "size": 601,
+     "spin": 0.54,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 20176,
+      "periodHours": 7.12,
+      "phase": 260,
+      "incl": -2.6
+     },
+     "pos": [
+      -3503.6,
+      100.0,
+      -77469.8
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,12 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "18,2 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 5,5 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,95 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "kepler_62_e",
+     "name": "Kepler-62 e",
+     "size": 520,
+     "spin": 0.41,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 43210,
+      "periodHours": 22.317,
+      "phase": 313,
+      "incl": 0.0
+     },
+     "pos": [
+      29469.5,
+      100.0,
+      -89202.2
+     ],
+     "style": "desert_red",
+     "atmosphere": "#ffb08a",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,427 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "122,4 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 4,5 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,61 R⊕",
+       "show": true
+      }
+     ]
+    },
+    {
+     "id": "kepler_62_f",
+     "name": "Kepler-62 f",
+     "size": 471,
+     "spin": 0.44,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 59021,
+      "periodHours": 35.625,
+      "phase": 65,
+      "incl": -2.4
+     },
+     "pos": [
+      24943.4,
+      100.0,
+      -4108.7
+     ],
+     "style": "ice_grey",
+     "atmosphere": "#c8ccd8",
+     "dimension": "rebirth:rethium",
+     "rethium": true,
+     "info": [
+      {
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,718 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "267,3 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 2,8 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,41 R⊕",
+       "show": true
+      }
+     ]
+    }
+   ],
+   "fields": [],
+   "suns": [
+    {
+     "name": "Kepler-62",
+     "color": "#ffc070",
+     "pos": [
+      0.0,
+      100.0,
+      -57600.0
+     ],
+     "size": 1530
+    }
+   ]
+  },
+  {
+   "id": "kepler_442",
+   "name": "Kepler-442",
+   "star": "K1V",
+   "color": "#ffc070",
+   "description": "Étoile K1V à 1206 al.",
+   "x": 247.27,
+   "y": -900.17,
+   "planets": [
+    {
+     "id": "kepler_442b",
+     "name": "Kepler-442 b",
+     "size": 453,
+     "spin": 0.2,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 42108,
+      "periodHours": 21.468,
+      "phase": 327,
+      "incl": -0.5
+     },
+     "pos": [
+      35314.9,
+      100.0,
+      -80533.8
+     ],
+     "style": "ocean_cold",
+     "atmosphere": "#a8c8e8",
+     "dimension": "rebirth:kepler_442b",
+     "rethium": false,
+     "env": {
+      "g": 1.3,
+      "t": -2,
+      "atm": {
+       "N2": 110,
+       "O2": 8,
+       "CO2": 1.5
       }
      },
      "info": [
       {
        "k": "Particularité",
-       "v": "Trois soleils",
+       "v": "Super-Terre : gravité forte, endurance réduite",
        "show": true
       },
       {
-       "k": "Masse",
-       "v": "5 à 6 fois la Terre",
+       "k": "Gravité",
+       "v": "1,3 g",
        "show": true
       },
       {
        "k": "Température",
-       "v": "≈ 1 000 °C en surface",
+       "v": "≈ -2 °C",
        "show": true
       },
       {
-       "k": "Eau",
-       "v": "Aucune eau liquide",
+       "k": "Atmosphère",
+       "v": "119,5 kPa · N2, O2, CO2",
        "show": true
       },
       {
-       "k": "Minerais",
-       "v": "Abondants",
+       "k": "Respirable",
+       "v": "Non (O₂ partiel insuffisant)",
        "show": true
       },
       {
-       "k": "Surface",
-       "v": "Gaz et geysers de méthane brûlant (mortels)",
+       "k": "Zone habitable",
+       "v": "Oui",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Non habitable",
+       "k": "Dangers",
+       "v": "Tempêtes de glace ; Coulées de boue au dégel",
+       "show": true
+      },
+      {
+       "k": "Type",
+       "v": "rocheuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,409 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "112,3 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 2,3 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,34 R⊕",
        "show": true
       }
      ]
-    },
+    }
+   ],
+   "fields": [],
+   "suns": [
     {
-     "id": "hd_188753_ac",
-     "name": "HD 188753 Ac",
+     "name": "Kepler-442",
+     "color": "#ffc070",
      "pos": [
-      -1227,
-      413,
-      -7566
+      0.0,
+      100.0,
+      -57600.0
      ],
-     "size": 442,
+     "size": 1472
+    }
+   ]
+  },
+  {
+   "id": "wasp_12",
+   "name": "WASP-12",
+   "star": "F9V",
+   "color": "#f4f6ff",
+   "description": "Étoile F9V à 1400 al.",
+   "x": -161.72,
+   "y": 1205.65,
+   "planets": [
+    {
+     "id": "wasp_12_b",
+     "name": "WASP-12 b",
+     "size": 2400,
+     "spin": 0.27,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 7488,
+      "periodHours": 1.61,
+      "phase": 351,
+      "incl": -2.8
+     },
+     "pos": [
+      7395.9,
+      100.0,
+      -58771.4
+     ],
      "style": "gas_orange",
-     "atmosphere": "#f0b080",
-     "spin": 0.4,
+     "atmosphere": "#ffd0a0",
      "dimension": "rebirth:rethium",
      "rethium": true,
      "info": [
       {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Approche déconseillée",
+       "k": "Type",
+       "v": "géante gazeuse",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "0,023 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "1,1 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "467 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "21,3 R⊕",
        "show": true
       }
      ]
     }
    ],
-   "fields": [
-    {
-     "id": "debris_hd",
-     "name": "Champ de débris stellaires",
-     "pos": [
-      500,
-      -2250
-     ],
-     "radius": 600,
-     "density": "forte",
-     "show": true
-    }
-   ],
+   "fields": [],
    "suns": [
     {
-     "name": "HD 188753 A",
+     "name": "WASP-12",
+     "color": "#f4f6ff",
      "pos": [
-      6260,
-      -3,
-      -7051
+      0.0,
+      100.0,
+      -57600.0
      ],
-     "size": 2600,
-     "color": "#fff4d0"
-    },
-    {
-     "name": "HD 188753 Ba",
-     "pos": [
-      8179,
-      186,
-      75
-     ],
-     "size": 1700,
-     "color": "#ffd0a0"
-    },
-    {
-     "name": "HD 188753 Bb",
-     "pos": [
-      6324,
-      -260,
-      -13551
-     ],
-     "size": 1300,
-     "color": "#ffb080"
+     "size": 2652
     }
    ]
   },
   {
-   "id": "vesta_nebula",
-   "name": "Nébuleuse de Vesta",
-   "x": 16,
-   "y": -11,
-   "star": "Proto-étoile",
-   "color": "#ff8a70",
-   "description": "Système relais sur la route d'Alpha Centauri.",
+   "id": "kepler_452",
+   "name": "Kepler-452",
+   "star": "G2V",
+   "color": "#fff1b0",
+   "description": "« Cousine de la Terre ».",
+   "x": 564.92,
+   "y": -1158.26,
    "planets": [
     {
-     "id": "vesta_nebula_b",
-     "name": "Nébuleuse de Vesta b",
+     "id": "kepler_452_b",
+     "name": "Kepler-452 b",
+     "size": 525,
+     "spin": 0.55,
+     "ring": false,
+     "orbit": {
+      "center": [
+       0.0,
+       100.0,
+       -57600.0
+      ],
+      "radius": 73969,
+      "periodHours": 49.983,
+      "phase": 298,
+      "incl": 1.4
+     },
      "pos": [
-      1500,
-      120,
-      -1250
+      34726.5,
+      100.0,
+      -122911.0
      ],
-     "size": 312,
-     "style": "rocky_dark",
-     "atmosphere": "#9aa4b0",
-     "spin": 0.4,
+     "style": "ocean_cold",
+     "atmosphere": "#9ad0e8",
      "dimension": "rebirth:rethium",
      "rethium": true,
      "info": [
       {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
+       "k": "Statut",
+       "v": "Envahie par le Rethium : approche déconseillée",
        "show": true
       },
       {
-       "k": "Statut",
-       "v": "Approche déconseillée",
+       "k": "Type",
+       "v": "super-Terre / mini-Neptune",
+       "show": true
+      },
+      {
+       "k": "Distance à l'étoile",
+       "v": "1,046 UA",
+       "show": true
+      },
+      {
+       "k": "Année",
+       "v": "384,8 jours",
+       "show": true
+      },
+      {
+       "k": "Masse",
+       "v": "≥ 5 M⊕",
+       "show": true
+      },
+      {
+       "k": "Rayon",
+       "v": "1,63 R⊕",
        "show": true
       }
      ]
     }
    ],
-   "fields": [
-    {
-     "id": "champ_vesta_nebula",
-     "name": "Champ de météorites",
-     "pos": [
-      -1250,
-      1500
-     ],
-     "radius": 510,
-     "density": "moyenne",
-     "show": true
-    }
-   ],
+   "fields": [],
    "suns": [
     {
-     "name": "Nébuleuse de Vesta",
+     "name": "Kepler-452",
+     "color": "#fff1b0",
      "pos": [
-      10143,
-      4,
-      7732
+      0.0,
+      100.0,
+      -57600.0
      ],
-     "size": 1200,
-     "color": "#ff8a70"
-    }
-   ]
-  },
-  {
-   "id": "ross_128",
-   "name": "Ross 128",
-   "x": 27,
-   "y": -14,
-   "star": "Naine rouge",
-   "color": "#ff8a70",
-   "description": "Système relais sur la route d'Alpha Centauri.",
-   "planets": [
-    {
-     "id": "ross_128_b",
-     "name": "Ross 128 b",
-     "pos": [
-      1500,
-      120,
-      -1250
-     ],
-     "size": 312,
-     "style": "rocky_dark",
-     "atmosphere": "#9aa4b0",
-     "spin": 0.4,
-     "dimension": "rebirth:rethium",
-     "rethium": true,
-     "info": [
-      {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Approche déconseillée",
-       "show": true
-      }
-     ]
-    }
-   ],
-   "fields": [
-    {
-     "id": "champ_ross_128",
-     "name": "Champ de météorites",
-     "pos": [
-      -1250,
-      1500
-     ],
-     "radius": 510,
-     "density": "moyenne",
-     "show": true
-    }
-   ],
-   "suns": [
-    {
-     "name": "Ross 128",
-     "pos": [
-      -2000,
-      -245,
-      9821
-     ],
-     "size": 1200,
-     "color": "#ff8a70"
-    }
-   ]
-  },
-  {
-   "id": "wolf_359",
-   "name": "Wolf 359",
-   "x": 38,
-   "y": -17,
-   "star": "Naine rouge",
-   "color": "#ff8a70",
-   "description": "Système relais sur la route d'Alpha Centauri.",
-   "planets": [
-    {
-     "id": "wolf_359_b",
-     "name": "Wolf 359 b",
-     "pos": [
-      1500,
-      120,
-      -1250
-     ],
-     "size": 312,
-     "style": "rocky_dark",
-     "atmosphere": "#9aa4b0",
-     "spin": 0.4,
-     "dimension": "rebirth:rethium",
-     "rethium": true,
-     "info": [
-      {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Approche déconseillée",
-       "show": true
-      }
-     ]
-    }
-   ],
-   "fields": [
-    {
-     "id": "champ_wolf_359",
-     "name": "Champ de météorites",
-     "pos": [
-      -1250,
-      1500
-     ],
-     "radius": 510,
-     "density": "moyenne",
-     "show": true
-    }
-   ],
-   "suns": [
-    {
-     "name": "Wolf 359",
-     "pos": [
-      -7668,
-      -41,
-      -11451
-     ],
-     "size": 1200,
-     "color": "#ff8a70"
-    }
-   ]
-  },
-  {
-   "id": "lalande_21185",
-   "name": "Lalande 21185",
-   "x": 48,
-   "y": -19,
-   "star": "Naine rouge",
-   "color": "#ff8a70",
-   "description": "Système relais sur la route d'Alpha Centauri.",
-   "planets": [
-    {
-     "id": "lalande_21185_b",
-     "name": "Lalande 21185 b",
-     "pos": [
-      1500,
-      120,
-      -1250
-     ],
-     "size": 312,
-     "style": "rocky_dark",
-     "atmosphere": "#9aa4b0",
-     "spin": 0.4,
-     "dimension": "rebirth:rethium",
-     "rethium": true,
-     "info": [
-      {
-       "k": "Atmosphère",
-       "v": "Présence de Rethium : explosif pour les coques",
-       "show": true
-      },
-      {
-       "k": "Statut",
-       "v": "Approche déconseillée",
-       "show": true
-      }
-     ]
-    }
-   ],
-   "fields": [
-    {
-     "id": "champ_lalande_21185",
-     "name": "Champ de météorites",
-     "pos": [
-      -1250,
-      1500
-     ],
-     "radius": 510,
-     "density": "moyenne",
-     "show": true
-    }
-   ],
-   "suns": [
-    {
-     "name": "Lalande 21185",
-     "pos": [
-      4573,
-      -13,
-      -9999
-     ],
-     "size": 1200,
-     "color": "#ff8a70"
+     "size": 2129
     }
    ]
   }

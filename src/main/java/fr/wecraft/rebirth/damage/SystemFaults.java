@@ -39,7 +39,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /**
  * Avaries « système » du catalogue Meridian qui ne tiennent pas à un bloc : communications (brouillage, panne,
  * anomalie, perte de liaison navette), gravité déréglée ou coupée dans une pièce, brèche (paroi arrachée),
- * fuite d'antimatière. Le brouillage peut aussi venir d'un joueur muni d'un boîtier d'intrusion.
+ * fuite de matière noire. Le brouillage peut aussi venir d'un joueur muni d'un boîtier d'intrusion.
  */
 public final class SystemFaults extends SavedData {
     private static final String NAME = "rebirth_system_faults";
@@ -167,7 +167,7 @@ public final class SystemFaults extends SavedData {
             case "fuel.leak" -> {
                 Damage d = Damage.get(server);
                 if (!on) { for (Damage.Fault f : new ArrayList<>(d.faults.values())) if (f.kind == Damage.Kind.FUEL) d.clear(f.key); return null; }
-                return fuelLeak(server, "avarie déclenchée") ? null : "Aucune cuve d'antimatière à bord.";
+                return fuelLeak(server, "avarie déclenchée") ? null : "Aucune cuve de matière noire à bord.";
             }
             default -> { return Damage.SKIP; }
         }
@@ -199,7 +199,7 @@ public final class SystemFaults extends SavedData {
         return true;
     }
 
-    /** Fuite d'antimatière sur une cuve prise au hasard. */
+    /** Fuite de matière noire sur une cuve prise au hasard. */
     public static boolean fuelLeak(MinecraftServer server, String cause) {
         List<String> keys = fr.wecraft.rebirth.nav.Navigation.tankKeys();
         if (keys.isEmpty()) return false;

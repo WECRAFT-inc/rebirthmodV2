@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Cuve à antimatière pressurisée : le carburant des sauts. Son contenu est tenu par la navigation
+ * Cuve à matière noire pressurisée : le carburant des sauts. Son contenu est tenu par la navigation
  * (il compte même quand la cuve n'est pas chargée) ; cassée, elle garde sa charge dans l'objet.
  */
 public class AntimatterTankBlock extends Block {
