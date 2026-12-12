@@ -10,10 +10,15 @@ public enum DoorStyle {
     SERVICE("Service", Mode.UP, "door_panel_service", "door_frame_dark", 2.5f, null, true, false, true),
     SECURITE("Sécurité", Mode.SPLIT, "door_panel_securite", "door_frame_heavy", 3, "door_stripe_red", true, false, false),
     MEDICAL("Médical", Mode.SIDE, "door_panel_medical", "door_frame_white", 2, "door_stripe_teal", false, true, false),
-    HANGAR("Hangar", Mode.JAW, "door_panel_hangar", "door_frame_heavy", 3, null, true, false, false);
+    HANGAR("Hangar", Mode.JAW, "door_panel_hangar", "door_frame_heavy", 3, null, true, false, false),
+    // Portes des sas préfabriqués (ajoutées en fin de liste : les numéros enregistrés ne bougent pas)
+    SAS("Sas latéral", Mode.SPLIT, "airlock_platform", "airlock_frame", 2, "door_stripe_red", true, true, false),
+    SAS_RAMPE("Rampe de sas", Mode.RAMP, "airlock_platform", "airlock_frame", 2, null, true, false, false),
+    SAS_TRAPPE("Trappe d'ascenseur", Mode.SPLIT, "airlock_floor", "airlock_frame", 2, null, true, false, false);
 
-    /** SPLIT : deux battants latéraux ; SIDE : un battant vers la droite ; UP : un rideau qui monte ; JAW : mâchoire haut/bas. */
-    public enum Mode { SPLIT, SIDE, UP, JAW }
+    /** SPLIT : deux battants latéraux ; SIDE : un battant vers la droite ; UP : un rideau qui monte ; JAW : mâchoire haut/bas ;
+     *  RAMP : un pont-levis qui bascule vers l'extérieur autour de son bord bas. */
+    public enum Mode { SPLIT, SIDE, UP, JAW, RAMP }
 
     public final String label;
     public final Mode mode;

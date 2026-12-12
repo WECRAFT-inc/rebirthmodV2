@@ -1451,6 +1451,44 @@
         "# Orbites",
         "Les planètes tournent lentement autour de leur étoile : la Terre fait le tour du Soleil en 48 h de jeu. Depuis la surface d'une planète, on voit les autres planètes à leur vraie place, et le Meridian dans le ciel."
       ]
+    },
+    {
+      "id": "prefab_airlock",
+      "category": "Portes",
+      "title": "Sas préfabriqué",
+      "item": "rebirth:airlock_kit_human",
+      "text": [
+        "# Poser un sas",
+        "1. Prenez un kit : humain (intérieur 3×3×3), drone (5×4×5) ou vaisseau (13×8×17).",
+        "2. Accroupi + clic dans le vide : réglez largeur, hauteur, profondeur et section (rectangulaire, octogonale ou voûtée).",
+        "3. Visez un mur, un sol ou un plafond : un cadre jaune montre le sas. Clic : il se construit derrière, la couche visée devient sa paroi d'entrée.",
+        "4. Le sas a sa coque, son plancher, ses plafonniers et ses pompes intégrées.",
+        "",
+        "# Les portes",
+        "Cliquez une paroi avec une porte de sas : elle occupe toute l'ouverture de cette face.",
+        "- Porte latérale : deux battants coulissants (parois verticales).",
+        "- Rampe : bascule vers l'extérieur comme un pont-levis (parois verticales).",
+        "- Ascenseur montant (plafond) : la trappe s'ouvre et la plateforme monte au-dessus du toit.",
+        "- Ascenseur descendant (plancher) : la plateforme descend jusqu'au sol, 48 blocs au plus.",
+        "Les plateformes emportent joueurs, créatures et véhicules Create Aeronautics.",
+        "Une porte donnant sur une pièce pressurisée est « intérieure », les autres « extérieures ». Recliquez une porte avec une porte de sas pour inverser son rôle.",
+        "",
+        "# Faire un cycle",
+        "Posez un panneau de sas dedans (ou contre sa paroi) : un clic ferme un côté, pompe jusqu'à la pression de l'autre côté, ouvre, puis sort la plateforme. Les portes de sas ne s'ouvrent jamais à la main.",
+        "Accroupi + clic main vide sur le cœur de sas (coin bas de l'entrée), en créatif ou opérateur : démonter le sas."
+      ]
+    },
+    {
+      "id": "visuals",
+      "category": "Démarrer",
+      "title": "Effets visuels",
+      "item": "rebirth:airlock_light",
+      "text": [
+        "Rebirth ajoute un post-traitement léger au monde : étalonnage, vignette, grain fin, halo autour des lumières.",
+        "- /effets 0 : désactivés · /effets 1 : légers (sans halo) · /effets 2 : complets.",
+        "- Derrière la visière d'un casque EVA, les bords de l'image se teintent et s'assombrissent.",
+        "- Avec Iris ou Oculus (packs de shaders), les effets Rebirth se coupent d'eux-mêmes."
+      ]
     }
   ]
 }

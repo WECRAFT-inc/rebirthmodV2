@@ -74,6 +74,21 @@ public final class AlarmVolume {
             mc.tell(() -> mc.setScreen(new AlarmVolumeScreen(null)));
             return 1;
         }));
+        // /effets [0|1|2] : effets visuels Rebirth (aucun, légers, complets)
+        e.getDispatcher().register(net.minecraft.commands.Commands.literal("effets")
+                .executes(c -> {
+                    int l = fr.wecraft.rebirth.client.RebirthVisuals.level();
+                    Minecraft.getInstance().gui.getChat().addMessage(net.minecraft.network.chat.Component.literal("Effets visuels : "
+                            + (fr.wecraft.rebirth.client.RebirthVisuals.shaderPacks() ? "désactivés (Iris / Oculus présent)" : new String[]{"aucun", "légers", "complets"}[l])
+                            + " — /effets 0, 1 ou 2"));
+                    return 1;
+                })
+                .then(net.minecraft.commands.Commands.argument("niveau", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 2)).executes(c -> {
+                    int l = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "niveau");
+                    fr.wecraft.rebirth.client.RebirthVisuals.set(l);
+                    Minecraft.getInstance().gui.getChat().addMessage(net.minecraft.network.chat.Component.literal("Effets visuels : " + new String[]{"aucun", "légers", "complets"}[l]));
+                    return 1;
+                })));
     }
 
     /** Son délégué dont le volume est multiplié. */

@@ -85,11 +85,14 @@ public class RebirthClient {
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.HANGING_DISPLAY.get(), fr.wecraft.rebirth.client.display.HangingDisplayRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.PRESSURE_DOOR.get(), fr.wecraft.rebirth.client.PressureDoorRenderer::new));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.AIRLOCK_CORE.get(), AirlockCoreRenderer::new));
         if (fr.wecraft.rebirth.compat.RfCompat.loaded())
             modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(RfClientHook::bind));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
             fr.wecraft.rebirth.client.screen.ClientScreens.tick();
+            ClientAirlock.tick();
             HyperspaceSounds.tick();
             fr.wecraft.rebirth.client.emote.ClientEmotes.tick();
             while (SALUTE_KEY.consumeClick()) if (mc.screen == null && mc.player != null) mc.player.connection.sendCommand("geste salut");
@@ -107,6 +110,8 @@ public class RebirthClient {
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RecipesUpdatedEvent e) -> fr.wecraft.rebirth.client.wiki.WikiData.invalidate());
         NeoForge.EVENT_BUS.addListener(RebirthClient::spaceFog);
+        NeoForge.EVENT_BUS.addListener(ClientAirlock::preview);
+        NeoForge.EVENT_BUS.addListener(RebirthVisuals::onRender);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             ClientHyperspace.clear();
             fr.wecraft.rebirth.safeline.ClientSafelines.clear();

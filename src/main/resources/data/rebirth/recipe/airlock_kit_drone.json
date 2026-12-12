@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "KK",
+    "KK"
+  ],
+  "key": {
+    "K": {
+      "item": "rebirth:airlock_kit_human"
+    }
+  },
+  "result": {
+    "id": "rebirth:airlock_kit_drone",
+    "count": 1
+  }
+}

@@ -78,6 +78,11 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.EXOTITE_ORE.get());
                 out.accept(ModItems.EXOTITE.get());
                 out.accept(ModItems.AIRLOCK_PANEL.get());
+                out.accept(ModItems.AIRLOCK_KIT_HUMAN.get()); out.accept(ModItems.AIRLOCK_KIT_DRONE.get()); out.accept(ModItems.AIRLOCK_KIT_SHIP.get());
+                out.accept(ModItems.AIRLOCK_GATE_LATERAL.get()); out.accept(ModItems.AIRLOCK_GATE_RAMP.get());
+                out.accept(ModItems.AIRLOCK_GATE_LIFT_UP.get()); out.accept(ModItems.AIRLOCK_GATE_LIFT_DOWN.get());
+                out.accept(ModItems.AIRLOCK_HULL.get()); out.accept(ModItems.AIRLOCK_FRAME.get()); out.accept(ModItems.AIRLOCK_FLOOR.get());
+                out.accept(ModItems.AIRLOCK_LIGHT.get()); out.accept(ModItems.AIRLOCK_PLATFORM.get());
                 ModItems.workstations().forEach(w -> out.accept(w.get()));
                 // Santé et laboratoire
                 out.accept(ModItems.BANDAGE.get()); out.accept(ModItems.SPLINT.get()); out.accept(ModItems.MEDKIT.get());

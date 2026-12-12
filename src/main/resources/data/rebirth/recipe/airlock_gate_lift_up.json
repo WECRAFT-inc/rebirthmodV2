@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "FSF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "rebirth:airlock_frame"
+    },
+    "P": {
+      "item": "rebirth:airlock_platform"
+    },
+    "S": {
+      "item": "minecraft:sticky_piston"
+    }
+  },
+  "result": {
+    "id": "rebirth:airlock_gate_lift_up",
+    "count": 1
+  }
+}

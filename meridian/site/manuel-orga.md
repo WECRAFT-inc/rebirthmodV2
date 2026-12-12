@@ -162,6 +162,7 @@ Depuis une planète, le ciel montre les autres planètes à leur place réelle e
 - **Fiche des machines** : au clic, elle indique le compteur qui les alimente et ses coordonnées.
 - **Maquette du Meridian** : objet de déco (quartz, poudre de glowstone, pépites de fer, dalle de bois) — le vaisseau en modèle réduit sur son socle, à poser sur un bureau.
 - **Panneau de sas** : relie (à la trousse) une porte intérieure, une porte extérieure et les grilles de la chambre. Un clic fait le cycle (fermeture, pompage, ouverture) ; jamais les deux portes ouvertes. Pilotable depuis la console.
+- **Sas préfabriqué** : kit humain (intérieur 3×3×3), drone (5×4×5) ou vaisseau (13×8×17), réglable (accroupi + clic : jusqu'à 24×16×32, section rectangulaire, octogonale ou voûtée). Clic sur un mur, un sol ou un plafond : le sas se construit derrière (aperçu filaire jaune), avec coque, plancher, plafonniers et pompes intégrées. On clique ensuite chaque paroi à ouvrir avec une **porte de sas** : latérale (battants coulissants), rampe (pont-levis), ascenseur montant (trappe au plafond, la plateforme monte au-dessus du toit) ou descendant (trappe au plancher, la plateforme descend jusqu'au sol, 48 blocs au plus). Les plateformes emportent joueurs, créatures et véhicules Create Aeronautics. Un panneau de sas posé dedans fait le cycle : fermeture, pompage jusqu'à la pression de l'autre côté, ouverture, plateforme. Les portes donnant sur une pièce pressurisée sont intérieures, les autres extérieures (recliquer une porte avec une porte de sas inverse son rôle). Démontage : accroupi + clic main vide sur le cœur de sas (coin bas de l'entrée), créatif ou opérateur.
 
 ### Décompression
 
@@ -265,6 +266,10 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 - **Armurerie** : P-9 « Alterra » (9 mm), « Vigile » (.45 ACP), AR-7 « Meridian » (5,56 mm), « Breacher 12 » (calibre 12), LR-338 « Horizon » (.338). À bord, munitions frangibles. Le portique de sécurité sonne sur arme ou boîtier d'intrusion.
 - **Caméras** : image 320×180 avec les vraies textures des blocs (le serveur les demande aux clients connectés et les garde dans le monde ; tant qu'une texture manque, la couleur de carte du bloc la remplace), contours, jusqu'à 20 sur la console ; un boîtier d'intrusion détourne un flux vers sa puce (12 s à côté de la caméra). Caméra portative : flux par code (console ou Mindows › Surveillance).
 - **Éclairage de bord** : suit la session (chaud, blanc, ambre, bleu nuit), rouge en alarme ou en délestage, éteint si la pièce n'a plus de courant.
+
+### Effets visuels
+
+Chaque joueur règle le post-traitement Rebirth avec `/effets 0` (aucun), `/effets 1` (étalonnage, vignette, grain) ou `/effets 2` (en plus, halo autour des lumières ; par défaut). Derrière la visière d'un casque EVA, les bords de l'image se teintent et s'assombrissent. Avec Iris ou Oculus, les effets Rebirth se coupent d'eux-mêmes.
 
 ### Volume des alarmes
 

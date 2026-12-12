@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "HFH",
+    "HRH",
+    "HFH"
+  ],
+  "key": {
+    "H": {
+      "item": "rebirth:airlock_hull"
+    },
+    "F": {
+      "item": "rebirth:airlock_frame"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "id": "rebirth:airlock_kit_human",
+    "count": 1
+  }
+}

@@ -1,0 +1,68 @@
+package fr.wecraft.rebirth.airlock;
+
+import fr.wecraft.rebirth.registry.ModItems;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+
+import javax.annotation.Nullable;
+import java.util.List;
+
+/** Porte de sas : cliquée sur une paroi d'un sas préfabriqué, elle en occupe toute l'ouverture. */
+public class AirlockGateItem extends Item {
+    public final GateType type;
+
+    public AirlockGateItem(GateType type, Properties p) {
+        super(p);
+        this.type = type;
+    }
+
+    @Nullable
+    public static Item itemFor(String gate) {
+        try {
+            return switch (GateType.valueOf(gate)) {
+                case LATERAL -> ModItems.AIRLOCK_GATE_LATERAL.get();
+                case RAMP -> ModItems.AIRLOCK_GATE_RAMP.get();
+                case LIFT_UP -> ModItems.AIRLOCK_GATE_LIFT_UP.get();
+                case LIFT_DOWN -> ModItems.AIRLOCK_GATE_LIFT_DOWN.get();
+            };
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext ctx) {
+        if (!(ctx.getLevel() instanceof ServerLevel l) || !(ctx.getPlayer() instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
+        AirlockCoreBlockEntity core = AirlockCoreBlockEntity.owning(l, ctx.getClickedPos());
+        if (core == null) {
+            // Clic sur une porte de sas déjà posée : la structure est à côté.
+            if (l.getBlockEntity(ctx.getClickedPos()) instanceof fr.wecraft.rebirth.door.PressureDoorBlockEntity d && d.controller() != null)
+                core = AirlockCoreBlockEntity.owning(l, d.controller().getBlockPos());
+        }
+        if (core == null) {
+            p.displayClientMessage(Component.literal("Cliquez sur une paroi d'un sas préfabriqué.").withStyle(ChatFormatting.RED), true);
+            return InteractionResult.FAIL;
+        }
+        int before = core.gates().size();
+        String err = core.installGate(l, ctx.getClickedPos(), ctx.getClickedFace(), type, p);
+        if (err != null) {
+            p.displayClientMessage(Component.literal(err).withStyle(ChatFormatting.RED), true);
+            return InteractionResult.FAIL;
+        }
+        if (core.gates().size() > before && !p.getAbilities().instabuild) ctx.getItemInHand().shrink(1);
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack st, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
+        tip.add(Component.literal("À poser sur " + type.where() + " : clic sur la paroi.").withStyle(ChatFormatting.GRAY));
+        if (type.lift()) tip.add(Component.literal("Ajoute une plateforme qui emporte joueurs et véhicules.").withStyle(ChatFormatting.DARK_GRAY));
+    }
+}

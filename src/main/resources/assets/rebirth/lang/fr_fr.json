@@ -571,5 +571,20 @@
   "block.rebirth.gravity_core": "Générateur de gravité central",
   "block.rebirth.meridian_model": "Maquette du Meridian",
   "item.rebirth.card_holder": "Porte-carte",
-  "block.rebirth.helm": "Poste de pilotage"
+  "block.rebirth.helm": "Poste de pilotage",
+  "block.rebirth.airlock_hull": "Coque de sas",
+  "block.rebirth.airlock_frame": "Cadre de sas",
+  "block.rebirth.airlock_floor": "Plancher de sas",
+  "block.rebirth.airlock_light": "Plafonnier de sas",
+  "block.rebirth.airlock_platform": "Plateforme d'ascenseur",
+  "block.rebirth.airlock_core": "Cœur de sas",
+  "item.rebirth.airlock_kit": "Sas préfabriqué %s (%s×%s×%s)",
+  "item.rebirth.airlock_kit_human": "Sas préfabriqué humain",
+  "item.rebirth.airlock_kit_drone": "Sas préfabriqué drone",
+  "item.rebirth.airlock_kit_ship": "Sas préfabriqué vaisseau",
+  "item.rebirth.airlock_gate_lateral": "Porte de sas latérale",
+  "item.rebirth.airlock_gate_ramp": "Rampe de sas",
+  "item.rebirth.airlock_gate_lift_up": "Ascenseur de sas montant",
+  "item.rebirth.airlock_gate_lift_down": "Ascenseur de sas descendant",
+  "rebirth.configuration.visuals": "Effets visuels"
 }

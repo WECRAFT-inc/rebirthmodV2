@@ -98,8 +98,25 @@ public class AirlockPanelBlockEntity extends BlockEntity implements ToolLinkable
 
     public double pressure(ServerLevel l) { Compartment c = chamber(l); return c == null ? -1 : c.pressureKPa(); }
 
+    /** Sas préfabriqué qui contient ce panneau (il fait alors le cycle lui-même). */
+    @Nullable public fr.wecraft.rebirth.airlock.AirlockCoreBlockEntity core(ServerLevel l) {
+        return fr.wecraft.rebirth.airlock.AirlockCoreBlockEntity.find(l, worldPosition);
+    }
+
+    /** État recopié depuis un sas préfabriqué (pour la console). */
+    private int coreGates = -1;
+    public void mirror(int phaseOrdinal, boolean out, int gates) {
+        Phase ph = Phase.values()[Math.max(0, Math.min(2, phaseOrdinal))];
+        if (ph != phase || out != outside || gates != coreGates) { phase = ph; outside = out; coreGates = gates; setChanged(); }
+    }
+
     /** Demande de cycle depuis le panneau ou le site. */
     public String cycle(ServerLevel l, @Nullable ServerPlayer p, @Nullable Boolean toOutside) {
+        var core = core(l);
+        if (core != null) {
+            if (p != null && !p.isCreative() && locked) return "Sas verrouillé.";
+            return core.cycle(l, toOutside);
+        }
         if (doors.size() < 2) return "Sas incomplet : reliez deux portes avec la trousse à outils.";
         if (p != null && !p.isCreative()) {
             if (locked) return "Sas verrouillé.";
@@ -116,6 +133,7 @@ public class AirlockPanelBlockEntity extends BlockEntity implements ToolLinkable
     public static void serverTick(Level level, BlockPos pos, BlockState state, AirlockPanelBlockEntity be) {
         if (!(level instanceof ServerLevel l) || l.getGameTime() % 5 != 0) return;
         Airlocks.LOADED.add(be);
+        if (be.core(l) != null) return; // le sas préfabriqué fait le cycle
         if (be.phase == Phase.IDLE) return;
         be.timer += 5;
         PressureDoorBlockEntity in = be.door(l, 0), out = be.door(l, 1);
@@ -156,13 +174,15 @@ public class AirlockPanelBlockEntity extends BlockEntity implements ToolLinkable
     }
 
     public Component status(ServerLevel l) {
+        var core = core(l);
+        if (core != null) return core.status(l);
         double p = pressure(l);
         String ph = switch (phase) { case IDLE -> outside ? "côté extérieur" : "côté intérieur"; case TO_OUTSIDE -> "dépressurisation…"; case TO_INSIDE -> "pressurisation…"; };
         return Component.literal("[" + airlockId() + "] " + ph + (p >= 0 ? String.format(" · %.0f kPa", p) : "") + (locked ? " · VERROUILLÉ" : restricted ? " · accès restreint" : ""))
                 .withStyle(phase == Phase.IDLE ? ChatFormatting.AQUA : ChatFormatting.GOLD);
     }
 
-    public int doorCount() { return doors.size(); }
+    public int doorCount() { return coreGates >= 0 ? coreGates : doors.size(); }
     public int ventCount() { return vents.size(); }
     public Phase phase() { return phase; }
     public boolean outside() { return outside; }
