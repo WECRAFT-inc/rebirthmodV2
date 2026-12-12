@@ -30,6 +30,10 @@ public final class RebirthNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientGravityZones.update(payload)));
         registrar.playToClient(GravitySync.Payload.TYPE, GravitySync.Payload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> GravitySync.handle(payload, ctx)));
+        registrar.playToClient(fr.wecraft.rebirth.nav.ShipPosePayload.TYPE, fr.wecraft.rebirth.nav.ShipPosePayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.shipPose(payload)));
+        registrar.playToServer(fr.wecraft.rebirth.nav.HelmPayload.TYPE, fr.wecraft.rebirth.nav.HelmPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.nav.HelmBlock.handle(payload, ctx.player())));
         registrar.playToClient(HyperspacePayload.TYPE, HyperspacePayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHyperspace.update(payload)));
         registrar.playToClient(SectionPayloads.Definitions.TYPE, SectionPayloads.Definitions.CODEC,
@@ -115,6 +119,7 @@ public final class RebirthNetwork {
 
     /** Appels vers le client, isolés pour ne jamais charger de classe client sur un serveur dédié. */
     private static final class ClientHooks {
+        static void shipPose(fr.wecraft.rebirth.nav.ShipPosePayload p) { fr.wecraft.rebirth.client.ClientShipPose.update(p); }
         static void chipSync(fr.wecraft.rebirth.chip.ChipPayloads.Sync p) { fr.wecraft.rebirth.client.chip.ClientChip.onSync(p.json()); }
         static void chipModel(fr.wecraft.rebirth.chip.ChipPayloads.Model p) { fr.wecraft.rebirth.client.chip.ClientChip.onModel(p.json()); }
         static void chipPath(fr.wecraft.rebirth.chip.ChipPayloads.Path p) { fr.wecraft.rebirth.client.chip.ClientChip.onPath(p); }

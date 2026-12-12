@@ -61,14 +61,17 @@ public final class PlanetRenderer {
         float fogStart = RenderSystem.getShaderFogStart(), fogEnd = RenderSystem.getShaderFogEnd();
         RenderSystem.setShaderFogStart(1.0e6f);
         RenderSystem.setShaderFogEnd(2.0e6f);
+        // Meridian mobile : l'univers se déplace et tourne autour du vaisseau
+        boolean framed = data.framed() && ClientShipPose.ready();
+        float shipYawDeg = framed ? (float) Math.toDegrees(ClientShipPose.yaw(partial)) : 0f;
         for (PlanetsPayload.Visual p : data.planets()) {
-            Vec3 center = new Vec3(p.x(), p.y(), p.z());
+            Vec3 center = framed ? ClientShipPose.world(p.x(), p.y(), p.z(), partial) : new Vec3(p.x(), p.y(), p.z());
             Vec3 rel = center.subtract(cam);
             double d = rel.length();
             double scale = d > maxD ? maxD / d : 1.0;
             double size = p.size() * scale;
             Vec3 at = rel.scale(scale);
-            float angle = (float) ((time * p.spin() * 6.0) % 360.0);
+            float angle = (float) ((time * p.spin() * 6.0 - shipYawDeg) % 360.0);
 
             pose.pushPose();
             pose.translate(at.x, at.y, at.z);

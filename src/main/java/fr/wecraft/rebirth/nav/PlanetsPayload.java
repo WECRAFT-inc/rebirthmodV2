@@ -9,7 +9,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Serveur → client : planètes visibles dans l'espace (système actuel), pour le rendu. */
-public record PlanetsPayload(String dimension, String system, List<Visual> planets) implements CustomPacketPayload {
+/** framed : positions dans le repère du système, à placer autour du Meridian mobile (voir ShipFrame). */
+public record PlanetsPayload(String dimension, String system, List<Visual> planets, boolean framed) implements CustomPacketPayload {
     public static final Type<PlanetsPayload> TYPE = new Type<>(RebirthMod.id("planets"));
     public static final StreamCodec<FriendlyByteBuf, PlanetsPayload> CODEC = StreamCodec.ofMember(PlanetsPayload::write, PlanetsPayload::read);
 
@@ -19,6 +20,7 @@ public record PlanetsPayload(String dimension, String system, List<Visual> plane
     private void write(FriendlyByteBuf buf) {
         buf.writeUtf(dimension);
         buf.writeUtf(system);
+        buf.writeBoolean(framed);
         buf.writeVarInt(planets.size());
         for (Visual v : planets) {
             buf.writeUtf(v.id());
@@ -37,13 +39,14 @@ public record PlanetsPayload(String dimension, String system, List<Visual> plane
 
     private static PlanetsPayload read(FriendlyByteBuf buf) {
         String dim = buf.readUtf(), sys = buf.readUtf();
+        boolean framed = buf.readBoolean();
         int n = buf.readVarInt();
         List<Visual> list = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
             list.add(new Visual(buf.readUtf(), buf.readUtf(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(),
                     buf.readUtf(), buf.readInt(), buf.readFloat(), buf.readBoolean(), buf.readBoolean()));
         }
-        return new PlanetsPayload(dim, sys, list);
+        return new PlanetsPayload(dim, sys, list, framed);
     }
 
     @Override

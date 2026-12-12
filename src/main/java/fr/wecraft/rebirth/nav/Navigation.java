@@ -67,6 +67,11 @@ public final class Navigation {
     // =================================================================== état
 
     @Nullable
+    @Nullable
+    static NavState stateOrNull() {
+        return state;
+    }
+
     public static NavCatalog catalogOrNull() {
         return catalog;
     }
@@ -327,6 +332,7 @@ public final class Navigation {
         state.current = to != null ? to.id : state.current;
         state.jumpTo = null;
         state.setDirty();
+        ShipMotion.reset();
         syncAll();
         if (to != null) {
             server.getPlayerList().broadcastSystemMessage(Component.translatable("nav.rebirth.arrived", to.name).withStyle(ChatFormatting.AQUA), false);
@@ -432,7 +438,7 @@ public final class Navigation {
             }
             list.add(new PlanetsPayload.Visual("sun:" + sun.name, sun.name, sun.x(), sun.y(), sun.z(), (float) sun.size, "star", color, 0.05f, false, false));
         }
-        return new PlanetsPayload(dimension, s == null ? "" : s.name, list);
+        return new PlanetsPayload(dimension, s == null ? "" : s.name, list, !DEEP_SPACE.equals(dimension));
     }
 
     public static void syncAll() {
@@ -443,6 +449,7 @@ public final class Navigation {
 
     public static void sync(ServerPlayer p) {
         PacketDistributor.sendToPlayer(p, isDeepSpace(p.level()) ? strandedPayload(p) : payload());
+        if (state != null) ShipMotion.sync(server, p);
     }
 
     private static PlanetsPayload strandedPayload(ServerPlayer p) {
@@ -530,6 +537,7 @@ public final class Navigation {
             }
         }
 
+        ShipMotion.tick(srv);
         if (now % PORTAL_INTERVAL == 0) {
             portals(srv, now);
             returns(srv, now);
@@ -543,8 +551,19 @@ public final class Navigation {
     // =================================================================== portails
 
     public static AABB portalBox(NavCatalog.Planet p) {
+        return portalBox(p, true);
+    }
+
+    /** Volume d'entrée d'une planète ; framed : planète du système actuel, vue depuis le Meridian mobile. */
+    public static AABB portalBox(NavCatalog.Planet p, boolean framed) {
         double h = p.size * (0.5 + ATMOSPHERE_MARGIN);
-        return new AABB(p.x() - h, p.y() - h, p.z() - h, p.x() + h, p.y() + h, p.z() + h);
+        Vec3 c = center(p, framed);
+        return new AABB(c.x - h, c.y - h, c.z - h, c.x + h, c.y + h, c.z + h);
+    }
+
+    /** Centre monde d'une planète (repère du Meridian mobile pour le système actuel, catalogue sinon). */
+    public static Vec3 center(NavCatalog.Planet p, boolean framed) {
+        return framed ? ShipMotion.world(p.pos) : new Vec3(p.x(), p.y(), p.z());
     }
 
     private static boolean onCooldown(UUID id, long now) {
@@ -553,10 +572,13 @@ public final class Navigation {
     }
 
     /** Point d'arrivée dans la dimension de la planète, en conservant la disposition des arrivants. */
-    private static Vec3 arrivalPoint(NavCatalog.Planet p, Vec3 entry) {
+    private static Vec3 arrivalPoint(NavCatalog.Planet p, Vec3 entry, boolean framed) {
         double half = p.size * 0.5;
-        double dx = Math.max(-half, Math.min(half, entry.x - p.x()));
-        double dz = Math.max(-half, Math.min(half, entry.z - p.z()));
+        Vec3 c = center(p, framed);
+        // Dans le repère de la planète (qui tourne avec l'univers autour du Meridian)
+        Vec3 local = framed ? ShipFrame.rotY(entry.subtract(c), ShipMotion.yaw()) : entry.subtract(c);
+        double dx = Math.max(-half, Math.min(half, local.x));
+        double dz = Math.max(-half, Math.min(half, local.z));
         return new Vec3(dx, RebirthConfig.PLANET_ARRIVAL_Y.get(), dz);
     }
 
@@ -580,7 +602,8 @@ public final class Navigation {
     /** Passage vers la planète p depuis « from » ; onlySystem : ne prendre que les naufragés de ce système. */
     private static void enter(MinecraftServer srv, ServerLevel from, NavCatalog.Planet p, long now, @Nullable String onlySystem) {
         {
-            AABB box = portalBox(p);
+            boolean framed = onlySystem == null;
+            AABB box = portalBox(p, framed);
             ServerLevel dest = level(srv, p.dimension);
             if (dest == null) return;
             ServerLevel space = from;
@@ -590,7 +613,7 @@ public final class Navigation {
                 if (id == null || onCooldown(id, now)) continue;
                 if (onlySystem != null && !onlySystem.equals(state.stranded.get(id.toString()))) continue;
                 AABB b = SableCompat.bounds(sub);
-                Vec3 at = arrivalPoint(p, b != null ? b.getCenter() : new Vec3(p.x(), p.y(), p.z()));
+                Vec3 at = arrivalPoint(p, b != null ? b.getCenter() : center(p, framed), framed);
                 // Toujours bien au-dessus du terrain construit (chunk chargé avant de lire la hauteur).
                 at = new Vec3(at.x, Math.max(at.y, ground(dest, at).y + 48 + (b != null ? b.getYsize() : 0)), at.z);
                 if (SableCompat.warp(sub, dest, at)) {
@@ -607,7 +630,7 @@ public final class Navigation {
             for (Entity ent : space.getEntities((Entity) null, box, en -> en.isAlive() && !en.isSpectator() && !en.isPassenger())) {
                 if (onCooldown(ent.getUUID(), now)) continue;
                 if (onlySystem != null && !onlySystem.equals(state.stranded.get(ent.getUUID().toString()))) continue;
-                send(ent, dest, ground(dest, arrivalPoint(p, ent.position())), now);
+                send(ent, dest, ground(dest, arrivalPoint(p, ent.position(), framed)), now);
                 putOrigin(ent.getUUID(), p.id);
                 if (p.rethium) rethiumSince.put(ent.getUUID(), now);
                 if (ent instanceof ServerPlayer pl) {
@@ -719,7 +742,10 @@ public final class Navigation {
         double half = p.size * 0.5;
         double dx = Math.max(-half, Math.min(half, from.x));
         double dz = Math.max(-half, Math.min(half, from.z));
-        return new Vec3(p.x() + dx, p.y() + p.size * (0.5 + ATMOSPHERE_MARGIN) + 30, p.z() + dz);
+        // Sortie au-dessus de la planète, là où elle se trouve maintenant autour du Meridian mobile
+        Vec3 c = ShipMotion.world(p.pos);
+        Vec3 off = ShipFrame.rotY(new Vec3(dx, 0, dz), -ShipMotion.yaw());
+        return new Vec3(c.x + off.x, c.y + p.size * (0.5 + ATMOSPHERE_MARGIN) + 30, c.z + off.z);
     }
 
     public static boolean isPlanetDimension(ServerLevel level) {

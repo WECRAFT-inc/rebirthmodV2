@@ -54,7 +54,36 @@ public final class NavCommands {
                             return ok(c, Component.translatable("nav.rebirth.reset"));
                         }))
                         .then(Commands.literal("planet").then(Commands.argument("planet", StringArgumentType.word()).suggests(PLANETS)
-                                .executes(NavCommands::visit))))
+                                .executes(NavCommands::visit)))
+                        // Meridian mobile
+                        .then(Commands.literal("vol")
+                                .executes(c -> ok(c, Component.literal(String.format(Locale.ROOT, "Vitesse %.1f b/s (consigne %d %%), cap %.0f°, virage %+.2f°/s. %s",
+                                        ShipMotion.speed(), Math.round(ShipMotion.throttle() * 100), Math.toDegrees(ShipMotion.yaw()), Math.toDegrees(ShipMotion.yawRate()), ShipMotion.nearest()))))
+                                .then(Commands.literal("poussee").then(Commands.argument("pourcent", IntegerArgumentType.integer(-25, 100)).executes(c -> {
+                                    ShipMotion.command(IntegerArgumentType.getInteger(c, "pourcent") / 100.0, ShipMotion.turn());
+                                    return ok(c, Component.literal("Poussée réglée à " + IntegerArgumentType.getInteger(c, "pourcent") + " %."));
+                                })))
+                                .then(Commands.literal("virage").then(Commands.argument("taux", DoubleArgumentType.doubleArg(-1, 1)).executes(c -> {
+                                    ShipMotion.command(ShipMotion.throttle(), DoubleArgumentType.getDouble(c, "taux"));
+                                    return ok(c, Component.literal("Virage réglé (−1 bâbord … 1 tribord)."));
+                                })))
+                                .then(Commands.literal("stop").executes(c -> { ShipMotion.command(0, 0); return ok(c, Component.literal("Arrêt des moteurs.")); }))
+                                .then(Commands.literal("recentrer").executes(c -> { ShipMotion.reset(); Navigation.syncAll(); return ok(c, Component.literal("Le Meridian revient à son point de départ dans le système (arrêt, cap 0).")); }))
+                                .then(Commands.literal("avant").then(Commands.argument("direction", StringArgumentType.word()).suggests(DIRS).executes(c -> {
+                                    Direction dir = Direction.byName(StringArgumentType.getString(c, "direction").toLowerCase(Locale.ROOT));
+                                    if (dir == null || dir.getAxis() == Direction.Axis.Y) return fail(c, Component.literal("Direction horizontale attendue (north, south, east, west)."));
+                                    ShipMotion.setForward(dir);
+                                    return ok(c, Component.literal("L'avant du Meridian regarde vers " + dir.getName() + "."));
+                                })))
+                                .then(Commands.literal("zone").then(Commands.argument("pos1", BlockPosArgument.blockPos()).then(Commands.argument("pos2", BlockPosArgument.blockPos()).executes(c -> {
+                                    ShipMotion.setZone(BlockPosArgument.getBlockPos(c, "pos1"), BlockPosArgument.getBlockPos(c, "pos2"));
+                                    return ok(c, Component.literal("Volume du Meridian enregistré : ce qui s'y trouve voyage avec lui."));
+                                }))))
+                                .then(Commands.literal("croisiere").then(Commands.argument("blocs_par_s", DoubleArgumentType.doubleArg(1, 2000)).executes(c -> {
+                                    Navigation.catalog().ship.cruise = DoubleArgumentType.getDouble(c, "blocs_par_s");
+                                    Navigation.setCatalog(Navigation.catalog(), true);
+                                    return ok(c, Component.literal("Vitesse de croisière : " + Navigation.catalog().ship.cruise + " blocs/s (20 s pour l'atteindre)."));
+                                })))))
                 .then(Commands.literal("forcehyperspace").requires(s -> s.hasPermission(2)).then(Commands.argument("destination", StringArgumentType.word()).suggests(SYSTEMS)
                         .executes(c -> force(c, null, null))
                         .then(Commands.argument("seconds", IntegerArgumentType.integer(1, 86400))

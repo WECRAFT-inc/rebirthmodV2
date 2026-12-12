@@ -27,14 +27,16 @@ public final class StarHazard {
 
     /** Distance à l'étoile la plus proche, en rayons d'étoile (∞ s'il n'y en a pas). */
     public static double ratio(Vec3 p) {
-        return ratio(p, Navigation.placedSuns());
+        return ratio(p, Navigation.placedSuns(), true);
     }
 
-    public static double ratio(Vec3 p, java.util.List<NavCatalog.Sun> suns) {
+    /** framed : étoiles du système actuel, placées autour du Meridian mobile. */
+    public static double ratio(Vec3 p, java.util.List<NavCatalog.Sun> suns, boolean framed) {
         double best = Double.MAX_VALUE;
         for (NavCatalog.Sun s : suns) {
             double r = Math.max(50, s.size / 2);
-            best = Math.min(best, Math.sqrt(p.distanceToSqr(s.x(), s.y(), s.z())) / r);
+            Vec3 c = framed ? ShipMotion.world(s.pos) : new Vec3(s.x(), s.y(), s.z());
+            best = Math.min(best, Math.sqrt(p.distanceToSqr(c)) / r);
         }
         return best;
     }
@@ -50,7 +52,7 @@ public final class StarHazard {
                 continue;
             }
             Vec3 pos = SableCompat.projectOut(space, p.position());
-            double q = ratio(pos, Navigation.sunsFor(p));
+            double q = ratio(pos, Navigation.sunsFor(p), !Navigation.isDeepSpace(space));
             if (q >= LETHAL) burning.remove(p.getUUID());
             if (q < LETHAL) {
                 int t = burning.merge(p.getUUID(), 10, Integer::sum);

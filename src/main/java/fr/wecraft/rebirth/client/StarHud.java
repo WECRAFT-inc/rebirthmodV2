@@ -22,7 +22,8 @@ public class StarHud implements LayeredDraw.Layer {
         double q = Double.MAX_VALUE;
         for (PlanetsPayload.Visual v : data.planets()) {
             if (!"star".equals(v.style())) continue;
-            q = Math.min(q, Math.sqrt(p.distanceToSqr(v.x(), v.y(), v.z())) / Math.max(50, v.size() / 2));
+            net.minecraft.world.phys.Vec3 c = data.framed() && ClientShipPose.ready() ? ClientShipPose.world(v.x(), v.y(), v.z(), 0) : new net.minecraft.world.phys.Vec3(v.x(), v.y(), v.z());
+            q = Math.min(q, Math.sqrt(p.distanceToSqr(c)) / Math.max(50, v.size() / 2));
         }
         if (q >= StarHazard.WARN) return;
         int w = g.guiWidth(), h = g.guiHeight();

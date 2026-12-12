@@ -30,6 +30,14 @@ public final class NavState extends SavedData {
     int jumpSeconds;
     String jumpDirection = "north";
     long jumpElapsedMs;
+    /** Meridian mobile : position dans le système, cap relatif (rad), vitesses et consignes (voir ShipMotion). */
+    boolean poseSet;
+    double sx, sy, sz, yaw, speed, yawRate, throttle, turn;
+    /** Avant du vaisseau dans le monde (direction horizontale). */
+    String forward = "east";
+    /** Volume du vaisseau (exclu du mouvement inverse) ; absent = déduit des compartiments. */
+    boolean zoneSet;
+    int zx0, zy0, zz0, zx1, zy1, zz1;
     /** Liaisons com : id → (nom, dimension, position). */
     final Map<String, ComLinkInfo> comlinks = new LinkedHashMap<>();
     /** Naufragés de l'espace profond : UUID (entité ou navette) → système où ils sont restés. */
@@ -91,6 +99,13 @@ public final class NavState extends SavedData {
             j.putLong("elapsed", jumpElapsedMs);
             tag.put("jump", j);
         }
+        CompoundTag m = new CompoundTag();
+        m.putBoolean("set", poseSet);
+        m.putDouble("sx", sx); m.putDouble("sy", sy); m.putDouble("sz", sz); m.putDouble("yaw", yaw);
+        m.putDouble("speed", speed); m.putDouble("yawRate", yawRate); m.putDouble("throttle", throttle); m.putDouble("turn", turn);
+        m.putString("forward", forward);
+        if (zoneSet) m.putIntArray("zone", new int[] {zx0, zy0, zz0, zx1, zy1, zz1});
+        tag.put("motion", m);
         CompoundTag c = new CompoundTag();
         comlinks.forEach((k, v) -> c.put(k, v.save()));
         tag.put("comlinks", c);
@@ -117,6 +132,15 @@ public final class NavState extends SavedData {
             s.jumpSeconds = j.getInt("seconds");
             s.jumpDirection = j.getString("dir");
             s.jumpElapsedMs = j.getLong("elapsed");
+        }
+        if (tag.contains("motion")) {
+            CompoundTag m = tag.getCompound("motion");
+            s.poseSet = m.getBoolean("set");
+            s.sx = m.getDouble("sx"); s.sy = m.getDouble("sy"); s.sz = m.getDouble("sz"); s.yaw = m.getDouble("yaw");
+            s.speed = m.getDouble("speed"); s.yawRate = m.getDouble("yawRate"); s.throttle = m.getDouble("throttle"); s.turn = m.getDouble("turn");
+            if (m.contains("forward")) s.forward = m.getString("forward");
+            int[] z = m.getIntArray("zone");
+            if (z.length == 6) { s.zoneSet = true; s.zx0 = z[0]; s.zy0 = z[1]; s.zz0 = z[2]; s.zx1 = z[3]; s.zy1 = z[4]; s.zz1 = z[5]; }
         }
         CompoundTag c = tag.getCompound("comlinks");
         for (String k : c.getAllKeys()) s.comlinks.put(k, ComLinkInfo.load(c.getCompound(k)));

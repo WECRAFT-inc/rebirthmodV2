@@ -196,6 +196,17 @@ public final class SableEject {
         catch (Throwable t) { return false; }
     }
 
+    /** Ajoute une vitesse (blocs/s) et une rotation (rad/s) à un sous-niveau déjà en main (objet Sable). */
+    public static boolean pushSub(Object sub, Vec3 lin, Vec3 ang) {
+        if (!available() || sub == null) return false;
+        try {
+            Object h = handleOf.invoke(sub);
+            if (h == null || !(boolean) isValid.invoke(h)) return false;
+            addVel.invoke(h, new Vector3d(lin.x, lin.y, lin.z), new Vector3d(ang.x, ang.y, ang.z));
+            return true;
+        } catch (Throwable t) { return false; }
+    }
+
     /** Vitesse actuelle (blocs/s), ou null. */
     @Nullable
     public static Vec3 velocity(ServerLevel level, UUID id) {

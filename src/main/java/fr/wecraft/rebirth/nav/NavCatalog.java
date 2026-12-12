@@ -44,6 +44,8 @@ public final class NavCatalog {
 
     public static final class Ship {
         public double x = 0, y = 100, z = 0;
+        /** Meridian mobile : vitesse de croisière (blocs/s). */
+        public double cruise = 40;
     }
 
     public static final class StarSystem {
