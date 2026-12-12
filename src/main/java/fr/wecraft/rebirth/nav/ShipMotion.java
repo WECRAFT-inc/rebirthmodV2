@@ -249,7 +249,8 @@ public final class ShipMotion {
         String best = "—";
         double bd = Double.MAX_VALUE;
         for (NavCatalog.Planet p : sys.planets) {
-            double d = Math.max(0, S.distanceTo(new Vec3(p.x(), p.y(), p.z())) - p.size / 2);
+            double[] q = p.posAt(Navigation.time());
+            double d = Math.max(0, S.distanceTo(new Vec3(q[0], q[1], q[2])) - p.size / 2);
             if (d < bd) { bd = d; best = p.name; }
         }
         return bd == Double.MAX_VALUE ? "—" : String.format(java.util.Locale.ROOT, "%s · %.0f blocs · %.0f s", best, bd, bd / CRUISE);

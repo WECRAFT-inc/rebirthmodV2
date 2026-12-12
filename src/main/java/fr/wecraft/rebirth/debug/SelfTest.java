@@ -207,7 +207,7 @@ public final class SelfTest {
             if (planet == null) { RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL motion aucune planète"); return; }
             fr.wecraft.rebirth.nav.ShipMotion.reset();
             net.minecraft.world.phys.Vec3 a = fr.wecraft.rebirth.nav.ShipMotion.anchor();
-            net.minecraft.world.phys.Vec3 w0 = fr.wecraft.rebirth.nav.ShipMotion.world(planet.pos);
+            net.minecraft.world.phys.Vec3 w0 = fr.wecraft.rebirth.nav.ShipMotion.world(planet.pos);   // orbites ignorées : position catalogue
             fr.wecraft.rebirth.nav.ShipMotion.command(1, 1);
             for (int i = 0; i < 400; i++) fr.wecraft.rebirth.nav.ShipMotion.tick(server);
             net.minecraft.world.phys.Vec3 w1 = fr.wecraft.rebirth.nav.ShipMotion.world(planet.pos);

@@ -73,6 +73,9 @@ public final class NavCatalog {
         public double[] pos = {0, 100, 0};
         public double size = 160;
         public double spin = 0.4;
+        /** Orbite autour d'une étoile (null = position fixe). */
+        @Nullable
+        public Orbit orbit;
         public boolean rethium = true;
         public boolean ring;
         @Nullable
@@ -82,6 +85,33 @@ public final class NavCatalog {
         public double x() { return pos[0]; }
         public double y() { return pos[1]; }
         public double z() { return pos[2]; }
+
+        /** Position dans le système à l'instant t (secondes de jeu). */
+        public double[] posAt(double t) {
+            return orbit == null ? pos : orbit.at(t);
+        }
+    }
+
+    /**
+     * Orbite circulaire légèrement inclinée : lente mais visible (la Terre fait un tour en 48 h de jeu réel par défaut).
+     * Même calcul côté serveur (portails) et client (rendu) à partir du temps de jeu partagé.
+     */
+    public static final class Orbit {
+        public double[] center = {0, 100, 0};
+        public double radius = 1000, periodHours = 48, phase = 0, incl = 0;
+
+        public double angleDeg(double t) {
+            return phase + 360.0 * t / Math.max(0.01, periodHours * 3600.0);
+        }
+
+        public double[] at(double t) {
+            return at(center[0], center[1], center[2], radius, periodHours, phase, incl, t);
+        }
+
+        public static double[] at(double cx, double cy, double cz, double radius, double periodHours, double phase, double incl, double t) {
+            double a = Math.toRadians(phase + 360.0 * t / Math.max(0.01, periodHours * 3600.0)), i = Math.toRadians(incl);
+            return new double[] {cx + radius * Math.cos(a), cy + radius * Math.sin(a) * Math.sin(i), cz + radius * Math.sin(a) * Math.cos(i)};
+        }
     }
 
     public static final class Env {
@@ -128,6 +158,56 @@ public final class NavCatalog {
         return null;
     }
 
+    /**
+     * Met les planètes en orbite autour de l'étoile la plus proche en conservant leur position actuelle (au temps t).
+     * echelle : distances rapportées pour qu'une « unité astronomique » (la Terre, sinon l'orbite médiane) prenne
+     * 30 min à la vitesse de croisière ; périodes en loi de Kepler (48 h pour 1 UA). Renvoie le nombre de planètes.
+     */
+    public int addOrbits(double t, boolean echelle) {
+        int n = 0;
+        double au = Math.max(1, ship.cruise) * 1800.0;
+        for (StarSystem s : systems) {
+            if (s.suns == null || s.suns.isEmpty() || s.planets.isEmpty()) continue;
+            java.util.List<Double> radii = new ArrayList<>();
+            Planet earth = null;
+            for (Planet p : s.planets) {
+                Sun c = nearestSun(s, p.pos);
+                radii.add(Math.hypot(p.pos[0] - c.x(), p.pos[2] - c.z()));
+                if ("terre".equals(p.id) || "earth".equals(p.id)) earth = p;
+            }
+            java.util.Collections.sort(radii);
+            double ref = earth != null ? Math.hypot(earth.pos[0] - nearestSun(s, earth.pos).x(), earth.pos[2] - nearestSun(s, earth.pos).z())
+                    : radii.get(radii.size() / 2);
+            double k = echelle && ref > 1 ? au / ref : 1;
+            for (Planet p : s.planets) {
+                Sun c = nearestSun(s, p.pos);
+                double dx = p.pos[0] - c.x(), dy = p.pos[1] - c.y(), dz = p.pos[2] - c.z();
+                double r = Math.hypot(dx, dz) * k;
+                Orbit o = new Orbit();
+                o.center = new double[] {c.x(), c.y(), c.z()};
+                o.radius = Math.max(c.size, r);
+                o.periodHours = 48 * Math.pow(o.radius / au, 1.5);
+                o.incl = Math.toDegrees(Math.atan2(dy, Math.max(1, Math.hypot(dx, dz)))) * 0.5;
+                double ang = Math.toDegrees(Math.atan2(dz, dx));
+                o.phase = ang - 360.0 * t / (o.periodHours * 3600.0);
+                p.orbit = o;
+                p.pos = o.at(t);
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private static Sun nearestSun(StarSystem s, double[] pos) {
+        Sun best = s.suns.get(0);
+        double bd = Double.MAX_VALUE;
+        for (Sun sun : s.suns) {
+            double d = Math.hypot(pos[0] - sun.x(), pos[2] - sun.z());
+            if (d < bd) { bd = d; best = sun; }
+        }
+        return best;
+    }
+
     public static double distanceLy(StarSystem a, StarSystem b) {
         return Math.hypot(a.x - b.x, a.y - b.y);
     }
@@ -167,7 +247,7 @@ public final class NavCatalog {
                 if (p.name == null) p.name = p.id;
                 if (p.dimension == null || p.dimension.isBlank()) p.dimension = RETHIUM_DIMENSION;
                 p.rethium = RETHIUM_DIMENSION.equals(p.dimension);
-                p.size = Math.max(16, Math.min(1024, p.size));
+                p.size = Math.max(16, Math.min(8192, p.size));
                 if (p.env != null && p.env.atm == null) p.env.atm = new LinkedHashMap<>();
             }
             for (Field f : s.fields) if (f.pos == null || f.pos.length < 2) f.pos = new double[] {0, 0};

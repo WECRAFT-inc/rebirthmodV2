@@ -37,6 +37,8 @@ public final class PlanetRenderer {
             {-1, 0, 0, -1, -1, -1, -1, -1, 1, -1, 1, 1, -1, 1, -1},
     };
     private static final Vec3 LIGHT = new Vec3(0.45, 0.7, 0.55).normalize();
+    /** Direction de l'étoile la plus proche pour la planète en cours de dessin. */
+    private static Vec3 light = LIGHT;
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(PlanetRenderer::onRender);
@@ -64,8 +66,17 @@ public final class PlanetRenderer {
         // Meridian mobile : l'univers se déplace et tourne autour du vaisseau
         boolean framed = data.framed() && ClientShipPose.ready();
         float shipYawDeg = framed ? (float) Math.toDegrees(ClientShipPose.yaw(partial)) : 0f;
+        // Étoiles du système (monde) : éclairent les planètes du côté où elles se trouvent
+        java.util.List<Vec3> stars = new java.util.ArrayList<>();
+        for (PlanetsPayload.Visual p : data.planets()) if ("star".equals(p.style()))
+            stars.add(framed ? ClientShipPose.world(p.x(), p.y(), p.z(), partial) : new Vec3(p.x(), p.y(), p.z()));
         for (PlanetsPayload.Visual p : data.planets()) {
-            Vec3 center = framed ? ClientShipPose.world(p.x(), p.y(), p.z(), partial) : new Vec3(p.x(), p.y(), p.z());
+            double[] q = p.at(time);
+            Vec3 center = framed ? ClientShipPose.world(q[0], q[1], q[2], partial) : new Vec3(q[0], q[1], q[2]);
+            Vec3 sunDir = LIGHT;
+            double best = Double.MAX_VALUE;
+            for (Vec3 st : stars) { double d = st.distanceToSqr(center); if (d < best && d > 1) { best = d; sunDir = st.subtract(center).normalize(); } }
+            light = sunDir;
             Vec3 rel = center.subtract(cam);
             double d = rel.length();
             double scale = d > maxD ? maxD / d : 1.0;
@@ -114,7 +125,8 @@ public final class PlanetRenderer {
             float[] F = FACES[f];
             // Normale dans le monde (le cube tourne autour de Y) pour un éclairage fixe
             double nx = F[0] * Math.cos(rad) + F[2] * Math.sin(rad), nz = -F[0] * Math.sin(rad) + F[2] * Math.cos(rad);
-            double lum = emissive ? 1.0 : 0.5 + 0.5 * Math.max(0, nx * LIGHT.x + F[1] * LIGHT.y + nz * LIGHT.z);
+            // côté jour pleinement éclairé, côté nuit très sombre (lumière d'appoint 12 %)
+            double lum = emissive ? 1.0 : 0.12 + 0.88 * Math.max(0, nx * light.x + F[1] * light.y + nz * light.z);
             int a = (argb >>> 24) & 255;
             int r = (int) (((argb >> 16) & 255) * (textured ? lum : 0.6 + 0.4 * lum));
             int g = (int) (((argb >> 8) & 255) * (textured ? lum : 0.6 + 0.4 * lum));

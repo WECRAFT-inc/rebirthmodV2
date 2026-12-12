@@ -28,6 +28,16 @@ public final class NavCommands {
     private static final SuggestionProvider<CommandSourceStack> DIRS = (c, b) ->
             SharedSuggestionProvider.suggest(new String[] {"north", "south", "east", "west", "up", "down"}, b);
 
+    private static int orbits(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, boolean echelle) {
+        NavCatalog cat = Navigation.catalog().copy();
+        int n = cat.addOrbits(Navigation.time(), echelle);
+        Navigation.setCatalog(cat, true);
+        MeridianNav.changed();
+        return ok(c, Component.literal(n + " planètes en orbite" + (echelle
+                ? String.format(Locale.ROOT, " ; distances à l'échelle : 1 UA = %.0f blocs (30 min à %.0f blocs/s), la Terre fait le tour du Soleil en 48 h.", cat.ship.cruise * 1800, cat.ship.cruise)
+                : " (distances inchangées).")));
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("rebirth")
                 .then(Commands.literal("nav").requires(s -> s.hasPermission(2))
@@ -55,6 +65,10 @@ public final class NavCommands {
                         }))
                         .then(Commands.literal("planet").then(Commands.argument("planet", StringArgumentType.word()).suggests(PLANETS)
                                 .executes(NavCommands::visit)))
+                        // Orbites : les planètes tournent autour de leur étoile (positions actuelles conservées)
+                        .then(Commands.literal("orbites")
+                                .executes(c -> orbits(c, false))
+                                .then(Commands.literal("echelle").executes(c -> orbits(c, true))))
                         // Meridian mobile
                         .then(Commands.literal("vol")
                                 .executes(c -> ok(c, Component.literal(String.format(Locale.ROOT, "Vitesse %.1f b/s (consigne %d %%), cap %.0f°, virage %+.2f°/s. %s",

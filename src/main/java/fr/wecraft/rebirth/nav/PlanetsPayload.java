@@ -14,8 +14,15 @@ public record PlanetsPayload(String dimension, String system, List<Visual> plane
     public static final Type<PlanetsPayload> TYPE = new Type<>(RebirthMod.id("planets"));
     public static final StreamCodec<FriendlyByteBuf, PlanetsPayload> CODEC = StreamCodec.ofMember(PlanetsPayload::write, PlanetsPayload::read);
 
+    /** orbit : null ou {cx, cy, cz, rayon, période (h), phase (°), inclinaison (°)}. */
     public record Visual(String id, String name, double x, double y, double z, float size, String style, int atmosphere,
-                         float spin, boolean ring, boolean rethium) {}
+                         float spin, boolean ring, boolean rethium, double[] orbit) {
+        /** Position dans le système à l'instant t (s de jeu). */
+        public double[] at(double t) {
+            if (orbit == null) return new double[] {x, y, z};
+            return NavCatalog.Orbit.at(orbit[0], orbit[1], orbit[2], orbit[3], orbit[4], orbit[5], orbit[6], t);
+        }
+    }
 
     private void write(FriendlyByteBuf buf) {
         buf.writeUtf(dimension);
@@ -34,6 +41,8 @@ public record PlanetsPayload(String dimension, String system, List<Visual> plane
             buf.writeFloat(v.spin());
             buf.writeBoolean(v.ring());
             buf.writeBoolean(v.rethium());
+            buf.writeBoolean(v.orbit() != null);
+            if (v.orbit() != null) for (double d : v.orbit()) buf.writeDouble(d);
         }
     }
 
@@ -43,8 +52,16 @@ public record PlanetsPayload(String dimension, String system, List<Visual> plane
         int n = buf.readVarInt();
         List<Visual> list = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
-            list.add(new Visual(buf.readUtf(), buf.readUtf(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(),
-                    buf.readUtf(), buf.readInt(), buf.readFloat(), buf.readBoolean(), buf.readBoolean()));
+            String id = buf.readUtf(), name = buf.readUtf();
+            double x = buf.readDouble(), y = buf.readDouble(), z = buf.readDouble();
+            float size = buf.readFloat();
+            String style = buf.readUtf();
+            int atm = buf.readInt();
+            float spin = buf.readFloat();
+            boolean ring = buf.readBoolean(), reth = buf.readBoolean();
+            double[] orbit = null;
+            if (buf.readBoolean()) { orbit = new double[7]; for (int k = 0; k < 7; k++) orbit[k] = buf.readDouble(); }
+            list.add(new Visual(id, name, x, y, z, size, style, atm, spin, ring, reth, orbit));
         }
         return new PlanetsPayload(dim, sys, list, framed);
     }

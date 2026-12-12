@@ -426,8 +426,10 @@ public final class Navigation {
                 color = Integer.parseInt(p.atmosphere.replace("#", ""), 16);
             } catch (Exception ignored) {
             }
+            NavCatalog.Orbit o = p.orbit;
             list.add(new PlanetsPayload.Visual(p.id, p.name, p.x(), p.y(), p.z(), (float) p.size, p.style == null ? "rocky_grey" : p.style,
-                    color, (float) p.spin, p.ring, p.rethium));
+                    color, (float) p.spin, p.ring, p.rethium,
+                    o == null ? null : new double[] {o.center[0], o.center[1], o.center[2], o.radius, o.periodHours, o.phase, o.incl}));
         }
         NavCatalog.StarSystem s = named;
         for (NavCatalog.Sun sun : shown == null || shown.suns == null ? List.<NavCatalog.Sun>of() : shown.suns) {
@@ -436,7 +438,7 @@ public final class Navigation {
                 color = Integer.parseInt(sun.color.replace("#", ""), 16);
             } catch (Exception ignored) {
             }
-            list.add(new PlanetsPayload.Visual("sun:" + sun.name, sun.name, sun.x(), sun.y(), sun.z(), (float) sun.size, "star", color, 0.05f, false, false));
+            list.add(new PlanetsPayload.Visual("sun:" + sun.name, sun.name, sun.x(), sun.y(), sun.z(), (float) sun.size, "star", color, 0.05f, false, false, null));
         }
         return new PlanetsPayload(dimension, s == null ? "" : s.name, list, !DEEP_SPACE.equals(dimension));
     }
@@ -561,9 +563,15 @@ public final class Navigation {
         return new AABB(c.x - h, c.y - h, c.z - h, c.x + h, c.y + h, c.z + h);
     }
 
-    /** Centre monde d'une planète (repère du Meridian mobile pour le système actuel, catalogue sinon). */
+    /** Centre monde d'une planète (repère du Meridian mobile pour le système actuel, catalogue sinon), orbite comprise. */
     public static Vec3 center(NavCatalog.Planet p, boolean framed) {
-        return framed ? ShipMotion.world(p.pos) : new Vec3(p.x(), p.y(), p.z());
+        double[] q = p.posAt(time());
+        return framed ? ShipMotion.world(q) : new Vec3(q[0], q[1], q[2]);
+    }
+
+    /** Temps de jeu partagé (s) : sert aux orbites, identiques sur le serveur et les clients. */
+    public static double time() {
+        return server == null ? 0 : server.overworld().getGameTime() / 20.0;
     }
 
     private static boolean onCooldown(UUID id, long now) {
@@ -743,7 +751,7 @@ public final class Navigation {
         double dx = Math.max(-half, Math.min(half, from.x));
         double dz = Math.max(-half, Math.min(half, from.z));
         // Sortie au-dessus de la planète, là où elle se trouve maintenant autour du Meridian mobile
-        Vec3 c = ShipMotion.world(p.pos);
+        Vec3 c = ShipMotion.world(p.posAt(time()));
         Vec3 off = ShipFrame.rotY(new Vec3(dx, 0, dz), -ShipMotion.yaw());
         return new Vec3(c.x + off.x, c.y + p.size * (0.5 + ATMOSPHERE_MARGIN) + 30, c.z + off.z);
     }

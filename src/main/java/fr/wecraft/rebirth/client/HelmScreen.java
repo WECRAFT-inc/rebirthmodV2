@@ -85,8 +85,10 @@ public class HelmScreen extends Screen {
         Vec3 s = ClientShipPose.ship(pt);
         String best = null;
         double bd = Double.MAX_VALUE;
+        double t = net.minecraft.client.Minecraft.getInstance().level == null ? 0 : net.minecraft.client.Minecraft.getInstance().level.getGameTime() / 20.0;
         for (PlanetsPayload.Visual p : data.planets()) {
-            double d = Math.max(0, s.distanceTo(new Vec3(p.x(), p.y(), p.z())) - p.size() / 2);
+            double[] q = p.at(t);
+            double d = Math.max(0, s.distanceTo(new Vec3(q[0], q[1], q[2])) - p.size() / 2);
             if (d < bd) { bd = d; best = p.name(); }
         }
         if (best == null) return "Aucun astre dans ce système.";
