@@ -132,7 +132,7 @@ L'azote repressurise les pièces vidées et alimente les diffuseurs anti-incendi
 
 - **Cuve de matière noire pressurisée** : 10 g chacune ; la somme des cuves = le carburant. Capsule de matière noire : +2 g.
 - **Condenseur de matière noire** (5×4×7, 600 kW) : cristaux d'exotite → matière noire vers la cuve la plus proche (16 blocs). L'exotite se mine sur Io-2b, HD 188753 Ab et Néo-Titan (pioche en diamant).
-- Un saut consomme 0,5 g par année-lumière.
+- Un saut consomme 0,15 g par année-lumière.
 
 ## Gravité, coque, sas et EVA
 
@@ -216,18 +216,20 @@ Recette : 2 cuivre + 1 fer + 2 redstone → 2 lots. Fréquences par défaut rég
 
 ## Navigation
 
-Le vaisseau ne se déplace jamais physiquement : il saute d'un système à l'autre par l'hyperespace, 12 années-lumière au plus par saut.
+Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour de lui, au poste de pilotage dans un système, par l'hyperespace d'un système à l'autre.
 
 - **Moteur de saut** (7×7×12) : se charge sur le réseau (800 kW) jusqu'à 150 MJ ; le saut part quand il est chargé et alimenté. Une avarie « moteur » (EVA) l'empêche.
-- **Carburant** : 0,5 g de matière noire par année-lumière, prélevé dans toutes les cuves.
-- **Durée** : 5 min + 2 min par année-lumière, plafonnée à 1 h. Un saut en cours à la fin d'une session reprend à la suivante.
+- **Carburant** : matière noire, 0,15 g par année-lumière (galaxie réelle), prélevée dans toutes les cuves. Portée maximale 2 000 al par saut : c'est le carburant qui limite.
+- **Durée** : 5 min + 3 s par année-lumière, plafonnée à 1 h. Un saut en cours à la fin d'une session reprend à la suivante.
+- **Le saut ne téléporte rien** : pendant l'animation, l'univers se replace pour que le Meridian sorte en bordure du système visé, du côté d'où il vient, la proue vers l'étoile. Les navettes, scaphandriers et objets à moins de 256 blocs du vaisseau sont emportés avec lui ; ce qui est plus loin reste dans le système de départ (espace profond) jusqu'à son retour.
+- **Anomalie** : `/hyperspace anomalie nextjump` (admin) fait sortir le prochain saut dans un système situé à peu près entre le départ et la destination (créé s'il n'en existe pas). `/hyperspace anomalie annuler` désarme.
 - **Lancer** : carte interstellaire de la console (systèmes atteignables en surbrillance), ou `/rebirth nav jump <système>` (op). Saut forcé : `/rebirth forcehyperspace`.
-- **La région** : Rex Magna 1 est le carrefour (Kepler-442, Gliese 581, TRAPPIST-1, Kronos à un saut ; Jovia-2 et HD 188753 à deux ; Alpha Centauri à six au moins).
+- **La galaxie** : 45 systèmes réels et 120 planètes réelles (base `meridian/shared/galaxie-reelle.json`), du Système solaire à Kepler-452 (1 800 al). 13 planètes ont une fiche complète (gravité, air, dangers…), les autres sont envahies de Rethium. `/rebirth nav catalogue ancien` recharge l'ancienne région de fiction (Rex Magna, Kronos…), `catalogue reel` la galaxie réelle.
 
 ### Planètes
 
 - Chaque planète est un cube géant entouré de couches d'atmosphère ; on y entre en traversant l'atmosphère (à pied ou en navette).
-- Chaque planète a sa gravité et son air : respirable sur Proxima b ou à l'équateur de Gliese 581 c, mortel ailleurs sans lifepack.
+- Chaque planète a sa gravité et son air : respirable sur Proxima b (AUBE), mortel ailleurs sans lifepack ou masque.
 - On repart en montant tout en haut de la dimension. Resté en arrière après un saut : on ressort dans l'espace profond, récupéré quand le vaisseau revient.
 - **Rethium** : beaucoup de planètes non habitables en ont ; une navette qui n'en sort pas en 15 s explose.
 - **Liaison com** : balise posée sur une navette, visible en direct sur la carte stellaire de la console.
