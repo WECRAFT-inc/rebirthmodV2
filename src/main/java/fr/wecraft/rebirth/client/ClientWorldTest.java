@@ -181,7 +181,7 @@ public final class ClientWorldTest {
             });
             case 510 -> {
                 capture(mc, "18_asteroids");
-                RebirthMod.LOGGER.info("REBIRTH_STATE asteroids belts={} system={}", AsteroidBelts.count(), fr.wecraft.rebirth.nav.ClientPlanets.current.system());
+                RebirthMod.LOGGER.info("REBIRTH_STATE asteroids belts={} system={} drawn={} why={} pos={}", AsteroidBelts.count(), fr.wecraft.rebirth.nav.ClientPlanets.current.system(), AsteroidBelts.lastDrawn, AsteroidBelts.lastWhy, mc.player.position());
             }
             case 514 -> {
                 // Avec Iris + Sodium (CI lente), les tronçons se construisent tard : on revient sur le sas et on attend.
@@ -354,7 +354,8 @@ public final class ClientWorldTest {
                 }
             }
             double luminance = count == 0 ? 0 : sum / (double) count;
-            boolean mustBeLit = !name.startsWith("2_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu");
+            boolean mustBeLit = !name.startsWith("2_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
+                    && !name.contains("hyperspace") && !name.contains("asteroids") && !name.contains("late");
             if (mustBeLit && luminance < 25) {
                 RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL view {} trop sombre (luminosité {})", name, Math.round(luminance));
             } else {

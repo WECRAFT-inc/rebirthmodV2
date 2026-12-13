@@ -125,7 +125,7 @@ public final class RebirthHud implements LayeredDraw.Layer {
 
     /** Taille du panneau de jauges. */
     static int[] size(Font font, int n) {
-        return new int[]{BAR_W + 62, Math.max(1, n) * 11 + 6};
+        return new int[]{BAR_W + 84, Math.max(1, n) * 11 + 6};
     }
 
     static int[] pos(int sw, int sh, int w, int h) {
@@ -142,9 +142,7 @@ public final class RebirthHud implements LayeredDraw.Layer {
         if (l.isEmpty()) return;
         int[] s = size(mc.font, l.size());
         int[] p = pos(g.guiWidth(), g.guiHeight(), s[0], s[1]);
-        boolean defaultPos = !RebirthClientConfig.SPEC.isLoaded() || RebirthClientConfig.GAUGES_X.get() < 0;
-        int dy = defaultPos ? (int) hotbarOffset(delta.getGameTimeDeltaPartialTick(false)) : 0;
-        draw(g, mc.font, l, p[0], p[1] + dy, mc.player.tickCount);
+        draw(g, mc.font, l, p[0], p[1], mc.player.tickCount);
     }
 
     static void draw(GuiGraphics g, Font font, List<Gauge> l, int x, int y, int tick) {

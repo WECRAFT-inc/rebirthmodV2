@@ -41,6 +41,10 @@ public final class AsteroidBelts {
 
     private static double game(double au) { return AU * Math.pow(au, 0.6); }
 
+    /** Rochers dessinés à la dernière image (auto-test) et raison d'un rendu vide. */
+    public static int lastDrawn;
+    public static String lastWhy = "";
+
     static int level() { return RebirthClientConfig.SPEC.isLoaded() ? RebirthClientConfig.ASTEROIDS.get() : 1; }
 
     /** Combien de ceintures dans le système affiché (pour l'auto-test). */
@@ -50,11 +54,12 @@ public final class AsteroidBelts {
     }
 
     public static void render(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 cam, float partial, double time, boolean framed) {
+        lastDrawn = 0;
         int lvl = level();
-        if (lvl == 0) return;
+        if (lvl == 0) { lastWhy = "désactivé"; return; }
         PlanetsPayload data = ClientPlanets.current;
         double[][] belts = BELTS.get(data.system());
-        if (belts == null) return;
+        if (belts == null) { lastWhy = "pas de ceinture dans " + data.system(); return; }
         PlanetsPayload.Visual star = null;
         for (PlanetsPayload.Visual v : data.planets()) if ("star".equals(v.style())) { star = v; break; }
         if (star == null) return;
@@ -68,7 +73,8 @@ public final class AsteroidBelts {
         double dx = c.x - star.x(), dz = c.z - star.z(), r = Math.hypot(dx, dz);
         boolean inside = false;
         for (double[] b : belts) if (r > game(b[0]) - 3 * CELL && r < game(b[1]) + 3 * CELL) inside = true;
-        if (!inside) return;
+        if (!inside) { lastWhy = "hors ceinture r=" + Math.round(r); return; }
+        lastWhy = "r=" + Math.round(r);
         int span = lvl == 2 ? 3 : 2, per = lvl == 2 ? 4 : 2;
         TextureAtlasSprite[] rocks = {sprite("minecraft:block/tuff"), sprite("minecraft:block/deepslate"), sprite("minecraft:block/basalt_side"), sprite("minecraft:block/andesite")};
         VertexConsumer vc = buffers.getBuffer(RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS));
@@ -95,7 +101,8 @@ public final class AsteroidBelts {
                 Vec3 w = framed ? ClientShipPose.world(p.x, p.y, p.z, partial) : p;
                 Vec3 rel = w.subtract(cam);
                 if (rel.lengthSqr() > 600 * 600) continue;
-                float size = (float) (1.5 + 12 * hs * hs * hs);
+                float size = (float) (2.5 + 20 * hs * hs * hs);
+                lastDrawn++;
                 Vec3 sun = (framed ? ClientShipPose.world(star.x(), star.y(), star.z(), partial) : new Vec3(star.x(), star.y(), star.z())).subtract(w).normalize();
                 Quaternionf q = new Quaternionf().rotateXYZ((float) (hx * 6.28 + time * 0.05 * (hs - 0.5)), (float) (hy * 6.28 + time * 0.03), (float) (hz * 6.28));
                 pose.pushPose();
