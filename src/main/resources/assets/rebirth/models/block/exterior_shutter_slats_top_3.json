@@ -1,137 +1,342 @@
 {
- "parent": "minecraft:block/block",
- "textures": {
-  "particle": "rebirth:block/exterior_shutter_frame",
-  "slats": "rebirth:block/exterior_shutter_slats",
-  "frame": "rebirth:block/exterior_shutter_frame"
- },
- "elements": [
-  {
-   "from": [
-    0,
-    3.25,
-    13.5
-   ],
-   "to": [
-    16,
-    13,
-    15.5
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      6.25,
-      16,
-      16
-     ],
-     "texture": "#slats"
-    },
-    "south": {
-     "uv": [
-      0,
-      6.25,
-      16,
-      16
-     ],
-     "texture": "#slats"
-    },
-    "east": {
-     "uv": [
-      13.5,
-      6.25,
-      15.5,
-      16
-     ],
-     "texture": "#slats"
-    },
-    "west": {
-     "uv": [
-      13.5,
-      6.25,
-      15.5,
-      16
-     ],
-     "texture": "#slats"
-    },
-    "down": {
-     "uv": [
-      0,
-      13.5,
-      16,
-      15.5
-     ],
-     "texture": "#slats"
-    }
-   }
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rebirth:block/exterior_shutter_frame",
+    "slats": "rebirth:block/exterior_shutter_slats",
+    "frame": "rebirth:block/exterior_shutter_frame"
   },
-  {
-   "from": [
-    0,
-    3.25,
-    13
-   ],
-   "to": [
-    16,
-    4.75,
-    16
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      14.5,
-      16,
-      16
-     ],
-     "texture": "#frame"
+  "elements": [
+    {
+      "from": [
+        0,
+        3.25,
+        13.5
+      ],
+      "to": [
+        16,
+        13,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6.25,
+            16,
+            16
+          ],
+          "texture": "#slats"
+        },
+        "south": {
+          "uv": [
+            0,
+            6.25,
+            16,
+            16
+          ],
+          "texture": "#slats"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            6.25,
+            15.5,
+            16
+          ],
+          "texture": "#slats"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            6.25,
+            15.5,
+            16
+          ],
+          "texture": "#slats"
+        },
+        "down": {
+          "uv": [
+            0,
+            13.5,
+            16,
+            15.5
+          ],
+          "texture": "#slats"
+        }
+      }
     },
-    "south": {
-     "uv": [
-      0,
-      14.5,
-      16,
-      16
-     ],
-     "texture": "#frame"
+    {
+      "from": [
+        0,
+        3.25,
+        13
+      ],
+      "to": [
+        16,
+        4.75,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            14.5,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            0,
+            14.5,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            13,
+            14.5,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            13,
+            14.5,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ],
+          "texture": "#frame"
+        }
+      }
     },
-    "east": {
-     "uv": [
-      13,
-      14.5,
-      16,
-      16
-     ],
-     "texture": "#frame"
+    {
+      "from": [
+        0,
+        4.75,
+        15.5
+      ],
+      "to": [
+        16,
+        5.25,
+        15.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            10.75,
+            16,
+            11.25
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            0,
+            10.75,
+            16,
+            11.25
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            15.5,
+            10.75,
+            15.8,
+            11.25
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            15.5,
+            10.75,
+            15.8,
+            11.25
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0,
+            15.5,
+            16,
+            15.8
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            0,
+            15.5,
+            16,
+            15.8
+          ],
+          "texture": "#frame"
+        }
+      }
     },
-    "west": {
-     "uv": [
-      13,
-      14.5,
-      16,
-      16
-     ],
-     "texture": "#frame"
+    {
+      "from": [
+        0,
+        7.75,
+        15.5
+      ],
+      "to": [
+        16,
+        8.25,
+        15.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            7.75,
+            16,
+            8.25
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            0,
+            7.75,
+            16,
+            8.25
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            15.5,
+            7.75,
+            15.8,
+            8.25
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            15.5,
+            7.75,
+            15.8,
+            8.25
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0,
+            15.5,
+            16,
+            15.8
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            0,
+            15.5,
+            16,
+            15.8
+          ],
+          "texture": "#frame"
+        }
+      }
     },
-    "up": {
-     "uv": [
-      0,
-      13,
-      16,
-      16
-     ],
-     "texture": "#frame"
-    },
-    "down": {
-     "uv": [
-      0,
-      13,
-      16,
-      16
-     ],
-     "texture": "#frame"
+    {
+      "from": [
+        0,
+        10.75,
+        15.5
+      ],
+      "to": [
+        16,
+        11.25,
+        15.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4.75,
+            16,
+            5.25
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            0,
+            4.75,
+            16,
+            5.25
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            15.5,
+            4.75,
+            15.8,
+            5.25
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            15.5,
+            4.75,
+            15.8,
+            5.25
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0,
+            15.5,
+            16,
+            15.8
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            0,
+            15.5,
+            16,
+            15.8
+          ],
+          "texture": "#frame"
+        }
+      }
     }
-   }
-  }
- ]
+  ],
+  "credit": "Rebirth d\u00e9tails (rideaux)"
 }

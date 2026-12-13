@@ -32,6 +32,13 @@ public class AlarmVolumeScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+        super.renderBackground(g, mx, my, pt);
+        int w = Math.min(width - 20, font.width("Alarmes, klaxons et sirènes du vaisseau. Réglable plus tard dans le menu N › Aide, ou avec /alarmes.") + 24);
+        fr.wecraft.rebirth.client.RebirthHud.panel(g, width / 2 - w / 2, height / 2 - 72, w, 110);
+    }
+
+    @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
         g.drawCenteredString(font, title, width / 2, height / 2 - 62, 0xFF62E6F2);

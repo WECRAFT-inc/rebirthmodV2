@@ -1528,7 +1528,8 @@
         "- La barre d'outils se cache après quelques secondes et revient dès qu'on change d'objet ou qu'on fait défiler.",
         "- /interface : déplacer les jauges et le panneau d'environnement à la souris, revenir aux jauges classiques, garder la barre d'outils visible.",
         "- Inventaire, établi, coffres et infobulles aux couleurs du vaisseau (désactivable dans /interface).",
-        "- Dans le vide, les sons ne portent plus et deviennent sourds : on n'entend que ce qu'on touche."
+        "- Dans le vide, les sons ne portent plus et deviennent sourds : on n'entend que ce qu'on touche.",
+        "- Boutons de tous les menus en acier sombre à liseré cyan."
       ]
     },
     {
