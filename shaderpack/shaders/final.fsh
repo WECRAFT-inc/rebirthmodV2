@@ -25,9 +25,9 @@ void main() {
     }
     bloom /= wsum;
     // Ce qui dépasse 1 (sources, soleil) diffuse le plus
-    vec3 hot = max(bloom - 0.6, 0.0);
-    col += (bloom * 0.04 + hot * 0.35) * BLOOM_STRENGTH;
-    col = aces(col * 1.35);
+    vec3 hot = max(bloom - 0.9, 0.0);
+    col += (bloom * 0.025 + hot * 0.3) * BLOOM_STRENGTH;
+    col = aces(col * 1.1);
     float l = luma(col);
     col = mix(vec3(l), col, SATURATION);
 #if VIGNETTE == 1

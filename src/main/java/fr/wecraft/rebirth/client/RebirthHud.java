@@ -29,7 +29,7 @@ import java.util.Locale;
  */
 public final class RebirthHud implements LayeredDraw.Layer {
     public static final int PANEL = 0xC0081016, EDGE = 0xFF2FA9B8, TEXT = 0xFFD8E6EE, DIM = 0xFF7F95A0;
-    private static final int BAR_W = 70;
+    private static final int BAR_W = 60;
 
     /* ------------------------------------------------------------ barre d'outils escamotable */
 
@@ -125,7 +125,7 @@ public final class RebirthHud implements LayeredDraw.Layer {
 
     /** Taille du panneau de jauges. */
     static int[] size(Font font, int n) {
-        return new int[]{BAR_W + 84, Math.max(1, n) * 11 + 6};
+        return new int[]{BAR_W + 92, Math.max(1, n) * 11 + 6};
     }
 
     static int[] pos(int sw, int sh, int w, int h) {

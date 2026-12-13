@@ -176,22 +176,23 @@ public final class ClientWorldTest {
                 pl.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
                 pl.getAbilities().flying = true;
                 pl.onUpdateAbilities();
-                fr.wecraft.rebirth.nav.ShipMotion.reset();
                 pl.teleportTo(server.overworld(), 0.5, 100.0, -57600 + 72000 * Math.pow(2.7, 0.6), 90f, 5f);
+                try { fr.wecraft.rebirth.nav.ShipMotion.reset(); } catch (Throwable t) { RebirthMod.LOGGER.warn("ShipMotion.reset", t); }
+                RebirthMod.LOGGER.info("REBIRTH_STATE asteroid_tp pos={}", pl.position());
             });
-            case 510 -> {
+            case 580 -> {
                 capture(mc, "18_asteroids");
                 RebirthMod.LOGGER.info("REBIRTH_STATE asteroids belts={} system={} drawn={} why={} pos={}", AsteroidBelts.count(), fr.wecraft.rebirth.nav.ClientPlanets.current.system(), AsteroidBelts.lastDrawn, AsteroidBelts.lastWhy, mc.player.position());
             }
-            case 514 -> {
+            case 584 -> {
                 // Avec Iris + Sodium (CI lente), les tronçons se construisent tard : on revient sur le sas et on attend.
                 if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { mc.stop(); return; }
                 server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 910.5, 119, 695.5, 135.0F, 18.0F));
             }
-            case 640 -> capture(mc, "19_airlock_late");
-            case 650 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 900.0, 116, 621.5, 180.0F, 5.0F));
-            case 780 -> capture(mc, "20_doors_late");
-            case 790 -> mc.stop();
+            case 700 -> capture(mc, "19_airlock_late");
+            case 710 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 900.0, 116, 621.5, 180.0F, 5.0F));
+            case 840 -> capture(mc, "20_doors_late");
+            case 850 -> mc.stop();
             default -> {}
         }
     }

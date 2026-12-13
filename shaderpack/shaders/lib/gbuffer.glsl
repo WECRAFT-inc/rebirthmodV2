@@ -89,8 +89,8 @@ vec3 lighting(vec3 albedo, vec3 n, vec2 lm, float emissive) {
     float s = sin(sunAngle * 6.2831853);
     float dayF = smoothstep(-0.06, 0.08, s);
     float low = 1.0 - smoothstep(0.0, 0.35, abs(s));
-    vec3 sunCol = vec3(1.0, 0.92, 0.82) * 2.4;
-    sunCol = mix(sunCol, vec3(1.0, 0.55, 0.28) * 2.0, low * dayF);
+    vec3 sunCol = vec3(1.0, 0.93, 0.84) * 1.7;
+    sunCol = mix(sunCol, vec3(1.0, 0.55, 0.28) * 1.5, low * dayF);
     vec3 moonCol = vec3(0.22, 0.30, 0.48) * 0.22;
     vec3 directCol = mix(moonCol, sunCol, dayF) * (1.0 - rainStrength * 0.85);
 
@@ -101,7 +101,9 @@ vec3 lighting(vec3 albedo, vec3 n, vec2 lm, float emissive) {
     float NdotL = max(dot(n, L), 0.0);
 #endif
     float skyL = lm.y * lm.y;
-    vec3 skyAmb = mix(vec3(0.025, 0.032, 0.06), toLinear(skyColor) * 0.9 + 0.12, dayF) * skyL;
+    vec3 skyTint = toLinear(skyColor);
+    skyTint = mix(vec3(luma(skyTint)), skyTint, 0.45);
+    vec3 skyAmb = mix(vec3(0.025, 0.032, 0.06), skyTint * 0.5 + 0.08, dayF) * skyL;
     float bl = lm.x;
     vec3 warm = mix(vec3(1.0), vec3(1.0, 0.68, 0.42), 0.6 * BLOCKLIGHT_WARMTH);
     vec3 blockCol = warm * (pow(bl, 4.0) * 2.0 + pow(bl, 1.6) * 0.22);
