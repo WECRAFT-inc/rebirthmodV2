@@ -1501,12 +1501,14 @@ function mapMeasure() {
 window.addEventListener("resize", () => queueMicrotask(mapMeasure));
 
 function starMap(s) {
-  const n = NAVS(), cat = n.catalog, ship = cat.ship || { x: 0, z: 0 };
-  const planets = n.jump || !s ? [] : s.planets, fields = n.jump || !s ? [] : s.fields || [];
+  const n = NAVS(), cat = n.catalog, ship = n.ship || cat.ship || { x: 0, z: 0 }, t = MC.navTime(n);
+  /* Planètes à leur place réelle sur l'orbite (le mod transmet l'horloge), vaisseau à sa position réelle */
+  const planets = (n.jump || !s ? [] : s.planets).map(p => ({ ...p, pos: MC.planetPos(p, t) })), fields = n.jump || !s ? [] : s.fields || [];
   const coms = (n.comlinks || []).filter(c => c.dim === SPACE_DIM);
   let x0 = ship.x - 300, x1 = ship.x + 300, z0 = ship.z - 300, z1 = ship.z + 300;
   const grow = (x, z, r) => { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); z0 = Math.min(z0, z - r); z1 = Math.max(z1, z + r); };
   planets.forEach(p => grow(p.pos[0], p.pos[2], p.size * 0.62)); fields.forEach(f => grow(f.pos[0], f.pos[1], f.radius)); coms.forEach(c => grow(c.x, c.z, 60));
+  (n.jump || !s ? [] : s.suns || []).forEach(st => grow(st.pos[0], st.pos[2], st.size));
   const full = Math.max(x1 - x0, z1 - z0), pad = full * 0.08;
   const v = mapView("star", x0 - pad, z0 - pad, x1 + pad, z1 + pad);
   x0 = v.x0; x1 = v.x1; z0 = v.y0; z1 = v.y1;
@@ -1515,6 +1517,11 @@ function starMap(s) {
   g += `<rect x="${x0 - W}" y="${z0 - H}" width="${W * 3}" height="${H * 3}" fill="#02060a"/>`;
   for (let x = Math.ceil((x0 - W) / step) * step; x <= x1 + W; x += step) g += `<line x1="${x}" y1="${z0 - H}" x2="${x}" y2="${z1 + H}" stroke="var(--ln)" stroke-width="${fs * .06}"/>`;
   for (let z = Math.ceil((z0 - H) / step) * step; z <= z1 + H; z += step) g += `<line x1="${x0 - W}" y1="${z}" x2="${x1 + W}" y2="${z}" stroke="var(--ln)" stroke-width="${fs * .06}"/>`;
+  // Orbites (vues de dessus : l'inclinaison aplatit légèrement le cercle)
+  for (const p of planets) if (p.orbit) {
+    const o = p.orbit;
+    g += `<ellipse cx="${o.center[0]}" cy="${o.center[2]}" rx="${o.radius}" ry="${o.radius * Math.cos((o.incl || 0) * Math.PI / 180)}" fill="none" stroke="${p.rethium ? "var(--vio)" : "var(--cy2)"}" stroke-opacity=".28" stroke-width="${fs * .07}" stroke-dasharray="${fs * .4} ${fs * .5}"/>`;
+  }
   for (const f of fields) {
     const sel = ui.field === f.id;
     g += `<g class="hit" data-fn="selField" data-arg="${esc(f.id)}"><circle cx="${f.pos[0]}" cy="${f.pos[1]}" r="${f.radius}" fill="var(--amb)" fill-opacity=".05" stroke="${sel ? "#fff" : "var(--amb)"}" stroke-width="${fs * .12}" stroke-dasharray="${fs * .6} ${fs * .4}"/>`;
@@ -1527,7 +1534,7 @@ function starMap(s) {
     g += `<g class="hit" data-fn="selPlanet" data-arg="${esc(p.id)}"><circle cx="${x}" cy="${z}" r="${r * 1.18}" fill="${esc(p.atmosphere)}" fill-opacity=".12"/>`;
     if (p.ring) g += `<ellipse cx="${x}" cy="${z}" rx="${r * 1.9}" ry="${r * .55}" fill="none" stroke="${esc(p.atmosphere)}" stroke-opacity=".6" stroke-width="${fs * .25}"/>`;
     g += `<circle cx="${x}" cy="${z}" r="${r}" fill="url(#pg-${esc(p.id)})" stroke="${sel ? "#fff" : p.rethium ? "var(--vio)" : esc(p.atmosphere)}" stroke-width="${fs * (sel ? .28 : .14)}"${p.rethium ? ` stroke-dasharray="${fs * .5} ${fs * .3}"` : ""}/>`;
-    g += `<text x="${x}" y="${z + r * 1.18 + fs * 1.1}" fill="${p.rethium ? "var(--vio)" : "var(--tx)"}" font-size="${fs}" text-anchor="middle">${esc(p.name)}${p.rethium ? " ⚠" : ""}</text><title>${esc(p.name)}${p.rethium ? " · Rethium" : ""}</title></g>`;
+    g += `<text x="${x}" y="${z + r * 1.18 + fs * 1.7}" fill="${p.rethium ? "var(--vio)" : "var(--tx)"}" font-size="${fs * 1.6}" text-anchor="middle">${esc(p.name)}${p.rethium ? " ⚠" : ""}</text><title>${esc(p.name)}${p.rethium ? " · Rethium" : ""}</title></g>`;
   }
   // Étoiles : dessinées si elles tiennent sur la carte, sinon flèche au bord avec la distance
   for (const st of (n.jump || !s ? [] : s.suns || [])) {
@@ -1536,8 +1543,8 @@ function starMap(s) {
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, dx = x - cx, dz = z - cz, t = Math.min((x1 - x0) * .46 / Math.abs(dx || 1e-9), (z1 - z0) * .46 / Math.abs(dz || 1e-9)), ex = cx + dx * t, ez = cz + dz * t, ang = Math.atan2(dz, dx) * 180 / Math.PI, d = Math.hypot(x - ship.x, z - ship.z);
     g += `<g><circle cx="${ex}" cy="${ez}" r="${fs * 1.3}" fill="${esc(st.color)}"/><path d="M${fs * 1.6} 0L${fs * .6} ${fs * .7}L${fs * .6} ${-fs * .7}Z" fill="${esc(st.color)}" transform="translate(${ex} ${ez}) rotate(${ang})"/><text x="${ex}" y="${ez - fs * 1.8}" fill="${esc(st.color)}" font-size="${fs * .85}" text-anchor="middle">${esc(st.name)} · ${(d / 1000).toFixed(1).replace(".", ",")} km</text><title>${esc(st.name)} : zone mortelle à ${Math.round(st.size * 0.8)} blocs du centre</title></g>`;
   }
-  const sx = ship.x, sz = ship.z, k = fs * 1.6;
-  g += `<g><polygon points="${sx},${sz - k * 1.5} ${sx + k * .7},${sz + k} ${sx},${sz + k * .55} ${sx - k * .7},${sz + k}" fill="var(--cy)" stroke="#fff" stroke-width="${fs * .08}"/><circle cx="${sx}" cy="${sz}" r="${k * 2.4}" fill="none" stroke="var(--cy2)" stroke-opacity=".5" stroke-width="${fs * .08}"/><text x="${sx}" y="${sz + k * 2.4 + fs * 1.2}" fill="var(--cy)" font-size="${fs * .9}" text-anchor="middle" font-family="IBM Plex Mono,monospace">${esc(V.ship.name.toUpperCase())}</text></g>`;
+  const sx = ship.x, sz = ship.z, k = fs * .9;
+  g += `<g transform="rotate(${+ship.yaw || 0} ${sx} ${sz})"><polygon points="${sx},${sz - k * 1.5} ${sx + k * .7},${sz + k} ${sx},${sz + k * .55} ${sx - k * .7},${sz + k}" fill="var(--cy)" stroke="#fff" stroke-width="${fs * .08}"/><circle cx="${sx}" cy="${sz}" r="${k * 2.4}" fill="none" stroke="var(--cy2)" stroke-opacity=".5" stroke-width="${fs * .08}"/><text x="${sx}" y="${sz + k * 2.4 + fs * 1.2}" fill="var(--cy)" font-size="${fs * .9}" text-anchor="middle" font-family="IBM Plex Mono,monospace">${esc(V.ship.name.toUpperCase())}</text></g>`;
   for (const c of coms) {
     const d = fs * .7, sel = ui.comlink === c.id;
     g += `<g class="hit" data-fn="selCom" data-arg="${esc(c.id)}"><polygon points="${c.x},${c.z - d} ${c.x + d},${c.z} ${c.x},${c.z + d} ${c.x - d},${c.z}" fill="var(--ok)" stroke="${sel ? "#fff" : "var(--bg)"}" stroke-width="${fs * .12}"/><text x="${c.x + d * 1.4}" y="${c.z + fs * .3}" fill="var(--ok)" font-size="${fs * .8}">${esc(c.name)}</text><title>${esc(c.name)} · ${esc(c.id)}</title></g>`;
@@ -1548,7 +1555,7 @@ function starMap(s) {
 }
 
 PAGE.starmap = () => {
-  const n = NAVS(), s = curSys(), adm = V.me.admin, ship = n.catalog.ship || { x: 0, y: 100, z: 0 };
+  const n = NAVS(), s = curSys(), adm = V.me.admin, ship = n.ship || n.catalog.ship || { x: 0, y: 100, z: 0 };
   const p = s && ui.planet ? s.planets.find(x => x.id === ui.planet) : null;
   const f = s && ui.field ? (s.fields || []).find(x => x.id === ui.field) : null;
   let side = panel("Système " + (s ? s.name : "inconnu"), "SYS." + (s ? s.id.toUpperCase() : "?"),
@@ -1556,7 +1563,7 @@ PAGE.starmap = () => {
     kv("Antimatière", fmtG(n.fuel)) + (s && s.description ? `<p class="note">${esc(s.description)}</p>` : "") +
     (adm && s ? `<div class="btns" style="margin-top:10px">${btn("Ajouter une planète", null, { fn: "editPlanet", arg: "", cls: "sm" })}${btn("Ajouter un champ de météorites", null, { fn: "editField", arg: "", cls: "sm ghost" })}</div>` : ""));
   if (p) {
-    const dist = Math.hypot(p.pos[0] - ship.x, p.pos[1] - ship.y, p.pos[2] - ship.z);
+    const pp = MC.planetPos(p, MC.navTime(n)), dist = Math.hypot(pp[0] - ship.x, pp[1] - ship.y, pp[2] - ship.z);
     let b = (p.rethium ? `<div class="banner red" style="margin:0 0 10px">Atmosphère chargée de Rethium : 15 s pour en ressortir, sinon la navette explose.</div>` : "") +
       kv("Distance du vaisseau", n0(dist) + " blocs") + kv("Diamètre", n0(p.size) + " blocs");
     if (adm) b += kv("Dimension", `<span class="m">${esc(p.dimension)}</span>`) + (p.env ? kv("Environnement", esc(`${p.env.g} g · ${p.env.t} °C · ` + Object.entries(p.env.atm || {}).map(([k, v]) => `${k} ${v}`).join(", ") + " kPa")) : "");
@@ -1581,40 +1588,45 @@ PAGE.starmap = () => {
 function galaxyMap() {
   const n = NAVS(), cat = n.catalog, J = cat.jump || {}, sys = cat.systems || [], cur = curSys();
   if (!sys.length) return `<p class="empty">Aucun système au catalogue.</p>`;
-  const xs = sys.map(s => s.x).sort((a, b) => a - b), ys = sys.map(s => s.y).sort((a, b) => a - b);
-  const cx = xs[xs.length >> 1], cy = ys[ys.length >> 1];
-  const far = (s) => Math.hypot(s.x - cx, s.y - cy) > 150;
-  const near = sys.filter(s => !far(s));
-  let x0 = Math.min(...near.map(s => s.x)), x1 = Math.max(...near.map(s => s.x)), y0 = Math.min(...near.map(s => s.y)), y1 = Math.max(...near.map(s => s.y));
-  const span0 = Math.max(x1 - x0, y1 - y0, 20), pad = span0 * 0.12;
-  const v = mapView("gal", x0 - pad, y0 - pad, x1 + pad, y1 + pad);
-  const FW = v.fw, FH = FW / (MAPV.asp.gal || 1.5);
-  x0 = v.x0; x1 = v.x1; y0 = v.y0; y1 = v.y1;
-  const W = v.w, H = v.h, span = Math.min(W, H), fs = span / 46, mx = v.fcx, my = v.fcy;
-  const place = (s) => { if (!far(s)) return [s.x, s.y]; const dx = s.x - mx, dy = s.y - my, t = Math.min((FW * .46) / Math.abs(dx || 1e-9), (FH * .42) / Math.abs(dy || 1e-9)); return [mx + dx * t, my + dy * t]; };
+  /* Projection radiale logarithmique centrée sur le vaisseau : les voisins proches restent lisibles, les étoiles
+     lointaines (Kepler, WASP…) gardent leur direction réelle et une distance graduée. */
+  const c0 = cur || sys[0], dmax = Math.max(10, ...sys.map(s => MC.navDistance(c0, s))), R = 100;
+  const rad = (d) => R * Math.log(1 + d / 3) / Math.log(1 + dmax / 3);
+  const place = (s) => { const dx = s.x - c0.x, dy = s.y - c0.y, d = Math.hypot(dx, dy); if (d < 1e-9) return [0, 0]; const f = rad(MC.navDistance(c0, s)) / d; return [dx * f, dy * f]; };
+  const v = mapView("gal", -R * 1.12, -R * 1.12, R * 1.12, R * 1.12);
+  const x0 = v.x0, x1 = v.x1, y0 = v.y0, y1 = v.y1, W = v.w, H = v.h, FW = v.fw, FH = FW / (MAPV.asp.gal || 1.5);
+  const span = Math.min(W, H), fs = span / 46, mx = v.fcx, my = v.fcy;
   let g = `<rect x="${x0 - W}" y="${y0 - H}" width="${W * 3}" height="${H * 3}" fill="#02060a"/>`;
   for (let i = 0; i < 160; i++) { const rx = mx - FW + ((i * 7919) % 997) / 997 * FW * 2, ry = my - FH + ((i * 104729) % 991) / 991 * FH * 2; g += `<circle cx="${rx}" cy="${ry}" r="${fs * .05}" fill="#fff" fill-opacity="${.15 + (i % 5) * .1}"/>`; }
-  for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) {
-    const a = near[i], b = near[j]; if (MC.navDistance(a, b) <= (J.maxLy ?? 12)) g += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--cy2)" stroke-opacity=".18" stroke-width="${fs * .06}"/>`;
+  // Cercles de distance
+  for (const d of [5, 10, 25, 50, 100, 250, 500, 1000, 2000, 5000]) {
+    if (d > dmax * 1.05) break;
+    const r = rad(d);
+    g += `<circle cx="0" cy="0" r="${r}" fill="none" stroke="var(--ln)" stroke-width="${fs * .05}"/><text x="${r * .707 + fs * .2}" y="${-r * .707 - fs * .2}" fill="var(--dim)" font-size="${fs * .6}" font-family="IBM Plex Mono,monospace">${d} al</text>`;
   }
-  if (cur && !far(cur)) {
-    const fr = Math.min(J.maxLy ?? 12, (+n.fuel || 0) / (J.fuelPerLy || 0.5));
-    g += `<circle cx="${cur.x}" cy="${cur.y}" r="${J.maxLy ?? 12}" fill="none" stroke="var(--cy)" stroke-opacity=".5" stroke-dasharray="${fs * .4} ${fs * .3}" stroke-width="${fs * .08}"/>`;
-    if (fr > 0) g += `<circle cx="${cur.x}" cy="${cur.y}" r="${fr}" fill="var(--ok)" fill-opacity=".08" stroke="var(--ok)" stroke-opacity=".6" stroke-width="${fs * .08}"/>`;
+  const fr = Math.min(J.maxLy ?? 12, (+n.fuel || 0) / (J.fuelPerLy || 0.5));
+  if (cur) {
+    g += `<circle cx="0" cy="0" r="${rad(Math.min(J.maxLy ?? 12, dmax * 1.1))}" fill="none" stroke="var(--cy)" stroke-opacity=".5" stroke-dasharray="${fs * .4} ${fs * .3}" stroke-width="${fs * .08}"/>`;
+    if (fr > 0) g += `<circle cx="0" cy="0" r="${rad(fr)}" fill="var(--ok)" fill-opacity=".07" stroke="var(--ok)" stroke-opacity=".6" stroke-width="${fs * .08}"/>`;
   }
-  if (n.jump && cur) { const t = MC.navSystem(cat, n.jump.to); if (t) { const [ax, ay] = place(cur), [bx, by] = place(t); g += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="var(--amb)" stroke-width="${fs * .15}" stroke-dasharray="${fs * .5} ${fs * .3}"><animate attributeName="stroke-dashoffset" from="${fs * 4}" to="0" dur="1s" repeatCount="indefinite"/></line>`; } }
-  for (const s of sys) {
-    const [x, y] = place(s), isCur = cur && s.id === cur.id, r = MC.navReach(V, s.id), sel = ui.system === s.id, rad = fs * (far(s) ? 0.45 : 0.45 + Math.min(0.5, s.planets.length * 0.06));
+  if (n.jump && cur) { const t = MC.navSystem(cat, n.jump.to); if (t) { const [bx, by] = place(t); g += `<line x1="0" y1="0" x2="${bx}" y2="${by}" stroke="var(--amb)" stroke-width="${fs * .15}" stroke-dasharray="${fs * .5} ${fs * .3}"/>`; } }
+  // Étiquettes : on n'écrit pas un nom qui chevaucherait un nom déjà posé (survol et clic donnent tous les noms)
+  const labels = [], order = [...sys].sort((a, b) => (b.id === (cur && cur.id)) - (a.id === (cur && cur.id)) || (ui.system === b.id) - (ui.system === a.id) || b.planets.length - a.planets.length);
+  const placed = new Map(order.map(s => [s.id, place(s)]));
+  for (const s of order) {
+    const [x, y] = placed.get(s.id), isCur = cur && s.id === cur.id, r = MC.navReach(V, s.id), sel = ui.system === s.id, rad0 = fs * (0.4 + Math.min(0.45, s.planets.length * 0.06));
     const col = isCur ? "var(--cy)" : r.ok ? "var(--ok)" : "var(--mu)";
-    g += `<g class="hit" data-fn="selSys" data-arg="${esc(s.id)}">`;
-    if (far(s)) g += `<line x1="${mx + (x - mx) * .9}" y1="${my + (y - my) * .9}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="${fs * .1}" marker-end="url(#arr)"/>`;
-    g += `<circle cx="${x}" cy="${y}" r="${rad * 2.2}" fill="${esc(s.color || "#ffd080")}" fill-opacity=".12"/><circle cx="${x}" cy="${y}" r="${rad}" fill="${esc(s.color || "#ffd080")}" stroke="${sel ? "#fff" : col}" stroke-width="${fs * (sel ? .22 : .12)}"/>`;
-    if (isCur) g += `<circle cx="${x}" cy="${y}" r="${rad * 2.6}" fill="none" stroke="var(--cy)" stroke-width="${fs * .1}"><animate attributeName="r" values="${rad * 2};${rad * 3.2};${rad * 2}" dur="2.4s" repeatCount="indefinite"/></circle>`;
-    g += `<text x="${x}" y="${y + rad + fs * 1.15}" fill="${col}" font-size="${fs * .9}" text-anchor="middle">${esc(s.name)}${far(s) ? " · " + fmtLy(cur ? MC.navDistance(cur, s) : Math.hypot(s.x - cx, s.y - cy)) : ""}</text>`;
-    if (isCur) g += `<text x="${x}" y="${y - rad - fs * .6}" fill="var(--cy)" font-size="${fs * .65}" text-anchor="middle" font-family="IBM Plex Mono,monospace">VOUS ÊTES ICI</text>`;
-    g += `<title>${esc(s.name)}${r.ok ? " · atteignable" : r.why ? " · " + esc(r.why) : ""}</title></g>`;
+    g += `<g class="hit" data-fn="selSys" data-arg="${esc(s.id)}"><circle cx="${x}" cy="${y}" r="${rad0 * 2.2}" fill="${esc(s.color || "#ffd080")}" fill-opacity=".12"/><circle cx="${x}" cy="${y}" r="${rad0}" fill="${esc(s.color || "#ffd080")}" stroke="${sel ? "#fff" : col}" stroke-width="${fs * (sel ? .22 : .12)}"/>`;
+    if (isCur) g += `<circle cx="${x}" cy="${y}" r="${rad0 * 2.6}" fill="none" stroke="var(--cy)" stroke-width="${fs * .1}"><animate attributeName="r" values="${rad0 * 2};${rad0 * 3.2};${rad0 * 2}" dur="2.4s" repeatCount="indefinite"/></circle>`;
+    const lw = s.name.length * fs * .5, ly = y + rad0 + fs * 1.05, box = [x - lw / 2, ly - fs * .8, x + lw / 2, ly + fs * .2];
+    if (isCur || sel || !labels.some(b => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3])) {
+      labels.push(box);
+      g += `<text x="${x}" y="${ly}" fill="${col}" font-size="${fs * .85}" text-anchor="middle">${esc(s.name)}</text>`;
+    }
+    if (isCur) g += `<text x="${x}" y="${y - rad0 - fs * .6}" fill="var(--cy)" font-size="${fs * .65}" text-anchor="middle" font-family="IBM Plex Mono,monospace">VOUS ÊTES ICI</text>`;
+    g += `<title>${esc(s.name)} · ${fmtLy(MC.navDistance(c0, s))}${r.ok ? " · atteignable" : r.why ? " · " + esc(r.why) : ""}</title></g>`;
   }
-  return mapBox("gal", v, `<svg ${svgAttrs(v, "Carte interstellaire")}><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--mu)"/></marker></defs>${g}</svg>`);
+  return mapBox("gal", v, `<svg ${svgAttrs(v, "Carte interstellaire")}>${g}</svg>`);
 }
 
 PAGE.galaxy = () => {
@@ -1639,7 +1651,7 @@ PAGE.galaxy = () => {
       panel("Catalogue", "CAT.JSON", `<p class="note" style="margin-top:0">Systèmes, planètes et champs de météorites au format JSON (même format que le mod). Copiez-le pour le sauvegarder ou collez-en un autre pour le remplacer.</p><div class="btns">${btn("Exporter / importer", null, { fn: "catalogJson", cls: "sm" })}${btn("Catalogue par défaut", { type: "admin.nav.reset" }, { cls: "sm red", confirm: "Remplacer tout le catalogue par celui d’origine ?" })}</div>`);
   }
   queueMicrotask(mapMeasure);
-  return `${jumpBanner()}<div class="grid g-map"><div class="stack">${panel("Carte interstellaire", "NAV.GAL", `${galaxyMap()}<div class="row" style="justify-content:center;gap:16px;margin-top:8px;flex-wrap:wrap"><span class="st" style="color:var(--cy)">Vaisseau</span><span class="st ok">Atteignable</span><span class="st gone">Hors de portée</span></div><p class="note" style="text-align:center;margin-inline:auto">Cercle pointillé : saut maximal. Disque vert : portée avec l’antimatière à bord. Les systèmes très lointains sont indiqués au bord de la carte avec leur distance.</p>`)}</div><div class="stack">${side}</div></div>`;
+  return `${jumpBanner()}<div class="grid g-map"><div class="stack">${panel("Carte interstellaire", "NAV.GAL", `${galaxyMap()}<div class="row" style="justify-content:center;gap:16px;margin-top:8px;flex-wrap:wrap"><span class="st" style="color:var(--cy)">Vaisseau</span><span class="st ok">Atteignable</span><span class="st gone">Hors de portée</span></div><p class="note" style="text-align:center;margin-inline:auto">Cercle pointillé : saut maximal. Disque vert : portée avec l’antimatière à bord. Échelle logarithmique centrée sur le vaisseau : chaque étoile est dans sa vraie direction, les cercles donnent la distance.</p>`)}</div><div class="stack">${side}</div></div>`;
 };
 
 

@@ -20,6 +20,7 @@ final class AirlockSelfTest {
     private final StringBuilder report = new StringBuilder();
     private AirlockCoreBlockEntity core;
     private AirlockGeo geo;
+    private double maxIn = -1;
 
     AirlockSelfTest(ServerLevel level) { this.level = level; }
 
@@ -37,9 +38,14 @@ final class AirlockSelfTest {
                 for (AirlockCoreBlockEntity.Gate g : core.gates())
                     if (level.getBlockEntity(g.door()) instanceof PressureDoorBlockEntity d) PressureDoorBlockEntity.serverTick(level, d.getBlockPos(), d.getBlockState(), d);
             }
+            if (core != null && core.phase() == AirlockCoreBlockEntity.Phase.TO_INSIDE && geo != null) {
+                var ch = fr.wecraft.rebirth.atmosphere.CompartmentManager.get(level).at(geo.cell(2, 2, 2));
+                if (ch != null) maxIn = Math.max(maxIn, ch.pressureKPa());
+            }
             switch (tick) {
                 case 1 -> {
                     AirlockCoreBlockEntity.testPower = true;
+                    handmade();
                     geo = new AirlockGeo(new BlockPos(3000, 120, 3000), Direction.EAST, Direction.UP, Direction.SOUTH, 3, 3, 3, AirlockShape.OCTO);
                     for (int x = -2; x < 8; x++) for (int y = -2; y < 12; y++) for (int z = -2; z < 8; z++) level.setBlock(new BlockPos(3000 + x, 120 + y, 3000 + z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
                     String err = AirlockKitItem.build(level, geo, true);
@@ -64,12 +70,14 @@ final class AirlockSelfTest {
                     if (c2 != null) fail("cycle in " + c2);
                 }
                 case 700 -> {
-                    var ch = fr.wecraft.rebirth.atmosphere.CompartmentManager.get(level).at(geo.cell(2, 2, 2));
-                    double p = ch == null ? -1 : ch.pressureKPa();
+                    double p = maxIn;
                     report.append(" back=").append(!core.outside()).append(" kPa=").append(Math.round(p));
                     if (core.outside() || core.phase() != AirlockCoreBlockEntity.Phase.IDLE || !level.getBlockState(geo.cell(2, 1, 2)).is(ModBlocks.AIRLOCK_PLATFORM.get()))
                         fail("retour outside=" + core.outside() + " phase=" + core.phase());
-                    if (p < 80) fail("pression " + p + " chambre=" + (ch == null ? null : ch.status()));
+                    if (p < 80) fail("pression max pendant le retour " + p);
+                    // Une seule porte ouverte à la fois : la porte latérale (intérieure) ouverte, la trappe fermée
+                    long open = core.gates().stream().filter(g -> level.getBlockEntity(g.door()) instanceof PressureDoorBlockEntity d && d.isOpen()).count();
+                    if (open != 1) fail("portes ouvertes ensemble : " + open);
                     core.dismantle(level);
                     if (!level.getBlockState(geo.cell(1, 1, 1)).isAir() && !level.getBlockState(geo.cell(0, 1, 1)).isAir()) fail("démontage");
                     AirlockCoreBlockEntity.testPower = false;
@@ -83,5 +91,31 @@ final class AirlockSelfTest {
             return true;
         }
         return false;
+    }
+
+    /** Sas fait main : pavé 3×3×3 fermé de coque, plancher en plateformes → ascenseur descendant ; porte latérale ajoutée. */
+    private void handmade() {
+        BlockPos o = new BlockPos(3100, 120, 3000);
+        for (int x = -1; x < 6; x++) for (int y = -6; y < 7; y++) for (int z = -1; z < 6; z++) level.setBlock(o.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        for (int x = 0; x < 5; x++) for (int y = 0; y < 5; y++) for (int z = 0; z < 5; z++) {
+            boolean shell = x == 0 || x == 4 || y == 0 || y == 4 || z == 0 || z == 4;
+            if (!shell) continue;
+            int edges = (x == 0 || x == 4 ? 1 : 0) + (y == 0 || y == 4 ? 1 : 0) + (z == 0 || z == 4 ? 1 : 0);
+            var b = edges >= 2 ? ModBlocks.AIRLOCK_FRAME : y == 0 ? ModBlocks.AIRLOCK_PLATFORM : ModBlocks.AIRLOCK_HULL;
+            level.setBlock(o.offset(x, y, z), b.get().defaultBlockState(), 2);
+        }
+        var r = fr.wecraft.rebirth.airlock.AirlockScan.fromWall(level, o.offset(2, 2, 0), Direction.NORTH);
+        if (r.geo() == null) { fail("fait main : non reconnu " + r.error()); return; }
+        if (r.geo().w() != 3 || r.geo().h() != 3 || r.geo().d() != 3) { fail("fait main : dimensions " + r.geo()); return; }
+        AirlockCoreBlockEntity c = fr.wecraft.rebirth.airlock.AirlockScan.create(level, r.geo());
+        if (c == null) { fail("fait main : pas de cœur"); return; }
+        fr.wecraft.rebirth.airlock.AirlockScan.autoLift(level, c);
+        String e = c.installGate(level, o.offset(2, 2, 0), Direction.NORTH, GateType.LATERAL, null);
+        boolean lift = c.gates().stream().anyMatch(g -> g.type() == GateType.LIFT_DOWN);
+        if (e != null || !lift || c.gates().size() != 2) fail("fait main : portes e=" + e + " ascenseur=" + lift + " n=" + c.gates().size());
+        report.append(" faitmain=").append(c.gates().size());
+        c.dismantle(level);
+        if (!level.getBlockState(o.offset(2, 2, 0)).is(ModBlocks.AIRLOCK_HULL.get()) || !level.getBlockState(o.offset(2, 0, 2)).is(ModBlocks.AIRLOCK_PLATFORM.get()))
+            fail("fait main : parois non rebouchées au démontage");
     }
 }

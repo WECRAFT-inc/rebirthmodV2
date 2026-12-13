@@ -56,6 +56,18 @@ public class AirlockPanelBlock extends BaseEntityBlock {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof AirlockPanelBlockEntity be) || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
         ServerLevel sl = (ServerLevel) level;
+        if (fr.wecraft.rebirth.airlock.AirlockCoreBlockEntity.find(sl, pos) == null) {
+            // Panneau posé dans un sas construit à la main : on le reconnaît au premier clic
+            fr.wecraft.rebirth.airlock.AirlockScan.Result r = fr.wecraft.rebirth.airlock.AirlockScan.fromInside(sl, pos);
+            if (r.geo() != null) {
+                fr.wecraft.rebirth.airlock.AirlockCoreBlockEntity c = fr.wecraft.rebirth.airlock.AirlockScan.create(sl, r.geo());
+                if (c != null) {
+                    fr.wecraft.rebirth.airlock.AirlockScan.autoLift(sl, c);
+                    sp.displayClientMessage(Component.literal("Sas reconnu : " + r.geo().w() + "×" + r.geo().h() + "×" + r.geo().d() + ". Posez les portes de sas sur ses parois.").withStyle(net.minecraft.ChatFormatting.AQUA), false);
+                    return InteractionResult.CONSUME;
+                }
+            }
+        }
         if (!player.isShiftKeyDown()) {
             String err = be.cycle(sl, sp, null);
             if (err != null) { sp.displayClientMessage(Component.literal(err).withStyle(net.minecraft.ChatFormatting.RED), true); return InteractionResult.CONSUME; }

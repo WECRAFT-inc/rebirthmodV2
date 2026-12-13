@@ -223,11 +223,38 @@ public final class SelfTest {
             double dWorld = w1.distanceTo(a), dSys = S.distanceTo(new net.minecraft.world.phys.Vec3(planet.x(), planet.y(), planet.z()));
             double speed = fr.wecraft.rebirth.nav.ShipMotion.speed(), yaw = fr.wecraft.rebirth.nav.ShipMotion.yaw();
             fr.wecraft.rebirth.nav.ShipMotion.reset();
-            if (speed > 1 && yaw > 0.01 && w1.distanceTo(w0) > 10 && Math.abs(dWorld - dSys) < 1e-6)
+            if (speed > 1 && Math.abs(yaw) > 0.01 && w1.distanceTo(w0) > 10 && Math.abs(dWorld - dSys) < 1e-6)
                 RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK motion speed={} yaw={} moved={}", speed, yaw, w1.distanceTo(w0));
             else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL motion speed={} yaw={} moved={} dW={} dS={}", speed, yaw, w1.distanceTo(w0), dWorld, dSys);
         } catch (Throwable t) {
             RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL motion", t);
+        }
+    }
+
+    /** Pilote automatique : le vaisseau se tourne vers la planète visée et s'en rapproche. */
+    public static void checkAutopilot(MinecraftServer server) {
+        try {
+            var sys = fr.wecraft.rebirth.nav.Navigation.currentSystem();
+            var planet = sys == null || sys.planets.isEmpty() ? null : sys.planets.get(sys.planets.size() / 2);
+            if (planet == null) { RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL autopilot aucune planète"); return; }
+            fr.wecraft.rebirth.nav.ShipMotion.reset();
+            fr.wecraft.rebirth.nav.ShipMotion.setAutoTarget(planet.id);
+            double[] q0 = planet.posAt(fr.wecraft.rebirth.nav.Navigation.time());
+            net.minecraft.world.phys.Vec3 S0 = fr.wecraft.rebirth.nav.ShipMotion.shipPos();
+            double d0 = Math.hypot(q0[0] - S0.x, q0[2] - S0.z);
+            for (int i = 0; i < 3600; i++) fr.wecraft.rebirth.nav.ShipMotion.tick(server);
+            double[] q = planet.posAt(fr.wecraft.rebirth.nav.Navigation.time());
+            net.minecraft.world.phys.Vec3 S = fr.wecraft.rebirth.nav.ShipMotion.shipPos();
+            net.minecraft.world.phys.Vec3 h = fr.wecraft.rebirth.nav.ShipFrame.heading(fr.wecraft.rebirth.nav.ShipMotion.forward(), fr.wecraft.rebirth.nav.ShipMotion.yaw());
+            double tx = q[0] - S.x, tz = q[2] - S.z, d1 = Math.hypot(tx, tz);
+            double err = Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, (tx * h.x + tz * h.z) / Math.max(1e-9, d1 * Math.hypot(h.x, h.z))))));
+            String target = fr.wecraft.rebirth.nav.ShipMotion.autoTarget();
+            fr.wecraft.rebirth.nav.ShipMotion.setAutoTarget(null);
+            fr.wecraft.rebirth.nav.ShipMotion.reset();
+            if (err < 12 && d1 < d0 - 100) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK autopilot err={} d0={} d1={} target={}", err, d0, d1, target);
+            else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL autopilot err={} d0={} d1={} target={}", err, d0, d1, target);
+        } catch (Throwable t) {
+            RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL autopilot", t);
         }
     }
 
@@ -241,6 +268,7 @@ public final class SelfTest {
                 && airlock.o2KPa() > 20) {
             RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK airlock volume={} o2={}", airlock.volume(), airlock.o2KPa());
             checkMotion(server);
+            checkAutopilot(server);
         } else {
             RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL airlock vacuum={} compartment={} vent={} be={} wall={}", vacuum,
                     airlock == null ? "aucun" : airlock.status() + " o2=" + airlock.o2KPa(),

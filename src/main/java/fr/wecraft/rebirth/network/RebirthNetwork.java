@@ -40,6 +40,10 @@ public final class RebirthNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.suitState(payload)));
         registrar.playToServer(fr.wecraft.rebirth.airlock.AirlockKitPayload.TYPE, fr.wecraft.rebirth.airlock.AirlockKitPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.airlock.AirlockKitPayload.handle(payload, ctx.player())));
+        registrar.playToServer(fr.wecraft.rebirth.bridge.BridgePayload.TYPE, fr.wecraft.rebirth.bridge.BridgePayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.bridge.Bridge.handle(payload, ctx.player())));
+        registrar.playToClient(fr.wecraft.rebirth.bridge.BridgePayload.State.TYPE, fr.wecraft.rebirth.bridge.BridgePayload.State.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.client.ClientBridge.update(payload)));
         registrar.playToServer(fr.wecraft.rebirth.nav.HelmPayload.TYPE, fr.wecraft.rebirth.nav.HelmPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.nav.HelmBlock.handle(payload, ctx.player())));
         registrar.playToClient(HyperspacePayload.TYPE, HyperspacePayload.CODEC,

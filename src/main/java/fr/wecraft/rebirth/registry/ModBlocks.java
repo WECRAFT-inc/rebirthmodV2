@@ -227,6 +227,17 @@ public final class ModBlocks {
             () -> new fr.wecraft.rebirth.block.ShipModelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.8f, 3f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 3)));
     public static final DeferredBlock<fr.wecraft.rebirth.nav.HelmBlock> HELM = BLOCKS.register("helm",
             () -> new fr.wecraft.rebirth.nav.HelmBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 6f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 5)));
+    // Postes de passerelle (voir bridge.BridgeStation)
+    public static final DeferredBlock<fr.wecraft.rebirth.bridge.BridgeStationBlock> BRIDGE_COMMAND_CHAIR = BLOCKS.register("bridge_command_chair", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock(fr.wecraft.rebirth.bridge.BridgeStation.COMMAND, station()));
+    public static final DeferredBlock<fr.wecraft.rebirth.bridge.BridgeStationBlock> BRIDGE_NAVIGATION = BLOCKS.register("bridge_navigation", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock(fr.wecraft.rebirth.bridge.BridgeStation.NAVIGATION, station()));
+    public static final DeferredBlock<fr.wecraft.rebirth.bridge.BridgeStationBlock> BRIDGE_ENGINES = BLOCKS.register("bridge_engines", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock(fr.wecraft.rebirth.bridge.BridgeStation.ENGINES, station()));
+    public static final DeferredBlock<fr.wecraft.rebirth.bridge.BridgeStationBlock> BRIDGE_SENSORS = BLOCKS.register("bridge_sensors", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock(fr.wecraft.rebirth.bridge.BridgeStation.SENSORS, station()));
+    public static final DeferredBlock<fr.wecraft.rebirth.bridge.BridgeStationBlock> BRIDGE_COMMS = BLOCKS.register("bridge_comms", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock(fr.wecraft.rebirth.bridge.BridgeStation.COMMS, station()));
+    public static final DeferredBlock<fr.wecraft.rebirth.bridge.BridgeStationBlock> BRIDGE_TACTICAL = BLOCKS.register("bridge_tactical", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock(fr.wecraft.rebirth.bridge.BridgeStation.TACTICAL, station()));
+    public static final DeferredBlock<fr.wecraft.rebirth.bridge.HoloTableBlock> BRIDGE_HOLOTABLE = BLOCKS.register("bridge_holotable", () -> new fr.wecraft.rebirth.bridge.HoloTableBlock(station()));
+    private static BlockBehaviour.Properties station() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 6f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 6);
+    }
     // Sas préfabriqué (structure posée par un kit, voir airlock.AirlockKitItem)
     private static BlockBehaviour.Properties hull() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(6f, 12f).sound(SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops();

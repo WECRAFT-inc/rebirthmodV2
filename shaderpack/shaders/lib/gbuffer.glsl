@@ -151,11 +151,11 @@ void main() {
     float gloss = 0.0;
 #if defined TERRAIN || defined WATER
     if (abs(blockId - 10020.0) < 0.5) gloss = 0.45;
-    else if (abs(blockId - 10021.0) < 0.5) gloss = 0.16;
+    else if (abs(blockId - 10021.0) < 0.5) gloss = 0.1;
     else if (abs(blockId - 10022.0) < 0.5) gloss = 0.35;
 #endif
 #ifdef BLOCK_ENTITY
-    gloss = 0.25;
+    gloss = 0.0;
 #endif
     vec3 outN = n;
 #ifdef WATER

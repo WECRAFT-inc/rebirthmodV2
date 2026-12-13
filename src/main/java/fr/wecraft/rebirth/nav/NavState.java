@@ -37,6 +37,10 @@ public final class NavState extends SavedData {
     /** Meridian mobile : position dans le système, cap relatif (rad), vitesses et consignes (voir ShipMotion). */
     boolean poseSet;
     double sx, sy, sz, yaw, speed, yawRate, throttle, turn;
+    /** Passerelle : planète visée par le pilote automatique (null = aucun) ; condition d'alerte (verte, jaune, rouge). */
+    @Nullable
+    String autoTarget;
+    String alert = "verte";
     /** Avant du vaisseau dans le monde (direction horizontale). */
     String forward = "east";
     /** Volume du vaisseau (exclu du mouvement inverse) ; absent = déduit des compartiments. */
@@ -90,6 +94,8 @@ public final class NavState extends SavedData {
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         if (catalogJson != null) tag.putString("catalog", catalogJson);
         if (current != null) tag.putString("current", current);
+        if (autoTarget != null) tag.putString("autoTarget", autoTarget);
+        tag.putString("alert", alert);
         tag.putString("fuelMode", fuelMode);
         tag.putBoolean("anomalyNext", anomalyNext);
         tag.putDouble("manualFuel", manualFuel);
@@ -129,6 +135,8 @@ public final class NavState extends SavedData {
         NavState s = new NavState();
         if (tag.contains("catalog")) s.catalogJson = tag.getString("catalog");
         if (tag.contains("current")) s.current = tag.getString("current");
+        if (tag.contains("autoTarget")) s.autoTarget = tag.getString("autoTarget");
+        if (tag.contains("alert")) s.alert = tag.getString("alert");
         s.fuelMode = tag.contains("fuelMode") ? tag.getString("fuelMode") : "tanks";
         s.manualFuel = tag.getDouble("manualFuel");
         CompoundTag t = tag.getCompound("tanks");

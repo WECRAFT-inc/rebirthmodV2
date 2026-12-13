@@ -25,6 +25,10 @@ public final class NavCommands {
             SharedSuggestionProvider.suggest(Navigation.catalog().systems.stream().map(s -> s.id), b);
     private static final SuggestionProvider<CommandSourceStack> PLANETS = (c, b) ->
             SharedSuggestionProvider.suggest(Navigation.catalog().systems.stream().flatMap(s -> s.planets.stream()).map(p -> p.id), b);
+    private static final SuggestionProvider<CommandSourceStack> HERE_PLANETS = (c, b) -> {
+        NavCatalog.StarSystem cur = Navigation.currentSystem();
+        return SharedSuggestionProvider.suggest(cur == null ? java.util.stream.Stream.<String>empty() : cur.planets.stream().map(p -> p.id), b);
+    };
     private static final SuggestionProvider<CommandSourceStack> DIRS = (c, b) ->
             SharedSuggestionProvider.suggest(new String[] {"north", "south", "east", "west", "up", "down"}, b);
 
@@ -43,6 +47,23 @@ public final class NavCommands {
         Navigation.setCatalog(cat, true);
         MeridianNav.changed();
         return ok(c, Component.literal(n + " systèmes générés (graine " + seed + "), visibles sur la carte interstellaire."));
+    }
+
+    private static int tpNear(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        String id = StringArgumentType.getString(c, "planete");
+        NavCatalog.StarSystem cur = Navigation.currentSystem();
+        NavCatalog.Planet target = null;
+        if (cur != null) for (NavCatalog.Planet p : cur.planets) if (p.id.equalsIgnoreCase(id) || p.name.equalsIgnoreCase(id)) target = p;
+        if (target == null) {
+            c.getSource().sendFailure(Component.literal("« " + id + " » n'est pas dans le système actuel (" + (cur == null ? "?" : cur.name) + "). Sautez d'abord, ou /rebirth nav system <système>."));
+            return 0;
+        }
+        net.minecraft.server.level.ServerPlayer pl = c.getSource().getPlayerOrException();
+        net.minecraft.server.level.ServerLevel space = Navigation.spaceLevel(c.getSource().getServer());
+        if (space == null) { c.getSource().sendFailure(Component.literal("Dimension du vaisseau introuvable.")); return 0; }
+        net.minecraft.world.phys.Vec3 at = Navigation.nearPlanet(target);
+        pl.teleportTo(space, at.x, at.y, at.z, pl.getYRot(), 60f);
+        return ok(c, Component.literal("Téléporté au-dessus de " + target.name + " (" + Math.round(at.x) + ", " + Math.round(at.y) + ", " + Math.round(at.z) + ")."));
     }
 
     private static int orbits(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, boolean echelle) {
@@ -94,6 +115,9 @@ public final class NavCommands {
                         }))
                         .then(Commands.literal("planet").then(Commands.argument("planet", StringArgumentType.word()).suggests(PLANETS)
                                 .executes(NavCommands::visit)))
+                        // Téléportation dans l'espace, juste au-dessus d'une planète du système actuel
+                        .then(Commands.literal("tp").then(Commands.argument("planete", StringArgumentType.word()).suggests(HERE_PLANETS)
+                                .executes(NavCommands::tpNear)))
                         // Orbites : les planètes tournent autour de leur étoile (positions actuelles conservées)
                         .then(Commands.literal("orbites")
                                 .executes(c -> orbits(c, false))

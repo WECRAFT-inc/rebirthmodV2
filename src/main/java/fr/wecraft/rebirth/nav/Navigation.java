@@ -610,6 +610,7 @@ public final class Navigation {
 
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
+        if (e.getEntity() instanceof ServerPlayer bp) fr.wecraft.rebirth.bridge.Bridge.sendTo(bp);
         if (e.getEntity() instanceof ServerPlayer p) sync(p);
     }
 
@@ -642,6 +643,7 @@ public final class Navigation {
         }
 
         ShipMotion.tick(srv);
+        if (srv.getTickCount() % 20 == 0) fr.wecraft.rebirth.bridge.Bridge.sync(srv, srv.getTickCount() % 200 == 0);
         if (now % PORTAL_INTERVAL == 0) {
             portals(srv, now);
             returns(srv, now);
@@ -845,6 +847,11 @@ public final class Navigation {
     }
 
     /** Point de sortie dans l'espace, juste au-dessus de l'atmosphère de la planète. */
+    /** Point dans l'espace juste au-dessus de l'atmosphère d'une planète du système actuel (commande /rebirth nav tp). */
+    public static Vec3 nearPlanet(NavCatalog.Planet p) {
+        return exitPoint(p, Vec3.ZERO, true);
+    }
+
     private static Vec3 exitPoint(@Nullable NavCatalog.Planet p, Vec3 from) {
         return exitPoint(p, from, true);
     }
@@ -927,8 +934,16 @@ public final class Navigation {
     // =================================================================== Rethium
 
     private static void rethium(MinecraftServer srv, long now) {
-        ServerLevel level = level(srv, NavCatalog.RETHIUM_DIMENSION);
-        if (level == null) return;
+        java.util.Set<String> dims = new java.util.HashSet<>();
+        dims.add(NavCatalog.RETHIUM_DIMENSION);
+        for (NavCatalog.StarSystem s : catalog().systems) for (NavCatalog.Planet p : s.planets) if (p.rethium) dims.add(p.dimension);
+        for (String d : dims) {
+            ServerLevel level = level(srv, d);
+            if (level != null) rethium(level, now);   // monde vide : boucle sur zéro entité, coût négligeable
+        }
+    }
+
+    private static void rethium(ServerLevel level, long now) {
         int limit = RebirthConfig.RETHIUM_SECONDS.get() * 20;
         // Navettes : elles explosent
         for (Object sub : SableCompat.intersecting(level, new AABB(-3.0e7, -2048, -3.0e7, 3.0e7, 4096, 3.0e7))) {

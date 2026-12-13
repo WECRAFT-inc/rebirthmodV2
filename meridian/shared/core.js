@@ -354,6 +354,14 @@ export function applyBlocHub(state, m, now = Date.now()) {
   }
 }
 
+/* Position d'une planète sur son orbite (même calcul que NavCatalog.Orbit côté mod), t en secondes de jeu */
+export function planetPos(p, t) {
+  const o = p.orbit; if (!o || !isFinite(t)) return p.pos;
+  const a = (o.phase + 360 * t / Math.max(0.01, o.periodHours * 3600)) * Math.PI / 180, i = (o.incl || 0) * Math.PI / 180;
+  return [o.center[0] + o.radius * Math.cos(a), o.center[1] + o.radius * Math.sin(a) * Math.sin(i), o.center[2] + o.radius * Math.sin(a) * Math.cos(i)];
+}
+export function navTime(n, now = Date.now()) { return isFinite(n && n.t) ? n.t + (now - (n.tAt || now)) / 1000 : NaN; }
+
 export function applyNav(state, m, now = Date.now()) {
   const n = state.nav || (state.nav = navEmpty());
   if (m.system && navSystem(n.catalog, m.system)) n.system = m.system;
@@ -362,6 +370,9 @@ export function applyNav(state, m, now = Date.now()) {
   if (m.tanks !== undefined) n.tanks = m.tanks | 0;
   n.jump = m.jump ? { to: m.jump.to, seconds: m.jump.seconds | 0, startAt: now - (+m.jump.elapsedMs || 0) } : null;
   if (Array.isArray(m.comlinks)) n.comlinks = m.comlinks.slice(0, 200);
+  /* Position réelle du vaisseau dans le système (il se déplace) et horloge des orbites */
+  if (m.ship && isFinite(+m.ship.x)) n.ship = { x: +m.ship.x, y: +m.ship.y || 0, z: +m.ship.z, yaw: +m.ship.yaw || 0, speed: +m.ship.speed || 0 };
+  if (isFinite(+m.t)) { n.t = +m.t; n.tAt = now; }
   n.at = now;
 }
 function cleanPlanet(p, old) {
@@ -370,12 +381,14 @@ function cleanPlanet(p, old) {
     id: clean(p.id || (old && old.id) || (String(p.name || "planete").normalize("NFD").replace(/[\u0300-\u036f]/g, "").slice(0, 24) + "_" + Math.random().toString(36).slice(2, 5)), 40).replace(/[^a-z0-9_]/gi, "_").toLowerCase(),
     name: clean(p.name, 60) || "Planète", style: PLANET_STYLES.includes(p.style) ? p.style : "rocky_grey",
     atmosphere: /^#[0-9a-f]{6}$/i.test(p.atmosphere || "") ? p.atmosphere : "#aaccff",
-    spin: num(p.spin, 0.4), size: Math.max(16, Math.min(1024, num(p.size, 160))),
+    spin: num(p.spin, 0.4), size: Math.max(16, Math.min(4096, num(p.size, 160))),
     pos: [num((p.pos || [])[0], 0), num((p.pos || [])[1], 100), num((p.pos || [])[2], 0)],
     dimension: clean(p.dimension, 80) || RETHIUM_DIM, ring: !!p.ring,
     info: (p.info || []).filter(i => i && (i.k || i.v)).slice(0, 30).map(i => ({ k: clean(i.k, 40), v: clean(i.v, 200), show: i.show !== false }))
   };
-  out.rethium = out.dimension === RETHIUM_DIM;
+  out.rethium = out.dimension === RETHIUM_DIM || (p.rethium !== undefined ? !!p.rethium : !!(old && old.rethium));
+  const o = p.orbit !== undefined ? p.orbit : old && old.orbit;
+  if (o && Array.isArray(o.center)) out.orbit = { center: [0, 1, 2].map(i => num(o.center[i], i === 1 ? 100 : 0)), radius: Math.max(0, num(o.radius, 1000)), periodHours: Math.max(0.01, num(o.periodHours, 48)), phase: num(o.phase, 0), incl: num(o.incl, 0) };
   if (p.env && !out.rethium) {
     const atm = {};
     for (const [k, v] of Object.entries(p.env.atm || {})) if (["O2", "N2", "CO2", "H2", "CH4", "NH3"].includes(k) && isFinite(+v)) atm[k] = Math.max(0, +v);
@@ -2042,7 +2055,12 @@ export function seedDemo(now = Date.now()) {
   s.screens.meta = { "SCR-4A1C": { name: "Passerelle · grand écran", group: "Passerelle" }, "SCR-7B20": { name: "Passerelle · console", group: "Passerelle" }, "SCR-90D3": { name: "Hublot navigation", group: "" }, "SCR-B2E8": { name: "Cantine", group: "Habitat" } };
   s.screens.groups = { Passerelle: { mode: "page", page: "starmap", level: 1 } };
   s.screens.cfg = { "SCR-B2E8": { mode: "text", text: "Repas servi de 12 h à 14 h.\nPensez à badger.", size: 3, color: "#62e6f2" } };
-  s.nav = navEmpty(); s.nav.system = "rex_magna_1"; s.nav.fuel = 14.5; s.nav.tanks = 3;
+  s.nav = navEmpty(); s.nav.system = s.nav.catalog.start; s.nav.fuel = 14.5; s.nav.tanks = 3;
+  { // démo : le vaisseau croise près de la Terre
+    const sys = navSystem(s.nav.catalog, s.nav.system), home = sys && (sys.planets.find(p => p.id === "terre") || sys.planets[0]);
+    s.nav.t = 3600; s.nav.tAt = now;
+    if (home) { const q = planetPos(home, 3600); s.nav.ship = { x: Math.round(q[0] + home.size * 3), y: 100, z: Math.round(q[2] + home.size * 2), yaw: 250, speed: 40 }; }
+  }
   s.nav.comlinks = [
     { id: "COM-1A2F", name: "Navette Hirondelle", dim: "minecraft:overworld", x: 640, y: 120, z: -310, seen: now, shuttle: true },
     { id: "COM-7B03", name: "Navette Grue", dim: "rebirth:rethium", x: 12, y: 80, z: -4, seen: now, shuttle: true }];

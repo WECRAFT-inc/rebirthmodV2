@@ -588,5 +588,13 @@
   "item.rebirth.airlock_gate_lift_down": "Airlock Lift (down)",
   "rebirth.configuration.visuals": "Visual effects",
   "item.rebirth.jetpack": "Rebirth Jetpack",
-  "key.rebirth.lamp": "Helmet lamp"
+  "key.rebirth.lamp": "Helmet lamp",
+  "block.rebirth.bridge_navigation": "Astrogation station",
+  "block.rebirth.bridge_engines": "Engine station",
+  "block.rebirth.bridge_sensors": "Sensor station",
+  "block.rebirth.bridge_comms": "Communications station",
+  "block.rebirth.bridge_tactical": "Alert station",
+  "block.rebirth.bridge_command_chair": "Commander's chair",
+  "block.rebirth.bridge_holotable": "Holographic table",
+  "entity.rebirth.seat": "Seat"
 }

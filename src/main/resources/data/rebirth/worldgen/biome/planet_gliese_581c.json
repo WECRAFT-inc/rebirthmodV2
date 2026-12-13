@@ -1,13 +1,13 @@
 {
   "has_precipitation": false,
-  "temperature": 0.5,
+  "temperature": 0.8,
   "downfall": 0.0,
   "effects": {
-    "sky_color": 14715488,
-    "fog_color": 15773824,
+    "sky_color": 15255696,
+    "fog_color": 11441772,
     "water_color": 4159204,
-    "water_fog_color": 4159204,
-    "grass_color": 6986304,
+    "water_fog_color": 329011,
+    "grass_color": 7315520,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,

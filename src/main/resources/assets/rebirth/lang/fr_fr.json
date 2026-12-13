@@ -588,5 +588,13 @@
   "item.rebirth.airlock_gate_lift_down": "Ascenseur de sas descendant",
   "rebirth.configuration.visuals": "Effets visuels",
   "item.rebirth.jetpack": "Jetpack Rebirth",
-  "key.rebirth.lamp": "Lampe de casque"
+  "key.rebirth.lamp": "Lampe de casque",
+  "block.rebirth.bridge_navigation": "Poste d'astrogation",
+  "block.rebirth.bridge_engines": "Poste des machines",
+  "block.rebirth.bridge_sensors": "Poste des capteurs",
+  "block.rebirth.bridge_comms": "Poste des communications",
+  "block.rebirth.bridge_tactical": "Poste d'alerte",
+  "block.rebirth.bridge_command_chair": "Fauteuil du commandant",
+  "block.rebirth.bridge_holotable": "Table holographique",
+  "entity.rebirth.seat": "Siège"
 }

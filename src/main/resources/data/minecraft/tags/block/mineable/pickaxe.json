@@ -96,6 +96,13 @@
     "rebirth:airlock_floor",
     "rebirth:airlock_light",
     "rebirth:airlock_platform",
-    "rebirth:airlock_core"
+    "rebirth:airlock_core",
+    "rebirth:bridge_navigation",
+    "rebirth:bridge_engines",
+    "rebirth:bridge_sensors",
+    "rebirth:bridge_comms",
+    "rebirth:bridge_tactical",
+    "rebirth:bridge_command_chair",
+    "rebirth:bridge_holotable"
   ]
 }

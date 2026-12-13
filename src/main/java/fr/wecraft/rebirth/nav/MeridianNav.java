@@ -17,6 +17,8 @@ public final class MeridianNav {
     }
 
     /** Quelque chose a changé : renvoyer l'état de navigation au plus tôt. */
+    private static long lastSent;
+
     public static void changed() {
         dirty = true;
         flush();
@@ -30,8 +32,12 @@ public final class MeridianNav {
     /** Envoie l'état de navigation si nécessaire (appelé aussi à chaque télémétrie). */
     public static void flush() {
         MeridianLink l = link();
-        if (l == null || !dirty || Navigation.server() == null) return;
+        if (l == null || Navigation.server() == null) return;
+        long ms = System.currentTimeMillis();
+        // Le vaisseau avance et les planètes tournent : position rafraîchie au moins toutes les 15 s (5 s en mouvement)
+        if (!dirty && ms - lastSent < (Math.abs(ShipMotion.speed()) > 0.01 || Math.abs(ShipMotion.yawRate()) > 1e-4 ? 5000 : 15000)) return;
         dirty = false;
+        lastSent = ms;
         l.send(state());
     }
 
@@ -56,6 +62,16 @@ public final class MeridianNav {
             o.add("jump", j);
         }
         o.add("comlinks", comlinks());
+        // Position réelle du vaisseau dans le repère du système (cartes de la console) et horloge des orbites
+        net.minecraft.world.phys.Vec3 sp = ShipMotion.shipPos(), f = ShipFrame.rotY(ShipMotion.forward(), ShipMotion.yaw());
+        JsonObject ship = new JsonObject();
+        ship.addProperty("x", Math.round(sp.x));
+        ship.addProperty("y", Math.round(sp.y));
+        ship.addProperty("z", Math.round(sp.z));
+        ship.addProperty("yaw", Math.round(Math.toDegrees(Math.atan2(f.x, -f.z)) * 10) / 10.0);
+        ship.addProperty("speed", Math.round(ShipMotion.speed() * 10) / 10.0);
+        o.add("ship", ship);
+        o.addProperty("t", Math.round(Navigation.time() * 10) / 10.0);
         return o;
     }
 

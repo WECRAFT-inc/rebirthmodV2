@@ -42,13 +42,14 @@ public class AirlockCoreRenderer implements BlockEntityRenderer<AirlockCoreBlock
             int lt = LevelRenderer.getLightColor(be.getLevel(), BlockPos.containing(q.getX(), q.getY() + sgn * at + 1, q.getZ()));
             box(vc, pose, x, y + 0.5f, z, x + 1, y + 1, z + 1, top, side, lt);
         }
-        // Vérins : un tous les 3 blocs, du plancher d'origine à la dalle
+        // Rails de guidage aux quatre coins, du plancher d'origine à la plateforme
         AABB f = be.footprint();
         float base = (float) (home.get(0).getY() - o.getY()), y1 = (float) (base + sgn * at + 0.5);
-        for (double x = f.minX + 1; x < f.maxX - 0.5; x += 3) for (double z = f.minZ + 1; z < f.maxZ - 0.5; z += 3) {
-            float px = (float) (x - o.getX()), pz = (float) (z - o.getZ());
-            float a = Math.min(base, y1), b = Math.max(base, y1);
-            if (b - a > 0.05f) box(vc, pose, px + 0.35f, a, pz + 0.35f, px + 0.65f, b, pz + 0.65f, ram, ram, light);
+        float a = Math.min(base, y1), b = Math.max(base + 1, y1);
+        float[][] corners = {{(float) f.minX, (float) f.minZ}, {(float) f.maxX - 0.25f, (float) f.minZ}, {(float) f.minX, (float) f.maxZ - 0.25f}, {(float) f.maxX - 0.25f, (float) f.maxZ - 0.25f}};
+        for (float[] c : corners) {
+            float px = c[0] - o.getX(), pz = c[1] - o.getZ();
+            if (b - a > 0.05f) box(vc, pose, px, a, pz, px + 0.25f, b, pz + 0.25f, side, side, light);
         }
         pose.popPose();
     }

@@ -335,7 +335,7 @@ public final class NavCatalog {
                 if (p.info == null) p.info = new ArrayList<>();
                 if (p.name == null) p.name = p.id;
                 if (p.dimension == null || p.dimension.isBlank()) p.dimension = RETHIUM_DIMENSION;
-                p.rethium = RETHIUM_DIMENSION.equals(p.dimension);
+                if (RETHIUM_DIMENSION.equals(p.dimension)) p.rethium = true;
                 p.size = Math.max(16, Math.min(8192, p.size));
                 if (p.env != null && p.env.atm == null) p.env.atm = new LinkedHashMap<>();
             }

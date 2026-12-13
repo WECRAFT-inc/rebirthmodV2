@@ -70,6 +70,8 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
     int liftDir, travel;
     long liftStart;
     String panelMsg = "";
+    /** Sas construit à la main (blocs posés par les joueurs) : le démonter ne retire que les portes. */
+    boolean handmade;
 
     public AirlockCoreBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.AIRLOCK_CORE.get(), pos, state);
@@ -194,6 +196,7 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         Compartment out = CompartmentManager.get(l).at(beyond);
         boolean inner = !type.lift() && out != null && out.status() == Compartment.Status.SEALED && out.pressureKPa() > 40;
         gates.add(new Gate(face, type, origin.immutable(), inner));
+        normalizeRoles();
         ensureVent(l);
         if (type.lift()) {
             travel = 0;
@@ -205,6 +208,28 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         if (p != null) p.displayClientMessage(Component.literal(type.label + " posée (" + w + "×" + h + ", porte " + (inner ? "intérieure" : "extérieure")
                 + "). Recliquez dessus avec une porte de sas pour inverser son rôle.").withStyle(ChatFormatting.AQUA), false);
         return null;
+    }
+
+    /**
+     * Un sas a toujours un côté vaisseau et un côté extérieur : avec deux portes ou plus, au moins une intérieure et
+     * une extérieure (sinon elles s'ouvriraient ensemble). Par défaut, la première porte posée (hors ascenseur) est
+     * l'intérieure.
+     */
+    void normalizeRoles() {
+        if (gates.size() < 2) return;
+        boolean anyIn = false, anyOut = false;
+        for (Gate g : gates) { if (g.inner) anyIn = true; else anyOut = true; }
+        if (!anyIn) {
+            int k = 0;
+            for (int i = 0; i < gates.size(); i++) if (!gates.get(i).type.lift()) { k = i; break; }
+            Gate g = gates.get(k);
+            gates.set(k, new Gate(g.face, g.type, g.door, true));
+        } else if (!anyOut) {
+            int k = gates.size() - 1;
+            for (int i = gates.size() - 1; i >= 0; i--) if (gates.get(i).type.lift()) { k = i; break; }
+            Gate g = gates.get(k);
+            gates.set(k, new Gate(g.face, g.type, g.door, false));
+        }
     }
 
     static Direction cross(Direction a, Direction b) {
@@ -264,8 +289,8 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         List<BlockPos> home = platformHome();
         if (g == null || home.isEmpty() || geo == null) return 0;
         Direction n = liftNormal();
-        int t = n == Direction.UP ? geo.span(g.face) + 1 : 2;
-        int max = n == Direction.UP ? t : 48;
+        int up = geo.span(g.face) + 1;
+        int max = n == Direction.UP ? up : 32;
         for (int s = 1; s <= max; s++) {
             boolean free = true;
             for (BlockPos q : home) {
@@ -275,13 +300,14 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
             }
             if (!free) return Math.max(0, s - 1);
             if (n == Direction.DOWN && s >= 2) {
-                // descend jusqu'à ce qu'il y ait quelque chose dessous
+                // descend jusqu'au pont du dessous : s'arrête juste au-dessus du premier sol rencontré
                 boolean ground = false;
                 for (BlockPos q : home) if (!l.getBlockState(q.relative(n, s + 1)).isAir()) { ground = true; break; }
                 if (ground) return s;
             }
         }
-        return max;
+        // Rien dessous (le vide) : la plateforme sort juste sous la coque, comme un monte-charge
+        return n == Direction.UP ? up : Math.min(max, up);
     }
 
     private void startLift(ServerLevel l, int dir) {
@@ -364,6 +390,7 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
     /** Demande de cycle (panneau de sas ou console). */
     public String cycle(ServerLevel l, @Nullable Boolean toOutside) {
         prune();
+        normalizeRoles();
         if (gates.isEmpty()) return "Sas sans porte : cliquez une paroi avec une porte de sas.";
         if (!testPower && !PowerGrid.get(l.getServer()).powered(l, worldPosition)) return "Sas hors tension.";
         boolean dest = toOutside != null ? toOutside : !outside;
@@ -513,23 +540,36 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
     public void dismantle(ServerLevel l) {
         if (geo == null) return;
         AirlockGeo g = geo;
+        List<BlockPos> home = platformHome();
         geo = null;
-        for (Gate gt : gates) { PressureDoorBlockEntity d = door(gt); if (d != null) l.setBlock(d.getBlockPos(), Blocks.AIR.defaultBlockState(), 3); }
+        if (handmade) for (BlockPos q : home) if (l.getBlockState(q).is(ModBlocks.AIRLOCK_PLATFORM.get())) l.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
+        for (Gate gt : gates) {
+            PressureDoorBlockEntity d = door(gt);
+            if (d != null) l.setBlock(d.getBlockPos(), Blocks.AIR.defaultBlockState(), 3);
+            // Sas fait main : la paroi est rebouchée (plateformes pour un ascenseur, coque sinon)
+            if (handmade) for (BlockPos q : g.faceRect(gt.face())) if (l.getBlockState(q).isAir() || l.getBlockState(q).is(ModBlocks.PRESSURE_DOOR.get()))
+                l.setBlock(q, (gt.type().lift() ? ModBlocks.AIRLOCK_PLATFORM : ModBlocks.AIRLOCK_HULL).get().defaultBlockState(), 3);
+        }
         gates.clear();
         for (int k = 0; k < g.D(); k++) for (int j = 0; j < g.H(); j++) for (int i = 0; i < g.W(); i++) {
             BlockPos q = g.cell(i, j, k);
             BlockState s = l.getBlockState(q);
             if (s.getBlock() instanceof fr.wecraft.rebirth.block.VentBlock) CompartmentManager.get(l).removeVent(q);
+            if (handmade) {
+                // Les blocs des joueurs restent : la bouche redevient de la coque, la plateforme rentre au plancher.
+                if (s.getBlock() instanceof fr.wecraft.rebirth.block.VentBlock) l.setBlock(q, ModBlocks.AIRLOCK_HULL.get().defaultBlockState(), 3);
+                continue;
+            }
             if ((AirlockKitItem.isStructure(s) || s.getBlock() instanceof fr.wecraft.rebirth.block.VentBlock) && !q.equals(worldPosition)) l.setBlock(q, Blocks.AIR.defaultBlockState(), 2 | Block.UPDATE_SUPPRESS_DROPS);
         }
-        l.setBlock(worldPosition, Blocks.AIR.defaultBlockState(), 3 | Block.UPDATE_SUPPRESS_DROPS);
+        l.setBlock(worldPosition, handmade ? ModBlocks.AIRLOCK_FRAME.get().defaultBlockState() : Blocks.AIR.defaultBlockState(), 3 | Block.UPDATE_SUPPRESS_DROPS);
     }
 
     /* ------------------------------------------------------------ énergie */
 
     @Override public double powerDemand() { return phase == Phase.IDLE && liftDir == 0 ? 60 : 4000; }
     @Override public boolean vitalPower() { return true; }
-    @Override public String powerLabel() { return "Sas préfabriqué"; }
+    @Override public String powerLabel() { return handmade ? "Sas" : "Sas préfabriqué"; }
 
     /* ------------------------------------------------------------ sauvegarde */
 
@@ -563,6 +603,7 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         t.putInt("liftDir", liftDir);
         t.putInt("travel", travel);
         t.putLong("liftStart", liftStart);
+        t.putBoolean("handmade", handmade);
     }
 
     @Override
@@ -583,6 +624,7 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         liftDir = t.getInt("liftDir");
         travel = t.getInt("travel");
         liftStart = t.getLong("liftStart");
+        handmade = t.getBoolean("handmade");
     }
 
     @Override

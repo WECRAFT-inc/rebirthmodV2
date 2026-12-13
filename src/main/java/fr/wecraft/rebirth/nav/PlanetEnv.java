@@ -17,6 +17,8 @@ import net.minecraft.server.level.ServerLevel;
 public final class PlanetEnv {
     /** Atmosphère de la dimension Rethium quand le catalogue n'en donne pas. */
     private static final NavCatalog.Env RETHIUM = new NavCatalog.Env();
+    /** Planète sans fiche ni Rethium : air ténu et irrespirable. */
+    public static final NavCatalog.Env BARREN = new NavCatalog.Env();
 
     static {
         RETHIUM.g = 1.0;
@@ -24,6 +26,9 @@ public final class PlanetEnv {
         RETHIUM.atm.put("N2", 60.0);
         RETHIUM.atm.put("O2", 8.0);
         RETHIUM.atm.put("CO2", 25.0);
+        BARREN.g = 0.8;
+        BARREN.t = -40;
+        BARREN.atm.put("CO2", 1.0);
     }
 
     @Nullable
@@ -32,7 +37,7 @@ public final class PlanetEnv {
         if (!dim.startsWith("rebirth:")) return null;
         NavCatalog cat = Navigation.catalogOrNull();
         NavCatalog.Planet p = cat == null ? null : cat.planetForDimension(dim);
-        if (p != null) return p.env;
+        if (p != null) return p.env != null ? p.env : p.rethium ? RETHIUM : BARREN;
         return NavCatalog.RETHIUM_DIMENSION.equals(dim) ? RETHIUM : null;
     }
 
