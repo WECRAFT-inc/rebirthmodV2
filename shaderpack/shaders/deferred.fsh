@@ -51,14 +51,14 @@ void main() {
         float a = fi * 6.2831853 * 2.618;
         float r = sqrt(fi);
         vec3 d = normalize(T * cos(a) * r + B * sin(a) * r + N * sqrt(max(0.0, 1.0 - r * r)));
-        vec3 S = P + d * (0.25 + 0.6 * fi);
+        vec3 S = P + d * (0.3 + 0.8 * fi);
         vec2 uv = toScreen(S);
         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) continue;
         float sz = viewAt(uv).z;
         float diff = sz - S.z;
         if (diff > 0.03 && diff < 1.2) occ += 1.0 - smoothstep(0.6, 1.2, diff);
     }
-    float ao = 1.0 - occ / float(AO_N) * 0.75 * SSAO_STRENGTH;
+    float ao = 1.0 - occ / float(AO_N) * 1.1 * SSAO_STRENGTH;
     col *= mix(1.0, clamp(ao, 0.15, 1.0), 1.0 - emissive);
 #endif
 
