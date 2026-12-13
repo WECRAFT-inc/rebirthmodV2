@@ -61,7 +61,7 @@ def build():
             "Les caractéristiques de jeu des fiches détaillées sont des hypothèses cohérentes, signalées comme telles.",
             "echelle": {"ua_blocs": AU, "croisiere_blocs_s": CRUISE, "loi_distance": "a_jeu = a^0,6 UA", "periode_terre_h": 48},
             "systemes": []}
-    cat = {"version": 2, "jump": {"maxLy": 2000, "fuelPerLy": 0.15, "baseSeconds": 300, "secondsPerLy": 3, "maxSeconds": 3600},
+    cat = {"version": 3, "jump": {"maxLy": 2000, "fuelPerLy": 0.15, "baseSeconds": 300, "secondsPerLy": 3, "maxSeconds": 3600},
            "ship": {"x": ANCHOR[0], "y": ANCHOR[1], "z": ANCHOR[2], "cruise": CRUISE}, "start": "sol", "systems": []}
     total = detailed = 0
     for (sid, sname, spec, teff, rs, ms, ra, dec, dist, snote), planets in SYSTEMES:
