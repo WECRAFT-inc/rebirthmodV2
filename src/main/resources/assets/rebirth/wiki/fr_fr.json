@@ -1479,15 +1479,65 @@
       ]
     },
     {
-      "id": "visuals",
+      "id": "shaderpack",
       "category": "Démarrer",
-      "title": "Effets visuels",
+      "title": "Pack de shaders Rebirth",
       "item": "rebirth:airlock_light",
       "text": [
-        "Rebirth ajoute un post-traitement léger au monde : étalonnage, vignette, grain fin, halo autour des lumières.",
-        "- /effets 0 : désactivés · /effets 1 : légers (sans halo) · /effets 2 : complets.",
-        "- Derrière la visière d'un casque EVA, les bords de l'image se teintent et s'assombrissent.",
-        "- Avec Iris ou Oculus (packs de shaders), les effets Rebirth se coupent d'eux-mêmes."
+        "Le mod dépose un pack de shaders « Rebirth » dans le dossier shaderpacks (Iris ou Oculus requis, avec Sodium ou Embeddium).",
+        "- Options › Vidéo › Packs de shaders › Rebirth (ou la touche d'Iris).",
+        "- Ombres douces et colorées à travers le verre teinté, lampes chaudes, sources qui brillent, eau à reflets et vagues, rayons de lumière, halo, courbe filmique.",
+        "- Profils Bas, Moyen, Élevé, Ultra ; chaque effet se règle dans « Options du pack ».",
+        "- Pensé pour l'espace : pas de brouillard, planètes et écrans gardent leurs couleurs.",
+        "Sans Iris : /effets 1 ou 2 donne un étalonnage léger (désactivé par défaut)."
+      ]
+    },
+    {
+      "id": "suit_power",
+      "category": "Objets",
+      "title": "Combinaison EVA : batterie et lampe",
+      "item": "rebirth:eva_helmet",
+      "text": [
+        "La combinaison complète a une batterie (jauge BATTERIE).",
+        "- Dehors (vide ou air irrespirable) : régulation thermique et communications, ≈ 25 min.",
+        "- Lampe de casque (touche V) : vraie lumière devant le casque, visible des autres joueurs.",
+        "- Recharge : compresseur LIFEPACK (≈ 10 s), ou lentement dans une pièce respirable.",
+        "- Batterie vide dehors : plus de régulation, le froid gagne."
+      ]
+    },
+    {
+      "id": "jetpack",
+      "category": "Objets",
+      "title": "Jetpack Rebirth",
+      "item": "rebirth:jetpack",
+      "text": [
+        "Se porte au dos, dans l'emplacement du LIFEPACK (inventaire). L'O₂ vient alors de la combinaison ou des lifepacks du sac.",
+        "- Avec gravité : sautez puis maintenez Espace pour monter ; avancez avec les touches de marche.",
+        "- En apesanteur : Espace pousse dans la direction du regard, Maj + Espace freine.",
+        "- Carburant : ergol. Clic avec le jetpack sur une cuve ou une machine qui en contient (8 000 mB ≈ 100 s de poussée).",
+        "Recette : lingots de fer, redstone, deux cuves de gaz, un piston, deux briquets."
+      ]
+    },
+    {
+      "id": "hud",
+      "category": "Démarrer",
+      "title": "Interface Rebirth",
+      "item": "rebirth:chip",
+      "text": [
+        "- Jauges Rebirth à droite de la barre d'outils : faim, O₂ de la combinaison, batterie, lifepack, ergol, souffle, armure. La barre d'expérience est retirée.",
+        "- La barre d'outils se cache après quelques secondes et revient dès qu'on change d'objet ou qu'on fait défiler.",
+        "- /interface : déplacer les jauges et le panneau d'environnement à la souris, revenir aux jauges classiques, garder la barre d'outils visible.",
+        "- Dans le vide, les sons ne portent plus : on n'entend que ce qu'on touche."
+      ]
+    },
+    {
+      "id": "asteroids",
+      "category": "Navigation",
+      "title": "Ceintures d'astéroïdes",
+      "item": "minecraft:tuff",
+      "text": [
+        "Ceinture principale et ceinture de Kuiper du Système solaire, disques de débris d'Epsilon Eridani, Tau Ceti, Bêta Pictoris et HR 8799.",
+        "Les rochers n'apparaissent qu'autour du vaisseau quand il traverse une ceinture. Réglage client « asteroids » : 0, 1 ou 2."
       ]
     }
   ]
