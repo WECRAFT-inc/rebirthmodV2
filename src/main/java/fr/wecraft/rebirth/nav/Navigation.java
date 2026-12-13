@@ -937,8 +937,7 @@ public final class Navigation {
         for (NavCatalog.StarSystem s : catalog().systems) for (NavCatalog.Planet p : s.planets) if (p.rethium) dims.add(p.dimension);
         for (String d : dims) {
             ServerLevel level = level(srv, d);
-            if (level != null && !level.players().isEmpty() || level != null && !SableCompat.intersecting(level, new AABB(-3.0e7, -2048, -3.0e7, 3.0e7, 4096, 3.0e7)).isEmpty())
-                rethium(level, now);
+            if (level != null) rethium(level, now);   // monde vide : boucle sur zéro entité, coût négligeable
         }
     }
 
