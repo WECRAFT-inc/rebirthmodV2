@@ -716,6 +716,120 @@ def _(n):
     part = "head" if "head" in n else "foot" if "foot" in n else "single"
     return autopsy(n, part, n.endswith("occupied"))
 
+# ---------------------------------------------------------------- machines v3 (refaites de zéro)
+WHITE3 = Mat(RAMPS["white_plastic"], "plastic", name="blanc3")
+
+def machine3(name, label, accent, glow="cyan_glow", port_in=True, port_up=False, top=None, side=None):
+    """Machine 1 bloc, silhouette étagée : socle à patins, caisson acier, étage supérieur blanc en retrait,
+    pupitre incliné à écran peint, flanc ouest câblé, flanc est équipé, sommet propre à chaque machine."""
+    s = Spec(name); g = s.g
+    A = accent_mat(accent); G = GLOWM(glow)
+    # socle et patins
+    g.cube("socle", (0.5, 0, 0.5), (15.5, 1.5, 15.5), DARKER).decal("north", "hazard", rect=(0, 0, 15, 1.5), **HAZ)
+    for i, (x, z) in enumerate(((0, 0), (13, 0), (0, 13), (13, 13))):
+        g.cube(f"patin_{i}", (x, 0, z), (x + 3, 1, z + 3), RUBBER, texkey="patin")
+    g.cube("plinthe", (1, 1.5, 1.5), (15, 2.5, 15.5), DARK)
+    # caisson bas
+    low = g.cube("caisson", (1.5, 2.5, 2), (14.5, 9, 15), STEEL)
+    low.decal(["east", "west"], "panel", rect=(1, 1, -1, -1), inset=True, screws=True)
+    low.decal("north", "vent", rect=(2, 0, -2, 2), dir="h", step=2)
+    g.cube("glow_ligne_bas", (1.4, 8.6, 1.9), (14.6, 8.9, 2), G, faces=("north",), shade=False)
+    # étage haut, en retrait de 1 px, blanc à bande d'accent
+    up = g.cube("etage", (2, 9, 4), (14, 13.5, 15), WHITE3)
+    up.decal(["east", "west"], "stripe", rect=(0, 1, 13, 1), ramp=RAMPS[accent])
+    up.decal("north", "panel", rect=(1, 1, -1, -1), inset=True, screws=False)
+    g.cube("corniche", (1.5, 13.5, 3.5), (14.5, 14.5, 15.5), DARK)
+    for i, x in enumerate((1.2, 13.8)):
+        g.cube(f"montant_{i}", (x, 2.5, 13.5), (x + 1, 14.5, 15.5), DARK, texkey="montant3")
+        g.cube(f"glow_montant_{i}", (x + .35, 4, 15.5), (x + .65, 13, 15.6), G, faces=("south",), shade=False, texkey="gm3")
+    # pupitre incliné : écran peint avec le sigle de la machine, touches, voyants
+    tilt = dict(rotation=(-22.5, 0, 0), origin=(8, 7, 3))
+    g.cube("pupitre", (2, 6.6, 0.6), (14, 8, 4.2), DARK, **tilt)
+    sc = g.cube("glow_ecran", (3, 8, 1.4), (10.5, 8.1, 3.8), G, faces=("up",), shade=False, **tilt)
+    sc.decal("up", "screen", rect=(0, 0, 7, 2), glow_ramp=RAMPS[glow], content="bars", bezel=False)
+    # enseigne lumineuse : sigle de la machine sur la face avant de l'étage
+    g.cube("enseigne_cadre", (2.1, 8.6, 3.6), (13.9, 14.2, 4), DARKER, faces=("north", "east", "west", "up", "down"))
+    en = g.cube("glow_enseigne", (2.5, 9, 3.55), (13.5, 14, 3.6), G, faces=("north",), shade=False)
+    en.decal("north", "fill", rect=(0, 0, 11, 5), ramp=RAMPS["dark_metal"])
+    en.decal("north", "text", rect=((11 - 4 * len(label) + 1) // 2, 0, 11, 5), text=label, color=RAMPS[glow][4], glow=True)
+    k = g.cube("touches", (11, 8, 1.4), (13.2, 8.3, 3.8), DARKER, faces=("up", "north", "east", "west"), **tilt)
+    k.decal("up", "lights", rect=(0, 0, 2, 2), colors=[RAMPS["green_glow"], RAMPS["amber_glow"]], step=1)
+    g.cube("filet", (2, 6.3, 0.5), (14, 6.6, 1.3), A)
+    # flanc ouest : gaine de câbles
+    g.pipe("gaine", [(0.9, 3, 4), (0.9, 11, 4), (0.9, 11, 12)], 1.0, RUBBER)
+    for i, z in enumerate((6, 10)):
+        g.cube(f"attache_{i}", (0.4, 10.4, z), (1.6, 11.6, z + .8), DARK, texkey="attache")
+    # flanc est
+    if side == "gauge":
+        c = g.cube("manometre", (14.5, 4, 5), (15.8, 8, 9), DARK); c.decal("east", "gauge", rect=(0, 0, 4, 4), ramp=RAMPS["amber_glow"])
+        g.cube("vanne", (14.5, 4.5, 10.5), (16, 6.5, 12.5), A)
+    elif side == "pipes":
+        for i, y in enumerate((4, 6.5)):
+            g.cube(f"tuyau_{i}", (14.6, y, 3), (15.9, y + 1.3, 14), COPPER, texkey="tuyau3")
+            g.cube(f"collier_{i}", (14.4, y - .3, 7), (16.1, y + 1.6, 8), DARK, texkey="collier3")
+    elif side == "tank":
+        g.cylinder("bouteille", (15, 6, 8.5), 1.8, 6, A, axis="y", segments=4)
+        g.cube("bouteille_tete", (14.5, 9, 8), (15.6, 9.8, 9), DARK)
+    # ports d'origine (raccords des réseaux)
+    if port_in:
+        b = g.cube("port_entree", (4, 4, 15), (12, 12, 16), DARKER, faces=("south",))
+        b.decal("south", "panel", rect=(0, 0, 8, 8), inset=True, screws=True)
+        g.cube("bague_entree", (5, 5, 15.5), (11, 11, 16.25), Mat(RAMPS["blue_paint"], "painted", wear=0.2, under=RAMPS["dark_metal"]), faces=("south", "east", "west", "up", "down"))
+        g.cube("trou_entree", (6, 6, 16.25), (10, 10, 16.3), Mat(RAMPS["rubber"], "flat"), faces=("south",))
+    if port_up:
+        g.cube("bague_sortie", (5, 14.5, 7), (11, 16, 13), Mat(RAMPS["orange_paint"], "painted", wear=0.2, under=RAMPS["dark_metal"]))
+        g.cube("trou_sortie", (6, 16, 8), (10, 16.05, 12), Mat(RAMPS["rubber"], "flat"), faces=("up",))
+    # sommet propre à chaque machine
+    if top == "pistons":
+        for i, x in enumerate((2.5, 11.5)):
+            g.cylinder(f"piston_{i}", (x + 1, 15.5, 10), 1.4, 2, Mat(RAMPS["chrome"], "metal", seams=False), axis="y", segments=4)
+            g.cube(f"piston_tete_{i}", (x, 16.5, 9), (x + 2, 17.2, 11), A, texkey="ptete")
+        g.cube("glow_temoin", (7, 14.5, 4.2), (9, 15.2, 5), G)
+    elif top == "fins":
+        for i in range(6):
+            g.cube(f"ailette_{i}", (3, 14.5, 5 + i * 1.7), (13, 16.5, 5.6 + i * 1.7), Mat(RAMPS["chrome"], "metal", seams=False), texkey="ailette")
+        g.cube("glow_givre", (3.5, 14.5, 4.4), (12.5, 15, 4.6), G, faces=("north",), shade=False)
+        g.cube("barre_ailettes", (2.5, 15, 4.5), (3, 16, 14.5), A); g.cube("barre_ailettes2", (13, 15, 4.5), (13.5, 16, 14.5), A)
+    elif top == "bottles":
+        for i, x in enumerate((3.2, 6.7, 10.2)):
+            g.cylinder(f"bouteille_{i}", (x + 1.3, 15.6, 11.5), 1.3, 2.2, Mat(RAMPS[accent], "painted", wear=0.25, under=RAMPS["dark_metal"]), axis="y", segments=4)
+            g.cube(f"robinet_{i}", (x + .9, 16.7, 11.1), (x + 1.7, 17.3, 11.9), Mat(RAMPS["brass"], "metal", seams=False), texkey="robinet")
+        g.cube("bras", (4, 14.5, 6), (12, 15.3, 7), DARK); g.cube("buse", (7.5, 14.6, 5), (8.5, 15.6, 6.2), Mat(RAMPS["chrome"], "metal", seams=False))
+        g.cube("glow_buse", (7.6, 14.5, 5.1), (8.4, 14.6, 5.9), G, faces=("down",))
+    elif top == "reel":
+        g.cylinder("enrouleur", (8, 15.6, 9.5), 3, 2, DARK, axis="x", segments=4)
+        g.cylinder("tuyau_enroule", (8, 15.6, 9.5), 3.3, 1.6, Mat(RAMPS[accent], "rubber"), axis="x", segments=4)
+        for i, x in enumerate((3.5, 12)):
+            g.cube(f"flasque_{i}", (x, 14.5, 6.5), (x + .6, 17, 12.5), DARK, texkey="flasque")
+        g.cube("glow_temoin", (2.5, 14.5, 5), (4, 15.1, 5.6), G)
+    elif top == "vessel":
+        g.cube("cuve_base", (3.5, 14.5, 5.5), (12.5, 15.5, 14.5), DARK)
+        g.cube("cuve", (4.5, 15.5, 6.5), (11.5, 18.5, 13.5), A).decal(["north", "east", "west", "south"], "hazard", rect=(0, 2, 7, 1), **HAZ)
+        g.cube("cuve_dome", (5.5, 18.5, 7.5), (10.5, 19.5, 12.5), DARK)
+        g.cube("glow_hublot", (6.5, 16, 6.4), (9.5, 18, 6.5), GLOWM("amber_glow"), faces=("north",), shade=False)
+        g.cube("soupape", (7.5, 19.5, 9.5), (8.5, 20.5, 10.5), Mat(RAMPS["brass"], "metal", seams=False))
+    elif top == "rotor":
+        g.cylinder("couvercle", (8, 15, 9.5), 5, 1, DARK, axis="y", segments=4)
+        g.cube("hublot", (5, 15.5, 6.5), (11, 15.6, 12.5), GLASS, faces=("up",))
+        g.cube("glow_rotor_a", (5.5, 15.4, 9.2), (10.5, 15.5, 9.8), GLOWM("amber_glow"), faces=("up",), shade=False)
+        g.cube("glow_rotor_b", (7.7, 15.4, 7), (8.3, 15.5, 12), GLOWM("amber_glow"), faces=("up",), shade=False)
+        g.cube("charniere", (7, 15.5, 14), (9, 16.3, 15), A)
+    s.particle = T + "machine_side"
+    return s
+
+@recipe("compressor")
+def _(n): return machine3(n, "O2", "orange_paint", port_up=True, top="pistons", side="pipes")
+@recipe("condenser")
+def _(n): return machine3(n, "H2O", "blue_paint", top="fins", side="tank")
+@recipe("bottler")
+def _(n): return machine3(n, "GAZ", "teal_paint", glow="green_glow", top="bottles", side="gauge")
+@recipe("lifepack_compressor")
+def _(n): return machine3(n, "LP", "green_paint", glow="green_glow", top="reel", side="pipes")
+@recipe("ergol_catalyst")
+def _(n): return machine3(n, "ERG", "red_paint", glow="amber_glow", port_in=False, top="vessel", side="tank")
+@recipe("centrifuge")
+def _(n): return machine3(n, "CTF", "hazard_yellow", glow="amber_glow", port_in=False, top="rotor", side="gauge")
+
 def build(name):
     return RECIPES[name](name)
 
