@@ -272,7 +272,7 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 
 ### Effets visuels et pack de shaders
 
-Le mod installe un pack de shaders **Rebirth** dans `shaderpacks/` : il se choisit dans Iris ou Oculus comme n'importe quel pack (Options › Vidéo › Packs de shaders). Ombres douces et colorées, lampes chaudes, sources lumineuses qui brillent, eau à reflets, rayons de lumière, halo ; profils Bas à Ultra ; pas de brouillard (l'espace). Sans Iris, `/effets 1` ou `/effets 2` donne un étalonnage léger (désactivé par défaut).
+Le mod installe un pack de shaders **Rebirth** dans `shaderpacks/` : il se choisit dans Iris ou Oculus comme n'importe quel pack (Options › Vidéo › Packs de shaders). Ombres douces et colorées, lampes chaudes, sources lumineuses qui brillent, rayons de lumière, halo, et un éclairage façon raytracing : vrais reflets de la scène sur l'eau, le verre, le métal et les sols polis, ombre des recoins, lumière qui rebondit d'une surface à l'autre ; profils Bas à Ultra ; pas de brouillard (l'espace). Sans Iris, `/effets 1` ou `/effets 2` donne un étalonnage léger (désactivé par défaut).
 
 ### Interface
 

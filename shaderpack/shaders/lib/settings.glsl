@@ -10,6 +10,12 @@
 #define BLOCKLIGHT_WARMTH 1.0 // [0.0 0.5 1.0 1.5]
 #define EMISSIVE_STRENGTH 2.5 // [1.0 1.5 2.5 4.0]
 #define VIGNETTE 1 // [0 1]
+// Éclairage « façon raytracing » (calculé à l'écran)
+#define REFLECTIONS 2 // [0 1 2]
+#define SSAO 1 // [0 1]
+#define SSAO_STRENGTH 1.0 // [0.5 1.0 1.5 2.0]
+#define GI 1 // [0 1]
+#define GI_STRENGTH 1.0 // [0.5 1.0 1.5 2.0 3.0]
 
 const int shadowMapResolution = 2048; // [1024 2048 3072 4096]
 const float shadowDistance = 128.0; // [64.0 96.0 128.0 192.0 256.0]

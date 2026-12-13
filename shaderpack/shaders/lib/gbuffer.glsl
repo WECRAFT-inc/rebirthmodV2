@@ -147,6 +147,17 @@ void main() {
     vec3 col = lighting(albedo, n, lm, emissive);
     float alpha = c.a;
     float material = 0.0;
+    // Brillance : métaux et sols polis reflètent la scène (colortex2.r)
+    float gloss = 0.0;
+#if defined TERRAIN || defined WATER
+    if (abs(blockId - 10020.0) < 0.5) gloss = 0.45;
+    else if (abs(blockId - 10021.0) < 0.5) gloss = 0.16;
+    else if (abs(blockId - 10022.0) < 0.5) gloss = 0.35;
+#endif
+#ifdef BLOCK_ENTITY
+    gloss = 0.25;
+#endif
+    vec3 outN = n;
 #ifdef WATER
     if (abs(blockId - 10008.0) < 0.5) {
         material = 1.0;
@@ -156,6 +167,8 @@ void main() {
     #endif
         vec3 vn = normalize(mat3(gbufferModelView) * wn);
         if (abs(dot(n, normalize(mat3(gbufferModelView) * vec3(0.0, 1.0, 0.0)))) < 0.5) vn = n;
+        outN = vn;
+        gloss = 1.0;
         vec3 V = normalize(-viewPos);
         float fres = 0.02 + 0.98 * pow(1.0 - max(dot(vn, V), 0.0), 5.0);
         vec3 sky = toLinear(skyColor) * 1.3 * smoothstep(0.0, 0.5, lm.y);
@@ -167,8 +180,9 @@ void main() {
         if (isEyeInWater == 1) alpha = 0.4;
     }
 #endif
-    /* DRAWBUFFERS:01 */
+    /* DRAWBUFFERS:012 */
     gl_FragData[0] = vec4(col, alpha);
-    gl_FragData[1] = vec4(n * 0.5 + 0.5, material * 0.5 + (emissive > 0.0 ? 0.25 : 0.0));
+    gl_FragData[1] = vec4(outN * 0.5 + 0.5, 1.0);
+    gl_FragData[2] = vec4(gloss, material, emissive, lm.y);
 }
 #endif

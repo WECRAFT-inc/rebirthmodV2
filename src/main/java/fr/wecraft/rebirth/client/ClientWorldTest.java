@@ -195,8 +195,8 @@ public final class ClientWorldTest {
             case 599 -> mc.setScreen(null);
             case 604 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) mc.stop(); }
             case 700 -> capture(mc, "19_airlock_late");
-            case 710 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 900.0, 116, 621.5, 180.0F, 5.0F));
-            case 840 -> capture(mc, "20_doors_late");
+            case 710 -> server.execute(() -> buildLightScene(server));
+            case 840 -> capture(mc, "20_rt_scene");
             case 850 -> mc.stop();
             default -> {}
         }
@@ -223,6 +223,31 @@ public final class ClientWorldTest {
         }
         ServerPlayer pl = server.getPlayerList().getPlayers().get(0);
         pl.teleportTo(lvl, 910.5, y + 3, z + 15.5, 135.0F, 18.0F);
+    }
+
+    /** Pièce d'essai du pack de shaders : sol poli, murs colorés, bassin, métal, verre et lampes. */
+    private static void buildLightScene(net.minecraft.server.MinecraftServer server) {
+        net.minecraft.server.level.ServerLevel lvl = server.overworld();
+        int x0 = 940, y = 116, z0 = 650;
+        for (int x = x0; x <= x0 + 10; x++) for (int z = z0; z <= z0 + 12; z++) for (int yy = y - 1; yy <= y + 6; yy++) {
+            net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(x, yy, z);
+            net.minecraft.world.level.block.state.BlockState st = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            if (yy == y - 1) st = net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState();
+            else if (yy == y + 6) st = (x + z) % 3 == 0 ? net.minecraft.world.level.block.Blocks.SEA_LANTERN.defaultBlockState() : net.minecraft.world.level.block.Blocks.WHITE_CONCRETE.defaultBlockState();
+            else if (x == x0) st = net.minecraft.world.level.block.Blocks.RED_CONCRETE.defaultBlockState();
+            else if (x == x0 + 10) st = net.minecraft.world.level.block.Blocks.CYAN_CONCRETE.defaultBlockState();
+            else if (z == z0) st = (yy == y + 2 && x % 2 == 0) ? net.minecraft.world.level.block.Blocks.GLOWSTONE.defaultBlockState() : net.minecraft.world.level.block.Blocks.IRON_BLOCK.defaultBlockState();
+            lvl.setBlock(p, st, 2);
+        }
+        for (int x = x0 + 3; x <= x0 + 7; x++) for (int z = z0 + 3; z <= z0 + 6; z++)
+            lvl.setBlock(new net.minecraft.core.BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+        for (int yy = y; yy <= y + 3; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x0 + 8, yy, z0 + 4), net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState(), 2);
+        lvl.setBlock(new net.minecraft.core.BlockPos(x0 + 2, y, z0 + 3), net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState(), 2);
+        ServerPlayer pl = server.getPlayerList().getPlayers().get(0);
+        pl.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        pl.getAbilities().flying = true;
+        pl.onUpdateAbilities();
+        pl.teleportTo(lvl, x0 + 5.5, y + 2.2, z0 + 11.5, 180.0F, 22.0F);
     }
 
     /** Mur avec une porte 4×3 qui s'ouvre et une trappe 1×1. */
