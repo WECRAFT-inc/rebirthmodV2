@@ -610,6 +610,7 @@ public final class Navigation {
 
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
+        if (e.getEntity() instanceof ServerPlayer bp) fr.wecraft.rebirth.bridge.Bridge.sendTo(bp);
         if (e.getEntity() instanceof ServerPlayer p) sync(p);
     }
 
@@ -642,6 +643,7 @@ public final class Navigation {
         }
 
         ShipMotion.tick(srv);
+        if (srv.getTickCount() % 20 == 0) fr.wecraft.rebirth.bridge.Bridge.sync(srv, srv.getTickCount() % 200 == 0);
         if (now % PORTAL_INTERVAL == 0) {
             portals(srv, now);
             returns(srv, now);

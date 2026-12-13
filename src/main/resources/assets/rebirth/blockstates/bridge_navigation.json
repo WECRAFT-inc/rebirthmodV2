@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/bridge_navigation"
+  },
+  "facing=east": {
+   "model": "rebirth:block/bridge_navigation",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/bridge_navigation",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/bridge_navigation",
+   "y": 270
+  }
+ }
+}

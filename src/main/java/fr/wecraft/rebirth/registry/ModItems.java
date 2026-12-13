@@ -15,6 +15,13 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SHIP_LIGHT = ITEMS.registerSimpleBlockItem("ship_light", ModBlocks.SHIP_LIGHT);
     public static final DeferredItem<BlockItem> CAMERA = ITEMS.registerSimpleBlockItem("camera", ModBlocks.CAMERA);
     public static final DeferredItem<BlockItem> HELM = ITEMS.registerSimpleBlockItem("helm", ModBlocks.HELM);
+    public static final DeferredItem<BlockItem> BRIDGE_COMMAND_CHAIR = ITEMS.register("bridge_command_chair", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_COMMAND_CHAIR.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> BRIDGE_NAVIGATION = ITEMS.register("bridge_navigation", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_NAVIGATION.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> BRIDGE_ENGINES = ITEMS.register("bridge_engines", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_ENGINES.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> BRIDGE_SENSORS = ITEMS.register("bridge_sensors", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_SENSORS.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> BRIDGE_COMMS = ITEMS.register("bridge_comms", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_COMMS.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> BRIDGE_TACTICAL = ITEMS.register("bridge_tactical", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_TACTICAL.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> BRIDGE_HOLOTABLE = ITEMS.register("bridge_holotable", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_HOLOTABLE.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> MERIDIAN_MODEL = ITEMS.registerSimpleBlockItem("meridian_model", ModBlocks.MERIDIAN_MODEL);
     public static final DeferredItem<BlockItem> AUTOPSY_TABLE = ITEMS.registerSimpleBlockItem("autopsy_table", ModBlocks.AUTOPSY_TABLE);
     public static final DeferredItem<BlockItem> MORGUE = ITEMS.registerSimpleBlockItem("morgue", ModBlocks.MORGUE);

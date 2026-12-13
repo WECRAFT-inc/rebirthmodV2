@@ -68,6 +68,13 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.CAMERA.get());
                 out.accept(ModItems.MERIDIAN_MODEL.get());
                 out.accept(ModItems.HELM.get());
+                out.accept(ModItems.BRIDGE_COMMAND_CHAIR.get());
+                out.accept(ModItems.BRIDGE_NAVIGATION.get());
+                out.accept(ModItems.BRIDGE_ENGINES.get());
+                out.accept(ModItems.BRIDGE_SENSORS.get());
+                out.accept(ModItems.BRIDGE_COMMS.get());
+                out.accept(ModItems.BRIDGE_TACTICAL.get());
+                out.accept(ModItems.BRIDGE_HOLOTABLE.get());
                 out.accept(ModItems.MORGUE.get());
                 out.accept(ModItems.AUTOPSY_TABLE.get());
                 out.accept(ModItems.BODY_BAG.get());
