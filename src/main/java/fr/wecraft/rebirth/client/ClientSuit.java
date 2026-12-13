@@ -48,7 +48,7 @@ public final class ClientSuit {
         if (jp == null || JetpackItem.fuel(jp) <= 0 || p.isSpectator() || p.getAbilities().flying || mc.screen != null) return;
         boolean jump = mc.options.keyJump.isDown(), sneak = mc.options.keyShift.isDown();
         if (!jump || p.onGround() || p.isInWater()) return;
-        var env = ClientEnvironment.current();
+        var env = fr.wecraft.rebirth.network.ClientEnvironment.current();
         double g = env == null || !env.managed() ? 1.0 : env.gravity();
         Vec3 v = p.getDeltaMovement();
         Vec3 dir;

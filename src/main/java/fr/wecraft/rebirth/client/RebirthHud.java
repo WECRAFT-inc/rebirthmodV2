@@ -176,7 +176,7 @@ public final class RebirthHud implements LayeredDraw.Layer {
 
     /** Facteur de volume des sons ambiants selon la pression autour de l'oreille (vide = presque rien). */
     public static float muffle(net.minecraft.client.resources.sounds.SoundInstance s) {
-        var env = ClientEnvironment.current();
+        var env = fr.wecraft.rebirth.network.ClientEnvironment.current();
         if (env == null || !env.managed()) return 1f;
         float kpa = env.pressureKPa();
         if (kpa >= 60) return 1f;
