@@ -43,7 +43,7 @@ public class AirlockCoreBlock extends BaseEntityBlock {
         if (!(l.getBlockEntity(pos) instanceof AirlockCoreBlockEntity c)) return InteractionResult.PASS;
         if (p.isShiftKeyDown() && (p.isCreative() || p.hasPermissions(2))) {
             AirlockGeo g = c.geo();
-            if (g != null && !p.isCreative()) {
+            if (g != null && !p.isCreative() && !c.handmade) {
                 ItemStack kit = new ItemStack(g.w() * g.h() * g.d() > 200 ? fr.wecraft.rebirth.registry.ModItems.AIRLOCK_KIT_SHIP.get()
                         : g.w() * g.h() * g.d() > 40 ? fr.wecraft.rebirth.registry.ModItems.AIRLOCK_KIT_DRONE.get() : fr.wecraft.rebirth.registry.ModItems.AIRLOCK_KIT_HUMAN.get());
                 AirlockKitItem.setDims(kit, g.w(), g.h(), g.d(), g.shape().ordinal());

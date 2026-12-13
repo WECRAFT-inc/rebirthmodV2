@@ -46,8 +46,23 @@ public class AirlockGateItem extends Item {
             if (l.getBlockEntity(ctx.getClickedPos()) instanceof fr.wecraft.rebirth.door.PressureDoorBlockEntity d && d.controller() != null)
                 core = AirlockCoreBlockEntity.owning(l, d.controller().getBlockPos());
         }
+        if (core == null && AirlockKitItem.isStructure(l.getBlockState(ctx.getClickedPos()))) {
+            // Sas construit à la main : volume fermé de blocs de sas autour de la paroi cliquée
+            AirlockScan.Result r = AirlockScan.fromWall(l, ctx.getClickedPos(), ctx.getClickedFace());
+            if (r.geo() == null) {
+                p.displayClientMessage(Component.literal(r.error() != null ? r.error() : "Ce n'est pas un sas fermé : entourez un volume en pavé de blocs de sas (cadre, coque, plancher, lumière, plateforme).").withStyle(ChatFormatting.RED), true);
+                return InteractionResult.FAIL;
+            }
+            core = AirlockScan.create(l, r.geo());
+            if (core == null) {
+                p.displayClientMessage(Component.literal("Il faut au moins un bloc de cadre de sas dans un coin du sas.").withStyle(ChatFormatting.RED), true);
+                return InteractionResult.FAIL;
+            }
+            AirlockScan.autoLift(l, core);
+            p.displayClientMessage(Component.literal("Sas reconnu : " + r.geo().w() + "×" + r.geo().h() + "×" + r.geo().d() + ".").withStyle(ChatFormatting.AQUA), false);
+        }
         if (core == null) {
-            p.displayClientMessage(Component.literal("Cliquez sur une paroi d'un sas préfabriqué.").withStyle(ChatFormatting.RED), true);
+            p.displayClientMessage(Component.literal("Cliquez sur une paroi de sas (sas préfabriqué ou volume fermé de blocs de sas).").withStyle(ChatFormatting.RED), true);
             return InteractionResult.FAIL;
         }
         int before = core.gates().size();
@@ -63,6 +78,7 @@ public class AirlockGateItem extends Item {
     @Override
     public void appendHoverText(ItemStack st, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.literal("À poser sur " + type.where() + " : clic sur la paroi.").withStyle(ChatFormatting.GRAY));
+        tip.add(Component.literal("Marche aussi sur un sas construit à la main (pavé fermé de blocs de sas) : la porte prend toute la paroi.").withStyle(ChatFormatting.DARK_GRAY));
         if (type.lift()) tip.add(Component.literal("Ajoute une plateforme qui emporte joueurs et véhicules.").withStyle(ChatFormatting.DARK_GRAY));
     }
 }
