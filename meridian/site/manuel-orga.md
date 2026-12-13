@@ -162,7 +162,8 @@ Depuis une planète, le ciel montre les autres planètes à leur place réelle e
 - **Fiche des machines** : au clic, elle indique le compteur qui les alimente et ses coordonnées.
 - **Maquette du Meridian** : objet de déco (quartz, poudre de glowstone, pépites de fer, dalle de bois) — le vaisseau en modèle réduit sur son socle, à poser sur un bureau.
 - **Panneau de sas** : relie (à la trousse) une porte intérieure, une porte extérieure et les grilles de la chambre. Un clic fait le cycle (fermeture, pompage, ouverture) ; jamais les deux portes ouvertes. Pilotable depuis la console.
-- **Sas préfabriqué** : kit humain (intérieur 3×3×3), drone (5×4×5) ou vaisseau (13×8×17), réglable (accroupi + clic : jusqu'à 24×16×32, section rectangulaire, octogonale ou voûtée). Clic sur un mur, un sol ou un plafond : le sas se construit derrière (aperçu filaire jaune), avec coque, plancher, plafonniers et pompes intégrées. On clique ensuite chaque paroi à ouvrir avec une **porte de sas** : latérale (battants coulissants), rampe (pont-levis), ascenseur montant (trappe au plafond, la plateforme monte au-dessus du toit) ou descendant (trappe au plancher, la plateforme descend jusqu'au sol, 48 blocs au plus). Les plateformes emportent joueurs, créatures et véhicules Create Aeronautics. Un panneau de sas posé dedans fait le cycle : fermeture, pompage jusqu'à la pression de l'autre côté, ouverture, plateforme. Les portes donnant sur une pièce pressurisée sont intérieures, les autres extérieures (recliquer une porte avec une porte de sas inverse son rôle). Démontage : accroupi + clic main vide sur le cœur de sas (coin bas de l'entrée), créatif ou opérateur.
+- **Sas préfabriqué** : kit humain (intérieur 3×3×3), drone (5×4×5) ou vaisseau (13×8×17), réglable (accroupi + clic : jusqu'à 24×16×32, section rectangulaire, octogonale ou voûtée). Clic sur un mur, un sol ou un plafond : le sas se construit derrière (aperçu filaire jaune), avec coque, plancher, plafonniers et pompes intégrées. On clique ensuite chaque paroi à ouvrir avec une **porte de sas** : latérale (battants coulissants), rampe (pont-levis), ascenseur montant (trappe au plafond, la plateforme monte au-dessus du toit) ou descendant (trappe au plancher, la plateforme descend jusqu'au sol, 48 blocs au plus). Les plateformes emportent joueurs, créatures et véhicules Create Aeronautics. Un panneau de sas posé dedans fait le cycle : fermeture, pompage jusqu'à la pression de l'autre côté, ouverture, plateforme. Les portes donnant sur une pièce pressurisée sont intérieures, les autres extérieures (recliquer une porte avec une porte de sas inverse son rôle). Démontage : accroupi + clic main vide sur le cœur de sas (coin bas de l'entrée), créatif ou opérateur. Un sas a toujours au moins une porte intérieure et une extérieure : elles ne s'ouvrent jamais ensemble. L'ascenseur descendant s'arrête au pont du dessous (ou juste sous la coque).
+- **Sas fait main** : fermez un pavé de 16 blocs de côté au plus avec des blocs de sas (cadre, coque, plancher, lumière, plateforme), dont un coin en bloc de sas. Cliquez une paroi avec une porte de sas : le sas est reconnu et la porte prend toute la paroi. Un plancher ou un plafond entièrement en plateformes devient un ascenseur. Démonté, il garde ses blocs.
 
 ### Décompression
 
@@ -237,6 +238,14 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
 - On repart en montant tout en haut de la dimension. Resté en arrière après un saut : on ressort dans l'espace profond, récupéré quand le vaisseau revient.
 - **Rethium** : beaucoup de planètes non habitables en ont ; une navette qui n'en sort pas en 15 s explose.
 - **Liaison com** : balise posée sur une navette, visible en direct sur la carte stellaire de la console.
+- **Une dimension par planète** : les 120 planètes ont chacune leur monde, avec relief et sols à leur image (déserts, glaces, océans, lave, îles flottantes des géantes gazeuses).
+- **Se rendre près d'une planète** : `/rebirth nav tp <planète>` (op), au-dessus de l'atmosphère d'une planète du système en cours.
+
+### Passerelle
+
+- **Postes** : fauteuil du commandant (on s'y assoit, état du vaisseau en permanence), pilotage, astrogation (pilote automatique jusqu'en orbite haute d'une planète), machines (crans de poussée, arrêt d'urgence), capteurs (radar, relèvements bâbord/tribord), communications (annonces à l'équipage), alerte (verte, jaune, rouge), table holographique (le système en cours, vaisseau compris).
+- **Disposition conseillée** : fauteuil au centre, pilotage et astrogation devant, machines, capteurs et communications en arc sur les côtés, table holographique entre le fauteuil et les postes avant.
+- **Cartes de la console** : la carte stellaire montre les planètes sur leur orbite réelle et le vaisseau à sa position et à son cap ; la carte interstellaire est centrée sur le vaisseau, en échelle logarithmique.
 
 ## Équipage
 

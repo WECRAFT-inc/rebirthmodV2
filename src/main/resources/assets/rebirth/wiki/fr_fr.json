@@ -591,7 +591,11 @@
         "Si le vaisseau a sauté pendant que vous étiez sur une planète, vous pouvez quand même repartir : vous ressortez dans l'espace profond, une dimension vide où ne restent que les planètes et le soleil de ce système, sans le vaisseau.",
         "- Depuis l'espace profond, on peut redescendre sur n'importe quelle planète du système, comme depuis le vaisseau.",
         "- Quand le vaisseau revient dans ce système, tout ce qui attend dans l'espace profond (joueurs, navettes et leurs passagers) est ramené dans l'espace du vaisseau, à la même position.",
-        "! L'espace profond est le vide spatial : sans lifepack ni navette pressurisée, on n'y survit pas."
+        "! L'espace profond est le vide spatial : sans lifepack ni navette pressurisée, on n'y survit pas.",
+        "",
+        "# Une dimension par planète",
+        "- Chacune des 120 planètes réelles a sa propre dimension, avec un relief et des sols à son image (désert rouge, glace, océan, lave, géante gazeuse à îles flottantes…).",
+        "- Les planètes envahies de Rethium gardent leur compte à rebours explosif, même sans joueur."
       ]
     },
     {
@@ -651,7 +655,10 @@
         "- /rebirth antimatter <x y z> <g> : charge d'une cuve.",
         "- /rebirth nav planet <planète> : aller directement sur une planète.",
         "- /rebirth nav reset : catalogue de navigation par défaut.",
-        "> Toutes ces commandes demandent le niveau op 2."
+        "> Toutes ces commandes demandent le niveau op 2.",
+        "",
+        "# Se rendre près d'une planète",
+        "- /rebirth nav tp <planète> : téléporte (admin) juste au-dessus de l'atmosphère d'une planète du système en cours."
       ]
     },
     {
@@ -1453,6 +1460,27 @@
       ]
     },
     {
+      "id": "bridge",
+      "category": "Navigation",
+      "title": "Postes de passerelle",
+      "item": "rebirth:bridge_navigation",
+      "text": [
+        "La passerelle se compose de plusieurs postes, à disposer comme sur un grand navire : fauteuil du commandant au centre, pilotage et astrogation devant, postes latéraux en arc, table holographique au milieu.",
+        "",
+        "# Les postes",
+        "- Fauteuil du commandant : clic pour s'asseoir ; assis, la barre d'état montre l'alerte, la vitesse, le cap et le pilote automatique. Accroupi + clic : écran d'état.",
+        "- Poste d'astrogation : liste des astres du système (distance, relèvement). « Cap » engage le pilote automatique : le vaisseau se tourne, accélère puis freine pour s'arrêter en orbite haute. Toucher au poste de pilotage le coupe.",
+        "- Poste des machines : poussée par crans (marche arrière à 100 %), arrêt d'urgence.",
+        "- Poste des capteurs : radar (proue en haut) et liste des contacts avec leur relèvement (bâbord / tribord).",
+        "- Poste des communications : message libre ou message type, envoyé à tout l'équipage et au journal du Meridian.",
+        "- Poste d'alerte : condition verte, jaune ou rouge, annoncée à tout le monde (titre et son).",
+        "- Table holographique : projection du système en cours, planètes à leur place réelle et vaisseau. Clic : système entier, planètes intérieures, abords du vaisseau.",
+        "",
+        "# Pose",
+        "- Chaque poste se pose face à vous : l'opérateur se tient du côté où vous étiez."
+      ]
+    },
+    {
       "id": "prefab_airlock",
       "category": "Portes",
       "title": "Sas préfabriqué",
@@ -1475,7 +1503,15 @@
         "",
         "# Faire un cycle",
         "Posez un panneau de sas dedans (ou contre sa paroi) : un clic ferme un côté, pompe jusqu'à la pression de l'autre côté, ouvre, puis sort la plateforme. Les portes de sas ne s'ouvrent jamais à la main.",
-        "Accroupi + clic main vide sur le cœur de sas (coin bas de l'entrée), en créatif ou opérateur : démonter le sas."
+        "Accroupi + clic main vide sur le cœur de sas (coin bas de l'entrée), en créatif ou opérateur : démonter le sas.",
+        "",
+        "# Sas construit à la main",
+        "- Fermez un volume en pavé (16 blocs de côté au plus) avec des blocs de sas : cadre, coque, plancher, lumière, plateforme.",
+        "- Les six parois doivent être pleines de blocs de sas ; les arêtes et les coins peuvent être autre chose, sauf un coin en bloc de sas (il accueille le cœur).",
+        "- Cliquez une paroi avec une porte de sas : le sas est reconnu et la porte prend toute la paroi, quelle que soit sa taille.",
+        "- Un plancher entièrement en plateformes d'ascenseur devient un ascenseur descendant ; un plafond en plateformes, un ascenseur montant.",
+        "- Un panneau de sas posé à l'intérieur reconnaît aussi le sas au premier clic.",
+        "- Démonté (accroupi + clic sur le cœur), un sas fait main garde ses blocs : les portes sont retirées et les parois rebouchées."
       ]
     },
     {

@@ -253,7 +253,31 @@ def _(n):
     return s
 
 
-NAMES = ["bridge_navigation", "bridge_engines", "bridge_sensors", "bridge_comms", "bridge_tactical", "bridge_command_chair", "bridge_holotable"]
+@recipe("helm")
+def _(n):
+    """Poste de pilotage : pupitre de passerelle, volant de cap sur colonne, manette des gaz, écrans de vol."""
+    s = Spec(n); g = desk(s, "cyan_glow")
+    screen(g, "vol_g", (1.6, 9.6, 5.2), (5.6, 9.6, 9.6), content="graph", **TILT)
+    screen(g, "vol_d", (10.4, 9.6, 5.2), (14.4, 9.6, 9.6), content="grid", **TILT)
+    # colonne et volant (face à l'opérateur, au nord)
+    g.cube("colonne", (6.8, 9, 4), (9.2, 12.5, 6.4), DARK)
+    g.cube("moyeu", (7.2, 11.6, 2.8), (8.8, 13.2, 4), Mat(RAMPS["chrome"], "metal", seams=False))
+    for nm, f, t in (("h", (4.5, 15, 2.6), (11.5, 15.9, 3.4)), ("b", (4.5, 9, 2.6), (11.5, 9.9, 3.4)), ("g", (3.6, 9.9, 2.6), (4.5, 15, 3.4)), ("d", (11.5, 9.9, 2.6), (12.4, 15, 3.4))):
+        g.cube("volant_" + nm, f, t, RUBBER, texkey="volant_hb" if nm in "hb" else "volant_gd")
+    g.cube("rayon_h", (7.6, 13.2, 2.9), (8.4, 15, 3.3), DARK)
+    g.cube("rayon_g", (4.5, 12, 2.9), (7.2, 12.8, 3.3), DARK)
+    g.cube("rayon_d", (8.8, 12, 2.9), (11.5, 12.8, 3.3), DARK)
+    g.cube("glow_volant_repere", (7.5, 15.9, 2.7), (8.5, 16.1, 3.3), glow("amber_glow"))
+    # manette des gaz
+    g.cube("glissiere", (12.4, 9.5, 9.6), (14.4, 10.2, 12.2), DARKER, **TILT)
+    g.cube("manette", (12.9, 10.2, 10.4), (13.9, 12.8, 11.2), Mat(RAMPS["chrome"], "metal", seams=False), **TILT)
+    g.cube("manette_poignee", (12.5, 12.8, 10.1), (14.3, 13.8, 11.5), Mat(RAMPS["red_paint"], "plastic"), **TILT)
+    back_panel(s, 15, "cyan_glow", "graph")
+    s.particle = T + "machine_side"
+    return s
+
+
+NAMES = ["helm", "bridge_navigation", "bridge_engines", "bridge_sensors", "bridge_comms", "bridge_tactical", "bridge_command_chair", "bridge_holotable"]
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")] or NAMES
