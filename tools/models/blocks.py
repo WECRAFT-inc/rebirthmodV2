@@ -906,6 +906,65 @@ def _(n): return radiator3(n, True, n.endswith("_on"))
 @recipe("cooler", "cooler_on")
 def _(n): return radiator3(n, False, n.endswith("_on"))
 
+# ---------------------------------------------------------------- dépressuriseur et convertisseur v3
+@recipe("depressurizer_off", "depressurizer_on")
+def _(n):
+    """Dépressuriseur d'urgence : caisson trapu à cerclage danger, turbine visible sous grille, conduits d'évacuation."""
+    on = n.endswith("_on")
+    s = Spec(n); g = s.g
+    R = GLOWM("red_glow")
+    g.cube("socle", (0, 0, 0), (16, 1.5, 16), DARKER).decal("sides", "hazard", rect=(0, 0, 16, 1.5), **HAZ)
+    body = g.cube("caisson", (1, 1.5, 1), (15, 12, 15), STEEL)
+    body.decal(["east", "west", "south"], "panel", rect=(1, 1, -1, -1), inset=True, screws=True)
+    g.cube("cerclage", (0.6, 10.5, 0.6), (15.4, 12, 15.4), Mat(RAMPS["hazard_yellow"], "painted", wear=0.3, under=RAMPS["dark_metal"]))
+    g.cube("chapeau", (1.5, 12, 1.5), (14.5, 13, 14.5), DARK)
+    # turbine : couronne + pales en croix (tournées de 22,5°) sous la grille
+    g.cylinder("couronne", (8, 13.2, 8), 5.6, 0.6, DARKER, axis="y", segments=4)
+    g.cube("glow_fond" if on else "fond", (3, 13.45, 3), (13, 13.5, 13), R if on else DARKER, faces=("up",), shade=False)
+    for i, a in enumerate((22.5, -22.5)):
+        g.cube(f"pale_{i}", (2.8, 13.5, 7.4), (13.2, 13.9, 8.6), Mat(RAMPS["chrome"], "metal", seams=False), rotation=(0, a, 0), origin=(8, 13.7, 8))
+    g.cube("moyeu", (7, 13.5, 7), (9, 14.4, 9), DARK)
+    for i in range(5):
+        g.cube(f"grille_{i}", (2.5, 14.4, 3.2 + i * 2.3), (13.5, 14.8, 3.7 + i * 2.3), DARK, texkey="grille_dep")
+    # façade : bouche d'évacuation, voyant, poignée de purge
+    g.cube("bouche_cadre", (3, 3, 0.4), (13, 9.5, 1), DARKER)
+    for i in range(4):
+        g.cube(f"volet_{i}", (3.5, 3.6 + i * 1.5, 0.2), (12.5, 4.3 + i * 1.5, 0.8), DARK, texkey="volet_dep", rotation=(22.5, 0, 0), origin=(8, 3.9 + i * 1.5, 0.5))
+    g.cube("glow_coeur" if on else "coeur", (3.5, 3.3, 0.95), (12.5, 9.2, 1), R if on else DARKER, faces=("north",), shade=False)
+    g.cube("glow_voyant" if on else "voyant", (13.4, 9, 0.6), (14.4, 10, 1), R if on else DARKER)
+    g.cube("purge", (1.6, 4, 0.2), (2.6, 8, 1), Mat(RAMPS["red_paint"], "plastic"))
+    for i, x in enumerate((0, 15)):
+        g.cube(f"conduit_{i}", (x, 4, 5), (x + 1, 9, 11), DARK, texkey="conduit_dep").decal("east" if x else "west", "vent", rect=(0, 0, 6, 5), dir="h", step=2)
+    s.particle = T + "depressurizer_" + ("on" if on else "off")
+    return s
+
+@recipe("fe_converter")
+def _(n):
+    """Convertisseur d'énergie : armoire électrique jaune, porte vitrée sur barres de cuivre, cadrans, écran FE, sectionneur."""
+    s = Spec(n); g = s.g
+    Y = Mat(RAMPS["hazard_yellow"], "painted", wear=0.25, under=RAMPS["dark_metal"])
+    g.cube("dos", (1, 0, 14), (15, 16, 16), DARKER)
+    g.cube("socle", (1, 0, 6.5), (15, 1, 14), DARKER).decal("north", "hazard", rect=(0, 0, 14, 1), **HAZ)
+    b = g.cube("armoire", (1.5, 1, 7.5), (14.5, 15, 14), Y)
+    b.decal(["east", "west"], "vent", rect=(1, 2, -1, 4), dir="h", step=2)
+    g.cube("porte", (2, 1.5, 7), (10.5, 14.5, 7.5), Y).decal("north", "panel", rect=(1, 1, -1, -1), inset=True, screws=False)
+    g.cube("fond_barres", (3, 6, 6.95), (9.5, 13.5, 7), DARKER, faces=("north",))
+    g.cube("grille_porte", (3, 6, 6.8), (9.5, 6.5, 7), DARK); g.cube("grille_porte2", (3, 13, 6.8), (9.5, 13.5, 7), DARK)
+    for i, x in enumerate((3.8, 5.8, 7.8)):
+        g.cube(f"barre_{i}", (x, 6.5, 6.85), (x + 0.8, 13, 6.95), COPPER, faces=("north",), texkey="barre_cu")
+    g.cube("poignee", (9.2, 3.5, 6.5), (9.9, 5.5, 7), RUBBER)
+    sc = g.cube("glow_ecran", (11, 11, 7.45), (14, 14, 7.5), GLOWM("amber_glow"), faces=("north",), shade=False)
+    sc.decal("north", "text", rect=(0, 1, 3, 1), text="FE", color=RAMPS["amber_glow"][4], glow=True)
+    for i, y in enumerate((6.5, 2.5)):
+        c = g.cube(f"cadran_{i}", (11, y, 7.1), (14, y + 3, 7.5), DARKER, texkey="cadran_fe")
+        c.decal("north", "gauge", rect=(0, 0, 3, 3), ramp=RAMPS["amber_glow"])
+    g.cube("sectionneur", (14.5, 9, 9), (15.5, 12, 10), DARK)
+    g.cube("sectionneur_levier", (15.2, 11.5, 9.2), (16, 13.5, 9.8), Mat(RAMPS["red_paint"], "plastic"))
+    for i, x in enumerate((3, 6.5, 10)):
+        g.pipe(f"cable_{i}", [(x + 1, 15, 11), (x + 1, 16, 11), (x + 1, 16, 15)], 1.2, RUBBER)
+    s.particle = T + "fe_converter_side"
+    return s
+
 def build(name):
     return RECIPES[name](name)
 
