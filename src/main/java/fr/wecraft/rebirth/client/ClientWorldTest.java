@@ -189,9 +189,10 @@ public final class ClientWorldTest {
                 // (CI lente), les tronçons se construisent tard : on revient sur le sas et on attend.
                 server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 910.5, 119, 695.5, 135.0F, 18.0F));
             }
-            case 590 -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
-            case 596 -> capture(mc, "21_inventory");
-            case 598 -> mc.setScreen(null);
+            case 588 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.SURVIVAL));
+            case 592 -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            case 597 -> capture(mc, "21_inventory");
+            case 599 -> mc.setScreen(null);
             case 604 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) mc.stop(); }
             case 700 -> capture(mc, "19_airlock_late");
             case 710 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 900.0, 116, 621.5, 180.0F, 5.0F));
