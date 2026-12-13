@@ -1502,7 +1502,7 @@
         "- Dehors (vide ou air irrespirable) : régulation thermique et communications, ≈ 25 min.",
         "- Lampe de casque (touche V) : vraie lumière devant le casque, visible des autres joueurs.",
         "- Recharge : compresseur LIFEPACK (≈ 10 s), ou lentement dans une pièce respirable.",
-        "- Batterie vide dehors : plus de régulation, le froid gagne."
+        "- Batterie vide dehors : plus de régulation (le froid gagne), plus de communications (appels coupés)."
       ]
     },
     {
@@ -1527,7 +1527,8 @@
         "- Jauges Rebirth à droite de la barre d'outils : faim, O₂ de la combinaison, batterie, lifepack, ergol, souffle, armure. La barre d'expérience est retirée.",
         "- La barre d'outils se cache après quelques secondes et revient dès qu'on change d'objet ou qu'on fait défiler.",
         "- /interface : déplacer les jauges et le panneau d'environnement à la souris, revenir aux jauges classiques, garder la barre d'outils visible.",
-        "- Dans le vide, les sons ne portent plus : on n'entend que ce qu'on touche."
+        "- Inventaire, établi, coffres et infobulles aux couleurs du vaisseau (désactivable dans /interface).",
+        "- Dans le vide, les sons ne portent plus et deviennent sourds : on n'entend que ce qu'on touche."
       ]
     },
     {
