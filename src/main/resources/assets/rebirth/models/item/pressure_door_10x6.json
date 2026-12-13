@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "rebirth:item/pressure_door"
+    "layer0": "rebirth:item/pressure_door_10x6"
   }
 }
