@@ -185,10 +185,11 @@ public final class ClientWorldTest {
                 RebirthMod.LOGGER.info("REBIRTH_STATE asteroids belts={} system={} drawn={} why={} pos={}", AsteroidBelts.count(), fr.wecraft.rebirth.nav.ClientPlanets.current.system(), AsteroidBelts.lastDrawn, AsteroidBelts.lastWhy, mc.player.position());
             }
             case 584 -> {
-                // Avec Iris + Sodium (CI lente), les tronçons se construisent tard : on revient sur le sas et on attend.
-                if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { mc.stop(); return; }
+                // Retour près du point de départ (l'arrêt du serveur intégré traîne loin de l'origine). Avec Iris + Sodium
+                // (CI lente), les tronçons se construisent tard : on revient sur le sas et on attend.
                 server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 910.5, 119, 695.5, 135.0F, 18.0F));
             }
+            case 600 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) mc.stop(); }
             case 700 -> capture(mc, "19_airlock_late");
             case 710 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 900.0, 116, 621.5, 180.0F, 5.0F));
             case 840 -> capture(mc, "20_doors_late");

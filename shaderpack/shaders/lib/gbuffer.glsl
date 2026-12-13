@@ -89,7 +89,7 @@ vec3 lighting(vec3 albedo, vec3 n, vec2 lm, float emissive) {
     float s = sin(sunAngle * 6.2831853);
     float dayF = smoothstep(-0.06, 0.08, s);
     float low = 1.0 - smoothstep(0.0, 0.35, abs(s));
-    vec3 sunCol = vec3(1.0, 0.93, 0.84) * 1.7;
+    vec3 sunCol = vec3(1.0, 0.93, 0.84) * 1.5;
     sunCol = mix(sunCol, vec3(1.0, 0.55, 0.28) * 1.5, low * dayF);
     vec3 moonCol = vec3(0.22, 0.30, 0.48) * 0.22;
     vec3 directCol = mix(moonCol, sunCol, dayF) * (1.0 - rainStrength * 0.85);
