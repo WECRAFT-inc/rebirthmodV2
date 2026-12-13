@@ -79,6 +79,10 @@ public class AirlockGateItem extends Item {
     public void appendHoverText(ItemStack st, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.literal("À poser sur " + type.where() + " : clic sur la paroi.").withStyle(ChatFormatting.GRAY));
         tip.add(Component.literal("Marche aussi sur un sas construit à la main (pavé fermé de blocs de sas) : la porte prend toute la paroi.").withStyle(ChatFormatting.DARK_GRAY));
-        if (type.lift()) tip.add(Component.literal("Ajoute une plateforme qui emporte joueurs et véhicules.").withStyle(ChatFormatting.DARK_GRAY));
+        if (type.lift()) {
+            tip.add(Component.literal("Ajoute une plateforme qui emporte joueurs et véhicules.").withStyle(ChatFormatting.DARK_GRAY));
+            tip.add(Component.literal("Cliquez n'importe quelle paroi : la plateforme part du plancher, la trappe s'ouvre en " + (type == GateType.LIFT_UP ? "haut" : "bas") + ".").withStyle(ChatFormatting.DARK_GRAY));
+            tip.add(Component.literal("Recliquez le sas avec une porte d'ascenseur pour changer de sens (montant ↔ descendant).").withStyle(ChatFormatting.DARK_GRAY));
+        }
     }
 }

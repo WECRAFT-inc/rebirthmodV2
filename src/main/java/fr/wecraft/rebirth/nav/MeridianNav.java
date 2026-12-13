@@ -72,6 +72,7 @@ public final class MeridianNav {
         ship.addProperty("speed", Math.round(ShipMotion.speed() * 10) / 10.0);
         o.add("ship", ship);
         o.addProperty("t", Math.round(Navigation.time() * 10) / 10.0);
+        o.addProperty("tf", NavClock.factor);
         return o;
     }
 

@@ -658,7 +658,14 @@
         "> Toutes ces commandes demandent le niveau op 2.",
         "",
         "# Se rendre près d'une planète",
-        "- /rebirth nav tp <planète> : téléporte (admin) juste au-dessus de l'atmosphère d'une planète du système en cours."
+        "- /rebirth nav tp <planète> : téléporte (admin) juste au-dessus de l'atmosphère d'une planète du système en cours.",
+        "",
+        "# Temps des astres",
+        "- /rebirth temps : état de l'horloge des planètes (orbites, rotation, ciel).",
+        "- /rebirth temps vitesse <facteur> : 3600 = une heure par seconde ; 0 fige ; négatif remonte le temps.",
+        "- /rebirth temps avance <heures> : saute en avant (ou en arrière).",
+        "- /rebirth temps normal / pause.",
+        "- Tout suit : planètes dans l'espace, ciel vu depuis une planète, table holographique et cartes de la console."
       ]
     },
     {
@@ -1511,7 +1518,11 @@
         "- Cliquez une paroi avec une porte de sas : le sas est reconnu et la porte prend toute la paroi, quelle que soit sa taille.",
         "- Un plancher entièrement en plateformes d'ascenseur devient un ascenseur descendant ; un plafond en plateformes, un ascenseur montant.",
         "- Un panneau de sas posé à l'intérieur reconnaît aussi le sas au premier clic.",
-        "- Démonté (accroupi + clic sur le cœur), un sas fait main garde ses blocs : les portes sont retirées et les parois rebouchées."
+        "- Démonté (accroupi + clic sur le cœur), un sas fait main garde ses blocs : les portes sont retirées et les parois rebouchées.",
+        "",
+        "# Sens de l'ascenseur",
+        "- La plateforme part toujours du plancher. La porte d'ascenseur choisit le sens de départ : montant (trappe au plafond) ou descendant (trappe au plancher), quelle que soit la paroi cliquée.",
+        "- Recliquez le sas avec une porte d'ascenseur pour changer de sens : la trappe passe du plafond au plancher ou l'inverse (plateforme rentrée)."
       ]
     },
     {

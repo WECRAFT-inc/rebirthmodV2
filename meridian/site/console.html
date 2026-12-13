@@ -1444,6 +1444,8 @@ function mapSet(key, svg, cx, cy, w) {
 }
 let MAPRAF = 0;
 const mapRender = () => { if (!MAPRAF) MAPRAF = requestAnimationFrame(() => { MAPRAF = 0; render(); }); };
+/* Horloge des astres accélérée (/rebirth temps) : la carte stellaire suit le mouvement des planètes. */
+setInterval(() => { try { if (ui.page === "starmap" && V && V.nav && isFinite(V.nav.tf) && V.nav.tf !== 1 && V.nav.tf !== 0) mapRender(); } catch (e) {} }, 1000);
 function mapZoomAt(box, f, px, py) {
   const svg = box.querySelector("svg"); if (!svg) return;
   const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
