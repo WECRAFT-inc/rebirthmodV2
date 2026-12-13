@@ -74,6 +74,7 @@ public class RebirthClient {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.sound.AlarmVolume::onClientCommands);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.emote.ClientEmotes::onRenderHand);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent e) -> {
+            e.register(ClientSuit.LAMP_KEY);
             e.register(MANUAL_KEY); e.register(MENU_KEY); e.register(ADMIN_KEY); e.register(ACCEPT_KEY);
             e.register(SALUTE_KEY); e.register(ATTENTION_KEY); e.register(MARCH_KEY);
         });
@@ -94,6 +95,8 @@ public class RebirthClient {
             Minecraft mc = Minecraft.getInstance();
             fr.wecraft.rebirth.client.screen.ClientScreens.tick();
             ClientAirlock.tick();
+            ClientSuit.tick();
+            RebirthHud.tick();
             HyperspaceSounds.tick();
             fr.wecraft.rebirth.client.emote.ClientEmotes.tick();
             while (SALUTE_KEY.consumeClick()) if (mc.screen == null && mc.player != null) mc.player.connection.sendCommand("geste salut");
@@ -113,7 +116,11 @@ public class RebirthClient {
         NeoForge.EVENT_BUS.addListener(RebirthClient::spaceFog);
         NeoForge.EVENT_BUS.addListener(ClientAirlock::preview);
         NeoForge.EVENT_BUS.addListener(RebirthVisuals::onRender);
+        NeoForge.EVENT_BUS.addListener(RebirthHud::onLayerPre);
+        NeoForge.EVENT_BUS.addListener(RebirthHud::onLayerPost);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent e) -> RebirthHud.wake());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+            ClientSuit.clear();
             ClientHyperspace.clear();
             fr.wecraft.rebirth.safeline.ClientSafelines.clear();
             fr.wecraft.rebirth.client.screen.ClientScreens.clear();
@@ -140,6 +147,7 @@ public class RebirthClient {
 
     private static void registerLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(RebirthMod.id("environment_hud"), new EnvironmentHud());
+        event.registerAboveAll(RebirthMod.id("gauges"), new RebirthHud());
         event.registerAboveAll(RebirthMod.id("hyperspace_timer"), new HyperspaceHud());
         event.registerAboveAll(RebirthMod.id("star_hazard"), new StarHud());
     }

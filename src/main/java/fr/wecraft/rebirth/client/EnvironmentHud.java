@@ -62,7 +62,11 @@ public class EnvironmentHud implements LayeredDraw.Layer {
 
         int width = 0;
         for (Component c : lines) width = Math.max(width, font.width(c));
-        g.fill(x - 3, y - 3, x + width + 3, y + lines.length * lh, 0x90000000);
+        int pw = width + 10, ph = lines.length * lh + 6;
+        double ax = RebirthClientConfig.SPEC.isLoaded() ? RebirthClientConfig.ALERTS_X.get() : 0, ay = RebirthClientConfig.SPEC.isLoaded() ? RebirthClientConfig.ALERTS_Y.get() : 0;
+        int px = (int) Math.round(ax * (g.guiWidth() - pw)), py = (int) Math.round(ay * (g.guiHeight() - ph));
+        x = px + 6; y = py + 4;
+        RebirthHud.panel(g, px, py, pw, ph);
         for (int i = 0; i < lines.length; i++) {
             g.drawString(font, lines[i], x, y + i * lh, colors[i], true);
         }

@@ -40,11 +40,7 @@ void main() {
     float dist = length(viewPos);
     bool sky = depth >= 1.0;
 
-    // Bordure du champ de vision : fondu vers la couleur du brouillard
-    if (!sky) {
-        float edge = smoothstep(far * 0.75, far, dist);
-        col = mix(col, toLinear(fogColor), edge);
-    }
+    // Pas de brouillard de bordure : dans l'espace, planètes et astres sont dessinés bien au-delà du champ de vision.
     // Sous l'eau : absorption bleu-vert
     if (isEyeInWater == 1) {
         float d = sky ? 48.0 : min(dist, 48.0);

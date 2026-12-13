@@ -24,7 +24,7 @@ public final class Gear {
 
     public static final class Store extends ItemStackHandler implements INBTSerializable<CompoundTag> {
         public Store() { super(2); }
-        @Override public boolean isItemValid(int slot, ItemStack s) { return slot == CHIP ? s.getItem() instanceof ChipItem : s.getItem() instanceof LifepackItem; }
+        @Override public boolean isItemValid(int slot, ItemStack s) { return slot == CHIP ? s.getItem() instanceof ChipItem : s.getItem() instanceof LifepackItem || s.getItem() instanceof fr.wecraft.rebirth.suit.JetpackItem; }
         @Override public int getSlotLimit(int slot) { return 1; }
         @Override public CompoundTag serializeNBT(HolderLookup.Provider r) { return super.serializeNBT(r); }
         @Override public void deserializeNBT(HolderLookup.Provider r, CompoundTag t) { super.deserializeNBT(r, t); }

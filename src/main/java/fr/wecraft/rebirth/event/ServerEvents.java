@@ -38,6 +38,7 @@ public class ServerEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             GravityField.updatePlayer(player);
             if (player.tickCount % 20 == 0) LifeSupport.tickPlayer(player);
+            fr.wecraft.rebirth.suit.Suit.tickLamp(player);
         }
     }
 
@@ -80,7 +81,15 @@ public class ServerEvents {
     }
 
     @SubscribeEvent
+    public void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof ServerPlayer other && event.getEntity() instanceof ServerPlayer me)
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(me, new fr.wecraft.rebirth.suit.SuitPayloads.State(other.getId(),
+                    fr.wecraft.rebirth.suit.Suit.lampOn(other), fr.wecraft.rebirth.suit.Jetpack.worn(other), fr.wecraft.rebirth.suit.Suit.thrusting(other)));
+    }
+
+    @SubscribeEvent
     public void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp) fr.wecraft.rebirth.suit.Suit.logout(sp);
         if (event.getEntity() instanceof ServerPlayer player) {
             LifeSupport.clear(player);
             fr.wecraft.rebirth.safeline.Safeline.onLeave(player);

@@ -52,6 +52,11 @@ public final class LifeSupport {
             else lifepack = LifepackItem.breathe(player, rate);
         }
 
+        // Batterie de la combinaison : régulation thermique, communications, lampe
+        boolean suitPowered = fr.wecraft.rebirth.suit.Suit.tickPower(player, suit, bad, env.compartment() != null && !bad);
+        if (suit && bad && !suitPowered && !exempt && player.isAlive()) temperatureEffects(player, -40);
+        fr.wecraft.rebirth.suit.Suit.syncIfChanged(player);
+
         // Respiration : consomme l'O2 du compartiment (ou du lifepack) et rejette du CO2 dans la pièce
         Compartment c = env.compartment();
         if (c != null && player.isAlive()) {

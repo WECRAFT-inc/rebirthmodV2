@@ -72,8 +72,12 @@ public class SpaceSkyEffects extends DimensionSpecialEffects {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-        if (HyperspaceVideo.update(ClientHyperspace.elapsed())) {
-            renderTunnel(modelViewMatrix, ClientHyperspace.axis());
+        long ht = ClientHyperspace.elapsed();
+        if (ClientHyperspace.phase(ht) != ClientHyperspace.Phase.NONE) {
+            // Les étoiles s'étirent puis le tunnel prend le relais (et l'inverse à l'arrivée)
+            float k = HyperspaceTunnel.intensity(ht);
+            if (k < 1) renderStars(modelViewMatrix);
+            HyperspaceTunnel.render(modelViewMatrix, ClientHyperspace.axis(), ht);
         } else {
             // Meridian mobile : le ciel étoilé tourne avec l'univers quand le vaisseau vire
             Matrix4f mv = new Matrix4f(modelViewMatrix);

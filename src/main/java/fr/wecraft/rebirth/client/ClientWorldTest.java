@@ -141,7 +141,57 @@ public final class ClientWorldTest {
                 else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL visuals active={} failed={}", RebirthVisuals.active(), RebirthVisuals.failed());
                 RebirthVisuals.forceForTest(-1);
             }
-            case 470 -> mc.stop();
+            case 470 -> {
+                // Tunnel d'hyperespace (faux saut côté client, en pleine boucle) et jauges Rebirth
+                fr.wecraft.rebirth.space.ClientHyperspace.update(new fr.wecraft.rebirth.space.HyperspacePayload(true, 60, 12000, net.minecraft.core.Direction.SOUTH));
+                mc.player.setYRot(0f); mc.player.setXRot(-10f);
+            }
+            case 478 -> capture(mc, "16_hyperspace");
+            case 480 -> {
+                fr.wecraft.rebirth.space.ClientHyperspace.clear();
+                server.execute(() -> {
+                    var sp = server.getPlayerList().getPlayers().get(0);
+                    sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.EVA_HELMET.get()));
+                    sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.EVA_SUIT.get()));
+                    sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.EVA_LEGGINGS.get()));
+                    sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.EVA_BOOTS.get()));
+                    var jp = new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.JETPACK.get());
+                    fr.wecraft.rebirth.suit.JetpackItem.setFuel(jp, 5000);
+                    fr.wecraft.rebirth.health.Gear.of(sp).setStackInSlot(fr.wecraft.rebirth.health.Gear.LIFEPACK, jp);
+                    sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                    fr.wecraft.rebirth.suit.Suit.toggleLamp(sp);
+                });
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+            }
+            case 492 -> {
+                capture(mc, "17_suit_hud");
+                var look = ClientSuit.look(mc.player);
+                if (look.jetpack() && look.lamp()) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK suit");
+                else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL suit jetpack={} lamp={}", look.jetpack(), look.lamp());
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            }
+            case 494 -> server.execute(() -> {
+                // Ceinture principale du Système solaire : r ≈ 72 000 × 2,7^0,6 blocs de l'étoile
+                ServerPlayer pl = server.getPlayerList().getPlayers().get(0);
+                pl.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                pl.getAbilities().flying = true;
+                pl.onUpdateAbilities();
+                fr.wecraft.rebirth.nav.ShipMotion.reset();
+                pl.teleportTo(server.overworld(), 0.5, 100.0, -57600 + 72000 * Math.pow(2.7, 0.6), 90f, 5f);
+            });
+            case 510 -> {
+                capture(mc, "18_asteroids");
+                RebirthMod.LOGGER.info("REBIRTH_STATE asteroids belts={} system={}", AsteroidBelts.count(), fr.wecraft.rebirth.nav.ClientPlanets.current.system());
+            }
+            case 514 -> {
+                // Avec Iris + Sodium (CI lente), les tronçons se construisent tard : on revient sur le sas et on attend.
+                if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { mc.stop(); return; }
+                server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 910.5, 119, 695.5, 135.0F, 18.0F));
+            }
+            case 640 -> capture(mc, "19_airlock_late");
+            case 650 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 900.0, 116, 621.5, 180.0F, 5.0F));
+            case 780 -> capture(mc, "20_doors_late");
+            case 790 -> mc.stop();
             default -> {}
         }
     }

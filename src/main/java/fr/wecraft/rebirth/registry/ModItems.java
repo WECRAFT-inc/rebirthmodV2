@@ -48,6 +48,7 @@ public final class ModItems {
     public static final DeferredItem<fr.wecraft.rebirth.item.ManualItem> MANUAL = ITEMS.registerItem("manual", p -> new fr.wecraft.rebirth.item.ManualItem(p.stacksTo(1)));
     public static final DeferredItem<GasCylinderItem> GAS_CYLINDER = ITEMS.registerItem("gas_cylinder", p -> new GasCylinderItem(p.stacksTo(1)));
     public static final DeferredItem<CryoBottleItem> CRYO_BOTTLE = ITEMS.registerItem("cryo_bottle", p -> new CryoBottleItem(p.stacksTo(1)));
+    public static final DeferredItem<fr.wecraft.rebirth.suit.JetpackItem> JETPACK = ITEMS.registerItem("jetpack", p -> new fr.wecraft.rebirth.suit.JetpackItem(p.stacksTo(1)));
     public static final DeferredItem<LifepackItem> LIFEPACK = ITEMS.registerItem("lifepack", p -> new LifepackItem(p.stacksTo(1)));
 
     public static final DeferredItem<BlockItem> SAFELINE_ANCHOR = ITEMS.registerSimpleBlockItem("safeline_anchor", ModBlocks.SAFELINE_ANCHOR);

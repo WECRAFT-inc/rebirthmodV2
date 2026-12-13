@@ -586,5 +586,7 @@
   "item.rebirth.airlock_gate_ramp": "Airlock Ramp",
   "item.rebirth.airlock_gate_lift_up": "Airlock Lift (up)",
   "item.rebirth.airlock_gate_lift_down": "Airlock Lift (down)",
-  "rebirth.configuration.visuals": "Visual effects"
+  "rebirth.configuration.visuals": "Visual effects",
+  "item.rebirth.jetpack": "Rebirth Jetpack",
+  "key.rebirth.lamp": "Helmet lamp"
 }

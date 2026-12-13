@@ -121,5 +121,41 @@ public final class SuitGear {
         }
     }
 
+    private static final List<Piece> JETPACK = new ArrayList<>(), LAMP = new ArrayList<>(), FLAME = new ArrayList<>();
+    static {
+        // Jetpack : deux tuyères sous un carénage, par-dessus le sac
+        add(JETPACK, P.BODY, PDARK, -4.2f, 0.5f, 4.2f, 4.2f, 9.5f, 6.4f);                      // plaque dorsale
+        for (int s = -1; s <= 1; s += 2) {
+            float x0 = s < 0 ? -4.6f : 1.2f, x1 = s < 0 ? -1.2f : 4.6f;
+            add(JETPACK, P.BODY, CHROME, x0, 0.0f, 6.4f, x1, 9.0f, 9.6f);                      // réservoirs
+            add(JETPACK, P.BODY, ORANGE, x0 - 0.1f, 2.0f, 6.3f, x1 + 0.1f, 2.8f, 9.7f);        // bandes
+            add(JETPACK, P.BODY, DARK, x0 + 0.5f, 9.0f, 6.9f, x1 - 0.5f, 11.2f, 9.1f);          // tuyères
+            add(JETPACK, P.BODY, BLACK, x0 + 0.9f, 11.2f, 7.3f, x1 - 0.9f, 11.5f, 8.7f);
+            add(FLAME, P.BODY, AMBER, x0 + 1.0f, 11.5f, 7.4f, x1 - 1.0f, 15.5f, 8.6f, new float[] {1f, 0.7f, 0.3f}, true);
+            add(FLAME, P.BODY, AMBER, x0 + 1.4f, 15.5f, 7.7f, x1 - 1.4f, 18.0f, 8.3f, new float[] {0.5f, 0.8f, 1f}, true);
+        }
+        add(JETPACK, P.BODY, SCREEN, -1.0f, 1.5f, 9.6f, 1.0f, 3.5f, 9.8f, null, true);
+        // Lampe de casque, sur le côté droit
+        add(LAMP, P.HEAD, DARK, -6.4f, -7.4f, -3.6f, -5.0f, -5.0f, 0.2f);
+        add(LAMP, P.HEAD, AMBER, -6.3f, -7.1f, -3.8f, -5.1f, -5.3f, -3.6f, new float[] {1f, 0.98f, 0.85f}, true);
+    }
+
+    /** Jetpack (et sa flamme pendant la poussée) et lampe de casque allumée, visibles de tous. */
+    public static void renderExtras(PoseStack pose, MultiBufferSource buffers, int light, HumanoidModel<?> m, boolean lamp, boolean jet, boolean thrust, float age) {
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(ATLAS));
+        List<Piece> l = new ArrayList<>();
+        if (jet) { l.addAll(JETPACK); if (thrust && ((int) (age * 3)) % 2 == 0 || thrust) l.addAll(FLAME); }
+        if (lamp) l.addAll(LAMP);
+        for (Piece pc : l) {
+            ModelPart part = pc.part == P.HEAD ? m.head : m.body;
+            pose.pushPose();
+            part.translateAndRotate(pose);
+            pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
+            BoxModel.El e = pc.el;
+            GiantRenderer.box(vc, pose.last(), e, e.glow ? LightTexture.FULL_BRIGHT : light, e.color[0], e.color[1], e.color[2]);
+            pose.popPose();
+        }
+    }
+
     private SuitGear() {}
 }

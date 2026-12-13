@@ -61,7 +61,14 @@ public final class AlarmVolume {
 
     public static void onPlaySound(PlaySoundEvent e) {
         SoundInstance s = e.getSound();
-        if (s == null || !isAlarm(s.getLocation())) return;
+        if (s == null) return;
+        // Dans le vide (ou presque), les sons ne portent plus : seul ce qui touche la combinaison s'entend.
+        float m = fr.wecraft.rebirth.client.RebirthHud.muffle(s);
+        if (m < 0.999f) {
+            s = s instanceof TickableSoundInstance t ? new TickScaled(t, m) : new Scaled(s, m);
+            e.setSound(s);
+        }
+        if (!isAlarm(s.getLocation())) return;
         float v = get();
         if (v <= 0.001f) { e.setSound(null); return; }
         if (v >= 0.999f) return;
@@ -72,6 +79,12 @@ public final class AlarmVolume {
         e.getDispatcher().register(net.minecraft.commands.Commands.literal("alarmes").executes(c -> {
             Minecraft mc = Minecraft.getInstance();
             mc.tell(() -> mc.setScreen(new AlarmVolumeScreen(null)));
+            return 1;
+        }));
+        // /interface : jauges, positions, barre d'outils escamotable
+        e.getDispatcher().register(net.minecraft.commands.Commands.literal("interface").executes(c -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.tell(() -> mc.setScreen(new fr.wecraft.rebirth.client.HudLayoutScreen()));
             return 1;
         }));
         // /effets [0|1|2] : effets visuels Rebirth (aucun, légers, complets)

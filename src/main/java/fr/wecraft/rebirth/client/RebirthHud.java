@@ -1,0 +1,193 @@
+package fr.wecraft.rebirth.client;
+
+import fr.wecraft.rebirth.RebirthMod;
+import fr.wecraft.rebirth.item.EvaSuitItem;
+import fr.wecraft.rebirth.item.LifepackItem;
+import fr.wecraft.rebirth.suit.Jetpack;
+import fr.wecraft.rebirth.suit.JetpackItem;
+import fr.wecraft.rebirth.suit.Suit;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Interface Rebirth : jauges de survie (faim, O₂, batterie de combinaison, ergol du jetpack, armure) dans un panneau
+ * sobre, barre d'expérience retirée, barre d'outils qui se cache toute seule et revient dès qu'on s'en sert.
+ * Positions et options : /interface.
+ */
+public final class RebirthHud implements LayeredDraw.Layer {
+    public static final int PANEL = 0xC0081016, EDGE = 0xFF2FA9B8, TEXT = 0xFFD8E6EE, DIM = 0xFF7F95A0;
+    private static final int BAR_W = 70;
+
+    /* ------------------------------------------------------------ barre d'outils escamotable */
+
+    private static int lastSlot = -1;
+    private static ItemStack lastItem = ItemStack.EMPTY;
+    private static long lastActive;
+    private static float hide, prevHide;
+
+    public static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        Player p = mc.player;
+        if (p == null) return;
+        long now = p.tickCount;
+        ItemStack held = p.getMainHandItem();
+        if (p.getInventory().selected != lastSlot || !ItemStack.isSameItem(held, lastItem) || mc.screen != null || p.isUsingItem()) {
+            lastActive = now;
+            lastSlot = p.getInventory().selected;
+            lastItem = held.copy();
+        }
+        prevHide = hide;
+        boolean want = autohide() && now - lastActive > 80;
+        hide = Math.max(0, Math.min(1, hide + (want ? 0.08f : -0.25f)));
+    }
+
+    public static void wake() { if (Minecraft.getInstance().player != null) lastActive = Minecraft.getInstance().player.tickCount; }
+
+    static boolean autohide() { return !RebirthClientConfig.SPEC.isLoaded() || RebirthClientConfig.HOTBAR_AUTOHIDE.get(); }
+    static boolean rebirthGauges() { return !RebirthClientConfig.SPEC.isLoaded() || RebirthClientConfig.HUD_REBIRTH.get(); }
+
+    /** Décalage vertical de la barre d'outils (px). */
+    static float hotbarOffset(float partial) {
+        float h = prevHide + (hide - prevHide) * partial;
+        h = h * h * (3 - 2 * h);
+        return h * 34;
+    }
+
+    private static final ResourceLocation BODY = RebirthMod.id("body");
+
+    public static void onLayerPre(RenderGuiLayerEvent.Pre e) {
+        ResourceLocation n = e.getName();
+        if (n.equals(VanillaGuiLayers.EXPERIENCE_BAR) || n.equals(VanillaGuiLayers.EXPERIENCE_LEVEL)) { e.setCanceled(true); return; }
+        if (rebirthGauges() && (n.equals(VanillaGuiLayers.FOOD_LEVEL) || n.equals(VanillaGuiLayers.ARMOR_LEVEL) || n.equals(VanillaGuiLayers.AIR_LEVEL))) {
+            e.setCanceled(true);
+            return;
+        }
+        if (slides(n)) {
+            e.getGuiGraphics().pose().pushPose();
+            e.getGuiGraphics().pose().translate(0, hotbarOffset(e.getPartialTick().getGameTimeDeltaPartialTick(false)), 0);
+        }
+    }
+
+    public static void onLayerPost(RenderGuiLayerEvent.Post e) {
+        if (slides(e.getName())) e.getGuiGraphics().pose().popPose();
+    }
+
+    private static boolean slides(ResourceLocation n) {
+        return n.equals(VanillaGuiLayers.HOTBAR) || n.equals(VanillaGuiLayers.PLAYER_HEALTH) || n.equals(VanillaGuiLayers.FOOD_LEVEL)
+                || n.equals(VanillaGuiLayers.ARMOR_LEVEL) || n.equals(VanillaGuiLayers.AIR_LEVEL) || n.equals(BODY);
+    }
+
+    /* ------------------------------------------------------------ jauges */
+
+    record Gauge(String label, double f, int color, String value) {}
+
+    static List<Gauge> gauges(Player p) {
+        List<Gauge> l = new ArrayList<>();
+        boolean survival = Minecraft.getInstance().gameMode != null && Minecraft.getInstance().gameMode.canHurtPlayer();
+        if (survival) l.add(new Gauge("FAIM", p.getFoodData().getFoodLevel() / 20.0, 0xFFE0A030, Integer.toString(p.getFoodData().getFoodLevel())));
+        ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
+        boolean suit = EvaSuitItem.fullSuit(p);
+        if (EvaSuitItem.isTank(chest)) {
+            double o = LifepackItem.oxygen(chest) / EvaSuitItem.capacity();
+            l.add(new Gauge("O₂ COMBI", o, o < 0.2 ? 0xFFFF5050 : 0xFF50C8FF, Math.round(o * 100) + " %"));
+            double pw = Suit.power(chest);
+            l.add(new Gauge("BATTERIE", pw, pw < 0.15 ? 0xFFFF5050 : 0xFF7CF07C, Math.round(pw * 100) + " %" + (suit ? "" : " ·")));
+        }
+        ItemStack back = fr.wecraft.rebirth.health.Gear.lifepack(p);
+        if (back.getItem() instanceof LifepackItem) {
+            double o = LifepackItem.oxygen(back) / LifepackItem.capacity();
+            l.add(new Gauge("LIFEPACK", o, 0xFF50C8FF, Math.round(o * 100) + " %"));
+        }
+        ItemStack jp = Jetpack.stack(p);
+        if (!jp.isEmpty()) {
+            double f = JetpackItem.fuel(jp) / JetpackItem.CAPACITY;
+            l.add(new Gauge("ERGOL", f, 0xFFFF9A30, Math.round(f * 100) + " %"));
+        }
+        if (p.isUnderWater() || p.getAirSupply() < p.getMaxAirSupply())
+            l.add(new Gauge("SOUFFLE", Math.max(0, p.getAirSupply()) / (double) p.getMaxAirSupply(), 0xFFA0E0FF, ""));
+        int armor = p.getArmorValue();
+        if (survival && armor > 0) l.add(new Gauge("ARMURE", armor / 20.0, 0xFFB8C4D0, Integer.toString(armor)));
+        return l;
+    }
+
+    /** Taille du panneau de jauges. */
+    static int[] size(Font font, int n) {
+        return new int[]{BAR_W + 62, Math.max(1, n) * 11 + 6};
+    }
+
+    static int[] pos(int sw, int sh, int w, int h) {
+        double gx = RebirthClientConfig.SPEC.isLoaded() ? RebirthClientConfig.GAUGES_X.get() : -1, gy = RebirthClientConfig.SPEC.isLoaded() ? RebirthClientConfig.GAUGES_Y.get() : -1;
+        if (gx < 0 || gy < 0) return new int[]{Math.min(sw - w - 4, sw / 2 + 96), sh - h - 3};
+        return new int[]{(int) Math.round(gx * (sw - w)), (int) Math.round(gy * (sh - h))};
+    }
+
+    @Override
+    public void render(GuiGraphics g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!rebirthGauges() || mc.options.hideGui || mc.player == null || mc.getDebugOverlay().showDebugScreen() || mc.player.isSpectator()) return;
+        List<Gauge> l = gauges(mc.player);
+        if (l.isEmpty()) return;
+        int[] s = size(mc.font, l.size());
+        int[] p = pos(g.guiWidth(), g.guiHeight(), s[0], s[1]);
+        boolean defaultPos = !RebirthClientConfig.SPEC.isLoaded() || RebirthClientConfig.GAUGES_X.get() < 0;
+        int dy = defaultPos ? (int) hotbarOffset(delta.getGameTimeDeltaPartialTick(false)) : 0;
+        draw(g, mc.font, l, p[0], p[1] + dy, mc.player.tickCount);
+    }
+
+    static void draw(GuiGraphics g, Font font, List<Gauge> l, int x, int y, int tick) {
+        int[] s = size(font, l.size());
+        panel(g, x, y, s[0], s[1]);
+        for (int i = 0; i < l.size(); i++) {
+            Gauge gg = l.get(i);
+            int yy = y + 4 + i * 11;
+            boolean blink = gg.f < 0.15 && (tick / 8) % 2 == 0;
+            g.drawString(font, gg.label, x + 4, yy + 1, blink ? 0xFFFF6060 : DIM, false);
+            int bx = x + 54;
+            g.fill(bx, yy + 2, bx + BAR_W, yy + 7, 0xFF16242C);
+            int fw = (int) Math.round(BAR_W * Math.max(0, Math.min(1, gg.f)));
+            g.fill(bx, yy + 2, bx + fw, yy + 7, gg.color);
+            g.fill(bx, yy + 2, bx + fw, yy + 3, 0x40FFFFFF);
+            for (int t = 1; t < 4; t++) g.fill(bx + t * BAR_W / 4, yy + 2, bx + t * BAR_W / 4 + 1, yy + 7, 0x50000000);
+            if (!gg.value.isEmpty()) g.drawString(font, gg.value, bx + BAR_W + 4, yy + 1, TEXT, false);
+        }
+    }
+
+    /** Fond de panneau commun (jauges, environnement). */
+    public static void panel(GuiGraphics g, int x, int y, int w, int h) {
+        g.fill(x, y, x + w, y + h, PANEL);
+        g.fill(x, y, x + 2, y + h, EDGE);
+        g.fill(x + 2, y, x + w, y + 1, 0x602FA9B8);
+    }
+
+    /* ------------------------------------------------------------ son atténué dans le vide */
+
+    /** Facteur de volume des sons ambiants selon la pression autour de l'oreille (vide = presque rien). */
+    public static float muffle(net.minecraft.client.resources.sounds.SoundInstance s) {
+        var env = ClientEnvironment.current();
+        if (env == null || !env.managed()) return 1f;
+        float kpa = env.pressureKPa();
+        if (kpa >= 60) return 1f;
+        if (s.getSource() == net.minecraft.sounds.SoundSource.MASTER || s.getSource() == net.minecraft.sounds.SoundSource.MUSIC
+                || s.getSource() == net.minecraft.sounds.SoundSource.VOICE || s.isRelative()) return 1f;
+        Player p = Minecraft.getInstance().player;
+        double d = p == null ? 99 : Math.sqrt(p.distanceToSqr(s.getX(), s.getY(), s.getZ()));
+        float air = kpa / 60f;
+        float contact = d < 1.6 ? 0.55f : d < 3 ? 0.2f : 0f;   // ce qu'on touche se transmet par la combinaison
+        return Math.max(0.03f, Math.max(air, contact));
+    }
+
+    public static String fmt(double v) { return String.format(Locale.ROOT, "%.0f", v); }
+}
