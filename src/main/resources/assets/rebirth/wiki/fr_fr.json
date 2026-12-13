@@ -1487,6 +1487,7 @@
         "Le mod dépose un pack de shaders « Rebirth » dans le dossier shaderpacks (Iris ou Oculus requis, avec Sodium ou Embeddium).",
         "- Options › Vidéo › Packs de shaders › Rebirth (ou la touche d'Iris).",
         "- Ombres douces et colorées à travers le verre teinté, lampes chaudes, sources qui brillent, eau à reflets et vagues, rayons de lumière, halo, courbe filmique.",
+        "- Éclairage façon raytracing : vrais reflets de la scène (eau, verre, métal, sols polis), ombre des recoins, lumière qui rebondit (une paroi rouge teinte le sol). Réglable dans « Options du pack › Éclairage façon raytracing ».",
         "- Profils Bas, Moyen, Élevé, Ultra ; chaque effet se règle dans « Options du pack ».",
         "- Pensé pour l'espace : pas de brouillard, planètes et écrans gardent leurs couleurs.",
         "Sans Iris : /effets 1 ou 2 donne un étalonnage léger (désactivé par défaut)."
