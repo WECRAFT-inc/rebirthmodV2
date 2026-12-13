@@ -845,6 +845,11 @@ public final class Navigation {
     }
 
     /** Point de sortie dans l'espace, juste au-dessus de l'atmosphère de la planète. */
+    /** Point dans l'espace juste au-dessus de l'atmosphère d'une planète du système actuel (commande /rebirth nav tp). */
+    public static Vec3 nearPlanet(NavCatalog.Planet p) {
+        return exitPoint(p, Vec3.ZERO, true);
+    }
+
     private static Vec3 exitPoint(@Nullable NavCatalog.Planet p, Vec3 from) {
         return exitPoint(p, from, true);
     }

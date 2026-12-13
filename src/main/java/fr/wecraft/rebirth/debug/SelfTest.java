@@ -223,7 +223,7 @@ public final class SelfTest {
             double dWorld = w1.distanceTo(a), dSys = S.distanceTo(new net.minecraft.world.phys.Vec3(planet.x(), planet.y(), planet.z()));
             double speed = fr.wecraft.rebirth.nav.ShipMotion.speed(), yaw = fr.wecraft.rebirth.nav.ShipMotion.yaw();
             fr.wecraft.rebirth.nav.ShipMotion.reset();
-            if (speed > 1 && yaw > 0.01 && w1.distanceTo(w0) > 10 && Math.abs(dWorld - dSys) < 1e-6)
+            if (speed > 1 && Math.abs(yaw) > 0.01 && w1.distanceTo(w0) > 10 && Math.abs(dWorld - dSys) < 1e-6)
                 RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK motion speed={} yaw={} moved={}", speed, yaw, w1.distanceTo(w0));
             else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL motion speed={} yaw={} moved={} dW={} dS={}", speed, yaw, w1.distanceTo(w0), dWorld, dSys);
         } catch (Throwable t) {

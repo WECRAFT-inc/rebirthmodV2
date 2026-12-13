@@ -34,8 +34,8 @@ void main() {
     vec3 P = viewAt(texcoord);
     vec3 N = normalize(texture2D(colortex1, texcoord).rgb * 2.0 - 1.0);
     float emissive = texture2D(colortex2, texcoord).b;
-    // Repère tangent tourné au hasard (Bayer) : moins de motifs
-    float ang = bayer4(gl_FragCoord.xy) * 6.2831853;
+    // Repère tangent fixe : pas de trame visible sur les textures (le tramage de Bayer donnait un motif pointillé)
+    float ang = 0.7;
     vec3 up = abs(N.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
     vec3 T = normalize(cross(up, N));
     vec3 B = cross(N, T);
@@ -89,7 +89,9 @@ void main() {
         gi /= wsum;
         // la lumière rebondie prend la teinte de la surface qui la reçoit
         vec3 tint = col / max(luma(col), 0.04);
-        col += gi * mix(vec3(1.0), clamp(tint, 0.0, 2.0), 0.5) * 0.35 * GI_STRENGTH * (1.0 - smoothstep(48.0, 96.0, dist));
+        // seulement la lumière qui vient de surfaces plus éclairées que soi : pas de taches sur les sols sombres
+        float lift = max(luma(gi) - luma(col) * 0.5, 0.0);
+        col += normalize(gi + 1e-4) * lift * mix(vec3(1.0), clamp(tint, 0.0, 2.0), 0.4) * 0.12 * GI_STRENGTH * (1.0 - smoothstep(32.0, 64.0, dist));
     }
 #endif
     /* DRAWBUFFERS:0 */

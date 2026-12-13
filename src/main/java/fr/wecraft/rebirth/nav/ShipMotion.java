@@ -184,7 +184,7 @@ public final class ShipMotion {
             if (s.speed != 0 || s.yawRate != 0) { s.speed = 0; s.yawRate = 0; s.throttle = 0; s.turn = 0; s.setDirty(); }
             return;
         }
-        double targetV = s.throttle * CRUISE, targetW = Math.toRadians(s.turn * MAX_TURN_DEG);
+        double targetV = s.throttle * CRUISE, targetW = Math.toRadians(-s.turn * MAX_TURN_DEG); // virage > 0 = tribord (droite vue de la proue)
         double dv = ACCEL * DT, dw = Math.toRadians(TURN_ACCEL_DEG) * DT;
         boolean moving = s.speed != 0 || s.yawRate != 0 || targetV != 0 || targetW != 0;
         s.speed = approach(s.speed, targetV, dv);

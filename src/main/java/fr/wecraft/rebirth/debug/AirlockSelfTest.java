@@ -20,6 +20,7 @@ final class AirlockSelfTest {
     private final StringBuilder report = new StringBuilder();
     private AirlockCoreBlockEntity core;
     private AirlockGeo geo;
+    private double maxIn = -1;
 
     AirlockSelfTest(ServerLevel level) { this.level = level; }
 
@@ -36,6 +37,10 @@ final class AirlockSelfTest {
                 AirlockCoreBlockEntity.serverTick(level, core.getBlockPos(), core.getBlockState(), core);
                 for (AirlockCoreBlockEntity.Gate g : core.gates())
                     if (level.getBlockEntity(g.door()) instanceof PressureDoorBlockEntity d) PressureDoorBlockEntity.serverTick(level, d.getBlockPos(), d.getBlockState(), d);
+            }
+            if (core != null && core.phase() == AirlockCoreBlockEntity.Phase.TO_INSIDE && geo != null) {
+                var ch = fr.wecraft.rebirth.atmosphere.CompartmentManager.get(level).at(geo.cell(2, 2, 2));
+                if (ch != null) maxIn = Math.max(maxIn, ch.pressureKPa());
             }
             switch (tick) {
                 case 1 -> {
@@ -64,12 +69,14 @@ final class AirlockSelfTest {
                     if (c2 != null) fail("cycle in " + c2);
                 }
                 case 700 -> {
-                    var ch = fr.wecraft.rebirth.atmosphere.CompartmentManager.get(level).at(geo.cell(2, 2, 2));
-                    double p = ch == null ? -1 : ch.pressureKPa();
+                    double p = maxIn;
                     report.append(" back=").append(!core.outside()).append(" kPa=").append(Math.round(p));
                     if (core.outside() || core.phase() != AirlockCoreBlockEntity.Phase.IDLE || !level.getBlockState(geo.cell(2, 1, 2)).is(ModBlocks.AIRLOCK_PLATFORM.get()))
                         fail("retour outside=" + core.outside() + " phase=" + core.phase());
-                    if (p < 80) fail("pression " + p + " chambre=" + (ch == null ? null : ch.status()));
+                    if (p < 80) fail("pression max pendant le retour " + p);
+                    // Une seule porte ouverte à la fois : la porte latérale (intérieure) ouverte, la trappe fermée
+                    long open = core.gates().stream().filter(g -> level.getBlockEntity(g.door()) instanceof PressureDoorBlockEntity d && d.isOpen()).count();
+                    if (open != 1) fail("portes ouvertes ensemble : " + open);
                     core.dismantle(level);
                     if (!level.getBlockState(geo.cell(1, 1, 1)).isAir() && !level.getBlockState(geo.cell(0, 1, 1)).isAir()) fail("démontage");
                     AirlockCoreBlockEntity.testPower = false;

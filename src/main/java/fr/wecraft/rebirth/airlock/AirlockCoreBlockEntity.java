@@ -194,6 +194,7 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         Compartment out = CompartmentManager.get(l).at(beyond);
         boolean inner = !type.lift() && out != null && out.status() == Compartment.Status.SEALED && out.pressureKPa() > 40;
         gates.add(new Gate(face, type, origin.immutable(), inner));
+        normalizeRoles();
         ensureVent(l);
         if (type.lift()) {
             travel = 0;
@@ -205,6 +206,28 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         if (p != null) p.displayClientMessage(Component.literal(type.label + " posée (" + w + "×" + h + ", porte " + (inner ? "intérieure" : "extérieure")
                 + "). Recliquez dessus avec une porte de sas pour inverser son rôle.").withStyle(ChatFormatting.AQUA), false);
         return null;
+    }
+
+    /**
+     * Un sas a toujours un côté vaisseau et un côté extérieur : avec deux portes ou plus, au moins une intérieure et
+     * une extérieure (sinon elles s'ouvriraient ensemble). Par défaut, la première porte posée (hors ascenseur) est
+     * l'intérieure.
+     */
+    void normalizeRoles() {
+        if (gates.size() < 2) return;
+        boolean anyIn = false, anyOut = false;
+        for (Gate g : gates) { if (g.inner) anyIn = true; else anyOut = true; }
+        if (!anyIn) {
+            int k = 0;
+            for (int i = 0; i < gates.size(); i++) if (!gates.get(i).type.lift()) { k = i; break; }
+            Gate g = gates.get(k);
+            gates.set(k, new Gate(g.face, g.type, g.door, true));
+        } else if (!anyOut) {
+            int k = gates.size() - 1;
+            for (int i = gates.size() - 1; i >= 0; i--) if (gates.get(i).type.lift()) { k = i; break; }
+            Gate g = gates.get(k);
+            gates.set(k, new Gate(g.face, g.type, g.door, false));
+        }
     }
 
     static Direction cross(Direction a, Direction b) {
@@ -264,8 +287,8 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         List<BlockPos> home = platformHome();
         if (g == null || home.isEmpty() || geo == null) return 0;
         Direction n = liftNormal();
-        int t = n == Direction.UP ? geo.span(g.face) + 1 : 2;
-        int max = n == Direction.UP ? t : 48;
+        int up = geo.span(g.face) + 1;
+        int max = n == Direction.UP ? up : 32;
         for (int s = 1; s <= max; s++) {
             boolean free = true;
             for (BlockPos q : home) {
@@ -275,13 +298,14 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
             }
             if (!free) return Math.max(0, s - 1);
             if (n == Direction.DOWN && s >= 2) {
-                // descend jusqu'à ce qu'il y ait quelque chose dessous
+                // descend jusqu'au pont du dessous : s'arrête juste au-dessus du premier sol rencontré
                 boolean ground = false;
                 for (BlockPos q : home) if (!l.getBlockState(q.relative(n, s + 1)).isAir()) { ground = true; break; }
                 if (ground) return s;
             }
         }
-        return max;
+        // Rien dessous (le vide) : la plateforme sort juste sous la coque, comme un monte-charge
+        return n == Direction.UP ? up : Math.min(max, up);
     }
 
     private void startLift(ServerLevel l, int dir) {
@@ -364,6 +388,7 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
     /** Demande de cycle (panneau de sas ou console). */
     public String cycle(ServerLevel l, @Nullable Boolean toOutside) {
         prune();
+        normalizeRoles();
         if (gates.isEmpty()) return "Sas sans porte : cliquez une paroi avec une porte de sas.";
         if (!testPower && !PowerGrid.get(l.getServer()).powered(l, worldPosition)) return "Sas hors tension.";
         boolean dest = toOutside != null ? toOutside : !outside;
