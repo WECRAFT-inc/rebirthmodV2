@@ -13,13 +13,13 @@ import java.util.List;
 public class HudLayoutScreen extends Screen {
     private int drag = -1, offX, offY;
     private double gx, gy, ax, ay;
-    private boolean rebirth, autohide;
+    private boolean rebirth, autohide, inv;
 
     public HudLayoutScreen() {
         super(Component.literal("Interface Rebirth"));
         gx = RebirthClientConfig.GAUGES_X.get(); gy = RebirthClientConfig.GAUGES_Y.get();
         ax = RebirthClientConfig.ALERTS_X.get(); ay = RebirthClientConfig.ALERTS_Y.get();
-        rebirth = RebirthClientConfig.HUD_REBIRTH.get(); autohide = RebirthClientConfig.HOTBAR_AUTOHIDE.get();
+        rebirth = RebirthClientConfig.HUD_REBIRTH.get(); autohide = RebirthClientConfig.HOTBAR_AUTOHIDE.get(); inv = RebirthClientConfig.REBIRTH_INVENTORIES.get();
     }
 
     @Override
@@ -29,8 +29,10 @@ public class HudLayoutScreen extends Screen {
                 .bounds(cx - 100, y, 200, 20).build());
         addRenderableWidget(Button.builder(label("Barre d'outils", autohide ? "se cache" : "toujours visible"), b -> { autohide = !autohide; b.setMessage(label("Barre d'outils", autohide ? "se cache" : "toujours visible")); })
                 .bounds(cx - 100, y + 24, 200, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Positions par défaut"), b -> { gx = gy = -1; ax = ay = 0; }).bounds(cx - 100, y + 48, 200, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Terminé").withStyle(ChatFormatting.AQUA), b -> onClose()).bounds(cx - 100, y + 76, 200, 20).build());
+        addRenderableWidget(Button.builder(label("Inventaires", inv ? "style Rebirth" : "classiques"), b -> { inv = !inv; b.setMessage(label("Inventaires", inv ? "style Rebirth" : "classiques")); })
+                .bounds(cx - 100, y + 48, 200, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Positions par défaut"), b -> { gx = gy = -1; ax = ay = 0; }).bounds(cx - 100, y + 72, 200, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Terminé").withStyle(ChatFormatting.AQUA), b -> onClose()).bounds(cx - 100, y + 100, 200, 20).build());
     }
 
     private static Component label(String what, String v) { return Component.literal(what + " : " + v); }
@@ -91,7 +93,7 @@ public class HudLayoutScreen extends Screen {
     public void onClose() {
         RebirthClientConfig.GAUGES_X.set(gx); RebirthClientConfig.GAUGES_Y.set(gy);
         RebirthClientConfig.ALERTS_X.set(ax); RebirthClientConfig.ALERTS_Y.set(ay);
-        RebirthClientConfig.HUD_REBIRTH.set(rebirth); RebirthClientConfig.HOTBAR_AUTOHIDE.set(autohide);
+        RebirthClientConfig.HUD_REBIRTH.set(rebirth); RebirthClientConfig.HOTBAR_AUTOHIDE.set(autohide); RebirthClientConfig.REBIRTH_INVENTORIES.set(inv);
         RebirthClientConfig.SPEC.save();
         super.onClose();
     }

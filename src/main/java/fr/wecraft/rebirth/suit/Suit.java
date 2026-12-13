@@ -69,6 +69,7 @@ public final class Suit {
     public static boolean tickPower(ServerPlayer p, boolean fullSuit, boolean bad, boolean breathableInside) {
         ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
         if (!fullSuit || !EvaSuitItem.isTank(chest)) {
+            COMMS_DOWN.remove(p.getUUID());
             if (lampOn(p) && !(p.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof EvaSuitItem)) { LAMP.remove(p.getUUID()); clearLight(p); broadcast(p); }
             return true;
         }
@@ -78,6 +79,11 @@ public final class Suit {
         double np = Math.max(0, Math.min(1, pw - drain));
         if (np != pw) setPower(chest, np);
         if (np == 0 && lampOn(p)) { LAMP.remove(p.getUUID()); clearLight(p); broadcast(p); }
+        boolean down = bad && np == 0;
+        if (down && COMMS_DOWN.add(p.getUUID())) {
+            fr.wecraft.rebirth.chip.ChipService.dropCallsOf(p.server, p.getUUID(), "Combinaison sans batterie : communications coupées.");
+            p.displayClientMessage(Component.literal("Batterie vide : régulation thermique et communications coupées.").withStyle(ChatFormatting.RED), false);
+        } else if (!down) COMMS_DOWN.remove(p.getUUID());
         if (bad && np < 0.15 && np > 0 && (p.tickCount / 20) % 10 == 5)
             p.displayClientMessage(Component.literal(String.format(java.util.Locale.ROOT, "Combinaison : batterie %d %% — régulation thermique bientôt coupée.", Math.round(np * 100))).withStyle(ChatFormatting.GOLD), true);
         return np > 0;
@@ -113,9 +119,14 @@ public final class Suit {
         LAMP.remove(p.getUUID());
         THRUST_UNTIL.remove(p.getUUID());
         SENT.remove(p.getUUID());
+        COMMS_DOWN.remove(p.getUUID());
     }
 
     static final Map<UUID, Integer> SENT = new HashMap<>();
+    /** Scaphandriers dehors avec une batterie vide : plus de communications. */
+    static final java.util.Set<UUID> COMMS_DOWN = new java.util.HashSet<>();
+
+    public static boolean commsDown(UUID id) { return COMMS_DOWN.contains(id); }
 
     /** Chaque seconde : renvoie l'état s'il a changé (jetpack mis ou retiré…). */
     public static void syncIfChanged(ServerPlayer p) {

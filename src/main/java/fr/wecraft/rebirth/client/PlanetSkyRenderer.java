@@ -30,6 +30,16 @@ public final class PlanetSkyRenderer {
         NeoForge.EVENT_BUS.addListener(PlanetSkyRenderer::onRender);
     }
 
+    /** Planète où se trouve le joueur (dans sa dimension), ou null. */
+    @javax.annotation.Nullable
+    public static PlanetsPayload.Visual home() {
+        Minecraft mc = Minecraft.getInstance();
+        PlanetsPayload data = ClientPlanets.current;
+        if (mc.level == null || data.here().isEmpty() || mc.level.dimension().location().toString().equals(data.dimension())) return null;
+        for (PlanetsPayload.Visual v : data.planets()) if (v.id().equals(data.here())) return v;
+        return null;
+    }
+
     private static void onRender(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
         Minecraft mc = Minecraft.getInstance();

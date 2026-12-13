@@ -77,7 +77,8 @@
     "client.ArmorLayerUniformMixin",
     "client.CreativeGearMixin",
     "client.CreativeSlotWrapperAccessor",
-    "client.ParticleGravityMixin"
+    "client.ParticleGravityMixin",
+    "client.ChannelMuffleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

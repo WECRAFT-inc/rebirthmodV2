@@ -11,7 +11,7 @@ public final class RebirthClientConfig {
     public static final ModConfigSpec.IntValue SFX_VOLUME;
     public static final ModConfigSpec.IntValue ALARM_VOLUME;
     public static final ModConfigSpec.IntValue VISUALS, PLANET_QUALITY, ASTEROIDS;
-    public static final ModConfigSpec.BooleanValue HUD_REBIRTH, HOTBAR_AUTOHIDE;
+    public static final ModConfigSpec.BooleanValue HUD_REBIRTH, HOTBAR_AUTOHIDE, REBIRTH_INVENTORIES;
     public static final ModConfigSpec.DoubleValue GAUGES_X, GAUGES_Y, ALERTS_X, ALERTS_Y;
 
     static {
@@ -24,6 +24,7 @@ public final class RebirthClientConfig {
         b.pop();
         b.push("interface");
         HUD_REBIRTH = b.comment("Jauges Rebirth (faim, O₂, batterie, ergol, armure) à la place des jauges classiques.").define("rebirthGauges", true);
+        REBIRTH_INVENTORIES = b.comment("Inventaires, établi et coffres aux couleurs du vaisseau.").define("rebirthInventories", true);
         HOTBAR_AUTOHIDE = b.comment("La barre d'outils se cache au bout de quelques secondes sans s'en servir.").define("hotbarAutohide", true);
         GAUGES_X = b.comment("Position des jauges (0..1, -1 = à droite de la barre d'outils).").defineInRange("gaugesX", -1.0, -1.0, 1.0);
         GAUGES_Y = b.defineInRange("gaugesY", -1.0, -1.0, 1.0);

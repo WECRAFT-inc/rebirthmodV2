@@ -189,7 +189,10 @@ public final class ClientWorldTest {
                 // (CI lente), les tronçons se construisent tard : on revient sur le sas et on attend.
                 server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 910.5, 119, 695.5, 135.0F, 18.0F));
             }
-            case 600 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) mc.stop(); }
+            case 590 -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            case 596 -> capture(mc, "21_inventory");
+            case 598 -> mc.setScreen(null);
+            case 604 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) mc.stop(); }
             case 700 -> capture(mc, "19_airlock_late");
             case 710 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 900.0, 116, 621.5, 180.0F, 5.0F));
             case 840 -> capture(mc, "20_doors_late");
@@ -357,7 +360,7 @@ public final class ClientWorldTest {
             }
             double luminance = count == 0 ? 0 : sum / (double) count;
             boolean mustBeLit = !name.startsWith("2_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
-                    && !name.contains("hyperspace") && !name.contains("asteroids") && !name.contains("late");
+                    && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late");
             if (mustBeLit && luminance < 25) {
                 RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL view {} trop sombre (luminosité {})", name, Math.round(luminance));
             } else {
