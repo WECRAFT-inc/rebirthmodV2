@@ -269,6 +269,19 @@ public final class SelfTest {
             RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK airlock volume={} o2={}", airlock.volume(), airlock.o2KPa());
             checkMotion(server);
             checkAutopilot(server);
+            try {   // horloge des astres : ×100, puis avance de 2 h, puis retour au normal
+                double t0 = fr.wecraft.rebirth.nav.Navigation.time();
+                fr.wecraft.rebirth.nav.Navigation.setClock(100, 0);
+                long tk = server.overworld().getGameTime();
+                double d = fr.wecraft.rebirth.nav.NavClock.at(tk + 20) - fr.wecraft.rebirth.nav.NavClock.at(tk);
+                fr.wecraft.rebirth.nav.Navigation.setClock(100, 7200);
+                double t2 = fr.wecraft.rebirth.nav.Navigation.time();
+                fr.wecraft.rebirth.nav.Navigation.setClock(1, -7200);
+                double t3 = fr.wecraft.rebirth.nav.Navigation.time();
+                if (Math.abs(d - 100) < 1e-6 && t2 - t0 >= 7200 && Math.abs(t3 - t0) < 1 && fr.wecraft.rebirth.nav.NavClock.factor == 1)
+                    RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK clock d={} t0={} t2={} t3={}", d, t0, t2, t3);
+                else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL clock d={} t0={} t2={} t3={}", d, t0, t2, t3);
+            } catch (Throwable t) { RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL clock", t); }
         } else {
             RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL airlock vacuum={} compartment={} vent={} be={} wall={}", vacuum,
                     airlock == null ? "aucun" : airlock.status() + " o2=" + airlock.o2KPa(),

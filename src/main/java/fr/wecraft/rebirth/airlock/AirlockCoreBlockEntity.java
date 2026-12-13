@@ -158,6 +158,14 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         for (int f : faces) if (geo.normal(f).getAxis() == clickedFace.getAxis()) face = f;
         if (face < 0 && faces.size() == 1) face = faces.get(0);
         if (face < 0) return "Cliquez sur une paroi du sas (pas sur une arête).";
+        // Ascenseur : la trappe va au plafond (montant) ou au plancher (descendant), où que l'on clique ;
+        // recliquer avec une porte d'ascenseur sur un sas qui en a déjà un change de sens (mode).
+        if (type.lift()) {
+            if (liftGate() != null) return toggleLift(l, p);
+            int lf = faceWithNormal(type == GateType.LIFT_UP ? Direction.UP : Direction.DOWN);
+            if (lf < 0) return "Ce sas n'a ni plancher ni plafond horizontal.";
+            face = lf;
+        }
         Direction n = geo.normal(face);
         // Clic sur une porte déjà posée : on inverse son rôle (intérieure / extérieure).
         for (int i = 0; i < gates.size(); i++) {
@@ -207,6 +215,33 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         sync();
         if (p != null) p.displayClientMessage(Component.literal(type.label + " posée (" + w + "×" + h + ", porte " + (inner ? "intérieure" : "extérieure")
                 + "). Recliquez dessus avec une porte de sas pour inverser son rôle.").withStyle(ChatFormatting.AQUA), false);
+        return null;
+    }
+
+    private int faceWithNormal(Direction d) {
+        for (int f = 0; f < 6; f++) if (geo.normal(f) == d) return f;
+        return -1;
+    }
+
+    /** Change le sens de l'ascenseur : trappe au plafond (montant) ↔ trappe au plancher (descendant). */
+    @Nullable
+    public String toggleLift(ServerLevel l, @Nullable ServerPlayer p) {
+        Gate g = liftGate();
+        if (geo == null || g == null) return "Ce sas n'a pas d'ascenseur.";
+        if (phase != Phase.IDLE || liftDir != 0 || lift > 0.01) return "Ascenseur en service : attendez que la plateforme soit rentrée.";
+        GateType nt = g.type == GateType.LIFT_UP ? GateType.LIFT_DOWN : GateType.LIFT_UP;
+        int nf = faceWithNormal(nt == GateType.LIFT_UP ? Direction.UP : Direction.DOWN);
+        if (nf < 0) return "Ce sas n'a pas de " + (nt == GateType.LIFT_UP ? "plafond" : "plancher") + " horizontal.";
+        // retire l'ancienne trappe et rebouche sa paroi
+        PressureDoorBlockEntity d = door(g);
+        if (d != null) l.setBlock(d.getBlockPos(), Blocks.AIR.defaultBlockState(), 3);
+        BlockState fill = (geo.normal(g.face) == Direction.DOWN ? (handmade ? ModBlocks.AIRLOCK_PLATFORM : ModBlocks.AIRLOCK_FLOOR) : ModBlocks.AIRLOCK_HULL).get().defaultBlockState();
+        for (BlockPos q : geo.faceRect(g.face)) if (l.getBlockState(q).isAir() || l.getBlockState(q).is(ModBlocks.PRESSURE_DOOR.get())) l.setBlock(q, fill, 3);
+        gates.remove(g);
+        String err = installGate(l, geo.faceRect(nf).get(0), geo.normal(nf), nt, null);
+        if (err != null) return err;
+        CompartmentManager.get(l).markAllDirty();
+        if (p != null) p.displayClientMessage(Component.literal("Ascenseur : mode " + (nt == GateType.LIFT_UP ? "MONTANT (trappe au plafond)" : "DESCENDANT (trappe au plancher)") + ".").withStyle(ChatFormatting.AQUA), true);
         return null;
     }
 

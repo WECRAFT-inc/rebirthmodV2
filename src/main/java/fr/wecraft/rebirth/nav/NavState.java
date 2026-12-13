@@ -41,6 +41,9 @@ public final class NavState extends SavedData {
     @Nullable
     String autoTarget;
     String alert = "verte";
+    /** Horloge des astres (voir NavClock). */
+    double clockFactor = 1, clockTime;
+    long clockTick;
     /** Avant du vaisseau dans le monde (direction horizontale). */
     String forward = "east";
     /** Volume du vaisseau (exclu du mouvement inverse) ; absent = déduit des compartiments. */
@@ -96,6 +99,9 @@ public final class NavState extends SavedData {
         if (current != null) tag.putString("current", current);
         if (autoTarget != null) tag.putString("autoTarget", autoTarget);
         tag.putString("alert", alert);
+        tag.putDouble("clockFactor", clockFactor);
+        tag.putDouble("clockTime", clockTime);
+        tag.putLong("clockTick", clockTick);
         tag.putString("fuelMode", fuelMode);
         tag.putBoolean("anomalyNext", anomalyNext);
         tag.putDouble("manualFuel", manualFuel);
@@ -137,6 +143,7 @@ public final class NavState extends SavedData {
         if (tag.contains("current")) s.current = tag.getString("current");
         if (tag.contains("autoTarget")) s.autoTarget = tag.getString("autoTarget");
         if (tag.contains("alert")) s.alert = tag.getString("alert");
+        if (tag.contains("clockFactor")) { s.clockFactor = tag.getDouble("clockFactor"); s.clockTime = tag.getDouble("clockTime"); s.clockTick = tag.getLong("clockTick"); }
         s.fuelMode = tag.contains("fuelMode") ? tag.getString("fuelMode") : "tanks";
         s.manualFuel = tag.getDouble("manualFuel");
         CompoundTag t = tag.getCompound("tanks");

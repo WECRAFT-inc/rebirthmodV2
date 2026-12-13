@@ -49,7 +49,7 @@ public final class PlanetSkyRenderer {
         for (PlanetsPayload.Visual v : data.planets()) if (v.id().equals(data.here())) home = v;
         if (home == null) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        double time = (mc.level.getGameTime() + partial) / 20.0;
+        double time = fr.wecraft.rebirth.nav.NavClock.at(mc.level.getGameTime() + partial);
         double[] h = home.at(time);
         Vec3 here = new Vec3(h[0], h[1] + home.size() / 2.0, h[2]);
         // rotation propre de la planète : le ciel défile en sens inverse

@@ -567,6 +567,7 @@ public final class Navigation {
     public void onServerStarted(ServerStartedEvent e) {
         server = e.getServer();
         state = NavState.get(server);
+        NavClock.set(state.clockFactor, state.clockTick, state.clockTime);
         NavCatalog c = null;
         if (state.catalogJson != null) {
             try {
@@ -610,7 +611,7 @@ public final class Navigation {
 
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
-        if (e.getEntity() instanceof ServerPlayer bp) fr.wecraft.rebirth.bridge.Bridge.sendTo(bp);
+        if (e.getEntity() instanceof ServerPlayer bp) { fr.wecraft.rebirth.bridge.Bridge.sendTo(bp); sendClock(bp); }
         if (e.getEntity() instanceof ServerPlayer p) sync(p);
     }
 
@@ -674,8 +675,24 @@ public final class Navigation {
     }
 
     /** Temps de jeu partagé (s) : sert aux orbites, identiques sur le serveur et les clients. */
+    /** Règle l'horloge des astres : facteur d'écoulement (1 = normal, 0 = figé), saut en avant (s). */
+    public static void setClock(double factor, double advanceSeconds) {
+        if (server == null || state == null) return;
+        long tick = server.overworld().getGameTime();
+        double now = time() + advanceSeconds;
+        NavClock.set(factor, tick, now);
+        state.clockFactor = factor; state.clockTick = tick; state.clockTime = now;
+        state.setDirty();
+        net.neoforged.neoforge.network.PacketDistributor.sendToAllPlayers(new NavClock.Payload(factor, tick, now));
+        MeridianNav.changed();
+    }
+
+    public static void sendClock(ServerPlayer p) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new NavClock.Payload(NavClock.factor, NavClock.anchorTick, NavClock.anchorTime));
+    }
+
     public static double time() {
-        return server == null ? 0 : server.overworld().getGameTime() / 20.0;
+        return server == null ? 0 : NavClock.at(server.overworld().getGameTime());
     }
 
     private static boolean onCooldown(UUID id, long now) {

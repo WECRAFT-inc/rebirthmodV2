@@ -31,12 +31,12 @@ public class HoloTableRenderer implements BlockEntityRenderer<HoloTableBlockEnti
         PlanetsPayload data = ClientPlanets.current;
         if (data == null || be.getLevel() == null) return;
         int zoom = be.getBlockState().hasProperty(HoloTableBlock.ZOOM) ? be.getBlockState().getValue(HoloTableBlock.ZOOM) : 0;
-        double t = (be.getLevel().getGameTime() + pt) / 20.0;
+        double t = fr.wecraft.rebirth.nav.NavClock.at(be.getLevel().getGameTime() + pt), tr = (be.getLevel().getGameTime() + pt) / 20.0;
         VertexConsumer vc = buf.getBuffer(RenderType.lightning());
         ps.pushPose();
         ps.translate(0.5, 1.25, 0.5);
         Matrix4f m = ps.last().pose();
-        float flicker = 0.85f + 0.15f * (float) Math.sin(t * 7.3) * (float) Math.sin(t * 2.1);
+        float flicker = 0.85f + 0.15f * (float) Math.sin(tr * 7.3) * (float) Math.sin(tr * 2.1);
 
         // Centre : l'étoile (centre des orbites) ; échelle selon le zoom
         double cx = 0, cy = 100, cz = 0, rmax = 1;
@@ -61,7 +61,7 @@ public class HoloTableRenderer implements BlockEntityRenderer<HoloTableBlockEnti
 
         // Socle lumineux et anneau de balayage
         ring(vc, m, 0, -0.02f, 0, R + 0.06f, 0.012f, 0.2f, 0.8f, 0.9f, 0.55f * flicker);
-        float sweep = (float) ((t * 0.6) % 1.0);
+        float sweep = (float) ((tr * 0.6) % 1.0);
         ring(vc, m, 0, -0.02f, 0, R * sweep, 0.01f, 0.3f, 0.9f, 1f, 0.35f * (1 - sweep));
         // Étoile (vue d'ensemble seulement)
         if (zoom < 2 && found) cube(vc, m, 0, 0.0f, 0, 0.07f, 1f, 0.85f, 0.45f, 0.95f);
@@ -82,7 +82,7 @@ public class HoloTableRenderer implements BlockEntityRenderer<HoloTableBlockEnti
             float size = (float) Math.max(0.025, Math.min(0.07, 0.018 * Math.log10(10 + p.size())));
             int a = p.atmosphere();
             float rr = ((a >> 16) & 255) / 255f, gg = ((a >> 8) & 255) / 255f, bb = (a & 255) / 255f;
-            float bob = (float) Math.sin(t * 1.3 + p.id().hashCode()) * 0.01f;
+            float bob = (float) Math.sin(tr * 1.3 + p.id().hashCode()) * 0.01f;
             cube(vc, m, px, 0.02f + bob, pz, size, rr, gg, bb, 0.9f * flicker);
             if (p.rethium()) ring(vc, m, px, 0.02f + bob, pz, size * 1.8f, 0.004f, 0.75f, 0.45f, 1f, 0.6f);
             if (p.ring()) ring(vc, m, px, 0.02f + bob, pz, size * 2.2f, 0.006f, rr, gg, bb, 0.5f);

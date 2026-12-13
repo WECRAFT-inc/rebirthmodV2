@@ -32,6 +32,33 @@ public final class NavCommands {
     private static final SuggestionProvider<CommandSourceStack> DIRS = (c, b) ->
             SharedSuggestionProvider.suggest(new String[] {"north", "south", "east", "west", "up", "down"}, b);
 
+    private static int clock(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, double factor, double advance) {
+        Navigation.setClock(factor, advance);
+        return clockStatus(c);
+    }
+
+    private static int clockStatus(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c) {
+        double f = NavClock.factor, t = Navigation.time();
+        String speed = f == 0 ? "figé" : f == 1 ? "normal (1 s = 1 s)" : String.format(java.util.Locale.ROOT, "×%s (1 s = %s)", fmt(f), human(Math.abs(f)) + (f < 0 ? " à rebours" : ""));
+        StringBuilder sb = new StringBuilder("Temps des astres : " + speed + " · horloge " + human(t) + ".");
+        NavCatalog.StarSystem sys = Navigation.currentSystem();
+        if (sys != null) for (NavCatalog.Planet p : sys.planets) if (p.orbit != null) {
+            double turns = t / Math.max(0.01, p.orbit.periodHours * 3600.0);
+            sb.append(String.format(java.util.Locale.ROOT, "\n  %s : année %s, %.0f° sur l'orbite", p.name, human(p.orbit.periodHours * 3600), ((p.orbit.angleDeg(t) % 360) + 360) % 360));
+            if (sb.length() > 1500) break;
+            if (turns < 0) break;
+        }
+        return ok(c, Component.literal(sb.toString()));
+    }
+
+    /** Durée lisible : 42 s, 3 min, 5,2 h, 12 j. */
+    private static String human(double s) {
+        if (s < 120) return String.format(java.util.Locale.ROOT, "%.0f s", s);
+        if (s < 7200) return String.format(java.util.Locale.ROOT, "%.0f min", s / 60);
+        if (s < 172800) return String.format(java.util.Locale.ROOT, "%.1f h", s / 3600);
+        return String.format(java.util.Locale.ROOT, "%.1f j", s / 86400);
+    }
+
     private static int loadCatalog(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, String path, String label) {
         NavCatalog cat = NavCatalog.loadResource(path);
         if (cat.systems.isEmpty()) return fail(c, Component.literal("Catalogue illisible : " + path));
@@ -89,6 +116,16 @@ public final class NavCommands {
                             return ok(c, Component.literal("Anomalie désarmée."));
                         }))
                         .executes(c -> ok(c, Component.literal(Navigation.anomalyArmed() ? "Anomalie armée pour le prochain saut." : "Aucune anomalie armée.")))));
+        // Horloge des astres : vérifier les orbites et le ciel des planètes en accéléré
+        d.register(Commands.literal("rebirth")
+                .then(Commands.literal("temps").requires(s -> s.hasPermission(2))
+                        .executes(NavCommands::clockStatus)
+                        .then(Commands.literal("normal").executes(c -> clock(c, 1, 0)))
+                        .then(Commands.literal("pause").executes(c -> clock(c, 0, 0)))
+                        .then(Commands.literal("vitesse").then(Commands.argument("facteur", DoubleArgumentType.doubleArg(-1.0e6, 1.0e6))
+                                .executes(c -> clock(c, DoubleArgumentType.getDouble(c, "facteur"), 0))))
+                        .then(Commands.literal("avance").then(Commands.argument("heures", DoubleArgumentType.doubleArg(-1.0e5, 1.0e5))
+                                .executes(c -> clock(c, fr.wecraft.rebirth.nav.NavClock.factor, DoubleArgumentType.getDouble(c, "heures") * 3600))))));
         d.register(Commands.literal("rebirth")
                 .then(Commands.literal("nav").requires(s -> s.hasPermission(2))
                         .executes(NavCommands::status)

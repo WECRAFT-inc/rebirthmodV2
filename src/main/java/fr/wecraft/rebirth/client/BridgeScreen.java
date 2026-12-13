@@ -38,7 +38,7 @@ public class BridgeScreen extends Screen {
 
     private double time() {
         var mc = net.minecraft.client.Minecraft.getInstance();
-        return mc.level == null ? 0 : mc.level.getGameTime() / 20.0;
+        return mc.level == null ? 0 : fr.wecraft.rebirth.nav.NavClock.at(mc.level.getGameTime());
     }
 
     /** Planètes du système triées par distance au vaisseau : nom, distance (surface), relèvement (° , + = tribord). */

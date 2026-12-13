@@ -61,7 +61,7 @@ public final class PlanetRenderer {
         if (mc.level == null || data.planets().isEmpty() || !mc.level.dimension().location().toString().equals(data.dimension())) return;
         Vec3 cam = event.getCamera().getPosition();
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        double time = (mc.level.getGameTime() + partial) / 20.0;
+        double time = fr.wecraft.rebirth.nav.NavClock.at(mc.level.getGameTime() + partial);
         double maxD = Math.max(96, mc.gameRenderer.getDepthFar() * 0.7);
         PoseStack pose = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();

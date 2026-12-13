@@ -55,7 +55,13 @@ final class AirlockSelfTest {
                     String e1 = core.installGate(level, geo.cell(2, 2, geo.D() - 1), Direction.SOUTH, GateType.LATERAL, null);
                     String e2 = core.installGate(level, geo.cell(2, geo.H() - 1, 2), Direction.UP, GateType.LIFT_UP, null);
                     String e3 = core.installGate(level, geo.cell(geo.W() - 1, 2, 2), Direction.EAST, GateType.LIFT_UP, null);
-                    if (e1 != null || e2 != null || e3 == null || core.gates().size() != 2) fail("gates e1=" + e1 + " e2=" + e2 + " e3=" + e3 + " n=" + core.gates().size());
+                    // e3 : second ascenseur → bascule de mode (montant → descendant), puis retour au montant
+                    boolean down = core.gates().stream().anyMatch(g -> g.type() == GateType.LIFT_DOWN);
+                    String e4 = core.toggleLift(level, null);
+                    boolean up = core.gates().stream().anyMatch(g -> g.type() == GateType.LIFT_UP);
+                    if (e1 != null || e2 != null || e3 != null || e4 != null || !down || !up || core.gates().size() != 2)
+                        fail("gates e1=" + e1 + " e2=" + e2 + " e3=" + e3 + " e4=" + e4 + " down=" + down + " up=" + up + " n=" + core.gates().size());
+                    report.append(" mode=ok");
                     report.append(" gates=").append(core.gates().size());
                     if (!level.getBlockState(geo.cell(2, 1, 2)).is(ModBlocks.AIRLOCK_PLATFORM.get())) fail("plateforme absente");
                     String c1 = core.cycle(level, true);

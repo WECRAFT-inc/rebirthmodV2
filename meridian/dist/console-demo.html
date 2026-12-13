@@ -717,7 +717,7 @@ function planetPos(p, t) {
   const a = (o.phase + 360 * t / Math.max(0.01, o.periodHours * 3600)) * Math.PI / 180, i = (o.incl || 0) * Math.PI / 180;
   return [o.center[0] + o.radius * Math.cos(a), o.center[1] + o.radius * Math.sin(a) * Math.sin(i), o.center[2] + o.radius * Math.sin(a) * Math.cos(i)];
 }
-function navTime(n, now = Date.now()) { return isFinite(n && n.t) ? n.t + (now - (n.tAt || now)) / 1000 : NaN; }
+function navTime(n, now = Date.now()) { return isFinite(n && n.t) ? n.t + (now - (n.tAt || now)) / 1000 * (isFinite(n.tf) ? n.tf : 1) : NaN; }
 
 function applyNav(state, m, now = Date.now()) {
   const n = state.nav || (state.nav = navEmpty());
@@ -729,7 +729,7 @@ function applyNav(state, m, now = Date.now()) {
   if (Array.isArray(m.comlinks)) n.comlinks = m.comlinks.slice(0, 200);
   /* Position réelle du vaisseau dans le système (il se déplace) et horloge des orbites */
   if (m.ship && isFinite(+m.ship.x)) n.ship = { x: +m.ship.x, y: +m.ship.y || 0, z: +m.ship.z, yaw: +m.ship.yaw || 0, speed: +m.ship.speed || 0 };
-  if (isFinite(+m.t)) { n.t = +m.t; n.tAt = now; }
+  if (isFinite(+m.t)) { n.t = +m.t; n.tAt = now; n.tf = isFinite(+m.tf) ? +m.tf : 1; }
   n.at = now;
 }
 function cleanPlanet(p, old) {
@@ -4746,6 +4746,8 @@ function mapSet(key, svg, cx, cy, w) {
 }
 let MAPRAF = 0;
 const mapRender = () => { if (!MAPRAF) MAPRAF = requestAnimationFrame(() => { MAPRAF = 0; render(); }); };
+/* Horloge des astres accélérée (/rebirth temps) : la carte stellaire suit le mouvement des planètes. */
+setInterval(() => { try { if (ui.page === "starmap" && V && V.nav && isFinite(V.nav.tf) && V.nav.tf !== 1 && V.nav.tf !== 0) mapRender(); } catch (e) {} }, 1000);
 function mapZoomAt(box, f, px, py) {
   const svg = box.querySelector("svg"); if (!svg) return;
   const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
