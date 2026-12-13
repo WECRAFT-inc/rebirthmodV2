@@ -10,7 +10,9 @@ public final class RebirthClientConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.IntValue SFX_VOLUME;
     public static final ModConfigSpec.IntValue ALARM_VOLUME;
-    public static final ModConfigSpec.IntValue VISUALS;
+    public static final ModConfigSpec.IntValue VISUALS, PLANET_QUALITY, ASTEROIDS;
+    public static final ModConfigSpec.BooleanValue HUD_REBIRTH, HOTBAR_AUTOHIDE;
+    public static final ModConfigSpec.DoubleValue GAUGES_X, GAUGES_Y, ALERTS_X, ALERTS_Y;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -20,9 +22,22 @@ public final class RebirthClientConfig {
         ALARM_VOLUME = b.comment("Volume des alarmes, signaux et annonces des haut-parleurs, en %.")
                 .translation("rebirth.configuration.alarmVolume").defineInRange("alarmVolume", 100, 0, 100);
         b.pop();
+        b.push("interface");
+        HUD_REBIRTH = b.comment("Jauges Rebirth (faim, O₂, batterie, ergol, armure) à la place des jauges classiques.").define("rebirthGauges", true);
+        HOTBAR_AUTOHIDE = b.comment("La barre d'outils se cache au bout de quelques secondes sans s'en servir.").define("hotbarAutohide", true);
+        GAUGES_X = b.comment("Position des jauges (0..1, -1 = à droite de la barre d'outils).").defineInRange("gaugesX", -1.0, -1.0, 1.0);
+        GAUGES_Y = b.defineInRange("gaugesY", -1.0, -1.0, 1.0);
+        ALERTS_X = b.comment("Position du panneau d'environnement et des alertes (0..1).").defineInRange("alertsX", 0.0, 0.0, 1.0);
+        ALERTS_Y = b.defineInRange("alertsY", 0.0, 0.0, 1.0);
+        b.pop();
+        b.push("espace");
+        PLANET_QUALITY = b.comment("Qualité des planètes : 0 basse (sans atmosphère), 1 normale, 2 haute (atmosphère épaisse, halo, anneaux détaillés).")
+                .defineInRange("planetQuality", 1, 0, 2);
+        ASTEROIDS = b.comment("Astéroïdes des ceintures autour du joueur : 0 aucun, 1 peu, 2 beaucoup.").defineInRange("asteroids", 1, 0, 2);
+        b.pop();
         b.push("image");
         VISUALS = b.comment("Effets visuels Rebirth (post-traitement) : 0 désactivés, 1 légers (étalonnage, vignette), 2 complets (halo lumineux). Désactivés d'office avec Iris / Oculus.")
-                .translation("rebirth.configuration.visuals").defineInRange("visuals", 2, 0, 2);
+                .translation("rebirth.configuration.visuals").defineInRange("visuals", 0, 0, 2);
         b.pop();
         SPEC = b.build();
     }

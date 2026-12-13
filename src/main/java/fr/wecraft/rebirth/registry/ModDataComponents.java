@@ -35,6 +35,13 @@ public final class ModDataComponents {
 
     private ModDataComponents() {}
 
+    /** Combinaison EVA : charge de la batterie (0..1). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> SUIT_POWER =
+            COMPONENTS.registerComponentType("suit_power", b -> b.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
+    /** Jetpack : ergol restant (mB). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> JET_FUEL =
+            COMPONENTS.registerComponentType("jet_fuel", b -> b.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
+
     /** Arme : cartouches dans le chargeur. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GUN_MAG =
             COMPONENTS.registerComponentType("gun_mag", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));

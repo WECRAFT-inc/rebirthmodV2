@@ -81,6 +81,11 @@ dependencies {
     // Lithium présent dans les parties de test (CI) : vérifie la compatibilité des mixins à chaque build.
     // Uniquement à l'exécution en développement : n'est pas inclus dans le .jar.
     runtimeOnly "maven.modrinth:lithium:mc1.21.1-0.15.4-neoforge"
+    // Test du pack de shaders en CI : ./gradlew runClient -Prebirth.iris=true
+    if (project.hasProperty('rebirth.iris')) {
+        runtimeOnly "maven.modrinth:sodium:mc1.21.1-0.6.13-neoforge"
+        runtimeOnly "maven.modrinth:iris:1.8.12+1.21.1-neoforge"
+    }
 
     // Compatibilités facultatives, compilées mais jamais exigées en jeu :
     // MCEF (navigateur intégré des écrans et ordinateurs) et Refurbished Furniture (ordinateurs de MrCrayfish).
@@ -134,5 +139,9 @@ tasks.named('processResources', ProcessResources) {
     }
     from(file('meridian/shared/galaxie-reelle.json')) {
         into 'data/rebirth/nav'
+    }
+    // Pack de shaders Rebirth (Iris / Oculus), déposé dans shaderpacks/ au lancement du client
+    from(file('shaderpack')) {
+        into 'rebirth_shaderpack'
     }
 }

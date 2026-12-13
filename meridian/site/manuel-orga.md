@@ -182,6 +182,8 @@ Séquence, environ 32 s : alarme et lumières rouges clignotantes dans la pièce
 2. Dans le sas, s'attacher : clic avec un câble SAFELINE sur une poignée SAFELINE (câble de 6 blocs).
 3. Cycler le sas vers l'extérieur.
 4. Dehors, l'extincteur à CO₂ sert de propulseur : visez derrière vous et maintenez le clic.
+5. **Batterie** de la combinaison (≈ 25 min dehors) : régulation thermique, communications et **lampe de casque** (touche V, visible des autres). Recharge au compresseur LIFEPACK. Batterie vide : le froid gagne.
+6. **Jetpack Rebirth** au dos (emplacement du LIFEPACK) : Espace en l'air pour pousser (suivant le regard en apesanteur, Maj freine), ergol (clic sur une cuve d'ergol pour le plein, ≈ 100 s de poussée).
 
 ## Avaries et réparations
 
@@ -217,7 +219,7 @@ Recette : 2 cuivre + 1 fer + 2 redstone → 2 lots. Fréquences par défaut rég
 
 ## Navigation
 
-Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour de lui, au poste de pilotage dans un système, par l'hyperespace d'un système à l'autre.
+Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour de lui, au poste de pilotage dans un système, par l'hyperespace d'un système à l'autre (tunnel de lumière rouge et cyan pendant le saut). Le Système solaire et plusieurs systèmes à disque de débris ont des **ceintures d'astéroïdes**, visibles quand le vaisseau les traverse.
 
 - **Moteur de saut** (7×7×12) : se charge sur le réseau (800 kW) jusqu'à 150 MJ ; le saut part quand il est chargé et alimenté. Une avarie « moteur » (EVA) l'empêche.
 - **Carburant** : matière noire, 0,15 g par année-lumière (galaxie réelle), prélevée dans toutes les cuves. Portée maximale 2 000 al par saut : c'est le carburant qui limite.
@@ -267,9 +269,13 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 - **Caméras** : image 320×180 avec les vraies textures des blocs (le serveur les demande aux clients connectés et les garde dans le monde ; tant qu'une texture manque, la couleur de carte du bloc la remplace), contours, jusqu'à 20 sur la console ; un boîtier d'intrusion détourne un flux vers sa puce (12 s à côté de la caméra). Caméra portative : flux par code (console ou Mindows › Surveillance).
 - **Éclairage de bord** : suit la session (chaud, blanc, ambre, bleu nuit), rouge en alarme ou en délestage, éteint si la pièce n'a plus de courant.
 
-### Effets visuels
+### Effets visuels et pack de shaders
 
-Chaque joueur règle le post-traitement Rebirth avec `/effets 0` (aucun), `/effets 1` (étalonnage, vignette, grain) ou `/effets 2` (en plus, halo autour des lumières ; par défaut). Derrière la visière d'un casque EVA, les bords de l'image se teintent et s'assombrissent. Avec Iris ou Oculus, les effets Rebirth se coupent d'eux-mêmes.
+Le mod installe un pack de shaders **Rebirth** dans `shaderpacks/` : il se choisit dans Iris ou Oculus comme n'importe quel pack (Options › Vidéo › Packs de shaders). Ombres douces et colorées, lampes chaudes, sources lumineuses qui brillent, eau à reflets, rayons de lumière, halo ; profils Bas à Ultra ; pas de brouillard (l'espace). Sans Iris, `/effets 1` ou `/effets 2` donne un étalonnage léger (désactivé par défaut).
+
+### Interface
+
+Jauges Rebirth à droite de la barre d'outils (faim, O₂ de combinaison, batterie, lifepack, ergol, souffle, armure), barre d'expérience retirée, barre d'outils qui se cache seule. `/interface` : déplacer jauges et panneau d'environnement, revenir aux jauges classiques. Dans le vide, on n'entend plus que ce qu'on touche.
 
 ### Volume des alarmes
 

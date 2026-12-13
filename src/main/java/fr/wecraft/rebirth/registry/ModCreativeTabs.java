@@ -17,6 +17,7 @@ public final class ModCreativeTabs {
             .displayItems((params, out) -> {
                 out.accept(ModItems.MANUAL.get());
                 out.accept(ModItems.EVA_HELMET.get());
+                { var jp = new net.minecraft.world.item.ItemStack(ModItems.JETPACK.get()); fr.wecraft.rebirth.suit.JetpackItem.setFuel(jp, fr.wecraft.rebirth.suit.JetpackItem.CAPACITY); out.accept(jp); }
                 net.minecraft.world.item.ItemStack evaSuit = new net.minecraft.world.item.ItemStack(ModItems.EVA_SUIT.get());
                 fr.wecraft.rebirth.item.LifepackItem.setOxygen(evaSuit, fr.wecraft.rebirth.item.EvaSuitItem.capacity());
                 out.accept(evaSuit);

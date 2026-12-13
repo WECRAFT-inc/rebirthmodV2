@@ -1,0 +1,174 @@
+// Programme générique des objets du monde : blocs, eau, entités, main, particules.
+// Variantes : TERRAIN, WATER, ENTITY, PARTICLE, BASIC (sans texture).
+#include "/lib/common.glsl"
+
+varying vec2 texcoord;
+varying vec2 lmcoord;
+varying vec4 glcolor;
+varying vec3 normal;
+varying vec3 viewPos;
+varying vec3 worldPos;
+varying vec4 shadowClip;
+varying float blockId;
+
+uniform mat4 gbufferModelView;
+uniform mat4 gbufferModelViewInverse;
+uniform mat4 shadowModelView;
+uniform mat4 shadowProjection;
+uniform vec3 cameraPosition;
+
+#ifdef VSH
+attribute vec4 mc_Entity;
+attribute vec4 at_tangent;
+
+void main() {
+    gl_Position = ftransform();
+    texcoord = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
+    lmcoord = (gl_TextureMatrix[1] * gl_MultiTexCoord1).xy;
+    glcolor = gl_Color;
+    normal = normalize(gl_NormalMatrix * gl_Normal);
+    viewPos = (gl_ModelViewMatrix * gl_Vertex).xyz;
+    vec3 playerPos = (gbufferModelViewInverse * vec4(viewPos, 1.0)).xyz;
+    worldPos = playerPos + cameraPosition;
+    blockId = mc_Entity.x;
+    // Décalage le long de la normale : évite l'acné d'ombre
+    vec3 wn = mat3(gbufferModelViewInverse) * normal;
+    vec3 sp = playerPos + wn * (0.03 + 0.0025 * length(playerPos));
+    shadowClip = shadowProjection * (shadowModelView * vec4(sp, 1.0));
+}
+#endif
+
+#ifdef FSH
+uniform sampler2D texture;
+uniform sampler2DShadow shadowtex0;
+uniform sampler2DShadow shadowtex1;
+uniform sampler2D shadowcolor0;
+uniform vec3 shadowLightPosition;
+uniform vec3 sunPosition;
+uniform vec3 skyColor;
+uniform float sunAngle;
+uniform float rainStrength;
+uniform float nightVision;
+uniform float frameTimeCounter;
+uniform vec4 entityColor;
+uniform int isEyeInWater;
+
+const vec2 POISSON[12] = vec2[12](
+    vec2(-0.326, -0.406), vec2(-0.840, -0.074), vec2(-0.696, 0.457), vec2(-0.203, 0.621),
+    vec2(0.962, -0.195), vec2(0.473, -0.480), vec2(0.519, 0.767), vec2(0.185, -0.893),
+    vec2(0.507, 0.064), vec2(0.896, 0.412), vec2(-0.322, -0.933), vec2(-0.792, -0.598));
+
+vec3 shadowLight(float NdotL) {
+#if SHADOW_QUALITY == 0
+    return vec3(1.0);
+#else
+    if (NdotL <= 0.0) return vec3(0.0);
+    vec3 p = distortShadow(shadowClip.xyz / shadowClip.w) * 0.5 + 0.5;
+    if (p.x <= 0.0 || p.x >= 1.0 || p.y <= 0.0 || p.y >= 1.0 || p.z >= 1.0) return vec3(1.0);
+    p.z -= 0.00015;
+    float r = SHADOW_SOFTNESS * (1.0 + float(SHADOW_QUALITY)) / float(shadowMapResolution);
+    float ang = bayer4(gl_FragCoord.xy) * 6.2831853;
+    mat2 rot = mat2(cos(ang), sin(ang), -sin(ang), cos(ang));
+    int n = SHADOW_QUALITY == 1 ? 4 : SHADOW_QUALITY == 2 ? 8 : 12;
+    float vis = 0.0, opaque = 0.0;
+    for (int i = 0; i < 12; i++) {
+        if (i >= n) break;
+        vec2 o = rot * POISSON[i] * r;
+        vis += shadow2D(shadowtex0, vec3(p.xy + o, p.z)).r;
+        opaque += shadow2D(shadowtex1, vec3(p.xy + o, p.z)).r;
+    }
+    vis /= float(n);
+    opaque /= float(n);
+    // Ombre colorée à travers le verre teinté
+    vec3 tint = toLinear(texture2D(shadowcolor0, p.xy).rgb);
+    return mix(vec3(vis), tint * opaque, clamp(opaque - vis, 0.0, 1.0));
+#endif
+}
+
+vec3 lighting(vec3 albedo, vec3 n, vec2 lm, float emissive) {
+    float s = sin(sunAngle * 6.2831853);
+    float dayF = smoothstep(-0.06, 0.08, s);
+    float low = 1.0 - smoothstep(0.0, 0.35, abs(s));
+    vec3 sunCol = vec3(1.0, 0.93, 0.84) * 1.5;
+    sunCol = mix(sunCol, vec3(1.0, 0.55, 0.28) * 1.5, low * dayF);
+    vec3 moonCol = vec3(0.22, 0.30, 0.48) * 0.22;
+    vec3 directCol = mix(moonCol, sunCol, dayF) * (1.0 - rainStrength * 0.85);
+
+    vec3 L = normalize(shadowLightPosition);
+#ifdef PARTICLE
+    float NdotL = 0.6;
+#else
+    float NdotL = max(dot(n, L), 0.0);
+#endif
+    float skyL = lm.y * lm.y;
+    vec3 skyTint = toLinear(skyColor);
+    skyTint = mix(vec3(luma(skyTint)), skyTint, 0.45);
+    vec3 skyAmb = mix(vec3(0.025, 0.032, 0.06), skyTint * 0.5 + 0.08, dayF) * skyL;
+    float bl = lm.x;
+    vec3 warm = mix(vec3(1.0), vec3(1.0, 0.68, 0.42), 0.6 * BLOCKLIGHT_WARMTH);
+    vec3 blockCol = warm * (pow(bl, 4.0) * 2.0 + pow(bl, 1.6) * 0.22);
+    vec3 amb = vec3(0.03) + vec3(nightVision * 0.6);
+    vec3 direct = directCol * NdotL * shadowLight(NdotL) * smoothstep(0.0, 0.3, lm.y);
+    vec3 light = amb + skyAmb + blockCol + direct;
+    return albedo * light * EXPOSURE + albedo * emissive * EMISSIVE_STRENGTH;
+}
+
+vec3 waveNormal(vec3 wp) {
+    float t = frameTimeCounter;
+    float dx = 0.0, dz = 0.0;
+    dx += cos(wp.x * 1.7 + t * 1.3) * 0.06 + cos(wp.x * 0.6 + wp.z * 0.9 + t * 0.9) * 0.08;
+    dz += cos(wp.z * 1.9 - t * 1.1) * 0.06 + cos(wp.z * 0.7 - wp.x * 0.8 + t * 0.7) * 0.08;
+    dx += cos((wp.x + wp.z) * 3.1 + t * 2.3) * 0.025;
+    dz += cos((wp.z - wp.x) * 2.9 - t * 2.1) * 0.025;
+    return normalize(vec3(-dx, 1.0, -dz));
+}
+
+void main() {
+#ifdef BASIC
+    vec4 c = glcolor;
+#else
+    vec4 c = texture2D(texture, texcoord) * glcolor;
+#endif
+#ifdef ENTITY
+    c.rgb = mix(c.rgb, entityColor.rgb, entityColor.a);
+#endif
+    if (c.a < 0.1) discard;
+    vec2 lm = clamp((lmcoord - 1.0 / 32.0) * 16.0 / 15.0, 0.0, 1.0);
+    vec3 albedo = toLinear(c.rgb);
+    vec3 n = normalize(normal);
+    float emissive = 0.0;
+#if defined TERRAIN
+    if (abs(blockId - 10010.0) < 0.5) {
+        // Sources de lumière : les pixels clairs de la texture brillent
+        float l = luma(c.rgb);
+        emissive = smoothstep(0.35, 0.85, l);
+    }
+#endif
+    vec3 col = lighting(albedo, n, lm, emissive);
+    float alpha = c.a;
+    float material = 0.0;
+#ifdef WATER
+    if (abs(blockId - 10008.0) < 0.5) {
+        material = 1.0;
+        vec3 wn = vec3(0.0, 1.0, 0.0);
+    #if WATER_WAVES == 1
+        wn = waveNormal(worldPos);
+    #endif
+        vec3 vn = normalize(mat3(gbufferModelView) * wn);
+        if (abs(dot(n, normalize(mat3(gbufferModelView) * vec3(0.0, 1.0, 0.0)))) < 0.5) vn = n;
+        vec3 V = normalize(-viewPos);
+        float fres = 0.02 + 0.98 * pow(1.0 - max(dot(vn, V), 0.0), 5.0);
+        vec3 sky = toLinear(skyColor) * 1.3 * smoothstep(0.0, 0.5, lm.y);
+        vec3 H = normalize(normalize(shadowLightPosition) + V);
+        float spec = pow(max(dot(vn, H), 0.0), 180.0) * 6.0 * smoothstep(0.0, 0.3, lm.y);
+        vec3 sunCol = vec3(1.0, 0.9, 0.75) * smoothstep(-0.06, 0.08, sin(sunAngle * 6.2831853));
+        col = col * (1.0 - fres) + sky * fres + sunCol * spec * shadowLight(1.0);
+        alpha = mix(0.55, 0.95, fres) * c.a;
+        if (isEyeInWater == 1) alpha = 0.4;
+    }
+#endif
+    /* DRAWBUFFERS:01 */
+    gl_FragData[0] = vec4(col, alpha);
+    gl_FragData[1] = vec4(n * 0.5 + 0.5, material * 0.5 + (emissive > 0.0 ? 0.25 : 0.0));
+}
+#endif

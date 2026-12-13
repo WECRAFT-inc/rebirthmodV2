@@ -82,7 +82,16 @@ public class LifepackCompressorBlockEntity extends GasMachineBlockEntity {
         if (pack.isEmpty()) return false;
         double have = LifepackItem.oxygen(pack);
         double room = LifepackItem.capacity(pack) - have;
-        if (room <= 1e-9) return false;
+        // Torse de combinaison : la batterie se recharge aussi (≈ 10 s)
+        boolean charged = false;
+        if (fr.wecraft.rebirth.suit.Suit.power(pack) < 1 && useEnergy(400)) {
+            ItemStack c = pack.copy();
+            fr.wecraft.rebirth.suit.Suit.setPower(c, fr.wecraft.rebirth.suit.Suit.power(pack) + 0.005);
+            inv.setStackInSlot(0, c);
+            pack = c;
+            charged = true;
+        }
+        if (room <= 1e-9) return charged;
         GasHolder source = intake(level, intake);
         if (source == null) return false;
         double pO2 = source.gas().kPa(Substance.O2, source.volume());

@@ -586,5 +586,7 @@
   "item.rebirth.airlock_gate_ramp": "Rampe de sas",
   "item.rebirth.airlock_gate_lift_up": "Ascenseur de sas montant",
   "item.rebirth.airlock_gate_lift_down": "Ascenseur de sas descendant",
-  "rebirth.configuration.visuals": "Effets visuels"
+  "rebirth.configuration.visuals": "Effets visuels",
+  "item.rebirth.jetpack": "Jetpack Rebirth",
+  "key.rebirth.lamp": "Lampe de casque"
 }
