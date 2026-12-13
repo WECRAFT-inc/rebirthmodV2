@@ -1,13 +1,13 @@
 {
   "has_precipitation": false,
-  "temperature": 0.5,
+  "temperature": 0.8,
   "downfall": 0.0,
   "effects": {
     "sky_color": 16756832,
-    "fog_color": 13656096,
-    "water_color": 6295552,
-    "water_fog_color": 6295552,
-    "grass_color": 6986304,
+    "fog_color": 12551240,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "grass_color": 7315520,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
@@ -18,19 +18,5 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": [
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [
-      "rebirth:exotite_ore"
-    ],
-    [],
-    [],
-    [],
-    []
-  ]
+  "features": []
 }

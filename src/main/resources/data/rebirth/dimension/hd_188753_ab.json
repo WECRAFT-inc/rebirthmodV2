@@ -1,34 +1,11 @@
 {
-  "type": "rebirth:planet_locked",
+  "type": "rebirth:planet",
   "generator": {
-    "type": "minecraft:flat",
-    "settings": {
-      "biome": "rebirth:planet_hd_188753_ab",
-      "lakes": false,
-      "features": true,
-      "layers": [
-        {
-          "block": "minecraft:bedrock",
-          "height": 1
-        },
-        {
-          "block": "minecraft:stone",
-          "height": 49
-        },
-        {
-          "block": "minecraft:basalt",
-          "height": 8
-        },
-        {
-          "block": "minecraft:magma_block",
-          "height": 3
-        },
-        {
-          "block": "minecraft:blackstone",
-          "height": 3
-        }
-      ],
-      "structure_overrides": []
+    "type": "minecraft:noise",
+    "settings": "rebirth:planet_hd_188753_ab",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "rebirth:planet_hd_188753_ab"
     }
   }
 }

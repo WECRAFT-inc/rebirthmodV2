@@ -1,0 +1,11 @@
+{
+  "type": "rebirth:planet",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "rebirth:planet_hd_209458_b",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "rebirth:planet_hd_209458_b"
+    }
+  }
+}

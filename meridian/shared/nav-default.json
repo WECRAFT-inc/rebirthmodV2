@@ -48,7 +48,7 @@
      ],
      "style": "toxic_yellow",
      "atmosphere": "#f0e080",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:mercure",
      "rethium": true,
      "info": [
       {
@@ -107,7 +107,7 @@
      ],
      "style": "io",
      "atmosphere": "#ffd080",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:venus",
      "rethium": true,
      "info": [
       {
@@ -166,7 +166,7 @@
      ],
      "style": "tidal",
      "atmosphere": "#c8d0e0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:terre",
      "rethium": true,
      "info": [
       {
@@ -225,7 +225,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:mars",
      "rethium": false,
      "env": {
       "g": 0.38,
@@ -328,7 +328,7 @@
      ],
      "style": "gas_pale",
      "atmosphere": "#f0e8d0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:jupiter",
      "rethium": true,
      "info": [
       {
@@ -387,7 +387,7 @@
      ],
      "style": "gas_pale",
      "atmosphere": "#f0e8d0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:saturne",
      "rethium": true,
      "info": [
       {
@@ -446,7 +446,7 @@
      ],
      "style": "ice_blue",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:uranus",
      "rethium": true,
      "info": [
       {
@@ -505,7 +505,7 @@
      ],
      "style": "ice_blue",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:neptune",
      "rethium": true,
      "info": [
       {
@@ -703,7 +703,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:proxima_d",
      "rethium": true,
      "info": [
       {
@@ -786,7 +786,7 @@
      ],
      "style": "rocky_dark",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:barnard_b",
      "rethium": true,
      "info": [
       {
@@ -845,7 +845,7 @@
      ],
      "style": "rocky_dark",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:barnard_c",
      "rethium": true,
      "info": [
       {
@@ -904,7 +904,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:barnard_d",
      "rethium": true,
      "info": [
       {
@@ -963,7 +963,7 @@
      ],
      "style": "rocky_dark",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:barnard_e",
      "rethium": true,
      "info": [
       {
@@ -1046,7 +1046,7 @@
      ],
      "style": "rocky_dark",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:wolf_359_b",
      "rethium": true,
      "info": [
       {
@@ -1134,7 +1134,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:lalande_21185_b",
      "rethium": true,
      "info": [
       {
@@ -1193,7 +1193,7 @@
      ],
      "style": "ice_blue",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:lalande_21185_c",
      "rethium": true,
      "info": [
       {
@@ -1276,7 +1276,7 @@
      ],
      "style": "gas_purple",
      "atmosphere": "#d8c0ff",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:epsilon_eridani_b",
      "rethium": true,
      "info": [
       {
@@ -1371,7 +1371,7 @@
      ],
      "style": "rocky_dark",
      "atmosphere": "#c8c8d0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:ross_128_b",
      "rethium": false,
      "env": {
       "g": 1.16,
@@ -1492,7 +1492,7 @@
      ],
      "style": "rocky_grey",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:tau_ceti_g",
      "rethium": true,
      "info": [
       {
@@ -1556,7 +1556,7 @@
      ],
      "style": "ocean_cold",
      "atmosphere": "#9ad0e8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:tau_ceti_h",
      "rethium": true,
      "info": [
       {
@@ -1620,7 +1620,7 @@
      ],
      "style": "ice_white",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:tau_ceti_e",
      "rethium": true,
      "info": [
       {
@@ -1684,7 +1684,7 @@
      ],
      "style": "ice_grey",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:tau_ceti_f",
      "rethium": true,
      "info": [
       {
@@ -1772,7 +1772,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_1061_b",
      "rethium": true,
      "info": [
       {
@@ -1831,7 +1831,7 @@
      ],
      "style": "rocky_dark",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_1061_c",
      "rethium": true,
      "info": [
       {
@@ -1890,7 +1890,7 @@
      ],
      "style": "ice_white",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_1061_d",
      "rethium": true,
      "info": [
       {
@@ -1973,7 +1973,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:yz_ceti_b",
      "rethium": true,
      "info": [
       {
@@ -2032,7 +2032,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:yz_ceti_c",
      "rethium": true,
      "info": [
       {
@@ -2091,7 +2091,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:yz_ceti_d",
      "rethium": true,
      "info": [
       {
@@ -2174,7 +2174,7 @@
      ],
      "style": "rocky_dark",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:luyten_c",
      "rethium": true,
      "info": [
       {
@@ -2233,7 +2233,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:luyten_b",
      "rethium": true,
      "info": [
       {
@@ -2316,7 +2316,7 @@
      ],
      "style": "earth",
      "atmosphere": "#a8d0f0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:teegarden_b",
      "rethium": false,
      "env": {
       "g": 1.01,
@@ -2414,7 +2414,7 @@
      ],
      "style": "ice_white",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:teegarden_c",
      "rethium": true,
      "info": [
       {
@@ -2473,7 +2473,7 @@
      ],
      "style": "ice_grey",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:teegarden_d",
      "rethium": true,
      "info": [
       {
@@ -2556,7 +2556,7 @@
      ],
      "style": "rocky_grey",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:wolf_1061_b",
      "rethium": true,
      "info": [
       {
@@ -2615,7 +2615,7 @@
      ],
      "style": "rocky_dark",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:wolf_1061_c",
      "rethium": true,
      "info": [
       {
@@ -2674,7 +2674,7 @@
      ],
      "style": "ice_blue",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:wolf_1061_d",
      "rethium": true,
      "info": [
       {
@@ -2757,7 +2757,7 @@
      ],
      "style": "toxic_yellow",
      "atmosphere": "#f0e080",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_876_d",
      "rethium": true,
      "info": [
       {
@@ -2816,7 +2816,7 @@
      ],
      "style": "gas_blue",
      "atmosphere": "#a8c8ff",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_876_c",
      "rethium": true,
      "info": [
       {
@@ -2875,7 +2875,7 @@
      ],
      "style": "gas_orange",
      "atmosphere": "#ffd0a0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_876_b",
      "rethium": true,
      "info": [
       {
@@ -2934,7 +2934,7 @@
      ],
      "style": "ice_blue",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_876_e",
      "rethium": true,
      "info": [
       {
@@ -3017,7 +3017,7 @@
      ],
      "style": "gas_purple",
      "atmosphere": "#d8c0ff",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_832_b",
      "rethium": true,
      "info": [
       {
@@ -3100,7 +3100,7 @@
      ],
      "style": "rocky_grey",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:eridani_82_b",
      "rethium": true,
      "info": [
       {
@@ -3164,7 +3164,7 @@
      ],
      "style": "rocky_dark",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:eridani_82_c",
      "rethium": true,
      "info": [
       {
@@ -3228,7 +3228,7 @@
      ],
      "style": "tidal",
      "atmosphere": "#c8d0e0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:eridani_82_d",
      "rethium": true,
      "info": [
       {
@@ -3316,7 +3316,7 @@
      ],
      "style": "toxic_yellow",
      "atmosphere": "#f0e080",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_581e",
      "rethium": true,
      "info": [
       {
@@ -3375,7 +3375,7 @@
      ],
      "style": "ice_blue",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_581b",
      "rethium": true,
      "info": [
       {
@@ -3556,7 +3556,7 @@
      ],
      "style": "rocky_grey",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:ltt_1445_c",
      "rethium": true,
      "info": [
       {
@@ -3615,7 +3615,7 @@
      ],
      "style": "toxic_yellow",
      "atmosphere": "#f0e080",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:ltt_1445_b",
      "rethium": true,
      "info": [
       {
@@ -3674,7 +3674,7 @@
      ],
      "style": "tidal",
      "atmosphere": "#c8d0e0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:ltt_1445_d",
      "rethium": true,
      "info": [
       {
@@ -3757,7 +3757,7 @@
      ],
      "style": "toxic_yellow",
      "atmosphere": "#f0e080",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_667_cb",
      "rethium": true,
      "info": [
       {
@@ -3816,7 +3816,7 @@
      ],
      "style": "tidal",
      "atmosphere": "#c8d0e0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_667_cc",
      "rethium": true,
      "info": [
       {
@@ -3899,7 +3899,7 @@
      ],
      "style": "toxic_yellow",
      "atmosphere": "#f0e080",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_357_b",
      "rethium": true,
      "info": [
       {
@@ -3958,7 +3958,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_357_c",
      "rethium": true,
      "info": [
       {
@@ -4017,7 +4017,7 @@
      ],
      "style": "ice_white",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_357_d",
      "rethium": true,
      "info": [
       {
@@ -4100,7 +4100,7 @@
      ],
      "style": "gas_blue",
      "atmosphere": "#a8c8ff",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gliese_436_b",
      "rethium": true,
      "info": [
       {
@@ -4183,7 +4183,7 @@
      ],
      "style": "io",
      "atmosphere": "#ffd080",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:l_98_59_b",
      "rethium": true,
      "info": [
       {
@@ -4242,7 +4242,7 @@
      ],
      "style": "rocky_grey",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:l_98_59_c",
      "rethium": true,
      "info": [
       {
@@ -4301,7 +4301,7 @@
      ],
      "style": "rocky_dark",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:l_98_59_d",
      "rethium": true,
      "info": [
       {
@@ -4360,7 +4360,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:l_98_59_e",
      "rethium": true,
      "info": [
       {
@@ -4419,7 +4419,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:l_98_59_f",
      "rethium": true,
      "info": [
       {
@@ -4604,7 +4604,7 @@
      ],
      "style": "ocean_cold",
      "atmosphere": "#9ad0e8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:trappist_1c",
      "rethium": true,
      "info": [
       {
@@ -4663,7 +4663,7 @@
      ],
      "style": "tidal",
      "atmosphere": "#c8d0e0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:trappist_1d",
      "rethium": true,
      "info": [
       {
@@ -4825,7 +4825,7 @@
      ],
      "style": "ice_grey",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:trappist_1f",
      "rethium": true,
      "info": [
       {
@@ -4981,7 +4981,7 @@
      ],
      "style": "ice_white",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:trappist_1h",
      "rethium": true,
      "info": [
       {
@@ -5064,7 +5064,7 @@
      ],
      "style": "lava",
      "atmosphere": "#ff9a50",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:cancri_55_e",
      "rethium": true,
      "info": [
       {
@@ -5123,7 +5123,7 @@
      ],
      "style": "gas_pale",
      "atmosphere": "#f0e8d0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:cancri_55_b",
      "rethium": true,
      "info": [
       {
@@ -5182,7 +5182,7 @@
      ],
      "style": "gas_blue",
      "atmosphere": "#a8c8ff",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:cancri_55_c",
      "rethium": true,
      "info": [
       {
@@ -5241,7 +5241,7 @@
      ],
      "style": "ice_blue",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:cancri_55_f",
      "rethium": true,
      "info": [
       {
@@ -5300,7 +5300,7 @@
      ],
      "style": "gas_pale",
      "atmosphere": "#f0e8d0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:cancri_55_d",
      "rethium": true,
      "info": [
       {
@@ -5383,7 +5383,7 @@
      ],
      "style": "lava",
      "atmosphere": "#ff9a50",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:hd_40307_b",
      "rethium": true,
      "info": [
       {
@@ -5442,7 +5442,7 @@
      ],
      "style": "rocky_dark",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:hd_40307_c",
      "rethium": true,
      "info": [
       {
@@ -5501,7 +5501,7 @@
      ],
      "style": "gas_blue",
      "atmosphere": "#a8c8ff",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:hd_40307_d",
      "rethium": true,
      "info": [
       {
@@ -5560,7 +5560,7 @@
      ],
      "style": "ice_white",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:hd_40307_g",
      "rethium": true,
      "info": [
       {
@@ -5643,7 +5643,7 @@
      ],
      "style": "gas_orange",
      "atmosphere": "#ffd0a0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:ups_and_b",
      "rethium": true,
      "info": [
       {
@@ -5702,7 +5702,7 @@
      ],
      "style": "gas_pale",
      "atmosphere": "#f0e8d0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:ups_and_c",
      "rethium": true,
      "info": [
       {
@@ -5761,7 +5761,7 @@
      ],
      "style": "gas_blue",
      "atmosphere": "#a8c8ff",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:ups_and_d",
      "rethium": true,
      "info": [
       {
@@ -5844,7 +5844,7 @@
      ],
      "style": "gas_blue",
      "atmosphere": "#a8c8ff",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:uma_47_b",
      "rethium": true,
      "info": [
       {
@@ -5903,7 +5903,7 @@
      ],
      "style": "gas_pale",
      "atmosphere": "#f0e8d0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:uma_47_c",
      "rethium": true,
      "info": [
       {
@@ -5962,7 +5962,7 @@
      ],
      "style": "gas_blue",
      "atmosphere": "#a8c8ff",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:uma_47_d",
      "rethium": true,
      "info": [
       {
@@ -6045,7 +6045,7 @@
      ],
      "style": "toxic_yellow",
      "atmosphere": "#f0e080",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:gj_1214_b",
      "rethium": true,
      "info": [
       {
@@ -6128,7 +6128,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:lhs_1140_c",
      "rethium": true,
      "info": [
       {
@@ -6187,7 +6187,7 @@
      ],
      "style": "ocean",
      "atmosphere": "#7ab8ff",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:lhs_1140_b",
      "rethium": false,
      "env": {
       "g": 1.87,
@@ -6314,7 +6314,7 @@
      ],
      "style": "gas_orange",
      "atmosphere": "#ffd0a0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:pegasi_51_b",
      "rethium": true,
      "info": [
       {
@@ -6397,7 +6397,7 @@
      ],
      "style": "gas_pale",
      "atmosphere": "#f0e8d0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:beta_pic_c",
      "rethium": true,
      "info": [
       {
@@ -6456,7 +6456,7 @@
      ],
      "style": "gas_orange",
      "atmosphere": "#ffd0a0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:beta_pic_b",
      "rethium": true,
      "info": [
       {
@@ -6539,7 +6539,7 @@
      ],
      "style": "gas_orange",
      "atmosphere": "#ffd0a0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:hd_189733_b",
      "rethium": true,
      "info": [
       {
@@ -6622,7 +6622,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:toi_700_b",
      "rethium": true,
      "info": [
       {
@@ -6681,7 +6681,7 @@
      ],
      "style": "tidal",
      "atmosphere": "#c8d0e0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:toi_700_c",
      "rethium": true,
      "info": [
       {
@@ -6740,7 +6740,7 @@
      ],
      "style": "rocky_dark",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:toi_700_e",
      "rethium": true,
      "info": [
       {
@@ -6799,7 +6799,7 @@
      ],
      "style": "tidal",
      "atmosphere": "#b8c8e0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:toi_700_d",
      "rethium": false,
      "env": {
       "g": 1.31,
@@ -6921,7 +6921,7 @@
      ],
      "style": "ocean_cold",
      "atmosphere": "#9ad0e8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:k2_18_c",
      "rethium": true,
      "info": [
       {
@@ -6980,7 +6980,7 @@
      ],
      "style": "ocean_cold",
      "atmosphere": "#9ad0e8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:k2_18_b",
      "rethium": false,
      "env": {
       "g": 1.26,
@@ -7103,7 +7103,7 @@
      ],
      "style": "gas_orange",
      "atmosphere": "#ffd0a0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:hr_8799_e",
      "rethium": true,
      "info": [
       {
@@ -7162,7 +7162,7 @@
      ],
      "style": "gas_orange",
      "atmosphere": "#ffd0a0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:hr_8799_d",
      "rethium": true,
      "info": [
       {
@@ -7221,7 +7221,7 @@
      ],
      "style": "gas_orange",
      "atmosphere": "#ffd0a0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:hr_8799_c",
      "rethium": true,
      "info": [
       {
@@ -7280,7 +7280,7 @@
      ],
      "style": "gas_pale",
      "atmosphere": "#f0e8d0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:hr_8799_b",
      "rethium": true,
      "info": [
       {
@@ -7495,7 +7495,7 @@
      ],
      "style": "gas_orange",
      "atmosphere": "#ffd0a0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:hd_209458_b",
      "rethium": true,
      "info": [
       {
@@ -7578,7 +7578,7 @@
      ],
      "style": "gas_orange",
      "atmosphere": "#ffd0a0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_16_b",
      "rethium": true,
      "info": [
       {
@@ -7661,7 +7661,7 @@
      ],
      "style": "rocky_grey",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_1649_b",
      "rethium": true,
      "info": [
       {
@@ -7720,7 +7720,7 @@
      ],
      "style": "ice_grey",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_1649_c",
      "rethium": true,
      "info": [
       {
@@ -7803,7 +7803,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_186_b",
      "rethium": true,
      "info": [
       {
@@ -7862,7 +7862,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_186_c",
      "rethium": true,
      "info": [
       {
@@ -7921,7 +7921,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_186_d",
      "rethium": true,
      "info": [
       {
@@ -7980,7 +7980,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_186_e",
      "rethium": true,
      "info": [
       {
@@ -8039,7 +8039,7 @@
      ],
      "style": "ice_grey",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_186_f",
      "rethium": true,
      "info": [
       {
@@ -8122,7 +8122,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_22_b",
      "rethium": true,
      "info": [
       {
@@ -8205,7 +8205,7 @@
      ],
      "style": "lava",
      "atmosphere": "#ff9a50",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_62_b",
      "rethium": true,
      "info": [
       {
@@ -8264,7 +8264,7 @@
      ],
      "style": "rocky_dark",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_62_c",
      "rethium": true,
      "info": [
       {
@@ -8323,7 +8323,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_62_d",
      "rethium": true,
      "info": [
       {
@@ -8382,7 +8382,7 @@
      ],
      "style": "desert_red",
      "atmosphere": "#ffb08a",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_62_e",
      "rethium": true,
      "info": [
       {
@@ -8441,7 +8441,7 @@
      ],
      "style": "ice_grey",
      "atmosphere": "#c8ccd8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_62_f",
      "rethium": true,
      "info": [
       {
@@ -8646,7 +8646,7 @@
      ],
      "style": "gas_orange",
      "atmosphere": "#ffd0a0",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:wasp_12_b",
      "rethium": true,
      "info": [
       {
@@ -8729,7 +8729,7 @@
      ],
      "style": "ocean_cold",
      "atmosphere": "#9ad0e8",
-     "dimension": "rebirth:rethium",
+     "dimension": "rebirth:kepler_452_b",
      "rethium": true,
      "info": [
       {

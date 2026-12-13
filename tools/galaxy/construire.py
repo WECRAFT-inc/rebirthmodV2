@@ -103,7 +103,7 @@ def build():
                 detailed += 1
                 entry.update({"fiche": {k2: v for k2, v in d.items() if k2 not in ("dimension", "style", "couleur")}})
                 style = d["style"]
-                p.update({"style": style, "atmosphere": d["couleur"], "dimension": d["dimension"], "rethium": False,
+                p.update({"style": style, "atmosphere": d["couleur"], "dimension": d["dimension"] if d["dimension"] != "rebirth:rethium" else "rebirth:" + pid, "rethium": False,
                           "env": {"g": d["g"], "t": d["t"], "atm": d["atm"]}})
                 atm_total = sum(d["atm"].values())
                 info = [{"k": "Particularité", "v": d["particularites"][0], "show": True},
@@ -115,7 +115,7 @@ def build():
                         {"k": "Dangers", "v": " ; ".join(d["catastrophes"]), "show": True}] + info
                 if d.get("lore"): info.insert(0, {"k": "Meridian", "v": d["lore"], "show": True})
             else:
-                p.update({"style": style, "atmosphere": atm_color(style), "dimension": "rebirth:rethium", "rethium": True})
+                p.update({"style": style, "atmosphere": atm_color(style), "dimension": "rebirth:" + pid, "rethium": True})
                 info.insert(0, {"k": "Statut", "v": "Envahie par le Rethium : approche déconseillée", "show": True})
             if status != "confirmée": info.append({"k": "Existence", "v": status, "show": True})
             p["info"] = info

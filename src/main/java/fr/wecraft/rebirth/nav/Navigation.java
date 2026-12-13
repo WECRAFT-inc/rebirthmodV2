@@ -932,8 +932,17 @@ public final class Navigation {
     // =================================================================== Rethium
 
     private static void rethium(MinecraftServer srv, long now) {
-        ServerLevel level = level(srv, NavCatalog.RETHIUM_DIMENSION);
-        if (level == null) return;
+        java.util.Set<String> dims = new java.util.HashSet<>();
+        dims.add(NavCatalog.RETHIUM_DIMENSION);
+        for (NavCatalog.StarSystem s : catalog().systems) for (NavCatalog.Planet p : s.planets) if (p.rethium) dims.add(p.dimension);
+        for (String d : dims) {
+            ServerLevel level = level(srv, d);
+            if (level != null && !level.players().isEmpty() || level != null && !SableCompat.intersecting(level, new AABB(-3.0e7, -2048, -3.0e7, 3.0e7, 4096, 3.0e7)).isEmpty())
+                rethium(level, now);
+        }
+    }
+
+    private static void rethium(ServerLevel level, long now) {
         int limit = RebirthConfig.RETHIUM_SECONDS.get() * 20;
         // Navettes : elles explosent
         for (Object sub : SableCompat.intersecting(level, new AABB(-3.0e7, -2048, -3.0e7, 3.0e7, 4096, 3.0e7))) {
