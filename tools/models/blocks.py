@@ -830,6 +830,82 @@ def _(n): return machine3(n, "ERG", "red_paint", glow="amber_glow", port_in=Fals
 @recipe("centrifuge")
 def _(n): return machine3(n, "CTF", "hazard_yellow", glow="amber_glow", port_in=False, top="rotor", side="gauge")
 
+# ---------------------------------------------------------------- cuves et radiateurs v3 (refaits de zéro)
+def tank3(n, label, shell, accent, glow_ramp, glow_on=True, open_=None):
+    """Cuve sous pression dans sa cage : jupe étagée, fût à frettes, calottes en paliers, tube de niveau lumineux,
+    étiquette, volant de vanne et tuyauterie sur le dôme."""
+    s = Spec(n); g = s.g
+    A = accent_mat(accent)
+    g.cube("socle", (0.5, 0, 0.5), (15.5, 1, 15.5), DARKER).decal("north", "hazard", rect=(0, 0, 15, 1), **HAZ)
+    g.cylinder("jupe", (8, 2, 8), 6.4, 2, DARK, axis="y", segments=4)
+    g.cylinder("fut", (8, 8.5, 8), 5.6, 11, shell, axis="y", segments=4)
+    for i, y in enumerate((4.2, 8.5, 12.8)):
+        g.cylinder(f"frette_{i}", (8, y, 8), 5.95, 0.8, A if i == 1 else DARK, axis="y", segments=4)
+    g.cylinder("calotte_1", (8, 14.6, 8), 4.6, 1.2, shell, axis="y", segments=4)
+    g.cylinder("calotte_2", (8, 15.6, 8), 3.2, 0.8, shell, axis="y", segments=4)
+    # cage : quatre montants fins et traverses hautes et basses
+    for i, (x, z) in enumerate(((1, 1), (14, 1), (1, 14), (14, 14))):
+        g.cube(f"cage_{i}", (x, 1, z), (x + 1, 15, z + 1), DARKER, texkey="cage3")
+    for i, (f, t) in enumerate((((1, 14.2, 1), (15, 15, 2)), ((1, 14.2, 14), (15, 15, 15)), ((1, 14.2, 2), (2, 15, 14)), ((14, 14.2, 2), (15, 15, 14)))):
+        g.cube(f"traverse_{i}", f, t, DARK, texkey="trav_ns" if i < 2 else "trav_ew")
+    # tube de niveau à l'avant (le fluide brille), étiquette au-dessus
+    g.cube("tube_cadre", (6.8, 3.5, 2.1), (9.2, 12.5, 2.7), DARKER)
+    lvl = 0.75 if glow_on else 0.0
+    g.cube("tube_verre", (7.2, 4, 1.9), (8.8, 12, 2.1), GLASS, faces=("north",))
+    if lvl > 0:
+        g.cube("glow_niveau", (7.4, 4.2, 1.85), (8.6, 4.2 + 7.6 * lvl, 1.9), GLOWM(glow_ramp), faces=("north",), shade=False)
+    et = g.cube("etiquette", (3.4, 9.2, 2.5), (6.4, 12.2, 2.7), Mat(RAMPS["white_plastic"], "plastic"), faces=("north",))
+    et.decal("north", "text", rect=(0, 1, 3, 1), text=label[:1], color=RAMPS[accent][1])
+    g.cube("glow_temoin", (10, 10.8, 2.4), (11, 11.8, 2.6), GLOWM("green_glow" if glow_on else "red_glow"), faces=("north",), shade=False)
+    # dôme : bride, conduite coudée, volant
+    g.cube("bride", (6.5, 16, 6.5), (9.5, 16.6, 9.5), DARK)
+    g.pipe("conduite", [(8, 16.6, 8), (8, 17.6, 8), (8, 17.6, 12.5)], 1.0, COPPER)
+    g.cube("volant_axe", (7.6, 17.6, 7.6), (8.4, 18.4, 8.4), DARK)
+    wheel = Mat(RAMPS["red_paint" if open_ is not False else "green_paint"], "plastic")
+    g.cube("volant_x", (6.2, 18.4, 7.6), (9.8, 18.9, 8.4), wheel, rotation=(0, 45 if open_ else 0, 0), origin=(8, 18.6, 8))
+    g.cube("volant_z", (7.6, 18.4, 6.2), (8.4, 18.9, 9.8), wheel, rotation=(0, 45 if open_ else 0, 0), origin=(8, 18.6, 8))
+    s.particle = T + "machine_side"
+    return s
+
+@recipe("antimatter_tank")
+def _(n): return tank3(n, "M", Mat(RAMPS["gunmetal"], "metal"), "deep_purple", "purple_glow")
+@recipe("cryo_tank")
+def _(n): return tank3(n, "C", STEEL_W, "blue_paint", "cyan_glow")
+@recipe("gas_tank_closed", "gas_tank_open")
+def _(n): return tank3(n, "G", STEEL, "teal_paint", "cyan_glow", glow_on=n.endswith("open"), open_=n.endswith("open"))
+
+def radiator3(n, hot, on):
+    """Radiateur mural : caisson, lames inclinées, bandeau d'affichage, collecteurs et vannes colorées."""
+    s = Spec(n); g = s.g
+    acc = Mat(RAMPS["orange_paint" if hot else "blue_paint"], "painted", wear=0.1, under=RAMPS["steel_cool"])
+    glow = "amber_glow" if hot else "cyan_glow"
+    g.cube("dos", (0.5, 0.5, 15), (15.5, 15, 16), DARK).decal("north", "panel", rect=(1, 1, -1, -1), inset=True, screws=True)
+    g.cube("caisson_h", (1, 12, 11), (15, 14.5, 15), STEEL_W)
+    g.cube("caisson_b", (1, 1, 11), (15, 3, 15), STEEL_W)
+    for i, x in enumerate((1, 14)):
+        g.cube(f"joue_{i}", (x, 3, 11), (x + 1, 12, 15), STEEL_W, texkey="joue_rad")
+    # cœur chauffant/refroidissant visible derrière les lames
+    core = g.cube("glow_coeur" if on else "coeur", (2, 3, 13.5), (14, 12, 14), GLOWM(glow) if on else DARKER, faces=("north",), shade=False)
+    for i in range(5):
+        y = 3.8 + i * 1.7
+        g.cube(f"lame_{i}", (2, y, 11.8), (14, y + 0.4, 13.2), Mat(RAMPS["chrome"], "metal", seams=False), texkey="lame", rotation=(-22.5, 0, 0), origin=(8, y + .25, 12.5))
+    bd = g.cube("bandeau", (3, 12.4, 10.8), (13, 14.1, 11), DARKER, faces=("north",))
+    sc = g.cube("glow_affichage" if on else "affichage", (4, 12.7, 10.75), (9, 13.8, 10.8), GLOWM(glow) if on else DARKER, faces=("north",), shade=False)
+    if on: sc.decal("north", "screen", rect=(0, 0, 5, 1), glow_ramp=RAMPS[glow], content="bars", bezel=False)
+    g.cube("glow_voyant" if on else "voyant", (11, 12.9, 10.7), (12, 13.6, 10.8), GLOWM("green_glow") if on else DARKER, faces=("north",))
+    g.cube("filet", (1, 11.8, 10.9), (15, 12.1, 11), acc, faces=("north",))
+    # collecteurs et vannes
+    for i, (x, col) in enumerate(((3, "red_paint"), (11.5, "blue_paint"))):
+        g.cube(f"collecteur_{i}", (x, 0, 12), (x + 1.5, 1, 14), COPPER, texkey="coll")
+        g.cube(f"vanne_{i}", (x - .2, 0.2, 11.2), (x + 1.7, 0.9, 12), Mat(RAMPS[col], "plastic"), texkey="vanne_" + col)
+    s.particle = T + ("heater_side" if hot else "cooler_side")
+    return s
+
+@recipe("heater", "heater_on")
+def _(n): return radiator3(n, True, n.endswith("_on"))
+@recipe("cooler", "cooler_on")
+def _(n): return radiator3(n, False, n.endswith("_on"))
+
 def build(name):
     return RECIPES[name](name)
 
