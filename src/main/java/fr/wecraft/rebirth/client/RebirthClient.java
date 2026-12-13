@@ -114,9 +114,12 @@ public class RebirthClient {
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RecipesUpdatedEvent e) -> fr.wecraft.rebirth.client.wiki.WikiData.invalidate());
         NeoForge.EVENT_BUS.addListener(RebirthClient::spaceFog);
+        NeoForge.EVENT_BUS.addListener(RebirthClient::planetFog);
         NeoForge.EVENT_BUS.addListener(ClientAirlock::preview);
         NeoForge.EVENT_BUS.addListener(RebirthVisuals::onRender);
         NeoForge.EVENT_BUS.addListener(RebirthHud::onLayerPre);
+        NeoForge.EVENT_BUS.addListener(ContainerStyle::onBackground);
+        NeoForge.EVENT_BUS.addListener(ContainerStyle::onTooltip);
         NeoForge.EVENT_BUS.addListener(RebirthHud::onLayerPost);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent e) -> RebirthHud.wake());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
@@ -186,6 +189,27 @@ public class RebirthClient {
             event.setRed(0);
             event.setGreen(0);
             event.setBlue(0);
+            return;
         }
+        // Sur une planète : l'horizon prend la couleur de son atmosphère
+        var home = PlanetSkyRenderer.home();
+        if (home == null || level == null) return;
+        int c = home.atmosphere();
+        float day = 1f - level.getStarBrightness((float) event.getPartialTick()) * 2f;
+        float k = home.rethium() ? 0.7f : 0.55f, lum = 0.25f + 0.75f * Math.max(0, Math.min(1, day));
+        event.setRed(event.getRed() * (1 - k) + ((c >> 16) & 255) / 255f * k * lum);
+        event.setGreen(event.getGreen() * (1 - k) + ((c >> 8) & 255) / 255f * k * lum);
+        event.setBlue(event.getBlue() * (1 - k) + (c & 255) / 255f * k * lum);
+    }
+
+    /** Brume de planète : légère partout, épaisse sur les mondes envahis de Rethium. */
+    private static void planetFog(ViewportEvent.RenderFog event) {
+        var home = PlanetSkyRenderer.home();
+        if (home == null || event.getMode() != net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN) return;
+        float far = event.getFarPlaneDistance();
+        float end = home.rethium() ? far * 0.45f : far * 0.9f;
+        event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), end * (home.rethium() ? 0.1f : 0.5f)));
+        event.setFarPlaneDistance(Math.min(far, end));
+        event.setCanceled(true);
     }
 }

@@ -65,3 +65,4 @@ common net.minecraft.world.inventory.InventoryMenu
 common net.minecraft.world.inventory.Slot
 client net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
 client net.minecraft.client.particle.Particle
+client com.mojang.blaze3d.audio.Channel

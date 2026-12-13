@@ -111,6 +111,8 @@ public final class SystemFaults extends SavedData {
     public static String callBlocked(UUID a, @Nullable UUID b, RandomSource rnd) {
         if (downFlag) return "Réseau de communication hors service.";
         if (cutOff(a) || (b != null && cutOff(b))) return "Liaison avec le vaisseau perdue : correspondant injoignable.";
+        if (fr.wecraft.rebirth.suit.Suit.commsDown(a) || (b != null && fr.wecraft.rebirth.suit.Suit.commsDown(b)))
+            return "Combinaison sans batterie : communications coupées.";
         if (jamFlag && rnd.nextInt(2) == 0) return "Réseau brouillé : l'appel n'aboutit pas.";
         return null;
     }

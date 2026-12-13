@@ -49,6 +49,8 @@ public final class RebirthHud implements LayeredDraw.Layer {
             lastSlot = p.getInventory().selected;
             lastItem = held.copy();
         }
+        var env = fr.wecraft.rebirth.network.ClientEnvironment.current();
+        fr.wecraft.rebirth.client.sound.Muffle.setAir(env == null || !env.managed() ? 1f : Math.min(1f, env.pressureKPa() / 60f));
         prevHide = hide;
         boolean want = autohide() && now - lastActive > 80;
         hide = Math.max(0, Math.min(1, hide + (want ? 0.08f : -0.25f)));

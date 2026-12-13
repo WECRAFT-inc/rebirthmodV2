@@ -620,6 +620,102 @@ def _(n):
     s.particle = T + "machine_side"
     return s
 
+# ---------------------------------------------------------------- labo et sécurité (refonte 2)
+@recipe("microscope", "microscope_on")
+def _(n):
+    on = n.endswith("_on")
+    s = Spec(n); g = s.g
+    W = STEEL_W
+    g.cube("socle", (3, 0, 3), (13, 1.5, 13), W).decal("up", "panel", rect=(1, 1, -1, -1), inset=True, screws=False)
+    g.cube("pied", (3.5, 0, 3.5), (12.5, 0.4, 12.5), RUBBER)
+    g.cube("bras", (9, 1.5, 7), (11.5, 11, 10), W)
+    g.cube("bras_dos", (9.5, 4, 10), (11, 10, 11), DARK)
+    g.cube("molette_g", (8.2, 4, 7.6), (9, 5.6, 9.4), DARKER, texkey="molette")
+    g.cube("molette_d", (11.5, 4, 7.6), (12.3, 5.6, 9.4), DARKER, texkey="molette")
+    g.cube("platine", (4.5, 5.5, 5), (11, 6.3, 11), DARK).decal("up", "screws", rect=(1, 1, -1, -1))
+    g.cube("lame", (6, 6.3, 6.5), (9, 6.5, 9.5), GLASS)
+    g.cube("glow_lumiere" if on else "lumiere", (6.8, 1.5, 7.3), (8.2, 2.2, 8.7), GLOWM("cyan_glow") if on else DARKER)
+    g.cube("revolver", (6, 8.2, 6.5), (9.5, 9.2, 10), DARK)
+    for i, (x, z) in enumerate(((6.4, 6.8), (7.9, 6.8), (7.1, 8.4))):
+        g.cube(f"objectif_{i}", (x, 6.9, z), (x + 1, 8.2, z + 1), Mat(RAMPS["chrome"], "metal", seams=False), texkey="objectif")
+    g.cube("tube", (7, 9.2, 7.5), (9, 13, 9.5), W, rotation=(-22.5, 0, 0), origin=(8, 9.2, 8.5))
+    g.cube("oculaire", (7.3, 12.8, 6.4), (8.7, 14.6, 7.8), DARKER, rotation=(-22.5, 0, 0), origin=(8, 9.2, 8.5))
+    g.cube("glow_ecran" if on else "ecran", (4, 0.3, 2.85), (6.5, 1.2, 3), GLOWM("green_glow") if on else DARKER, faces=("north",))
+    s.particle = T + "lab_side"
+    return s
+
+def gate(n, upper, alert):
+    s = Spec(n); g = s.g
+    PANEL = Mat(RAMPS["white_plastic"], "plastic", name="panneau")
+    led = GLOWM("red_glow" if alert else "green_glow")
+    for side, (x0, x1) in (("g", (0, 2.6)), ("d", (13.4, 16))):
+        p = g.cube(f"colonne_{side}", (x0, 0, 4), (x1, 16, 12), PANEL, texkey="colonne")
+        p.decal(["north", "south"], "stripe", rect=(0, 6, -1, 1), tone=3)
+        ix = x1 if side == "g" else x0
+        g.cube(f"face_{side}", (min(ix, ix + (0.3 if side == "g" else -0.3)), 0.5 if not upper else 0, 5), (max(ix, ix + (0.3 if side == "g" else -0.3)), 16, 11), DARKER, texkey="face")
+        g.cube(f"glow_bande_{side}", (min(ix, ix + (0.35 if side == "g" else -0.35)), 2 if not upper else 0, 7.6), (max(ix, ix + (0.35 if side == "g" else -0.35)), 16 if upper else 16, 8.4), led, texkey="bande")
+        if not upper:
+            g.cube(f"pied_{side}", (x0 - (0.3 if side == "g" else 0), 0, 3.4), (x1 + (0.3 if side == "d" else 0), 1, 12.6), DARK, texkey="pied")
+            g.cube(f"pied_haz_{side}", (x0, 1, 3.6), (x1, 1.6, 12.4), DARKER, texkey="pied_haz").decal(["north", "south"], "hazard", rect=(0, 0, -1, -1), **HAZ)
+    if upper:
+        top = g.cube("linteau", (0, 12.5, 3.5), (16, 16, 12.5), PANEL)
+        top.decal(["north", "south"], "panel", rect=(1, 0, -1, -1), inset=True, screws=True)
+        g.cube("dessous", (2.6, 12.2, 5), (13.4, 12.5, 11), DARKER)
+        for z in (3.2, 12.5):
+            g.cube(f"glow_voyant_{z}", (5, 14, z), (11, 15, z + 0.3), led, texkey="voyant")
+        g.cube("capteur", (6, 11.6, 7), (10, 12.2, 9), DARK).decal("down", "grill", rect=(0, 0, -1, -1))
+    s.particle = T + "security_gate_panel"
+    return s
+
+@recipe("security_gate_lower_idle", "security_gate_lower_alert", "security_gate_upper_idle", "security_gate_upper_alert")
+def _(n):
+    return gate(n, "upper" in n, n.endswith("alert"))
+
+def autopsy(n, part, occupied):
+    s = Spec(n); g = s.g
+    INOX = Mat(RAMPS["chrome"], "metal", seams=False, name="inox")
+    SHEET = Mat(RAMPS["white_plastic"], "fabric", name="drap") if "fabric" in dir() else Mat(RAMPS["ivory"], "plastic", name="drap")
+    plateau = g.cube("plateau", (0, 12, 0), (16, 14, 16), INOX)
+    plateau.decal("up", "grill", rect=(3, 3, -3, -3)) if part == "single" else None
+    # rebords (gouttière) selon la partie
+    g.cube("rebord_g", (0, 14, 0), (1, 15, 16), INOX, texkey="rebord")
+    g.cube("rebord_d", (15, 14, 0), (16, 15, 16), INOX, texkey="rebord")
+    if part in ("head", "single"): g.cube("rebord_n", (1, 14, 0), (15, 15, 1), INOX, texkey="rebord")
+    if part in ("foot", "single"): g.cube("rebord_s", (1, 14, 15), (15, 15, 16), INOX, texkey="rebord")
+    for i, x in enumerate((4, 11.5)):
+        g.cube(f"rainure_{i}", (x, 13.95, 1), (x + 0.5, 14.05, 15), DARKER, faces=("up",), texkey="rainure")
+    # colonne hydraulique et piétement
+    g.cube("colonne", (6, 1, 5), (10, 12, 9), DARK)
+    g.cube("verin", (6.6, 6, 5.6), (9.4, 12, 8.4), Mat(RAMPS["chrome"], "metal", seams=False), texkey="verin")
+    g.cube("pietement", (3, 0, 2), (13, 1, 12), DARKER).decal("sides", "hazard", rect=(0, 0, -1, -1), **HAZ)
+    if part == "head":
+        g.cube("appui_tete", (5, 14, 2), (11, 14.8, 5), RUBBER)
+        g.cube("traverse", (7, 4, 8), (9, 6, 16), DARK)
+        g.cube("bras_lampe", (14.5, 15, 1), (15.5, 21, 2), DARK)
+        g.cube("glow_lampe", (12, 20.4, 1), (15.5, 21.2, 4.5), GLOWM("cyan_glow"))
+    elif part == "foot":
+        g.cube("bonde", (7, 13.4, 13), (9, 14.2, 15), DARKER)
+        g.cube("bec", (6.5, 8, 15.5), (9.5, 12, 17), DARK)
+        g.cube("traverse", (7, 4, 0), (9, 6, 8), DARK)
+        g.cube("plateau_outils", (12, 9, 2), (16.5, 9.6, 10), INOX)
+        for i, z in enumerate((3, 5, 7)):
+            g.cube(f"outil_{i}", (13, 9.6, z), (15.5, 9.9, z + 0.6), Mat(RAMPS["chrome"], "metal", seams=False), texkey="outil")
+    if occupied:
+        if part == "head":
+            g.cube("drap_tete", (5, 14, 3), (11, 17.5, 8), SHEET, texkey="drap")
+            g.cube("drap_buste", (3.5, 14, 8), (12.5, 16.8, 16), SHEET, texkey="drap")
+        elif part == "foot":
+            g.cube("drap_bassin", (4, 14, 0), (12, 16.5, 6), SHEET, texkey="drap")
+            g.cube("drap_jambes", (4.5, 14, 6), (11.5, 16, 13), SHEET, texkey="drap")
+            g.cube("drap_pieds", (5, 16, 10), (11, 17, 13), SHEET, texkey="drap")
+    s.particle = T + "autopsy_steel"
+    return s
+
+@recipe("autopsy_table", "autopsy_table_head", "autopsy_table_foot", "autopsy_table_head_occupied", "autopsy_table_foot_occupied", "autopsy_table_occupied")
+def _(n):
+    part = "head" if "head" in n else "foot" if "foot" in n else "single"
+    return autopsy(n, part, n.endswith("occupied"))
+
 def build(name):
     return RECIPES[name](name)
 

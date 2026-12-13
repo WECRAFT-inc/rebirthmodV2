@@ -182,7 +182,7 @@ Séquence, environ 32 s : alarme et lumières rouges clignotantes dans la pièce
 2. Dans le sas, s'attacher : clic avec un câble SAFELINE sur une poignée SAFELINE (câble de 6 blocs).
 3. Cycler le sas vers l'extérieur.
 4. Dehors, l'extincteur à CO₂ sert de propulseur : visez derrière vous et maintenez le clic.
-5. **Batterie** de la combinaison (≈ 25 min dehors) : régulation thermique, communications et **lampe de casque** (touche V, visible des autres). Recharge au compresseur LIFEPACK. Batterie vide : le froid gagne.
+5. **Batterie** de la combinaison (≈ 25 min dehors) : régulation thermique, communications et **lampe de casque** (touche V, visible des autres). Recharge au compresseur LIFEPACK. Batterie vide : le froid gagne et les appels sont coupés.
 6. **Jetpack Rebirth** au dos (emplacement du LIFEPACK) : Espace en l'air pour pousser (suivant le regard en apesanteur, Maj freine), ergol (clic sur une cuve d'ergol pour le plein, ≈ 100 s de poussée).
 
 ## Avaries et réparations
@@ -233,6 +233,7 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
 
 - Chaque planète est un cube géant entouré de couches d'atmosphère ; on y entre en traversant l'atmosphère (à pied ou en navette).
 - Chaque planète a sa gravité et son air : respirable sur Proxima b (AUBE), mortel ailleurs sans lifepack ou masque.
+- Sur place, la brume et l'horizon prennent la couleur de l'atmosphère ; les mondes envahis de Rethium sont noyés dans une brume épaisse.
 - On repart en montant tout en haut de la dimension. Resté en arrière après un saut : on ressort dans l'espace profond, récupéré quand le vaisseau revient.
 - **Rethium** : beaucoup de planètes non habitables en ont ; une navette qui n'en sort pas en 15 s explose.
 - **Liaison com** : balise posée sur une navette, visible en direct sur la carte stellaire de la console.
@@ -275,7 +276,7 @@ Le mod installe un pack de shaders **Rebirth** dans `shaderpacks/` : il se chois
 
 ### Interface
 
-Jauges Rebirth à droite de la barre d'outils (faim, O₂ de combinaison, batterie, lifepack, ergol, souffle, armure), barre d'expérience retirée, barre d'outils qui se cache seule. `/interface` : déplacer jauges et panneau d'environnement, revenir aux jauges classiques. Dans le vide, on n'entend plus que ce qu'on touche.
+Jauges Rebirth à droite de la barre d'outils (faim, O₂ de combinaison, batterie, lifepack, ergol, souffle, armure), barre d'expérience retirée, barre d'outils qui se cache seule. `/interface` : déplacer jauges et panneau d'environnement, revenir aux jauges classiques, garder les inventaires classiques. Inventaire, établi, coffres et infobulles sont aux couleurs du vaisseau. Dans le vide, les sons deviennent sourds et ne portent plus : on n'entend que ce qu'on touche.
 
 ### Volume des alarmes
 
