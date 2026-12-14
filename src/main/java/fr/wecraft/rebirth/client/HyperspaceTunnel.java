@@ -1,6 +1,7 @@
 package fr.wecraft.rebirth.client;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -8,23 +9,31 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import fr.wecraft.rebirth.RebirthMod;
 import fr.wecraft.rebirth.space.ClientHyperspace;
 import fr.wecraft.rebirth.space.Hyperspace;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
 
 /**
- * Tunnel d'hyperespace procédural : des traînées de lumière filent le long de l'axe du saut, rouges d'un côté,
- * cyan de l'autre, en spirale lente, avec une lueur blanche droit devant. Le Meridian, lui, reste visible tout
- * autour du joueur (c'est le ciel qui change, pas le vaisseau).
+ * Tunnel d'hyperespace (« warp ») : parois de nuées violettes et magenta qui tourbillonnent et déferlent vers le
+ * vaisseau, vortex sombre droit devant cerclé de lumière, filaments orangés, éclairs qui zèbrent le tunnel. À la fin
+ * du saut, le fond du vortex s'éclaire en blanc bleuté : la sortie. On garde des traînées rouges et cyan de l'ancien
+ * tunnel. Le Meridian reste visible tout autour du joueur (c'est le ciel qui change, pas le vaisseau).
  */
 public final class HyperspaceTunnel {
     private HyperspaceTunnel() {}
 
     private static final float R = 100f;
-    private static final int STREAKS = 900;
+    private static final int STREAKS = 420, RINGS = 56, SEGS = 64;
+    static final ResourceLocation CLOUDS = RebirthMod.id("dynamic/hyperspace_clouds");
+    private static boolean cloudsReady;
 
     /** Intensité 0..1 selon la phase (montée à l'entrée, descente à l'arrivée). */
     static float intensity(long t) {
@@ -38,86 +47,183 @@ public final class HyperspaceTunnel {
         };
     }
 
+    /** Ouverture de la sortie 0..1 : le fond du vortex s'éclaire dans les 6 dernières secondes et pendant l'arrivée. */
+    static float exit(long t) {
+        long arrival = Hyperspace.TIMER_DELAY_MS + ClientHyperspace.durationMillis();
+        if (t >= arrival) return 1f;
+        return Math.max(0f, Math.min(1f, 1f - (arrival - t) / 6000f));
+    }
+
+    /** Éclair en cours (0..1) : un par fenêtre de 1,7 s, une fois sur deux environ. */
+    static float lightning(float time) {
+        int w = (int) Math.floor(time / 1.7f);
+        if (hash(w * 3.17f) < 0.45f) return 0f;
+        float in = time - w * 1.7f;
+        if (in > 0.35f) return 0f;
+        return (1f - in / 0.35f) * (0.6f + 0.4f * (float) Math.abs(Math.sin(in * 70)));
+    }
+
     public static boolean render(Matrix4f mv, Direction axisDir, long t) {
         float k = intensity(t);
         if (k <= 0) return false;
-        float e = k * k * (3 - 2 * k);
+        ensureClouds();
+        float e = k * k * (3 - 2 * k), x = exit(t), time = t / 1000f, flash = lightning(time) * e;
         Vector3f axis = new Vector3f(axisDir.getStepX(), axisDir.getStepY(), axisDir.getStepZ());
         Vector3f ref = Math.abs(axis.y) > 0.9f ? new Vector3f(0, 0, 1) : new Vector3f(0, 1, 0);
         Vector3f bAx = new Vector3f(ref).cross(axis).normalize();
         Vector3f cAx = new Vector3f(axis).cross(bAx).normalize();
-        float time = t / 1000f;
-
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
         RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
-        // Fond : voile sombre, rougeâtre d'un côté, bleuté de l'autre
-        for (int i = 0; i < 24; i++) for (int j = 0; j < 32; j++) {
-            float t0 = (float) Math.PI * i / 24, t1 = (float) Math.PI * (i + 1) / 24;
-            float p0 = (float) (2 * Math.PI * j / 32), p1 = (float) (2 * Math.PI * (j + 1) / 32);
-            quadSphere(b, mv, axis, bAx, cAx, t0, t1, p0, p1, e, time);
-        }
-        // Traînées
+        // 1. Fond violet très sombre (opaque à pleine intensité) : masque les étoiles
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.defaultBlendFunc();
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        sphere(b, mv, axis, bAx, cAx, (th, ph) -> new float[]{0.06f, 0.02f, 0.12f, e});
+        draw(b);
+
+        // 2. Nuées : deux couches de texture, la première mêlée, la seconde ajoutée (crêtes lumineuses)
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, CLOUDS);
+        Minecraft.getInstance().getTextureManager().getTexture(CLOUDS).bind();
+        RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
+        RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
+        float flow = time * (0.25f + 0.55f * e);
+        b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        clouds(b, mv, axis, bAx, cAx, 2f, 0.32f, flow, time * 0.035f, (th) -> {
+            float m = smooth(0.2f, 1.6f, th);                       // violet au fond, magenta sur les côtés
+            return new float[]{0.32f + 0.45f * m, 0.10f + 0.12f * m, 0.55f + 0.25f * m, e * 0.95f * smooth(0.18f, 0.55f, th)};
+        });
+        draw(b);
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        clouds(b, mv, axis, bAx, cAx, 3f, 0.5f, flow * 1.4f + 0.37f, -time * 0.05f, (th) -> {
+            float rim = (float) Math.exp(-Math.pow((th - 0.55f) / 0.35f, 2));   // crêtes vives près de la bouche du vortex
+            float a = e * (0.22f + 0.45f * rim + 0.5f * flash);
+            return new float[]{0.95f, 0.55f + 0.2f * flash, 0.95f, a * smooth(0.25f, 0.5f, th)};
+        });
+        draw(b);
+
+        // 3. Vortex : cœur sombre (puis lumière de sortie) et anneau de lumière qui pulse
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.defaultBlendFunc();
+        b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        cap(b, mv, axis, bAx, cAx, 0f, 0.42f, new float[]{0.02f + 0.75f * x, 0.0f + 0.8f * x, 0.06f + 0.9f * x, e}, new float[]{0.05f, 0.02f, 0.1f, 0f});
+        draw(b);
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        float pulse = 0.75f + 0.25f * (float) Math.sin(time * 2.3f);
+        ring(b, mv, axis, bAx, cAx, 0.3f, 0.4f, 0.52f, new float[]{0.85f, 0.55f, 1f}, e * 0.55f * pulse);
+        if (x > 0) cap(b, mv, axis, bAx, cAx, 0f, 0.3f, new float[]{0.85f, 0.95f, 1f, e * x * 0.9f}, new float[]{0.5f, 0.6f, 1f, 0f});
+
+        // 4. Filaments orangés et traînées rouges/cyan qui filent vers l'arrière
         for (int i = 0; i < STREAKS; i++) {
             float h1 = hash(i * 12.9898f), h2 = hash(i * 78.233f), h3 = hash(i * 37.719f), h4 = hash(i * 4.581f);
-            float phi = (float) (h1 * 2 * Math.PI) + time * 0.25f + (h4 - 0.5f) * 0.4f;
-            float speed = 0.35f + h3 * 0.5f;
-            float s = fract(h2 + time * speed * (0.3f + 0.7f * e));          // 0 = devant, 1 = derrière
-            float th = (float) (Math.PI * (0.03 + 0.94 * s * s));
-            float len = (0.04f + 0.55f * e) * (0.3f + s);
+            float phi = (float) (h1 * 2 * Math.PI) + time * 0.3f + (h4 - 0.5f) * 0.4f;
+            float s = fract(h2 + time * (0.35f + h3 * 0.5f) * (0.3f + 0.7f * e));
+            float th = (float) (0.38 + 2.6 * s * s);
+            float len = (0.05f + 0.5f * e) * (0.3f + s);
             float th2 = Math.min((float) Math.PI * 0.995f, th + len);
-            float[] c = color(phi, h4);
-            float a = e * (0.25f + 0.75f * h3) * (float) Math.sin(Math.PI * s);
-            float w = 0.004f + 0.01f * h1 * (0.3f + s);
-            streak(b, mv, axis, bAx, cAx, th, th2, phi, w, c, a);
+            float[] c = h4 > 0.82f ? new float[]{0.3f, 0.85f, 1f} : h4 > 0.64f ? new float[]{1f, 0.25f, 0.3f} : new float[]{1f, 0.45f + 0.25f * h3, 0.2f};
+            float a = e * (0.2f + 0.6f * h3) * (float) Math.sin(Math.PI * s);
+            streak(b, mv, axis, bAx, cAx, th, th2, phi, 0.003f + 0.008f * h1 * (0.3f + s), c, a);
         }
-        // Lueur droit devant
-        float g = e * (0.6f + 0.15f * (float) Math.sin(time * 3));
-        for (int j = 0; j < 32; j++) {
-            float p0 = (float) (2 * Math.PI * j / 32), p1 = (float) (2 * Math.PI * (j + 1) / 32);
-            Vector3f c0 = dir(axis, bAx, cAx, 0f, p0), a0 = dir(axis, bAx, cAx, 0.22f, p0), a1 = dir(axis, bAx, cAx, 0.22f, p1);
-            vert(b, mv, c0, 1f, 1f, 1f, g);
-            vert(b, mv, c0, 1f, 1f, 1f, g);
-            vert(b, mv, a1, 0.6f, 0.85f, 1f, 0f);
-            vert(b, mv, a0, 0.6f, 0.85f, 1f, 0f);
+
+        // 5. Éclairs : ligne brisée blanc rosé, épaisse au cœur
+        if (flash > 0) {
+            int w = (int) Math.floor(time / 1.7f);
+            float th = 0.7f + hash(w * 1.31f) * 1.1f, ph = hash(w * 7.7f) * 6.283f;
+            for (int sgm = 0; sgm < 14; sgm++) {
+                float th2 = th + (hash(w * 91f + sgm) - 0.35f) * 0.16f, ph2 = ph + (hash(w * 17f + sgm * 3.3f) - 0.5f) * 0.14f + 0.03f;
+                segment(b, mv, axis, bAx, cAx, th, ph, th2, ph2, 0.012f, new float[]{0.9f, 0.6f, 1f}, flash * 0.5f);
+                segment(b, mv, axis, bAx, cAx, th, ph, th2, ph2, 0.004f, new float[]{1f, 0.95f, 1f}, flash);
+                th = th2; ph = ph2;
+            }
         }
-        MeshData data = b.build();
-        if (data != null) BufferUploader.drawWithShader(data);
+        draw(b);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
         return true;
     }
 
-    /** Rouge d'un côté, cyan de l'autre, quelques traînées blanches. */
-    private static float[] color(float phi, float h) {
-        if (h > 0.9f) return new float[]{1f, 1f, 1f};
-        float m = 0.5f + 0.5f * (float) Math.cos(phi);
-        return new float[]{0.15f + 0.85f * m, 0.25f + 0.6f * (1 - m) + 0.1f * m, 0.35f + 0.65f * (1 - m)};
+    // --------------------------------------------------------------------------------------------- géométrie
+
+    interface Shade { float[] at(float th, float ph); }
+    interface Band { float[] at(float th); }
+
+    private static void sphere(BufferBuilder b, Matrix4f mv, Vector3f ax, Vector3f bx, Vector3f cx, Shade s) {
+        for (int i = 0; i < 24; i++) for (int j = 0; j < 32; j++) {
+            float t0 = (float) Math.PI * i / 24, t1 = (float) Math.PI * (i + 1) / 24;
+            float p0 = (float) (2 * Math.PI * j / 32), p1 = (float) (2 * Math.PI * (j + 1) / 32);
+            float[] c = s.at(t0, p0);
+            vert(b, mv, dir(ax, bx, cx, t0, p0), c);
+            vert(b, mv, dir(ax, bx, cx, t1, p0), c);
+            vert(b, mv, dir(ax, bx, cx, t1, p1), c);
+            vert(b, mv, dir(ax, bx, cx, t0, p1), c);
+        }
     }
 
-    private static void quadSphere(BufferBuilder b, Matrix4f mv, Vector3f ax, Vector3f bx, Vector3f cx, float t0, float t1, float p0, float p1, float e, float time) {
-        float[] q0 = bg(t0, p0, time), q1 = bg(t1, p0, time), q2 = bg(t1, p1, time), q3 = bg(t0, p1, time);
-        vert(b, mv, dir(ax, bx, cx, t0, p0), q0[0], q0[1], q0[2], e * 0.55f);
-        vert(b, mv, dir(ax, bx, cx, t1, p0), q1[0], q1[1], q1[2], e * 0.55f);
-        vert(b, mv, dir(ax, bx, cx, t1, p1), q2[0], q2[1], q2[2], e * 0.55f);
-        vert(b, mv, dir(ax, bx, cx, t0, p1), q3[0], q3[1], q3[2], e * 0.55f);
+    /**
+     * Couche de nuées : u = tour du tunnel (rep fois), v = 1/θ (perspective d'un tube : les nuées grossissent et
+     * accélèrent en approchant du vaisseau) décalé par le flux ; swirl fait tourner la couche.
+     */
+    private static void clouds(BufferBuilder b, Matrix4f mv, Vector3f ax, Vector3f bx, Vector3f cx, float rep, float depth, float flow, float swirl, Band band) {
+        for (int i = 0; i < RINGS; i++) {
+            float t0 = th(i), t1 = th(i + 1);
+            float v0 = depth / (t0 + 0.06f) - flow, v1 = depth / (t1 + 0.06f) - flow;
+            float[] c0 = band.at(t0), c1 = band.at(t1);
+            for (int j = 0; j < SEGS; j++) {
+                float p0 = (float) (2 * Math.PI * j / SEGS), p1 = (float) (2 * Math.PI * (j + 1) / SEGS);
+                // la torsion augmente vers le fond : effet de tourbillon
+                float u00 = rep * j / SEGS + swirl + 0.25f / (t0 + 0.3f), u01 = rep * (j + 1) / SEGS + swirl + 0.25f / (t0 + 0.3f);
+                float u10 = rep * j / SEGS + swirl + 0.25f / (t1 + 0.3f), u11 = rep * (j + 1) / SEGS + swirl + 0.25f / (t1 + 0.3f);
+                tvert(b, mv, dir(ax, bx, cx, t0, p0), u00, v0, c0);
+                tvert(b, mv, dir(ax, bx, cx, t1, p0), u10, v1, c1);
+                tvert(b, mv, dir(ax, bx, cx, t1, p1), u11, v1, c1);
+                tvert(b, mv, dir(ax, bx, cx, t0, p1), u01, v0, c0);
+            }
+        }
     }
 
-    private static float[] bg(float th, float phi, float time) {
-        float m = 0.5f + 0.5f * (float) Math.cos(phi + time * 0.25f);
-        float ring = 0.5f + 0.5f * (float) Math.sin(th * 9 - time * 4);
-        float f = (float) Math.sin(th) * (0.25f + 0.2f * ring);
-        return new float[]{(0.05f + 0.35f * m) * f, 0.03f * f, (0.08f + 0.3f * (1 - m)) * f};
+    /** Anneaux resserrés près du vortex. */
+    private static float th(int i) {
+        float f = i / (float) RINGS;
+        return (float) Math.PI * f * f * 0.9f + (float) Math.PI * 0.1f * f;
+    }
+
+    private static void cap(BufferBuilder b, Matrix4f mv, Vector3f ax, Vector3f bx, Vector3f cx, float th0, float th1, float[] in, float[] out) {
+        for (int j = 0; j < SEGS; j++) {
+            float p0 = (float) (2 * Math.PI * j / SEGS), p1 = (float) (2 * Math.PI * (j + 1) / SEGS);
+            vert(b, mv, dir(ax, bx, cx, th0, p0), in);
+            vert(b, mv, dir(ax, bx, cx, th1, p0), out);
+            vert(b, mv, dir(ax, bx, cx, th1, p1), out);
+            vert(b, mv, dir(ax, bx, cx, th0, p1), in);
+        }
+    }
+
+    private static void ring(BufferBuilder b, Matrix4f mv, Vector3f ax, Vector3f bx, Vector3f cx, float a0, float mid, float a1, float[] c, float a) {
+        float[] z = {c[0], c[1], c[2], 0f}, m = {c[0], c[1], c[2], a};
+        for (int j = 0; j < SEGS; j++) {
+            float p0 = (float) (2 * Math.PI * j / SEGS), p1 = (float) (2 * Math.PI * (j + 1) / SEGS);
+            vert(b, mv, dir(ax, bx, cx, a0, p0), z); vert(b, mv, dir(ax, bx, cx, mid, p0), m);
+            vert(b, mv, dir(ax, bx, cx, mid, p1), m); vert(b, mv, dir(ax, bx, cx, a0, p1), z);
+            vert(b, mv, dir(ax, bx, cx, mid, p0), m); vert(b, mv, dir(ax, bx, cx, a1, p0), z);
+            vert(b, mv, dir(ax, bx, cx, a1, p1), z); vert(b, mv, dir(ax, bx, cx, mid, p1), m);
+        }
     }
 
     private static void streak(BufferBuilder b, Matrix4f mv, Vector3f ax, Vector3f bx, Vector3f cx, float th, float th2, float phi, float w, float[] c, float a) {
-        Vector3f p0 = dir(ax, bx, cx, th, phi - w), p1 = dir(ax, bx, cx, th2, phi - w), p2 = dir(ax, bx, cx, th2, phi + w), p3 = dir(ax, bx, cx, th, phi + w);
-        vert(b, mv, p0, c[0], c[1], c[2], 0f);
-        vert(b, mv, p1, c[0], c[1], c[2], a);
-        vert(b, mv, p2, c[0], c[1], c[2], a);
-        vert(b, mv, p3, c[0], c[1], c[2], 0f);
+        vert(b, mv, dir(ax, bx, cx, th, phi - w), new float[]{c[0], c[1], c[2], 0f});
+        vert(b, mv, dir(ax, bx, cx, th2, phi - w), new float[]{c[0], c[1], c[2], a});
+        vert(b, mv, dir(ax, bx, cx, th2, phi + w), new float[]{c[0], c[1], c[2], a});
+        vert(b, mv, dir(ax, bx, cx, th, phi + w), new float[]{c[0], c[1], c[2], 0f});
+    }
+
+    private static void segment(BufferBuilder b, Matrix4f mv, Vector3f ax, Vector3f bx, Vector3f cx, float t0, float p0, float t1, float p1, float w, float[] c, float a) {
+        float[] col = {c[0], c[1], c[2], a};
+        vert(b, mv, dir(ax, bx, cx, t0 - w, p0 - w), col);
+        vert(b, mv, dir(ax, bx, cx, t1 - w, p1 - w), col);
+        vert(b, mv, dir(ax, bx, cx, t1 + w, p1 + w), col);
+        vert(b, mv, dir(ax, bx, cx, t0 + w, p0 + w), col);
     }
 
     private static Vector3f dir(Vector3f ax, Vector3f bx, Vector3f cx, float th, float phi) {
@@ -125,8 +231,61 @@ public final class HyperspaceTunnel {
         return new Vector3f(ax.x * ct + (bx.x * cp + cx.x * sp) * st, ax.y * ct + (bx.y * cp + cx.y * sp) * st, ax.z * ct + (bx.z * cp + cx.z * sp) * st).mul(R);
     }
 
-    private static void vert(BufferBuilder b, Matrix4f mv, Vector3f p, float r, float g, float bl, float a) {
-        b.addVertex(mv, p.x, p.y, p.z).setColor(r, g, bl, Math.max(0, Math.min(1, a)));
+    private static void vert(BufferBuilder b, Matrix4f mv, Vector3f p, float[] c) {
+        b.addVertex(mv, p.x, p.y, p.z).setColor(c[0], c[1], c[2], Math.max(0, Math.min(1, c[3])));
+    }
+
+    private static void tvert(BufferBuilder b, Matrix4f mv, Vector3f p, float u, float v, float[] c) {
+        b.addVertex(mv, p.x, p.y, p.z).setUv(u, v).setColor(c[0], c[1], c[2], Math.max(0, Math.min(1, c[3])));
+    }
+
+    private static void draw(BufferBuilder b) {
+        MeshData data = b.build();
+        if (data != null) BufferUploader.drawWithShader(data);
+    }
+
+    // --------------------------------------------------------------------------------------------- texture
+
+    /** Nuées procédurales (bruit fractal raccordable, 256×256) : gris clair = crête, alpha = densité. */
+    static void ensureClouds() {
+        if (cloudsReady) return;
+        cloudsReady = true;
+        int n = 256;
+        NativeImage img = new NativeImage(n, n, false);
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+            float v = 0, amp = 0.55f, tot = 0;
+            for (int o = 0, per = 8; o < 5; o++, per *= 2) {
+                v += amp * tileNoise(x / (float) n * per, y / (float) n * per, per, o);
+                tot += amp;
+                amp *= 0.5f;
+            }
+            v /= tot;
+            // nuées tranchées : contraste en S, filaments sombres là où le bruit plonge
+            float d = smooth(0.32f, 0.72f, v), lum = 0.35f + 0.65f * smooth(0.45f, 0.85f, v);
+            int l = (int) (255 * lum), a = (int) (255 * (0.15f + 0.85f * d));
+            img.setPixelRGBA(x, y, (a << 24) | (l << 16) | (l << 8) | l);
+        }
+        DynamicTexture tex = new DynamicTexture(img);
+        tex.setFilter(true, false);
+        Minecraft.getInstance().getTextureManager().register(CLOUDS, tex);
+    }
+
+    private static float tileNoise(float x, float y, int per, int seed) {
+        int x0 = (int) Math.floor(x), y0 = (int) Math.floor(y);
+        float fx = x - x0, fy = y - y0;
+        fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+        float a = lattice(x0, y0, per, seed), b = lattice(x0 + 1, y0, per, seed), c = lattice(x0, y0 + 1, per, seed), d = lattice(x0 + 1, y0 + 1, per, seed);
+        return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy;
+    }
+
+    private static float lattice(int x, int y, int per, int seed) {
+        x = Math.floorMod(x, per); y = Math.floorMod(y, per);
+        return hash(x * 127.1f + y * 311.7f + seed * 74.7f);
+    }
+
+    private static float smooth(float a, float b, float x) {
+        float t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+        return t * t * (3 - 2 * t);
     }
 
     private static float hash(float x) { return fract((float) Math.sin(x) * 43758.5453f); }

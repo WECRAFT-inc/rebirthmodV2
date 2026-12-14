@@ -596,5 +596,6 @@
   "block.rebirth.bridge_tactical": "Alert station",
   "block.rebirth.bridge_command_chair": "Commander's chair",
   "block.rebirth.bridge_holotable": "Holographic table",
-  "entity.rebirth.seat": "Seat"
+  "entity.rebirth.seat": "Seat",
+  "block.rebirth.force_field_generator": "Force field generator"
 }

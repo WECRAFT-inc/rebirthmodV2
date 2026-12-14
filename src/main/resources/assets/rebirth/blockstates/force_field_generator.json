@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "powered=false": {
+   "model": "rebirth:block/force_field_generator"
+  },
+  "powered=true": {
+   "model": "rebirth:block/force_field_generator_on"
+  }
+ }
+}

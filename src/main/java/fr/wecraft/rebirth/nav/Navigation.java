@@ -644,6 +644,7 @@ public final class Navigation {
         }
 
         ShipMotion.tick(srv);
+        fr.wecraft.rebirth.shield.ForceField.tick(srv);
         if (srv.getTickCount() % 20 == 0) fr.wecraft.rebirth.bridge.Bridge.sync(srv, srv.getTickCount() % 200 == 0);
         if (now % PORTAL_INTERVAL == 0) {
             portals(srv, now);
@@ -711,6 +712,10 @@ public final class Navigation {
         return new Vec3(dx, RebirthConfig.PLANET_ARRIVAL_Y.get(), dz);
     }
 
+    /** Navettes en cours d'entrée atmosphérique : id → tick du début (la bascule se fait ENTRY_TICKS plus tard). */
+    private static final java.util.Map<UUID, Long> entering = new java.util.HashMap<>();
+    public static final int ENTRY_TICKS = 60;
+
     private static void portals(MinecraftServer srv, long now) {
         ServerLevel space = spaceLevel(srv);
         for (NavCatalog.Planet p : placedPlanets()) enter(srv, space, p, now, null);
@@ -742,9 +747,23 @@ public final class Navigation {
                 if (id == null || onCooldown(id, now)) continue;
                 if (onlySystem != null && !onlySystem.equals(state.stranded.get(id.toString()))) continue;
                 AABB b = SableCompat.bounds(sub);
+                // Entrée atmosphérique : la navette « chauffe » ENTRY_TICKS avant de passer ; les gens à bord voient la cinématique
+                Long started = entering.get(id);
+                if (started == null || now - started > ENTRY_TICKS + 100) {
+                    entering.put(id, now);
+                    AABB near = (b != null ? b : box).inflate(6);
+                    int col = 0x9cc8ff;
+                    try { col = Integer.parseInt(p.atmosphere.replace("#", ""), 16); } catch (Exception ignored) {}
+                    for (ServerPlayer pl : space.players())
+                        if (near.contains(pl.position()))
+                            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(pl, new EntryPayload(p.name, col, p.rethium, ENTRY_TICKS));
+                    continue;
+                }
+                if (now - started < ENTRY_TICKS) continue;
+                entering.remove(id);
                 Vec3 at = arrivalPoint(p, b != null ? b.getCenter() : center(p, framed), framed);
                 // Toujours bien au-dessus du terrain construit (chunk chargé avant de lire la hauteur).
-                at = new Vec3(at.x, Math.max(at.y, ground(dest, at).y + 48 + (b != null ? b.getYsize() : 0)), at.z);
+                if (!p.rethium) at = new Vec3(at.x, Math.max(at.y, ground(dest, at).y + 48 + (b != null ? b.getYsize() : 0)), at.z);
                 if (SableCompat.warp(sub, dest, at)) {
                     cooldown.put(id, now + COOLDOWN_TICKS);
                     putOrigin(id, p.id);
@@ -759,7 +778,10 @@ public final class Navigation {
             for (Entity ent : space.getEntities((Entity) null, box, en -> en.isAlive() && !en.isSpectator() && !en.isPassenger())) {
                 if (onCooldown(ent.getUUID(), now)) continue;
                 if (onlySystem != null && !onlySystem.equals(state.stranded.get(ent.getUUID().toString()))) continue;
-                send(ent, dest, ground(dest, arrivalPoint(p, ent.position(), framed)), now);
+                // Rethium : monde vide noyé de brume, on arrive en haut et l'on descend lentement
+                send(ent, dest, p.rethium ? arrivalPoint(p, ent.position(), framed) : ground(dest, arrivalPoint(p, ent.position(), framed)), now);
+                if (p.rethium && ent instanceof net.minecraft.world.entity.LivingEntity le)
+                    le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 20 * 60, 0, false, false, true));
                 putOrigin(ent.getUUID(), p.id);
                 if (p.rethium) rethiumSince.put(ent.getUUID(), now);
                 if (ent instanceof ServerPlayer pl) {

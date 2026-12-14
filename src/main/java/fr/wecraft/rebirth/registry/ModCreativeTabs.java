@@ -81,6 +81,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.DECK_METER.get());
                 out.accept(ModItems.POWER_PANEL.get());
                 out.accept(ModItems.FE_CONVERTER.get());
+                out.accept(ModItems.FORCE_FIELD_GENERATOR.get());
                 out.accept(ModItems.WATER_PIPE.get());
                 ModItems.giants().forEach(g -> out.accept(g.get()));
                 out.accept(ModItems.EXOTITE_ORE.get());

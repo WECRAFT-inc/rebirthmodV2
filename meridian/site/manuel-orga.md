@@ -238,7 +238,9 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
 - On repart en montant tout en haut de la dimension. Resté en arrière après un saut : on ressort dans l'espace profond, récupéré quand le vaisseau revient.
 - **Rethium** : beaucoup de planètes non habitables en ont ; une navette qui n'en sort pas en 15 s explose.
 - **Liaison com** : balise posée sur une navette, visible en direct sur la carte stellaire de la console.
-- **Une dimension par planète** : les 120 planètes ont chacune leur monde, avec relief et sols à leur image (déserts, glaces, océans, lave, îles flottantes des géantes gazeuses).
+- **Mondes des planètes** : les 13 planètes connues ont chacune leur monde à relief ; les 107 planètes envahies de Rethium mènent à un même vide noyé de brume violette, où l'on arrive en haut (chute ralentie).
+- **Entrée atmosphérique** : une navette qui plonge vers une planète chauffe 3 s avant de basculer ; les gens à bord voient la cinématique (plasma, tremblement, éclair, atmosphère qui s'ouvre).
+- **Bouclier** : le générateur de champ de force (220 kW) tient un bouclier hexagonal autour du Meridian ; il arrête les projectiles, s'use aux impacts et s'effondre 20 s s'il est vidé.
 - **Se rendre près d'une planète** : `/rebirth nav tp <planète>` (op), au-dessus de l'atmosphère d'une planète du système en cours.
 - **Temps des astres** : `/rebirth temps vitesse <facteur>` (op) accélère orbites, rotation et ciel des planètes (3600 = une heure par seconde, 0 = figé) ; `avance <heures>` fait un saut dans le temps ; `normal` remet l'horloge à la vitesse réelle.
 

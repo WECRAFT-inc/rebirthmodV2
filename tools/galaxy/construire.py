@@ -61,7 +61,7 @@ def build():
             "Les caractéristiques de jeu des fiches détaillées sont des hypothèses cohérentes, signalées comme telles.",
             "echelle": {"ua_blocs": AU, "croisiere_blocs_s": CRUISE, "loi_distance": "a_jeu = a^0,6 UA", "periode_terre_h": 48},
             "systemes": []}
-    cat = {"version": 3, "jump": {"maxLy": 2000, "fuelPerLy": 0.15, "baseSeconds": 300, "secondsPerLy": 3, "maxSeconds": 3600},
+    cat = {"version": 4, "jump": {"maxLy": 2000, "fuelPerLy": 0.15, "baseSeconds": 300, "secondsPerLy": 3, "maxSeconds": 3600},
            "ship": {"x": ANCHOR[0], "y": ANCHOR[1], "z": ANCHOR[2], "cruise": CRUISE}, "start": "sol", "systems": []}
     total = detailed = 0
     for (sid, sname, spec, teff, rs, ms, ra, dec, dist, snote), planets in SYSTEMES:
@@ -115,7 +115,7 @@ def build():
                         {"k": "Dangers", "v": " ; ".join(d["catastrophes"]), "show": True}] + info
                 if d.get("lore"): info.insert(0, {"k": "Meridian", "v": d["lore"], "show": True})
             else:
-                p.update({"style": style, "atmosphere": atm_color(style), "dimension": "rebirth:" + pid, "rethium": True})
+                p.update({"style": style, "atmosphere": atm_color(style), "dimension": "rebirth:rethium", "rethium": True})
                 info.insert(0, {"k": "Statut", "v": "Envahie par le Rethium : approche déconseillée", "show": True})
             if status != "confirmée": info.append({"k": "Existence", "v": status, "show": True})
             p["info"] = info

@@ -147,6 +147,13 @@ public final class ClientWorldTest {
                 mc.player.setYRot(0f); mc.player.setXRot(-10f);
             }
             case 478 -> capture(mc, "16_hyperspace");
+            case 587 -> server.execute(() -> {
+                // Générateur de champ de force en marche : le bouclier doit être chargé avant la capture 22
+                var lvl = server.overworld();
+                fr.wecraft.rebirth.shield.ForceFieldGeneratorBlockEntity.testPower = true;
+                lvl.setBlock(new net.minecraft.core.BlockPos(906, 112, 690), fr.wecraft.rebirth.registry.ModBlocks.FORCE_FIELD_GENERATOR.get().defaultBlockState()
+                        .setValue(fr.wecraft.rebirth.shield.ForceFieldGeneratorBlock.ON, true), 3);
+            });
             case 480 -> {
                 fr.wecraft.rebirth.space.ClientHyperspace.clear();
                 server.execute(() -> {
@@ -193,11 +200,20 @@ public final class ClientWorldTest {
             case 592 -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
             case 597 -> capture(mc, "21_inventory");
             case 599 -> mc.setScreen(null);
-            case 604 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
-            case 700 -> capture(mc, "19_airlock_late");
-            case 710 -> server.execute(() -> buildLightScene(server));
-            case 840 -> capture(mc, "20_rt_scene");
-            case 850 -> { hangWatch(); mc.stop(); }
+            case 600 -> server.execute(fr.wecraft.rebirth.shield.ForceField::forceCharge);
+            // le bouclier entoure la zone du vaisseau (ici autour de l'origine) : on va le regarder de l'extérieur
+            case 612 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 0.5, 140, -70.5, 0f, 25f));
+            case 642 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 910.5, 119, 695.5, 135.0F, 18.0F));
+            case 633 -> RebirthMod.LOGGER.info("REBIRTH_STATE shield up={} {}", ShieldRenderer.up(), ShieldRenderer.debug());
+            case 636 -> capture(mc, "22_shield");
+            case 644 -> EntryCinematic.start(new fr.wecraft.rebirth.nav.EntryPayload("Mars", 0xd08a5a, false, 60));
+            case 674 -> capture(mc, "23_entry_heat");
+            case 735 -> capture(mc, "24_entry_open");
+            case 738 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
+            case 830 -> capture(mc, "19_airlock_late");
+            case 840 -> server.execute(() -> buildLightScene(server));
+            case 970 -> capture(mc, "20_rt_scene");
+            case 980 -> { hangWatch(); mc.stop(); }
             default -> {}
         }
     }
@@ -386,7 +402,7 @@ public final class ClientWorldTest {
             }
             double luminance = count == 0 ? 0 : sum / (double) count;
             boolean mustBeLit = !name.startsWith("2_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
-                    && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late");
+                    && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry");
             if (mustBeLit && luminance < 25) {
                 RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL view {} trop sombre (luminosité {})", name, Math.round(luminance));
             } else {

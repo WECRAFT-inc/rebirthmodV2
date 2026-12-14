@@ -1399,6 +1399,42 @@ def _(n):
     s.particle = T + "hull_patch"
     return s
 
+# ---------------------------------------------------------------- générateur de champ de force (14/12)
+@recipe("force_field_generator", "force_field_generator_on")
+def _(n):
+    """Générateur de champ de force : socle octogonal à condensateurs, colonne à anneaux émetteurs étagés,
+    cristal de focalisation dans une couronne de griffes ; tout s'allume en cyan quand le bouclier est tenu."""
+    on = n.endswith("_on")
+    s = Spec(n); g = s.g
+    G = GLOWM("cyan_glow") if on else DARKER
+    g.cylinder("socle", (8, 1, 8), 7.8, 2, DARKER, axis="y", segments=4)
+    g.cube("socle_hazard", (0.5, 0.2, 0.5), (15.5, 0.8, 15.5), DARK).decal("sides", "hazard", rect=(0, 0, 15, 0.6), **HAZ)
+    g.cylinder("plateau", (8, 2.5, 8), 6.5, 1, Mat(RAMPS["gunmetal"], "metal"), axis="y", segments=4)
+    # condensateurs aux quatre coins
+    for i, (x, z) in enumerate(((1, 1), (12, 1), (1, 12), (12, 12))):
+        g.cube(f"condo_{i}", (x, 2, z), (x + 3, 8, z + 3), Mat(RAMPS["blue_paint"], "painted", wear=0.2, under=RAMPS["dark_metal"]), texkey="condo")
+        g.cube(f"condo_tete_{i}", (x + .5, 8, z + .5), (x + 2.5, 8.8, z + 2.5), DARK, texkey="condo_t")
+        g.cube(f"glow_condo_{i}" if on else f"condo_jauge_{i}", (x + .9, 3, z - .05 if z < 8 else z + 3), (x + 2.1, 7, z if z < 8 else z + 3.05), G, faces=("north",) if z < 8 else ("south",), texkey="cj" + str(i))
+    # colonne et anneaux
+    g.cylinder("colonne", (8, 8, 8), 2.2, 10, Mat(RAMPS["chrome"], "metal", seams=False), axis="y", segments=4)
+    for i, y in enumerate((5.5, 8.5, 11.5)):
+        rad = 4.6 - i * 0.7
+        g.cylinder(f"anneau_{i}", (8, y, 8), rad, 1.1, DARK, axis="y", segments=4)
+        g.cylinder(f"glow_anneau_{i}" if on else f"anneau_lum_{i}", (8, y + .75, 8), rad - .3, 0.3, G, axis="y", segments=4)
+    # couronne de griffes et cristal
+    for i, a in enumerate((0, 90, 180, 270)):
+        g.cube(f"griffe_{i}", (7.4, 12.5, 3.6), (8.6, 16, 4.6), INOX, rotation=(22.5, 0, 0), origin=(8, 12.5, 8), texkey="griffe") if a == 0 else None
+    g.cube("griffe_s", (7.4, 12.5, 11.4), (8.6, 16, 12.4), INOX, rotation=(-22.5, 0, 0), origin=(8, 12.5, 8))
+    g.cube("griffe_o", (3.6, 12.5, 7.4), (4.6, 16, 8.6), INOX, rotation=(0, 0, -22.5), origin=(8, 12.5, 8))
+    g.cube("griffe_e", (11.4, 12.5, 7.4), (12.4, 16, 8.6), INOX, rotation=(0, 0, 22.5), origin=(8, 12.5, 8))
+    g.cube("glow_cristal" if on else "cristal", (6.6, 12.5, 6.6), (9.4, 16, 9.4), GLOWM("cyan_glow") if on else Mat(RAMPS["glass_cyan"], "glass", alpha=255), rotation=(0, 45, 0), origin=(8, 14, 8))
+    # écran d'état
+    sc = g.cube("glow_ecran" if on else "ecran", (5.5, 3, 1.4), (10.5, 5.5, 1.5), G, faces=("north",), shade=False)
+    if on: sc.decal("north", "screen", rect=(0, 0, 5, 2), glow_ramp=RAMPS["cyan_glow"], content="bars", bezel=False)
+    g.cube("ecran_cadre", (5, 2.6, 1.5), (11, 6, 2.5), DARK)
+    s.particle = T + "machine_side"
+    return s
+
 def build(name):
     return RECIPES[name](name)
 

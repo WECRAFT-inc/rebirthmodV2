@@ -51,6 +51,13 @@ def desk(s, accent, kick=True, top_to=12.5):
     # flancs biseautés
     for i, x in enumerate((0.2, 14.8)):
         g.cube(f"joue_{i}", (x, 1.6, 1.2), (x + 1, 9.2, 15), TRIM, texkey="joue")
+    # dos : trappe d'accès boulonnée, grille d'aération, gaines qui plongent au sol
+    tr = g.cube("trappe_dos", (3, 2.4, 15), (13, 7.4, 15.4), DARK)
+    tr.decal("south", "panel", rect=(0, 0, 10, 5), inset=True, screws=True)
+    g.cube("grille_dos", (4, 3.4, 15.4), (9, 6.4, 15.6), DARKER, faces=("south",)).decal("south", "vent", rect=(0, 0, 5, 3), dir="h", step=2)
+    g.cube("etiquette_dos", (10, 5, 15.4), (12, 6.4, 15.5), Mat(RAMPS["hazard_yellow"], "painted", wear=0.1, under=RAMPS["dark_metal"]), faces=("south",))
+    for i, x in enumerate((3.5, 11.5)):
+        g.pipe(f"gaine_dos_{i}", [(x, 8.5, 15.6), (x, 1.5, 15.6), (x, 1.5, 16)], 0.9, RUBBER)
     return g
 
 
@@ -232,47 +239,32 @@ def _(n):
 
 @recipe("bridge_holotable")
 def _(n):
-    """Table holographique : pied octogonal, plateau à anneau émetteur, consoles de bord sur le pourtour."""
+    """Table holographique : pied à nervures sur socle lumineux, plateau octogonal net (carré + carré à 45°),
+    dalle noire à grille émettrice, anneau émetteur, consoles de bord inclinées sur deux côtés."""
     s = Spec(n); g = s.g
-    g.cylinder("socle", (8, 0.75, 8), 7.5, 1.5, DARKER, axis="y", segments=4)
-    g.cylinder("pied", (8, 5, 8), 4, 7, STEEL, axis="y", segments=4)
-    g.cylinder("plateau", (8, 10.5, 8), 8, 2, WHITE, axis="y", segments=4)
-    g.cylinder("plateau_bord", (8, 11.8, 8), 8.2, 0.6, DARK, axis="y", segments=4)
-    g.cylinder("vitre", (8, 12.25, 8), 6, 0.3, Mat(RAMPS["dark_metal"], "glass", alpha=255), axis="y", segments=4)
-    ring = g.cube("glow_emetteur", (2.5, 12.45, 2.5), (13.5, 12.5, 13.5), glow("cyan_glow"), faces=("up",), shade=False)
-    ring.decal("up", "screen", rect=(0, 0, 11, 11), glow_ramp=RAMPS["cyan_glow"], content="grid", bezel=False)
-    g.cylinder("lentille", (8, 12.8, 8), 1.5, 0.6, DARK, axis="y", segments=4)
-    g.cube("glow_lentille", (7.2, 13.1, 7.2), (8.8, 13.2, 8.8), glow("cyan_glow"), faces=("up",), shade=False)
-    # consoles de bord sur les quatre côtés
-    for i, (f, t) in enumerate((((4, 9.5, -0.6), (12, 11.6, 0.6)), ((4, 9.5, 15.4), (12, 11.6, 16.6)), ((-0.6, 9.5, 4), (0.6, 11.6, 12)), ((15.4, 9.5, 4), (16.6, 11.6, 12)))):
-        g.cube(f"console_{i}", f, t, DARK, texkey="console_" + ("ns" if i < 2 else "ew"))
-    for i, (f, t, face) in enumerate((((5, 10, -0.65), (11, 11.2, -0.6), "north"), ((5, 10, 16.6), (11, 11.2, 16.65), "south"))):
-        c = g.cube(f"glow_bord_{i}", f, t, glow("cyan_glow"), faces=(face,), shade=False, texkey="bord")
-        c.decal(face, "lights", rect=(0, 0, 6, 1), colors=[RAMPS["cyan_glow"], RAMPS["amber_glow"]], step=2)
-    s.particle = T + "machine_side"
-    return s
-
-
-@recipe("helm")
-def _(n):
-    """Poste de pilotage : pupitre de passerelle, volant de cap sur colonne, manette des gaz, écrans de vol."""
-    s = Spec(n); g = desk(s, "cyan_glow")
-    screen(g, "vol_g", (1.6, 9.6, 5.2), (5.6, 9.6, 9.6), content="graph", **TILT)
-    screen(g, "vol_d", (10.4, 9.6, 5.2), (14.4, 9.6, 9.6), content="grid", **TILT)
-    # colonne et volant (face à l'opérateur, au nord)
-    g.cube("colonne", (6.8, 9, 4), (9.2, 12.5, 6.4), DARK)
-    g.cube("moyeu", (7.2, 11.6, 2.8), (8.8, 13.2, 4), Mat(RAMPS["chrome"], "metal", seams=False))
-    for nm, f, t in (("h", (4.5, 15, 2.6), (11.5, 15.9, 3.4)), ("b", (4.5, 9, 2.6), (11.5, 9.9, 3.4)), ("g", (3.6, 9.9, 2.6), (4.5, 15, 3.4)), ("d", (11.5, 9.9, 2.6), (12.4, 15, 3.4))):
-        g.cube("volant_" + nm, f, t, RUBBER, texkey="volant_hb" if nm in "hb" else "volant_gd")
-    g.cube("rayon_h", (7.6, 13.2, 2.9), (8.4, 15, 3.3), DARK)
-    g.cube("rayon_g", (4.5, 12, 2.9), (7.2, 12.8, 3.3), DARK)
-    g.cube("rayon_d", (8.8, 12, 2.9), (11.5, 12.8, 3.3), DARK)
-    g.cube("glow_volant_repere", (7.5, 15.9, 2.7), (8.5, 16.1, 3.3), glow("amber_glow"))
-    # manette des gaz
-    g.cube("glissiere", (12.4, 9.5, 9.6), (14.4, 10.2, 12.2), DARKER, **TILT)
-    g.cube("manette", (12.9, 10.2, 10.4), (13.9, 12.8, 11.2), Mat(RAMPS["chrome"], "metal", seams=False), **TILT)
-    g.cube("manette_poignee", (12.5, 12.8, 10.1), (14.3, 13.8, 11.5), Mat(RAMPS["red_paint"], "plastic"), **TILT)
-    back_panel(s, 15, "cyan_glow", "graph")
+    oct45 = dict(rotation=(0, 45, 0), origin=(8, 0, 8))
+    g.cube("socle", (2, 0, 2), (14, 1.2, 14), DARKER)
+    g.cube("socle_45", (2.6, 0, 2.6), (13.4, 1.2, 13.4), DARKER, **oct45)
+    g.cube("glow_socle", (2.5, 1.2, 2.5), (13.5, 1.3, 13.5), glow("cyan_glow"), faces=("north", "south", "east", "west"), shade=False)
+    g.cube("pied", (5, 1.2, 5), (11, 9.5, 11), Mat(RAMPS["gunmetal"], "metal"))
+    for i, (f, t) in enumerate((((4.4, 2, 7), (5, 9, 9)), ((11, 2, 7), (11.6, 9, 9)), ((7, 2, 4.4), (9, 9, 5)), ((7, 2, 11), (9, 9, 11.6)))):
+        g.cube(f"nervure_{i}", f, t, DARK, texkey="nerv")
+    g.cube("plateau", (0.5, 9.5, 0.5), (15.5, 11.5, 15.5), WHITE)
+    g.cube("plateau_45", (2.5, 9.5, 2.5), (13.5, 11.5, 13.5), WHITE, **oct45)
+    g.cube("bord", (0.3, 11.5, 0.3), (15.7, 12, 15.7), DARK)
+    dal = g.cube("glow_dalle", (1.5, 12, 1.5), (14.5, 12.05, 14.5), glow("cyan_glow"), faces=("up",), shade=False)
+    dal.decal("up", "fill", rect=(0, 0, 13, 13), ramp=RAMPS["dark_metal"])
+    dal.decal("up", "pixels", rect=(0, 0, 13, 13), rows=["c...c...c...c" if r % 4 == 0 else "............." for r in range(13)], palette={"c": RAMPS["cyan_glow"][3]})
+    g.cylinder("emetteur", (8, 12.3, 8), 2.2, 0.6, DARK, axis="y", segments=4)
+    g.cube("glow_lentille", (7, 12.6, 7), (9, 12.7, 9), glow("cyan_glow"), faces=("up",), shade=False)
+    tilt_n = dict(rotation=(-22.5, 0, 0), origin=(8, 11, 0.5))
+    tilt_s = dict(rotation=(22.5, 0, 0), origin=(8, 11, 15.5))
+    for nm, (f, t), tl, face in (("n", ((3, 9.6, -0.6), (13, 11.4, 0.6)), tilt_n, "north"), ("s", ((3, 9.6, 15.4), (13, 11.4, 16.6)), tilt_s, "south")):
+        g.cube("console_" + nm, f, t, DARKER, **tl)
+        x0, y0, z0 = f; x1, y1, z1 = t
+        zf = z0 - 0.05 if face == "north" else z1
+        c = g.cube("glow_ecran_" + nm, (x0 + .8, y0 + .3, zf), (x1 - .8, y1 - .3, zf + 0.05), glow("cyan_glow"), faces=(face,), shade=False, **tl)
+        c.decal(face, "screen", rect=(0, 0, 8, 1), glow_ramp=RAMPS["cyan_glow"], content="bars", bezel=False)
     s.particle = T + "machine_side"
     return s
 

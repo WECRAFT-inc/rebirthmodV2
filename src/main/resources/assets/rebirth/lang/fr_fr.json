@@ -596,5 +596,6 @@
   "block.rebirth.bridge_tactical": "Poste d'alerte",
   "block.rebirth.bridge_command_chair": "Fauteuil du commandant",
   "block.rebirth.bridge_holotable": "Table holographique",
-  "entity.rebirth.seat": "Siège"
+  "entity.rebirth.seat": "Siège",
+  "block.rebirth.force_field_generator": "Générateur de champ de force"
 }
