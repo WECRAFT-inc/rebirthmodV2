@@ -96,6 +96,16 @@ public class ServerEvents {
         }
     }
 
+    /** Accroupi, main vide, clic droit sur n'importe quel bloc : on se décroche de la SAFELINE. */
+    @SubscribeEvent
+    public void onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (event.getEntity() instanceof ServerPlayer sp && sp.isShiftKeyDown() && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+                && sp.getMainHandItem().isEmpty() && fr.wecraft.rebirth.safeline.Safeline.get(sp) != null) {
+            fr.wecraft.rebirth.item.SafelineItem.unclip(sp);
+            event.setCanceled(true);
+        }
+    }
+
     /** Mort : le câble SAFELINE tombe au sol. */
     @SubscribeEvent
     public void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {

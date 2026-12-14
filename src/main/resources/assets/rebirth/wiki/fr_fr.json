@@ -167,9 +167,10 @@
         "# Mise en place",
         "1. Posez une Poignée SAFELINE sur un mur, un sol ou un plafond (2 poignées : 3 lingots + 2 pépites de fer).",
         "2. Clic droit sur la poignée avec un Câble SAFELINE (ficelle + chaînes + colorant jaune) : vous êtes attaché.",
-        "3. Clic droit sur la même poignée pour vous détacher : le câble vous est rendu.",
+        "3. Pour vous détacher, où que vous soyez : clic droit dans le vide avec un câble en main, ou accroupi + clic droit main vide sur n'importe quel bloc (ou la poignée elle-même). Le câble vous est rendu.",
         "",
         "# Fonctionnement",
+        "- Le câble se tend sans à-coups : c'est votre client qui le retient, le serveur ne corrige qu'un vrai écart.",
         "- Le câble mesure 6 blocs : vous ne pouvez pas vous éloigner davantage de la poignée.",
         "- Lors d'une décompression, vous êtes plaqué au bout du câble au lieu d'être éjecté.",
         "- Clic droit avec un câble sur une autre poignée : vous changez de point d'attache sans consommer de câble.",
@@ -768,7 +769,11 @@
         "17 tailles, de la trappe 1×1 au grand sas 12×7. Un seul objet à poser : la porte occupe toute sa taille.",
         "",
         "# Styles",
-        "Cinq styles : coursive (deux battants, hublots), médical (un battant blanc qui coulisse), service (rideau qui monte), sécurité (blindée, bandes de danger) et hangar (mâchoire qui s'ouvre en haut et en bas). Le style vient de la taille ; un organisateur (créatif ou opérateur) le change en cliquant sur la porte accroupi, main vide.",
+        "Quinze styles, proposés selon la taille. Le style par défaut vient de la taille ; un organisateur (créatif ou opérateur) passe au suivant en cliquant sur la porte accroupi, main vide — seuls les styles adaptés à cette taille défilent.",
+        "- Portes de personnel (1 à 2 de large, 11 styles) : service (rideau), coursive (hublots), médical, sécurité, cabine (quartiers, hublot), vitrée (bureau, labo : battant tout vitré), laboratoire (fentes vitrées), technique (tôle striée), passerelle (bleu nuit et or, bandeau vitré), cellule (vitre à barreaux), blindée (mâchoire).",
+        "- Portes moyennes (3 à 6 de large, 9 styles) : coursive, médical, sécurité, passerelle, hangar, cargo (rideau ondulé), blindée, soute (bandeau vitré), hangar vitré.",
+        "- Grandes portes (7 de large et plus, 6 styles) : sécurité, hangar, cargo, blindée, soute, hangar vitré.",
+        "- Les vitres sont teintées et transparentes : on voit de l'autre côté.",
         "",
         "- Vue de face, la porte part de la case visée vers la droite et le haut. En visant le sol ou le plafond à la verticale, elle se pose à plat (trappe).",
         "- Fermée, elle est étanche : elle sépare deux compartiments. Ouverte, l'air passe (attention à la décompression si l'autre côté est le vide).",
@@ -1526,7 +1531,8 @@
         "",
         "# Sens de l'ascenseur",
         "- La plateforme part toujours du plancher. La porte d'ascenseur choisit le sens de départ : montant (trappe au plafond) ou descendant (trappe au plancher), quelle que soit la paroi cliquée.",
-        "- Recliquez le sas avec une porte d'ascenseur pour changer de sens : la trappe passe du plafond au plancher ou l'inverse (plateforme rentrée)."
+        "- Recliquez le sas avec une porte d'ascenseur pour changer de sens : la trappe passe du plafond au plancher ou l'inverse (plateforme rentrée).",
+        "- Sas fait main : jusqu'à 48 blocs de côté (et 40 000 blocs d'intérieur), assez pour un vaisseau. La plateforme d'ascenseur est un plateau mince posé sur le plancher : plus de marche à monter."
       ]
     },
     {
@@ -1576,7 +1582,7 @@
       "title": "Interface Rebirth",
       "item": "rebirth:chip",
       "text": [
-        "- Jauges Rebirth à droite de la barre d'outils : faim, O₂ de la combinaison, batterie, lifepack, ergol, souffle, armure. La barre d'expérience est retirée.",
+        "- Jauges Rebirth à droite de la barre d'outils : n'apparaît que ce qui demande l'attention — une réserve qui bouge (O₂, batterie, ergol en cours d'usage, faim qui baisse) ou qui est basse. Le pourcentage n'est écrit que sous 25 %. La barre d'expérience est retirée ; l'armure reste dans l'inventaire.",
         "- La barre d'outils se cache après quelques secondes et revient dès qu'on change d'objet ou qu'on fait défiler.",
         "- /interface : déplacer les jauges et le panneau d'environnement à la souris, revenir aux jauges classiques, garder la barre d'outils visible.",
         "- Inventaire, établi, coffres et infobulles aux couleurs du vaisseau (désactivable dans /interface).",

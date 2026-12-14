@@ -40,11 +40,11 @@ public class AirlockCoreRenderer implements BlockEntityRenderer<AirlockCoreBlock
         for (BlockPos q : home) {
             float x = q.getX() - o.getX(), y = (float) (q.getY() - o.getY() + sgn * at), z = q.getZ() - o.getZ();
             int lt = LevelRenderer.getLightColor(be.getLevel(), BlockPos.containing(q.getX(), q.getY() + sgn * at + 1, q.getZ()));
-            box(vc, pose, x, y + 0.5f, z, x + 1, y + 1, z + 1, top, side, lt);
+            box(vc, pose, x, y, z, x + 1, y + 3 / 16f, z + 1, top, side, lt);
         }
         // Rails de guidage aux quatre coins, du plancher d'origine à la plateforme
         AABB f = be.footprint();
-        float base = (float) (home.get(0).getY() - o.getY()), y1 = (float) (base + sgn * at + 0.5);
+        float base = (float) (home.get(0).getY() - o.getY()), y1 = (float) (base + sgn * at + 3 / 16f);
         float a = Math.min(base, y1), b = Math.max(base + 1, y1);
         float[][] corners = {{(float) f.minX, (float) f.minZ}, {(float) f.maxX - 0.25f, (float) f.minZ}, {(float) f.minX, (float) f.maxZ - 0.25f}, {(float) f.maxX - 0.25f, (float) f.maxZ - 0.25f}};
         for (float[] c : corners) {

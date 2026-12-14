@@ -20,7 +20,7 @@ import java.util.Set;
 public final class AirlockScan {
     private AirlockScan() {}
 
-    public static final int MAX = 16;
+    public static final int MAX = 48;
 
     /** Résultat : la géométrie, ou un message d'erreur. */
     public record Result(@Nullable AirlockGeo geo, @Nullable String error) {}
@@ -52,8 +52,8 @@ public final class AirlockScan {
                 x0 = Math.min(x0, q.getX()); x1 = Math.max(x1, q.getX());
                 y0 = Math.min(y0, q.getY()); y1 = Math.max(y1, q.getY());
                 z0 = Math.min(z0, q.getZ()); z1 = Math.max(z1, q.getZ());
-                if (x1 - x0 >= MAX || y1 - y0 >= MAX || z1 - z0 >= MAX || seen.size() > MAX * MAX * MAX)
-                    return new Result(null, "Volume ouvert ou trop grand (" + MAX + " blocs au plus de côté) : fermez-le avec des blocs de sas.");
+                if (x1 - x0 >= MAX || y1 - y0 >= MAX || z1 - z0 >= MAX || seen.size() > 40_000)
+                    return new Result(null, "Volume ouvert ou trop grand (" + MAX + " blocs de côté et 40 000 blocs d'intérieur au plus) : fermez-le avec des blocs de sas.");
                 seen.add(q.immutable());
                 todo.add(q.immutable());
             }

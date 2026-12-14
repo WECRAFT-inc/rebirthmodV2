@@ -206,14 +206,14 @@ public final class ClientWorldTest {
             case 642 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 910.5, 119, 695.5, 135.0F, 18.0F));
             case 633 -> RebirthMod.LOGGER.info("REBIRTH_STATE shield up={} {}", ShieldRenderer.up(), ShieldRenderer.debug());
             case 636 -> capture(mc, "22_shield");
-            case 644 -> EntryCinematic.start(new fr.wecraft.rebirth.nav.EntryPayload("Mars", 0xd08a5a, false, 60));
-            case 674 -> capture(mc, "23_entry_heat");
-            case 735 -> capture(mc, "24_entry_open");
-            case 738 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
-            case 830 -> capture(mc, "19_airlock_late");
-            case 840 -> server.execute(() -> buildLightScene(server));
-            case 970 -> capture(mc, "20_rt_scene");
-            case 980 -> { hangWatch(); mc.stop(); }
+            case 644 -> EntryCinematic.start(new fr.wecraft.rebirth.nav.EntryPayload("Mars", 0xd08a5a, false, 140));
+            case 724 -> capture(mc, "23_entry_heat");
+            case 850 -> capture(mc, "24_entry_open");
+            case 853 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
+            case 960 -> capture(mc, "19_airlock_late");
+            case 970 -> server.execute(() -> buildLightScene(server));
+            case 1100 -> capture(mc, "20_rt_scene");
+            case 1110 -> { hangWatch(); mc.stop(); }
             default -> {}
         }
     }
@@ -435,6 +435,9 @@ public final class ClientWorldTest {
                 for (StackTraceElement el : e.getValue()) sb.append("    at ").append(el).append('\n');
             }
             fr.wecraft.rebirth.RebirthMod.LOGGER.error(sb.toString());
+            // Le test est fini (tout est journalisé) : on n'attend pas la fin de la sauvegarde du monde de test.
+            try { Thread.sleep(2000); } catch (InterruptedException ignored) {}
+            Runtime.getRuntime().halt(0);
         }, "rebirth-hang-watch");
         t.setDaemon(true);
         t.start();

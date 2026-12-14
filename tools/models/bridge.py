@@ -31,33 +31,39 @@ def screen(g, name, frm, to, ramp="cyan_glow", content="grid", face="up", **kw):
 
 
 def desk(s, accent, kick=True, top_to=12.5):
-    """Pupitre commun : socle étagé, caisson avec retrait pour les jambes, plateau incliné vers l'opérateur."""
+    """Bureau de quart : deux caissons-pieds (tiroirs à gauche, baie technique à droite), passage des jambes ouvert,
+    voile de fond, repose-pieds tubulaire et plateau de commande incliné vers l'opérateur."""
     g = s.g
-    g.cube("socle", (0.5, 0, 0.5), (15.5, 1, 15.5), DARKER).decal("north", "hazard", rect=(0, 0, 15, 1), **HAZ)
-    g.cube("plinthe", (1, 1, 1), (15, 1.6, 15), DARK)
-    # caisson : retrait de 4 px côté nord pour les jambes
-    z0 = 5 if kick else 1.5
-    body = g.cube("caisson", (1.5, 1.6, z0), (14.5, 8, 15), STEEL)
-    body.decal(["east", "west"], "panel", rect=(2, 1, -2, -1), inset=True, screws=True)
-    body.decal("north", "vent", rect=(2, 1, -2, 2), dir="h", step=2)
-    g.cube("glow_ligne_caisson", (1.4, 7.2, z0 - .1), (14.6, 7.5, z0), glow(accent), faces=("north",), shade=False)
+    # caissons latéraux : sur patins, coins sombres, tiroirs / grille
+    for i, (x0, x1) in enumerate(((0.6, 4.4), (11.6, 15.4))):
+        g.cube(f"patin_{i}", (x0 - .2, 0, 1), (x1 + .2, .8, 15), DARKER, texkey="patin")
+        c = g.cube(f"caisson_{i}", (x0, .8, 1.4), (x1, 8, 14.6), STEEL, texkey=f"caisson_{i}")
+        c.decal(["east", "west"], "panel", rect=(1, 1, -1, -1), inset=True, screws=True)
+        if i == 0:
+            for k, y in enumerate((1.6, 4.0)):
+                d = g.cube(f"tiroir_{k}", (x0 + .4, y, 1.1), (x1 - .4, y + 2.1, 1.4), WHITE, texkey="tiroir")
+                g.cube(f"poignee_tiroir_{k}", (x0 + 1.2, y + 1.6, .8), (x1 - 1.2, y + 1.9, 1.1), DARK, texkey="poignee_t")
+        else:
+            g.cube("grille_baie", (x0 + .4, 1.6, 1.1), (x1 - .4, 6.2, 1.4), DARKER, faces=("north",)).decal("north", "vent", rect=(0, 0, 3, 4), dir="h", step=2)
+            g.cube("glow_baie", (x0 + .8, 6.6, 1.1), (x0 + 1.6, 7.2, 1.4), glow(accent), faces=("north",), shade=False)
+        g.cube(f"glow_pied_{i}", (x0, .8, 1.3), (x1, 1.1, 1.4), glow(accent), faces=("north",), shade=False, texkey="glow_pied")
+    # voile de fond et traverse sous plateau : passage des jambes ouvert
+    v = g.cube("voile", (4.4, 2, 12.6), (11.6, 7.6, 13.4), DARK)
+    v.decal("north", "panel", rect=(1, 1, -1, -1), inset=True, screws=False)
+    g.cube("traverse", (4.4, 7.2, 2), (11.6, 8, 12.6), DARKER, faces=("down", "north"))
     if kick:
-        g.cube("repose_pieds", (2.5, 1.6, 2), (13.5, 2.4, 5), DARK).decal("up", "vent", rect=(1, 1, -1, -1), dir="v", step=2)
+        g.pipe("repose_pieds", [(4.4, 1.6, 6), (11.6, 1.6, 6)], 0.7, TRIM)
     # plateau incliné, rebord épais, chant lumineux
-    top = g.cube("plateau", (0.5, 8, 0.8), (15.5, 9.5, top_to), WHITE, **TILT)
+    top = g.cube("plateau", (0.2, 8, 0.6), (15.8, 9.5, top_to), WHITE, **TILT)
     top.decal("north", "stripe", rect=(0, 0, 15, 1), ramp=RAMPS[accent.replace("_glow", "_paint")] if accent.replace("_glow", "_paint") in RAMPS else RAMPS["blue_paint"])
-    g.cube("rebord", (0.2, 7.6, 0.4), (15.8, 9.8, 1.4), DARK, **TILT)
-    g.cube("glow_chant", (0.6, 8.6, 0.3), (15.4, 8.9, 0.4), glow(accent), faces=("north",), shade=False, **TILT)
-    # flancs biseautés
-    for i, x in enumerate((0.2, 14.8)):
-        g.cube(f"joue_{i}", (x, 1.6, 1.2), (x + 1, 9.2, 15), TRIM, texkey="joue")
-    # dos : trappe d'accès boulonnée, grille d'aération, gaines qui plongent au sol
-    tr = g.cube("trappe_dos", (3, 2.4, 15), (13, 7.4, 15.4), DARK)
+    g.cube("rebord", (0, 7.6, 0.2), (16, 9.8, 1.2), DARK, **TILT)
+    g.cube("glow_chant", (0.4, 8.6, 0.1), (15.6, 8.9, 0.2), glow(accent), faces=("north",), shade=False, **TILT)
+    # dos : capot boulonné, gaines qui plongent au sol
+    tr = g.cube("trappe_dos", (3, 2.4, 14.6), (13, 7.4, 15.2), DARK)
     tr.decal("south", "panel", rect=(0, 0, 10, 5), inset=True, screws=True)
-    g.cube("grille_dos", (4, 3.4, 15.4), (9, 6.4, 15.6), DARKER, faces=("south",)).decal("south", "vent", rect=(0, 0, 5, 3), dir="h", step=2)
-    g.cube("etiquette_dos", (10, 5, 15.4), (12, 6.4, 15.5), Mat(RAMPS["hazard_yellow"], "painted", wear=0.1, under=RAMPS["dark_metal"]), faces=("south",))
-    for i, x in enumerate((3.5, 11.5)):
-        g.pipe(f"gaine_dos_{i}", [(x, 8.5, 15.6), (x, 1.5, 15.6), (x, 1.5, 16)], 0.9, RUBBER)
+    g.cube("etiquette_dos", (10, 5, 15.2), (12, 6.4, 15.3), Mat(RAMPS["hazard_yellow"], "painted", wear=0.1, under=RAMPS["dark_metal"]), faces=("south",))
+    for i, x in enumerate((5.5, 10.5)):
+        g.pipe(f"gaine_dos_{i}", [(x, 8.5, 15.4), (x, 1.2, 15.4), (x, 1.2, 16)], 0.9, RUBBER)
     return g
 
 

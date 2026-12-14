@@ -104,7 +104,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
     private int style = -1;
     public DoorStyle style() { return style < 0 ? DoorStyle.auto(w, h, doorId) : DoorStyle.byIndex(style); }
     /** Passe au style suivant (clic accroupi d'un admin). */
-    public DoorStyle cycleStyle() { style = (style().ordinal() + 1) % DoorStyle.values().length; sync(); return style(); }
+    public DoorStyle cycleStyle() { style = style().next(w, h).ordinal(); sync(); return style(); }
 
     public float progress(float partial) {
         return prevProgress + (progress - prevProgress) * partial;

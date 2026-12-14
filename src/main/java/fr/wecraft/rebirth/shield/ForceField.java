@@ -52,6 +52,13 @@ public final class ForceField {
     public static float strength() { return strength; }
     public static boolean overloaded(MinecraftServer srv) { return srv.getTickCount() < overloadUntil; }
 
+    /** Volume protégé : zone réglée par commande, sinon enveloppe apprise du Meridian, sinon zone par défaut. */
+    public static AABB hull(MinecraftServer srv) {
+        if (ShipMotion.zoneIsSet()) return ShipMotion.zone(srv);
+        AABB e = ShipEnvelope.get(srv).box();
+        return e != null ? e : ShipMotion.zone(srv);
+    }
+
     /** Demi-axes de l'ellipsoïde autour de la zone du vaisseau. */
     public static Vec3 radii(AABB z) {
         return new Vec3(z.getXsize() * 0.72 + 6, z.getYsize() * 0.72 + 6, z.getZsize() * 0.72 + 6);
@@ -71,7 +78,7 @@ public final class ForceField {
         // Montée en charge ~6 s, extinction ~1,5 s ; solidité : +4 %/s quand le bouclier tient
         charge = powered ? Math.min(1f, charge + 1f / 80f) : Math.max(0f, charge - 1f / 30f);
         if (powered && charge >= 1f) strength = Math.min(1f, strength + 0.04f / 20f);
-        AABB z = ShipMotion.zone(srv);
+        AABB z = hull(srv);
         if (up() && z != null) {
             Vec3 r = radii(z);
             AABB outer = new AABB(z.getCenter(), z.getCenter()).inflate(r.x + 4, r.y + 4, r.z + 4);

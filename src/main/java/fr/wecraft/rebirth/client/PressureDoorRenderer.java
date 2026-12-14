@@ -38,7 +38,7 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
 
     /** Contexte d'un rendu : ouverture (bords intérieurs du cadre) et porte. */
     private static final class Ctx {
-        PressureDoorBlockEntity be; VertexConsumer vc; PoseStack pose; float F; int w, h; boolean clip = true;
+        PressureDoorBlockEntity be; VertexConsumer vc, glass; PoseStack pose; float F; int w, h; boolean clip = true;
     }
 
     @Override
@@ -56,6 +56,7 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         Ctx c = new Ctx();
         c.be = be; c.pose = pose; c.w = w; c.h = h;
         c.vc = buffers.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
+        c.glass = buffers.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
         c.F = Math.min(st.framepx * PX, Math.min(w, h) * 0.2f);
         float F = c.F;
         float fz = (st.framepx >= 3 ? 4f : 5f) / 16, FN0 = fz, FN1 = 1 - fz;
@@ -75,7 +76,7 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         // Battants
         if (p < 0.999f || st.mode == DoorStyle.Mode.RAMP) {
             int mode = st.mode.ordinal();
-            if (w < 2 && (st.mode == DoorStyle.Mode.SPLIT || st.mode == DoorStyle.Mode.SIDE)) mode = DoorStyle.Mode.UP.ordinal();
+            if (w < 2 && st.mode == DoorStyle.Mode.SPLIT && st.glass == DoorStyle.Glass.NONE) mode = DoorStyle.Mode.UP.ordinal();
             float half = w / 2f, mid = h / 2f;
             switch (DoorStyle.Mode.values()[mode]) {
                 case SPLIT -> {
@@ -117,8 +118,17 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
      */
     private void leaf(Ctx c, DoorStyle st, float x0, float x1, float y0, float y1, float dx, float dy, int edge) {
         TextureAtlasSprite panel = sprite(st.panel);
-        part(c, x0 + dx, x1 + dx, y0 + dy, y1 + dy, PN0, PN1, panel, dx, dy);
         float lw = x1 - x0, lh = y1 - y0, d = 0.35f * PX;
+        // Vitrage : rectangle [wa,wb]×[wy0,wy1] (repère du battant) découpé dans le panneau, vraiment transparent
+        float[] win = window(st, x0, x1, y0, y1, edge);
+        if (win == null) part(c, x0 + dx, x1 + dx, y0 + dy, y1 + dy, PN0, PN1, panel, dx, dy);
+        else {
+            float a = win[0], b = win[1], wy0 = win[2], wy1 = win[3];
+            part(c, x0 + dx, a + dx, y0 + dy, y1 + dy, PN0, PN1, panel, dx, dy);
+            part(c, b + dx, x1 + dx, y0 + dy, y1 + dy, PN0, PN1, panel, dx, dy);
+            part(c, a + dx, b + dx, y0 + dy, wy0 + dy, PN0, PN1, panel, dx, dy);
+            part(c, a + dx, b + dx, wy1 + dy, y1 + dy, PN0, PN1, panel, dx, dy);
+        }
         // Joint caoutchouc sur le bord de rencontre
         TextureAtlasSprite seal = sprite("door_seal");
         float t = 1.5f * PX;
@@ -139,26 +149,70 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
             } else part(c, x0 + dx, x1 + dx, y0 + dy, y0 + bh + dy, PN0 - 0.2f * PX, PN1 + 0.2f * PX, hz, dx, dy);
         }
         // Bande peinte horizontale
-        if (st.stripe != null) {
+        if (st.stripe != null && st.glass != DoorStyle.Glass.FULL && !(st.mode == DoorStyle.Mode.JAW && lh < 1.5f)) {
             float ys = y0 + Math.max(0.35f, lh * 0.38f);
             part(c, x0 + dx, x1 + dx, ys + dy, ys + 2.5f * PX + dy, PN0 - 0.25f * PX, PN1 + 0.25f * PX, sprite(st.stripe), 0, 0);
         }
-        // Hublot : vitre en retrait dans un encadrement
-        if (st.window && lh >= 1.2f) {
-            float ww = Math.min(lw * 0.5f, 0.75f), wh = Math.min(lh * 0.28f, 1f);
-            float cx = edge == 1 ? x1 - lw * 0.42f : edge == -1 && st.mode == DoorStyle.Mode.SPLIT ? x0 + lw * 0.42f : (x0 + x1) / 2;
-            float wy = y0 + lh * 0.58f, a = cx - ww / 2, b = cx + ww / 2, e = 1.2f * PX;
+        // Vitre teintée, encadrement et détails (meneau, barreaux)
+        if (win != null) {
+            float a = win[0], b = win[1], wy = win[2], wy1 = win[3], e = 1.2f * PX, zm = (PN0 + PN1) / 2;
             TextureAtlasSprite fr = sprite(st.frame), gl = sprite("door_glass");
-            part(c, a + dx, b + dx, wy + dy, wy + wh + dy, PN0 - 0.08f * PX, PN1 + 0.08f * PX, gl, 0, 0);
+            VertexConsumer keep = c.vc;
+            c.vc = c.glass;
+            part(c, a + dx, b + dx, wy + dy, wy1 + dy, zm - 0.4f * PX, zm + 0.4f * PX, gl, 0, 0);
+            c.vc = keep;
             part(c, a - e + dx, b + e + dx, wy - e + dy, wy + dy, PN0 - d, PN1 + d, fr, 0, 0);
-            part(c, a - e + dx, b + e + dx, wy + wh + dy, wy + wh + e + dy, PN0 - d, PN1 + d, fr, 0, 0);
-            part(c, a - e + dx, a + dx, wy + dy, wy + wh + dy, PN0 - d, PN1 + d, fr, 0, 0);
-            part(c, b + dx, b + e + dx, wy + dy, wy + wh + dy, PN0 - d, PN1 + d, fr, 0, 0);
+            part(c, a - e + dx, b + e + dx, wy1 + dy, wy1 + e + dy, PN0 - d, PN1 + d, fr, 0, 0);
+            part(c, a - e + dx, a + dx, wy + dy, wy1 + dy, PN0 - d, PN1 + d, fr, 0, 0);
+            part(c, b + dx, b + e + dx, wy + dy, wy1 + dy, PN0 - d, PN1 + d, fr, 0, 0);
+            if (st.glass == DoorStyle.Glass.FULL && wy1 - wy > 1.2f) {
+                float my = wy + (wy1 - wy) * 0.42f;     // meneau horizontal (barre d'appui)
+                part(c, a + dx, b + dx, my + dy, my + 1.5f * PX + dy, PN0 - d, PN1 + d, fr, 0, 0);
+            }
+            if (st.glass == DoorStyle.Glass.BARS) {
+                for (float x = a + 0.18f; x < b - 0.05f; x += 0.25f)
+                    part(c, x + dx, x + 1.6f * PX + dx, wy + dy, wy1 + dy, PN0 - 0.6f * PX, PN1 + 0.6f * PX, fr, 0, 0);
+            }
         }
         // Poignée jaune (rideau de service)
         if (st.handle) {
             float hw = Math.min(lw * 0.5f, 0.6f), cx = (x0 + x1) / 2, hy = y0 + Math.min(0.3f, lh * 0.25f);
             part(c, cx - hw / 2 + dx, cx + hw / 2 + dx, hy + dy, hy + 2 * PX + dy, PN0 - PX, PN1 + PX, sprite("door_handle"), 0, 0);
+        }
+    }
+
+    /** Emplacement de la vitre dans un battant, selon le style ; null si pas de vitre. */
+    private static float[] window(DoorStyle st, float x0, float x1, float y0, float y1, int edge) {
+        float lw = x1 - x0, lh = y1 - y0;
+        switch (st.glass) {
+            case PORTHOLE -> {
+                if (lh < 1.2f) return null;
+                float ww = Math.min(lw * 0.5f, 0.75f), wh = Math.min(lh * 0.28f, 1f);
+                float cx = edge == 1 ? x1 - lw * 0.42f : edge == -1 && st.mode == DoorStyle.Mode.SPLIT ? x0 + lw * 0.42f : (x0 + x1) / 2;
+                float wy = y0 + lh * 0.58f;
+                return new float[]{cx - ww / 2, cx + ww / 2, wy, wy + wh};
+            }
+            case SLIT -> {
+                if (lh < 1.2f) return null;
+                float ww = Math.max(3 * PX, Math.min(lw * 0.2f, 0.3f));
+                float cx = edge == 1 ? x1 - lw * 0.3f : edge == -1 ? x0 + lw * 0.3f : (x0 + x1) / 2;
+                return new float[]{cx - ww / 2, cx + ww / 2, y0 + lh * 0.45f, y0 + lh * 0.88f};
+            }
+            case BAND -> {
+                float bh = Math.max(4 * PX, Math.min(0.6f, lh * 0.14f));
+                float wy = y0 + lh * 0.62f;
+                return new float[]{x0 + Math.min(0.25f, lw * 0.12f), x1 - Math.min(0.25f, lw * 0.12f), wy, wy + bh};
+            }
+            case FULL -> {
+                float m = Math.min(3 * PX, lw * 0.15f);
+                return new float[]{x0 + m, x1 - m, y0 + Math.min(lh * 0.12f, 0.3f), y1 - m};
+            }
+            case BARS -> {
+                if (lh < 1.2f) return null;
+                float ww = Math.min(lw * 0.6f, 1.2f), cx = (x0 + x1) / 2;
+                return new float[]{cx - ww / 2, cx + ww / 2, y0 + lh * 0.5f, y0 + lh * 0.85f};
+            }
+            default -> { return null; }
         }
     }
 

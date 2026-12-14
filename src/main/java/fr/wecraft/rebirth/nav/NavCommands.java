@@ -116,6 +116,17 @@ public final class NavCommands {
                             return ok(c, Component.literal("Anomalie désarmée."));
                         }))
                         .executes(c -> ok(c, Component.literal(Navigation.anomalyArmed() ? "Anomalie armée pour le prochain saut." : "Aucune anomalie armée.")))));
+        // Bouclier : enveloppe du vaisseau réapprise (chunks chargés) si elle a été faussée
+        d.register(Commands.literal("rebirth")
+                .then(Commands.literal("bouclier").requires(s -> s.hasPermission(2))
+                        .then(Commands.literal("recalculer").executes(c -> {
+                            var srv = c.getSource().getServer();
+                            fr.wecraft.rebirth.shield.ShipEnvelope.get(srv).clear();
+                            var sp = Navigation.spaceLevel(srv);
+                            if (sp != null) fr.wecraft.rebirth.shield.ShipEnvelope.scanLoaded(sp);
+                            var b = fr.wecraft.rebirth.shield.ForceField.hull(srv);
+                            return ok(c, Component.literal("Enveloppe du vaisseau : " + b + " (elle s'agrandit au fil des chunks chargés ; /rebirth nav vol zone la fixe à la main)."));
+                        }))));
         // Horloge des astres : vérifier les orbites et le ciel des planètes en accéléré
         d.register(Commands.literal("rebirth")
                 .then(Commands.literal("temps").requires(s -> s.hasPermission(2))

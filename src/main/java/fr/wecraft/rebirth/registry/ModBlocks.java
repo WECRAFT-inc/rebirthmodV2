@@ -248,6 +248,11 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> AIRLOCK_FLOOR = BLOCKS.register("airlock_floor", () -> new Block(hull()));
     public static final DeferredBlock<Block> AIRLOCK_LIGHT = BLOCKS.register("airlock_light", () -> new Block(hull().lightLevel(s -> 13)));
     public static final DeferredBlock<Block> AIRLOCK_PLATFORM = BLOCKS.register("airlock_platform", () -> new Block(hull()));
+    /** Plateau mince de l'ascenseur de sas (3 px) : posé sur le plancher, on n'a pas de marche à monter. */
+    public static final DeferredBlock<Block> AIRLOCK_LIFT_DECK = BLOCKS.register("airlock_lift_deck", () -> new Block(hull().noOcclusion()) {
+        private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = Block.box(0, 0, 0, 16, 3, 16);
+        @Override protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.BlockGetter l, net.minecraft.core.BlockPos p, net.minecraft.world.phys.shapes.CollisionContext c) { return SHAPE; }
+    });
     public static final DeferredBlock<fr.wecraft.rebirth.airlock.AirlockCoreBlock> AIRLOCK_CORE = BLOCKS.register("airlock_core",
             () -> new fr.wecraft.rebirth.airlock.AirlockCoreBlock(hull().lightLevel(s -> 4)));
 }

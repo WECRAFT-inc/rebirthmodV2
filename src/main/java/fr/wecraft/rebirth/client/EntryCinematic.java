@@ -34,7 +34,7 @@ public final class EntryCinematic implements net.minecraft.client.gui.LayeredDra
     private static String planet = "";
     private static int atmo = 0x9cc8ff;
     private static boolean rethium;
-    private static final int FLASH_MS = 900, OPEN_MS = 4800;
+    private static final int FLASH_MS = 1300, OPEN_MS = 6500;
     private static int soundStep;
 
     public static void start(EntryPayload p) {
@@ -71,51 +71,64 @@ public final class EntryCinematic implements net.minecraft.client.gui.LayeredDra
         float t = t(), h = heatMs / 1000f, fl = FLASH_MS / 1000f, op = OPEN_MS / 1000f;
         sounds(mc, t, h);
         float r = ((atmo >> 16) & 255) / 255f, gg = ((atmo >> 8) & 255) / 255f, b = (atmo & 255) / 255f;
+        String name = planet.toUpperCase(Locale.ROOT);
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        RenderSystem.disableCull();   // les quadrilatères radiaux sont dans les deux sens
+        RenderSystem.disableCull();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         Matrix4f m = g.pose().last().pose();
         float cx = W / 2f, cy = H / 2f, R = (float) Math.hypot(cx, cy) * 1.05f;
 
         if (t < h) {
-            // 1. chauffe : halo de plasma sur les bords (orange → blanc), filets de feu
-            float k = t / h;
+            // 1. Rentrée : la coque chauffe. Vignette orange qui se resserre, plasma qui lèche les bords, lignes de vitesse.
+            float k = t / h, kk = smooth(0f, 1f, k);
             BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            radial(bb, m, cx, cy, R * (0.7f - 0.4f * k), R, 1f, 0.5f + 0.35f * k, 0.2f + 0.55f * k, 0.15f * k, 0.95f * Math.min(1, k * 1.6f), 64, t, 0.12f);
-            for (int i = 0; i < 140; i++) {
-                float hh = hash(i * 1.7f), a = hash(i * 9.1f) * 6.283f, sp = 0.6f + hh;
-                float f = fract(hh + t * sp * (0.8f + 1.5f * k));
-                float r0 = R * (0.25f + 0.75f * f), r1 = r0 + R * (0.05f + 0.2f * k) * f;
-                float w = 0.003f + 0.006f * hash(i * 3.3f);
-                float al = Math.min(1, k * 1.5f) * (float) Math.sin(Math.PI * f) * (0.5f + 0.5f * hash(i * 5.5f));
-                streak(bb, m, cx, cy, a, w, r0, r1, 1f, 0.65f + 0.3f * hh, 0.35f, al);
+            radial(bb, m, cx, cy, R * (0.85f - 0.4f * kk), R * 1.1f, 1f, 0.35f + 0.3f * kk, 0.1f + 0.2f * kk, 0f, 0.55f + 0.35f * kk, 64, t, 0.1f);
+            for (int i = 0; i < 90; i++) {
+                float hh = hash(i * 1.7f), a = hash(i * 9.1f) * 6.283f;
+                float f = fract(hh + t * (0.5f + hh) * (0.6f + 1.6f * kk));
+                float r0 = R * (0.18f + 0.8f * f), r1 = r0 + R * (0.04f + 0.14f * kk) * f;
+                float al = kk * (float) Math.sin(Math.PI * f) * (0.35f + 0.5f * hash(i * 5.5f));
+                streak(bb, m, cx, cy, a, 0.002f + 0.004f * hash(i * 3.3f), r0, r1, 1f, 0.75f + 0.2f * hh, 0.5f, al);
             }
             draw(bb);
-            // plasma : nuées incandescentes qui fusent vers les bords (mélange additif)
             HyperspaceTunnel.ensureClouds();
             RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
             RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
             RenderSystem.setShaderTexture(0, HyperspaceTunnel.CLOUDS);
             bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            radialTex(bb, m, cx, cy, R * (0.8f - 0.5f * k), R * 1.1f, W, 1f, 0.45f + 0.35f * k, 0.15f + 0.4f * k, Math.min(1f, k * 1.4f), t * 6f, 0f);
+            radialTex(bb, m, cx, cy, R * (0.9f - 0.45f * kk), R * 1.1f, W, 1f, 0.5f + 0.3f * kk, 0.2f + 0.35f * kk, 0.85f * kk, t * 5f, 0f);
             draw(bb);
             RenderSystem.defaultBlendFunc();
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            // l'image blanchit à l'approche de l'éclair
-            float white = smooth(h - 0.6f, h, t);
-            if (white > 0) g.fill(0, 0, W, H, argb(white, 1f, 0.95f, 0.9f));
+            float white = smooth(h - 0.8f, h, t);
+            if (white > 0) g.fill(0, 0, W, H, argb(white, 1f, 0.96f, 0.9f));
+            // panneau d'information : ce qui se passe, en clair
+            float pa = smooth(0.2f, 0.8f, t) * (1 - white);
+            if (pa > 0.03f) {
+                int px = W / 2 - 110, py = (int) (H * 0.13f) + 6;
+                g.fill(px, py, px + 220, py + 52, argb(0.55f * pa, 0.02f, 0.03f, 0.05f));
+                g.fill(px, py, px + 220, py + 1, argb(pa, 1f, 0.6f, 0.25f));
+                g.drawCenteredString(mc.font, Component.literal("ENTRÉE ATMOSPHÉRIQUE · " + name), W / 2, py + 5, argbI(pa, 1f, 0.75f, 0.45f));
+                int temp = Math.round(180 + 1500 * kk), alt = Math.round(120 - 95 * kk);
+                g.drawString(mc.font, "Coque", px + 8, py + 19, argbI(pa, 0.7f, 0.75f, 0.8f));
+                g.drawString(mc.font, temp + " °C", px + 212 - mc.font.width(temp + " °C"), py + 19, argbI(pa, 1f, 0.55f + 0.4f * (1 - kk), 0.3f));
+                g.drawString(mc.font, "Altitude", px + 8, py + 30, argbI(pa, 0.7f, 0.75f, 0.8f));
+                g.drawString(mc.font, alt + " km", px + 212 - mc.font.width(alt + " km"), py + 30, argbI(pa, 0.9f, 0.95f, 1f));
+                g.fill(px + 8, py + 43, px + 212, py + 46, argb(0.6f * pa, 0.2f, 0.2f, 0.25f));
+                g.fill(px + 8, py + 43, px + 8 + (int) (204 * k), py + 46, argb(pa, 1f, 0.55f, 0.2f));
+            }
         } else if (t < h + fl) {
-            // 2. éclair : blanc teinté par l'atmosphère, masque la bascule de dimension
+            // 2. Traversée de la couche nuageuse : voile blanc teinté du ciel
             float k = (t - h) / fl;
-            g.fill(0, 0, W, H, argb(1f, 1f - 0.4f * k * (1 - r), 1f - 0.4f * k * (1 - gg), 1f - 0.4f * k * (1 - b)));
+            g.fill(0, 0, W, H, argb(1f, 1f - 0.45f * k * (1 - r), 1f - 0.45f * k * (1 - gg), 1f - 0.45f * k * (1 - b)));
+            g.drawCenteredString(mc.font, "Traversée de la couche nuageuse…", W / 2, H / 2 - 4, argbI(0.8f, 0.25f, 0.28f, 0.35f));
         } else {
-            // 3. ouverture : nuées à la couleur du ciel, trouées depuis le centre, qui s'écartent en volutes
-            float k = (t - h - fl) / op, open = smooth(0f, 0.7f, k);
+            // 3. Le ciel s'ouvre : nuées aux couleurs de l'atmosphère, trouées depuis le centre ; titre et altitude
+            float k = (t - h - fl) / op, open = smooth(0f, 0.6f, k);
             float hole = R * (0.06f + 1.15f * open);
-            float lum = 0.75f + 0.25f * (1 - k), fade = 1 - smooth(0.7f, 1f, k);
-            // fond uni (la couleur du ciel) puis nuées texturées par-dessus : les deux s'ouvrent ensemble
+            float lum = 0.8f + 0.2f * (1 - k), fade = 1 - smooth(0.6f, 1f, k);
             BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             radial(bb, m, cx, cy, hole * 1.1f, Math.max(hole + 1, R * 1.2f), r * lum, gg * lum, b * lum, 0.8f * fade, 0.95f * fade, 96, t, 0.3f);
             draw(bb);
@@ -125,24 +138,21 @@ public final class EntryCinematic implements net.minecraft.client.gui.LayeredDra
             bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             radialTex(bb, m, cx, cy, hole * 0.9f, R * 1.2f, W, Math.min(1, r * lum + 0.35f), Math.min(1, gg * lum + 0.35f), Math.min(1, b * lum + 0.35f), fade, t, k);
             draw(bb);
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            draw(bb);
-            // titre
-            float ta = smooth(0.15f, 0.35f, k) * (1 - smooth(0.75f, 0.95f, k));
+            float ta = smooth(0.05f, 0.25f, k) * (1 - smooth(0.8f, 1f, k));
             if (ta > 0.02f) {
-                String l1 = rethium ? "ENTRÉE EN ZONE RETHIUM" : "ENTRÉE ATMOSPHÉRIQUE";
                 g.pose().pushPose();
-                g.pose().translate(cx, cy - 26, 0);
-                g.pose().scale(2.2f, 2.2f, 1);
-                g.drawCenteredString(mc.font, Component.literal(planet.toUpperCase(Locale.ROOT)), 0, 0, argbI(ta, 1f, 1f, 1f));
+                g.pose().translate(cx, H * 0.2f, 0);
+                g.pose().scale(3f, 3f, 1);
+                g.drawCenteredString(mc.font, Component.literal(name), 0, 0, argbI(ta, 1f, 1f, 1f));
                 g.pose().popPose();
-                g.drawCenteredString(mc.font, l1, (int) cx, (int) cy + 2, argbI(ta, rethium ? 0.85f : 0.6f, rethium ? 0.55f : 0.9f, 1f));
+                String l1 = rethium ? "Zone Rethium · visibilité nulle · descente ralentie" : "Atmosphère traversée · descente vers la surface";
+                g.drawCenteredString(mc.font, l1, (int) cx, (int) (H * 0.2f) + 30, argbI(ta, rethium ? 0.85f : 0.65f, rethium ? 0.55f : 0.9f, 1f));
+                g.drawCenteredString(mc.font, "Altitude " + Math.round(25 - 22 * k) + " km", (int) cx, (int) (H * 0.2f) + 42, argbI(ta * 0.8f, 0.85f, 0.9f, 1f));
             }
         }
-        // bandes noires de cinéma
-        float bars = t < 0.6f ? smooth(0, 0.6f, t) : 1f - smooth(h + fl + op * 0.7f, h + fl + op, t);
-        int bh = (int) (H * 0.11f * bars);
+        // bandes de cinéma
+        float bars = t < 0.8f ? smooth(0, 0.8f, t) : 1f - smooth(h + fl + op * 0.75f, h + fl + op, t);
+        int bh = (int) (H * 0.1f * bars);
         if (bh > 0) { g.fill(0, 0, W, bh, 0xFF000000); g.fill(0, H - bh, W, H, 0xFF000000); }
         RenderSystem.enableCull();
         RenderSystem.disableBlend();

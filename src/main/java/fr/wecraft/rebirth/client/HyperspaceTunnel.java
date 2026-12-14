@@ -34,6 +34,7 @@ public final class HyperspaceTunnel {
     private static final int STREAKS = 420, RINGS = 56, SEGS = 64;
     static final ResourceLocation CLOUDS = RebirthMod.id("dynamic/hyperspace_clouds");
     private static boolean cloudsReady;
+    static final ResourceLocation PUFFS = RebirthMod.id("dynamic/hyperspace_puffs");
 
     /** Intensité 0..1 selon la phase (montée à l'entrée, descente à l'arrivée). */
     static float intensity(long t) {
@@ -103,6 +104,9 @@ public final class HyperspaceTunnel {
         });
         draw(b);
 
+        // 2b. Fumée en volume : bouffées qui filent le long du tunnel, à des distances différentes (parallaxe)
+        smoke(mv, axis, bAx, cAx, time, e, flash);
+
         // 3. Vortex : cœur sombre (puis lumière de sortie) et anneau de lumière qui pulse
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         RenderSystem.defaultBlendFunc();
@@ -143,6 +147,64 @@ public final class HyperspaceTunnel {
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
         return true;
+    }
+
+    /** Nombre de bouffées de fumée selon la qualité (« qualité des planètes » : 0 aucune, 1 quelques-unes, 2 dense). */
+    private static int smokeCount() {
+        int q = RebirthClientConfig.SPEC.isLoaded() ? RebirthClientConfig.PLANET_QUALITY.get() : 1;
+        return q <= 0 ? 0 : q == 1 ? 60 : 180;
+    }
+
+    /**
+     * Bouffées de nuée (sprites tirés de la texture des nuées) réparties en couronne autour de l'axe, de 12 à 60 blocs, qui
+     * arrivent de la bouche du vortex et passent derrière le vaisseau. Les proches sont grandes et rapides : le tunnel prend
+     * de l'épaisseur. Dessinées de la plus lointaine à la plus proche.
+     */
+    private static void smoke(Matrix4f mv, Vector3f ax, Vector3f bx, Vector3f cx, float time, float e, float flash) {
+        int n = smokeCount();
+        if (n == 0 || e <= 0.02f) return;
+        float[][] puffs = new float[n][];
+        for (int i = 0; i < n; i++) {
+            float h1 = hash(i * 3.71f + 1), h2 = hash(i * 9.13f + 2), h3 = hash(i * 5.27f + 3), h4 = hash(i * 1.91f + 4);
+            float rad = 12 + 48 * h2 * h2;                                   // plus de bouffées près de la coque
+            float speed = (18 + 40 * (1 - h2)) * (0.35f + 0.65f * e);        // proches = rapides
+            float z = 85 - ((h3 * 170 + time * speed) % 170);                // de +85 (devant) à -85 (derrière)
+            float phi = (float) (h1 * 2 * Math.PI) + time * 0.08f * (h4 - 0.5f);
+            float cp = (float) Math.cos(phi), sp = (float) Math.sin(phi);
+            Vector3f p = new Vector3f(ax).mul(z).add(new Vector3f(bx).mul(cp * rad)).add(new Vector3f(cx).mul(sp * rad));
+            float size = (6 + 16 * h4) * (0.6f + rad / 60f);
+            float fade = smooth(85, 60, Math.abs(z)) * e;
+            puffs[i] = new float[]{p.x, p.y, p.z, size, fade, h1, h4, p.lengthSquared()};
+        }
+        java.util.Arrays.sort(puffs, (a, b2) -> Float.compare(b2[7], a[7]));
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, PUFFS);
+        RenderSystem.defaultBlendFunc();
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        Vector3f up = new Vector3f(ax);
+        for (float[] q : puffs) {
+            if (q[4] <= 0.01f) continue;
+            Vector3f p = new Vector3f(q[0], q[1], q[2]);
+            Vector3f u = new Vector3f(p).cross(up);
+            if (u.lengthSquared() < 1e-4f) u.set(bx);
+            u.normalize();
+            Vector3f v = new Vector3f(u).cross(p).normalize();
+            float rot = q[5] * 6.283f + time * 0.15f * (q[6] - 0.5f);
+            float cr = (float) Math.cos(rot) * q[3], sr = (float) Math.sin(rot) * q[3];
+            Vector3f a1 = new Vector3f(u).mul(cr).add(new Vector3f(v).mul(sr)), a2 = new Vector3f(v).mul(cr).sub(new Vector3f(u).mul(sr));
+            float u0 = (float) Math.floor(q[5] * 4) / 4f, v0 = (float) Math.floor(q[6] * 4) / 4f;
+            float tint = 0.55f + 0.45f * q[6];
+            float[] c = {0.55f * tint + 0.4f * flash, 0.22f * tint + 0.25f * flash, 0.85f * tint + 0.15f * flash, q[4] * 0.55f};
+            tvert3(b, mv, new Vector3f(p).sub(a1).sub(a2), u0, v0, c);
+            tvert3(b, mv, new Vector3f(p).sub(a1).add(a2), u0, v0 + 0.25f, c);
+            tvert3(b, mv, new Vector3f(p).add(a1).add(a2), u0 + 0.25f, v0 + 0.25f, c);
+            tvert3(b, mv, new Vector3f(p).add(a1).sub(a2), u0 + 0.25f, v0, c);
+        }
+        draw(b);
+    }
+
+    private static void tvert3(BufferBuilder b, Matrix4f mv, Vector3f p, float u, float v, float[] c) {
+        b.addVertex(mv, p.x, p.y, p.z).setUv(u, v).setColor(c[0], c[1], c[2], Math.max(0, Math.min(1, c[3])));
     }
 
     // --------------------------------------------------------------------------------------------- géométrie
@@ -268,6 +330,27 @@ public final class HyperspaceTunnel {
         DynamicTexture tex = new DynamicTexture(img);
         tex.setFilter(true, false);
         Minecraft.getInstance().getTextureManager().register(CLOUDS, tex);
+        // Bouffées : 4×4 sprites de 64 px, la même nuée bordée d'un fondu radial bosselé
+        NativeImage puff = new NativeImage(256, 256, false);
+        for (int y = 0; y < 256; y++) for (int x = 0; x < 256; x++) {
+            int cxp = x % 64, cyp = y % 64, cell = (x / 64) + 4 * (y / 64);
+            float dx = (cxp - 31.5f) / 32f, dy = (cyp - 31.5f) / 32f;
+            double ang = Math.atan2(dy, dx);
+            float edge = 0.72f + 0.16f * (float) Math.sin(ang * 3 + cell) + 0.1f * (float) Math.sin(ang * 7 + cell * 2.3);
+            float r = (float) Math.sqrt(dx * dx + dy * dy) / edge;
+            float v = 0, amp = 0.5f, tot = 0;
+            for (int o = 0, per = 4; o < 4; o++, per *= 2) {
+                v += amp * tileNoise(x / 256f * per * 2, y / 256f * per * 2, per * 2, o + 7);
+                tot += amp; amp *= 0.5f;
+            }
+            v /= tot;
+            float d = smooth(1f, 0.35f, r) * (0.45f + 0.55f * smooth(0.3f, 0.75f, v));
+            int l = (int) (255 * (0.55f + 0.45f * v)), a = (int) (255 * Math.max(0, Math.min(1, d)));
+            puff.setPixelRGBA(x, y, (a << 24) | (l << 16) | (l << 8) | l);
+        }
+        DynamicTexture pt = new DynamicTexture(puff);
+        pt.setFilter(true, false);
+        Minecraft.getInstance().getTextureManager().register(PUFFS, pt);
     }
 
     private static float tileNoise(float x, float y, int per, int seed) {

@@ -174,10 +174,10 @@
   "key.categories.rebirth": "Rebirth",
   "block.rebirth.safeline_anchor": "Poignée SAFELINE",
   "item.rebirth.safeline": "Câble SAFELINE",
-  "tooltip.rebirth.safeline": "Clic droit sur une poignée SAFELINE pour s'y attacher (%s blocs de câble)",
+  "tooltip.rebirth.safeline": "Clic droit sur une poignée SAFELINE pour s'y attacher (%s blocs de câble). Pour se décrocher : clic droit dans le vide câble en main, ou accroupi main vide sur n'importe quel bloc",
   "info.rebirth.safeline.attached": "Attaché à la poignée SAFELINE",
   "info.rebirth.safeline.detached": "Détaché — câble récupéré",
-  "info.rebirth.safeline.hint": "Clic droit avec un câble SAFELINE pour s'attacher",
+  "info.rebirth.safeline.hint": "Clic droit avec un câble SAFELINE pour s'attacher ; accroupi main vide pour se décrocher",
   "info.rebirth.decompression.alarm": "⚠ DÉCOMPRESSION EXPLOSIVE ⚠",
   "block.rebirth.antimatter_tank": "Cuve de matière noire pressurisée",
   "block.rebirth.comlink": "Liaison com",
@@ -597,5 +597,6 @@
   "block.rebirth.bridge_command_chair": "Fauteuil du commandant",
   "block.rebirth.bridge_holotable": "Table holographique",
   "entity.rebirth.seat": "Siège",
-  "block.rebirth.force_field_generator": "Générateur de champ de force"
+  "block.rebirth.force_field_generator": "Générateur de champ de force",
+  "block.rebirth.airlock_lift_deck": "Plateau d'ascenseur de sas"
 }

@@ -1071,5 +1071,6 @@
    }
   }
  ],
- "credit": "Rebirth \u2014 tools/models/blocks.py"
+ "credit": "Rebirth \u2014 tools/models/blocks.py",
+ "render_type": "minecraft:translucent"
 }

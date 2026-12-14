@@ -146,6 +146,8 @@ public final class Safeline {
         double dist = off.length();
         if (dist <= length) return;
         Vec3 n = off.scale(1.0 / dist);
+        // Joueurs : le client applique lui-même le câble (pas d'à-coups) ; le serveur ne corrige qu'un vrai écart.
+        if (e instanceof ServerPlayer && dist <= length + 1.5) { e.fallDistance = 0; return; }
         if (dist > length + 3.0) {
             // Trop loin (téléportation, latence) : on ramène l'entité au bout du câble
             Vec3 target = anchor.add(n.scale(length)).subtract(center.subtract(e.position()));
@@ -160,6 +162,21 @@ public final class Safeline {
             e.setDeltaMovement(v);
         }
         e.hurtMarked = true;
+        e.fallDistance = 0;
+    }
+
+    /** Côté client, pour le joueur local : même contrainte, appliquée à la vitesse prédite (aucune correction réseau). */
+    public static void constrainLocal(Entity e, BlockPos anchorPos) {
+        double length = RebirthConfig.SAFELINE_LENGTH.get();
+        Vec3 anchor = anchorPoint(e.level(), anchorPos);
+        Vec3 off = e.getBoundingBox().getCenter().subtract(anchor);
+        double dist = off.length();
+        if (dist <= length || dist > length + 6) return;
+        Vec3 n = off.scale(1.0 / dist);
+        Vec3 v = e.getDeltaMovement();
+        double outward = v.dot(n);
+        if (outward > 0) v = v.subtract(n.scale(outward));
+        e.setDeltaMovement(v.subtract(n.scale((dist - length) * 0.3)));
         e.fallDistance = 0;
     }
 

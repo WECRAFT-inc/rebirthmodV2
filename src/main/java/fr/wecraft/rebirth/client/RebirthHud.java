@@ -99,7 +99,7 @@ public final class RebirthHud implements LayeredDraw.Layer {
     static List<Gauge> gauges(Player p) {
         List<Gauge> l = new ArrayList<>();
         boolean survival = Minecraft.getInstance().gameMode != null && Minecraft.getInstance().gameMode.canHurtPlayer();
-        if (survival) l.add(new Gauge("FAIM", p.getFoodData().getFoodLevel() / 20.0, 0xFFE0A030, Integer.toString(p.getFoodData().getFoodLevel())));
+        if (survival && p.getFoodData().getFoodLevel() < 20) l.add(new Gauge("FAIM", p.getFoodData().getFoodLevel() / 20.0, 0xFFE0A030, Integer.toString(p.getFoodData().getFoodLevel())));
         ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
         boolean suit = EvaSuitItem.fullSuit(p);
         if (EvaSuitItem.isTank(chest)) {
@@ -121,13 +121,34 @@ public final class RebirthHud implements LayeredDraw.Layer {
         if (p.isUnderWater() || p.getAirSupply() < p.getMaxAirSupply())
             l.add(new Gauge("SOUFFLE", Math.max(0, p.getAirSupply()) / (double) p.getMaxAirSupply(), 0xFFA0E0FF, ""));
         int armor = p.getArmorValue();
-        if (survival && armor > 0) l.add(new Gauge("ARMURE", armor / 20.0, 0xFFB8C4D0, Integer.toString(armor)));
-        return l;
+        // L'armure reste sur le HUD vanilla de l'inventaire : elle ne change pas en jeu et encombrait le panneau.
+        return declutter(l, p.tickCount);
+    }
+
+    /** Dernière valeur vue et moment du dernier changement, par jauge. */
+    private static final java.util.Map<String, double[]> SEEN = new java.util.HashMap<>();
+
+    /**
+     * Ne garde que ce qui demande l'attention : une jauge basse, ou qui bouge (consommation, recharge) depuis moins de
+     * 5 s. Une réserve pleine et stable disparaît ; la valeur chiffrée n'est écrite que sous 25 %.
+     */
+    static List<Gauge> declutter(List<Gauge> all, int tick) {
+        List<Gauge> out = new ArrayList<>();
+        for (Gauge g : all) {
+            double[] st = SEEN.computeIfAbsent(g.label(), k -> new double[]{g.f(), -1000});
+            if (Math.abs(st[0] - g.f()) > 0.004) { st[0] = g.f(); st[1] = tick; }
+            if (st[1] > tick) st[1] = -1000;
+            boolean low = g.f() < ("FAIM".equals(g.label()) ? 0.6 : 0.35);
+            boolean moving = tick - st[1] < 100;
+            if (!low && !moving && !"SOUFFLE".equals(g.label())) continue;
+            out.add(new Gauge(g.label(), g.f(), g.color(), g.f() < 0.25 ? g.value() : ""));
+        }
+        return out;
     }
 
     /** Taille du panneau de jauges. */
     static int[] size(Font font, int n) {
-        return new int[]{BAR_W + 92, Math.max(1, n) * 11 + 6};
+        return new int[]{BAR_W + 88, Math.max(1, n) * 11 + 6};
     }
 
     static int[] pos(int sw, int sh, int w, int h) {

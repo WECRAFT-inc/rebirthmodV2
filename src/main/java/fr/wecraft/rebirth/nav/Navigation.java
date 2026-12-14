@@ -714,7 +714,7 @@ public final class Navigation {
 
     /** Navettes en cours d'entrée atmosphérique : id → tick du début (la bascule se fait ENTRY_TICKS plus tard). */
     private static final java.util.Map<UUID, Long> entering = new java.util.HashMap<>();
-    public static final int ENTRY_TICKS = 60;
+    public static final int ENTRY_TICKS = 140;
 
     private static void portals(MinecraftServer srv, long now) {
         ServerLevel space = spaceLevel(srv);
@@ -742,6 +742,11 @@ public final class Navigation {
             if (dest == null) return;
             ServerLevel space = from;
             // Navettes Sable : elles passent entières, passagers compris
+            java.util.List<AABB> aboard = new java.util.ArrayList<>();
+            for (Object sub : SableCompat.intersecting(space, box)) {
+                AABB sb = SableCompat.bounds(sub);
+                if (sb != null) aboard.add(sb.inflate(4));
+            }
             for (Object sub : SableCompat.intersecting(space, box)) {
                 UUID id = SableCompat.id(sub);
                 if (id == null || onCooldown(id, now)) continue;
@@ -778,6 +783,9 @@ public final class Navigation {
             for (Entity ent : space.getEntities((Entity) null, box, en -> en.isAlive() && !en.isSpectator() && !en.isPassenger())) {
                 if (onCooldown(ent.getUUID(), now)) continue;
                 if (onlySystem != null && !onlySystem.equals(state.stranded.get(ent.getUUID().toString()))) continue;
+                // À bord d'une navette : on passe avec elle (sinon on arriverait seul, la navette restant derrière)
+                Vec3 ep = ent.position();
+                if (aboard.stream().anyMatch(a -> a.contains(ep))) continue;
                 // Rethium : monde vide noyé de brume, on arrive en haut et l'on descend lentement
                 send(ent, dest, p.rethium ? arrivalPoint(p, ent.position(), framed) : ground(dest, arrivalPoint(p, ent.position(), framed)), now);
                 if (p.rethium && ent instanceof net.minecraft.world.entity.LivingEntity le)
