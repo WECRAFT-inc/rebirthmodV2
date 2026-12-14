@@ -1120,6 +1120,97 @@ def _(n):
     s.particle = T + "lab_side"
     return s
 
+# ---------------------------------------------------------------- appareils muraux v3 (14/12)
+def wall3(s, x0, y0, x1, y1, depth=2.5, mat=None, accent="blue_paint", conduit=True, hood=True):
+    """Boîtier mural (adossé au sud) : platine à coins coupés et boulons, coque en deux épaisseurs, liseré d'accent,
+    visière, gaine de câble qui plonge vers le bas."""
+    g = s.g
+    mat = mat or Mat(RAMPS["gunmetal"], "metal", name="coque_mur")
+    g.cube("platine", (x0 - .5, y0 - .5, 15.5), (x1 + .5, y1 + .5, 16), DARKER)
+    for i, (x, y) in enumerate(((x0 - .3, y0 - .3), (x1 - .5, y0 - .3), (x0 - .3, y1 - .5), (x1 - .5, y1 - .5))):
+        g.cube(f"boulon_{i}", (x, y, 15.2), (x + .8, y + .8, 15.5), INOX, texkey="boulon_m")
+    g.cube("coque", (x0 + .3, y0 + .3, 16 - depth), (x1 - .3, y1 - .3, 15.5), mat)
+    g.cube("cadre_ecran", (x0 + .6, y0 + .6, 16 - depth - .4), (x1 - .6, y1 - .6, 16 - depth), DARK, faces=("north", "east", "west", "up", "down"))
+    g.cube("liseret", (x0 + .3, y0 + .3, 16 - depth - .05), (x0 + .8, y1 - .3, 16 - depth), Mat(RAMPS[accent], "painted", wear=0.1, under=RAMPS["dark_metal"]), faces=("north",))
+    if hood:
+        g.cube("visiere", (x0, y1 - .3, 16 - depth - 1.2), (x1, y1 + .3, 15.5), mat)
+    if conduit:
+        cx = (x0 + x1) / 2
+        g.cube("gaine", (cx - .9, -0.01, 14.2), (cx + .9, y0 + .3, 15.6), RUBBER)
+        g.cube("presse_etoupe", (cx - 1.2, y0 - .3, 14), (cx + 1.2, y0 + .4, 15.6), DARK)
+    return 16 - depth - 0.4
+
+@recipe("power_panel_0", "power_panel_1", "power_panel_2", "deck_meter_0", "deck_meter_1", "deck_meter_2")
+def _(n):
+    s = Spec(n); g = s.g
+    z = wall3(s, 2, 1.5, 14, 15, depth=2.5, accent="orange_paint" if n.startswith("power") else "blue_paint")
+    s.icon(T + n, (3, 2.5, z - 0.05), (13, 13.5, z - 0.05), uv=(1.5, 1.5, 14.5, 14.5), glow=True)
+    for i, y in enumerate((3, 6, 9)):
+        g.cube(f"ailette_{i}", (14.2, y, 13.5), (14.8, y + 1.8, 15.5), DARK, texkey="ail_p")
+    g.cube("sectionneur", (0.8, 6, 13.6), (2, 9, 15.5), DARK)
+    g.cube("sectionneur_levier", (0.6, 8.5, 13.2), (1.4, 10.5, 14), Mat(RAMPS["red_paint"], "plastic"))
+    s.particle = T + "power_panel_side"
+    return s
+
+@recipe("airlock_panel")
+def _(n):
+    s = Spec(n); g = s.g
+    z = wall3(s, 3, 2, 13, 14, depth=1.8, accent="orange_paint")
+    s.icon(T + "airlock_panel_idle", (3.8, 2.8, z - 0.05), (12.2, 13.2, z - 0.05), uv=(3.5, 2.5, 12.5, 13.5), glow=True)
+    g.cube("bandes", (2.4, 1.2, 15), (13.6, 2, 15.6), DARKER).decal("north", "hazard", rect=(0, 0, 11, 1), **HAZ)
+    g.cube("glow_gyro", (7, 14.3, 13.4), (9, 15.3, 14.6), GLOWM("amber_glow"))
+    s.particle = T + "airlock_panel_idle"
+    return s
+
+@recipe("card_reader_managed", "card_reader_unlinked")
+def _(n):
+    s = Spec(n); g = s.g
+    z = wall3(s, 5, 3, 11, 13, depth=1.6, conduit=False)
+    s.icon(T + n, (5.7, 3.7, z - 0.05), (10.3, 12.3, z - 0.05), uv=(5.5, 3.5, 10.5, 12.5), glow=True)
+    g.cube("fente", (5.6, 8, z - 1), (10.4, 8.8, z), DARKER)
+    g.cube("guide", (5.4, 8.8, z - 1.2), (10.6, 9.2, z), INOX)
+    s.particle = T + n
+    return s
+
+@recipe("speaker")
+def _(n):
+    s = Spec(n); g = s.g
+    z = wall3(s, 3, 3, 13, 13, depth=3.6, hood=False)
+    g.cube("membrane", (4.5, 4.5, z - 0.4), (11.5, 11.5, z), RUBBER)
+    g.cube("membrane2", (5.5, 5.5, z - 0.8), (10.5, 10.5, z - 0.4), RUBBER)
+    g.cube("ogive", (7, 7, z - 1.2), (9, 9, z - 0.8), INOX)
+    for i in range(4):
+        g.cube(f"grille_{i}", (4, 4.8 + i * 1.9, z - 1.4), (12, 5.2 + i * 1.9, z - 1.1), DARKER, texkey="grille_hp")
+    s.particle = T + "speaker_front"
+    return s
+
+@recipe("microphone")
+def _(n):
+    s = Spec(n); g = s.g
+    z = wall3(s, 5, 4, 11, 8, depth=1.5, hood=False)
+    g.cube("bras", (7.4, 7, 12.5), (8.6, 8, 14.5), DARK)
+    g.pipe("col", [(8, 7.5, 13), (8, 10, 13), (8, 10.5, 11.5)], 0.8, RUBBER)
+    m = g.cube("capsule", (6.6, 10, 10), (9.4, 13, 12.2), DARKER)
+    m.decal("north", "grill", rect=(0, 0, 3, 3))
+    g.cube("bague", (6.4, 10.2, 11.5), (9.6, 10.8, 12.4), INOX)
+    g.cube("glow_temoin", (7.6, 5, z - 0.3), (8.4, 5.6, z), GLOWM("red_glow"), faces=("north",))
+    s.particle = T + "microphone_front"
+    return s
+
+@recipe("ship_light")
+def _(n):
+    s = Spec(n); g = s.g
+    g.cube("cadre", (0.5, 0.5, 15), (15.5, 15.5, 16), DARKER)
+    g.cube("rebord", (1, 1, 14.2), (15, 15, 15), Mat(RAMPS["gunmetal"], "metal"))
+    for i, (x, y) in enumerate(((0.8, 0.8), (13.2, 0.8), (0.8, 13.2), (13.2, 13.2))):
+        g.cube(f"coin_{i}", (x, y, 13.8), (x + 2, y + 2, 14.2), INOX, texkey="coin_l")
+    g.cube("glow_diffuseur", (2, 2, 13.9), (14, 14, 14.2), Mat(ramp("#f4f1e4"), "emissive", hot=True), shade=False)
+    for i in range(3):
+        g.cube(f"lame_h_{i}", (2, 4.7 + i * 3.3, 13.6), (14, 5.1 + i * 3.3, 13.9), DARK, texkey="lame_l")
+        g.cube(f"lame_v_{i}", (4.7 + i * 3.3, 2, 13.6), (5.1 + i * 3.3, 14, 13.9), DARK, texkey="lame_lv")
+    s.particle = T + "ship_light_frame"
+    return s
+
 def build(name):
     return RECIPES[name](name)
 
