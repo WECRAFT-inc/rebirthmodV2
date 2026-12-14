@@ -100,6 +100,7 @@ public class RebirthClient {
             Minecraft mc = Minecraft.getInstance();
             fr.wecraft.rebirth.client.screen.ClientScreens.tick();
             ClientAirlock.tick();
+            MouseGuard.tick(mc);
             if (mc.player != null && !mc.isPaused()) {
                 net.minecraft.core.BlockPos tether = fr.wecraft.rebirth.safeline.ClientSafelines.TETHERS.get(mc.player.getId());
                 if (tether != null) fr.wecraft.rebirth.safeline.Safeline.constrainLocal(mc.player, tether);
