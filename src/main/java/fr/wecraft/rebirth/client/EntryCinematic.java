@@ -93,6 +93,16 @@ public final class EntryCinematic implements net.minecraft.client.gui.LayeredDra
                 streak(bb, m, cx, cy, a, w, r0, r1, 1f, 0.65f + 0.3f * hh, 0.35f, al);
             }
             draw(bb);
+            // plasma : nuées incandescentes qui fusent vers les bords (mélange additif)
+            HyperspaceTunnel.ensureClouds();
+            RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShaderTexture(0, HyperspaceTunnel.CLOUDS);
+            bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            radialTex(bb, m, cx, cy, R * (0.8f - 0.5f * k), R * 1.1f, W, 1f, 0.45f + 0.35f * k, 0.15f + 0.4f * k, Math.min(1f, k * 1.4f), t * 6f, 0f);
+            draw(bb);
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
             // l'image blanchit à l'approche de l'éclair
             float white = smooth(h - 0.6f, h, t);
             if (white > 0) g.fill(0, 0, W, H, argb(white, 1f, 0.95f, 0.9f));
@@ -117,13 +127,6 @@ public final class EntryCinematic implements net.minecraft.client.gui.LayeredDra
             draw(bb);
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            // volutes : lambeaux de nuages qui filent vers l'extérieur
-            for (int i = 0; i < 40; i++) {
-                float hh = hash(i * 2.3f), a = hash(i * 4.9f) * 6.283f + t * 0.05f;
-                float d = hole * (0.85f + 0.5f * hh) + R * 0.35f * k * (0.5f + hh);
-                float w = 0.05f + 0.07f * hash(i * 6.1f);
-                streak(bb, m, cx, cy, a, w, d, d + R * (0.12f + 0.1f * hh), Math.min(1, r + 0.25f), Math.min(1, gg + 0.25f), Math.min(1, b + 0.25f), 0.45f * (1 - k));
-            }
             draw(bb);
             // titre
             float ta = smooth(0.15f, 0.35f, k) * (1 - smooth(0.75f, 0.95f, k));

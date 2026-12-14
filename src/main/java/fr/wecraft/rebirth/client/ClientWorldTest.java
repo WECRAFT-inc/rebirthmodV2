@@ -201,10 +201,13 @@ public final class ClientWorldTest {
             case 597 -> capture(mc, "21_inventory");
             case 599 -> mc.setScreen(null);
             case 600 -> server.execute(fr.wecraft.rebirth.shield.ForceField::forceCharge);
+            // le bouclier entoure la zone du vaisseau (ici autour de l'origine) : on va le regarder de l'extérieur
+            case 612 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 0.5, 140, -70.5, 0f, 25f));
+            case 642 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 910.5, 119, 695.5, 135.0F, 18.0F));
             case 633 -> RebirthMod.LOGGER.info("REBIRTH_STATE shield up={} {}", ShieldRenderer.up(), ShieldRenderer.debug());
             case 636 -> capture(mc, "22_shield");
-            case 640 -> EntryCinematic.start(new fr.wecraft.rebirth.nav.EntryPayload("Mars", 0xd08a5a, false, 60));
-            case 670 -> capture(mc, "23_entry_heat");
+            case 644 -> EntryCinematic.start(new fr.wecraft.rebirth.nav.EntryPayload("Mars", 0xd08a5a, false, 60));
+            case 674 -> capture(mc, "23_entry_heat");
             case 735 -> capture(mc, "24_entry_open");
             case 738 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
             case 830 -> capture(mc, "19_airlock_late");
