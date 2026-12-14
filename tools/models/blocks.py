@@ -965,6 +965,161 @@ def _(n):
     s.particle = T + "fe_converter_side"
     return s
 
+# ---------------------------------------------------------------- lot 3 (refaits de zéro, 14/12)
+INOX = Mat(RAMPS["chrome"], "metal", seams=False, name="inox3")
+
+@recipe("morgue")
+def _(n):
+    """Casier mortuaire : deux portes épaisses à levier, glissières, groupe froid à ailettes givrées, afficheur de température."""
+    s = Spec(n); g = s.g
+    g.cube("socle", (0, 0, 0), (16, 1.2, 16), DARKER).decal("north", "hazard", rect=(0, 0, 16, 1.2), **HAZ)
+    body = g.cube("caisson", (0.5, 1.2, 1.5), (15.5, 13, 16), INOX)
+    body.decal(["east", "west"], "panel", rect=(1, 1, -1, -1), inset=True, screws=True)
+    for i, y in enumerate((1.8, 7.4)):
+        g.cube(f"cadre_{i}", (1, y, 1.1), (15, y + 5.2, 1.5), DARK, texkey="cadre_m")
+        d = g.cube(f"porte_{i}", (1.6, y + .4, 0.4), (14.4, y + 4.8, 1.1), INOX, texkey="porte_m")
+        d.decal("north", "panel", rect=(1, 1, -1, -1), inset=True, screws=False)
+        g.cube(f"charniere_{i}a", (0.9, y + .8, 0.5), (1.6, y + 1.8, 1.2), DARK, texkey="charn")
+        g.cube(f"charniere_{i}b", (0.9, y + 3.4, 0.5), (1.6, y + 4.4, 1.2), DARK, texkey="charn")
+        g.cube(f"levier_{i}", (11.5, y + 1.6, -0.6), (12.3, y + 3.6, 0.4), RUBBER, texkey="levier_m")
+        g.cube(f"levier_axe_{i}", (11.3, y + 2.2, 0), (12.5, y + 3, 0.4), DARK, texkey="levier_axe")
+        e = g.cube(f"etiquette_{i}", (3, y + 3, 0.3), (7, y + 4.2, 0.4), Mat(RAMPS["white_plastic"], "plastic"), faces=("north",), texkey="etiq_m")
+        e.decal("north", "text", rect=(0, 0, 4, 1), text="N", color=RAMPS["steel_cool"][1])
+    # groupe froid
+    g.cube("groupe", (1, 13, 3), (15, 15, 15.5), DARK).decal("north", "vent", rect=(1, 0, -1, 2), dir="v", step=2)
+    for i in range(6):
+        g.cube(f"ailette_{i}", (2 + i * 2.2, 15, 5), (2.6 + i * 2.2, 16, 14), INOX, texkey="ail_m")
+    g.cube("givre", (1.5, 15, 4.5), (14.5, 15.2, 14.5), Mat(RAMPS["white_plastic"], "plastic", name="givre"), faces=("up",))
+    sc = g.cube("glow_temp", (4, 13.4, 2.9), (12, 14.6, 3), GLOWM("cyan_glow"), faces=("north",), shade=False)
+    sc.decal("north", "screen", rect=(0, 0, 8, 1), glow_ramp=RAMPS["cyan_glow"], content="bars", bezel=False)
+    g.cube("glow_bandeau", (1, 12.8, 1.4), (15, 13, 1.5), GLOWM("cyan_glow"), faces=("north",), shade=False)
+    s.particle = T + "morgue_side"
+    return s
+
+@recipe("meridian_computer")
+def _(n):
+    """Terminal A.T.L.A.S. : baie de calcul à colonnes de voyants, moniteur incliné sur bras, pupitre-clavier."""
+    s = Spec(n); g = s.g
+    G = GLOWM("cyan_glow")
+    g.cube("socle", (0.5, 0, 0.5), (15.5, 1, 15.5), DARKER)
+    rack = g.cube("baie", (1.5, 1, 10), (14.5, 15, 15.5), Mat(RAMPS["gunmetal"], "metal"))
+    rack.decal(["east", "west"], "vent", rect=(1, 2, -1, 6), dir="h", step=2)
+    for i, x in enumerate((2.5, 5, 7.5, 10, 12.5)):
+        c = g.cube(f"glow_lames_{i}", (x, 2, 9.9), (x + 1.5, 14, 10), G, faces=("north",), shade=False, texkey="lames")
+        c.decal("north", "lights", rect=(0, 0, 2, 12), colors=[RAMPS["cyan_glow"], RAMPS["green_glow"], RAMPS["amber_glow"]], step=2)
+    g.cube("chapeau", (1, 15, 9.5), (15, 16, 16), DARK)
+    # pupitre et clavier
+    g.cube("pupitre", (2, 1, 1.5), (14, 6, 9.5), DARK).decal("north", "panel", rect=(1, 1, -1, -1), inset=True, screws=True)
+    tilt = dict(rotation=(-22.5, 0, 0), origin=(8, 6, 5))
+    g.cube("plateau", (1.5, 6, 1), (14.5, 7, 9.5), Mat(RAMPS["white_plastic"], "plastic"), **tilt)
+    k = g.cube("clavier", (3, 7, 1.8), (13, 7.4, 5), DARKER, faces=("up", "north", "east", "west"), **tilt)
+    k.decal("up", "pixels", rect=(0, 0, 10, 3), rows=["k.k.k.k.k.", ".k.k.k.k.k", "k.kkkkkk.k"], palette={"k": RAMPS["steel_cool"][4]})
+    g.cube("glow_pave", (10, 7, 5.6), (13, 7.1, 8), G, faces=("up",), shade=False, **tilt)
+    # moniteur sur bras
+    g.cube("bras", (7.4, 7, 7.5), (8.6, 10, 8.7), DARK)
+    mon = dict(rotation=(22.5, 0, 0), origin=(8, 12, 7))
+    g.cube("moniteur", (2, 9, 6.2), (14, 15.4, 7.6), DARKER, **mon)
+    sc = g.cube("glow_ecran", (2.7, 9.6, 6.1), (13.3, 14.8, 6.2), G, faces=("north",), shade=False, **mon)
+    sc.decal("north", "screen", rect=(0, 0, 11, 5), glow_ramp=RAMPS["cyan_glow"], content="text", bezel=False)
+    g.cube("glow_bandeau", (2, 5.6, 1.4), (14, 5.9, 1.5), G, faces=("north",), shade=False)
+    s.particle = T + "meridian_computer_side"
+    return s
+
+@recipe("comlink")
+def _(n):
+    """Liaison com : trépied, boîtier-batterie à jauge, mât télescopique, parabole orientée, balise clignotante."""
+    s = Spec(n); g = s.g
+    for i, a in enumerate((0, 45, 90, 135)):
+        g.cube(f"pied_{i}", (1.5, 0, 7.4), (14.5, 0.8, 8.6), DARKER, rotation=(0, 45 if i % 2 else 0, 0), origin=(8, .4, 8), texkey="pied_c") if i < 2 else None
+    g.cube("pied_c", (7.4, 0, 1.5), (8.6, 0.8, 14.5), DARKER, rotation=(0, 45, 0), origin=(8, .4, 8))
+    g.cube("pied_d", (7.4, 0, 1.5), (8.6, 0.8, 14.5), DARKER)
+    b = g.cube("boitier", (4, 0.8, 4.5), (12, 6.5, 11.5), Mat(RAMPS["orange_paint"], "painted", wear=0.3, under=RAMPS["dark_metal"]))
+    b.decal(["east", "west"], "vent", rect=(1, 1, -1, 2), dir="h", step=2)
+    g.cube("glow_jauge", (5, 2, 4.4), (11, 3, 4.5), GLOWM("green_glow"), faces=("north",), shade=False).decal("north", "screen", rect=(0, 0, 6, 1), glow_ramp=RAMPS["green_glow"], content="bars", bezel=False)
+    g.cube("poignee", (6, 6.5, 7.5), (10, 7.3, 8.5), RUBBER)
+    g.cube("mat", (7.5, 6.5, 9.5), (8.5, 15, 10.5), INOX)
+    g.cube("mat_bague", (7.2, 10, 9.2), (8.8, 10.8, 10.8), DARK)
+    dish = dict(rotation=(-45, 0, 0), origin=(8, 12.5, 10))
+    g.cube("parabole", (4.5, 12, 7.5), (11.5, 13, 12.5), Mat(RAMPS["white_plastic"], "plastic"), **dish)
+    g.cube("parabole_bord", (4, 11.6, 7), (12, 12, 13), DARK, **dish)
+    g.cube("cornet", (7.5, 13, 9.5), (8.5, 15, 10.5), DARK, **dish)
+    g.cube("glow_balise", (7.4, 15, 9.4), (8.6, 16.2, 10.6), GLOWM("red_glow"))
+    s.particle = T + "comlink"
+    return s
+
+@recipe("camera")
+def _(n):
+    """Caméra de surveillance : platine murale, bras à rotule, boîtier à visière, objectif à bagues, voyant d'enregistrement."""
+    s = Spec(n); g = s.g
+    g.cube("platine", (5.5, 5, 15.2), (10.5, 11, 16), DARK).decal("north", "screws", rect=(0, 0, 0, 0))
+    g.cube("bras", (7.3, 8.6, 11.5), (8.7, 9.8, 15.2), INOX)
+    g.cube("rotule", (6.8, 8.1, 10.5), (9.2, 10.3, 12), DARKER)
+    tilt = dict(rotation=(22.5, 0, 0), origin=(8, 9, 9))
+    b = g.cube("boitier", (5, 5.5, 4.5), (11, 9.5, 11), Mat(RAMPS["white_plastic"], "plastic"), **tilt)
+    b.decal(["east", "west"], "stripe", rect=(0, 1, 0, 1), ramp=RAMPS["blue_paint"])
+    g.cube("visiere", (4.6, 9.5, 3.5), (11.4, 10.2, 11.2), Mat(RAMPS["white_plastic"], "plastic"), **tilt)
+    g.cube("bague_1", (5.6, 6, 3.8), (10.4, 9, 4.5), DARKER, **tilt)
+    g.cube("bague_2", (6.3, 6.6, 3.2), (9.7, 8.4, 3.8), DARK, **tilt)
+    g.cube("glow_objectif", (6.8, 7, 3.1), (9.2, 8, 3.2), GLOWM("cyan_glow"), faces=("north",), shade=False, **tilt)
+    g.cube("glow_rec", (9.9, 8.6, 4.4), (10.5, 9.2, 4.5), GLOWM("red_glow"), faces=("north",), **tilt)
+    g.cube("cable", (7.6, 5, 11), (8.4, 5.8, 15.2), RUBBER)
+    s.particle = T + "camera_body"
+    return s
+
+def lab3(n, on, front, tall=False):
+    """Appareil de laboratoire de paillasse : socle, coque blanche à pans, écran tactile incliné, bandeau d'état."""
+    s = Spec(n); g = s.g
+    W = Mat(RAMPS["white_plastic"], "plastic")
+    G = GLOWM("cyan_glow")
+    top = 13 if tall else 10
+    g.cube("socle", (1, 0, 1), (15, 1, 15), DARKER)
+    body = g.cube("coque", (1.5, 1, 3), (14.5, top, 15), W)
+    body.decal(["east", "west"], "vent", rect=(1, 1, -1, 2), dir="h", step=2)
+    g.cube("pan", (1.5, 1, 1.5), (14.5, 5, 3), W)
+    g.cube("filet", (1.5, 5, 1.4), (14.5, 5.5, 3), Mat(RAMPS["teal_paint"], "painted", wear=0, under=RAMPS["dark_metal"]))
+    tilt = dict(rotation=(-22.5, 0, 0), origin=(8, 5.5, 3))
+    g.cube("ecran_cadre", (2.5, 5.5, 1.6), (9.5, 6.3, 5.5), DARKER, **tilt)
+    sc = g.cube("glow_ecran" if on else "ecran", (3, 6.3, 2), (9, 6.35, 5.1), G if on else DARKER, faces=("up",), shade=False, **tilt)
+    if on: sc.decal("up", "screen", rect=(0, 0, 6, 3), glow_ramp=RAMPS["cyan_glow"], content=front, bezel=False)
+    g.cube("glow_etat" if on else "etat", (11, 3, 1.4), (13.5, 3.6, 1.5), GLOWM("green_glow") if on else DARKER, faces=("north",))
+    return s, g, top
+
+@recipe("blood_analyzer", "blood_analyzer_on")
+def _(n):
+    """Analyseur sanguin : couvercle de centrifugeuse à hublot, portoir de tubes, imprimante à ticket."""
+    on = n.endswith("_on")
+    s, g, top = lab3(n, on, "graph")
+    g.cylinder("couvercle", (8, top + .5, 10), 4, 1, Mat(RAMPS["gunmetal"], "metal"), axis="y", segments=4)
+    g.cube("hublot", (6, top + 1, 8), (10, top + 1.05, 12), GLASS, faces=("up",))
+    if on: g.cube("glow_rotor", (6.5, top + .95, 9.7), (9.5, top + 1, 10.3), GLOWM("amber_glow"), faces=("up",), shade=False)
+    g.cube("portoir", (10.5, 5, 1.6), (14, 6, 3), DARK)
+    for i, x in enumerate((10.8, 11.9, 13)):
+        g.cube(f"tube_{i}", (x, 6, 2), (x + .8, 8.5, 2.8), Mat(RAMPS["red_paint"], "plastic"), texkey="tube_s")
+        g.cube(f"bouchon_{i}", (x, 8.5, 2), (x + .8, 9, 2.8), Mat(RAMPS["blue_paint"], "plastic"), texkey="bouchon_s")
+    g.cube("fente", (3, top - 1.5, 2.9), (8, top - 1, 3), DARKER, faces=("north",))
+    g.cube("ticket", (4, top - 1.5, 2.2), (7, top - 1.2, 3), Mat(RAMPS["white_plastic"], "flat"))
+    s.particle = T + "lab_side"
+    return s
+
+@recipe("pharma_synthesizer", "pharma_synthesizer_on")
+def _(n):
+    """Synthétiseur pharmaceutique : rangée de fioles de réactifs, bras doseur, bac de sortie à gélules."""
+    on = n.endswith("_on")
+    s, g, top = lab3(n, on, "bars", tall=True)
+    cols = ("red_glow", "green_glow", "amber_glow", "purple_glow")
+    for i, x in enumerate((2.5, 5.5, 8.5, 11.5)):
+        g.cube(f"fiole_{i}", (x, top + 1.8, 10.5), (x + 2, top + 3, 12.5), GLASS, texkey="fiole")
+        g.cube(f"glow_liquide_{i}" if on else f"liquide_{i}", (x, top, 10.5), (x + 2, top + 1.8, 12.5), GLOWM(cols[i]) if on else Mat(RAMPS[("red_paint", "green_paint", "orange_paint", "deep_purple")[i]], "plastic"), texkey="liq" + str(i))
+        g.cube(f"bouchon_{i}", (x + .4, top + 3, 11), (x + 1.6, top + 3.6, 12), DARK, texkey="bouch_f")
+    g.cube("rail", (2, top, 7.5), (14, top + .8, 8.5), DARK)
+    g.cube("doseur", (7, top - 2.5, 6.5), (9, top + .8, 9), INOX)
+    g.cube("buse", (7.6, top - 3.5, 7.2), (8.4, top - 2.5, 8), DARKER)
+    g.cube("bac", (5, 5, 0.8), (11, 6.5, 3), DARKER)
+    for i, x in enumerate((5.6, 7.2, 8.8)):
+        g.cube(f"gelule_{i}", (x, 6.5, 1.4), (x + 1, 7, 2.2), Mat(RAMPS["white_plastic"], "plastic"), texkey="gel")
+    s.particle = T + "lab_side"
+    return s
+
 def build(name):
     return RECIPES[name](name)
 
