@@ -435,6 +435,9 @@ public final class ClientWorldTest {
                 for (StackTraceElement el : e.getValue()) sb.append("    at ").append(el).append('\n');
             }
             fr.wecraft.rebirth.RebirthMod.LOGGER.error(sb.toString());
+            // Le test est fini (tout est journalisé) : on n'attend pas la fin de la sauvegarde du monde de test.
+            try { Thread.sleep(2000); } catch (InterruptedException ignored) {}
+            Runtime.getRuntime().halt(0);
         }, "rebirth-hang-watch");
         t.setDaemon(true);
         t.start();
