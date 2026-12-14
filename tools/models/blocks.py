@@ -1320,6 +1320,85 @@ def _(n):
     s.particle = T + "fire_suppressor_side"
     return s
 
+# ---------------------------------------------------------------- petits objets v3 (14/12)
+@recipe("light_switch_off", "light_switch_on")
+def _(n):
+    """Interrupteur de coursive : plaque ivoire à vis, cache basculant, gros bouton à bascule, témoin."""
+    on = n.endswith("_on")
+    s = Spec(n); g = s.g
+    IV = Mat(RAMPS["ivory"], "plastic")
+    g.cube("plaque", (4.5, 3.5, 15.4), (11.5, 12.5, 16), IV).decal("north", "screws", rect=(0, 0, 7, 9))
+    g.cube("cadre", (5.2, 4.5, 14.6), (10.8, 11, 15.4), DARK)
+    g.cube("puits", (5.8, 5.1, 14.5), (10.2, 10.4, 14.6), DARKER, faces=("north",))
+    tilt = dict(rotation=(22.5 if on else -22.5, 0, 0), origin=(8, 7.75, 14.5))
+    g.cube("bascule", (6.3, 5.6, 13.2), (9.7, 9.9, 14.6), Mat(RAMPS["white_plastic"], "plastic"), **tilt)
+    g.cube("rainure", (6.6, 7.6, 13.1), (9.4, 7.9, 13.2), DARKER, faces=("north",), **tilt)
+    g.cube("glow_temoin" if on else "temoin", (7.4, 11.3, 15.1), (8.6, 12, 15.4), GLOWM("green_glow") if on else Mat(RAMPS["red_paint"], "plastic"), faces=("north", "up"))
+    s.particle = T + "light_switch_plate"
+    return s
+
+@recipe("screen_relay")
+def _(n):
+    """Relais d'écran : boîtier routeur à ailettes, rangée de voyants, deux antennes articulées, connecteurs arrière."""
+    s = Spec(n); g = s.g
+    g.cube("pieds", (3, 0, 4), (13, 0.8, 13), RUBBER)
+    b = g.cube("boitier", (2.5, 0.8, 3.5), (13.5, 4.8, 13.5), Mat(RAMPS["gunmetal"], "metal"))
+    b.decal(["east", "west"], "vent", rect=(1, 1, -1, 2), dir="h", step=2)
+    g.cube("dessus", (3, 4.8, 4), (13, 5.3, 13), DARK).decal("up", "vent", rect=(1, 1, -1, -1), dir="h", step=2)
+    l = g.cube("glow_voyants", (3.5, 2, 3.4), (12.5, 2.8, 3.5), GLOWM("green_glow"), faces=("north",), shade=False)
+    l.decal("north", "lights", rect=(0, 0, 9, 1), colors=[RAMPS["green_glow"], RAMPS["green_glow"], RAMPS["amber_glow"]], step=2)
+    for i, x in enumerate((3.5, 6, 8.5, 11)):
+        g.cube(f"prise_{i}", (x, 1.5, 13.5), (x + 1.5, 3, 14), DARKER, texkey="prise")
+    for i, (x, a) in enumerate(((3, 22.5), (12, -22.5))):
+        g.cube(f"rotule_{i}", (x - .2, 5.3, 11), (x + 1.2, 6.3, 12.4), DARKER, texkey="rot_a")
+        g.cube(f"antenne_{i}", (x + .1, 6.3, 11.3), (x + .9, 13, 12.1), RUBBER, rotation=(0, 0, a), origin=(x + .5, 6.3, 11.7), texkey="ant")
+    s.particle = T + "screen_relay"
+    return s
+
+@recipe("toolkit")
+def _(n):
+    """Caisse à outils : coque rouge nervurée, coins renforcés, loquets chromés, poignée caoutchouc, outils qui dépassent."""
+    s = Spec(n); g = s.g
+    R = Mat(RAMPS["red_paint"], "painted", wear=0.3, under=RAMPS["dark_metal"])
+    c = g.cube("caisse", (2.5, 0, 4.5), (13.5, 5, 11.5), R)
+    c.decal("north", "panel", rect=(1, 1, -1, -1), inset=True, screws=False)
+    for i, (x, z) in enumerate(((2.2, 4.2), (12.3, 4.2), (2.2, 10.3), (12.3, 10.3))):
+        g.cube(f"coin_{i}", (x, 0, z), (x + 1.5, 5.4, z + 1.5), DARK, texkey="coin_t")
+    g.cube("nervure", (2.4, 2.2, 4.4), (13.6, 2.8, 11.6), DARK)
+    g.cube("couvercle", (2.3, 5, 4.3), (13.7, 6.2, 11.7), R)
+    g.cube("charniere", (3, 4.6, 11.4), (13, 5.6, 12), DARK)
+    for i, x in enumerate((3.6, 11.4)):
+        g.cube(f"loquet_{i}", (x, 3.5, 4), (x + 1, 5.8, 4.4), INOX, texkey="loq")
+    g.cube("poignee_g", (5.5, 6.2, 7.5), (6.3, 8, 8.5), DARK)
+    g.cube("poignee_d", (9.7, 6.2, 7.5), (10.5, 8, 8.5), DARK)
+    g.cube("poignee", (5.3, 7.6, 7.4), (10.7, 8.6, 8.6), RUBBER)
+    g.cube("cle", (11.5, 5.5, 9.5), (12.3, 9, 10.3), INOX, rotation=(0, 0, -22.5), origin=(12, 5.5, 10))
+    g.cube("cle_tete", (11, 8.6, 9.3), (12.8, 9.6, 10.5), INOX, rotation=(0, 0, -22.5), origin=(12, 5.5, 10))
+    s.particle = T + "toolkit"
+    return s
+
+@recipe("hull_patch")
+def _(n):
+    """Rustine de coque : bloc de coque bosselé, plaque orange rivetée et soudée sur chaque face, cordon de soudure."""
+    s = Spec(n); g = s.g
+    H = Mat(RAMPS["steel_warm"], "painted", wear=0.45, under=RAMPS["rust"])
+    c = g.cube("bloc", (0, 0, 0), (16, 16, 16), H)
+    c.decal("all", "panel", rect=(1, 1, -1, -1), inset=False, screws=True)
+    c.decal("all", "cracks", n=3)
+    O = Mat(RAMPS["orange_paint"], "painted", wear=0.5, under=RAMPS["dark_metal"])
+    W = Mat(RAMPS["gunmetal"], "metal", seams=False, name="soudure")
+    for f, (a, b, sa, sb) in {"north": ((4, 4, -0.6), (12, 11, 0), (3.6, 3.6, -0.3), (12.4, 11.4, 0)),
+                               "south": ((4, 5, 16), (12, 12, 16.6), (3.6, 4.6, 16), (12.4, 12.4, 16.3)),
+                               "east": ((16, 4, 5), (16.6, 11, 12), (16, 3.6, 4.6), (16.3, 11.4, 12.4)),
+                               "west": ((-0.6, 5, 4), (0, 12, 11), (-0.3, 4.6, 3.6), (0, 12.4, 11.4)),
+                               "up": ((4, 16, 4), (11, 16.6, 12), (3.6, 16, 3.6), (11.4, 16.3, 12.4)),
+                               "down": ((5, -0.6, 4), (12, 0, 12), (4.6, -0.3, 3.6), (12.4, 0, 12.4))}.items():
+        g.cube("soudure_" + f, sa, sb, W, texkey="soudure")
+        p = g.cube("rustine_" + f, a, b, O, texkey="rustine")
+        p.decal("all", "screws", rect=(0, 0, 8, 8))
+    s.particle = T + "hull_patch"
+    return s
+
 def build(name):
     return RECIPES[name](name)
 
