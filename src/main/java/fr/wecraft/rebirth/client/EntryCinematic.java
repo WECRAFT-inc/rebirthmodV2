@@ -88,7 +88,7 @@ public final class EntryCinematic implements net.minecraft.client.gui.LayeredDra
                 float hh = hash(i * 1.7f), a = hash(i * 9.1f) * 6.283f, sp = 0.6f + hh;
                 float f = fract(hh + t * sp * (0.8f + 1.5f * k));
                 float r0 = R * (0.25f + 0.75f * f), r1 = r0 + R * (0.05f + 0.2f * k) * f;
-                float w = 0.01f + 0.025f * hash(i * 3.3f);
+                float w = 0.003f + 0.006f * hash(i * 3.3f);
                 float al = Math.min(1, k * 1.5f) * (float) Math.sin(Math.PI * f) * (0.5f + 0.5f * hash(i * 5.5f));
                 streak(bb, m, cx, cy, a, w, r0, r1, 1f, 0.65f + 0.3f * hh, 0.35f, al);
             }
