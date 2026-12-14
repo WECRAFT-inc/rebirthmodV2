@@ -90,6 +90,28 @@ public final class ClientUniforms {
         });
     }
 
+    /** Écusson dessiné à part, par-dessus tout le reste (texture, taille en texels 1/8 px). */
+    public record Decal(ResourceLocation id, int w, int h) {}
+    private static final Map<String, Decal> DECALS = new HashMap<>();
+
+    /** "service:<modèle>", "mission" ou "unit:<dessin>". */
+    @org.jetbrains.annotations.Nullable
+    public static Decal decal(String key) {
+        if (DECALS.containsKey(key)) return DECALS.get(key);
+        UniformPainter.Img im = key.startsWith("unit:") ? UniformPainter.unitPatch(key.substring(5), 26, 30)
+                : key.equals("mission") ? base("patch/mission") : base("patch/" + UniformPainter.servicePatch(key.substring(8)));
+        Decal d = null;
+        if (im != null) {
+            NativeImage out = new NativeImage(im.w, im.h, true);
+            for (int y = 0; y < im.h; y++) for (int x = 0; x < im.w; x++) out.setPixelRGBA(x, y, swap(im.px[y * im.w + x]));
+            ResourceLocation id = RebirthMod.id("dynamic/patch/" + Integer.toHexString(key.hashCode()));
+            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(out));
+            d = new Decal(id, im.w, im.h);
+        }
+        DECALS.put(key, d);
+        return d;
+    }
+
     /** Combinaison EVA complète (les quatre pièces). */
     public static boolean eva(LivingEntity e) {
         for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET})
@@ -127,8 +149,8 @@ public final class ClientUniforms {
         if (src == null) { TEXTURES.put(key, id); return id; }
         UniformPainter.Img im = src.copy();
         switch (part) {
-            case RIGHT -> UniformPainter.paintLayer1(im, t, s.kind, s.count, s.color, tier, s.name, base("patch/" + UniformPainter.servicePatch(t)), false, s.unit, eva);
-            case LEFT -> UniformPainter.paintLayer1(im, t, s.kind, s.count, s.color, tier, s.name, base("patch/mission"), true, s.unit, eva);
+            case RIGHT -> UniformPainter.paintLayer1(im, t, s.kind, s.count, s.color, tier, s.name, null, false, "", eva);
+            case LEFT -> UniformPainter.paintLayer1(im, t, s.kind, s.count, s.color, tier, s.name, null, true, "", eva);
             case PARTS -> { if (eva) UniformPainter.paintEvaParts(im, s.kind, s.count, s.color); else UniformPainter.paintParts(im, s.kind, s.count, s.color); }
             case LEGS -> { if (eva) UniformPainter.paintEvaLegs(im, s.kind, s.count, s.color); }
         }
