@@ -193,11 +193,11 @@ public final class ClientWorldTest {
             case 592 -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
             case 597 -> capture(mc, "21_inventory");
             case 599 -> mc.setScreen(null);
-            case 604 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) mc.stop(); }
+            case 604 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
             case 700 -> capture(mc, "19_airlock_late");
             case 710 -> server.execute(() -> buildLightScene(server));
             case 840 -> capture(mc, "20_rt_scene");
-            case 850 -> mc.stop();
+            case 850 -> { hangWatch(); mc.stop(); }
             default -> {}
         }
     }
@@ -407,4 +407,20 @@ public final class ClientWorldTest {
     }
 
     private ClientWorldTest() {}
+
+    /** Arrêt bloqué (vu par intermittence sur « Saving worlds ») : au bout de 60 s, on journalise toutes les piles. */
+    private static void hangWatch() {
+        Thread t = new Thread(() -> {
+            try { Thread.sleep(60_000); } catch (InterruptedException e) { return; }
+            StringBuilder sb = new StringBuilder("REBIRTH_HANG arrêt bloqué depuis 60 s, piles :\n");
+            for (var e : Thread.getAllStackTraces().entrySet()) {
+                Thread th = e.getKey();
+                sb.append("--- ").append(th.getName()).append(" (").append(th.getState()).append(")\n");
+                for (StackTraceElement el : e.getValue()) sb.append("    at ").append(el).append('\n');
+            }
+            fr.wecraft.rebirth.RebirthMod.LOGGER.error(sb.toString());
+        }, "rebirth-hang-watch");
+        t.setDaemon(true);
+        t.start();
+    }
 }
