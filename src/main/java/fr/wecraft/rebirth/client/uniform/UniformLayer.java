@@ -88,6 +88,7 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         // Pièces en relief
         var vc = buffers.getBuffer(RenderType.armorCutoutNoCull(ClientUniforms.texture(s, tier, suit, ClientUniforms.Part.PARTS)));
         int ov = OverlayTexture.NO_OVERLAY;
+        patches(pose, buffers, light, p, m, s, t);
         if (eva) {
             helmet.copyFrom(m.head); helmet.render(pose, vc, light, ov);
             plss.copyFrom(m.body); plss.render(pose, vc, light, ov);
@@ -102,6 +103,46 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         if (UniformPainter.holster(t)) { holster.copyFrom(m.body); holster.render(pose, vc, light, ov); }
         if (UniformPainter.pouch(t)) { pouch.copyFrom(m.body); pouch.render(pose, vc, light, ov); }
         if (UniformPainter.pack(t)) { pack.copyFrom(m.body); pack.render(pose, vc, light, ov); }
+    }
+
+    /**
+     * Écussons (service à droite, mission puis unité à gauche) en décalques posés sur la face extérieure de la
+     * manche, au-dessus de la peau, de la veste, de l'armure et de la combinaison : ils ne passent plus dessous.
+     */
+    private static void patches(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, PlayerModel<AbstractClientPlayer> m,
+                                ClientUniforms.Spec s, String t) {
+        boolean slim = p.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
+        // l'armure est masquée par l'uniforme : on passe juste au-dessus de la couche extérieure de la peau (+0,25 px)
+        float side = (slim ? 2f : 3f) + 0.32f;
+        boolean eva = !ClientUniforms.suit(p).isEmpty();
+        // en combinaison, les épaulières couvrent le haut du bras : écussons plus petits, entre épaulière et poignet
+        float k = eva ? 0.74f : 1f, top1 = eva ? 0.85f : -2 + 7 / 8f, top2 = eva ? 3.75f : -2 + 42 / 8f;
+        if (m.rightArm.visible) decal(pose, buffers, light, m.rightArm, ClientUniforms.decal("service:" + t), -side, top1, false, k);
+        if (m.leftArm.visible) {
+            decal(pose, buffers, light, m.leftArm, ClientUniforms.decal("mission"), side, top1, true, k);
+            if (s.unit() != null && !s.unit().isEmpty()) decal(pose, buffers, light, m.leftArm, ClientUniforms.decal("unit:" + s.unit()), side, top2, true, k);
+        }
+    }
+
+    /** Un décalque sur la face de côté d'un bras (x = côté, en pixels du modèle), haut à {@code top}. */
+    private static void decal(PoseStack pose, MultiBufferSource buffers, int light, ModelPart arm, ClientUniforms.Decal d, float x, float top, boolean left, float k) {
+        if (d == null) return;
+        float w = d.w() / 8f * k, h = d.h() / 8f * k, z0 = -w / 2, z1 = w / 2, y0 = top, y1 = top + h;
+        pose.pushPose();
+        arm.translateAndRotate(pose);
+        pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
+        var e = pose.last();
+        var vc = buffers.getBuffer(RenderType.entityCutoutNoCull(d.id()));
+        float nx = left ? 1 : -1;
+        // vu de côté, l'avant du joueur (-z) est à gauche de l'image sur le bras gauche, à droite sur le bras droit
+        float ua = left ? 0 : 1, ub = left ? 1 : 0;
+        v(vc, e, x, y0, z0, ua, 0, nx, light); v(vc, e, x, y1, z0, ua, 1, nx, light);
+        v(vc, e, x, y1, z1, ub, 1, nx, light); v(vc, e, x, y0, z1, ub, 0, nx, light);
+        pose.popPose();
+    }
+
+    private static void v(com.mojang.blaze3d.vertex.VertexConsumer vc, PoseStack.Pose e, float x, float y, float z, float u, float vv, float nx, int light) {
+        vc.addVertex(e, x, y, z).setColor(-1).setUv(u, vv).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(e, nx, 0, 0);
     }
 
     private static void draw(PoseStack pose, MultiBufferSource buffers, int light, HumanoidModel<AbstractClientPlayer> m, ResourceLocation tex) {
