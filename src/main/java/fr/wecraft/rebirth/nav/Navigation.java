@@ -644,6 +644,7 @@ public final class Navigation {
         }
 
         ShipMotion.tick(srv);
+        fr.wecraft.rebirth.shield.ForceField.tick(srv);
         if (srv.getTickCount() % 20 == 0) fr.wecraft.rebirth.bridge.Bridge.sync(srv, srv.getTickCount() % 200 == 0);
         if (now % PORTAL_INTERVAL == 0) {
             portals(srv, now);

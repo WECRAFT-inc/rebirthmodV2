@@ -111,6 +111,7 @@ public final class ModItems {
     public static final DeferredItem<Item> REPAIR_PARTS = ITEMS.registerSimpleItem("repair_parts");
     public static final DeferredItem<BlockItem> POWER_PANEL = ITEMS.registerSimpleBlockItem("power_panel", ModBlocks.POWER_PANEL);
     public static final DeferredItem<BlockItem> DECK_METER = ITEMS.registerSimpleBlockItem("deck_meter", ModBlocks.DECK_METER);
+    public static final DeferredItem<BlockItem> FORCE_FIELD_GENERATOR = ITEMS.registerSimpleBlockItem("force_field_generator", ModBlocks.FORCE_FIELD_GENERATOR);
     public static final DeferredItem<BlockItem> FE_CONVERTER = ITEMS.registerSimpleBlockItem("fe_converter", ModBlocks.FE_CONVERTER);
     public static final DeferredItem<BlockItem> WATER_PIPE = ITEMS.registerSimpleBlockItem("water_pipe", ModBlocks.WATER_PIPE);
     public static final DeferredItem<BlockItem> EXOTITE_ORE = ITEMS.registerSimpleBlockItem("exotite_ore", ModBlocks.EXOTITE_ORE);

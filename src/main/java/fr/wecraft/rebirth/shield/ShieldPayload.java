@@ -1,0 +1,36 @@
+package fr.wecraft.rebirth.shield;
+
+import fr.wecraft.rebirth.RebirthMod;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Serveur → clients : état du bouclier du Meridian (niveau de charge, solidité, impacts récents). */
+public record ShieldPayload(String dimension, float charge, float strength, boolean overload, List<float[]> hits) implements CustomPacketPayload {
+    public static final Type<ShieldPayload> TYPE = new Type<>(RebirthMod.id("shield"));
+    public static final StreamCodec<FriendlyByteBuf, ShieldPayload> CODEC = StreamCodec.ofMember(ShieldPayload::write, ShieldPayload::read);
+
+    private void write(FriendlyByteBuf b) {
+        b.writeUtf(dimension);
+        b.writeFloat(charge);
+        b.writeFloat(strength);
+        b.writeBoolean(overload);
+        b.writeVarInt(hits.size());
+        for (float[] h : hits) { b.writeFloat(h[0]); b.writeFloat(h[1]); b.writeFloat(h[2]); }
+    }
+
+    private static ShieldPayload read(FriendlyByteBuf b) {
+        String d = b.readUtf();
+        float c = b.readFloat(), s = b.readFloat();
+        boolean o = b.readBoolean();
+        int n = b.readVarInt();
+        List<float[]> h = new ArrayList<>();
+        for (int i = 0; i < n; i++) h.add(new float[]{b.readFloat(), b.readFloat(), b.readFloat()});
+        return new ShieldPayload(d, c, s, o, h);
+    }
+
+    @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+}

@@ -145,6 +145,7 @@ public final class ModBlocks {
             () -> new fr.wecraft.rebirth.power.PowerPanelBlock(device().lightLevel(s -> s.getValue(fr.wecraft.rebirth.power.PowerPanelBlock.STATE) == 0 ? 4 : 1)));
     public static final DeferredBlock<fr.wecraft.rebirth.power.DeckMeterBlock> DECK_METER = BLOCKS.register("deck_meter",
             () -> new fr.wecraft.rebirth.power.DeckMeterBlock(device().lightLevel(s -> s.getValue(fr.wecraft.rebirth.power.PowerPanelBlock.STATE) == 0 ? 5 : 1)));
+    public static final DeferredBlock<fr.wecraft.rebirth.shield.ForceFieldGeneratorBlock> FORCE_FIELD_GENERATOR = BLOCKS.register("force_field_generator", () -> new fr.wecraft.rebirth.shield.ForceFieldGeneratorBlock(machine().lightLevel(s -> s.getValue(fr.wecraft.rebirth.shield.ForceFieldGeneratorBlock.ACTIVE) ? 10 : 2)));
     public static final DeferredBlock<fr.wecraft.rebirth.power.FeConverterBlock> FE_CONVERTER = BLOCKS.register("fe_converter", () -> new fr.wecraft.rebirth.power.FeConverterBlock(machine()));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantPartBlock> GIANT_PART = BLOCKS.register("giant_part",
             () -> new fr.wecraft.rebirth.giant.GiantPartBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(8f, 1200f).sound(SoundType.NETHERITE_BLOCK)

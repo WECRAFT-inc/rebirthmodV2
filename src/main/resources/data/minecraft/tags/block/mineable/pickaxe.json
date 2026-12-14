@@ -103,6 +103,7 @@
     "rebirth:bridge_comms",
     "rebirth:bridge_tactical",
     "rebirth:bridge_command_chair",
-    "rebirth:bridge_holotable"
+    "rebirth:bridge_holotable",
+    "rebirth:force_field_generator"
   ]
 }

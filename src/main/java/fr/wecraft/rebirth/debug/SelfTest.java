@@ -269,6 +269,15 @@ public final class SelfTest {
             RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK airlock volume={} o2={}", airlock.volume(), airlock.o2KPa());
             checkMotion(server);
             checkAutopilot(server);
+            try {   // bouclier : un générateur signalé → montée en charge, puis impacts jusqu'à la surcharge
+                var lvl = server.overworld();
+                for (int i = 0; i < 130; i++) { fr.wecraft.rebirth.shield.ForceField.report(lvl, net.minecraft.core.BlockPos.ZERO); fr.wecraft.rebirth.shield.ForceField.tick(server); }
+                boolean up = fr.wecraft.rebirth.shield.ForceField.up();
+                for (int i = 0; i < 20; i++) fr.wecraft.rebirth.shield.ForceField.hit(server, lvl, net.minecraft.world.phys.Vec3.ZERO, 0.08f);
+                boolean over = fr.wecraft.rebirth.shield.ForceField.overloaded(server);
+                if (up && over) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK shield");
+                else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL shield up={} overload={}", up, over);
+            } catch (Throwable t) { RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL shield", t); }
             try {   // horloge des astres : ×100, puis avance de 2 h, puis retour au normal
                 double t0 = fr.wecraft.rebirth.nav.Navigation.time();
                 fr.wecraft.rebirth.nav.Navigation.setClock(100, 0);
