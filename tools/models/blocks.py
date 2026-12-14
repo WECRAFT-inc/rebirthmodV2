@@ -83,6 +83,8 @@ class Spec:
         j.pop("credit", None)
         j["credit"] = "Rebirth — tools/models/blocks.py"
         j = {"parent": "minecraft:block/block", **j}
+        if any(c.mat.kind in ("glass", "liquid") or (c.mat.alpha < 255 and c.mat.kind != "emissive") or "holo" in c.name for c in self.m.cubes):
+            j["render_type"] = "minecraft:translucent"   # vitres teintées et hologrammes : vraiment transparents
         if self.post: j = self.post(j)
         return j
 

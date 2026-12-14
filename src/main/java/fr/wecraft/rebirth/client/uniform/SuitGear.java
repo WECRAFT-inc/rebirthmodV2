@@ -131,8 +131,6 @@ public final class SuitGear {
             add(JETPACK, P.BODY, ORANGE, x0 - 0.1f, 2.0f, 6.3f, x1 + 0.1f, 2.8f, 9.7f);        // bandes
             add(JETPACK, P.BODY, DARK, x0 + 0.5f, 9.0f, 6.9f, x1 - 0.5f, 11.2f, 9.1f);          // tuyères
             add(JETPACK, P.BODY, BLACK, x0 + 0.9f, 11.2f, 7.3f, x1 - 0.9f, 11.5f, 8.7f);
-            add(FLAME, P.BODY, AMBER, x0 + 1.0f, 11.5f, 7.4f, x1 - 1.0f, 15.5f, 8.6f, new float[] {1f, 0.7f, 0.3f}, true);
-            add(FLAME, P.BODY, AMBER, x0 + 1.4f, 15.5f, 7.7f, x1 - 1.4f, 18.0f, 8.3f, new float[] {0.5f, 0.8f, 1f}, true);
         }
         add(JETPACK, P.BODY, SCREEN, -1.0f, 1.5f, 9.6f, 1.0f, 3.5f, 9.8f, null, true);
         // Lampe de casque, sur le côté droit
@@ -144,7 +142,8 @@ public final class SuitGear {
     public static void renderExtras(PoseStack pose, MultiBufferSource buffers, int light, HumanoidModel<?> m, boolean lamp, boolean jet, boolean thrust, float age) {
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(ATLAS));
         List<Piece> l = new ArrayList<>();
-        if (jet) { l.addAll(JETPACK); if (thrust && ((int) (age * 3)) % 2 == 0 || thrust) l.addAll(FLAME); }
+        if (jet) l.addAll(JETPACK);
+        if (jet && thrust) flames(pose, buffers, m, age);
         if (lamp) l.addAll(LAMP);
         for (Piece pc : l) {
             ModelPart part = pc.part == P.HEAD ? m.head : m.body;
@@ -155,6 +154,75 @@ public final class SuitGear {
             GiantRenderer.box(vc, pose.last(), e, e.glow ? LightTexture.FULL_BRIGHT : light, e.color[0], e.color[1], e.color[2]);
             pose.popPose();
         }
+    }
+
+    /**
+     * Flamme des tuyères : cônes emboîtés en plans croisés, additifs, cœur bleu-blanc et gaine orange qui s'effiloche ;
+     * longueur et largeur vacillent à chaque image, une onde de choc (disques de Mach) brille dans le jet.
+     */
+    private static void flames(PoseStack pose, MultiBufferSource buffers, HumanoidModel<?> m, float age) {
+        VertexConsumer vc = buffers.getBuffer(net.minecraft.client.renderer.RenderType.lightning());
+        pose.pushPose();
+        m.body.translateAndRotate(pose);
+        pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
+        org.joml.Matrix4f mat = pose.last().pose();
+        for (int s = -1; s <= 1; s += 2) {
+            float cx = s < 0 ? -2.9f : 2.9f, cz = 8.0f, y0 = 11.4f;
+            double seed = age * 1.7 + s * 3.1;
+            float flick = (float) (0.85 + 0.15 * Math.sin(seed * 5.3) + 0.1 * Math.sin(seed * 13.7));
+            // gaine extérieure orange, puis jaune, puis cœur bleuté
+            cone(vc, mat, cx, y0, cz, 1.35f, 0.25f, 9.5f * flick, 1.0f, 0.45f, 0.12f, 0.55f, 0f);
+            cone(vc, mat, cx, y0, cz, 1.0f, 0.15f, 6.5f * flick, 1.0f, 0.78f, 0.35f, 0.7f, 0.1f);
+            cone(vc, mat, cx, y0, cz, 0.6f, 0.05f, 3.6f * flick, 0.55f, 0.8f, 1.0f, 0.95f, 0.3f);
+            // disques de Mach
+            for (int k = 0; k < 3; k++) {
+                float yy = y0 + 1.6f + k * 1.9f * flick, r = 0.5f - k * 0.1f;
+                float a = 0.55f - k * 0.15f;
+                quadH(vc, mat, cx, yy, cz, r, 1f, 0.9f, 0.7f, a);
+            }
+        }
+        pose.popPose();
+    }
+
+    /** Cône en 3 plans croisés, opaque à la base et transparent au bout ; {@code twist} tourne les plans. */
+    private static void cone(VertexConsumer vc, org.joml.Matrix4f mat, float cx, float y0, float cz, float r0, float r1, float len,
+                             float r, float g, float b, float a0, float twist) {
+        float y1 = y0 + len;
+        for (int i = 0; i < 3; i++) {
+            double ang = twist + i * Math.PI / 3;
+            float dx = (float) Math.cos(ang), dz = (float) Math.sin(ang);
+            vc.addVertex(mat, cx - dx * r0, y0, cz - dz * r0).setColor(r, g, b, a0);
+            vc.addVertex(mat, cx - dx * r1, y1, cz - dz * r1).setColor(r * 0.8f, g * 0.4f, b * 0.3f, 0f);
+            vc.addVertex(mat, cx + dx * r1, y1, cz + dz * r1).setColor(r * 0.8f, g * 0.4f, b * 0.3f, 0f);
+            vc.addVertex(mat, cx + dx * r0, y0, cz + dz * r0).setColor(r, g, b, a0);
+        }
+    }
+
+    private static void quadH(VertexConsumer vc, org.joml.Matrix4f mat, float cx, float y, float cz, float rr, float r, float g, float b, float a) {
+        vc.addVertex(mat, cx - rr, y, cz - rr).setColor(r, g, b, a);
+        vc.addVertex(mat, cx - rr, y, cz + rr).setColor(r, g, b, a);
+        vc.addVertex(mat, cx + rr, y, cz + rr).setColor(r, g, b, a);
+        vc.addVertex(mat, cx + rr, y, cz - rr).setColor(r, g, b, a);
+    }
+
+    /**
+     * Pose en vol au jetpack : jambes pendantes légèrement fléchies qui flottent, bras écartés pour l'équilibre —
+     * plus de pas de marche dans le vide.
+     */
+    public static void flightPose(HumanoidModel<?> m, net.minecraft.world.entity.LivingEntity e, float age) {
+        if (!(e instanceof net.minecraft.world.entity.player.Player p) || p.onGround() || p.isInWater() || p.isPassenger() || p.isFallFlying()) return;
+        var look = fr.wecraft.rebirth.client.ClientSuit.look(p);
+        if (!look.jetpack() || !look.thrusting() && p.getDeltaMovement().y < -0.6) return;
+        float sway = (float) Math.sin(age * 0.12) * 0.06f;
+        double h = Math.hypot(p.getDeltaMovement().x, p.getDeltaMovement().z);
+        float lean = (float) Math.min(0.35, h * 0.9);      // jambes vers l'arrière quand on avance
+        m.rightLeg.xRot = 0.12f + lean + sway;
+        m.leftLeg.xRot = 0.32f + lean - sway;
+        m.rightLeg.zRot = 0.06f;
+        m.leftLeg.zRot = -0.06f;
+        m.rightLeg.yRot = 0; m.leftLeg.yRot = 0;
+        if (m.attackTime <= 0 && m.rightArmPose == HumanoidModel.ArmPose.EMPTY) { m.rightArm.xRot = 0.1f + lean * 0.5f; m.rightArm.zRot = 0.32f + sway; }
+        if (m.leftArmPose == HumanoidModel.ArmPose.EMPTY) { m.leftArm.xRot = 0.1f + lean * 0.5f; m.leftArm.zRot = -0.32f - sway; }
     }
 
     private SuitGear() {}

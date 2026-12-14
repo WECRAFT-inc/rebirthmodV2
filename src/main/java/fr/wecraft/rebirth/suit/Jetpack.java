@@ -36,7 +36,8 @@ public final class Jetpack {
         if (!was) Suit.broadcast(p);
         if (p.tickCount % 6 == 0) p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.25f, 1.6f);
         Vec3 back = Vec3.directionFromRotation(0, p.yBodyRot).scale(-0.35);
-        p.serverLevel().sendParticles(ParticleTypes.FLAME, p.getX() + back.x, p.getY() + 0.7, p.getZ() + back.z, 2, 0.05, 0.05, 0.05, 0.01);
-        p.serverLevel().sendParticles(ParticleTypes.SMOKE, p.getX() + back.x, p.getY() + 0.5, p.getZ() + back.z, 1, 0.05, 0.05, 0.05, 0.01);
+        // la flamme est dessinée par le rendu du joueur ; ici, la traînée chaude et un peu de fumée
+        if (p.tickCount % 2 == 0) p.serverLevel().sendParticles(ParticleTypes.SMALL_FLAME, p.getX() + back.x, p.getY() + 0.35, p.getZ() + back.z, 1, 0.08, 0.02, 0.08, 0.0);
+        p.serverLevel().sendParticles(ParticleTypes.SMOKE, p.getX() + back.x, p.getY() + 0.2, p.getZ() + back.z, 1, 0.1, 0.05, 0.1, 0.005);
     }
 }

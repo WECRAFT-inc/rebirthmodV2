@@ -119,6 +119,111 @@ def hangar():
     return save(img, "door_panel_hangar")
 
 
+def cabine():
+    """Quartiers : panneau gris tourterelle, deux caissons verticaux, plaque nominative."""
+    img = base("#b9b4ab", 3, 2)
+    seams(img, 20)
+    for x0, x1 in ((4, 15), (17, 28)):
+        rect(img, x0, 4, x1, 28, add=5); bevel(img, x0, 4, x1, 28, True, 14)
+    rect(img, 10, 7, 22, 10, "#3d4450"); img[7, 10:22] += 20          # porte-nom
+    for x in range(11, 21, 2): img[8, x] += 60
+    return save(img, "door_panel_cabine")
+
+
+def labo():
+    """Laboratoire : plastique blanc froid, bord vert-de-gris, grille de ventilation basse."""
+    img = base("#e8eef0", 3)
+    seams(img, 18)
+    rect(img, 2, 2, 30, 30, add=4); bevel(img, 2, 2, 30, 30, True, 12)
+    rect(img, 2, 2, 30, 4, "#6fa8a3")
+    for y in range(24, 29, 2): img[y, 6:26] -= 30
+    return save(img, "door_panel_labo")
+
+
+def technique():
+    """Technique : tôle sombre striée en losanges, bande hachurée en haut."""
+    img = base("#353a40", 5, 2)
+    seams(img, 18)
+    for y in range(N):
+        for x in range(N):
+            if (x + 2 * y) % 8 == 0 or (x - 2 * y) % 8 == 0: img[y, x] += 18
+    for x in range(N):
+        for y in range(0, 4):
+            img[y, x] = hexc("#e2b21e" if ((x + y) // 3) % 2 == 0 else "#1d1f22")
+    wear(img, "#5a5f66", 0.03, 1)
+    return save(img, "door_panel_technique")
+
+
+def passerelle():
+    """Passerelle : bleu nuit laqué, filets dorés, caisson central."""
+    img = base("#1f2b45", 3, 2)
+    seams(img, 16)
+    rect(img, 3, 3, 29, 29, add=6); bevel(img, 3, 3, 29, 29, True, 14)
+    img[5, 5:27] = hexc("#c9a640"); img[26, 5:27] = hexc("#c9a640")
+    img[5:27, 5] = hexc("#c9a640"); img[5:27, 26] = hexc("#c9a640")
+    return save(img, "door_panel_passerelle")
+
+
+def cargo():
+    """Cargo : tôle ondulée gris-jaune, nervures verticales."""
+    img = base("#a39a6e", 5, 2)
+    for x in range(0, N, 4):
+        img[:, x] += 24; img[:, x + 1] += 8; img[:, x + 3] -= 26
+    img[15, :] -= 30; img[16, :] += 12
+    wear(img, "#5d5a4a", 0.05, 2)
+    return save(img, "door_panel_cargo")
+
+
+def blindee():
+    """Blindée : acier noir bleuté, plaques épaisses rivetées en quinconce."""
+    img = base("#262b33", 4, 3)
+    seams(img, 26)
+    for (x0, y0, x1, y1) in ((2, 2, 15, 15), (17, 2, 30, 15), (2, 17, 15, 30), (17, 17, 30, 30)):
+        rect(img, x0, y0, x1, y1, add=6); bevel(img, x0, y0, x1, y1, True, 22)
+        for x in (x0 + 2, x1 - 3):
+            for y in (y0 + 2, y1 - 3): rivet(img, x, y, "#0c0e11")
+    return save(img, "door_panel_blindee")
+
+
+def soute():
+    """Soute : acier brossé moyen, bandes antidérapantes."""
+    img = base("#6b7179", 5, 5)
+    seams(img, 30)
+    for y in (6, 7, 24, 25): img[y, :] -= 22
+    for x in range(2, N, 4): img[8:24, x] += 10
+    wear(img, "#4a4e54", 0.04, 1)
+    return save(img, "door_panel_soute")
+
+
+def stripe(name, col):
+    img = base(col, 3)
+    img[0, :] += 30; img[-1, :] -= 30
+    return save(img, name)
+
+
+def glass(name="door_glass", tint=(150, 205, 225), alpha=95):
+    """Vitre : teinte légère et transparente, reflets diagonaux et liseré — on voit à travers."""
+    a = np.zeros((N, N, 4), np.uint8)
+    a[..., :3] = tint; a[..., 3] = alpha
+    for y in range(N):
+        for x in range(N):
+            d = (x + y) % 22
+            if d in (0, 1, 2) or (x + y) % 22 == 9:
+                a[y, x, :3] = (235, 250, 255); a[y, x, 3] = min(255, alpha + 80)
+    a[0, :, 3] = a[-1, :, 3] = a[:, 0, 3] = a[:, -1, 3] = 190
+    Image.fromarray(a, "RGBA").save(os.path.join(OUT, name + ".png"))
+    return a[..., :3]
+
+
+def bars():
+    a = np.zeros((N, N, 4), np.uint8)
+    for x in range(2, N, 8):
+        a[:, x:x + 3, :3] = (70, 76, 84); a[:, x:x + 3, 3] = 255
+        a[:, x, :3] = (120, 128, 138)
+    Image.fromarray(a, "RGBA").save(os.path.join(OUT, "door_bars.png"))
+    return a[..., :3]
+
+
 def frame(name, col, k=24, bolts=True):
     img = base(col, 5, 3)
     img[:, :3] += k * 0.6; img[:, 29:] -= k; img[:3, :] += k * 0.4
@@ -130,6 +235,8 @@ def frame(name, col, k=24, bolts=True):
 
 if __name__ == "__main__":
     outs = [coursive(), medical(), securite(), service(), hangar(),
+            cabine(), labo(), technique(), passerelle(), cargo(), blindee(), soute(),
+            stripe("door_stripe_gold", "#c9a640"), stripe("door_stripe_yellow", "#e2b21e"), glass(),
             frame("door_frame_light", "#9aa1ab"), frame("door_frame_white", "#e4e2da", 16, False),
             frame("door_frame_heavy", "#2e333b", 22), frame("door_frame_dark", "#23272e", 18)]
     print(len(outs), "textures de porte écrites")

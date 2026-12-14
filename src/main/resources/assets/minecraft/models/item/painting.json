@@ -1,0 +1,380 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "minecraft:item/painting"
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "rebirth:design": 1
+   },
+   "model": "rebirth:item/display/oriflamme_pointe_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 2
+   },
+   "model": "rebirth:item/display/oriflamme_pointe_3"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 3
+   },
+   "model": "rebirth:item/display/oriflamme_pointe_4"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 4
+   },
+   "model": "rebirth:item/display/oriflamme_pointe_5"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 5
+   },
+   "model": "rebirth:item/display/oriflamme_pointe_7"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 6
+   },
+   "model": "rebirth:item/display/oriflamme_pointe_9"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 7
+   },
+   "model": "rebirth:item/display/oriflamme_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 8
+   },
+   "model": "rebirth:item/display/oriflamme_3"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 9
+   },
+   "model": "rebirth:item/display/oriflamme_4"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 10
+   },
+   "model": "rebirth:item/display/oriflamme_5"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 11
+   },
+   "model": "rebirth:item/display/oriflamme_7"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 12
+   },
+   "model": "rebirth:item/display/oriflamme_9"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 13
+   },
+   "model": "rebirth:item/display/ecusson_mission_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 14
+   },
+   "model": "rebirth:item/display/ecusson_mission_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 15
+   },
+   "model": "rebirth:item/display/ecusson_mission_3"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 16
+   },
+   "model": "rebirth:item/display/ecusson_mission_4"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 17
+   },
+   "model": "rebirth:item/display/banniere_mission_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 18
+   },
+   "model": "rebirth:item/display/banniere_mission_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 19
+   },
+   "model": "rebirth:item/display/banniere_mission_3"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 20
+   },
+   "model": "rebirth:item/display/banniere_mission_4"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 21
+   },
+   "model": "rebirth:item/display/banniere_mission_5"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 22
+   },
+   "model": "rebirth:item/display/alterra_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 23
+   },
+   "model": "rebirth:item/display/alterra_clair_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 24
+   },
+   "model": "rebirth:item/display/alterra_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 25
+   },
+   "model": "rebirth:item/display/alterra_clair_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 26
+   },
+   "model": "rebirth:item/display/alterra_3"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 27
+   },
+   "model": "rebirth:item/display/alterra_clair_3"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 28
+   },
+   "model": "rebirth:item/display/alterra_vertical_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 29
+   },
+   "model": "rebirth:item/display/alterra_vertical_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 30
+   },
+   "model": "rebirth:item/display/alterra_vertical_3"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 31
+   },
+   "model": "rebirth:item/display/alterra_vertical_4"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 32
+   },
+   "model": "rebirth:item/display/alterra_monogramme_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 33
+   },
+   "model": "rebirth:item/display/alterra_monogramme_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 34
+   },
+   "model": "rebirth:item/display/alterra_monogramme_3"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 35
+   },
+   "model": "rebirth:item/display/service_commandement_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 36
+   },
+   "model": "rebirth:item/display/service_commandement_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 37
+   },
+   "model": "rebirth:item/display/service_ingenierie_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 38
+   },
+   "model": "rebirth:item/display/service_ingenierie_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 39
+   },
+   "model": "rebirth:item/display/service_medical_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 40
+   },
+   "model": "rebirth:item/display/service_medical_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 41
+   },
+   "model": "rebirth:item/display/service_pilotage_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 42
+   },
+   "model": "rebirth:item/display/service_pilotage_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 43
+   },
+   "model": "rebirth:item/display/service_exploration_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 44
+   },
+   "model": "rebirth:item/display/service_exploration_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 45
+   },
+   "model": "rebirth:item/display/service_securite_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 46
+   },
+   "model": "rebirth:item/display/service_securite_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 47
+   },
+   "model": "rebirth:item/display/service_colons_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 48
+   },
+   "model": "rebirth:item/display/service_colons_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 49
+   },
+   "model": "rebirth:item/display/service_sciences_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 50
+   },
+   "model": "rebirth:item/display/service_sciences_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 51
+   },
+   "model": "rebirth:item/display/service_recherche_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 52
+   },
+   "model": "rebirth:item/display/service_recherche_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 53
+   },
+   "model": "rebirth:item/display/service_intendance_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 54
+   },
+   "model": "rebirth:item/display/service_intendance_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 55
+   },
+   "model": "rebirth:item/display/service_communications_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 56
+   },
+   "model": "rebirth:item/display/service_communications_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 57
+   },
+   "model": "rebirth:item/display/service_administration_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 58
+   },
+   "model": "rebirth:item/display/service_administration_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 59
+   },
+   "model": "rebirth:item/display/service_secours_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 60
+   },
+   "model": "rebirth:item/display/service_secours_2"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 61
+   },
+   "model": "rebirth:item/display/service_travaux_1"
+  },
+  {
+   "predicate": {
+    "rebirth:design": 62
+   },
+   "model": "rebirth:item/display/service_travaux_2"
+  }
+ ]
+}

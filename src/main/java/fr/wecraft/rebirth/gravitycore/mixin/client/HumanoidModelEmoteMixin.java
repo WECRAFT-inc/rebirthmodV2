@@ -13,5 +13,6 @@ public abstract class HumanoidModelEmoteMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
     private void rebirth$emotes(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
         fr.wecraft.rebirth.client.emote.ClientEmotes.apply((HumanoidModel<?>) (Object) this, entity, limbSwing, limbSwingAmount, ageInTicks);
+        fr.wecraft.rebirth.client.uniform.SuitGear.flightPose((HumanoidModel<?>) (Object) this, entity, ageInTicks);
     }
 }

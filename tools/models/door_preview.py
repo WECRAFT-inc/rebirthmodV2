@@ -10,10 +10,43 @@ STYLES = {  # mode, panel, frame, framepx, stripe, hazard, window, handle
  "SECURITE": ("SPLIT", "door_panel_securite", "door_frame_heavy", 3, "door_stripe_red", True, False, False),
  "MEDICAL": ("SIDE", "door_panel_medical", "door_frame_white", 2, "door_stripe_teal", False, True, False),
  "HANGAR": ("JAW", "door_panel_hangar", "door_frame_heavy", 3, None, True, False, False),
+ "CABINE": ("SIDE", "door_panel_cabine", "door_frame_light", 2, None, False, "PORTHOLE", False),
+ "VITREE": ("SIDE", "door_panel_labo", "door_frame_white", 2, None, False, "FULL", False),
+ "LABO": ("SPLIT", "door_panel_labo", "door_frame_white", 2, "door_stripe_teal", False, "SLIT", False),
+ "TECHNIQUE": ("UP", "door_panel_technique", "door_frame_dark", 2.5, None, False, None, True),
+ "PASSERELLE": ("SPLIT", "door_panel_passerelle", "door_frame_heavy", 2, "door_stripe_gold", False, "BAND", False),
+ "CELLULE": ("SIDE", "door_panel_securite", "door_frame_heavy", 3, "door_stripe_red", True, "BARS", False),
+ "CARGO": ("UP", "door_panel_cargo", "door_frame_heavy", 3, "door_stripe_yellow", True, None, False),
+ "BLINDEE": ("JAW", "door_panel_blindee", "door_frame_heavy", 3, "door_stripe_red", True, None, False),
+ "SOUTE": ("SPLIT", "door_panel_soute", "door_frame_dark", 3, None, True, "BAND", False),
+ "HANGAR_VITRE": ("UP", "door_panel_hangar", "door_frame_heavy", 3, None, True, "BAND", False),
 }
 
+
+def window(kind, mode, x0, x1, y0, y1, edge):
+    lw, lh = x1 - x0, y1 - y0
+    if kind in (True, "PORTHOLE"):
+        if lh < 1.2: return None
+        ww, wh = min(lw * 0.5, 0.75), min(lh * 0.28, 1)
+        cx = x1 - lw * 0.42 if edge == 1 else (x0 + lw * 0.42 if edge == -1 and mode == "SPLIT" else (x0 + x1) / 2)
+        return (cx - ww / 2, cx + ww / 2, y0 + lh * 0.58, y0 + lh * 0.58 + wh)
+    if kind == "SLIT":
+        if lh < 1.2: return None
+        ww = max(3 * PX, min(lw * 0.2, 0.3)); cx = x1 - lw * 0.3 if edge == 1 else (x0 + lw * 0.3 if edge == -1 else (x0 + x1) / 2)
+        return (cx - ww / 2, cx + ww / 2, y0 + lh * 0.45, y0 + lh * 0.88)
+    if kind == "BAND":
+        bh = max(4 * PX, min(0.6, lh * 0.14)); wy = y0 + lh * 0.62; m = min(0.25, lw * 0.12)
+        return (x0 + m, x1 - m, wy, wy + bh)
+    if kind == "FULL":
+        m = min(3 * PX, lw * 0.15); return (x0 + m, x1 - m, y0 + min(lh * 0.12, 0.3), y1 - m)
+    if kind == "BARS":
+        if lh < 1.2: return None
+        ww = min(lw * 0.6, 1.2); cx = (x0 + x1) / 2
+        return (cx - ww / 2, cx + ww / 2, y0 + lh * 0.5, y0 + lh * 0.85)
+    return None
+
 def door(style, w, h, p):
-    mode, panel, frame, fpx, stripe, hazard, window, handle = STYLES[style]
+    mode, panel, frame, fpx, stripe, hazard, window_kind, handle = STYLES[style]
     els = []
     F = min(fpx * PX, min(w, h) * 0.2)
     fz = (4 if fpx >= 3 else 5) / 16
@@ -41,7 +74,12 @@ def door(style, w, h, p):
     box(F, h - F, fz, w - F, h, 1 - fz, frame); box(F, 0, fz, w - F, F, 1 - fz, frame)
     if hazard and w >= 2: box(F, F - 0.6 * PX, fz - 0.2 * PX, w - F, F, 1 - fz + 0.2 * PX, "door_hazard")
     def leaf(x0, x1, y0, y1, dx, dy, edge):
-        part(x0 + dx, x1 + dx, y0 + dy, y1 + dy, PN0, PN1, panel, dx, dy)
+        win = window(window_kind, mode, x0, x1, y0, y1, edge)
+        if win is None: part(x0 + dx, x1 + dx, y0 + dy, y1 + dy, PN0, PN1, panel, dx, dy)
+        else:
+            a, b, wy0, wy1 = win
+            part(x0 + dx, a + dx, y0 + dy, y1 + dy, PN0, PN1, panel, dx, dy); part(b + dx, x1 + dx, y0 + dy, y1 + dy, PN0, PN1, panel, dx, dy)
+            part(a + dx, b + dx, y0 + dy, wy0 + dy, PN0, PN1, panel, dx, dy); part(a + dx, b + dx, wy1 + dy, y1 + dy, PN0, PN1, panel, dx, dy)
         lw, lh, d, t = x1 - x0, y1 - y0, 0.35 * PX, 1.5 * PX
         if edge == 1: part(x1 - t + dx, x1 + dx, y0 + dy, y1 + dy, PN0 - d, PN1 + d, "door_seal", 0, 0)
         if edge == -1: part(x0 + dx, x0 + t + dx, y0 + dy, y1 + dy, PN0 - d, PN1 + d, "door_seal", 0, 0)
@@ -53,23 +91,27 @@ def door(style, w, h, p):
                 yb = y1 - t - bh if edge == 2 else y0 + t
                 part(x0 + dx, x1 + dx, yb + dy, yb + bh + dy, PN0 - .2 * PX, PN1 + .2 * PX, "door_hazard", dx, dy)
             else: part(x0 + dx, x1 + dx, y0 + dy, y0 + bh + dy, PN0 - .2 * PX, PN1 + .2 * PX, "door_hazard", dx, dy)
-        if stripe:
+        if stripe and window_kind != "FULL":
             ys = y0 + max(0.35, lh * 0.38)
             part(x0 + dx, x1 + dx, ys + dy, ys + 2.5 * PX + dy, PN0 - .25 * PX, PN1 + .25 * PX, stripe, 0, 0)
-        if window and lh >= 1.2:
-            ww, wh = min(lw * 0.5, 0.75), min(lh * 0.28, 1)
-            cx = x1 - lw * 0.42 if edge == 1 else (x0 + lw * 0.42 if edge == -1 and mode == "SPLIT" else (x0 + x1) / 2)
-            wy, a, b, e = y0 + lh * 0.58, cx - ww / 2, cx + ww / 2, 1.2 * PX
-            part(a + dx, b + dx, wy + dy, wy + wh + dy, PN0 - .08 * PX, PN1 + .08 * PX, "door_glass", 0, 0)
+        if win is not None:
+            a, b, wy, wy1 = win; e = 1.2 * PX; zm = (PN0 + PN1) / 2
+            part(a + dx, b + dx, wy + dy, wy1 + dy, zm - .4 * PX, zm + .4 * PX, "door_glass", 0, 0)
             part(a - e + dx, b + e + dx, wy - e + dy, wy + dy, PN0 - d, PN1 + d, frame, 0, 0)
-            part(a - e + dx, b + e + dx, wy + wh + dy, wy + wh + e + dy, PN0 - d, PN1 + d, frame, 0, 0)
-            part(a - e + dx, a + dx, wy + dy, wy + wh + dy, PN0 - d, PN1 + d, frame, 0, 0)
-            part(b + dx, b + e + dx, wy + dy, wy + wh + dy, PN0 - d, PN1 + d, frame, 0, 0)
+            part(a - e + dx, b + e + dx, wy1 + dy, wy1 + e + dy, PN0 - d, PN1 + d, frame, 0, 0)
+            part(a - e + dx, a + dx, wy + dy, wy1 + dy, PN0 - d, PN1 + d, frame, 0, 0)
+            part(b + dx, b + e + dx, wy + dy, wy1 + dy, PN0 - d, PN1 + d, frame, 0, 0)
+            if window_kind == "FULL" and wy1 - wy > 1.2:
+                my = wy + (wy1 - wy) * 0.42; part(a + dx, b + dx, my + dy, my + 1.5 * PX + dy, PN0 - d, PN1 + d, frame, 0, 0)
+            if window_kind == "BARS":
+                x = a + 0.18
+                while x < b - 0.05:
+                    part(x + dx, x + 1.6 * PX + dx, wy + dy, wy1 + dy, PN0 - .6 * PX, PN1 + .6 * PX, frame, 0, 0); x += 0.25
         if handle:
             hw, cx, hy = min(lw * 0.5, 0.6), (x0 + x1) / 2, y0 + min(0.3, lh * 0.25)
             part(cx - hw / 2 + dx, cx + hw / 2 + dx, hy + dy, hy + 2 * PX + dy, PN0 - PX, PN1 + PX, "door_handle", 0, 0)
     m = mode
-    if w < 2 and m in ("SPLIT", "SIDE"): m = "UP"
+    if w < 2 and m == "SPLIT" and not window_kind: m = "UP"
     half, mid = w / 2, h / 2
     if p < 0.999:
         if m == "SPLIT":
@@ -84,12 +126,14 @@ def door(style, w, h, p):
     return model, tex
 
 if __name__ == "__main__":
-    cases = [("COURSIVE", 2, 3), ("MEDICAL", 2, 3), ("SERVICE", 1, 2), ("SECURITE", 4, 3), ("HANGAR", 6, 5)]
+    cases = [(a, 1, 2) for a in ("SERVICE", "CABINE", "VITREE", "LABO", "TECHNIQUE", "PASSERELLE", "CELLULE", "BLINDEE")] + \
+            [(a, 4, 3) for a in ("PASSERELLE", "CARGO", "SOUTE", "HANGAR_VITRE")]
+    if len(sys.argv) > 2: cases = [(a, int(sys.argv[3]), int(sys.argv[4])) for a in sys.argv[2].split(",")]
     S = 300
     out = Image.new("RGB", (S * len(cases), S * 2), (40, 43, 52))
     for i, (st, w, h) in enumerate(cases):
         for j, p in enumerate((0, 0.55)):
             m, t = door(st, w, h, p)
-            im = render(m, t, yaw=200, pitch=8, size=S)
+            im = render(m, t, yaw=200, pitch=8, size=S, bg=(40, 43, 52)) if "bg" in render.__code__.co_varnames else render(m, t, yaw=200, pitch=8, size=S)
             out.paste(im, (i * S, j * S))
     out.save(sys.argv[1])

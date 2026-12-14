@@ -77,6 +77,13 @@ public class SafelineAnchorBlock extends DirectionalBlock {
         if (!stack.is(ModItems.SAFELINE.get())) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (player instanceof ServerPlayer sp) {
             Safeline.Tether t = Safeline.get(sp);
+            if (t != null && t.anchor().equals(pos)) {
+                // Même poignée, câble en main : on se décroche (le câble revient dans l'inventaire)
+                Safeline.detach(sp, !sp.getAbilities().instabuild);
+                level.playSound(null, pos, SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.0f, 1.2f);
+                sp.displayClientMessage(Component.translatable("info.rebirth.safeline.detached"), true);
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            }
             if (t != null) {
                 // Déjà attaché ailleurs : on change de poignée sans consommer de câble
                 Safeline.detach(sp, false);

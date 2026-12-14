@@ -93,12 +93,17 @@ public class RebirthClient {
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.PRESSURE_DOOR.get(), fr.wecraft.rebirth.client.PressureDoorRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.AIRLOCK_CORE.get(), AirlockCoreRenderer::new));
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(DisplayIcons::register));
         if (fr.wecraft.rebirth.compat.RfCompat.loaded())
             modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(RfClientHook::bind));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
             fr.wecraft.rebirth.client.screen.ClientScreens.tick();
             ClientAirlock.tick();
+            if (mc.player != null && !mc.isPaused()) {
+                net.minecraft.core.BlockPos tether = fr.wecraft.rebirth.safeline.ClientSafelines.TETHERS.get(mc.player.getId());
+                if (tether != null) fr.wecraft.rebirth.safeline.Safeline.constrainLocal(mc.player, tether);
+            }
             ClientSuit.tick();
             RebirthHud.tick();
             HyperspaceSounds.tick();
