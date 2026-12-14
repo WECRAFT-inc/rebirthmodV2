@@ -32,7 +32,7 @@ public final class HyperspaceTunnel {
 
     private static final float R = 100f;
     private static final int STREAKS = 420, RINGS = 56, SEGS = 64;
-    private static final ResourceLocation CLOUDS = RebirthMod.id("dynamic/hyperspace_clouds");
+    static final ResourceLocation CLOUDS = RebirthMod.id("dynamic/hyperspace_clouds");
     private static boolean cloudsReady;
 
     /** Intensité 0..1 selon la phase (montée à l'entrée, descente à l'arrivée). */
@@ -247,7 +247,7 @@ public final class HyperspaceTunnel {
     // --------------------------------------------------------------------------------------------- texture
 
     /** Nuées procédurales (bruit fractal raccordable, 256×256) : gris clair = crête, alpha = densité. */
-    private static void ensureClouds() {
+    static void ensureClouds() {
         if (cloudsReady) return;
         cloudsReady = true;
         int n = 256;

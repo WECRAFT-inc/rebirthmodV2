@@ -88,7 +88,8 @@ public final class ForceField {
         }
         if (--sendCooldown <= 0 || !pendingHits.isEmpty()) {
             sendCooldown = 10;
-            PacketDistributor.sendToAllPlayers(new ShieldPayload(space.dimension().location().toString(), charge, strength, now < overloadUntil, new ArrayList<>(pendingHits)));
+            double[] bx = z == null ? new double[6] : new double[]{z.minX, z.minY, z.minZ, z.maxX, z.maxY, z.maxZ};
+            PacketDistributor.sendToAllPlayers(new ShieldPayload(space.dimension().location().toString(), charge, strength, now < overloadUntil, new ArrayList<>(pendingHits), bx));
             pendingHits.clear();
         }
     }

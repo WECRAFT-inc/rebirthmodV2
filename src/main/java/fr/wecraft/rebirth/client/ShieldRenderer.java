@@ -39,6 +39,7 @@ public final class ShieldRenderer {
     private static String dim = "";
     private static float charge, strength, shownCharge;
     private static boolean overload;
+    private static AABB box;
     /** Impacts : x, y, z, instant (ms). */
     private static final List<double[]> hits = new ArrayList<>();
     private static boolean lastFlash;
@@ -48,6 +49,8 @@ public final class ShieldRenderer {
         charge = p.charge();
         strength = p.strength();
         overload = p.overload();
+        double[] q = p.box();
+        box = q[3] - q[0] < 1 ? null : new AABB(q[0], q[1], q[2], q[3], q[4], q[5]);
         long now = System.currentTimeMillis();
         for (float[] h : p.hits()) hits.add(new double[]{h[0], h[1], h[2], now});
     }
@@ -58,7 +61,7 @@ public final class ShieldRenderer {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !mc.level.dimension().location().toString().equals(dim)) return;
-        AABB z = ClientShipPose.zone();
+        AABB z = box;
         if (z == null) return;
         long now = System.currentTimeMillis();
         hits.removeIf(h -> now - h[3] > 1400);

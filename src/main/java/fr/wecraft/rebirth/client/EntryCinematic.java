@@ -83,13 +83,13 @@ public final class EntryCinematic implements net.minecraft.client.gui.LayeredDra
             // 1. chauffe : halo de plasma sur les bords (orange → blanc), filets de feu
             float k = t / h;
             BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            radial(bb, m, cx, cy, R * (0.95f - 0.45f * k), R, 1f, 0.55f + 0.3f * k, 0.25f + 0.5f * k, 0f, 0.85f * k, 64, t, 0.08f);
-            for (int i = 0; i < 70; i++) {
+            radial(bb, m, cx, cy, R * (0.7f - 0.4f * k), R, 1f, 0.5f + 0.35f * k, 0.2f + 0.55f * k, 0.15f * k, 0.95f * Math.min(1, k * 1.6f), 64, t, 0.12f);
+            for (int i = 0; i < 140; i++) {
                 float hh = hash(i * 1.7f), a = hash(i * 9.1f) * 6.283f, sp = 0.6f + hh;
                 float f = fract(hh + t * sp * (0.8f + 1.5f * k));
                 float r0 = R * (0.25f + 0.75f * f), r1 = r0 + R * (0.05f + 0.2f * k) * f;
-                float w = 0.004f + 0.01f * hash(i * 3.3f);
-                float al = k * (float) Math.sin(Math.PI * f) * (0.4f + 0.6f * hash(i * 5.5f));
+                float w = 0.01f + 0.025f * hash(i * 3.3f);
+                float al = Math.min(1, k * 1.5f) * (float) Math.sin(Math.PI * f) * (0.5f + 0.5f * hash(i * 5.5f));
                 streak(bb, m, cx, cy, a, w, r0, r1, 1f, 0.65f + 0.3f * hh, 0.35f, al);
             }
             draw(bb);
@@ -102,12 +102,21 @@ public final class EntryCinematic implements net.minecraft.client.gui.LayeredDra
             g.fill(0, 0, W, H, argb(1f, 1f - 0.4f * k * (1 - r), 1f - 0.4f * k * (1 - gg), 1f - 0.4f * k * (1 - b)));
         } else {
             // 3. ouverture : nuées à la couleur du ciel, trouées depuis le centre, qui s'écartent en volutes
-            float k = (t - h - fl) / op, open = smooth(0f, 0.85f, k);
-            float hole = R * (0.02f + 1.1f * open * open);
+            float k = (t - h - fl) / op, open = smooth(0f, 0.7f, k);
+            float hole = R * (0.06f + 1.15f * open);
+            float lum = 0.75f + 0.25f * (1 - k), fade = 1 - smooth(0.7f, 1f, k);
+            // fond uni (la couleur du ciel) puis nuées texturées par-dessus : les deux s'ouvrent ensemble
             BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            float lum = 0.75f + 0.25f * (1 - k);
-            radial(bb, m, cx, cy, hole, Math.max(hole + 1, R * 1.2f), r * lum + 0.2f * (1 - k), gg * lum + 0.2f * (1 - k), b * lum + 0.2f * (1 - k),
-                    0.95f * (1 - smooth(0.75f, 1f, k)), 0.98f * (1 - smooth(0.75f, 1f, k)), 96, t, 0.22f);
+            radial(bb, m, cx, cy, hole * 1.1f, Math.max(hole + 1, R * 1.2f), r * lum, gg * lum, b * lum, 0.8f * fade, 0.95f * fade, 96, t, 0.3f);
+            draw(bb);
+            HyperspaceTunnel.ensureClouds();
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShaderTexture(0, HyperspaceTunnel.CLOUDS);
+            bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            radialTex(bb, m, cx, cy, hole * 0.9f, R * 1.2f, W, Math.min(1, r * lum + 0.35f), Math.min(1, gg * lum + 0.35f), Math.min(1, b * lum + 0.35f), fade, t, k);
+            draw(bb);
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             // volutes : lambeaux de nuages qui filent vers l'extérieur
             for (int i = 0; i < 40; i++) {
                 float hh = hash(i * 2.3f), a = hash(i * 4.9f) * 6.283f + t * 0.05f;
@@ -154,6 +163,23 @@ public final class EntryCinematic implements net.minecraft.client.gui.LayeredDra
             // bord doux : de transparent à a0 sur « soft » pixels, puis a0 → a1 jusqu'au rayon extérieur
             quad(b, m, cx, cy, p0, p1, ri0 - soft * 0.5f, ri1 - soft * 0.5f, ri0 + soft, ri1 + soft, r, g, bl, 0f, a0);
             quad(b, m, cx, cy, p0, p1, ri0 + soft, ri1 + soft, r1, r1, r, g, bl, a0, a1);
+        }
+    }
+
+    /** Couronne de nuées texturées : la texture s'étire vers l'extérieur à mesure que l'atmosphère s'ouvre. */
+    private static void radialTex(BufferBuilder b, Matrix4f m, float cx, float cy, float r0, float r1, int W, float r, float g, float bl, float a, float t, float k) {
+        int segs = 72, rings = 6;
+        for (int i = 0; i < segs; i++) for (int j = 0; j < rings; j++) {
+            float p0 = (float) (2 * Math.PI * i / segs), p1 = (float) (2 * Math.PI * (i + 1) / segs);
+            float ra = r0 + (r1 - r0) * j / rings, rb = r0 + (r1 - r0) * (j + 1) / rings;
+            float aa = a * (j == 0 ? 0f : 1f), ab = a;
+            for (int q = 0; q < 4; q++) {
+                float pp = q < 2 ? p0 : p1, rr = (q == 0 || q == 3) ? ra : rb, al = (q == 0 || q == 3) ? aa : ab;
+                float x = cx + (float) Math.cos(pp) * rr, y = cy + (float) Math.sin(pp) * rr;
+                // u : autour, v : vers l'extérieur (glisse avec l'ouverture)
+                float u = pp / 6.283f * 3f, v = rr / W * 1.4f - k * 0.6f + t * 0.03f;
+                b.addVertex(m, x, y, 0).setUv(u, v).setColor(r, g, bl, al);
+            }
         }
     }
 
