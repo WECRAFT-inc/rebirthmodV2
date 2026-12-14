@@ -14,6 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Générateur de champ de force : 220 kW en marche (12 kW en veille) ; il tient le bouclier tant qu'il est servi. */
 public class ForceFieldGeneratorBlockEntity extends BlockEntity implements PowerNode {
     public static final double ON_W = 220_000, IDLE_W = 12_000;
+    /** Tests automatiques : monde sans production électrique. */
+    public static boolean testPower;
 
     public ForceFieldGeneratorBlockEntity(BlockPos pos, BlockState state) { super(ModBlockEntities.FORCE_FIELD_GENERATOR.get(), pos, state); }
 
@@ -21,7 +23,7 @@ public class ForceFieldGeneratorBlockEntity extends BlockEntity implements Power
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ForceFieldGeneratorBlockEntity be) {
         if (!(level instanceof ServerLevel sl)) return;
-        boolean fed = PowerGrid.get(sl.getServer()).fraction(sl, pos) > 0.9;
+        boolean fed = testPower || PowerGrid.get(sl.getServer()).fraction(sl, pos) > 0.9;
         boolean active = be.on() && fed;
         if (active) ForceField.report(sl, pos);
         if (state.getValue(ForceFieldGeneratorBlock.ACTIVE) != active) level.setBlock(pos, state.setValue(ForceFieldGeneratorBlock.ACTIVE, active), 3);

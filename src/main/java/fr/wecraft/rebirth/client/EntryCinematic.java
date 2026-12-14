@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
 
@@ -28,8 +27,7 @@ import java.util.Locale;
  *  3. l'atmosphère s'ouvre : une couche de nuées à la couleur du ciel se déchire depuis le centre et s'écarte en
  *     volutes, le titre de la planète apparaît, les bandes se retirent.
  */
-public final class EntryCinematic {
-    private EntryCinematic() {}
+public final class EntryCinematic implements net.minecraft.client.gui.LayeredDraw.Layer {
 
     private static long start = -1;
     private static int heatMs = 3000;
@@ -64,11 +62,11 @@ public final class EntryCinematic {
         e.setYaw(e.getYaw() + (float) Math.cos(s * 0.93) * a * 0.5f);
     }
 
-    public static void onGui(RenderGuiEvent.Post e) {
+    @Override
+    public void render(GuiGraphics g, net.minecraft.client.DeltaTracker delta) {
         if (start < 0) return;
         if (!active()) { start = -1; return; }
         Minecraft mc = Minecraft.getInstance();
-        GuiGraphics g = e.getGuiGraphics();
         int W = g.guiWidth(), H = g.guiHeight();
         float t = t(), h = heatMs / 1000f, fl = FLASH_MS / 1000f, op = OPEN_MS / 1000f;
         sounds(mc, t, h);

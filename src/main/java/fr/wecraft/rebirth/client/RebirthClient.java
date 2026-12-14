@@ -119,7 +119,6 @@ public class RebirthClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RecipesUpdatedEvent e) -> fr.wecraft.rebirth.client.wiki.WikiData.invalidate());
         NeoForge.EVENT_BUS.addListener(RebirthClient::spaceFog);
         NeoForge.EVENT_BUS.addListener(ShieldRenderer::onRender);
-        NeoForge.EVENT_BUS.addListener(EntryCinematic::onGui);
         NeoForge.EVENT_BUS.addListener(EntryCinematic::onCamera);
         NeoForge.EVENT_BUS.addListener(RebirthClient::planetFog);
         NeoForge.EVENT_BUS.addListener(ClientAirlock::preview);
@@ -158,6 +157,7 @@ public class RebirthClient {
     private static void registerLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(RebirthMod.id("environment_hud"), new EnvironmentHud());
         event.registerAboveAll(RebirthMod.id("gauges"), new RebirthHud());
+        event.registerAboveAll(RebirthMod.id("atmo_entry"), new EntryCinematic());
         event.registerAboveAll(RebirthMod.id("hyperspace_timer"), new HyperspaceHud());
         event.registerAboveAll(RebirthMod.id("star_hazard"), new StarHud());
     }
