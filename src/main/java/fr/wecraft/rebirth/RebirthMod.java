@@ -55,6 +55,7 @@ public class RebirthMod {
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.food.Rations::onEaten);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.food.Rations::onTooltip);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.stock.ShipInventory::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.shield.ShipEnvelope::onChunk);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.stock.ShipInventory::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.stock.ShipInventory::onTick);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.chip.ChipService::onTick);

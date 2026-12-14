@@ -210,7 +210,7 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
             travel = 0;
             lift = 0;
             liftDir = 0;
-            for (BlockPos q : platformHome()) if (l.getBlockState(q).isAir()) l.setBlock(q, ModBlocks.AIRLOCK_PLATFORM.get().defaultBlockState(), 3);
+            for (BlockPos q : platformHome()) if (l.getBlockState(q).isAir()) l.setBlock(q, ModBlocks.AIRLOCK_LIFT_DECK.get().defaultBlockState(), 3);
         }
         sync();
         if (p != null) p.displayClientMessage(Component.literal(type.label + " posée (" + w + "×" + h + ", porte " + (inner ? "intérieure" : "extérieure")
@@ -352,7 +352,7 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         int at = (int) Math.round(lift);
         for (BlockPos q : platformHome()) {
             BlockPos r = q.relative(liftNormal(), at);
-            if (l.getBlockState(r).is(ModBlocks.AIRLOCK_PLATFORM.get())) l.setBlock(r, Blocks.AIR.defaultBlockState(), 3 | Block.UPDATE_SUPPRESS_DROPS);
+            if (l.getBlockState(r).is(ModBlocks.AIRLOCK_PLATFORM.get()) || l.getBlockState(r).is(ModBlocks.AIRLOCK_LIFT_DECK.get())) l.setBlock(r, Blocks.AIR.defaultBlockState(), 3 | Block.UPDATE_SUPPRESS_DROPS);
         }
         liftFrom = lift;
         liftDir = dir;
@@ -367,7 +367,7 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         int at = (int) Math.round(lift);
         for (BlockPos q : platformHome()) {
             BlockPos r = q.relative(liftNormal(), at);
-            if (l.getBlockState(r).isAir()) l.setBlock(r, ModBlocks.AIRLOCK_PLATFORM.get().defaultBlockState(), 3);
+            if (l.getBlockState(r).isAir()) l.setBlock(r, ModBlocks.AIRLOCK_LIFT_DECK.get().defaultBlockState(), 3);
         }
         // Ceux qui étaient dessus : posés sur la plateforme.
         for (Entity e : carried(l, lift)) if (!(e instanceof Player)) e.setPos(e.getX(), top(lift), e.getZ());
@@ -379,7 +379,7 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
     public double top(double at) {
         List<BlockPos> home = platformHome();
         if (home.isEmpty()) return 0;
-        return home.get(0).getY() + 1 + (liftNormal() == Direction.UP ? at : -at);
+        return home.get(0).getY() + 3 / 16.0 + (liftNormal() == Direction.UP ? at : -at);
     }
 
     /** Emprise horizontale de la plateforme. */
@@ -577,7 +577,7 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         AirlockGeo g = geo;
         List<BlockPos> home = platformHome();
         geo = null;
-        if (handmade) for (BlockPos q : home) if (l.getBlockState(q).is(ModBlocks.AIRLOCK_PLATFORM.get())) l.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
+        for (BlockPos q : home) if (l.getBlockState(q).is(ModBlocks.AIRLOCK_LIFT_DECK.get()) || handmade && l.getBlockState(q).is(ModBlocks.AIRLOCK_PLATFORM.get())) l.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
         for (Gate gt : gates) {
             PressureDoorBlockEntity d = door(gt);
             if (d != null) l.setBlock(d.getBlockPos(), Blocks.AIR.defaultBlockState(), 3);

@@ -63,14 +63,14 @@ final class AirlockSelfTest {
                         fail("gates e1=" + e1 + " e2=" + e2 + " e3=" + e3 + " e4=" + e4 + " down=" + down + " up=" + up + " n=" + core.gates().size());
                     report.append(" mode=ok");
                     report.append(" gates=").append(core.gates().size());
-                    if (!level.getBlockState(geo.cell(2, 1, 2)).is(ModBlocks.AIRLOCK_PLATFORM.get())) fail("plateforme absente");
+                    if (!level.getBlockState(geo.cell(2, 1, 2)).is(ModBlocks.AIRLOCK_LIFT_DECK.get())) fail("plateforme absente");
                     String c1 = core.cycle(level, true);
                     if (c1 != null) fail("cycle out " + c1);
                 }
                 case 200 -> {
                     report.append(" out=").append(core.outside()).append(" phase=").append(core.phase());
                     BlockPos top = geo.cell(2, geo.H(), 2);
-                    if (!core.outside() || core.phase() != AirlockCoreBlockEntity.Phase.IDLE || !level.getBlockState(top).is(ModBlocks.AIRLOCK_PLATFORM.get()))
+                    if (!core.outside() || core.phase() != AirlockCoreBlockEntity.Phase.IDLE || !level.getBlockState(top).is(ModBlocks.AIRLOCK_LIFT_DECK.get()))
                         fail("sortie outside=" + core.outside() + " phase=" + core.phase() + " top=" + level.getBlockState(top) + " " + core.status(level).getString());
                     String c2 = core.cycle(level, false);
                     if (c2 != null) fail("cycle in " + c2);
@@ -78,7 +78,7 @@ final class AirlockSelfTest {
                 case 700 -> {
                     double p = maxIn;
                     report.append(" back=").append(!core.outside()).append(" kPa=").append(Math.round(p));
-                    if (core.outside() || core.phase() != AirlockCoreBlockEntity.Phase.IDLE || !level.getBlockState(geo.cell(2, 1, 2)).is(ModBlocks.AIRLOCK_PLATFORM.get()))
+                    if (core.outside() || core.phase() != AirlockCoreBlockEntity.Phase.IDLE || !level.getBlockState(geo.cell(2, 1, 2)).is(ModBlocks.AIRLOCK_LIFT_DECK.get()))
                         fail("retour outside=" + core.outside() + " phase=" + core.phase());
                     if (p < 80) fail("pression max pendant le retour " + p);
                     // Une seule porte ouverte à la fois : la porte latérale (intérieure) ouverte, la trappe fermée

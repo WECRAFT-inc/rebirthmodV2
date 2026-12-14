@@ -104,6 +104,7 @@
     "rebirth:bridge_tactical",
     "rebirth:bridge_command_chair",
     "rebirth:bridge_holotable",
-    "rebirth:force_field_generator"
+    "rebirth:force_field_generator",
+    "rebirth:airlock_lift_deck"
   ]
 }

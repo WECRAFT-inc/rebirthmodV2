@@ -154,6 +154,8 @@ public final class ShipMotion {
         syncCountdown = 0;
     }
 
+    public static boolean zoneIsSet() { NavState s = st(); return s != null && s.zoneSet; }
+
     /** Volume du vaisseau : réglé par commande, sinon enveloppe des compartiments de la dimension spatiale (+8). */
     public static AABB zone(MinecraftServer srv) {
         NavState s = st();

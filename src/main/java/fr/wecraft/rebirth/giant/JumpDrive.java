@@ -38,6 +38,52 @@ public class JumpDrive extends GiantCoreBlockEntity {
     @Override public String idleSound() { return charge > cap() * 0.05 ? "giant.jump.idle" : null; }
     @Override protected float spinSpeed() { return 10f; }
 
+    /**
+     * Moteurs connus, chargés ou non : le vaisseau est immense et le moteur peut être loin des joueurs. On garde son
+     * état (charge, alimentation) dans la sauvegarde ; hors chargement, la charge continue au rythme connu.
+     */
+    public static final class Known extends net.minecraft.world.level.saveddata.SavedData {
+        final java.util.Map<String, double[]> drives = new java.util.HashMap<>();   // clé dim|pos → {charge, alimenté 0/1, tick}
+
+        static Known get(MinecraftServer srv) {
+            return srv.overworld().getDataStorage().computeIfAbsent(new Factory<>(Known::new, Known::load, null), "rebirth_jump_drives");
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag t, HolderLookup.Provider r) {
+            CompoundTag d = new CompoundTag();
+            drives.forEach((k, v) -> { CompoundTag e = new CompoundTag(); e.putDouble("c", v[0]); e.putDouble("f", v[1]); e.putDouble("t", v[2]); d.put(k, e); });
+            t.put("drives", d);
+            return t;
+        }
+
+        static Known load(CompoundTag t, HolderLookup.Provider r) {
+            Known k = new Known();
+            CompoundTag d = t.getCompound("drives");
+            for (String key : d.getAllKeys()) { CompoundTag e = d.getCompound(key); k.drives.put(key, new double[]{e.getDouble("c"), e.getDouble("f"), e.getDouble("t")}); }
+            return k;
+        }
+
+        /** Charge estimée maintenant (la charge progresse hors chargement si le moteur était alimenté). */
+        double chargeNow(double[] v, long now) {
+            if (v[1] < 0.5) return v[0];
+            return Math.min(cap(), v[0] + chargeRate() * Math.max(0, now - v[2]) / 20.0);
+        }
+    }
+
+    private String key() { return level.dimension().location() + "|" + worldPosition.asLong(); }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        // l'état mémorisé fait foi (le moteur a pu être déchargé par un saut pendant qu'il n'était pas chargé)
+        if (level instanceof ServerLevel sl) {
+            Known k = Known.get(sl.getServer());
+            double[] v = k.drives.get(key());
+            if (v != null) charge = k.chargeNow(v, sl.getServer().getTickCount());
+        }
+    }
+
     @Override
     protected void serverTick(ServerLevel level) {
         LOADED.add(this);
@@ -52,6 +98,11 @@ public class JumpDrive extends GiantCoreBlockEntity {
         running = jumping;
         intensity = jumping ? 1f : (float) (charge / cap());
         if (jumping && ticks % 20 == 0) fr.wecraft.rebirth.atmosphere.Thermal.addJoules(level, worldPosition, 200_000);
+        if (ticks % 20 == 0) {
+            Known k = Known.get(level.getServer());
+            k.drives.put(key(), new double[]{charge, f > 0.5 ? 1 : 0, level.getServer().getTickCount()});
+            k.setDirty();
+        }
     }
 
     @Override
@@ -61,7 +112,11 @@ public class JumpDrive extends GiantCoreBlockEntity {
                 .withStyle(charge >= cap() * 0.99 ? ChatFormatting.GREEN : ChatFormatting.GOLD));
     }
 
-    @Override protected void removed() { super.removed(); LOADED.remove(this); }
+    @Override protected void removed() {
+        super.removed();
+        LOADED.remove(this);
+        if (level instanceof ServerLevel sl) { Known k = Known.get(sl.getServer()); k.drives.remove(key()); k.setDirty(); }
+    }
     @Override public void setRemoved() { LOADED.remove(this); super.setRemoved(); }
 
     /** Raison d'empêcher un saut, ou null si un moteur chargé et sous tension est prêt. */
@@ -79,7 +134,23 @@ public class JumpDrive extends GiantCoreBlockEntity {
         String eng = fr.wecraft.rebirth.damage.Damage.engineBlock(server);
         if (eng != null) return eng;
         LOADED.removeIf(d -> d.isRemoved() || d.getLevel() == null);
-        if (LOADED.isEmpty()) return "Aucun moteur de saut à bord (ou zone du moteur non chargée).";
+        // moteurs non chargés : leur état mémorisé suffit
+        Known known = Known.get(server);
+        long now = server.getTickCount();
+        java.util.Set<String> loadedKeys = new java.util.HashSet<>();
+        for (JumpDrive d : LOADED) loadedKeys.add(d.key());
+        double bestFar = -1; boolean farFed = false;
+        for (var e : known.drives.entrySet()) {
+            if (loadedKeys.contains(e.getKey())) continue;
+            double c = known.chargeNow(e.getValue(), now);
+            if (c >= cap() * 0.99 && e.getValue()[1] > 0.5) return null;
+            if (c > bestFar) { bestFar = c; farFed = e.getValue()[1] > 0.5; }
+        }
+        if (LOADED.isEmpty()) {
+            if (bestFar < 0) return "Aucun moteur de saut à bord.";
+            if (!farFed) return "Moteur de saut hors tension (plomb, panneau ou alimentation de secours).";
+            return String.format(java.util.Locale.ROOT, "Moteur de saut en charge : %.0f %%.", bestFar / cap() * 100);
+        }
         for (JumpDrive d : LOADED) {
             if (d.charge >= cap() * 0.99 && PowerGrid.get(server).fraction(d.getLevel(), d.getBlockPos()) > 0.5) return null;
         }
@@ -90,7 +161,21 @@ public class JumpDrive extends GiantCoreBlockEntity {
 
     /** Décharge le moteur prêt (au départ du saut). */
     public static void discharge() {
-        for (JumpDrive d : LOADED) if (d.charge >= cap() * 0.99) { d.charge = 0; d.setChanged(); return; }
+        for (JumpDrive d : LOADED) if (d.charge >= cap() * 0.99) {
+            d.charge = 0; d.setChanged();
+            if (d.level instanceof ServerLevel sl) { Known k = Known.get(sl.getServer()); k.drives.put(d.key(), new double[]{0, 1, sl.getServer().getTickCount()}); k.setDirty(); }
+            return;
+        }
+        // moteur non chargé : on vide son état mémorisé, il le reprendra au chargement
+        var srv = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (srv == null) return;
+        Known k = Known.get(srv);
+        long now = srv.getTickCount();
+        for (var e : k.drives.entrySet()) if (k.chargeNow(e.getValue(), now) >= cap() * 0.99) {
+            e.setValue(new double[]{0, e.getValue()[1], now});
+            k.setDirty();
+            return;
+        }
     }
 
     public static double chargeFraction() {

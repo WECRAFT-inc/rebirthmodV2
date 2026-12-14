@@ -56,6 +56,8 @@ public class ForceFieldGeneratorBlock extends BaseEntityBlock {
             return InteractionResult.CONSUME;
         }
         boolean on = !state.getValue(ON);
+        if (on && level instanceof net.minecraft.server.level.ServerLevel sl && sl == fr.wecraft.rebirth.nav.Navigation.spaceLevel(sl.getServer()))
+            ShipEnvelope.scanLoaded(sl);
         level.setBlock(pos, state.setValue(ON, on), 3);
         boolean fed = PowerGrid.get(level.getServer()).fraction(level, pos) > 0.9;
         player.displayClientMessage(Component.literal(on ? (fed ? "Générateur en marche : le bouclier monte en charge." : "Générateur en marche, mais pas assez de courant (220 kW).") : "Générateur arrêté.")
