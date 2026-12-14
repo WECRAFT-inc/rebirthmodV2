@@ -201,7 +201,7 @@ public final class ClientWorldTest {
             case 597 -> capture(mc, "21_inventory");
             case 599 -> mc.setScreen(null);
             case 600 -> server.execute(fr.wecraft.rebirth.shield.ForceField::forceCharge);
-            case 633 -> RebirthMod.LOGGER.info("REBIRTH_STATE shield up={}", ShieldRenderer.up());
+            case 633 -> RebirthMod.LOGGER.info("REBIRTH_STATE shield up={} {}", ShieldRenderer.up(), ShieldRenderer.debug());
             case 636 -> capture(mc, "22_shield");
             case 640 -> EntryCinematic.start(new fr.wecraft.rebirth.nav.EntryPayload("Mars", 0xd08a5a, false, 60));
             case 670 -> capture(mc, "23_entry_heat");

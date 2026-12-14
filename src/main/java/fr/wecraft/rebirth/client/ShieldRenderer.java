@@ -56,6 +56,11 @@ public final class ShieldRenderer {
     }
 
     public static boolean up() { return charge > 0.05f; }
+    public static String debug() {
+        var mc = Minecraft.getInstance();
+        return "dim=" + dim + " level=" + (mc.level == null ? "-" : mc.level.dimension().location()) + " box=" + box + " shown=" + shownCharge + " drawn=" + drawn;
+    }
+    private static int drawn;
 
     public static void onRender(RenderLevelStageEvent e) {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) return;
@@ -127,7 +132,7 @@ public final class ShieldRenderer {
             }
         }
         MeshData data = b.build();
-        if (data != null) BufferUploader.drawWithShader(data);
+        if (data != null) { BufferUploader.drawWithShader(data); drawn++; }
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.defaultBlendFunc();
