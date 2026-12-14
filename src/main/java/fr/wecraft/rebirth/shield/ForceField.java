@@ -46,6 +46,8 @@ public final class ForceField {
     }
 
     public static boolean up() { return charge > 0.05f; }
+    /** Tests : bouclier chargé d'emblée. */
+    public static void forceCharge() { charge = 1f; strength = 1f; }
     public static float charge() { return charge; }
     public static float strength() { return strength; }
     public static boolean overloaded(MinecraftServer srv) { return srv.getTickCount() < overloadUntil; }
@@ -67,7 +69,7 @@ public final class ForceField {
         long now = srv.getTickCount();
         boolean powered = generators(srv) > 0 && now >= overloadUntil;
         // Montée en charge ~6 s, extinction ~1,5 s ; solidité : +4 %/s quand le bouclier tient
-        charge = powered ? Math.min(1f, charge + 1f / 120f) : Math.max(0f, charge - 1f / 30f);
+        charge = powered ? Math.min(1f, charge + 1f / 80f) : Math.max(0f, charge - 1f / 30f);
         if (powered && charge >= 1f) strength = Math.min(1f, strength + 0.04f / 20f);
         AABB z = ShipMotion.zone(srv);
         if (up() && z != null) {

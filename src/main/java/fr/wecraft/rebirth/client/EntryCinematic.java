@@ -193,11 +193,14 @@ public final class EntryCinematic implements net.minecraft.client.gui.LayeredDra
 
     private static void streak(BufferBuilder b, Matrix4f m, float cx, float cy, float a, float w, float r0, float r1, float r, float g, float bl, float al) {
         float ca = (float) Math.cos(a - w), sa = (float) Math.sin(a - w), cb = (float) Math.cos(a + w), sb = (float) Math.sin(a + w);
-        float cm = (float) Math.cos(a), sm = (float) Math.sin(a);
-        b.addVertex(m, cx + cm * r0, cy + sm * r0, 0).setColor(r, g, bl, 0f);
-        b.addVertex(m, cx + ca * r1, cy + sa * r1, 0).setColor(r, g, bl, Math.max(0, Math.min(1, al)));
-        b.addVertex(m, cx + cb * r1, cy + sb * r1, 0).setColor(r, g, bl, Math.max(0, Math.min(1, al)));
-        b.addVertex(m, cx + cm * r0, cy + sm * r0, 0).setColor(r, g, bl, 0f);
+        // filet effilé : étroit côté centre, plus large et plus vif vers le bord
+        float w0 = w * 0.25f;
+        float c0a = (float) Math.cos(a - w0), s0a = (float) Math.sin(a - w0), c0b = (float) Math.cos(a + w0), s0b = (float) Math.sin(a + w0);
+        float A = Math.max(0, Math.min(1, al));
+        b.addVertex(m, cx + c0a * r0, cy + s0a * r0, 0).setColor(r, g, bl, 0f);
+        b.addVertex(m, cx + ca * r1, cy + sa * r1, 0).setColor(r, g, bl, A);
+        b.addVertex(m, cx + cb * r1, cy + sb * r1, 0).setColor(r, g, bl, A);
+        b.addVertex(m, cx + c0b * r0, cy + s0b * r0, 0).setColor(r, g, bl, 0f);
     }
 
     private static void draw(BufferBuilder b) {

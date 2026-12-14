@@ -200,6 +200,7 @@ public final class ClientWorldTest {
             case 592 -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
             case 597 -> capture(mc, "21_inventory");
             case 599 -> mc.setScreen(null);
+            case 600 -> server.execute(fr.wecraft.rebirth.shield.ForceField::forceCharge);
             case 633 -> RebirthMod.LOGGER.info("REBIRTH_STATE shield up={}", ShieldRenderer.up());
             case 636 -> capture(mc, "22_shield");
             case 640 -> EntryCinematic.start(new fr.wecraft.rebirth.nav.EntryPayload("Mars", 0xd08a5a, false, 60));

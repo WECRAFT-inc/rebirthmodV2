@@ -113,7 +113,7 @@ public final class ShieldRenderer {
                 float cell = hash((float) Math.floor(ph / (2 * Math.PI) * 14) * 7.1f + (float) Math.floor(th / Math.PI * 9) * 3.3f);
                 float reveal = smooth(cell * 0.8f + (float) (th / Math.PI) * 0.2f - 0.05f, cell * 0.8f + (float) (th / Math.PI) * 0.2f + 0.1f, shownCharge);
                 float wave = 0.5f + 0.5f * (float) Math.sin(th * 7 - t * 1.6);
-                float a = shownCharge * reveal * flick * (0.035f + 0.42f * (float) Math.pow(fres, 3) + 0.05f * wave * wave);
+                float a = shownCharge * reveal * flick * (0.06f + 0.6f * (float) Math.pow(fres, 2.5) + 0.07f * wave * wave);
                 float hot = 0;
                 for (double[] h : hits) {
                     double age = (now - h[3]) / 1000.0, dx = c.x + x - h[0], dy = c.y + y - h[1], dz = c.z + zz - h[2];
