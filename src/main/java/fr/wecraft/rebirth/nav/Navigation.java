@@ -744,7 +744,7 @@ public final class Navigation {
                 AABB b = SableCompat.bounds(sub);
                 Vec3 at = arrivalPoint(p, b != null ? b.getCenter() : center(p, framed), framed);
                 // Toujours bien au-dessus du terrain construit (chunk chargé avant de lire la hauteur).
-                at = new Vec3(at.x, Math.max(at.y, ground(dest, at).y + 48 + (b != null ? b.getYsize() : 0)), at.z);
+                if (!p.rethium) at = new Vec3(at.x, Math.max(at.y, ground(dest, at).y + 48 + (b != null ? b.getYsize() : 0)), at.z);
                 if (SableCompat.warp(sub, dest, at)) {
                     cooldown.put(id, now + COOLDOWN_TICKS);
                     putOrigin(id, p.id);
@@ -759,7 +759,10 @@ public final class Navigation {
             for (Entity ent : space.getEntities((Entity) null, box, en -> en.isAlive() && !en.isSpectator() && !en.isPassenger())) {
                 if (onCooldown(ent.getUUID(), now)) continue;
                 if (onlySystem != null && !onlySystem.equals(state.stranded.get(ent.getUUID().toString()))) continue;
-                send(ent, dest, ground(dest, arrivalPoint(p, ent.position(), framed)), now);
+                // Rethium : monde vide noyé de brume, on arrive en haut et l'on descend lentement
+                send(ent, dest, p.rethium ? arrivalPoint(p, ent.position(), framed) : ground(dest, arrivalPoint(p, ent.position(), framed)), now);
+                if (p.rethium && ent instanceof net.minecraft.world.entity.LivingEntity le)
+                    le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 20 * 60, 0, false, false, true));
                 putOrigin(ent.getUUID(), p.id);
                 if (p.rethium) rethiumSince.put(ent.getUUID(), now);
                 if (ent instanceof ServerPlayer pl) {

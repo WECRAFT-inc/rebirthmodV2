@@ -12,12 +12,8 @@
           "height": 1
         },
         {
-          "block": "minecraft:stone",
-          "height": 59
-        },
-        {
           "block": "minecraft:purple_terracotta",
-          "height": 3
+          "height": 2
         },
         {
           "block": "minecraft:amethyst_block",

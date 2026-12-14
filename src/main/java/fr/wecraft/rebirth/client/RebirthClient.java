@@ -200,7 +200,7 @@ public class RebirthClient {
         if (home == null || level == null) return;
         int c = home.atmosphere();
         float day = 1f - level.getStarBrightness((float) event.getPartialTick()) * 2f;
-        float k = home.rethium() ? 0.7f : 0.55f, lum = 0.25f + 0.75f * Math.max(0, Math.min(1, day));
+        float k = home.rethium() ? 0.92f : 0.55f, lum = 0.25f + 0.75f * Math.max(0, Math.min(1, day));
         event.setRed(event.getRed() * (1 - k) + ((c >> 16) & 255) / 255f * k * lum);
         event.setGreen(event.getGreen() * (1 - k) + ((c >> 8) & 255) / 255f * k * lum);
         event.setBlue(event.getBlue() * (1 - k) + (c & 255) / 255f * k * lum);
@@ -209,10 +209,13 @@ public class RebirthClient {
     /** Brume de planète : légère partout, épaisse sur les mondes envahis de Rethium. */
     private static void planetFog(ViewportEvent.RenderFog event) {
         var home = PlanetSkyRenderer.home();
-        if (home == null || event.getMode() != net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN) return;
+        if (home == null) return;
+        boolean sky = event.getMode() == net.minecraft.client.renderer.FogRenderer.FogMode.FOG_SKY;
+        if (sky && !home.rethium()) return;
         float far = event.getFarPlaneDistance();
-        float end = home.rethium() ? far * 0.45f : far * 0.9f;
-        event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), end * (home.rethium() ? 0.1f : 0.5f)));
+        // Rethium : une purée violette où l'on ne voit qu'à quelques dizaines de blocs (le ciel s'y noie aussi)
+        float end = home.rethium() ? Math.min(far * 0.45f, sky ? 40f : 64f) : far * 0.9f;
+        event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), home.rethium() ? 2f : end * 0.5f));
         event.setFarPlaneDistance(Math.min(far, end));
         event.setCanceled(true);
     }
