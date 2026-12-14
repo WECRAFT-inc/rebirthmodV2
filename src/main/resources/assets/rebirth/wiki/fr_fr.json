@@ -593,9 +593,13 @@
         "- Quand le vaisseau revient dans ce système, tout ce qui attend dans l'espace profond (joueurs, navettes et leurs passagers) est ramené dans l'espace du vaisseau, à la même position.",
         "! L'espace profond est le vide spatial : sans lifepack ni navette pressurisée, on n'y survit pas.",
         "",
-        "# Une dimension par planète",
-        "- Chacune des 120 planètes réelles a sa propre dimension, avec un relief et des sols à son image (désert rouge, glace, océan, lave, géante gazeuse à îles flottantes…).",
-        "- Les planètes envahies de Rethium gardent leur compte à rebours explosif, même sans joueur."
+        "",
+        "# Mondes des planètes",
+        "- Les 13 planètes connues (sans Rethium) ont chacune leur monde, avec relief et sols à leur image.",
+        "- Les planètes envahies de Rethium mènent toutes au même endroit : un vide noyé d'une brume violette épaisse, où l'on arrive en haut et où l'on descend lentement. Le compte à rebours du Rethium y court toujours.",
+        "",
+        "# Entrée atmosphérique",
+        "- Quand une navette plonge vers une planète, les gens à bord voient la cinématique : la coque s'embrase, tout tremble, un éclair, puis l'atmosphère s'ouvre aux couleurs du ciel."
       ]
     },
     {
@@ -1588,6 +1592,23 @@
       "text": [
         "Ceinture principale et ceinture de Kuiper du Système solaire, disques de débris d'Epsilon Eridani, Tau Ceti, Bêta Pictoris et HR 8799.",
         "Les rochers n'apparaissent qu'autour du vaisseau quand il traverse une ceinture. Réglage client « asteroids » : 0, 1 ou 2."
+      ]
+    },
+    {
+      "id": "force_field",
+      "category": "Énergie",
+      "title": "Générateur de champ de force",
+      "item": "rebirth:force_field_generator",
+      "text": [
+        "Tient un bouclier en alvéoles hexagonales autour de tout le Meridian.",
+        "",
+        "# Fonctionnement",
+        "- Clic : marche / arrêt. Accroupi + clic : charge, solidité et nombre de générateurs actifs.",
+        "- Il tire 220 kW en marche (12 kW à l'arrêt). Sous-alimenté, il ne tient rien.",
+        "- Le bouclier monte en charge en quelques secondes, alvéole par alvéole.",
+        "- Il arrête les projectiles venus de l'extérieur ; chaque impact l'use et fait flamber les alvéoles autour du point touché. Il se recharge seul.",
+        "- Vidé, il s'effondre (surcharge) pendant 20 secondes.",
+        "- En hyperespace, les éclairs du tunnel viennent s'y briser."
       ]
     }
   ]
