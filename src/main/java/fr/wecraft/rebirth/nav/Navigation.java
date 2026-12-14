@@ -712,6 +712,10 @@ public final class Navigation {
         return new Vec3(dx, RebirthConfig.PLANET_ARRIVAL_Y.get(), dz);
     }
 
+    /** Navettes en cours d'entrée atmosphérique : id → tick du début (la bascule se fait ENTRY_TICKS plus tard). */
+    private static final java.util.Map<UUID, Long> entering = new java.util.HashMap<>();
+    public static final int ENTRY_TICKS = 60;
+
     private static void portals(MinecraftServer srv, long now) {
         ServerLevel space = spaceLevel(srv);
         for (NavCatalog.Planet p : placedPlanets()) enter(srv, space, p, now, null);
@@ -743,6 +747,20 @@ public final class Navigation {
                 if (id == null || onCooldown(id, now)) continue;
                 if (onlySystem != null && !onlySystem.equals(state.stranded.get(id.toString()))) continue;
                 AABB b = SableCompat.bounds(sub);
+                // Entrée atmosphérique : la navette « chauffe » ENTRY_TICKS avant de passer ; les gens à bord voient la cinématique
+                Long started = entering.get(id);
+                if (started == null || now - started > ENTRY_TICKS + 100) {
+                    entering.put(id, now);
+                    AABB near = (b != null ? b : box).inflate(6);
+                    int col = 0x9cc8ff;
+                    try { col = Integer.parseInt(p.atmosphere.replace("#", ""), 16); } catch (Exception ignored) {}
+                    for (ServerPlayer pl : space.players())
+                        if (near.contains(pl.position()))
+                            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(pl, new EntryPayload(p.name, col, p.rethium, ENTRY_TICKS));
+                    continue;
+                }
+                if (now - started < ENTRY_TICKS) continue;
+                entering.remove(id);
                 Vec3 at = arrivalPoint(p, b != null ? b.getCenter() : center(p, framed), framed);
                 // Toujours bien au-dessus du terrain construit (chunk chargé avant de lire la hauteur).
                 if (!p.rethium) at = new Vec3(at.x, Math.max(at.y, ground(dest, at).y + 48 + (b != null ? b.getYsize() : 0)), at.z);
