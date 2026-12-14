@@ -147,7 +147,7 @@ public final class ClientWorldTest {
                 mc.player.setYRot(0f); mc.player.setXRot(-10f);
             }
             case 478 -> capture(mc, "16_hyperspace");
-            case 440 -> server.execute(() -> {
+            case 587 -> server.execute(() -> {
                 // Générateur de champ de force en marche : le bouclier doit être chargé avant la capture 22
                 var lvl = server.overworld();
                 fr.wecraft.rebirth.shield.ForceFieldGeneratorBlockEntity.testPower = true;
@@ -191,8 +191,6 @@ public final class ClientWorldTest {
                 capture(mc, "18_asteroids");
                 RebirthMod.LOGGER.info("REBIRTH_STATE asteroids belts={} system={} drawn={} why={} pos={}", AsteroidBelts.count(), fr.wecraft.rebirth.nav.ClientPlanets.current.system(), AsteroidBelts.lastDrawn, AsteroidBelts.lastWhy, mc.player.position());
             }
-            case 586 -> RebirthMod.LOGGER.info("REBIRTH_STATE shield up={}", ShieldRenderer.up());
-            case 590 -> capture(mc, "22_shield");
             case 584 -> {
                 // Retour près du point de départ (l'arrêt du serveur intégré traîne loin de l'origine). Avec Iris + Sodium
                 // (CI lente), les tronçons se construisent tard : on revient sur le sas et on attend.
@@ -202,14 +200,16 @@ public final class ClientWorldTest {
             case 592 -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
             case 597 -> capture(mc, "21_inventory");
             case 599 -> mc.setScreen(null);
-            case 600 -> EntryCinematic.start(new fr.wecraft.rebirth.nav.EntryPayload("Mars", 0xd08a5a, false, 60));
-            case 630 -> capture(mc, "23_entry_heat");
-            case 695 -> capture(mc, "24_entry_open");
-            case 698 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
-            case 790 -> capture(mc, "19_airlock_late");
-            case 800 -> server.execute(() -> buildLightScene(server));
-            case 930 -> capture(mc, "20_rt_scene");
-            case 940 -> { hangWatch(); mc.stop(); }
+            case 633 -> RebirthMod.LOGGER.info("REBIRTH_STATE shield up={}", ShieldRenderer.up());
+            case 636 -> capture(mc, "22_shield");
+            case 640 -> EntryCinematic.start(new fr.wecraft.rebirth.nav.EntryPayload("Mars", 0xd08a5a, false, 60));
+            case 670 -> capture(mc, "23_entry_heat");
+            case 735 -> capture(mc, "24_entry_open");
+            case 738 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
+            case 830 -> capture(mc, "19_airlock_late");
+            case 840 -> server.execute(() -> buildLightScene(server));
+            case 970 -> capture(mc, "20_rt_scene");
+            case 980 -> { hangWatch(); mc.stop(); }
             default -> {}
         }
     }

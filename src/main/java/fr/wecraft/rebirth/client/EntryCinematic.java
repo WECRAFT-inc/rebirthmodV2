@@ -74,6 +74,7 @@ public final class EntryCinematic implements net.minecraft.client.gui.LayeredDra
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull();   // les quadrilatères radiaux sont dans les deux sens
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         Matrix4f m = g.pose().last().pose();
         float cx = W / 2f, cy = H / 2f, R = (float) Math.hypot(cx, cy) * 1.05f;
@@ -131,6 +132,7 @@ public final class EntryCinematic implements net.minecraft.client.gui.LayeredDra
         float bars = t < 0.6f ? smooth(0, 0.6f, t) : 1f - smooth(h + fl + op * 0.7f, h + fl + op, t);
         int bh = (int) (H * 0.11f * bars);
         if (bh > 0) { g.fill(0, 0, W, bh, 0xFF000000); g.fill(0, H - bh, W, H, 0xFF000000); }
+        RenderSystem.enableCull();
         RenderSystem.disableBlend();
     }
 
