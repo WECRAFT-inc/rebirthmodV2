@@ -1211,6 +1211,115 @@ def _(n):
     s.particle = T + "ship_light_frame"
     return s
 
+# ---------------------------------------------------------------- bouches, déchets, ancrage, incendie v3 (14/12)
+def vent3(n, closed, grille=False):
+    """Bouche dans un bloc de coque : cadre biseauté boulonné, gorge profonde avec hélice au fond, lames ou grille,
+    volet de fermeture à bandes danger."""
+    s = Spec(n); g = s.g
+    side = Mat(RAMPS["steel_cool"], "metal", name="coque")
+    g.cube("fond", (0, 0, 4), (16, 16, 16), side, faces=("south", "east", "west", "up", "down"))
+    for nm, f, t in (("h", (0, 13, 0), (16, 16, 4)), ("b", (0, 0, 0), (16, 3, 4)), ("g", (0, 3, 0), (3, 13, 4)), ("d", (13, 3, 0), (16, 13, 4))):
+        c = g.cube("cadre_" + nm, f, t, DARK, faces=("north", "east", "west", "up", "down"))
+        if nm in "hb": c.decal("north", "screws", rect=(0, 0, 16, 3))
+    for nm, f, t in (("h", (3, 12.3, 0.4), (13, 13, 4)), ("b", (3, 3, 0.4), (13, 3.7, 4)), ("g", (3, 3.7, 0.4), (3.7, 12.3, 4)), ("d", (12.3, 3.7, 0.4), (13, 12.3, 4))):
+        g.cube("biseau_" + nm, f, t, Mat(RAMPS["gunmetal"], "metal"), faces=("north", "east", "west", "up", "down"), texkey="biseau_" + ("hb" if nm in "hb" else "gd"))
+    g.cube("gorge", (3.7, 3.7, 3.9), (12.3, 12.3, 4), DARKER, faces=("north",))
+    # hélice au fond
+    g.cube("moyeu", (7.2, 7.2, 3.2), (8.8, 8.8, 3.9), INOX)
+    for i, a in enumerate((22.5, -22.5)):
+        g.cube(f"pale_{i}", (4.2, 7.4, 3.4), (11.8, 8.6, 3.7), DARK, rotation=(0, 0, a), origin=(8, 8, 3.5), texkey="pale_v")
+    if grille:
+        g.cube("grille", (3.7, 3.7, 1.6), (12.3, 12.3, 2), Mat(RAMPS["gunmetal"], "metal"), faces=("north", "south")).decal("north", "grill", rect=(0, 0, 9, 9))
+        g.cube("barre", (3.7, 7.6, 1.2), (12.3, 8.4, 1.6), DARK)
+    if closed:
+        v = g.cube("volet", (3.4, 3.4, 0.6), (12.6, 12.6, 1.2), Mat(RAMPS["red_paint"] if grille else RAMPS["steel_warm"], "painted", wear=0.3, under=RAMPS["dark_metal"]))
+        v.decal("north", "hazard", rect=(0, 0, 9, 1.5), **HAZ)
+        g.cube("verrou", (7, 7, 0.2), (9, 9, 0.6), DARK)
+    elif not grille:
+        for i in range(5):
+            y = 4.2 + i * 1.7
+            g.cube(f"lame_{i}", (3.7, y, 1.2), (12.3, y + 0.5, 3), Mat(RAMPS["gunmetal"], "metal", seams=False), rotation=(-45, 0, 0), origin=(8, y + 0.25, 2.1), texkey="lame")
+    s.particle = T + "vent_side"
+    return s
+
+@recipe("vent", "vent_closed", "vent_vertical", "vent_vertical_closed")
+def _(n):
+    s = vent3(n, n.endswith("closed"))
+    if "vertical" in n: s.post = to_vertical
+    return s
+
+@recipe("transfer_grille", "transfer_grille_closed", "transfer_grille_vertical", "transfer_grille_vertical_closed")
+def _(n):
+    s = vent3(n, n.endswith("closed"), grille=True)
+    if "vertical" in n: s.post = to_vertical
+    return s
+
+@recipe("biowaste")
+def _(n):
+    """Collecteur de déchets biologiques : cuve olive cerclée, pictogramme danger, couvercle à charnière, pédale."""
+    s = Spec(n); g = s.g
+    G = Mat(RAMPS["olive_drab"], "painted", wear=0.35, under=RAMPS["dark_metal"])
+    g.cube("socle", (1, 0, 1), (15, 1, 15), DARKER)
+    for i, (x, z) in enumerate(((1, 1), (13, 1), (1, 13), (13, 13))):
+        g.cube(f"roue_{i}", (x, 0, z), (x + 2, 1.5, z + 2), RUBBER, texkey="roue")
+    b = g.cube("cuve", (2, 1, 2), (14, 12.5, 14), G)
+    b.decal("sides", "panel", rect=(1, 1, -1, -1), inset=True, screws=False)
+    for i, y in enumerate((3, 8.5)):
+        g.cube(f"cercle_{i}", (1.7, y, 1.7), (14.3, y + 1, 14.3), DARK, texkey="cercle")
+    sg = g.cube("panneau", (5, 4.5, 1.8), (11, 8, 2), Mat(RAMPS["hazard_yellow"], "painted", wear=0.1, under=RAMPS["dark_metal"]), faces=("north",))
+    g.cube("picto", (7.5, 5, 1.7), (8.5, 7.5, 1.8), DARKER, faces=("north",)); g.cube("picto2", (6.5, 5, 1.7), (9.5, 5.5, 1.8), DARKER, faces=("north",))
+    g.cube("couvercle", (1.5, 12.5, 1.5), (14.5, 14, 14.5), DARK)
+    g.cube("trappe", (3, 14, 2.5), (13, 14.6, 12.5), G).decal("up", "panel", rect=(1, 1, -1, -1), inset=True, screws=True)
+    g.cube("charniere", (3, 13.6, 13), (13, 14.8, 14.2), INOX)
+    g.cube("pedale", (6, 0.5, 0), (10, 1.3, 2), INOX)
+    g.cube("tige", (7.6, 1.3, 1.4), (8.4, 12.5, 2), DARK)
+    s.particle = T + "biowaste"
+    return s
+
+@recipe("safeline_anchor")
+def _(n):
+    """Point d'ancrage de ligne de vie : semelle boulonnée, chape jaune, manille chromée, plaque de charge."""
+    s = Spec(n); g = s.g
+    Y = Mat(RAMPS["hazard_yellow"], "painted", wear=0.35, under=RAMPS["dark_metal"])
+    g.cube("semelle", (3, 0, 3), (13, 1, 13), DARK).decal("up", "screws", rect=(0, 0, 10, 10))
+    g.cube("renfort", (4.5, 1, 5.5), (11.5, 2, 10.5), DARKER)
+    g.cube("chape_g", (5, 2, 6.5), (6.5, 6, 9.5), Y); g.cube("chape_d", (9.5, 2, 6.5), (11, 6, 9.5), Y)
+    g.cube("axe", (4.6, 4.6, 7.4), (11.4, 5.4, 8.6), INOX)
+    for nm, f, t in (("b", (7, 3.6, 7.5), (9, 4.4, 8.5)), ("g", (6.6, 4.4, 7.5), (7.4, 7.6, 8.5)), ("d", (8.6, 4.4, 7.5), (9.4, 7.6, 8.5)), ("h", (7, 7.6, 7.5), (9, 8.4, 8.5))):
+        g.cube("manille_" + nm, f, t, INOX, texkey="manille")
+    p = g.cube("plaque", (4, 1, 3.5), (12, 1.3, 5), Mat(RAMPS["white_plastic"], "plastic"), faces=("up", "north"))
+    p.decal("up", "text", rect=(0, 0, 8, 1), text="SWL", color=RAMPS["red_paint"][1])
+    s.particle = T + "safeline_anchor"
+    return s
+
+@recipe("fire_detector", "fire_detector_on")
+def _(n):
+    on = n.endswith("_on")
+    s = Spec(n); g = s.g
+    W = Mat(RAMPS["white_plastic"], "plastic")
+    g.cube("socle", (4, 4, 15.2), (12, 12, 16), W)
+    g.cube("bague", (4.6, 4.6, 14.4), (11.4, 11.4, 15.2), DARK)
+    for i in range(4):
+        g.cube(f"fente_{i}", (5, 5.2 + i * 1.5, 13.9), (11, 5.9 + i * 1.5, 14.4), W, texkey="fente_d")
+    g.cube("dome", (6, 6, 13.2), (10, 10, 13.9), W)
+    g.cube("glow_led" if on else "led", (7.5, 7.5, 12.9), (8.5, 8.5, 13.2), GLOWM("red_glow") if on else Mat(RAMPS["red_paint"], "plastic"))
+    s.particle = T + "fire_detector_side"
+    return s
+
+@recipe("fire_suppressor", "fire_suppressor_on")
+def _(n):
+    on = n.endswith("_on")
+    s = Spec(n); g = s.g
+    RED = Mat(RAMPS["red_paint"], "painted", wear=0.2, under=RAMPS["dark_metal"])
+    g.cube("platine", (3.5, 3.5, 15.3), (12.5, 12.5, 16), RED).decal("north", "screws", rect=(0, 0, 9, 9))
+    g.cube("corps", (6, 6, 12.6), (10, 10, 15.3), INOX)
+    g.cube("ampoule", (7.2, 7.2, 11.8), (8.8, 8.8, 12.6), GLOWM("red_glow") if not on else GLOWM("cyan_glow"))
+    g.cube("deflecteur", (4.5, 4.5, 11.3), (11.5, 11.5, 11.8), RED)
+    for i, (x, y) in enumerate(((7.4, 11.5), (7.4, 3.5), (3.5, 7.4), (11.5, 7.4))):
+        g.cube(f"buse_{i}", (x, y, 11), (x + 1.2, y + 1.2, 11.5), GLOWM("cyan_glow") if on else DARK, texkey="buse")
+    s.particle = T + "fire_suppressor_side"
+    return s
+
 def build(name):
     return RECIPES[name](name)
 
