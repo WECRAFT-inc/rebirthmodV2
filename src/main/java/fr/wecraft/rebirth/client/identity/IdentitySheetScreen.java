@@ -109,12 +109,14 @@ public class IdentitySheetScreen extends MeridianPanel {
             int size = Math.max(4, Math.round(want / 1.8f));
             float bb = minecraft.player.getBbHeight();   // la boîte peut être couchée (nage, apesanteur) : on recale les pieds
             float w = new float[]{0.9f, 1f, 1.12f}[build];
+            g.enableScissor(x0 + 1, top + 1, x1 - 1, bottom - 1);   // en apesanteur la pose change : rien ne déborde du cadre
             g.pose().pushPose();
             g.pose().translate(px2, base, 50);
             g.pose().scale(w, 1f, 1f);
             g.pose().translate(-px2, -base, -50);
             InventoryScreen.renderEntityInInventoryFollowsMouse(g, (int) px2 - 40, base - Math.round(bb * size), (int) px2 + 40, base, size, 0f, mx, my, minecraft.player);
             g.pose().popPose();
+            g.disableScissor();
         }
         g.pose().pushPose();
         g.pose().translate(px + 14, py + ph - 47, 0);
