@@ -103,6 +103,54 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
     /** Style d'habillage ; -1 = celui de la taille. */
     private int style = -1;
     public DoorStyle style() { return style < 0 ? DoorStyle.auto(w, h, doorId) : DoorStyle.byIndex(style); }
+    /** Module détecteur de mouvement monté sur la porte. */
+    private boolean motion;
+    private int motionIdle;
+    public boolean hasMotion() { return motion; }
+    public void setMotion(boolean m) { motion = m; motionIdle = 0; sync(); }
+
+    /** Thermite : verrous détruits, porte forcée ouverte. */
+    public void breach() {
+        locked = false;
+        lockdown = false;
+        setOpen(true);
+        sync();
+        Doors.changed();
+    }
+
+    /** La personne passerait-elle les lecteurs de cette porte ? (détecteur de mouvement) */
+    private boolean motionAllowed(ServerPlayer p) {
+        if (lockdown || locked) return false;
+        if (readers.isEmpty()) return Doors.canOpen(p, doorId);
+        for (net.minecraft.world.item.ItemStack st : p.getInventory().items) {
+            if (st.getItem() instanceof fr.wecraft.rebirth.door.reader.AccessCardItem && cardOk(fr.wecraft.rebirth.door.reader.AccessCardItem.id(st, p.getRandom()))) return true;
+            if (st.getItem() instanceof fr.wecraft.rebirth.door.reader.CardHolderItem)
+                for (String id : fr.wecraft.rebirth.door.reader.CardHolderItem.ids(st)) if (cardOk(id)) return true;
+        }
+        for (var e : readers.entrySet()) {
+            BlockPos rp = BlockPos.of(e.getKey());
+            if (e.getValue() && Doors.canOpen(p, doorId)) return true;
+            if (level != null && level.getBlockEntity(rp) instanceof fr.wecraft.rebirth.security.SecurityReaderBlockEntity r) {
+                var lk = r.lock();
+                long now = level.getGameTime();
+                if (lk.burnt || now < lk.bypassUntil) return true;
+                if (lk.has(fr.wecraft.rebirth.security.SecurityLock.BIO) && lk.bio.containsKey(p.getUUID())
+                        && (!lk.requireAll || lk.modes == fr.wecraft.rebirth.security.SecurityLock.BIO)) return true;
+            }
+        }
+        return false;
+    }
+
+    private void motionTick() {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel sl)) return;
+        AABB zone = box().inflate(normal.getAxis() == Direction.Axis.X ? 2.5 : 0.2, normal.getAxis() == Direction.Axis.Y ? 2.5 : 0.2, normal.getAxis() == Direction.Axis.Z ? 2.5 : 0.2);
+        boolean someone = false;
+        for (ServerPlayer p : sl.getEntitiesOfClass(ServerPlayer.class, zone, pl -> !pl.isSpectator()))
+            if (motionAllowed(p)) { someone = true; break; }
+        if (someone) { motionIdle = 0; if (!open) setOpen(true); }
+        else if (open && ++motionIdle >= 4) { motionIdle = 0; setOpen(false); }
+    }
+
     /** Modèle 3D repris de NTM Doors (vide = habillage dessiné par le mod), et son habillage (couleur). */
     private String ntm = "";
     private int skin;
@@ -359,6 +407,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         }
         if (!be.open && be.progress == 0 && state.getValue(PressureDoorBlock.OPEN)) be.setPartsOpen(false);
         if (before != be.progress) be.ntmTickSounds(before, be.progress);
+        if (be.motion && level.getGameTime() % 5 == 0) be.motionTick();
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, PressureDoorBlockEntity be) {
@@ -410,6 +459,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         tag.putFloat("progress", progress);
         if (style >= 0) tag.putInt("style", style);
         if (!ntm.isEmpty()) { tag.putString("ntm", ntm); tag.putInt("skin", skin); }
+        if (motion) tag.putBoolean("motion", true);
         if (!gate.isEmpty()) tag.putString("gate", gate);
         if (!cards.isEmpty()) {
             net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
@@ -439,6 +489,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         lockdown = tag.getBoolean("lockdown");
         style = tag.contains("style") ? tag.getInt("style") : -1;
         ntm = tag.getString("ntm");
+        motion = tag.getBoolean("motion");
         skin = tag.getInt("skin");
         gate = tag.getString("gate");
         cards.clear();

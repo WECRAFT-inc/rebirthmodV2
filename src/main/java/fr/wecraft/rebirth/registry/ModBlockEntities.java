@@ -87,6 +87,12 @@ public final class ModBlockEntities {
     private static <T extends net.minecraft.world.level.block.entity.BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> be(String n, BlockEntityType.BlockEntitySupplier<T> f, java.util.function.Supplier<java.util.List<net.minecraft.world.level.block.Block>> blocks) {
         return BLOCK_ENTITIES.register(n, () -> BlockEntityType.Builder.of(f, blocks.get().toArray(new net.minecraft.world.level.block.Block[0])).build(null));
     }
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.security.SecurityReaderBlockEntity>> SECURITY_READER = be("security_reader", fr.wecraft.rebirth.security.SecurityReaderBlockEntity::new,
+            () -> java.util.List.of(ModBlocks.KEYPAD.get(), ModBlocks.BIOMETRIC_READER.get(), ModBlocks.MULTI_READER.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.security.SafeBlockEntity>> SAFE = be("safe", fr.wecraft.rebirth.security.SafeBlockEntity::new,
+            () -> java.util.List.of(ModBlocks.SAFE.get(), ModBlocks.SAFE_BIOMETRIC.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.security.ThermiteChargeBlockEntity>> THERMITE = be("thermite_charge", fr.wecraft.rebirth.security.ThermiteChargeBlockEntity::new,
+            () -> java.util.List.of(ModBlocks.THERMITE_CHARGE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.shield.ForceFieldGeneratorBlockEntity>> FORCE_FIELD_GENERATOR = be("force_field_generator", fr.wecraft.rebirth.shield.ForceFieldGeneratorBlockEntity::new, () -> java.util.List.of(ModBlocks.FORCE_FIELD_GENERATOR.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.power.FeConverterBlockEntity>> FE_CONVERTER = be("fe_converter", fr.wecraft.rebirth.power.FeConverterBlockEntity::new, () -> java.util.List.of(ModBlocks.FE_CONVERTER.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.GiantPartBlockEntity>> GIANT_PART = be("giant_part", fr.wecraft.rebirth.giant.GiantPartBlockEntity::new, () -> java.util.List.of(ModBlocks.GIANT_PART.get()));

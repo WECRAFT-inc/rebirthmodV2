@@ -17,6 +17,13 @@ public class IntrusionKitItem extends Item {
 
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
+        if (ctx.getLevel() instanceof net.minecraft.server.level.ServerLevel sl && fr.wecraft.rebirth.security.LockHack.hackable(sl, ctx.getClickedPos())) {
+            if (ctx.getPlayer() instanceof ServerPlayer p) fr.wecraft.rebirth.security.LockHack.start(p, ctx.getClickedPos());
+            return InteractionResult.CONSUME;
+        }
+        if (ctx.getLevel().isClientSide && ctx.getLevel().getBlockEntity(ctx.getClickedPos()) != null
+                && (ctx.getLevel().getBlockEntity(ctx.getClickedPos()) instanceof fr.wecraft.rebirth.security.Lockable
+                    || ctx.getLevel().getBlockEntity(ctx.getClickedPos()) instanceof fr.wecraft.rebirth.door.reader.CardReaderBlockEntity)) return InteractionResult.SUCCESS;
         if (ctx.getLevel().getBlockState(ctx.getClickedPos()).getBlock() instanceof fr.wecraft.rebirth.camera.CameraBlock) {
             if (ctx.getLevel().isClientSide) return InteractionResult.SUCCESS;
             if (ctx.getPlayer() instanceof ServerPlayer p) fr.wecraft.rebirth.camera.CameraHack.start(p, ctx.getClickedPos());
@@ -41,6 +48,7 @@ public class IntrusionKitItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.literal("Clic droit sur un ordinateur de bord, puis restez à côté.").withStyle(ChatFormatting.GRAY));
         lines.add(Component.literal("Sur une caméra : détourne son flux vers votre puce.").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.literal("Sur un lecteur, un pavé ou un coffre : piratage (mini-jeu, restez à côté).").withStyle(ChatFormatting.GRAY));
         lines.add(Component.literal("Accroupi, clic droit en l'air : brouille les communications 3 minutes.").withStyle(ChatFormatting.GRAY));
         lines.add(Component.literal("L'ordinateur peut vous repérer avant la fin.").withStyle(ChatFormatting.DARK_RED));
     }

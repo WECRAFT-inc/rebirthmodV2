@@ -84,6 +84,7 @@ public class RebirthClient {
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(fr.wecraft.rebirth.registry.ModEntities.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
             e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.HOLO_TABLE.get(), HoloTableRenderer::new);
+            e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.SECURITY_READER.get(), fr.wecraft.rebirth.client.security.SecurityReaderRenderer::new);
         });
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(fr.wecraft.rebirth.registry.ModEntities.CORPSE.get(), fr.wecraft.rebirth.client.coroner.CorpseRenderer::new));

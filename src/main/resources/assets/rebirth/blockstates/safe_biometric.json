@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/safe_biometric"
+  },
+  "facing=east": {
+   "model": "rebirth:block/safe_biometric",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/safe_biometric",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/safe_biometric",
+   "y": 270
+  }
+ }
+}

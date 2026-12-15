@@ -130,6 +130,19 @@ public final class ModBlocks {
     private static BlockBehaviour.Properties device() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 6f).sound(SoundType.METAL).noOcclusion();
     }
+    // Sécurité : lecteurs électroniques, coffres-forts, thermite
+    public static final DeferredBlock<fr.wecraft.rebirth.security.SecurityReaderBlock> KEYPAD = BLOCKS.register("keypad",
+            () -> new fr.wecraft.rebirth.security.SecurityReaderBlock(device().noCollission().strength(3f, 1200f), fr.wecraft.rebirth.security.SecurityReaderBlock.Kind.KEYPAD));
+    public static final DeferredBlock<fr.wecraft.rebirth.security.SecurityReaderBlock> BIOMETRIC_READER = BLOCKS.register("biometric_reader",
+            () -> new fr.wecraft.rebirth.security.SecurityReaderBlock(device().noCollission().strength(3f, 1200f), fr.wecraft.rebirth.security.SecurityReaderBlock.Kind.BIOMETRIC));
+    public static final DeferredBlock<fr.wecraft.rebirth.security.SecurityReaderBlock> MULTI_READER = BLOCKS.register("multi_reader",
+            () -> new fr.wecraft.rebirth.security.SecurityReaderBlock(device().noCollission().strength(3f, 1200f), fr.wecraft.rebirth.security.SecurityReaderBlock.Kind.MULTI));
+    public static final DeferredBlock<fr.wecraft.rebirth.security.SafeBlock> SAFE = BLOCKS.register("safe",
+            () -> new fr.wecraft.rebirth.security.SafeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(25f, 1200f).sound(SoundType.NETHERITE_BLOCK).noOcclusion().requiresCorrectToolForDrops(), false));
+    public static final DeferredBlock<fr.wecraft.rebirth.security.SafeBlock> SAFE_BIOMETRIC = BLOCKS.register("safe_biometric",
+            () -> new fr.wecraft.rebirth.security.SafeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(25f, 1200f).sound(SoundType.NETHERITE_BLOCK).noOcclusion().requiresCorrectToolForDrops(), true));
+    public static final DeferredBlock<fr.wecraft.rebirth.security.ThermiteChargeBlock> THERMITE_CHARGE = BLOCKS.register("thermite_charge",
+            () -> new fr.wecraft.rebirth.security.ThermiteChargeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.5f).noCollission().noOcclusion().lightLevel(s -> 12)));
     public static final DeferredBlock<fr.wecraft.rebirth.chip.ShipLightBlock> SHIP_LIGHT = BLOCKS.register("ship_light",
             () -> new fr.wecraft.rebirth.chip.ShipLightBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0f, 4f).sound(SoundType.GLASS).noOcclusion()
                     .lightLevel(s -> s.getValue(fr.wecraft.rebirth.chip.ShipLightBlock.AMBIANCE).light)));

@@ -606,5 +606,19 @@
   "item.rebirth.bridge_comms_wide": "Bureau des communications (double)",
   "item.rebirth.bridge_tactical_wide": "Bureau d'alerte (double)",
   "subtitles.rebirth.ntm_door": "Une porte manœuvre",
-  "item.rebirth.door_tool": "Tournevis de configuration"
+  "item.rebirth.door_tool": "Tournevis de configuration",
+  "block.rebirth.keypad": "Pavé à code",
+  "item.rebirth.keypad": "Pavé à code",
+  "block.rebirth.biometric_reader": "Lecteur biométrique",
+  "item.rebirth.biometric_reader": "Lecteur biométrique",
+  "block.rebirth.multi_reader": "Lecteur polyvalent",
+  "item.rebirth.multi_reader": "Lecteur polyvalent",
+  "block.rebirth.safe": "Coffre-fort",
+  "item.rebirth.safe": "Coffre-fort",
+  "block.rebirth.safe_biometric": "Coffre-fort biométrique",
+  "item.rebirth.safe_biometric": "Coffre-fort biométrique",
+  "block.rebirth.thermite_charge": "Charge de thermite",
+  "item.rebirth.thermite_charge": "Charge de thermite",
+  "block.rebirth.motion_module": "Module détecteur de mouvement",
+  "item.rebirth.motion_module": "Module détecteur de mouvement"
 }

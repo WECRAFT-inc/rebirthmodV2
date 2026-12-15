@@ -606,5 +606,19 @@
   "item.rebirth.bridge_comms_wide": "Comms desk (double)",
   "item.rebirth.bridge_tactical_wide": "Tactical desk (double)",
   "subtitles.rebirth.ntm_door": "Door moves",
-  "item.rebirth.door_tool": "Configuration screwdriver"
+  "item.rebirth.door_tool": "Configuration screwdriver",
+  "block.rebirth.keypad": "Keypad",
+  "item.rebirth.keypad": "Keypad",
+  "block.rebirth.biometric_reader": "Biometric reader",
+  "item.rebirth.biometric_reader": "Biometric reader",
+  "block.rebirth.multi_reader": "Multi-mode reader",
+  "item.rebirth.multi_reader": "Multi-mode reader",
+  "block.rebirth.safe": "Safe",
+  "item.rebirth.safe": "Safe",
+  "block.rebirth.safe_biometric": "Biometric safe",
+  "item.rebirth.safe_biometric": "Biometric safe",
+  "block.rebirth.thermite_charge": "Thermite charge",
+  "item.rebirth.thermite_charge": "Thermite charge",
+  "block.rebirth.motion_module": "Motion detector module",
+  "item.rebirth.motion_module": "Motion detector module"
 }

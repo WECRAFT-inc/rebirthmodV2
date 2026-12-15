@@ -61,6 +61,9 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.SHIP_LIGHT.get());
                 out.accept(ModItems.LIGHT_SWITCH.get());
                 out.accept(ModItems.CARD_READER_UNLINKED.get());
+                out.accept(ModItems.KEYPAD.get()); out.accept(ModItems.BIOMETRIC_READER.get()); out.accept(ModItems.MULTI_READER.get());
+                out.accept(ModItems.SAFE.get()); out.accept(ModItems.SAFE_BIOMETRIC.get());
+                out.accept(ModItems.MOTION_MODULE.get()); out.accept(ModItems.THERMITE_CHARGE.get());
                 out.accept(ModItems.CARD_READER_MANAGED.get());
                 out.accept(ModItems.ACCESS_CARD.get());
                 out.accept(ModItems.CARD_HOLDER.get());

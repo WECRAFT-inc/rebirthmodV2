@@ -87,6 +87,15 @@ public final class ModItems {
                     ITEMS.register("pressure_door_" + w + "x" + h, () -> new fr.wecraft.rebirth.door.PressureDoorItem(w, h, new Item.Properties().stacksTo(16))));
         }
     }
+    // Sécurité
+    public static final DeferredItem<BlockItem> KEYPAD = ITEMS.registerSimpleBlockItem("keypad", ModBlocks.KEYPAD);
+    public static final DeferredItem<BlockItem> BIOMETRIC_READER = ITEMS.registerSimpleBlockItem("biometric_reader", ModBlocks.BIOMETRIC_READER);
+    public static final DeferredItem<BlockItem> MULTI_READER = ITEMS.registerSimpleBlockItem("multi_reader", ModBlocks.MULTI_READER);
+    public static final DeferredItem<BlockItem> SAFE = ITEMS.registerSimpleBlockItem("safe", ModBlocks.SAFE);
+    public static final DeferredItem<BlockItem> SAFE_BIOMETRIC = ITEMS.registerSimpleBlockItem("safe_biometric", ModBlocks.SAFE_BIOMETRIC);
+    public static final DeferredItem<fr.wecraft.rebirth.security.ThermiteItem> THERMITE_CHARGE = ITEMS.register("thermite_charge",
+            () -> new fr.wecraft.rebirth.security.ThermiteItem(ModBlocks.THERMITE_CHARGE.get(), new Item.Properties()));
+    public static final DeferredItem<fr.wecraft.rebirth.security.MotionModuleItem> MOTION_MODULE = ITEMS.registerItem("motion_module", fr.wecraft.rebirth.security.MotionModuleItem::new);
     /** Tournevis de configuration des portes (styles et habillages). */
     public static final DeferredItem<fr.wecraft.rebirth.door.DoorToolItem> DOOR_TOOL = ITEMS.registerItem("door_tool", fr.wecraft.rebirth.door.DoorToolItem::new);
     public static final DeferredItem<BlockItem> SPEAKER = ITEMS.registerSimpleBlockItem("speaker", ModBlocks.SPEAKER);
