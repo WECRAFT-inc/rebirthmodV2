@@ -40,6 +40,7 @@ public final class ClientIdentity {
         switch (kind) {
             case "menu" -> mc.setScreen(new MenuScreen(o));
             case "alarms" -> mc.setScreen(new fr.wecraft.rebirth.client.sound.AlarmVolumeScreen(null));
+            case "idsheet" -> mc.setScreen(new IdentitySheetScreen(o));
             case "menu-refresh" -> { if (mc.screen instanceof MenuScreen m) m.refresh(o); }
             case "admin" -> { if (mc.screen instanceof AdminScreen a) a.refresh(o); else mc.setScreen(new AdminScreen(o)); }
             default -> {}

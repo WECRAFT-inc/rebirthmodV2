@@ -1,0 +1,27 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/thermite_charge"
+  },
+  "facing=east": {
+   "model": "rebirth:block/thermite_charge",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/thermite_charge",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/thermite_charge",
+   "y": 270
+  },
+  "facing=up": {
+   "model": "rebirth:block/thermite_charge",
+   "x": 270
+  },
+  "facing=down": {
+   "model": "rebirth:block/thermite_charge",
+   "x": 90
+  }
+ }
+}

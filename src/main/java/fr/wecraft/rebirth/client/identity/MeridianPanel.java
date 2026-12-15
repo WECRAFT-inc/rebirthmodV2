@@ -17,8 +17,8 @@ import net.minecraft.util.FormattedCharSequence;
  * Fenêtres en jeu au style des consoles du Meridian : panneau sombre à liseré, bandeau de titre, coins cyan,
  * boutons plats à bordure colorée, champs de saisie encadrés, étiquettes espacées en capitales.
  */
-abstract class MeridianPanel extends Screen {
-    static final int BG = 0xF2071319, BG2 = 0xFF0B1E27, CARD = 0x8C030A0E, LINE = 0xFF22505E, LINE2 = 0xFF2E6A7A,
+public abstract class MeridianPanel extends Screen {
+    public static final int BG = 0xF2071319, BG2 = 0xFF0B1E27, CARD = 0x8C030A0E, LINE = 0xFF22505E, LINE2 = 0xFF2E6A7A,
             CY = 0xFF62E6F2, CY2 = 0xFF2FB3C2, TX = 0xFFD3EBEF, MU = 0xFF7F9FA9, DIM = 0xFF4F6B74,
             AMB = 0xFFF5A83A, RED = 0xFFFF5266, OK = 0xFF43D9A8, VIO = 0xFFA88DFF;
     protected int pw = 360, ph = 240, px, py;
@@ -27,7 +27,7 @@ abstract class MeridianPanel extends Screen {
     private final List<int[]> frames = new ArrayList<>();
     private final List<EditBox> fields = new ArrayList<>();
 
-    MeridianPanel(String title) { super(Component.literal(title)); }
+    protected MeridianPanel(String title) { super(Component.literal(title)); }
 
     @Override
     protected void init() {
@@ -72,25 +72,25 @@ abstract class MeridianPanel extends Screen {
 
     /* ------------------------------------------------------------------ dessin */
 
-    static void border(GuiGraphics g, int x, int y, int w, int h, int c) {
+    public static void border(GuiGraphics g, int x, int y, int w, int h, int c) {
         g.fill(x, y, x + w, y + 1, c); g.fill(x, y + h - 1, x + w, y + h, c);
         g.fill(x, y, x + 1, y + h, c); g.fill(x + w - 1, y, x + w, y + h, c);
     }
 
     /** Carte : fond sombre et liseré, avec étiquette facultative. */
-    void card(GuiGraphics g, int x, int y, int w, int h, String label) {
+    protected void card(GuiGraphics g, int x, int y, int w, int h, String label) {
         g.fill(x, y, x + w, y + h, CARD);
         border(g, x, y, w, h, LINE);
         if (label != null && !label.isEmpty()) label(g, label, x + 8, y + 6);
     }
 
     /** Étiquette de section : petites capitales espacées, avec un trait cyan. */
-    void label(GuiGraphics g, String s, int x, int y) {
+    protected void label(GuiGraphics g, String s, int x, int y) {
         g.fill(x, y + 2, x + 2, y + 7, CY2);
         spaced(g, s.toUpperCase(), x + 6, y, MU, 1);
     }
 
-    void spaced(GuiGraphics g, String s, int x, int y, int color, int gap) {
+    protected void spaced(GuiGraphics g, String s, int x, int y, int color, int gap) {
         for (int i = 0; i < s.length(); i++) {
             String ch = String.valueOf(s.charAt(i));
             g.drawString(font, ch, x, y, color, false);
@@ -98,14 +98,14 @@ abstract class MeridianPanel extends Screen {
         }
     }
 
-    int spacedWidth(String s, int gap) {
+    protected int spacedWidth(String s, int gap) {
         int w = 0;
         for (int i = 0; i < s.length(); i++) w += font.width(String.valueOf(s.charAt(i))) + gap;
         return w;
     }
 
     /** Pastille d'état : texte encadré de sa couleur. */
-    int pill(GuiGraphics g, String s, int x, int y, int color) {
+    protected int pill(GuiGraphics g, String s, int x, int y, int color) {
         String t = s.toUpperCase();
         int w = spacedWidth(t, 1) + 9;
         g.fill(x, y, x + w, y + 12, (color & 0x00FFFFFF) | 0x22000000);
@@ -115,12 +115,12 @@ abstract class MeridianPanel extends Screen {
     }
 
     /** Texte coupé à la largeur ; renvoie la ligne suivante. */
-    int text(GuiGraphics g, String s, int x, int y, int w, int color) {
+    protected int text(GuiGraphics g, String s, int x, int y, int w, int color) {
         for (FormattedCharSequence line : font.split(Component.literal(s), w)) { g.drawString(font, line, x, y, color, false); y += 10; }
         return y;
     }
 
-    String fit(String s, int w) {
+    protected String fit(String s, int w) {
         if (font.width(s) <= w) return s;
         while (s.length() > 1 && font.width(s + "…") > w) s = s.substring(0, s.length() - 1);
         return s + "…";
@@ -128,18 +128,18 @@ abstract class MeridianPanel extends Screen {
 
     /* ------------------------------------------------------------------ widgets */
 
-    enum Style { PRIMARY, SOLID, GHOST, WARN, DANGER, TAB }
+    public enum Style { PRIMARY, SOLID, GHOST, WARN, DANGER, TAB }
 
-    MButton button(String label, int x, int y, int w, Style style, Runnable press) {
+    protected MButton button(String label, int x, int y, int w, Style style, Runnable press) {
         return addRenderableWidget(new MButton(x, y, w, 20, label, style, press));
     }
 
-    MButton button(String label, int x, int y, int w, Runnable press) {
+    protected MButton button(String label, int x, int y, int w, Runnable press) {
         return button(label, x, y, w, Style.PRIMARY, press);
     }
 
     /** Champ de saisie encadré (le cadre est dessiné par le panneau). */
-    EditBox field(int x, int y, int w, String hint, int max) {
+    protected EditBox field(int x, int y, int w, String hint, int max) {
         EditBox e = new EditBox(font, x + 6, y + 6, w - 12, 10, Component.literal(hint));
         e.setBordered(false);
         e.setMaxLength(max);
@@ -151,19 +151,19 @@ abstract class MeridianPanel extends Screen {
     }
 
     /** Bouton plat du Meridian. */
-    static final class MButton extends AbstractButton {
+    public static final class MButton extends AbstractButton {
         private final Style style;
         private final Runnable press;
-        boolean selected;
-        String hint;
+        public boolean selected;
+        public String hint;
 
-        MButton(int x, int y, int w, int h, String label, Style style, Runnable press) {
+        public MButton(int x, int y, int w, int h, String label, Style style, Runnable press) {
             super(x, y, w, h, Component.literal(label));
             this.style = style;
             this.press = press;
         }
 
-        MButton selected(boolean s) { selected = s; return this; }
+        public MButton selected(boolean s) { selected = s; return this; }
 
         @Override
         public void onPress() { press.run(); }

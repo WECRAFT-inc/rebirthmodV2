@@ -6,8 +6,35 @@
       "bonus_rolls": 0,
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "rebirth:bridge_navigation"
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "rebirth:bridge_navigation_wide",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "rebirth:bridge_navigation",
+                  "properties": {
+                    "part": "main"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "rebirth:bridge_navigation",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "rebirth:bridge_navigation",
+                  "properties": {
+                    "part": "single"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

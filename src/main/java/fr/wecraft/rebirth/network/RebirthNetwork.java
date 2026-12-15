@@ -42,6 +42,12 @@ public final class RebirthNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.airlock.AirlockKitPayload.handle(payload, ctx.player())));
         registrar.playToClient(fr.wecraft.rebirth.nav.EntryPayload.TYPE, fr.wecraft.rebirth.nav.EntryPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.client.EntryCinematic.start(payload)));
+        registrar.playToClient(fr.wecraft.rebirth.identity.Corpulence.Payload.TYPE, fr.wecraft.rebirth.identity.Corpulence.Payload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> { fr.wecraft.rebirth.identity.Corpulence.CLIENT.clear(); fr.wecraft.rebirth.identity.Corpulence.CLIENT.putAll(payload.builds()); }));
+        registrar.playToClient(fr.wecraft.rebirth.security.SecurityPayloads.Open.TYPE, fr.wecraft.rebirth.security.SecurityPayloads.Open.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.securityOpen(payload)));
+        registrar.playToServer(fr.wecraft.rebirth.security.SecurityPayloads.Action.TYPE, fr.wecraft.rebirth.security.SecurityPayloads.Action.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.security.SecurityService.handle(payload, ctx.player())));
         registrar.playToClient(fr.wecraft.rebirth.shield.ShieldPayload.TYPE, fr.wecraft.rebirth.shield.ShieldPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.client.ShieldRenderer.update(payload)));
         registrar.playToClient(fr.wecraft.rebirth.nav.NavClock.Payload.TYPE, fr.wecraft.rebirth.nav.NavClock.Payload.CODEC,
@@ -137,6 +143,7 @@ public final class RebirthNetwork {
 
     /** Appels vers le client, isolés pour ne jamais charger de classe client sur un serveur dédié. */
     private static final class ClientHooks {
+        static void securityOpen(fr.wecraft.rebirth.security.SecurityPayloads.Open p) { fr.wecraft.rebirth.client.security.ClientSecurity.open(p); }
         static void suitState(fr.wecraft.rebirth.suit.SuitPayloads.State p) { fr.wecraft.rebirth.client.ClientSuit.state(p); }
         static void shipPose(fr.wecraft.rebirth.nav.ShipPosePayload p) { fr.wecraft.rebirth.client.ClientShipPose.update(p); }
         static void chipSync(fr.wecraft.rebirth.chip.ChipPayloads.Sync p) { fr.wecraft.rebirth.client.chip.ClientChip.onSync(p.json()); }

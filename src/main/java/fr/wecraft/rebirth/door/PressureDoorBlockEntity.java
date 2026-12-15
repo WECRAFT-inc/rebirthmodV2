@@ -103,8 +103,107 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
     /** Style d'habillage ; -1 = celui de la taille. */
     private int style = -1;
     public DoorStyle style() { return style < 0 ? DoorStyle.auto(w, h, doorId) : DoorStyle.byIndex(style); }
-    /** Passe au style suivant (clic accroupi d'un admin). */
-    public DoorStyle cycleStyle() { style = style().next(w, h).ordinal(); sync(); return style(); }
+    /** Module détecteur de mouvement monté sur la porte. */
+    private boolean motion;
+    private int motionIdle;
+    public boolean hasMotion() { return motion; }
+    public void setMotion(boolean m) { motion = m; motionIdle = 0; sync(); }
+
+    /** Thermite : verrous détruits, porte forcée ouverte. */
+    public void breach() {
+        locked = false;
+        lockdown = false;
+        setOpen(true);
+        sync();
+        Doors.changed();
+    }
+
+    /** La personne passerait-elle les lecteurs de cette porte ? (détecteur de mouvement) */
+    private boolean motionAllowed(ServerPlayer p) {
+        if (lockdown || locked) return false;
+        if (readers.isEmpty()) return Doors.canOpen(p, doorId);
+        for (net.minecraft.world.item.ItemStack st : p.getInventory().items) {
+            if (st.getItem() instanceof fr.wecraft.rebirth.door.reader.AccessCardItem && cardOk(fr.wecraft.rebirth.door.reader.AccessCardItem.id(st, p.getRandom()))) return true;
+            if (st.getItem() instanceof fr.wecraft.rebirth.door.reader.CardHolderItem)
+                for (String id : fr.wecraft.rebirth.door.reader.CardHolderItem.ids(st)) if (cardOk(id)) return true;
+        }
+        for (var e : readers.entrySet()) {
+            BlockPos rp = BlockPos.of(e.getKey());
+            if (e.getValue() && Doors.canOpen(p, doorId)) return true;
+            if (level != null && level.getBlockEntity(rp) instanceof fr.wecraft.rebirth.security.SecurityReaderBlockEntity r) {
+                var lk = r.lock();
+                long now = level.getGameTime();
+                if (lk.burnt || now < lk.bypassUntil) return true;
+                if (lk.has(fr.wecraft.rebirth.security.SecurityLock.BIO) && lk.bio.containsKey(p.getUUID())
+                        && (!lk.requireAll || lk.modes == fr.wecraft.rebirth.security.SecurityLock.BIO)) return true;
+            }
+        }
+        return false;
+    }
+
+    private void motionTick() {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel sl)) return;
+        AABB zone = box().inflate(normal.getAxis() == Direction.Axis.X ? 2.5 : 0.2, normal.getAxis() == Direction.Axis.Y ? 2.5 : 0.2, normal.getAxis() == Direction.Axis.Z ? 2.5 : 0.2);
+        boolean someone = false;
+        for (ServerPlayer p : sl.getEntitiesOfClass(ServerPlayer.class, zone, pl -> !pl.isSpectator()))
+            if (motionAllowed(p)) { someone = true; break; }
+        if (someone) { motionIdle = 0; if (!open) setOpen(true); }
+        else if (open && ++motionIdle >= 4) { motionIdle = 0; setOpen(false); }
+    }
+
+    /** Modèle 3D repris de NTM Doors (vide = habillage dessiné par le mod), et son habillage (couleur). */
+    private String ntm = "";
+    private int skin;
+    @org.jetbrains.annotations.Nullable
+    public NtmDoorData.Decl ntm() { return ntm.isEmpty() ? null : NtmDoorData.byId(ntm); }
+    public int skin() { return skin; }
+
+    /** Styles proposés pour cette taille : les nôtres, puis les modèles NTM de la même taille. */
+    public java.util.List<String> styleChoices() {
+        java.util.List<String> l = new java.util.ArrayList<>();
+        for (DoorStyle d : DoorStyle.values()) if (d.fits(w, h)) l.add(d.name());
+        for (NtmDoorData.Decl d : NtmDoorData.ALL) if (d.w() == w && d.h() == h) l.add("ntm:" + d.id());
+        return l;
+    }
+
+    public String styleKey() { return ntm.isEmpty() ? style().name() : "ntm:" + ntm; }
+
+    /** Libellé du style actuel (avec l'habillage pour les modèles NTM). */
+    public String styleLabel() {
+        NtmDoorData.Decl d = ntm();
+        if (d != null) return d.name() + (d.skins().size() > 1 ? " — habillage " + (skin + 1) + "/" + d.skins().size() : "");
+        return style().label;
+    }
+
+    /** Applique un style par sa clé (« COURSIVE », « ntm:vault_door »). */
+    public void applyStyle(String key) {
+        if (key.startsWith("ntm:")) {
+            NtmDoorData.Decl d = NtmDoorData.byId(key.substring(4));
+            if (d == null) return;
+            ntm = d.id(); skin = 0;
+        } else {
+            try { style = DoorStyle.valueOf(key).ordinal(); ntm = ""; } catch (IllegalArgumentException ignored) { return; }
+        }
+        sync();
+    }
+
+    /** Outil de configuration : style suivant (ou précédent) parmi ceux de la taille. */
+    public String cycleStyle(int dir) {
+        java.util.List<String> l = styleChoices();
+        if (l.isEmpty()) return styleLabel();
+        int i = l.indexOf(styleKey());
+        applyStyle(l.get(Math.floorMod((i < 0 ? -1 : i) + dir, l.size())));
+        return styleLabel();
+    }
+
+    /** Outil de configuration : habillage suivant (modèles NTM à plusieurs couleurs). */
+    public String cycleSkin() {
+        NtmDoorData.Decl d = ntm();
+        if (d == null || d.skins().size() < 2) return styleLabel();
+        skin = (skin + 1) % d.skins().size();
+        sync();
+        return styleLabel();
+    }
 
     public float progress(float partial) {
         return prevProgress + (progress - prevProgress) * partial;
@@ -121,7 +220,37 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
 
     /** Durée de l'animation (ticks) : plus la porte est grande, plus elle est lente. */
     private int duration() {
+        NtmDoorData.Decl d = ntm();
+        if (d != null) return Math.max(4, open ? d.openTicks() : d.closeTicks());
         return 14 + 3 * Math.max(w, h);
+    }
+
+    /** Son d'un modèle NTM (enregistré « rebirth:ntm.<nom> »). */
+    private void ntmSound(String name) {
+        if (level == null || level.isClientSide) return;
+        NtmDoorData.Decl d = ntm();
+        var ev = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(fr.wecraft.rebirth.RebirthMod.id("ntm." + name));
+        if (ev == null) return;
+        Vec3 c = box().getCenter();
+        level.playSound(null, c.x, c.y, c.z, ev, SoundSource.BLOCKS, 1.6f * (d != null ? d.volume() : 1f), 1f);
+    }
+
+    /** Sons de fin de course et sons programmés des modèles NTM. */
+    private void ntmTickSounds(float before, float after) {
+        NtmDoorData.Decl d = ntm();
+        if (d == null) return;
+        int ticks = duration();
+        for (NtmDoorData.Cue cue : d.cues()) {
+            if (open ? !cue.onOpen() : !cue.onClose()) continue;
+            float at = cue.tick() / (float) ticks;
+            float a = open ? before : 1 - before, b = open ? after : 1 - after;
+            if (a < at && b >= at && cue.sound() != null) ntmSound(cue.sound());
+        }
+        boolean ended = open ? after >= 1 && before < 1 : after <= 0 && before > 0;
+        if (ended) {
+            String[] ss = open ? d.openSounds() : d.closeSounds();
+            if (ss[2] != null) ntmSound(ss[2]);
+        }
     }
 
     /** Le son des grandes portes s'arrête quand les panneaux sont en butée. */
@@ -207,11 +336,17 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         // Les portes marchent même sans électricité (secours mécanique) : pas de refus faute de courant.
         open = want;
         Level lvl = level;
-        if (lvl != null) {
+        NtmDoorData.Decl nd = ntm();
+        if (lvl != null && nd != null) {
+            // sons du modèle : début (ou boucle) au départ, fin en butée (voir tick)
+            String[] ss = want ? nd.openSounds() : nd.closeSounds();
+            String first = ss[0] != null ? ss[0] : ss[1];
+            if (first != null) ntmSound(first);
+        } else if (lvl != null) {
             Vec3 c = box().getCenter();
             if (isBig()) lvl.playSound(null, c.x, c.y, c.z, ModSounds.BIG_DOOR.get(), SoundSource.BLOCKS, 2.5f, 1f);
-            else lvl.playSound(null, c.x, c.y, c.z, want ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.7f, 0.7f);
-            lvl.playSound(null, c.x, c.y, c.z, want ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.6f, 0.6f);
+            else lvl.playSound(null, c.x, c.y, c.z, want ? ModSounds.DOOR_SLIDE_OPEN.get() : ModSounds.DOOR_SLIDE_CLOSE.get(), SoundSource.BLOCKS, 0.7f, 0.7f);
+            lvl.playSound(null, c.x, c.y, c.z, want ? ModSounds.DOOR_OPEN.get() : ModSounds.DOOR_CLOSE.get(), SoundSource.BLOCKS, 0.6f, 0.6f);
         }
         sync();
         Doors.changed();
@@ -252,6 +387,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         if (!be.isController()) return;
         be.prevProgress = be.progress;
         float step = 1f / be.duration();
+        float before = be.progress;
         if (be.open && be.progress < 1) {
             be.progress = Math.min(1, be.progress + step);
             if (be.progress >= 1) be.stopBigSound();
@@ -270,6 +406,8 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
             }
         }
         if (!be.open && be.progress == 0 && state.getValue(PressureDoorBlock.OPEN)) be.setPartsOpen(false);
+        if (before != be.progress) be.ntmTickSounds(before, be.progress);
+        if (be.motion && level.getGameTime() % 5 == 0) be.motionTick();
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, PressureDoorBlockEntity be) {
@@ -320,6 +458,8 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         tag.putBoolean("lockdown", lockdown);
         tag.putFloat("progress", progress);
         if (style >= 0) tag.putInt("style", style);
+        if (!ntm.isEmpty()) { tag.putString("ntm", ntm); tag.putInt("skin", skin); }
+        if (motion) tag.putBoolean("motion", true);
         if (!gate.isEmpty()) tag.putString("gate", gate);
         if (!cards.isEmpty()) {
             net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
@@ -348,6 +488,9 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         locked = tag.getBoolean("locked");
         lockdown = tag.getBoolean("lockdown");
         style = tag.contains("style") ? tag.getInt("style") : -1;
+        ntm = tag.getString("ntm");
+        motion = tag.getBoolean("motion");
+        skin = tag.getInt("skin");
         gate = tag.getString("gate");
         cards.clear();
         for (var c : tag.getList("cards", 8)) cards.add(c.getAsString());

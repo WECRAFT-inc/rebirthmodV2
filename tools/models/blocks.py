@@ -1464,6 +1464,60 @@ def sheet(specs, path, size=300):
         out.paste(render(j, tex, 35, 28, size), ((i % cols) * size, (i // cols) * size))
     out.save(path)
 
+# =========================================================================== sécurité
+def _safe(s, bio):
+    """Coffre-fort : caisson d'acier sombre à arêtes renforcées, porte épaisse en relief, charnières massives, volant
+    à trois branches, pavé (ou plaque de lecture de main) éclairé, pieds et plaque d'identification."""
+    g = s.g
+    BODY = Mat(RAMPS["gunmetal"], "metal", name="acier")
+    g.cube("socle", (1, 0, 1), (15, 1, 15), DARKER)
+    c = g.cube("caisson", (1.5, 1, 1.5), (14.5, 15, 14.5), BODY)
+    c.decal(["east", "west", "up"], "panel", rect=(1, 1, -1, -1), inset=True, screws=True)
+    for i, (x, z) in enumerate(((1.2, 1.2), (13.6, 1.2), (1.2, 13.6), (13.6, 13.6))):
+        g.cube(f"arete_{i}", (x, 1, z), (x + 1.2, 15, z + 1.2), DARK, texkey="arete")
+    d = g.cube("porte", (2.5, 2, 0.6), (13.5, 14, 1.5), Mat(RAMPS["steel_cool"], "metal"))
+    d.decal("north", "panel", rect=(1, 1, -1, -1), inset=True, screws=True)
+    for i, y in enumerate((3.5, 10.5)):
+        g.cube(f"charniere_{i}", (12.8, y, 0.2), (14.2, y + 2, 1.6), DARKER, texkey="charniere")
+    # volant
+    g.cube("moyeu", (6.6, 6.6, 0), (8.4, 8.4, 0.6), Mat(RAMPS["chrome"], "metal"))
+    for i, rot in enumerate((0, 45, -45)):
+        g.cube(f"branche_{i}", (7.2, 4.4, 0.1), (7.8, 10.6, 0.5), Mat(RAMPS["chrome"], "metal"), texkey="branche", rotation=(0, 0, rot if rot else 0), origin=(7.5, 7.5, 0.3))
+    g.cube("branche_h", (4.4, 7.2, 0.1), (10.6, 7.8, 0.5), Mat(RAMPS["chrome"], "metal"), texkey="branche")
+    if bio:
+        g.cube("plaque", (3.5, 9.5, 0.2), (6.5, 13, 0.6), DARKER)
+        g.cube("glow_main", (3.9, 9.9, 0.1), (6.1, 12.6, 0.2), GLOWM("cyan_glow"), faces=("north",))
+    else:
+        k = g.cube("pave", (3.5, 9.5, 0.2), (6.5, 13, 0.6), DARKER)
+        k.decal("north", "pixels", rect=(0, 0, 3, 3), rows=["k.k", ".k.", "k.k"], palette={"k": RAMPS["steel_cool"][4]})
+        g.cube("glow_ecran", (3.9, 12.2, 0.1), (6.1, 12.8, 0.2), GLOWM("green_glow"), faces=("north",))
+    g.cube("plaque_id", (8.5, 3, 0.4), (11.5, 4.4, 0.6), Mat(RAMPS["hazard_yellow"], "painted", wear=0.2, under=RAMPS["dark_metal"]))
+    s.particle = "rebirth:block/machine_side"
+    return s
+
+
+@recipe("safe")
+def _(n): return _safe(Spec(n), False)
+
+
+@recipe("safe_biometric")
+def _(n): return _safe(Spec(n), True)
+
+
+@recipe("thermite_charge")
+def _(n):
+    """Charge de thermite collée (face nord = côté libre, dos contre la cible au sud) : brique grise ficelée,
+    allumeur rouge et minuterie lumineuse."""
+    s = Spec(n); g = s.g
+    g.cube("brique", (4.5, 4.5, 13), (11.5, 11.5, 16), Mat(RAMPS["concrete"] if "concrete" in RAMPS else RAMPS["steel_cool"], "painted", wear=0.2, under=RAMPS["dark_metal"]))
+    for i, y in enumerate((5.5, 9.5)):
+        g.cube(f"sangle_{i}", (4.3, y, 12.8), (11.7, y + 1, 16), Mat(RAMPS["hazard_yellow"], "plastic"), texkey="sangle")
+    g.cube("allumeur", (6.5, 6.5, 12), (9.5, 9.5, 13), Mat(RAMPS["red_paint"], "plastic"))
+    g.cube("glow_minuterie", (7, 7.6, 11.9), (9, 8.4, 12), GLOWM("red_glow"), faces=("north",))
+    s.particle = "rebirth:block/machine_side"
+    return s
+
+
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     names = args or list(RECIPES)

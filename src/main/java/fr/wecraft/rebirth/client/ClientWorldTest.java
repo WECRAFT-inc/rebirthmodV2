@@ -209,7 +209,22 @@ public final class ClientWorldTest {
             case 644 -> EntryCinematic.start(new fr.wecraft.rebirth.nav.EntryPayload("Mars", 0xd08a5a, false, 140));
             case 724 -> capture(mc, "23_entry_heat");
             case 850 -> capture(mc, "24_entry_open");
-            case 853 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
+            case 852 -> mc.setScreen(new fr.wecraft.rebirth.client.identity.IdentitySheetScreen(com.google.gson.JsonParser.parseString(
+                    "{\"first\":\"Ada\",\"last\":\"Okafor\",\"minCm\":150,\"maxCm\":200,\"minAge\":18,\"maxAge\":80}").getAsJsonObject()));
+            case 856 -> capture(mc, "25_idsheet");
+            case 858 -> {
+                net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+                t.putString("first", "Ada"); t.putString("last", "Okafor"); t.putString("sex", "F"); t.putInt("age", 34);
+                t.putInt("height", 168); t.putInt("build", 0); t.putString("place", "Station Hélios"); t.putInt("number", 230588);
+                t.putString("issued", "2026-12-15");
+                if (mc.player != null) t.putUUID("owner", mc.player.getUUID());
+                mc.setScreen(new fr.wecraft.rebirth.client.identity.IdCardScreen(t));
+            }
+            case 861 -> capture(mc, "26_idcard");
+            case 862 -> mc.setScreen(new fr.wecraft.rebirth.client.security.HackScreen(net.minecraft.core.BlockPos.ZERO, com.google.gson.JsonParser.parseString(
+                    "{\"seconds\":30,\"level\":2,\"seed\":7,\"title\":\"Coffre-fort\"}").getAsJsonObject()));
+            case 865 -> { capture(mc, "27_hack"); mc.setScreen(null); }
+            case 868 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
             case 960 -> capture(mc, "19_airlock_late");
             case 970 -> server.execute(() -> buildLightScene(server));
             case 1100 -> capture(mc, "20_rt_scene");
@@ -284,6 +299,23 @@ public final class ClientWorldTest {
         lvl.setBlock(new net.minecraft.core.BlockPos(904, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
         fr.wecraft.rebirth.door.Doors.placeForTest(lvl, new net.minecraft.core.BlockPos(904, y, z), 1, 1,
                 net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP);
+        // Modèles 3D repris de NTM Doors : confinement 3×3 (fermé) et porte de bureau 1×2 (ouverte)
+        for (int x = 893; x <= 895; x++) for (int yy = y; yy <= y + 2; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        fr.wecraft.rebirth.door.Doors.placeForTest(lvl, new net.minecraft.core.BlockPos(893, y, z), 3, 3,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP).applyStyle("ntm:qe_containment");
+        for (int yy = y; yy <= y + 1; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(906, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        var office = fr.wecraft.rebirth.door.Doors.placeForTest(lvl, new net.minecraft.core.BlockPos(906, y, z), 1, 2,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP);
+        office.applyStyle("ntm:office_door_2");
+        office.setOpen(true);
+        // Fenêtres (dans le champ de la vue des portes) : hexagonale 3×3 au-dessus de la grande porte, à croisillons 2×2 rideau baissé
+        for (int x = 898; x <= 900; x++) for (int yy = y + 3; yy <= y + 5; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        for (int x = 902; x <= 903; x++) for (int yy = y; yy <= y + 1; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        fr.wecraft.rebirth.window.WindowItem.place(lvl, new net.minecraft.core.BlockPos(898, y + 3, z), 3, 3,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP, "HEXAGONE");
+        var win = fr.wecraft.rebirth.window.WindowItem.place(lvl, new net.minecraft.core.BlockPos(902, y, z), 2, 2,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP, "CROISILLON");
+        if (win != null) win.setOpen(false);
         ServerPlayer pl = server.getPlayerList().getPlayers().get(0);
         pl.teleportTo(lvl, 900.0, y, z + 7.5, 180.0F, 5.0F);
     }
@@ -402,7 +434,7 @@ public final class ClientWorldTest {
             }
             double luminance = count == 0 ? 0 : sum / (double) count;
             boolean mustBeLit = !name.startsWith("2_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
-                    && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry");
+                    && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack");
             if (mustBeLit && luminance < 25) {
                 RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL view {} trop sombre (luminosité {})", name, Math.round(luminance));
             } else {

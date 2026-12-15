@@ -243,6 +243,7 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
 - **Entrée atmosphérique** : une navette qui plonge vers une planète chauffe 3 s avant de basculer ; les gens à bord voient la cinématique (plasma, tremblement, éclair, atmosphère qui s'ouvre).
 - **Bouclier** : le générateur de champ de force (220 kW) tient un bouclier hexagonal autour du Meridian ; il arrête les projectiles, s'use aux impacts et s'effondre 20 s s'il est vidé. Il entoure tout le vaisseau construit (enveloppe apprise au chargement des tronçons) ; `/rebirth bouclier recalculer` la remesure, et une zone de vol réglée (`/rebirth nav vol zone`) a priorité.
 - **Se rendre près d'une planète** : `/rebirth nav tp <planète>` (op), au-dessus de l'atmosphère d'une planète du système en cours.
+- **Simuler une entrée ou une sortie** (assis dans un vaisseau Create) : `/rebirth nav simuler entree rethium` ou `entree planete` joue la descente (cinématique, avec ou sans Rethium) ; `/rebirth nav simuler sortie` la remontée.
 - **Temps des astres** : `/rebirth temps vitesse <facteur>` (op) accélère orbites, rotation et ciel des planètes (3600 = une heure par seconde, 0 = figé) ; `avance <heures>` fait un saut dans le temps ; `normal` remet l'horloge à la vitesse réelle.
 
 ### Passerelle
@@ -291,9 +292,38 @@ Le mod installe un pack de shaders **Rebirth** dans `shaderpacks/` : il se chois
 
 Jauges Rebirth à droite de la barre d'outils (faim, O₂ de combinaison, batterie, lifepack, ergol, souffle, armure), barre d'expérience retirée, barre d'outils qui se cache seule. `/interface` : déplacer jauges et panneau d'environnement, revenir aux jauges classiques, garder les inventaires classiques. Inventaire, établi, coffres et infobulles sont aux couleurs du vaisseau. Dans le vide, les sons deviennent sourds et ne portent plus : on n'entend que ce qu'on touche.
 
+### Systèmes de sécurité
+
+Pavés à code, lecteurs biométriques et lecteurs polyvalents verrouillent une porte comme un lecteur de carte (posés au mur à moins de 2 blocs, ils s'y lient) ; coffres-forts et coffres biométriques se verrouillent de la même façon.
+
+- **Propriétaire** : celui qui pose le dispositif. Accroupi + clic droit = réglages ; clic droit = s'identifier. Voyant vert, rouge, ou orange clignotant (bloqué).
+- **Pavé à code** : 4 à 8 chiffres sur le clavier affiché. 3 codes faux d'affilée = bloqué 30 s.
+- **Lecteur biométrique** : reconnaît la main, sans objet. Le propriétaire enregistre son empreinte ou celle d'une personne à moins de 8 blocs, et retire les empreintes de la liste.
+- **Lecteur polyvalent** : carte, code et biométrie activables séparément ; « un seul mode suffit » ou « tous exigés » (ex. carte + empreinte). Les cartes acceptées s'ajoutent en les tenant en main.
+- **Coffres** : 27 emplacements, code ou empreinte ; seuls le propriétaire et l'organisation les cassent.
+- **Forcer** (boîtier d'intrusion) : terminal en trois étapes (caler l'onde, reproduire une séquence, injecter au bon moment) puis injection à moins de 3,5 blocs : 25 s (pavé), 40 s (biométrique), 55 s (polyvalent), 50 à 75 s (coffre). Réussite : verrou contourné 60 s. Échec (3 erreurs, ou on s'éloigne) : bloqué 20 s et propriétaire prévenu.
+- **Charge thermique** : collée sur une porte, un coffre ou un lecteur, brûle 12 s. La porte reste ouverte hors service, le coffre s'ouvre à tous, le lecteur est détruit. « Réparer » dans les réglages remet en service.
+- **Détecteur de mouvement** : accroupi + clic droit sur une porte pour le monter ou le retirer. La porte s'ouvre devant toute personne autorisée (carte sur elle, empreinte, droits console) et se referme une seconde après son passage ; jamais en confinement.
+
+### Portes, fenêtres et tournevis
+
+- **Tournevis de configuration** : clic = style suivant, accroupi + clic = habillage suivant (portes NTM) ou style précédent. Remplace l'ancien clic accroupi main vide.
+- **23 portes animées reprises de NTM Doors** (coffre-fort 5×5, accès sécurisé, porte blindée coulissante 7×4, sas rond, porte coupe-feu, confinement, bureau…) avec leurs sons, dans le même système (étanchéité, lecteurs, console). Leurs sons suivent le volume des alarmes, ou leur propre volume (réglage du volume des alarmes).
+- **Fenêtres** : 20 tailles comme les portes, 15 styles (simple, croisillons, bandeau, hublot rond, hexagonale, octogonale, passerelle, blindée, laboratoire, serre, grande baie, industrielle, quartiers, meurtrière, alvéoles), étanches, rideau de lamelles intégré qui épouse la forme : clic droit, redstone ou interrupteur.
+
+### Sessions informatiques
+
+- Chaque poste (écran simple, double, quadruple, triple, mural, bureaux 2 et 3 places) est un terminal du serveur du vaisseau : on ouvre **sa** session avec son mot de passe (choisi à la première connexion), elle reste ouverte 5 min sur ce poste, « Fermer la session » la verrouille.
+- Ce qui est proposé dans l'ordinateur dépend du métier attribué par la console.
+- **Techniciens réseau** (et informaticiens, administrateurs système) : application « Annuaire réseau » (comptes et mots de passe) ; leur **clé réseau** ouvre la session de n'importe qui.
+
+### Fiche et carte d'identité
+
+À la première connexion, avant le nom RP : prénom, nom, sexe, âge (18-80), lieu de naissance, taille (150-200 cm) et corpulence (mince, normale, forte). Taille et corpulence changent vraiment la silhouette ; la fiche donne une carte d'identité à montrer.
+
 ### Volume des alarmes
 
-Chaque joueur règle le volume des alarmes, klaxons et sirènes du bord (50 % par défaut) : menu N › Aide › « Volume des alarmes… », ou `/alarmes`. Le réglage s'ouvre tout seul la première fois qu'un joueur choisit son nom RP.
+Chaque joueur règle le volume des alarmes, klaxons et sirènes du bord (50 % par défaut) : menu N › Aide › « Volume des alarmes… », ou `/alarmes`. Le réglage s'ouvre tout seul la première fois qu'un joueur choisit son nom RP. Les portes suivent ce volume, ou leur propre réglage.
 
 ### Gravité des entités
 

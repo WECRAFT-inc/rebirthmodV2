@@ -84,7 +84,7 @@ public class MeridianComputerBlock extends BaseEntityBlock {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
         if (player.isShiftKeyDown() && RfCompat.loaded() && RfCompat.openDesktop(sp, level, pos)) return InteractionResult.CONSUME;
-        ComputerService.open(sp, pos);
+        ComputerSessions.begin(sp, pos);
         return InteractionResult.CONSUME;
     }
 }

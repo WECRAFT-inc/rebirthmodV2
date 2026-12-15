@@ -52,20 +52,34 @@ public final class PlanetSkyRenderer {
         double time = fr.wecraft.rebirth.nav.NavClock.at(mc.level.getGameTime() + partial);
         double[] h = home.at(time);
         Vec3 here = new Vec3(h[0], h[1] + home.size() / 2.0, h[2]);
-        // rotation propre de la planète : le ciel défile en sens inverse
-        float skyTurn = (float) (-(time * home.spin() * 6.0) % 360.0);
         double D = Math.max(64, Math.min(600, mc.gameRenderer.getDepthFar() * 0.45));
         // de jour, les astres pâlissent dans le ciel
         float day = 1f - mc.level.getStarBrightness(partial) * 2f;
-        PoseStack pose = event.getPoseStack();
+        // Matrice de vue exacte de la caméra, une seule fois (la pile reçue la contenait déjà en partie : les astres
+        // montaient et descendaient avec le regard)
+        PoseStack pose = new PoseStack();
+        org.joml.Matrix4fStack mvs = RenderSystem.getModelViewStack();
+        mvs.pushMatrix();
+        mvs.set(event.getModelViewMatrix());
+        RenderSystem.applyModelViewMatrix();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         float fogStart = RenderSystem.getShaderFogStart(), fogEnd = RenderSystem.getShaderFogEnd();
         RenderSystem.setShaderFogStart(1.0e6f);
         RenderSystem.setShaderFogEnd(2.0e6f);
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(skyTurn));
         Vec3 sun = null;
         for (PlanetsPayload.Visual v : data.planets()) if ("star".equals(v.style())) { sun = new Vec3(v.x(), v.y(), v.z()); break; }
+        // Le ciel tourne comme celui du jeu (même axe, même vitesse que le soleil), et l'étoile du système est
+        // posée exactement sur le soleil : levers, couchers et planètes restent cohérents.
+        pose.mulPose(Axis.YP.rotationDegrees(-90f));
+        pose.mulPose(Axis.XP.rotationDegrees(mc.level.getTimeOfDay(partial) * 360f));
+        if (sun != null) {
+            Vec3 sd = sun.subtract(here);
+            if (sd.lengthSqr() > 1e-6) {
+                Vec3 n = sd.normalize();
+                pose.mulPose(new org.joml.Quaternionf().rotationTo((float) n.x, (float) n.y, (float) n.z, 0f, 1f, 0f));
+            }
+        }
         for (PlanetsPayload.Visual v : data.planets()) {
             if (v == home) continue;
             double[] q = v.at(time);
@@ -104,6 +118,9 @@ public final class PlanetSkyRenderer {
             }
         }
         pose.popPose();
+        buffers.endBatch();
+        mvs.popMatrix();
+        RenderSystem.applyModelViewMatrix();
         RenderSystem.setShaderFogStart(fogStart);
         RenderSystem.setShaderFogEnd(fogEnd);
     }

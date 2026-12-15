@@ -27,6 +27,8 @@ public final class AlarmVolume {
     private AlarmVolume() {}
 
     private static float volume = 0.5f;
+    /** Volume des portes : -1 = le même que les alarmes (par défaut), sinon réglé à part. */
+    private static float doors = -1f;
     private static boolean loaded;
 
     private static Path file() { return Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("rebirth-client.properties"); }
@@ -37,21 +39,40 @@ public final class AlarmVolume {
             try (Reader r = Files.newBufferedReader(file())) {
                 Properties p = new Properties(); p.load(r);
                 volume = Math.max(0, Math.min(1, Float.parseFloat(p.getProperty("alarmVolume", "0.5"))));
+                doors = Math.max(-1, Math.min(1, Float.parseFloat(p.getProperty("doorVolume", "-1"))));
             } catch (IOException | RuntimeException ignored) {}
         }
         return volume;
     }
 
+    /** Volume effectif des portes. */
+    public static float doors() { get(); return doors < 0 ? volume : doors; }
+    /** true si les portes suivent le volume des alarmes. */
+    public static boolean doorsLinked() { get(); return doors < 0; }
+
+    public static void setDoors(float v) { get(); doors = v < 0 ? -1f : Math.min(1, v); save(); }
+
     public static void set(float v) {
+        get();
         volume = Math.max(0, Math.min(1, v));
+        save();
+    }
+
+    private static void save() {
         loaded = true;
         try {
             Files.createDirectories(file().getParent());
             Properties p = new Properties();
             try (Reader r = Files.newBufferedReader(file())) { p.load(r); } catch (IOException ignored) {}
             p.setProperty("alarmVolume", String.valueOf(volume));
+            p.setProperty("doorVolume", String.valueOf(doors));
             try (Writer w = Files.newBufferedWriter(file())) { p.store(w, "Rebirth : réglages du joueur"); }
         } catch (IOException e) { RebirthMod.LOGGER.warn("Réglage du volume des alarmes non enregistré", e); }
+    }
+
+    /** Sons des portes du mod (portes dessinées, grandes portes, modèles NTM). */
+    public static boolean isDoor(ResourceLocation id) {
+        return id.getNamespace().equals(RebirthMod.MODID) && (id.getPath().startsWith("door.") || id.getPath().startsWith("ntm."));
     }
 
     /** Sons concernés : alarmes, klaxons, sirènes du mod. */
@@ -68,8 +89,10 @@ public final class AlarmVolume {
             s = s instanceof TickableSoundInstance t ? new TickScaled(t, m) : new Scaled(s, m);
             e.setSound(s);
         }
-        if (!isAlarm(s.getLocation())) return;
-        float v = get();
+        float v;
+        if (isDoor(s.getLocation())) v = doors();
+        else if (isAlarm(s.getLocation())) v = get();
+        else return;
         if (v <= 0.001f) { e.setSound(null); return; }
         if (v >= 0.999f) return;
         e.setSound(s instanceof TickableSoundInstance t ? new TickScaled(t, v) : new Scaled(s, v));

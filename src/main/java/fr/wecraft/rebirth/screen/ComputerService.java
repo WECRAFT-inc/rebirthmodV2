@@ -15,7 +15,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class ComputerService {
 
     public static boolean isComputer(Level level, BlockPos pos) {
-        return level.getBlockState(pos).getBlock() instanceof MeridianComputerBlock || RfCompat.isRfComputer(level.getBlockEntity(pos));
+        return level.getBlockState(pos).getBlock() instanceof MeridianComputerBlock || RfCompat.isRfComputer(level.getBlockEntity(pos))
+                || level.getBlockState(pos).getBlock() instanceof ComputerDeskBlock && level.getBlockState(pos).getValue(ComputerDeskBlock.SETUP).computer();
     }
 
     /** Clé de recopie de l'ordinateur en pos. */
@@ -25,6 +26,11 @@ public final class ComputerService {
     }
 
     public static void open(ServerPlayer player, BlockPos pos) {
+        openAs(player, pos, null, null);
+    }
+
+    /** Ouvre la console en tant que {@code as} (session ouverte), ou avec l'identité portée par le joueur. */
+    public static void openAs(ServerPlayer player, BlockPos pos, @javax.annotation.Nullable java.util.UUID as, @javax.annotation.Nullable String asName) {
         Level level = player.level();
         if (!isComputer(level, pos) || !fr.wecraft.rebirth.nav.SableCompat.near(player, pos, 10)) return;
         List<ScreenRelayBlockEntity> relays = Screens.relaysFor(level, pos);
@@ -37,12 +43,13 @@ public final class ComputerService {
             PacketDistributor.sendToPlayer(player, new ScreenPayloads.OpenComputer(pos, "", mode, page, text, relays.size(), screens));
             return;
         }
-        java.util.UUID who = fr.wecraft.rebirth.identity.Identity.shipIdentity(player);
+        java.util.UUID who = as != null ? as : fr.wecraft.rebirth.identity.Identity.shipIdentity(player);
         if (who == null && !player.hasPermissions(2)) {
             player.sendSystemMessage(net.minecraft.network.chat.Component.literal("[MERIDIAN] Aucune puce valide sur vous : accès refusé.").withStyle(net.minecraft.ChatFormatting.RED));
             return;
         }
-        link.requestConsoleUrl(who != null ? who : player.getUUID(), who != null ? fr.wecraft.rebirth.identity.Identity.shipName(player) : MeridianService.displayName(player), null, false).whenComplete((url, err) ->
+        String whoName = as != null && asName != null ? asName : who != null ? fr.wecraft.rebirth.identity.Identity.shipName(player) : MeridianService.displayName(player);
+        link.requestConsoleUrl(who != null ? who : player.getUUID(), whoName, null, false).whenComplete((url, err) ->
                 player.server.execute(() -> PacketDistributor.sendToPlayer(player,
                         new ScreenPayloads.OpenComputer(pos, err == null ? url + "&mirror=" + mirrorKey(level, pos) : "", mode, page, text, relays.size(), screens))));
     }

@@ -130,6 +130,26 @@ public final class ModBlocks {
     private static BlockBehaviour.Properties device() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 6f).sound(SoundType.METAL).noOcclusion();
     }
+    /** Fenêtres étanches multi-cases (vitre teintée, rideau intégré). */
+    public static final DeferredBlock<fr.wecraft.rebirth.window.WindowBlock> WINDOW = BLOCKS.register("window",
+            () -> new fr.wecraft.rebirth.window.WindowBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(4f, 20f).sound(SoundType.GLASS).noOcclusion()
+                    .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)));
+    /** Postes informatiques multi-blocs (bureaux et écrans repris de NTM Doors). */
+    public static final DeferredBlock<fr.wecraft.rebirth.screen.ComputerDeskBlock> COMPUTER_DESK = BLOCKS.register("computer_desk",
+            () -> new fr.wecraft.rebirth.screen.ComputerDeskBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(2f, 6f).sound(SoundType.WOOD).noOcclusion().noLootTable()));
+    // Sécurité : lecteurs électroniques, coffres-forts, thermite
+    public static final DeferredBlock<fr.wecraft.rebirth.security.SecurityReaderBlock> KEYPAD = BLOCKS.register("keypad",
+            () -> new fr.wecraft.rebirth.security.SecurityReaderBlock(device().noCollission().strength(3f, 1200f), fr.wecraft.rebirth.security.SecurityReaderBlock.Kind.KEYPAD));
+    public static final DeferredBlock<fr.wecraft.rebirth.security.SecurityReaderBlock> BIOMETRIC_READER = BLOCKS.register("biometric_reader",
+            () -> new fr.wecraft.rebirth.security.SecurityReaderBlock(device().noCollission().strength(3f, 1200f), fr.wecraft.rebirth.security.SecurityReaderBlock.Kind.BIOMETRIC));
+    public static final DeferredBlock<fr.wecraft.rebirth.security.SecurityReaderBlock> MULTI_READER = BLOCKS.register("multi_reader",
+            () -> new fr.wecraft.rebirth.security.SecurityReaderBlock(device().noCollission().strength(3f, 1200f), fr.wecraft.rebirth.security.SecurityReaderBlock.Kind.MULTI));
+    public static final DeferredBlock<fr.wecraft.rebirth.security.SafeBlock> SAFE = BLOCKS.register("safe",
+            () -> new fr.wecraft.rebirth.security.SafeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(25f, 1200f).sound(SoundType.NETHERITE_BLOCK).noOcclusion().requiresCorrectToolForDrops(), false));
+    public static final DeferredBlock<fr.wecraft.rebirth.security.SafeBlock> SAFE_BIOMETRIC = BLOCKS.register("safe_biometric",
+            () -> new fr.wecraft.rebirth.security.SafeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(25f, 1200f).sound(SoundType.NETHERITE_BLOCK).noOcclusion().requiresCorrectToolForDrops(), true));
+    public static final DeferredBlock<fr.wecraft.rebirth.security.ThermiteChargeBlock> THERMITE_CHARGE = BLOCKS.register("thermite_charge",
+            () -> new fr.wecraft.rebirth.security.ThermiteChargeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.5f).noCollission().noOcclusion().lightLevel(s -> 12)));
     public static final DeferredBlock<fr.wecraft.rebirth.chip.ShipLightBlock> SHIP_LIGHT = BLOCKS.register("ship_light",
             () -> new fr.wecraft.rebirth.chip.ShipLightBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0f, 4f).sound(SoundType.GLASS).noOcclusion()
                     .lightLevel(s -> s.getValue(fr.wecraft.rebirth.chip.ShipLightBlock.AMBIANCE).light)));

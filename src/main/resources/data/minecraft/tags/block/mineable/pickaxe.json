@@ -105,6 +105,12 @@
     "rebirth:bridge_command_chair",
     "rebirth:bridge_holotable",
     "rebirth:force_field_generator",
-    "rebirth:airlock_lift_deck"
+    "rebirth:airlock_lift_deck",
+    "rebirth:keypad",
+    "rebirth:biometric_reader",
+    "rebirth:multi_reader",
+    "rebirth:safe",
+    "rebirth:safe_biometric",
+    "rebirth:window"
   ]
 }

@@ -6,8 +6,35 @@
       "bonus_rolls": 0,
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "rebirth:bridge_engines"
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "rebirth:bridge_engines_wide",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "rebirth:bridge_engines",
+                  "properties": {
+                    "part": "main"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "rebirth:bridge_engines",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "rebirth:bridge_engines",
+                  "properties": {
+                    "part": "single"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

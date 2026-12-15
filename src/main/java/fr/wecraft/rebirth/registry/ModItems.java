@@ -21,6 +21,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BRIDGE_SENSORS = ITEMS.register("bridge_sensors", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_SENSORS.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> BRIDGE_COMMS = ITEMS.register("bridge_comms", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_COMMS.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> BRIDGE_TACTICAL = ITEMS.register("bridge_tactical", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_TACTICAL.get(), new Item.Properties()));
+    // Bureaux doubles (2 blocs)
+    public static final DeferredItem<BlockItem> BRIDGE_NAVIGATION_WIDE = ITEMS.register("bridge_navigation_wide", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.WideStationItem(ModBlocks.BRIDGE_NAVIGATION.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> BRIDGE_ENGINES_WIDE = ITEMS.register("bridge_engines_wide", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.WideStationItem(ModBlocks.BRIDGE_ENGINES.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> BRIDGE_SENSORS_WIDE = ITEMS.register("bridge_sensors_wide", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.WideStationItem(ModBlocks.BRIDGE_SENSORS.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> BRIDGE_COMMS_WIDE = ITEMS.register("bridge_comms_wide", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.WideStationItem(ModBlocks.BRIDGE_COMMS.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> BRIDGE_TACTICAL_WIDE = ITEMS.register("bridge_tactical_wide", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.WideStationItem(ModBlocks.BRIDGE_TACTICAL.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> BRIDGE_HOLOTABLE = ITEMS.register("bridge_holotable", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_HOLOTABLE.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> MERIDIAN_MODEL = ITEMS.registerSimpleBlockItem("meridian_model", ModBlocks.MERIDIAN_MODEL);
     public static final DeferredItem<BlockItem> AUTOPSY_TABLE = ITEMS.registerSimpleBlockItem("autopsy_table", ModBlocks.AUTOPSY_TABLE);
@@ -81,6 +87,44 @@ public final class ModItems {
                     ITEMS.register("pressure_door_" + w + "x" + h, () -> new fr.wecraft.rebirth.door.PressureDoorItem(w, h, new Item.Properties().stacksTo(16))));
         }
     }
+    // Fenêtres : mêmes tailles que les portes
+    static {
+        for (int[] sz : fr.wecraft.rebirth.door.DoorSizes.SIZES) {
+            final int w = sz[0], h = sz[1];
+            fr.wecraft.rebirth.window.WindowItem.ITEMS.put(w + "x" + h, ITEMS.register("window_" + w + "x" + h,
+                    () -> new fr.wecraft.rebirth.window.WindowItem(w, h, new Item.Properties().stacksTo(16))));
+        }
+    }
+    // Postes informatiques (NTM Doors)
+    public static final java.util.Map<fr.wecraft.rebirth.screen.ComputerDeskBlock.Setup, DeferredItem<fr.wecraft.rebirth.screen.ComputerDeskBlock.SetupItem>> COMPUTER_SETUPS = new java.util.EnumMap<>(fr.wecraft.rebirth.screen.ComputerDeskBlock.Setup.class);
+    static {
+        for (var st : fr.wecraft.rebirth.screen.ComputerDeskBlock.Setup.values())
+            COMPUTER_SETUPS.put(st, ITEMS.register("computer_" + st.getSerializedName(), () -> new fr.wecraft.rebirth.screen.ComputerDeskBlock.SetupItem(st, new Item.Properties())));
+    }
+    public static net.minecraft.world.item.Item computerSetup(fr.wecraft.rebirth.screen.ComputerDeskBlock.Setup s) {
+        var d = COMPUTER_SETUPS.get(s);
+        return d == null ? null : d.get();
+    }
+    /** Carte d'identité (registre du vaisseau) : clic droit pour la montrer. */
+    public static final DeferredItem<fr.wecraft.rebirth.identity.IdCardItem> ID_CARD = ITEMS.registerItem("id_card", fr.wecraft.rebirth.identity.IdCardItem::new);
+    /** Clé réseau des techniciens : ouvre la session informatique de n'importe qui. */
+    public static final DeferredItem<Item> NETWORK_KEY = ITEMS.registerItem("network_key", p -> new Item(p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)) {
+        @Override
+        public void appendHoverText(net.minecraft.world.item.ItemStack st, TooltipContext c, java.util.List<net.minecraft.network.chat.Component> tip, net.minecraft.world.item.TooltipFlag f) {
+            tip.add(net.minecraft.network.chat.Component.literal("Technicien réseau : ouvre la session de n'importe quel membre d'équipage sur un ordinateur.").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    });
+    // Sécurité
+    public static final DeferredItem<BlockItem> KEYPAD = ITEMS.registerSimpleBlockItem("keypad", ModBlocks.KEYPAD);
+    public static final DeferredItem<BlockItem> BIOMETRIC_READER = ITEMS.registerSimpleBlockItem("biometric_reader", ModBlocks.BIOMETRIC_READER);
+    public static final DeferredItem<BlockItem> MULTI_READER = ITEMS.registerSimpleBlockItem("multi_reader", ModBlocks.MULTI_READER);
+    public static final DeferredItem<BlockItem> SAFE = ITEMS.registerSimpleBlockItem("safe", ModBlocks.SAFE);
+    public static final DeferredItem<BlockItem> SAFE_BIOMETRIC = ITEMS.registerSimpleBlockItem("safe_biometric", ModBlocks.SAFE_BIOMETRIC);
+    public static final DeferredItem<fr.wecraft.rebirth.security.ThermiteItem> THERMITE_CHARGE = ITEMS.register("thermite_charge",
+            () -> new fr.wecraft.rebirth.security.ThermiteItem(ModBlocks.THERMITE_CHARGE.get(), new Item.Properties()));
+    public static final DeferredItem<fr.wecraft.rebirth.security.MotionModuleItem> MOTION_MODULE = ITEMS.registerItem("motion_module", fr.wecraft.rebirth.security.MotionModuleItem::new);
+    /** Tournevis de configuration des portes (styles et habillages). */
+    public static final DeferredItem<fr.wecraft.rebirth.door.DoorToolItem> DOOR_TOOL = ITEMS.registerItem("door_tool", fr.wecraft.rebirth.door.DoorToolItem::new);
     public static final DeferredItem<BlockItem> SPEAKER = ITEMS.registerSimpleBlockItem("speaker", ModBlocks.SPEAKER);
     public static final DeferredItem<BlockItem> FIRE_DETECTOR = ITEMS.registerSimpleBlockItem("fire_detector", ModBlocks.FIRE_DETECTOR);
     public static final DeferredItem<BlockItem> FIRE_SUPPRESSOR = ITEMS.registerSimpleBlockItem("fire_suppressor", ModBlocks.FIRE_SUPPRESSOR);

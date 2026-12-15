@@ -61,6 +61,10 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.SHIP_LIGHT.get());
                 out.accept(ModItems.LIGHT_SWITCH.get());
                 out.accept(ModItems.CARD_READER_UNLINKED.get());
+                out.accept(ModItems.KEYPAD.get()); out.accept(ModItems.BIOMETRIC_READER.get()); out.accept(ModItems.MULTI_READER.get());
+                out.accept(ModItems.SAFE.get()); out.accept(ModItems.SAFE_BIOMETRIC.get());
+                out.accept(ModItems.MOTION_MODULE.get()); out.accept(ModItems.THERMITE_CHARGE.get());
+                out.accept(ModItems.NETWORK_KEY.get());
                 out.accept(ModItems.CARD_READER_MANAGED.get());
                 out.accept(ModItems.ACCESS_CARD.get());
                 out.accept(ModItems.CARD_HOLDER.get());
@@ -75,6 +79,8 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.BRIDGE_COMMS.get());
                 out.accept(ModItems.BRIDGE_TACTICAL.get());
                 out.accept(ModItems.BRIDGE_HOLOTABLE.get());
+                out.accept(ModItems.BRIDGE_NAVIGATION_WIDE.get()); out.accept(ModItems.BRIDGE_ENGINES_WIDE.get()); out.accept(ModItems.BRIDGE_SENSORS_WIDE.get());
+                out.accept(ModItems.BRIDGE_COMMS_WIDE.get()); out.accept(ModItems.BRIDGE_TACTICAL_WIDE.get());
                 out.accept(ModItems.MORGUE.get());
                 out.accept(ModItems.AUTOPSY_TABLE.get());
                 out.accept(ModItems.BODY_BAG.get());
@@ -116,11 +122,53 @@ public final class ModCreativeTabs {
 
     private ModCreativeTabs() {}
 
+    /** Ajouts de l'onglet déco enregistrés par d'autres modules (portes NTM, fenêtres…). */
+    public static final java.util.List<java.util.function.Consumer<CreativeModeTab.Output>> DECO_EXTRA = new java.util.ArrayList<>();
+
+    /** Déco Rebirth : portes, fenêtres, éclairage, volets, postes de travail, mobilier, maquette. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> DECO = TABS.register("deco", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.rebirth.deco"))
+            .icon(() -> ModItems.SHIP_LIGHT.get().getDefaultInstance())
+            .withTabsBefore(MAIN.getId())
+            .displayItems((params, out) -> {
+                out.accept(ModItems.DOOR_TOOL.get());
+                fr.wecraft.rebirth.door.DoorSizes.ITEMS.values().forEach(d -> out.accept(d.get()));
+                // Modèles 3D repris de NTM Doors : porte de la bonne taille, style déjà choisi
+                for (fr.wecraft.rebirth.door.NtmDoorData.Decl d : fr.wecraft.rebirth.door.NtmDoorData.ALL) {
+                    var it = fr.wecraft.rebirth.door.DoorSizes.item(d.w(), d.h());
+                    if (it == null) continue;
+                    net.minecraft.world.item.ItemStack st = new net.minecraft.world.item.ItemStack(it);
+                    st.set(ModDataComponents.DOOR_STYLE.get(), "ntm:" + d.id());
+                    out.accept(st);
+                }
+                fr.wecraft.rebirth.window.WindowItem.ITEMS.values().forEach(d -> out.accept(d.get()));
+                DECO_EXTRA.forEach(r -> r.accept(out));
+                out.accept(ModItems.SHIP_LIGHT.get());
+                out.accept(ModItems.LIGHT_SWITCH.get());
+                out.accept(ModItems.EXTERIOR_SHUTTER.get());
+                out.accept(ModItems.SCREEN.get());
+                out.accept(ModItems.FLATSCREEN.get());
+                out.accept(ModItems.TRANSPARENT_SCREEN.get());
+                out.accept(ModItems.MERIDIAN_MODEL.get());
+                ModItems.COMPUTER_SETUPS.values().forEach(d -> out.accept(d.get()));
+                out.accept(ModItems.BRIDGE_COMMAND_CHAIR.get());
+                out.accept(ModItems.BRIDGE_HOLOTABLE.get());
+                out.accept(ModItems.BRIDGE_NAVIGATION_WIDE.get()); out.accept(ModItems.BRIDGE_ENGINES_WIDE.get()); out.accept(ModItems.BRIDGE_SENSORS_WIDE.get());
+                out.accept(ModItems.BRIDGE_COMMS_WIDE.get()); out.accept(ModItems.BRIDGE_TACTICAL_WIDE.get());
+                for (var f : ModItems.class.getFields()) {
+                    if (!f.getName().startsWith("WORKSTATION_")) continue;
+                    try { out.accept(((net.neoforged.neoforge.registries.DeferredItem<?>) f.get(null)).get()); } catch (ReflectiveOperationException ignored) { }
+                }
+                out.accept(ModItems.AUTOPSY_TABLE.get());
+                out.accept(ModItems.MORGUE.get());
+            })
+            .build());
+
     /** Toiles d'identité visuelle (oriflammes, bannières, écussons) : des tableaux du jeu, un par format. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BRANDING = TABS.register("branding", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rebirth.branding"))
             .icon(() -> new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PAINTING))
-            .withTabsBefore(MAIN.getId())
+            .withTabsBefore(DECO.getId())
             .displayItems((params, out) -> {
                 out.accept(ModItems.UNIT_PATCH.get());
                 for (fr.wecraft.rebirth.display.HangingDesigns.Design d : fr.wecraft.rebirth.display.HangingDesigns.ALL) {

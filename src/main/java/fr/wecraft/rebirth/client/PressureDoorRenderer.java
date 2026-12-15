@@ -53,6 +53,13 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         pose.mulPose(new Matrix4f(r.getStepX(), r.getStepY(), r.getStepZ(), 0, u.getStepX(), u.getStepY(), u.getStepZ(), 0,
                 n.getStepX(), n.getStepY(), n.getStepZ(), 0, 0, 0, 0, 1));
         pose.translate(-0.5, -0.5, -0.5);
+        fr.wecraft.rebirth.door.NtmDoorData.Decl nd = be.ntm();
+        if (nd != null) {
+            // Modèle 3D repris de NTM Doors : il porte son propre cadre
+            fr.wecraft.rebirth.client.ntm.NtmDoorRenderer.render(nd, be.skin(), p, w, pose, buffers, light(be, w / 2, h / 2));
+            pose.popPose();
+            return;
+        }
         Ctx c = new Ctx();
         c.be = be; c.pose = pose; c.w = w; c.h = h;
         c.vc = buffers.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
@@ -243,12 +250,12 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         return Math.max(a & 0xFFFF, b & 0xFFFF) | Math.max(a >>> 16, b >>> 16) << 16;
     }
 
-    private static void box(VertexConsumer vc, PoseStack pose, float x0, float y0, float z0, float x1, float y1, float z1, TextureAtlasSprite sp, int color, int light) {
+    static void box(VertexConsumer vc, PoseStack pose, float x0, float y0, float z0, float x1, float y1, float z1, TextureAtlasSprite sp, int color, int light) {
         boxUv(vc, pose, x0, y0, z0, x1, y1, z1, sp, x0, x1, y0, y1, color, light);
     }
 
     /** Pavé texturé ; (su0..su1, sv0..sv1) = position dans la texture, en blocs (repliée dans [0, 1]). */
-    private static void boxUv(VertexConsumer vc, PoseStack pose, float x0, float y0, float z0, float x1, float y1, float z1, TextureAtlasSprite sp,
+    static void boxUv(VertexConsumer vc, PoseStack pose, float x0, float y0, float z0, float x1, float y1, float z1, TextureAtlasSprite sp,
                               float su0, float su1, float sv0, float sv1, int color, int light) {
         float fu = (float) Math.floor(su0 + 1e-4f), fv = (float) Math.floor(sv0 + 1e-4f);
         float ua = sp.getU(Math.max(0, Math.min(1, su0 - fu))), ub = sp.getU(Math.max(0, Math.min(1, su1 - fu))),
@@ -289,6 +296,6 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
 
     @Override
     public AABB getRenderBoundingBox(PressureDoorBlockEntity be) {
-        return be.box().inflate(1);
+        return be.box().inflate(be.ntm() != null ? 6 : 1);   // les battants des modèles 3D sortent du cadre
     }
 }

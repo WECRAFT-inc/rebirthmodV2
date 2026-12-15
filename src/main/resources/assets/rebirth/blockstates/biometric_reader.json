@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/biometric_reader"
+  },
+  "facing=south": {
+   "model": "rebirth:block/biometric_reader"
+  },
+  "facing=east": {
+   "model": "rebirth:block/biometric_reader"
+  },
+  "facing=west": {
+   "model": "rebirth:block/biometric_reader"
+  },
+  "facing=up": {
+   "model": "rebirth:block/biometric_reader"
+  },
+  "facing=down": {
+   "model": "rebirth:block/biometric_reader"
+  }
+ }
+}

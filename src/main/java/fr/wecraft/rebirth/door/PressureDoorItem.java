@@ -58,7 +58,11 @@ public class PressureDoorItem extends Item {
             BlockPos q = origin.relative(right, u).relative(up, v);
             if (level.getBlockEntity(q) instanceof PressureDoorBlockEntity be) be.setController(origin);
         }
-        if (level.getBlockEntity(origin) instanceof PressureDoorBlockEntity c) c.setupController(Doors.nextId(level), w, h, normal, right, up);
+        if (level.getBlockEntity(origin) instanceof PressureDoorBlockEntity c) {
+            c.setupController(Doors.nextId(level), w, h, normal, right, up);
+            String preset = ctx.getItemInHand().get(fr.wecraft.rebirth.registry.ModDataComponents.DOOR_STYLE.get());
+            if (preset != null) c.applyStyle(preset);
+        }
         // Mise à jour des voisins (étanchéité) une fois la porte complète.
         for (int u = 0; u < w; u++) for (int v = 0; v < h; v++) {
             BlockPos q = origin.relative(right, u).relative(up, v);
@@ -73,6 +77,11 @@ public class PressureDoorItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
+        String preset = stack.get(fr.wecraft.rebirth.registry.ModDataComponents.DOOR_STYLE.get());
+        if (preset != null && preset.startsWith("ntm:")) {
+            NtmDoorData.Decl d = NtmDoorData.byId(preset.substring(4));
+            if (d != null) return Component.literal(d.name() + " (" + w + "×" + h + ")");
+        }
         return w == 1 && h == 1 ? Component.translatable("item.rebirth.pressure_hatch") : Component.translatable("item.rebirth.pressure_door", w, h);
     }
 

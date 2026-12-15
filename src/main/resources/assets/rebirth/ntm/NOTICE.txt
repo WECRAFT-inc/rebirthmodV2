@@ -1,0 +1,14 @@
+Rebirth — éléments repris de NTM Doors
+=====================================
+
+Les modèles (assets/rebirth/models/ntm/), textures (assets/rebirth/textures/ntm/) et sons
+(assets/rebirth/sounds/ntm/) des portes, ainsi que leurs dimensions, durées et mouvements
+(fr/wecraft/rebirth/door/NtmDoorData.java), proviennent de NTM Doors 1.0.82 :
+portage autonome du système de portes de HBM's Nuclear Tech Mod
+(https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT), distribué sous
+GNU Lesser General Public License v3.0 (LGPL-3.0) — texte complet dans LICENSE-LGPL.txt.
+
+Les portes de bureau (office_door_*) sont des recréations originales de l'auteur de NTM Doors,
+également sous LGPL-3.0. Le son door_latch a été fourni par l'auteur de NTM Doors.
+
+Ces éléments restent sous LGPL-3.0 ; le reste du mod Rebirth n'est pas concerné.

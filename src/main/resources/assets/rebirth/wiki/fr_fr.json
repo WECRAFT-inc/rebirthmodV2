@@ -766,10 +766,10 @@
       "title": "Portes pressurisées",
       "item": "rebirth:pressure_door_3x3",
       "text": [
-        "17 tailles, de la trappe 1×1 au grand sas 12×7. Un seul objet à poser : la porte occupe toute sa taille.",
+        "20 tailles, de la trappe 1×1 au grand sas 12×7. Un seul objet à poser : la porte occupe toute sa taille.",
         "",
         "# Styles",
-        "Quinze styles, proposés selon la taille. Le style par défaut vient de la taille ; un organisateur (créatif ou opérateur) passe au suivant en cliquant sur la porte accroupi, main vide — seuls les styles adaptés à cette taille défilent.",
+        "Quinze styles, proposés selon la taille. Le style par défaut vient de la taille ; le Tournevis de configuration passe au suivant (clic) ou change l'habillage (accroupi + clic) — seuls les styles adaptés à cette taille défilent, dont les 23 portes animées reprises de NTM Doors, avec leurs sons.",
         "- Portes de personnel (1 à 2 de large, 11 styles) : service (rideau), coursive (hublots), médical, sécurité, cabine (quartiers, hublot), vitrée (bureau, labo : battant tout vitré), laboratoire (fentes vitrées), technique (tôle striée), passerelle (bleu nuit et or, bandeau vitré), cellule (vitre à barreaux), blindée (mâchoire).",
         "- Portes moyennes (3 à 6 de large, 9 styles) : coursive, médical, sécurité, passerelle, hangar, cargo (rideau ondulé), blindée, soute (bandeau vitré), hangar vitré.",
         "- Grandes portes (7 de large et plus, 6 styles) : sécurité, hangar, cargo, blindée, soute, hangar vitré.",
@@ -795,7 +795,11 @@
         "# Régler",
         "- Menu N › Aide › « Volume des alarmes… ».",
         "- Ou la commande /alarmes.",
-        "- Le réglage s'ouvre tout seul la première fois que vous choisissez votre nom."
+        "- Le réglage s'ouvre tout seul la première fois que vous choisissez votre nom.",
+        "",
+        "# Portes",
+        "- Les sons des portes suivent par défaut le volume des alarmes.",
+        "- Dans le même réglage : délier les portes et leur donner leur propre volume."
       ]
     },
     {
@@ -1615,6 +1619,160 @@
         "- Il arrête les projectiles venus de l'extérieur ; chaque impact l'use et fait flamber les alvéoles autour du point touché. Il se recharge seul.",
         "- Vidé, il s'effondre (surcharge) pendant 20 secondes.",
         "- En hyperespace, les éclairs du tunnel viennent s'y briser."
+      ]
+    },
+    {
+      "id": "security",
+      "category": "Sécurité",
+      "title": "Systèmes de sécurité — manuel",
+      "item": "rebirth:multi_reader",
+      "text": [
+        "Pavés à code, lecteurs biométriques et lecteurs polyvalents verrouillent une porte comme un lecteur de carte ; les coffres se verrouillent de la même façon.",
+        "",
+        "# Poser et lier",
+        "- Posez le dispositif au mur, à moins de 2 blocs d'une porte : il s'y lie (comme un lecteur de carte). La porte ne s'ouvre plus qu'avec lui.",
+        "- Celui qui le pose en est le propriétaire. Tant qu'il n'est pas configuré, le propriétaire ouvre ses réglages d'un clic ; les autres sont refusés.",
+        "- Accroupi + clic droit (propriétaire) : réglages. Clic droit simple : s'identifier.",
+        "- Voyant : vert = accès accordé, rouge = refusé, orange clignotant = bloqué après trop d'erreurs.",
+        "",
+        "# Trois modèles",
+        "- Pavé à code : un code de 4 à 8 chiffres, tapé sur le clavier qui s'affiche.",
+        "- Lecteur biométrique : reconnaît la main posée dessus. Aucune carte, aucun objet : seules les personnes enregistrées passent.",
+        "- Lecteur polyvalent : carte, code et biométrie activables séparément. « Un seul mode suffit » ou « Tous les modes exigés » (ex. carte + empreinte).",
+        "",
+        "# Réglages (propriétaire)",
+        "- Code : saisir le nouveau code, Enregistrer.",
+        "- Biométrie : « M'enregistrer » ; « Enregistrer la personne » (elle doit être à moins de 8 blocs et poser la main) ; retirer une empreinte de la liste.",
+        "- Cartes (polyvalent) : tenir une carte d'accès en main, « Accepter cette carte » ; « Oublier les cartes ».",
+        "- Réparer : remet en service un dispositif brûlé à la thermite ou forcé.",
+        "",
+        "# Protection",
+        "- 3 codes faux d'affilée : bloqué 30 secondes.",
+        "- Les opérateurs et le créatif passent outre (organisation)."
+      ]
+    },
+    {
+      "id": "lock_hack",
+      "category": "Sécurité",
+      "title": "Forcer un verrou",
+      "item": "rebirth:intrusion_kit",
+      "text": [
+        "Le boîtier d'intrusion force les pavés, lecteurs biométriques, lecteurs polyvalents et coffres, en plus des caméras.",
+        "",
+        "# Déroulé",
+        "- Clic droit avec le boîtier sur le dispositif : le terminal d'intrusion s'ouvre. Restez à moins de 3,5 blocs : s'éloigner coupe la session.",
+        "- Trois étapes : caler l'onde (ajuster la fréquence et la phase sur le signal), reproduire la séquence affichée, puis injecter au bon moment dans la fenêtre de synchronisation.",
+        "- L'injection dure : 25 s pour un pavé, 40 s pour un lecteur biométrique, 55 s pour un polyvalent, 50 à 75 s pour un coffre.",
+        "- 3 erreurs ou fermer le terminal = échec.",
+        "",
+        "# Conséquences",
+        "- Réussite : le verrou est contourné pendant 60 s (la porte ou le coffre s'ouvre).",
+        "- Échec : le dispositif se bloque 20 s et son propriétaire est prévenu."
+      ]
+    },
+    {
+      "id": "safe",
+      "category": "Sécurité",
+      "title": "Coffres-forts",
+      "item": "rebirth:safe",
+      "text": [
+        "Un coffre de 27 emplacements fermé par code (coffre-fort) ou par empreinte (coffre biométrique).",
+        "- Le poseur en est propriétaire : accroupi + clic droit pour régler le code ou les empreintes.",
+        "- Clic droit : taper le code ou poser la main, puis le coffre s'ouvre.",
+        "- Seuls le propriétaire et l'organisation peuvent le casser ; une charge thermique le force (contenu intact).",
+        "- Se force aussi au boîtier d'intrusion (50 s, 75 s biométrique)."
+      ]
+    },
+    {
+      "id": "thermite",
+      "category": "Sécurité",
+      "title": "Charge thermique",
+      "item": "rebirth:thermite_charge",
+      "text": [
+        "Une charge de thermite à coller sur une porte, un coffre ou un lecteur.",
+        "- Clic droit avec la charge sur la cible : elle s'amorce et brûle 12 secondes (étincelles, fumée, sifflement).",
+        "- Porte : la serrure fond, la porte s'ouvre et reste ouverte (hors service).",
+        "- Coffre : la serrure fond, le coffre s'ouvre pour tout le monde jusqu'à réparation.",
+        "- Lecteur ou pavé : détruit.",
+        "- Le propriétaire répare la serrure dans les réglages du dispositif."
+      ]
+    },
+    {
+      "id": "motion_module",
+      "category": "Portes",
+      "title": "Détecteur de mouvement",
+      "item": "rebirth:motion_module",
+      "text": [
+        "Un module à monter sur une porte pour qu'elle s'ouvre seule devant ceux qui ont le droit de passer.",
+        "- Accroupi + clic droit avec le module sur la porte : monté. Même geste : retiré (le module revient).",
+        "- La porte s'ouvre quand une personne autorisée approche (carte d'accès sur elle, empreinte ou droits de la console) et se referme une seconde après son passage.",
+        "- Une porte verrouillée ou en confinement ne s'ouvre pas pour autant."
+      ]
+    },
+    {
+      "id": "door_tool",
+      "category": "Portes",
+      "title": "Tournevis de configuration",
+      "item": "rebirth:door_tool",
+      "text": [
+        "L'outil qui change l'apparence des portes et des fenêtres (remplace l'ancien clic accroupi main vide).",
+        "- Clic : style suivant (seuls les styles adaptés à la taille défilent, y compris les 23 portes animées reprises de NTM Doors).",
+        "- Accroupi + clic : habillage suivant pour une porte NTM qui en a plusieurs, sinon style précédent.",
+        "- Sur une fenêtre : style suivant (accroupi : précédent)."
+      ]
+    },
+    {
+      "id": "windows",
+      "category": "Portes",
+      "title": "Fenêtres",
+      "item": "rebirth:window_3x3",
+      "text": [
+        "Des fenêtres étanches des mêmes tailles que les portes (1×1 à 12×7), avec un rideau de lamelles intégré.",
+        "",
+        "# Poser",
+        "- Comme une porte : vue de face, elle part de la case visée vers la droite et le haut. En visant le sol ou le plafond à la verticale : verrière.",
+        "- Étanche : elle sépare deux compartiments.",
+        "",
+        "# Quinze styles",
+        "Simple, à croisillons, bandeau, hublot rond, hexagonale (observation), octogonale, passerelle, blindée, laboratoire, serre, grande baie, industrielle, quartiers, meurtrière, alvéoles. Les formes rondes, hexagonales et octogonales existent en tailles carrées. Tournevis de configuration pour changer.",
+        "",
+        "# Rideau intégré",
+        "- Le rideau descend de son caisson et épouse la forme de la vitre (rond, hexagone…).",
+        "- Clic droit, bouton ou levier contre la fenêtre, ou interrupteur relié à la trousse (comme les rideaux extérieurs)."
+      ]
+    },
+    {
+      "id": "computer_sessions",
+      "category": "Écrans",
+      "title": "Sessions informatiques",
+      "item": "rebirth:computer_single",
+      "text": [
+        "Les ordinateurs du bord sont des terminaux du serveur du vaisseau : chacun a sa session, protégée par un mot de passe.",
+        "",
+        "# Postes",
+        "- Écran simple, double, quadruple, triple, mural, bureaux 2 et 3 places : un seul objet à poser, le poste occupe toute sa place.",
+        "",
+        "# Session",
+        "- Première connexion : choisir un mot de passe (vous pouvez le laisser vide).",
+        "- Ensuite, le mot de passe est demandé à l'ouverture ; la session reste ouverte 5 minutes sur ce poste.",
+        "- « Fermer la session » dans l'ordinateur pour la verrouiller tout de suite.",
+        "- Les applications et pages proposées dépendent de votre métier (attribué par la console).",
+        "",
+        "# Technicien réseau",
+        "- Les techniciens réseau (et informaticiens, administrateurs système) ont l'application « Annuaire réseau » : tous les comptes et leurs mots de passe.",
+        "- Leur clé réseau ouvre la session de n'importe quel joueur sur l'écran de connexion (« Utiliser la clé réseau »)."
+      ]
+    },
+    {
+      "id": "id_card",
+      "category": "Équipage",
+      "title": "Fiche et carte d'identité",
+      "item": "rebirth:id_card",
+      "text": [
+        "À la première connexion, chaque joueur remplit sa fiche d'identité avant de choisir son nom RP.",
+        "- Prénom, nom, sexe, âge (18 à 80 ans), lieu de naissance, taille (150 à 200 cm) et corpulence (mince, normale, forte).",
+        "- La taille et la corpulence changent vraiment la silhouette du personnage (et sa hauteur).",
+        "- La fiche donne une carte d'identité : clic droit pour la consulter ou la montrer."
       ]
     }
   ]

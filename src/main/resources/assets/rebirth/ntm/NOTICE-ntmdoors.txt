@@ -1,0 +1,102 @@
+NTM Doors
+=========
+
+This project is a standalone Minecraft 1.12.2 port of the door system from
+HBM's Nuclear Tech Mod (NTM).
+
+Original project and source:
+  https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
+
+The following material is derived from HBM's Nuclear Tech Mod and is used
+under the GNU Lesser General Public License, version 3 (LGPL-3.0), except for
+the original office-door assets described below:
+
+  * Door OBJ models under assets/ntmdoors/models/doors/
+  * Door model textures under assets/ntmdoors/textures/models/doors/
+  * Door sounds under assets/ntmdoors/sounds/doors/
+  * Door geometry, animation dimensions and behaviour used by
+    src/main/java/com/ntmdoors/door/DoorDecls.java
+
+Office-door assets
+(`office_door_1*`, `office_door_2*`, `office_door_3*` under
+`assets/ntmdoors/models/doors/` and `assets/ntmdoors/textures/models/doors/`,
+plus the matching files under `source-art/office-doors/`) are original
+recreations inspired by the Black Mesa/Half-Life office-door style. They are not
+extracted from Black Mesa or Half-Life game files and are released under this
+project's LGPL-3.0 license. Black Mesa and Half-Life are properties of their
+respective owners; no endorsement is implied. The door latch sound
+(`assets/ntmdoors/sounds/doors/door_latch.ogg`) was supplied by the project
+owner.
+
+The concrete building set is derived from HBM's Nuclear Tech Mod Community
+Edition (NTM CE):
+  https://github.com/Warfactory-Official/Hbm-s-Nuclear-Tech-CE
+
+  * Concrete textures under assets/ntmdoors/textures/blocks/
+    (concrete*, brick_concrete*, concrete_pillar_*, concrete_rebar.png)
+  * Block names, metadata order, material values, recipe layout and the Über Concrete
+    decay behaviour used by src/main/java/com/ntmdoors/concrete/
+
+The HL Blocks set is derived from NeoRussia's HL Blocks project:
+  https://github.com/NeoRussia/HL-Blocks
+
+  * HL textures and models under assets/ntmdoors/textures/blocks/hlblocks_* and
+    assets/ntmdoors/models/{block,item}/hlblocks_*
+  * Block definitions, crate stacking and shift-scroll cycling used by
+    src/main/java/com/ntmdoors/hlblocks/
+
+HL Blocks is used under the GNU Lesser General Public License, version 3 (LGPL-3.0).
+
+The transition seal model was converted from HBM's Collada source
+(seal.dae) into a grouped OBJ so the 1.12.2 renderer can display it without
+a runtime DAE loader. Its per-group rigid keyframes in
+assets/ntmdoors/models/doors/transition_seal.anim were generated from the
+same Collada action.
+
+Speaker alarm sounds:
+
+  * assets/ntmdoors/sounds/speaker/facility.ogg is derived from
+    "Sirens and Alarm Noise" by aquinn (OpenGameArt, CC0 1.0).
+  * assets/ntmdoors/sounds/speaker/air_raid.ogg, industrial.ogg and eas.ogg
+    are derived from audio supplied by the project owner. The supplied
+    filenames credit jeremayjimenez and 8footdino_on_scratch.
+
+Emancipation Grill field sounds:
+
+  * assets/ntmdoors/sounds/emancipation/fizzler_start.ogg, fizzler_loop.ogg,
+    fizzler_shutdown.ogg and disintegrate.ogg were converted from Portal 2
+    sound assets via https://github.com/sourcesounds/portal2.
+  * Portal 2 is a property of Valve Corporation. No endorsement is implied.
+
+Emancipation Grill models and textures are original recreations for this
+project and are released under the LGPL-3.0. They are not extracted from
+Portal 2. The reference screenshots under
+source-art/emancipation-grill/refs/ are used only for visual reference and are
+not packaged in the jar. Portal 2 is a property of Valve Corporation; no
+endorsement is implied.
+
+Monitor display wallpapers:
+
+  * source-art/display/*.png are project-supplied source images packaged as
+    assets/ntmdoors/textures/display/*.png.
+  * Black Mesa, Half-Life, Windows and other marks remain the property of
+    their respective owners. No endorsement is implied.
+
+Supplied item and block assets:
+
+  * source-art/thermite-charge/, source-art/redstone-monocle/ and
+    source-art/terminal-backup-key/ contain model, texture or audio material
+    supplied for this project by the project owner. The corresponding runtime
+    assets are under assets/ntmdoors/. No external license is recorded.
+  * source-art/security-shroud/ contains the Security Shroud Blockbench
+    sources and textures supplied by the project owner, with runtime items
+    and armor layers under assets/ntmdoors/models/{item,armor}/ and
+    assets/ntmdoors/textures/{items,models/armor}/. No external license is
+    recorded; they are released under this project's LGPL-3.0 license.
+
+The Java implementation in this repository is a fresh 1.12.2 implementation
+and is also released under the LGPL-3.0. See LICENSE.LESSER for the full
+license text.
+
+HBM's Nuclear Tech Mod is Copyright its respective authors and contributors.
+No endorsement by the original authors is implied.

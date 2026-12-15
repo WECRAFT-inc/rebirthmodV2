@@ -31,8 +31,10 @@ public class LightSwitchBlockEntity extends BlockEntity implements ToolLinkable 
     public String toolLink(ServerLevel level, BlockPos target) {
         if (target.equals(worldPosition)) return null;
         BlockState s = level.getBlockState(target);
-        boolean light = s.getBlock() instanceof ShipLightBlock, shutter = s.getBlock() instanceof ExteriorShutterBlock;
-        if (!light && !shutter) return "Un interrupteur se relie à un éclairage de bord ou à un rideau extérieur.";
+        if (s.getBlock() instanceof fr.wecraft.rebirth.window.WindowBlock && level.getBlockEntity(target) instanceof fr.wecraft.rebirth.window.WindowBlockEntity wb && wb.controller() != null)
+            target = wb.controller().getBlockPos();
+        boolean light = s.getBlock() instanceof ShipLightBlock, shutter = s.getBlock() instanceof ExteriorShutterBlock || s.getBlock() instanceof fr.wecraft.rebirth.window.WindowBlock;
+        if (!light && !shutter) return "Un interrupteur se relie à un éclairage de bord, à un rideau extérieur ou à une fenêtre.";
         if (target.distSqr(worldPosition) > RANGE * RANGE) return "Trop loin (" + RANGE + " blocs maximum).";
         if (links.remove(target)) { setChanged(); return (light ? "Éclairage" : "Rideau") + " retiré de l'interrupteur (" + links.size() + ")."; }
         if (links.size() >= MAX_LINKS) return "Interrupteur complet (" + MAX_LINKS + " liaisons).";
@@ -45,7 +47,8 @@ public class LightSwitchBlockEntity extends BlockEntity implements ToolLinkable 
 
     /** Bascule : lumières (toutes éteintes si l'une est allumée, sinon toutes allumées), rideaux (idem, ouverts/fermés). */
     public String toggle(ServerLevel level) {
-        links.removeIf(p -> level.isLoaded(p) && !(level.getBlockState(p).getBlock() instanceof ShipLightBlock || level.getBlockState(p).getBlock() instanceof ExteriorShutterBlock));
+        links.removeIf(p -> level.isLoaded(p) && !(level.getBlockState(p).getBlock() instanceof ShipLightBlock || level.getBlockState(p).getBlock() instanceof ExteriorShutterBlock
+                || level.getBlockState(p).getBlock() instanceof fr.wecraft.rebirth.window.WindowBlock));
         List<BlockPos> lights = new ArrayList<>(), shutters = new ArrayList<>();
         for (BlockPos p : links) {
             if (!level.isLoaded(p)) continue;
@@ -59,8 +62,12 @@ public class LightSwitchBlockEntity extends BlockEntity implements ToolLinkable 
             sb.append(anyOn ? "Lumières éteintes" : "Lumières allumées").append(" (").append(lights.size()).append(")");
         }
         if (!shutters.isEmpty()) {
-            boolean anyClosed = shutters.stream().anyMatch(p -> !level.getBlockState(p).getValue(ExteriorShutterBlock.OPEN));
-            for (BlockPos p : shutters) ExteriorShutterBlock.setOpen(level, p, anyClosed);
+            boolean anyClosed = shutters.stream().anyMatch(p -> level.getBlockEntity(p) instanceof fr.wecraft.rebirth.window.WindowBlockEntity wb ? !wb.isOpen()
+                    : level.getBlockState(p).hasProperty(ExteriorShutterBlock.OPEN) && !level.getBlockState(p).getValue(ExteriorShutterBlock.OPEN));
+            for (BlockPos p : shutters) {
+                if (level.getBlockEntity(p) instanceof fr.wecraft.rebirth.window.WindowBlockEntity wb) wb.setOpen(anyClosed);
+                else ExteriorShutterBlock.setOpen(level, p, anyClosed);
+            }
             if (sb.length() > 0) sb.append(" · ");
             sb.append(anyClosed ? "rideaux ouverts" : "rideaux fermés");
         }

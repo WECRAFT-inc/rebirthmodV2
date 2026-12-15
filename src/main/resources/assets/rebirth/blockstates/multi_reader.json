@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/multi_reader"
+  },
+  "facing=south": {
+   "model": "rebirth:block/multi_reader"
+  },
+  "facing=east": {
+   "model": "rebirth:block/multi_reader"
+  },
+  "facing=west": {
+   "model": "rebirth:block/multi_reader"
+  },
+  "facing=up": {
+   "model": "rebirth:block/multi_reader"
+  },
+  "facing=down": {
+   "model": "rebirth:block/multi_reader"
+  }
+ }
+}
