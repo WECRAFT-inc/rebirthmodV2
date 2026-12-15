@@ -27,7 +27,7 @@ public class HackScreen extends MeridianPanel {
     private boolean done, sent;
 
     // Onde
-    private int tf, tp, f, ph;
+    private int tf, tp, f, phase;
     // Séquence
     private final List<Integer> seq = new ArrayList<>();
     private int seqPos;
@@ -52,7 +52,7 @@ public class HackScreen extends MeridianPanel {
     private void setupStage() {
         if (stage >= stages.size()) { done = true; return; }
         switch (stages.get(stage)) {
-            case 0 -> { tf = 2 + rnd.nextInt(5); tp = rnd.nextInt(8); f = 1 + rnd.nextInt(7); ph = rnd.nextInt(8); if (f == tf && ph == tp) f = tf % 7 + 1; }
+            case 0 -> { tf = 2 + rnd.nextInt(5); tp = rnd.nextInt(8); f = 1 + rnd.nextInt(7); phase = rnd.nextInt(8); if (f == tf && phase == tp) f = tf % 7 + 1; }
             case 1 -> {
                 seq.clear();
                 for (int i = 0; i < 3 + level + stage; i++) seq.add(rnd.nextInt(6));
@@ -106,8 +106,8 @@ public class HackScreen extends MeridianPanel {
             case 0 -> {
                 button("Fréq. −", x, y, 70, () -> { f = Math.max(1, f - 1); click(1.2f); check0(); });
                 button("Fréq. +", x + 74, y, 70, () -> { f = Math.min(8, f + 1); click(1.4f); check0(); });
-                button("Phase −", x + 170, y, 70, () -> { ph = (ph + 7) % 8; click(1.1f); check0(); });
-                button("Phase +", x + 244, y, 70, () -> { ph = (ph + 1) % 8; click(1.3f); check0(); });
+                button("Phase −", x + 170, y, 70, () -> { phase = (phase + 7) % 8; click(1.1f); check0(); });
+                button("Phase +", x + 244, y, 70, () -> { phase = (phase + 1) % 8; click(1.3f); check0(); });
             }
             case 1 -> {
                 for (int i = 0; i < 6; i++) {
@@ -121,7 +121,7 @@ public class HackScreen extends MeridianPanel {
         button("Abandonner", px + pw - 100, py + ph - 28, 88, Style.GHOST, this::onClose);
     }
 
-    private void check0() { if (f == tf && ph == tp) next(); }
+    private void check0() { if (f == tf && phase == tp) next(); }
 
     private void pick(int k) {
         if (System.currentTimeMillis() < seqShowUntil) return;
@@ -173,7 +173,7 @@ public class HackScreen extends MeridianPanel {
             case 0 -> {
                 g.drawCenteredString(font, "Accordez l'onde sur la porteuse", px + pw / 2, py + 50, MU);
                 wave(g, x + 10, cy, w - 20, tf, tp, 0x6043D9A8);
-                wave(g, x + 10, cy, w - 20, f, ph, CY);
+                wave(g, x + 10, cy, w - 20, f, phase, CY);
             }
             case 1 -> {
                 boolean show = System.currentTimeMillis() < seqShowUntil;

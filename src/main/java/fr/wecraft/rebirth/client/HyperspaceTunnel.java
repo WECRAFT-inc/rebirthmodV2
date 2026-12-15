@@ -133,7 +133,7 @@ public final class HyperspaceTunnel {
             float len = (0.05f + 0.5f * e) * (0.3f + s);
             float th2 = Math.min((float) Math.PI * 0.995f, th + len);
             float[] g = grad(th, 1f);   // traits de lumière : cyan près du cœur, rouge-rose au loin, quelques-uns blancs
-            float[] c = h4 > 0.85f ? new float[]{1f, 1f, 1f} : new float[]{Math.min(1, g[0] * 1.2f + 0.15f), Math.min(1, g[1] * 1.2f + 0.15f), Math.min(1, g[2] * 1.2f + 0.15f)};
+            float[] c = h4 > 0.93f ? new float[]{1f, 1f, 1f} : new float[]{Math.min(1, g[0] * 1.25f + 0.06f), Math.min(1, g[1] * 1.25f + 0.06f), Math.min(1, g[2] * 1.25f + 0.06f)};
             float a = e * (0.2f + 0.6f * h3) * (float) Math.sin(Math.PI * s);
             streak(b, mv, axis, bAx, cAx, th, th2, phi, 0.003f + 0.008f * h1 * (0.3f + s), c, a);
         }
@@ -160,7 +160,7 @@ public final class HyperspaceTunnel {
      * {@code th} = angle depuis l'axe (0 = droit devant), {@code k} = luminosité.
      */
     static float[] grad(float th, float k) {
-        float m = smooth(0.35f, 1.5f, th);
+        float m = smooth(0.22f, 0.8f, th);   // à l'écran (champ ~70°), les bords sont vers 0,6-0,9 rad : ils doivent virer au rouge
         float r = 0.12f + (0.95f - 0.12f) * m, g = 0.78f + (0.22f - 0.78f) * m, b = 0.82f + (0.32f - 0.82f) * m;
         return new float[]{r * k, g * k, b * k};
     }

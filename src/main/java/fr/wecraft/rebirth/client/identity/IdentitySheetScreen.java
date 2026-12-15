@@ -104,15 +104,25 @@ public class IdentitySheetScreen extends MeridianPanel {
         // personnage à l'échelle de la toise (1,80 m = modèle)
         if (minecraft != null && minecraft.player != null) {
             float px2 = (x0 + x1) / 2f + 8;
-            int size = (int) (scaleH * (cm() / 200f) / 1.9f);
+            float want = scaleH * (cm() / 200f);   // hauteur voulue en pixels (la toise va jusqu'à 2 m)
+            float bb = Math.max(0.5f, minecraft.player.getBbHeight());
+            int size = Math.max(4, Math.round(want / bb));
             float w = new float[]{0.9f, 1f, 1.12f}[build];
             g.pose().pushPose();
             g.pose().translate(px2, base, 50);
             g.pose().scale(w, 1f, 1f);
             g.pose().translate(-px2, -base, -50);
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g, (int) px2 - 40, base - size * 2 - 10, (int) px2 + 40, base, size, 0.0625f, mx, my, minecraft.player);
+            InventoryScreen.renderEntityInInventoryFollowsMouse(g, (int) px2 - 40, base - Math.round(want), (int) px2 + 40, base, size, 0f, mx, my, minecraft.player);
             g.pose().popPose();
         }
-        g.drawString(font, "Tout figurera sur votre carte d'identité ; une fois enregistrée, la fiche ne se change plus.", px + 14, py + ph - 44, MU, false);
+        g.pose().pushPose();
+        g.pose().translate(px + 14, py + ph - 47, 0);
+        g.pose().scale(0.8f, 0.8f, 1f);
+        int ly = 0;
+        for (var line : font.split(net.minecraft.network.chat.Component.literal("Tout figurera sur votre carte d'identité ; une fois enregistrée, la fiche ne se change plus."), (int) ((x0 - px - 24) / 0.8f))) {
+            g.drawString(font, line, 0, ly, MU, false);
+            ly += 10;
+        }
+        g.pose().popPose();
     }
 }
