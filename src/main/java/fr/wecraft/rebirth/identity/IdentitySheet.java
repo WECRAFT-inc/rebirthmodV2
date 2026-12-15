@@ -46,7 +46,7 @@ public final class IdentitySheet {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         apply(p);
-        if (!has(p)) open(p);
+        if (!has(p) && !fr.wecraft.rebirth.debug.SelfTest.enabled()) open(p);
     }
 
     @SubscribeEvent

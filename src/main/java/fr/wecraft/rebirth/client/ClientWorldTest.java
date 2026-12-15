@@ -209,7 +209,22 @@ public final class ClientWorldTest {
             case 644 -> EntryCinematic.start(new fr.wecraft.rebirth.nav.EntryPayload("Mars", 0xd08a5a, false, 140));
             case 724 -> capture(mc, "23_entry_heat");
             case 850 -> capture(mc, "24_entry_open");
-            case 853 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
+            case 852 -> mc.setScreen(new fr.wecraft.rebirth.client.identity.IdentitySheetScreen(com.google.gson.JsonParser.parseString(
+                    "{\"first\":\"Ada\",\"last\":\"Okafor\",\"minCm\":150,\"maxCm\":200,\"minAge\":18,\"maxAge\":80}").getAsJsonObject()));
+            case 856 -> capture(mc, "25_idsheet");
+            case 858 -> {
+                net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+                t.putString("first", "Ada"); t.putString("last", "Okafor"); t.putString("sex", "F"); t.putInt("age", 34);
+                t.putInt("height", 168); t.putInt("build", 0); t.putString("place", "Station Hélios"); t.putInt("number", 230588);
+                t.putString("issued", "2026-12-15");
+                if (mc.player != null) t.putUUID("owner", mc.player.getUUID());
+                mc.setScreen(new fr.wecraft.rebirth.client.identity.IdCardScreen(t));
+            }
+            case 861 -> capture(mc, "26_idcard");
+            case 862 -> mc.setScreen(new fr.wecraft.rebirth.client.security.HackScreen(net.minecraft.core.BlockPos.ZERO, com.google.gson.JsonParser.parseString(
+                    "{\"seconds\":30,\"level\":2,\"seed\":7,\"title\":\"Coffre-fort\"}").getAsJsonObject()));
+            case 865 -> { capture(mc, "27_hack"); mc.setScreen(null); }
+            case 868 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
             case 960 -> capture(mc, "19_airlock_late");
             case 970 -> server.execute(() -> buildLightScene(server));
             case 1100 -> capture(mc, "20_rt_scene");
