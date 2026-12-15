@@ -6,8 +6,35 @@
       "bonus_rolls": 0,
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "rebirth:bridge_sensors"
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "rebirth:bridge_sensors_wide",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "rebirth:bridge_sensors",
+                  "properties": {
+                    "part": "main"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "rebirth:bridge_sensors",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "rebirth:bridge_sensors",
+                  "properties": {
+                    "part": "single"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

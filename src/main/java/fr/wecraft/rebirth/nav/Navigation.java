@@ -651,9 +651,104 @@ public final class Navigation {
             returns(srv, now);
             strandedPortals(srv, now);
         }
+        simTick(srv, now);
         if (now % 20 == 7) rescue(srv, now);
         if (now % 10 == 0) rethium(srv, now);
         if (now % 1200 == 0) cooldown.values().removeIf(t -> t < now);
+    }
+
+    // =================================================================== simulations (essais d'organisateur)
+
+    /** Entrée simulée en attente : la navette (ou le joueur seul) passe après la cinématique. */
+    private record Sim(Object sub, UUID player, ServerLevel from, NavCatalog.Planet planet, long start) {}
+    private static final java.util.List<Sim> sims = new java.util.ArrayList<>();
+
+    @Nullable
+    private static Object shipAround(ServerPlayer pl) {
+        List<Object> subs = SableCompat.intersecting(pl.level(), pl.getBoundingBox().inflate(4));
+        return subs.isEmpty() ? null : subs.get(0);
+    }
+
+    /**
+     * Essai : comme si la navette Create où l'on est assis plongeait dans une planète (avec ou sans Rethium) —
+     * cinématique, puis passage avec tout ce qui est à bord. Sans navette, le joueur passe seul.
+     */
+    public static String simulateEntry(ServerPlayer pl, boolean rethium) {
+        MinecraftServer srv = pl.getServer();
+        NavCatalog.Planet target = null;
+        java.util.List<NavCatalog.Planet> pool = new java.util.ArrayList<>();
+        NavCatalog.StarSystem cur = currentSystem();
+        if (cur != null) pool.addAll(cur.planets);
+        for (NavCatalog.StarSystem sy : catalog().systems) pool.addAll(sy.planets);
+        for (NavCatalog.Planet p : pool) if (p.rethium == rethium && level(srv, p.dimension) != null) { target = p; break; }
+        if (target == null) return rethium ? "Aucune planète à Rethium dans le catalogue." : "Aucune planète sans Rethium avec un monde chargeable.";
+        Object sub = shipAround(pl);
+        AABB near = (sub != null && SableCompat.bounds(sub) != null ? SableCompat.bounds(sub) : pl.getBoundingBox()).inflate(6);
+        int col = 0x9cc8ff;
+        try { col = Integer.parseInt(target.atmosphere.replace("#", ""), 16); } catch (Exception ignored) {}
+        for (ServerPlayer o : ((ServerLevel) pl.level()).players())
+            if (near.contains(o.position()))
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(o, new EntryPayload(target.name, col, target.rethium, ENTRY_TICKS));
+        sims.add(new Sim(sub, pl.getUUID(), (ServerLevel) pl.level(), target, srv.getTickCount()));
+        return (sub != null ? "Navette « " + SableCompat.name(sub) + " »" : "Pas de navette autour : vous passez seul") + " → " + target.name
+                + (rethium ? " (Rethium)" : "") + " dans " + ENTRY_TICKS / 20 + " s.";
+    }
+
+    /** Essai : sortie de la planète vers l'espace, comme en montant au-dessus du plafond. */
+    public static String simulateExit(ServerPlayer pl) {
+        MinecraftServer srv = pl.getServer();
+        ServerLevel level = (ServerLevel) pl.level();
+        if (!isPlanetDimension(level)) return "Vous n'êtes pas sur une planète.";
+        ServerLevel space = spaceLevel(srv);
+        if (space == null) return "Dimension du vaisseau introuvable.";
+        String dim = level.dimension().location().toString();
+        long now = srv.getTickCount();
+        Object sub = shipAround(pl);
+        if (sub != null) {
+            UUID id = SableCompat.id(sub);
+            AABB b = SableCompat.bounds(sub);
+            NavCatalog.Planet p = exitPlanet(dim, id);
+            if (id != null && b != null && SableCompat.warp(sub, space, exitPoint(p, b.getCenter()))) {
+                cooldown.put(id, now + COOLDOWN_TICKS);
+                rethiumSince.remove(id);
+                return "Navette « " + SableCompat.name(sub) + " » remontée dans l'espace.";
+            }
+            return "La navette n'a pas pu être déplacée (Sable absent ?).";
+        }
+        rethiumSince.remove(pl.getUUID());
+        send(pl, space, exitPoint(exitPlanet(dim, pl.getUUID()), pl.position()), now);
+        return "Remonté seul dans l'espace.";
+    }
+
+    private static void simTick(MinecraftServer srv, long now) {
+        if (sims.isEmpty()) return;
+        for (java.util.Iterator<Sim> it = sims.iterator(); it.hasNext(); ) {
+            Sim sm = it.next();
+            if (now - sm.start() < ENTRY_TICKS) continue;
+            it.remove();
+            NavCatalog.Planet p = sm.planet();
+            ServerLevel dest = level(srv, p.dimension);
+            if (dest == null) continue;
+            if (sm.sub() != null) {
+                UUID id = SableCompat.id(sm.sub());
+                AABB b = SableCompat.bounds(sm.sub());
+                Vec3 at = arrivalPoint(p, center(p, true), true);
+                if (!p.rethium) at = new Vec3(at.x, Math.max(at.y, ground(dest, at).y + 48 + (b != null ? b.getYsize() : 0)), at.z);
+                if (SableCompat.warp(sm.sub(), dest, at) && id != null) {
+                    cooldown.put(id, now + COOLDOWN_TICKS);
+                    putOrigin(id, p.id);
+                    if (p.rethium) rethiumSince.put(id, now);
+                }
+            } else {
+                ServerPlayer pl = srv.getPlayerList().getPlayer(sm.player());
+                if (pl == null) continue;
+                Vec3 at = arrivalPoint(p, center(p, true), true);
+                send(pl, dest, p.rethium ? at : ground(dest, at), now);
+                if (p.rethium) pl.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 20 * 60, 0, false, false, true));
+                putOrigin(pl.getUUID(), p.id);
+                if (p.rethium) rethiumSince.put(pl.getUUID(), now);
+            }
+        }
     }
 
     // =================================================================== portails

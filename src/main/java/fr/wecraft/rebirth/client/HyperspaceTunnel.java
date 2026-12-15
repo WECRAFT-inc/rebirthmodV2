@@ -79,7 +79,7 @@ public final class HyperspaceTunnel {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         RenderSystem.defaultBlendFunc();
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        sphere(b, mv, axis, bAx, cAx, (th, ph) -> new float[]{0.06f, 0.02f, 0.12f, e});
+        sphere(b, mv, axis, bAx, cAx, (th, ph) -> new float[]{0.03f, 0.035f + 0.03f * smooth(1.2f, 0f, th), 0.07f, e});
         draw(b);
 
         // 2. Nuées : deux couches de texture, la première mêlée, la seconde ajoutée (crêtes lumineuses)
@@ -91,8 +91,8 @@ public final class HyperspaceTunnel {
         float flow = time * (0.25f + 0.55f * e);
         b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         clouds(b, mv, axis, bAx, cAx, 2f, 0.32f, flow, time * 0.035f, (th) -> {
-            float m = smooth(0.2f, 1.6f, th);                       // violet au fond, magenta sur les côtés
-            return new float[]{0.32f + 0.45f * m, 0.10f + 0.12f * m, 0.55f + 0.25f * m, e * 0.95f * smooth(0.18f, 0.55f, th)};
+            float[] g = grad(th, 0.55f);                             // bleu-vert vers la bouche, rouge sur les côtés
+            return new float[]{g[0], g[1], g[2], e * 0.95f * smooth(0.12f, 0.5f, th)};
         });
         draw(b);
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
@@ -100,7 +100,8 @@ public final class HyperspaceTunnel {
         clouds(b, mv, axis, bAx, cAx, 3f, 0.5f, flow * 1.4f + 0.37f, -time * 0.05f, (th) -> {
             float rim = (float) Math.exp(-Math.pow((th - 0.55f) / 0.35f, 2));   // crêtes vives près de la bouche du vortex
             float a = e * (0.22f + 0.45f * rim + 0.5f * flash);
-            return new float[]{0.95f, 0.55f + 0.2f * flash, 0.95f, a * smooth(0.25f, 0.5f, th)};
+            float[] g = grad(th, 1f);
+            return new float[]{g[0], g[1] + 0.2f * flash, g[2], a * smooth(0.2f, 0.45f, th)};
         });
         draw(b);
 
@@ -111,12 +112,16 @@ public final class HyperspaceTunnel {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         RenderSystem.defaultBlendFunc();
         b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        cap(b, mv, axis, bAx, cAx, 0f, 0.42f, new float[]{0.02f + 0.75f * x, 0.0f + 0.8f * x, 0.06f + 0.9f * x, e}, new float[]{0.05f, 0.02f, 0.1f, 0f});
+        cap(b, mv, axis, bAx, cAx, 0f, 0.42f, new float[]{0.05f + 0.75f * x, 0.12f + 0.8f * x, 0.16f + 0.8f * x, e * 0.85f}, new float[]{0.05f, 0.1f, 0.14f, 0f});
         draw(b);
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         float pulse = 0.75f + 0.25f * (float) Math.sin(time * 2.3f);
-        ring(b, mv, axis, bAx, cAx, 0.3f, 0.4f, 0.52f, new float[]{0.85f, 0.55f, 1f}, e * 0.55f * pulse);
+        // cœur : étoile éblouissante bleu-blanc, halo cyan et anneau qui pulse
+        cap(b, mv, axis, bAx, cAx, 0f, 0.16f, new float[]{0.9f, 1f, 1f, e * (0.75f + 0.25f * pulse)}, new float[]{0.3f, 0.85f, 0.95f, 0f});
+        cap(b, mv, axis, bAx, cAx, 0f, 0.55f, new float[]{0.25f, 0.8f, 0.9f, e * 0.45f}, new float[]{0.1f, 0.4f, 0.6f, 0f});
+        for (int k = 0; k < 4; k++) streak(b, mv, axis, bAx, cAx, 0.001f, 0.32f + 0.08f * pulse, k * (float) Math.PI / 2 + 0.3f, 0.004f, new float[]{0.85f, 1f, 1f}, e * 0.8f);
+        ring(b, mv, axis, bAx, cAx, 0.3f, 0.4f, 0.52f, new float[]{0.4f, 0.95f, 1f}, e * 0.4f * pulse);
         if (x > 0) cap(b, mv, axis, bAx, cAx, 0f, 0.3f, new float[]{0.85f, 0.95f, 1f, e * x * 0.9f}, new float[]{0.5f, 0.6f, 1f, 0f});
 
         // 4. Filaments orangés et traînées rouges/cyan qui filent vers l'arrière
@@ -127,7 +132,8 @@ public final class HyperspaceTunnel {
             float th = (float) (0.38 + 2.6 * s * s);
             float len = (0.05f + 0.5f * e) * (0.3f + s);
             float th2 = Math.min((float) Math.PI * 0.995f, th + len);
-            float[] c = h4 > 0.82f ? new float[]{0.3f, 0.85f, 1f} : h4 > 0.64f ? new float[]{1f, 0.25f, 0.3f} : new float[]{1f, 0.45f + 0.25f * h3, 0.2f};
+            float[] g = grad(th, 1f);   // traits de lumière : cyan près du cœur, rouge-rose au loin, quelques-uns blancs
+            float[] c = h4 > 0.85f ? new float[]{1f, 1f, 1f} : new float[]{Math.min(1, g[0] * 1.2f + 0.15f), Math.min(1, g[1] * 1.2f + 0.15f), Math.min(1, g[2] * 1.2f + 0.15f)};
             float a = e * (0.2f + 0.6f * h3) * (float) Math.sin(Math.PI * s);
             streak(b, mv, axis, bAx, cAx, th, th2, phi, 0.003f + 0.008f * h1 * (0.3f + s), c, a);
         }
@@ -138,7 +144,7 @@ public final class HyperspaceTunnel {
             float th = 0.7f + hash(w * 1.31f) * 1.1f, ph = hash(w * 7.7f) * 6.283f;
             for (int sgm = 0; sgm < 14; sgm++) {
                 float th2 = th + (hash(w * 91f + sgm) - 0.35f) * 0.16f, ph2 = ph + (hash(w * 17f + sgm * 3.3f) - 0.5f) * 0.14f + 0.03f;
-                segment(b, mv, axis, bAx, cAx, th, ph, th2, ph2, 0.012f, new float[]{0.9f, 0.6f, 1f}, flash * 0.5f);
+                segment(b, mv, axis, bAx, cAx, th, ph, th2, ph2, 0.012f, new float[]{0.45f, 0.9f, 1f}, flash * 0.5f);
                 segment(b, mv, axis, bAx, cAx, th, ph, th2, ph2, 0.004f, new float[]{1f, 0.95f, 1f}, flash);
                 th = th2; ph = ph2;
             }
@@ -149,10 +155,20 @@ public final class HyperspaceTunnel {
         return true;
     }
 
+    /**
+     * Dégradé de la référence : bleu-vert au cœur du tunnel, rouge-cramoisi sur les bords.
+     * {@code th} = angle depuis l'axe (0 = droit devant), {@code k} = luminosité.
+     */
+    static float[] grad(float th, float k) {
+        float m = smooth(0.35f, 1.5f, th);
+        float r = 0.12f + (0.95f - 0.12f) * m, g = 0.78f + (0.22f - 0.78f) * m, b = 0.82f + (0.32f - 0.82f) * m;
+        return new float[]{r * k, g * k, b * k};
+    }
+
     /** Nombre de bouffées de fumée selon la qualité (« qualité des planètes » : 0 aucune, 1 quelques-unes, 2 dense). */
     private static int smokeCount() {
         int q = RebirthClientConfig.SPEC.isLoaded() ? RebirthClientConfig.PLANET_QUALITY.get() : 1;
-        return q <= 0 ? 0 : q == 1 ? 60 : 180;
+        return q <= 0 ? 40 : q == 1 ? 140 : 360;
     }
 
     /**
@@ -166,14 +182,14 @@ public final class HyperspaceTunnel {
         float[][] puffs = new float[n][];
         for (int i = 0; i < n; i++) {
             float h1 = hash(i * 3.71f + 1), h2 = hash(i * 9.13f + 2), h3 = hash(i * 5.27f + 3), h4 = hash(i * 1.91f + 4);
-            float rad = 12 + 48 * h2 * h2;                                   // plus de bouffées près de la coque
+            float rad = 5 + 55 * h2 * h2;                                    // beaucoup de bouffées tout près : on est dedans
             float speed = (18 + 40 * (1 - h2)) * (0.35f + 0.65f * e);        // proches = rapides
             float z = 85 - ((h3 * 170 + time * speed) % 170);                // de +85 (devant) à -85 (derrière)
             float phi = (float) (h1 * 2 * Math.PI) + time * 0.08f * (h4 - 0.5f);
             float cp = (float) Math.cos(phi), sp = (float) Math.sin(phi);
             Vector3f p = new Vector3f(ax).mul(z).add(new Vector3f(bx).mul(cp * rad)).add(new Vector3f(cx).mul(sp * rad));
-            float size = (6 + 16 * h4) * (0.6f + rad / 60f);
-            float fade = smooth(85, 60, Math.abs(z)) * e;
+            float size = (4 + 14 * h4) * (0.5f + rad / 50f);
+            float fade = smooth(85, 60, Math.abs(z)) * e * smooth(4, 16, p.length());   // pas de voile collé à l'œil
             puffs[i] = new float[]{p.x, p.y, p.z, size, fade, h1, h4, p.lengthSquared()};
         }
         java.util.Arrays.sort(puffs, (a, b2) -> Float.compare(b2[7], a[7]));
@@ -193,14 +209,33 @@ public final class HyperspaceTunnel {
             float cr = (float) Math.cos(rot) * q[3], sr = (float) Math.sin(rot) * q[3];
             Vector3f a1 = new Vector3f(u).mul(cr).add(new Vector3f(v).mul(sr)), a2 = new Vector3f(v).mul(cr).sub(new Vector3f(u).mul(sr));
             float u0 = (float) Math.floor(q[5] * 4) / 4f, v0 = (float) Math.floor(q[6] * 4) / 4f;
-            float tint = 0.55f + 0.45f * q[6];
-            float[] c = {0.55f * tint + 0.4f * flash, 0.22f * tint + 0.25f * flash, 0.85f * tint + 0.15f * flash, q[4] * 0.55f};
-            tvert3(b, mv, new Vector3f(p).sub(a1).sub(a2), u0, v0, c);
-            tvert3(b, mv, new Vector3f(p).sub(a1).add(a2), u0, v0 + 0.25f, c);
-            tvert3(b, mv, new Vector3f(p).add(a1).add(a2), u0 + 0.25f, v0 + 0.25f, c);
-            tvert3(b, mv, new Vector3f(p).add(a1).sub(a2), u0 + 0.25f, v0, c);
+            // Volume : chaque bouffée est éclairée par le cœur du tunnel (face tournée vers l'axe et l'avant plus claire)
+            float th = (float) Math.acos(Math.max(-1, Math.min(1, p.dot(up) / p.length())));
+            float[] g = grad(th, 0.8f);
+            float dens = q[4] * (0.35f + 0.25f * q[6]);
+            float[] lit = {Math.min(1, g[0] * 1.35f + 0.3f * flash), Math.min(1, g[1] * 1.35f + 0.3f * flash), Math.min(1, g[2] * 1.35f + 0.3f * flash), dens};
+            float[] dark = {g[0] * 0.35f, g[1] * 0.3f, g[2] * 0.35f, dens};
+            // côté éclairé = celui qui regarde l'axe vers l'avant
+            Vector3f toLight = new Vector3f(up).mul(80).sub(p).normalize();
+            float l00 = shade(toLight, new Vector3f(a1).add(a2).negate()), l01 = shade(toLight, new Vector3f(a1).negate().add(a2));
+            float l11 = shade(toLight, new Vector3f(a1).add(a2)), l10 = shade(toLight, new Vector3f(a1).sub(a2));
+            float[] c = lit;
+            tvert3(b, mv, new Vector3f(p).sub(a1).sub(a2), u0, v0, mix(dark, lit, l00));
+            tvert3(b, mv, new Vector3f(p).sub(a1).add(a2), u0, v0 + 0.25f, mix(dark, lit, l01));
+            tvert3(b, mv, new Vector3f(p).add(a1).add(a2), u0 + 0.25f, v0 + 0.25f, mix(dark, lit, l11));
+            tvert3(b, mv, new Vector3f(p).add(a1).sub(a2), u0 + 0.25f, v0, mix(dark, lit, l10));
+
         }
         draw(b);
+    }
+
+    private static float shade(Vector3f toLight, Vector3f corner) {
+        corner.normalize();
+        return Math.max(0, Math.min(1, 0.5f + 0.5f * corner.dot(toLight)));
+    }
+
+    private static float[] mix(float[] a, float[] b, float t) {
+        return new float[]{a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t};
     }
 
     private static void tvert3(BufferBuilder b, Matrix4f mv, Vector3f p, float u, float v, float[] c) {

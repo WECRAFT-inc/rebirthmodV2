@@ -6,8 +6,35 @@
       "bonus_rolls": 0,
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "rebirth:bridge_tactical"
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "rebirth:bridge_tactical_wide",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "rebirth:bridge_tactical",
+                  "properties": {
+                    "part": "main"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "rebirth:bridge_tactical",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "rebirth:bridge_tactical",
+                  "properties": {
+                    "part": "single"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

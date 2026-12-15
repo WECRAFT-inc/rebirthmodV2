@@ -1,19 +1,46 @@
 {
  "variants": {
-  "facing=north": {
+  "facing=north,part=single": {
    "model": "rebirth:block/bridge_comms"
   },
-  "facing=east": {
+  "facing=north,part=main": {
+   "model": "rebirth:block/bridge_comms_wide"
+  },
+  "facing=north,part=side": {
+   "model": "rebirth:block/giant_empty"
+  },
+  "facing=east,part=single": {
    "model": "rebirth:block/bridge_comms",
    "y": 90
   },
-  "facing=south": {
+  "facing=east,part=main": {
+   "model": "rebirth:block/bridge_comms_wide",
+   "y": 90
+  },
+  "facing=east,part=side": {
+   "model": "rebirth:block/giant_empty"
+  },
+  "facing=south,part=single": {
    "model": "rebirth:block/bridge_comms",
    "y": 180
   },
-  "facing=west": {
+  "facing=south,part=main": {
+   "model": "rebirth:block/bridge_comms_wide",
+   "y": 180
+  },
+  "facing=south,part=side": {
+   "model": "rebirth:block/giant_empty"
+  },
+  "facing=west,part=single": {
    "model": "rebirth:block/bridge_comms",
    "y": 270
+  },
+  "facing=west,part=main": {
+   "model": "rebirth:block/bridge_comms_wide",
+   "y": 270
+  },
+  "facing=west,part=side": {
+   "model": "rebirth:block/giant_empty"
   }
  }
 }

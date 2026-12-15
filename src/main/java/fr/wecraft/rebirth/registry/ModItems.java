@@ -21,6 +21,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BRIDGE_SENSORS = ITEMS.register("bridge_sensors", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_SENSORS.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> BRIDGE_COMMS = ITEMS.register("bridge_comms", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_COMMS.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> BRIDGE_TACTICAL = ITEMS.register("bridge_tactical", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_TACTICAL.get(), new Item.Properties()));
+    // Bureaux doubles (2 blocs)
+    public static final DeferredItem<BlockItem> BRIDGE_NAVIGATION_WIDE = ITEMS.register("bridge_navigation_wide", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.WideStationItem(ModBlocks.BRIDGE_NAVIGATION.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> BRIDGE_ENGINES_WIDE = ITEMS.register("bridge_engines_wide", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.WideStationItem(ModBlocks.BRIDGE_ENGINES.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> BRIDGE_SENSORS_WIDE = ITEMS.register("bridge_sensors_wide", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.WideStationItem(ModBlocks.BRIDGE_SENSORS.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> BRIDGE_COMMS_WIDE = ITEMS.register("bridge_comms_wide", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.WideStationItem(ModBlocks.BRIDGE_COMMS.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> BRIDGE_TACTICAL_WIDE = ITEMS.register("bridge_tactical_wide", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.WideStationItem(ModBlocks.BRIDGE_TACTICAL.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> BRIDGE_HOLOTABLE = ITEMS.register("bridge_holotable", () -> new fr.wecraft.rebirth.bridge.BridgeStationBlock.StationItem(ModBlocks.BRIDGE_HOLOTABLE.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> MERIDIAN_MODEL = ITEMS.registerSimpleBlockItem("meridian_model", ModBlocks.MERIDIAN_MODEL);
     public static final DeferredItem<BlockItem> AUTOPSY_TABLE = ITEMS.registerSimpleBlockItem("autopsy_table", ModBlocks.AUTOPSY_TABLE);

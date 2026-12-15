@@ -163,6 +163,12 @@ public final class NavCommands {
                         }))
                         .then(Commands.literal("planet").then(Commands.argument("planet", StringArgumentType.word()).suggests(PLANETS)
                                 .executes(NavCommands::visit)))
+                        // Essais : entrée / sortie de planète, assis dans une navette Create
+                        .then(Commands.literal("simuler")
+                                .then(Commands.literal("entree")
+                                        .then(Commands.literal("rethium").executes(c -> ok(c, Component.literal(Navigation.simulateEntry(c.getSource().getPlayerOrException(), true)))))
+                                        .then(Commands.literal("planete").executes(c -> ok(c, Component.literal(Navigation.simulateEntry(c.getSource().getPlayerOrException(), false))))))
+                                .then(Commands.literal("sortie").executes(c -> ok(c, Component.literal(Navigation.simulateExit(c.getSource().getPlayerOrException()))))))
                         // Téléportation dans l'espace, juste au-dessus d'une planète du système actuel
                         .then(Commands.literal("tp").then(Commands.argument("planete", StringArgumentType.word()).suggests(HERE_PLANETS)
                                 .executes(NavCommands::tpNear)))

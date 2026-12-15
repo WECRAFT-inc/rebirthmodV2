@@ -598,5 +598,11 @@
   "block.rebirth.bridge_holotable": "Table holographique",
   "entity.rebirth.seat": "Siège",
   "block.rebirth.force_field_generator": "Générateur de champ de force",
-  "block.rebirth.airlock_lift_deck": "Plateau d'ascenseur de sas"
+  "block.rebirth.airlock_lift_deck": "Plateau d'ascenseur de sas",
+  "itemGroup.rebirth.deco": "Rebirth · Déco",
+  "item.rebirth.bridge_navigation_wide": "Bureau d'astrogation (double)",
+  "item.rebirth.bridge_engines_wide": "Bureau des machines (double)",
+  "item.rebirth.bridge_sensors_wide": "Bureau des capteurs (double)",
+  "item.rebirth.bridge_comms_wide": "Bureau des communications (double)",
+  "item.rebirth.bridge_tactical_wide": "Bureau d'alerte (double)"
 }

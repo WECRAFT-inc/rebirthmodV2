@@ -212,6 +212,65 @@ def _(n):
     return s
 
 
+# =========================================================================== taille adulte et bureaux doubles
+STATIONS = ("bridge_navigation", "bridge_engines", "bridge_sensors", "bridge_comms", "bridge_tactical")
+RAISE, CUT = 3.5, 7.5
+
+
+def raise_desk(s, dy=RAISE, cut=CUT):
+    """Plateau à hauteur d'adulte : tout ce qui est au-dessus des caissons monte de dy, les pieds s'allongent."""
+    for c in s.m.cubes:
+        if c.frm[1] >= cut - 1e-6:
+            c.frm[1] += dy; c.to[1] += dy
+        elif c.to[1] > cut:
+            c.to[1] += dy
+        if c.origin[1] >= cut - 1e-6:
+            c.origin[1] += dy
+
+
+LEFT = ("patin_0", "caisson_0", "tiroir_0", "tiroir_1", "poignee_tiroir_0", "poignee_tiroir_1", "glow_pied_0")
+SPAN = ("voile", "traverse", "plateau", "rebord", "glow_chant", "trappe_dos")
+
+
+def widen(s, accent):
+    """Bureau double (2 blocs, vers l'ouest = à droite de l'opérateur… vu du poste, à sa gauche) : le caisson gauche
+    part au bout, plateau et voile s'allongent, un poste secondaire (écran, clavier, bloc-notes) occupe la moitié gauche."""
+    g = s.g
+    for c in s.m.cubes:
+        if c.name in LEFT:
+            c.frm[0] -= 16; c.to[0] -= 16; c.origin[0] -= 16
+        elif c.name in SPAN or c.name.startswith("repose_pieds"):
+            c.frm[0] -= 16
+            c.origin[0] = (c.frm[0] + c.to[0]) / 2 if c.rotation == [0, 0, 0] else c.origin[0]
+    # moitié gauche : montant avec deux écrans, clavier, bloc-notes et tasse
+    g.cube("montant_g", (-14.5, 8, 12.5), (-1.5, 14, 15), STEEL).decal("up", "vent", rect=(1, 1, -1, -1), dir="h", step=2)
+    g.cube("chapeau_g", (-15, 14, 12), (-1, 15, 15.5), DARK)
+    g.cube("glow_ligne_chapeau_g", (-15, 13.6, 11.9), (-1, 13.9, 12), glow(accent), faces=("north",), shade=False)
+    screen(g, "ecran_g1", (-14, 9.8, 12.4), (-8.4, 13.2, 12.4), ramp=accent, content="text", face="north")
+    screen(g, "ecran_g2", (-7.6, 9.8, 12.4), (-2, 13.2, 12.4), ramp="cyan_glow", content="graph", face="north")
+    keyboard(g, -12, -4, 1.2, 2.8)
+    g.cube("blocnotes", (-15, 9.5, 4), (-11.5, 9.7, 8.5), Mat(RAMPS["white_plastic"], "plastic"), **TILT)
+    g.cube("tasse", (-3.5, 9.5, 5), (-2, 11.2, 6.5), Mat(RAMPS["blue_paint"], "plastic"), **TILT)
+    return s
+
+
+def _wide_recipe(single, single_fn):
+    def fn(n):
+        base = single_fn(n)
+        accent = {"bridge_navigation": "cyan_glow", "bridge_engines": "amber_glow", "bridge_sensors": "green_glow",
+                  "bridge_comms": "purple_glow", "bridge_tactical": "red_glow"}[single]
+        widen(base, accent)
+        raise_desk(base)
+        return base
+    return fn
+
+
+def _raised(fn):
+    def r(n):
+        s = fn(n); raise_desk(s); return s
+    return r
+
+
 @recipe("bridge_command_chair")
 def _(n):
     """Fauteuil du commandant : pied pivotant, assise rembourrée, haut dossier, accoudoirs à consoles."""
@@ -277,6 +336,13 @@ def _(n):
 
 NAMES = ["helm", "bridge_navigation", "bridge_engines", "bridge_sensors", "bridge_comms", "bridge_tactical", "bridge_command_chair", "bridge_holotable"]
 
+# Postes à hauteur d'adulte, et leurs versions bureau double
+for _n in STATIONS:
+    _f = RECIPES[_n]
+    RECIPES[_n + "_wide"] = _wide_recipe(_n, _f)
+    RECIPES[_n] = _raised(_f)
+NAMES = list(NAMES) + [n + "_wide" for n in STATIONS] if "NAMES" in dir() else None
+
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")] or NAMES
     specs = [RECIPES[a](a) for a in args]
@@ -289,3 +355,4 @@ if __name__ == "__main__":
     if "--write" in sys.argv:
         for s in specs: write(s)
         print("écrit :", ", ".join(s.name for s in specs))
+
