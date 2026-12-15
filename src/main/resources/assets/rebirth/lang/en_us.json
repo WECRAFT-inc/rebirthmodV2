@@ -620,5 +620,14 @@
   "block.rebirth.thermite_charge": "Thermite charge",
   "item.rebirth.thermite_charge": "Thermite charge",
   "block.rebirth.motion_module": "Motion detector module",
-  "item.rebirth.motion_module": "Motion detector module"
+  "item.rebirth.motion_module": "Motion detector module",
+  "item.rebirth.network_key": "Network key",
+  "block.rebirth.computer_desk": "Computer desk",
+  "item.rebirth.computer_single": "Computer station",
+  "item.rebirth.computer_dual": "Dual-screen station",
+  "item.rebirth.computer_quad": "Quad-screen station",
+  "item.rebirth.computer_triple": "Triple-screen station",
+  "item.rebirth.computer_wall": "Monitoring station",
+  "item.rebirth.computer_desk2": "Desk (2 seats)",
+  "item.rebirth.computer_desk3": "Desk (3 seats)"
 }

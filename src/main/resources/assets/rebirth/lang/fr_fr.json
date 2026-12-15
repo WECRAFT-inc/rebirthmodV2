@@ -620,5 +620,14 @@
   "block.rebirth.thermite_charge": "Charge de thermite",
   "item.rebirth.thermite_charge": "Charge de thermite",
   "block.rebirth.motion_module": "Module détecteur de mouvement",
-  "item.rebirth.motion_module": "Module détecteur de mouvement"
+  "item.rebirth.motion_module": "Module détecteur de mouvement",
+  "item.rebirth.network_key": "Clé réseau",
+  "block.rebirth.computer_desk": "Poste informatique",
+  "item.rebirth.computer_single": "Poste informatique",
+  "item.rebirth.computer_dual": "Poste double écran",
+  "item.rebirth.computer_quad": "Poste à quatre écrans",
+  "item.rebirth.computer_triple": "Poste triple écran",
+  "item.rebirth.computer_wall": "Poste de surveillance",
+  "item.rebirth.computer_desk2": "Bureau (2 places)",
+  "item.rebirth.computer_desk3": "Bureau (3 places)"
 }

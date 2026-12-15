@@ -114,11 +114,12 @@ public final class SecurityService {
     /** Action reçue d'un client. */
     public static void handle(SecurityPayloads.Action a, net.minecraft.world.entity.player.Player player) {
         if (!(player instanceof ServerPlayer p)) return;
-        if (p.distanceToSqr(a.pos().getCenter()) > 8 * 8) return;
+        if (p.distanceToSqr(a.pos().getCenter()) > 10 * 10) return;
         JsonObject o;
         try { o = JsonParser.parseString(a.json()).getAsJsonObject(); } catch (Exception e) { return; }
         String op = o.has("op") ? o.get("op").getAsString() : "";
         if (op.equals("hack")) { LockHack.finish(p, a.pos(), o.has("ok") && o.get("ok").getAsBoolean()); return; }
+        if (op.startsWith("session.")) { o.addProperty("op", op.substring(8)); fr.wecraft.rebirth.screen.ComputerSessions.handle(p, a.pos(), o); return; }
         Lockable dev = at(p.serverLevel(), a.pos());
         if (dev == null) return;
         SecurityLock lock = dev.lock();

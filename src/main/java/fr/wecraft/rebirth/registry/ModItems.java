@@ -87,6 +87,23 @@ public final class ModItems {
                     ITEMS.register("pressure_door_" + w + "x" + h, () -> new fr.wecraft.rebirth.door.PressureDoorItem(w, h, new Item.Properties().stacksTo(16))));
         }
     }
+    // Postes informatiques (NTM Doors)
+    public static final java.util.Map<fr.wecraft.rebirth.screen.ComputerDeskBlock.Setup, DeferredItem<fr.wecraft.rebirth.screen.ComputerDeskBlock.SetupItem>> COMPUTER_SETUPS = new java.util.EnumMap<>(fr.wecraft.rebirth.screen.ComputerDeskBlock.Setup.class);
+    static {
+        for (var st : fr.wecraft.rebirth.screen.ComputerDeskBlock.Setup.values())
+            COMPUTER_SETUPS.put(st, ITEMS.register("computer_" + st.getSerializedName(), () -> new fr.wecraft.rebirth.screen.ComputerDeskBlock.SetupItem(st, new Item.Properties())));
+    }
+    public static net.minecraft.world.item.Item computerSetup(fr.wecraft.rebirth.screen.ComputerDeskBlock.Setup s) {
+        var d = COMPUTER_SETUPS.get(s);
+        return d == null ? null : d.get();
+    }
+    /** Clé réseau des techniciens : ouvre la session informatique de n'importe qui. */
+    public static final DeferredItem<Item> NETWORK_KEY = ITEMS.registerItem("network_key", p -> new Item(p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)) {
+        @Override
+        public void appendHoverText(net.minecraft.world.item.ItemStack st, TooltipContext c, java.util.List<net.minecraft.network.chat.Component> tip, net.minecraft.world.item.TooltipFlag f) {
+            tip.add(net.minecraft.network.chat.Component.literal("Technicien réseau : ouvre la session de n'importe quel membre d'équipage sur un ordinateur.").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    });
     // Sécurité
     public static final DeferredItem<BlockItem> KEYPAD = ITEMS.registerSimpleBlockItem("keypad", ModBlocks.KEYPAD);
     public static final DeferredItem<BlockItem> BIOMETRIC_READER = ITEMS.registerSimpleBlockItem("biometric_reader", ModBlocks.BIOMETRIC_READER);

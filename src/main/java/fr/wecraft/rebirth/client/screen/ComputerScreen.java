@@ -34,6 +34,7 @@ public class ComputerScreen extends Screen {
     private EditBox textBox;
     private final List<Button> modeButtons = new ArrayList<>();
     private int ticks;
+    private boolean sessionButtonsPending;
     private String lastMirrorPage = "";
 
     public ComputerScreen(ScreenPayloads.OpenComputer data) {
@@ -63,6 +64,7 @@ public class ComputerScreen extends Screen {
     @Override
     protected void init() {
         modeButtons.clear();
+        sessionButtonsPending = true;
         ww = Math.max(360, (int) (width * 0.84));
         wh = Math.max(220, (int) (height * 0.86));
         ww = Math.min(ww, width);
@@ -94,6 +96,18 @@ public class ComputerScreen extends Screen {
         }
     }
 
+    /** Applications de session : fermer la session ; annuaire réseau pour les techniciens. */
+    private void sessionButtons() {
+        int y = Math.max(2, wy - 20), x = wx + ww - 120;
+        addRenderableWidget(Button.builder(Component.literal("Fermer la session"), b -> {
+            fr.wecraft.rebirth.client.security.ClientSecurity.send(data.pos(), "session.logout");
+            onClose();
+        }).bounds(x, y, 120, 16).build());
+        if (fr.wecraft.rebirth.client.security.ClientSecurity.networkTech)
+            addRenderableWidget(Button.builder(Component.literal("Annuaire réseau"), b ->
+                    fr.wecraft.rebirth.client.security.ClientSecurity.send(data.pos(), "session.netdir")).bounds(x - 106, y, 102, 16).build());
+    }
+
     private void send(String m) {
         mode = m;
         if (view != null && (m.equals("page") || m.equals("mirror"))) {
@@ -115,6 +129,7 @@ public class ComputerScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
+        if (sessionButtonsPending) { sessionButtonsPending = false; sessionButtons(); }
         // Recopie : suit la page ouverte dans le navigateur.
         if (++ticks % 10 == 0 && view != null && mode.equals("mirror")) {
             String p = pageFromUrl(view.url());

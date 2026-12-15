@@ -130,6 +130,9 @@ public final class ModBlocks {
     private static BlockBehaviour.Properties device() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 6f).sound(SoundType.METAL).noOcclusion();
     }
+    /** Postes informatiques multi-blocs (bureaux et écrans repris de NTM Doors). */
+    public static final DeferredBlock<fr.wecraft.rebirth.screen.ComputerDeskBlock> COMPUTER_DESK = BLOCKS.register("computer_desk",
+            () -> new fr.wecraft.rebirth.screen.ComputerDeskBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(2f, 6f).sound(SoundType.WOOD).noOcclusion().noLootTable()));
     // Sécurité : lecteurs électroniques, coffres-forts, thermite
     public static final DeferredBlock<fr.wecraft.rebirth.security.SecurityReaderBlock> KEYPAD = BLOCKS.register("keypad",
             () -> new fr.wecraft.rebirth.security.SecurityReaderBlock(device().noCollission().strength(3f, 1200f), fr.wecraft.rebirth.security.SecurityReaderBlock.Kind.KEYPAD));

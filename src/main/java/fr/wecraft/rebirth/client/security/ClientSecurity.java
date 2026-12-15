@@ -12,6 +12,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class ClientSecurity {
     private ClientSecurity() {}
 
+    /** Le joueur est technicien réseau (dernière ouverture de session) : l'annuaire réseau lui est proposé. */
+    public static boolean networkTech;
+
     public static void open(SecurityPayloads.Open p) {
         Minecraft mc = Minecraft.getInstance();
         JsonObject o;
@@ -21,6 +24,8 @@ public final class ClientSecurity {
             case "config" -> mc.setScreen(new SecurityConfigScreen(p.pos(), o));
             case "hack" -> mc.setScreen(new HackScreen(p.pos(), o));
             case "hack_abort" -> { if (mc.screen instanceof HackScreen) mc.setScreen(null); }
+            case "session" -> mc.setScreen(new SessionScreen(p.pos(), o));
+            case "netdir" -> mc.setScreen(new NetDirectoryScreen(p.pos(), o));
             default -> { }
         }
     }

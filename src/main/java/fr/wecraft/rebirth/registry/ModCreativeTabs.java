@@ -64,6 +64,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.KEYPAD.get()); out.accept(ModItems.BIOMETRIC_READER.get()); out.accept(ModItems.MULTI_READER.get());
                 out.accept(ModItems.SAFE.get()); out.accept(ModItems.SAFE_BIOMETRIC.get());
                 out.accept(ModItems.MOTION_MODULE.get()); out.accept(ModItems.THERMITE_CHARGE.get());
+                out.accept(ModItems.NETWORK_KEY.get());
                 out.accept(ModItems.CARD_READER_MANAGED.get());
                 out.accept(ModItems.ACCESS_CARD.get());
                 out.accept(ModItems.CARD_HOLDER.get());
@@ -148,6 +149,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.FLATSCREEN.get());
                 out.accept(ModItems.TRANSPARENT_SCREEN.get());
                 out.accept(ModItems.MERIDIAN_MODEL.get());
+                ModItems.COMPUTER_SETUPS.values().forEach(d -> out.accept(d.get()));
                 out.accept(ModItems.BRIDGE_COMMAND_CHAIR.get());
                 out.accept(ModItems.BRIDGE_HOLOTABLE.get());
                 out.accept(ModItems.BRIDGE_NAVIGATION_WIDE.get()); out.accept(ModItems.BRIDGE_ENGINES_WIDE.get()); out.accept(ModItems.BRIDGE_SENSORS_WIDE.get());
