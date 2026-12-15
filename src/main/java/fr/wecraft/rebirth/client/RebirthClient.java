@@ -150,6 +150,7 @@ public class RebirthClient {
         PlanetRenderer.init();
         ClientShipPose.init();
         PlanetSkyRenderer.init();
+        CorpulenceRender.init();
         ClientSelfTest.init();
         SectionRenderer.init();
     }

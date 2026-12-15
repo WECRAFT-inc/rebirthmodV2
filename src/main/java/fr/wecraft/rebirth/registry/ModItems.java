@@ -97,6 +97,8 @@ public final class ModItems {
         var d = COMPUTER_SETUPS.get(s);
         return d == null ? null : d.get();
     }
+    /** Carte d'identité (registre du vaisseau) : clic droit pour la montrer. */
+    public static final DeferredItem<fr.wecraft.rebirth.identity.IdCardItem> ID_CARD = ITEMS.registerItem("id_card", fr.wecraft.rebirth.identity.IdCardItem::new);
     /** Clé réseau des techniciens : ouvre la session informatique de n'importe qui. */
     public static final DeferredItem<Item> NETWORK_KEY = ITEMS.registerItem("network_key", p -> new Item(p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)) {
         @Override

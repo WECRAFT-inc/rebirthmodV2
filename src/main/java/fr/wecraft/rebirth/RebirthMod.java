@@ -98,6 +98,8 @@ public class RebirthMod {
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.identity.Emotes.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.identity.Intrusion.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.security.LockHack.class);
+        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.identity.IdentitySheet.class);
+        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.identity.Corpulence.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.identity.Uniforms.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.pa.PublicAddress.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.atmosphere.WorldFlags.class);

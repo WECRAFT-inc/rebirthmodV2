@@ -508,6 +508,7 @@ public final class Identity {
         String err = null;
         switch (op) {
             case "menu" -> { PacketDistributor.sendToPlayer(p, new IdPayloads.Panel("menu", menuData(p).toString())); return; }
+            case "idsheet" -> { IdentitySheet.submit(p, a); return; }
             case "admin" -> {
                 if (!staff) { p.sendSystemMessage(msg("Menu réservé au staff.", ChatFormatting.RED)); return; }
                 PacketDistributor.sendToPlayer(p, new IdPayloads.Panel("admin", adminData(p).toString())); return;

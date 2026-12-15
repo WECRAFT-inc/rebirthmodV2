@@ -42,6 +42,8 @@ public final class RebirthNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.airlock.AirlockKitPayload.handle(payload, ctx.player())));
         registrar.playToClient(fr.wecraft.rebirth.nav.EntryPayload.TYPE, fr.wecraft.rebirth.nav.EntryPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.client.EntryCinematic.start(payload)));
+        registrar.playToClient(fr.wecraft.rebirth.identity.Corpulence.Payload.TYPE, fr.wecraft.rebirth.identity.Corpulence.Payload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> { fr.wecraft.rebirth.identity.Corpulence.CLIENT.clear(); fr.wecraft.rebirth.identity.Corpulence.CLIENT.putAll(payload.builds()); }));
         registrar.playToClient(fr.wecraft.rebirth.security.SecurityPayloads.Open.TYPE, fr.wecraft.rebirth.security.SecurityPayloads.Open.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.securityOpen(payload)));
         registrar.playToServer(fr.wecraft.rebirth.security.SecurityPayloads.Action.TYPE, fr.wecraft.rebirth.security.SecurityPayloads.Action.CODEC,
