@@ -20,6 +20,15 @@ public class DoorToolItem extends Item {
 
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
+        if (ctx.getLevel().getBlockEntity(ctx.getClickedPos()) instanceof fr.wecraft.rebirth.window.WindowBlockEntity wb) {
+            if (ctx.getLevel().isClientSide) return InteractionResult.SUCCESS;
+            var c = wb.controller();
+            if (c != null && ctx.getPlayer() != null) {
+                String label = c.cycleStyle(ctx.getPlayer().isShiftKeyDown() ? -1 : 1);
+                ctx.getPlayer().displayClientMessage(Component.literal("Fenêtre — " + label).withStyle(ChatFormatting.AQUA), true);
+            }
+            return InteractionResult.CONSUME;
+        }
         if (!(ctx.getLevel().getBlockEntity(ctx.getClickedPos()) instanceof PressureDoorBlockEntity be)) return InteractionResult.PASS;
         if (ctx.getLevel().isClientSide) return InteractionResult.SUCCESS;
         PressureDoorBlockEntity c = be.controller();

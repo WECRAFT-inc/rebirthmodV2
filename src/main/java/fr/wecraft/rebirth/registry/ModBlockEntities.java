@@ -87,6 +87,8 @@ public final class ModBlockEntities {
     private static <T extends net.minecraft.world.level.block.entity.BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> be(String n, BlockEntityType.BlockEntitySupplier<T> f, java.util.function.Supplier<java.util.List<net.minecraft.world.level.block.Block>> blocks) {
         return BLOCK_ENTITIES.register(n, () -> BlockEntityType.Builder.of(f, blocks.get().toArray(new net.minecraft.world.level.block.Block[0])).build(null));
     }
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.window.WindowBlockEntity>> WINDOW = be("window", fr.wecraft.rebirth.window.WindowBlockEntity::new,
+            () -> java.util.List.of(ModBlocks.WINDOW.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.security.SecurityReaderBlockEntity>> SECURITY_READER = be("security_reader", fr.wecraft.rebirth.security.SecurityReaderBlockEntity::new,
             () -> java.util.List.of(ModBlocks.KEYPAD.get(), ModBlocks.BIOMETRIC_READER.get(), ModBlocks.MULTI_READER.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.security.SafeBlockEntity>> SAFE = be("safe", fr.wecraft.rebirth.security.SafeBlockEntity::new,

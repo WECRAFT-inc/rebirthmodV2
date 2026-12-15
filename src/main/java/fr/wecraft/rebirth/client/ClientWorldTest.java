@@ -308,6 +308,13 @@ public final class ClientWorldTest {
                 net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP);
         office.applyStyle("ntm:office_door_2");
         office.setOpen(true);
+        // Fenêtres : hexagonale 3×3 (rideau levé) et à croisillons 2×2 (rideau baissé)
+        for (int x = 908; x <= 912; x++) for (int yy = y; yy <= y + 2; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        fr.wecraft.rebirth.window.WindowItem.place(lvl, new net.minecraft.core.BlockPos(908, y, z), 3, 3,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP, "HEXAGONE");
+        var win = fr.wecraft.rebirth.window.WindowItem.place(lvl, new net.minecraft.core.BlockPos(911, y, z), 2, 2,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP, "CROISILLON");
+        if (win != null) win.setOpen(false);
         ServerPlayer pl = server.getPlayerList().getPlayers().get(0);
         pl.teleportTo(lvl, 900.0, y, z + 7.5, 180.0F, 5.0F);
     }

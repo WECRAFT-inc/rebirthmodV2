@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "rebirth:block/window"
+    },
+    "axis=y": {
+      "model": "rebirth:block/window"
+    },
+    "axis=z": {
+      "model": "rebirth:block/window"
+    }
+  }
+}

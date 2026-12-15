@@ -110,6 +110,7 @@
     "rebirth:biometric_reader",
     "rebirth:multi_reader",
     "rebirth:safe",
-    "rebirth:safe_biometric"
+    "rebirth:safe_biometric",
+    "rebirth:window"
   ]
 }

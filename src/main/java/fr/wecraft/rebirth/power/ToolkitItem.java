@@ -75,7 +75,7 @@ public class ToolkitItem extends BlockItem {
         boolean target = st.getBlock() instanceof PowerPanelBlock || be instanceof PowerNode || st.is(PowerGrid.APPLIANCES) || be instanceof ToolLinkable
                 || be instanceof fr.wecraft.rebirth.door.PressureDoorBlockEntity || be instanceof fr.wecraft.rebirth.blockentity.VentBlockEntity
                 || st.getBlock() instanceof fr.wecraft.rebirth.block.GasPipeBlock
-                || (!sel(stack).isEmpty() && (st.getBlock() instanceof fr.wecraft.rebirth.chip.ShipLightBlock || st.getBlock() instanceof fr.wecraft.rebirth.local.ExteriorShutterBlock));
+                || (!sel(stack).isEmpty() && (st.getBlock() instanceof fr.wecraft.rebirth.chip.ShipLightBlock || st.getBlock() instanceof fr.wecraft.rebirth.local.ExteriorShutterBlock || st.getBlock() instanceof fr.wecraft.rebirth.window.WindowBlock));
         if (!level.isClientSide && level instanceof ServerLevel sl0 && ctx.getPlayer() instanceof ServerPlayer sp0) {
             InteractionResult r = damageUse(sl0, sp0, ctx, pos);
             if (r != null) return r;
@@ -154,7 +154,8 @@ public class ToolkitItem extends BlockItem {
         boolean target = st.getBlock() instanceof PowerPanelBlock || be instanceof PowerNode || st.is(PowerGrid.APPLIANCES) || be instanceof ToolLinkable
                 || be instanceof fr.wecraft.rebirth.door.PressureDoorBlockEntity || be instanceof fr.wecraft.rebirth.blockentity.VentBlockEntity
                 || st.getBlock() instanceof fr.wecraft.rebirth.block.GasPipeBlock
-                || st.getBlock() instanceof fr.wecraft.rebirth.chip.ShipLightBlock || st.getBlock() instanceof fr.wecraft.rebirth.local.ExteriorShutterBlock;
+                || st.getBlock() instanceof fr.wecraft.rebirth.chip.ShipLightBlock || st.getBlock() instanceof fr.wecraft.rebirth.local.ExteriorShutterBlock
+                || st.getBlock() instanceof fr.wecraft.rebirth.window.WindowBlock;
         boolean selecting = !sel(stack).isEmpty();
         // Poser la trousse : sur un bloc ordinaire, sans sélection en cours (ou accroupi, ce qui annule la sélection)
         if (!target && (!selecting || player != null && player.isShiftKeyDown())) {

@@ -130,6 +130,10 @@ public final class ModBlocks {
     private static BlockBehaviour.Properties device() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 6f).sound(SoundType.METAL).noOcclusion();
     }
+    /** Fenêtres étanches multi-cases (vitre teintée, rideau intégré). */
+    public static final DeferredBlock<fr.wecraft.rebirth.window.WindowBlock> WINDOW = BLOCKS.register("window",
+            () -> new fr.wecraft.rebirth.window.WindowBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(4f, 20f).sound(SoundType.GLASS).noOcclusion()
+                    .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)));
     /** Postes informatiques multi-blocs (bureaux et écrans repris de NTM Doors). */
     public static final DeferredBlock<fr.wecraft.rebirth.screen.ComputerDeskBlock> COMPUTER_DESK = BLOCKS.register("computer_desk",
             () -> new fr.wecraft.rebirth.screen.ComputerDeskBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(2f, 6f).sound(SoundType.WOOD).noOcclusion().noLootTable()));

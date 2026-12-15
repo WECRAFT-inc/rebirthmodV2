@@ -141,6 +141,7 @@ public final class ModCreativeTabs {
                     st.set(ModDataComponents.DOOR_STYLE.get(), "ntm:" + d.id());
                     out.accept(st);
                 }
+                fr.wecraft.rebirth.window.WindowItem.ITEMS.values().forEach(d -> out.accept(d.get()));
                 DECO_EXTRA.forEach(r -> r.accept(out));
                 out.accept(ModItems.SHIP_LIGHT.get());
                 out.accept(ModItems.LIGHT_SWITCH.get());

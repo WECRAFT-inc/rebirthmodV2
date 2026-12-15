@@ -250,12 +250,12 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         return Math.max(a & 0xFFFF, b & 0xFFFF) | Math.max(a >>> 16, b >>> 16) << 16;
     }
 
-    private static void box(VertexConsumer vc, PoseStack pose, float x0, float y0, float z0, float x1, float y1, float z1, TextureAtlasSprite sp, int color, int light) {
+    static void box(VertexConsumer vc, PoseStack pose, float x0, float y0, float z0, float x1, float y1, float z1, TextureAtlasSprite sp, int color, int light) {
         boxUv(vc, pose, x0, y0, z0, x1, y1, z1, sp, x0, x1, y0, y1, color, light);
     }
 
     /** Pavé texturé ; (su0..su1, sv0..sv1) = position dans la texture, en blocs (repliée dans [0, 1]). */
-    private static void boxUv(VertexConsumer vc, PoseStack pose, float x0, float y0, float z0, float x1, float y1, float z1, TextureAtlasSprite sp,
+    static void boxUv(VertexConsumer vc, PoseStack pose, float x0, float y0, float z0, float x1, float y1, float z1, TextureAtlasSprite sp,
                               float su0, float su1, float sv0, float sv1, int color, int light) {
         float fu = (float) Math.floor(su0 + 1e-4f), fv = (float) Math.floor(sv0 + 1e-4f);
         float ua = sp.getU(Math.max(0, Math.min(1, su0 - fu))), ub = sp.getU(Math.max(0, Math.min(1, su1 - fu))),

@@ -33,6 +33,7 @@
     "rebirth:airlock_floor",
     "rebirth:airlock_light",
     "rebirth:airlock_platform",
-    "rebirth:airlock_core"
+    "rebirth:airlock_core",
+    "rebirth:window"
   ]
 }

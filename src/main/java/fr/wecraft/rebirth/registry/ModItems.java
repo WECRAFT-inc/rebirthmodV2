@@ -87,6 +87,14 @@ public final class ModItems {
                     ITEMS.register("pressure_door_" + w + "x" + h, () -> new fr.wecraft.rebirth.door.PressureDoorItem(w, h, new Item.Properties().stacksTo(16))));
         }
     }
+    // Fenêtres : mêmes tailles que les portes
+    static {
+        for (int[] sz : fr.wecraft.rebirth.door.DoorSizes.SIZES) {
+            final int w = sz[0], h = sz[1];
+            fr.wecraft.rebirth.window.WindowItem.ITEMS.put(w + "x" + h, ITEMS.register("window_" + w + "x" + h,
+                    () -> new fr.wecraft.rebirth.window.WindowItem(w, h, new Item.Properties().stacksTo(16))));
+        }
+    }
     // Postes informatiques (NTM Doors)
     public static final java.util.Map<fr.wecraft.rebirth.screen.ComputerDeskBlock.Setup, DeferredItem<fr.wecraft.rebirth.screen.ComputerDeskBlock.SetupItem>> COMPUTER_SETUPS = new java.util.EnumMap<>(fr.wecraft.rebirth.screen.ComputerDeskBlock.Setup.class);
     static {
