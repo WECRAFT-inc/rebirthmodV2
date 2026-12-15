@@ -127,7 +127,16 @@ public final class ModCreativeTabs {
             .icon(() -> ModItems.SHIP_LIGHT.get().getDefaultInstance())
             .withTabsBefore(MAIN.getId())
             .displayItems((params, out) -> {
+                out.accept(ModItems.DOOR_TOOL.get());
                 fr.wecraft.rebirth.door.DoorSizes.ITEMS.values().forEach(d -> out.accept(d.get()));
+                // Modèles 3D repris de NTM Doors : porte de la bonne taille, style déjà choisi
+                for (fr.wecraft.rebirth.door.NtmDoorData.Decl d : fr.wecraft.rebirth.door.NtmDoorData.ALL) {
+                    var it = fr.wecraft.rebirth.door.DoorSizes.item(d.w(), d.h());
+                    if (it == null) continue;
+                    net.minecraft.world.item.ItemStack st = new net.minecraft.world.item.ItemStack(it);
+                    st.set(ModDataComponents.DOOR_STYLE.get(), "ntm:" + d.id());
+                    out.accept(st);
+                }
                 DECO_EXTRA.forEach(r -> r.accept(out));
                 out.accept(ModItems.SHIP_LIGHT.get());
                 out.accept(ModItems.LIGHT_SWITCH.get());

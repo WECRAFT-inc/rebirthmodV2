@@ -604,5 +604,7 @@
   "item.rebirth.bridge_engines_wide": "Bureau des machines (double)",
   "item.rebirth.bridge_sensors_wide": "Bureau des capteurs (double)",
   "item.rebirth.bridge_comms_wide": "Bureau des communications (double)",
-  "item.rebirth.bridge_tactical_wide": "Bureau d'alerte (double)"
+  "item.rebirth.bridge_tactical_wide": "Bureau d'alerte (double)",
+  "subtitles.rebirth.ntm_door": "Une porte manœuvre",
+  "item.rebirth.door_tool": "Tournevis de configuration"
 }

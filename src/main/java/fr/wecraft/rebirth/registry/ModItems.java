@@ -87,6 +87,8 @@ public final class ModItems {
                     ITEMS.register("pressure_door_" + w + "x" + h, () -> new fr.wecraft.rebirth.door.PressureDoorItem(w, h, new Item.Properties().stacksTo(16))));
         }
     }
+    /** Tournevis de configuration des portes (styles et habillages). */
+    public static final DeferredItem<fr.wecraft.rebirth.door.DoorToolItem> DOOR_TOOL = ITEMS.registerItem("door_tool", fr.wecraft.rebirth.door.DoorToolItem::new);
     public static final DeferredItem<BlockItem> SPEAKER = ITEMS.registerSimpleBlockItem("speaker", ModBlocks.SPEAKER);
     public static final DeferredItem<BlockItem> FIRE_DETECTOR = ITEMS.registerSimpleBlockItem("fire_detector", ModBlocks.FIRE_DETECTOR);
     public static final DeferredItem<BlockItem> FIRE_SUPPRESSOR = ITEMS.registerSimpleBlockItem("fire_suppressor", ModBlocks.FIRE_SUPPRESSOR);

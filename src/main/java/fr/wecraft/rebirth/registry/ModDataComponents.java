@@ -53,6 +53,10 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> DISPLAY =
             COMPONENTS.registerComponentType("display", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
+    /** Porte : style imposé à la pose (nom d'un DoorStyle, ou « ntm:<porte> » pour un modèle 3D repris de NTM Doors). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> DOOR_STYLE =
+            COMPONENTS.registerComponentType("door_style", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
     /** Écusson d'unité : dessin (forme;fond;bordure;motif;couleur;texte). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> UNIT_PATCH =
             COMPONENTS.registerComponentType("unit_patch", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));

@@ -604,5 +604,7 @@
   "item.rebirth.bridge_engines_wide": "Engineering desk (double)",
   "item.rebirth.bridge_sensors_wide": "Sensors desk (double)",
   "item.rebirth.bridge_comms_wide": "Comms desk (double)",
-  "item.rebirth.bridge_tactical_wide": "Tactical desk (double)"
+  "item.rebirth.bridge_tactical_wide": "Tactical desk (double)",
+  "subtitles.rebirth.ntm_door": "Door moves",
+  "item.rebirth.door_tool": "Configuration screwdriver"
 }

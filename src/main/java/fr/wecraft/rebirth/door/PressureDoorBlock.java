@@ -99,11 +99,7 @@ public class PressureDoorBlock extends BaseEntityBlock {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (level.getBlockEntity(pos) instanceof PressureDoorBlockEntity be && player instanceof ServerPlayer sp) {
             PressureDoorBlockEntity c = be.controller();
-            if (c != null && sp.isShiftKeyDown() && (sp.isCreative() || sp.hasPermissions(2))) {
-                DoorStyle st = c.cycleStyle();
-                sp.displayClientMessage(net.minecraft.network.chat.Component.literal("Porte " + c.doorId() + " — style : " + st.label)
-                        .withStyle(net.minecraft.ChatFormatting.AQUA), true);
-            } else if (c != null) c.useBy(sp);
+            if (c != null) c.useBy(sp);
         }
         return InteractionResult.CONSUME;
     }

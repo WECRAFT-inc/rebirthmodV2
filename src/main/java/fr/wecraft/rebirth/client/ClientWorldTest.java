@@ -284,6 +284,15 @@ public final class ClientWorldTest {
         lvl.setBlock(new net.minecraft.core.BlockPos(904, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
         fr.wecraft.rebirth.door.Doors.placeForTest(lvl, new net.minecraft.core.BlockPos(904, y, z), 1, 1,
                 net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP);
+        // Modèles 3D repris de NTM Doors : confinement 3×3 (fermé) et porte de bureau 1×2 (ouverte)
+        for (int x = 893; x <= 895; x++) for (int yy = y; yy <= y + 2; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        fr.wecraft.rebirth.door.Doors.placeForTest(lvl, new net.minecraft.core.BlockPos(893, y, z), 3, 3,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP).applyStyle("ntm:qe_containment");
+        for (int yy = y; yy <= y + 1; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(906, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        var office = fr.wecraft.rebirth.door.Doors.placeForTest(lvl, new net.minecraft.core.BlockPos(906, y, z), 1, 2,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP);
+        office.applyStyle("ntm:office_door_2");
+        office.setOpen(true);
         ServerPlayer pl = server.getPlayerList().getPlayers().get(0);
         pl.teleportTo(lvl, 900.0, y, z + 7.5, 180.0F, 5.0F);
     }

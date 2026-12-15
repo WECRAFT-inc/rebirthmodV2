@@ -53,6 +53,13 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         pose.mulPose(new Matrix4f(r.getStepX(), r.getStepY(), r.getStepZ(), 0, u.getStepX(), u.getStepY(), u.getStepZ(), 0,
                 n.getStepX(), n.getStepY(), n.getStepZ(), 0, 0, 0, 0, 1));
         pose.translate(-0.5, -0.5, -0.5);
+        fr.wecraft.rebirth.door.NtmDoorData.Decl nd = be.ntm();
+        if (nd != null) {
+            // Modèle 3D repris de NTM Doors : il porte son propre cadre
+            fr.wecraft.rebirth.client.ntm.NtmDoorRenderer.render(nd, be.skin(), p, w, pose, buffers, light(be, w / 2, h / 2));
+            pose.popPose();
+            return;
+        }
         Ctx c = new Ctx();
         c.be = be; c.pose = pose; c.w = w; c.h = h;
         c.vc = buffers.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
@@ -289,6 +296,6 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
 
     @Override
     public AABB getRenderBoundingBox(PressureDoorBlockEntity be) {
-        return be.box().inflate(1);
+        return be.box().inflate(be.ntm() != null ? 6 : 1);   // les battants des modèles 3D sortent du cadre
     }
 }

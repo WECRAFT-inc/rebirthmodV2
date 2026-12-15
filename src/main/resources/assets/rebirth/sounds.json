@@ -390,5 +390,190 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "ntm.door_garage_move": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_garage_move"
+      }
+    ]
+  },
+  "ntm.door_garage_stop": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_garage_stop"
+      }
+    ]
+  },
+  "ntm.door_latch": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_latch"
+      }
+    ]
+  },
+  "ntm.door_lever": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_lever"
+      }
+    ]
+  },
+  "ntm.door_seal_open": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_seal_open"
+      }
+    ]
+  },
+  "ntm.door_seal_stop": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_seal_stop"
+      }
+    ]
+  },
+  "ntm.door_sliding_opened": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_sliding_opened"
+      }
+    ]
+  },
+  "ntm.door_sliding_opening": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_sliding_opening"
+      }
+    ]
+  },
+  "ntm.door_sliding_shut": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_sliding_shut"
+      }
+    ]
+  },
+  "ntm.door_vault_scrape": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_vault_scrape"
+      }
+    ]
+  },
+  "ntm.door_vault_thud": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_vault_thud"
+      }
+    ]
+  },
+  "ntm.door_wgh_big_start": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_wgh_big_start"
+      }
+    ]
+  },
+  "ntm.door_wgh_big_stop": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_wgh_big_stop"
+      }
+    ]
+  },
+  "ntm.door_wgh_start": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_wgh_start"
+      }
+    ]
+  },
+  "ntm.door_wgh_stop": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_wgh_stop"
+      }
+    ]
+  },
+  "door.open": {
+    "category": "block",
+    "subtitle": "subtitles.block.iron_door.open",
+    "sounds": [
+      {
+        "name": "minecraft:block/iron_door/open1"
+      },
+      {
+        "name": "minecraft:block/iron_door/open2"
+      },
+      {
+        "name": "minecraft:block/iron_door/open3"
+      },
+      {
+        "name": "minecraft:block/iron_door/open4"
+      }
+    ]
+  },
+  "door.close": {
+    "category": "block",
+    "subtitle": "subtitles.block.iron_door.close",
+    "sounds": [
+      {
+        "name": "minecraft:block/iron_door/close1"
+      },
+      {
+        "name": "minecraft:block/iron_door/close2"
+      },
+      {
+        "name": "minecraft:block/iron_door/close3"
+      },
+      {
+        "name": "minecraft:block/iron_door/close4"
+      }
+    ]
+  },
+  "door.slide_open": {
+    "category": "block",
+    "subtitle": "subtitles.block.piston.move",
+    "sounds": [
+      "minecraft:tile/piston/out"
+    ]
+  },
+  "door.slide_close": {
+    "category": "block",
+    "subtitle": "subtitles.block.piston.move",
+    "sounds": [
+      "minecraft:tile/piston/in"
+    ]
   }
 }
