@@ -120,7 +120,7 @@ public final class HyperspaceTunnel {
         // cœur : étoile éblouissante bleu-blanc, halo cyan et anneau qui pulse
         cap(b, mv, axis, bAx, cAx, 0f, 0.16f, new float[]{0.9f, 1f, 1f, e * (0.75f + 0.25f * pulse)}, new float[]{0.3f, 0.85f, 0.95f, 0f});
         cap(b, mv, axis, bAx, cAx, 0f, 0.55f, new float[]{0.25f, 0.8f, 0.9f, e * 0.45f}, new float[]{0.1f, 0.4f, 0.6f, 0f});
-        for (int k = 0; k < 4; k++) streak(b, mv, axis, bAx, cAx, 0.001f, 0.32f + 0.08f * pulse, k * (float) Math.PI / 2 + 0.3f, 0.004f, new float[]{0.85f, 1f, 1f}, e * 0.8f);
+        for (int ri = 0; ri < 4; ri++) streak(b, mv, axis, bAx, cAx, 0.001f, 0.32f + 0.08f * pulse, ri * (float) Math.PI / 2 + 0.3f, 0.004f, new float[]{0.85f, 1f, 1f}, e * 0.8f);
         ring(b, mv, axis, bAx, cAx, 0.3f, 0.4f, 0.52f, new float[]{0.4f, 0.95f, 1f}, e * 0.4f * pulse);
         if (x > 0) cap(b, mv, axis, bAx, cAx, 0f, 0.3f, new float[]{0.85f, 0.95f, 1f, e * x * 0.9f}, new float[]{0.5f, 0.6f, 1f, 0f});
 
