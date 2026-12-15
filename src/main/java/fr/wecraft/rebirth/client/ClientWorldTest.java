@@ -111,6 +111,9 @@ public final class ClientWorldTest {
                 RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK screens_client mcef={}", fr.wecraft.rebirth.client.screen.ClientScreens.mcefPresent());
             }
             case 375 -> server.execute(() -> buildDoors(server));
+            case 379 -> server.execute(() -> { ServerPlayer pl = server.getPlayerList().getPlayers().get(0); pl.teleportTo(pl.serverLevel(), 911.0, pl.getY(), pl.getZ() - 3.0, 180.0F, 5.0F); });
+            case 382 -> capture(mc, "10b_windows");
+            case 383 -> server.execute(() -> { ServerPlayer pl = server.getPlayerList().getPlayers().get(0); pl.teleportTo(pl.serverLevel(), 900.0, pl.getY(), pl.getZ() + 3.0, 180.0F, 5.0F); });
             case 386 -> capture(mc, "10_doors");
             case 388 -> fr.wecraft.rebirth.client.identity.ClientIdentity.onPanel("menu",
                     "{\"rp\":\"Lt. Ada Okafor\",\"offers\":1,\"worn\":{\"serial\":4217,\"name\":\"Ada Okafor\",\"own\":true,\"valid\":true},"
