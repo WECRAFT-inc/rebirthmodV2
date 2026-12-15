@@ -111,9 +111,6 @@ public final class ClientWorldTest {
                 RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK screens_client mcef={}", fr.wecraft.rebirth.client.screen.ClientScreens.mcefPresent());
             }
             case 375 -> server.execute(() -> buildDoors(server));
-            case 379 -> server.execute(() -> { ServerPlayer pl = server.getPlayerList().getPlayers().get(0); pl.teleportTo(pl.serverLevel(), 911.0, pl.getY(), pl.getZ() - 3.0, 180.0F, 5.0F); });
-            case 382 -> capture(mc, "10b_windows");
-            case 383 -> server.execute(() -> { ServerPlayer pl = server.getPlayerList().getPlayers().get(0); pl.teleportTo(pl.serverLevel(), 900.0, pl.getY(), pl.getZ() + 3.0, 180.0F, 5.0F); });
             case 386 -> capture(mc, "10_doors");
             case 388 -> fr.wecraft.rebirth.client.identity.ClientIdentity.onPanel("menu",
                     "{\"rp\":\"Lt. Ada Okafor\",\"offers\":1,\"worn\":{\"serial\":4217,\"name\":\"Ada Okafor\",\"own\":true,\"valid\":true},"
@@ -311,11 +308,12 @@ public final class ClientWorldTest {
                 net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP);
         office.applyStyle("ntm:office_door_2");
         office.setOpen(true);
-        // Fenêtres : hexagonale 3×3 (rideau levé) et à croisillons 2×2 (rideau baissé)
-        for (int x = 908; x <= 912; x++) for (int yy = y; yy <= y + 2; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-        fr.wecraft.rebirth.window.WindowItem.place(lvl, new net.minecraft.core.BlockPos(908, y, z), 3, 3,
+        // Fenêtres (dans le champ de la vue des portes) : hexagonale 3×3 au-dessus de la grande porte, à croisillons 2×2 rideau baissé
+        for (int x = 898; x <= 900; x++) for (int yy = y + 3; yy <= y + 5; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        for (int x = 902; x <= 903; x++) for (int yy = y; yy <= y + 1; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        fr.wecraft.rebirth.window.WindowItem.place(lvl, new net.minecraft.core.BlockPos(898, y + 3, z), 3, 3,
                 net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP, "HEXAGONE");
-        var win = fr.wecraft.rebirth.window.WindowItem.place(lvl, new net.minecraft.core.BlockPos(911, y, z), 2, 2,
+        var win = fr.wecraft.rebirth.window.WindowItem.place(lvl, new net.minecraft.core.BlockPos(902, y, z), 2, 2,
                 net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP, "CROISILLON");
         if (win != null) win.setOpen(false);
         ServerPlayer pl = server.getPlayerList().getPlayers().get(0);
