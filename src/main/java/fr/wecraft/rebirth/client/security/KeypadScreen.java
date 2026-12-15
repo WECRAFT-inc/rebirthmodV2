@@ -35,7 +35,7 @@ public class KeypadScreen extends MeridianPanel {
     }
 
     private void press(String k) {
-        if (minecraft != null) minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.6f, 0.4f));
+        if (minecraft != null) minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.6f, 0.4f));
         switch (k) {
             case "C" -> typed.setLength(0);
             case "OK" -> submit();

@@ -71,7 +71,7 @@ public class HackScreen extends MeridianPanel {
     }
 
     private void click(float pitch) {
-        if (minecraft != null) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch, 0.35f));
+        if (minecraft != null) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), pitch, 0.35f));
     }
 
     private void error() {
