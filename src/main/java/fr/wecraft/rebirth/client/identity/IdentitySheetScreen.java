@@ -41,24 +41,24 @@ public class IdentitySheetScreen extends MeridianPanel {
         int x = px + 14, y = py + 44, w = 128;
         first = field(x, y, w, "Prénom", 20); first.setValue(f0);
         last = field(x + w + 8, y, w, "Nom", 24); last.setValue(l0);
-        y += 32;
+        y += 27;
         button("Homme", x, y, 62, female ? Style.GHOST : Style.SOLID, () -> { female = false; rebuildWidgets(); }).selected(!female);
         button("Femme", x + 66, y, 62, female ? Style.SOLID : Style.GHOST, () -> { female = true; rebuildWidgets(); }).selected(female);
         age = field(x + w + 8, y, w, "Âge (" + init.get("minAge").getAsInt() + " à " + init.get("maxAge").getAsInt() + ")", 2);
         age.setFilter(t -> t.matches("[0-9]*"));
         age.setValue(a0);
-        y += 32;
+        y += 27;
         addRenderableWidget(new AbstractSliderButton(x, y, w * 2 + 8, 20, label(), height01) {
             @Override protected void updateMessage() { setMessage(label()); }
             @Override protected void applyValue() { height01 = value; }
         });
-        y += 30;
+        y += 25;
         String[] b = {"Mince", "Moyenne", "Forte"};
         for (int i = 0; i < 3; i++) {
             final int k = i;
             button(b[i], x + i * 88, y, 84, build == i ? Style.SOLID : Style.GHOST, () -> { build = k; rebuildWidgets(); }).selected(build == i);
         }
-        y += 30;
+        y += 25;
         place = field(x, y, w * 2 + 8, "Lieu de naissance (facultatif)", 40);
         place.setValue(p0);
         button("Enregistrer mon identité", x, py + ph - 30, w * 2 + 8, Style.SOLID, this::submit);
@@ -105,14 +105,15 @@ public class IdentitySheetScreen extends MeridianPanel {
         if (minecraft != null && minecraft.player != null) {
             float px2 = (x0 + x1) / 2f + 8;
             float want = scaleH * (cm() / 200f);   // hauteur voulue en pixels (la toise va jusqu'à 2 m)
-            float bb = Math.max(0.5f, minecraft.player.getBbHeight());
-            int size = Math.max(4, Math.round(want / bb));
+            // le modèle est dessiné à 1,8 bloc × size (la taille du joueur est compensée par le rendu d'inventaire)
+            int size = Math.max(4, Math.round(want / 1.8f));
+            float bb = minecraft.player.getBbHeight();   // la boîte peut être couchée (nage, apesanteur) : on recale les pieds
             float w = new float[]{0.9f, 1f, 1.12f}[build];
             g.pose().pushPose();
             g.pose().translate(px2, base, 50);
             g.pose().scale(w, 1f, 1f);
             g.pose().translate(-px2, -base, -50);
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g, (int) px2 - 40, base - Math.round(want), (int) px2 + 40, base, size, 0f, mx, my, minecraft.player);
+            InventoryScreen.renderEntityInInventoryFollowsMouse(g, (int) px2 - 40, base - Math.round(bb * size), (int) px2 + 40, base, size, 0f, mx, my, minecraft.player);
             g.pose().popPose();
         }
         g.pose().pushPose();
