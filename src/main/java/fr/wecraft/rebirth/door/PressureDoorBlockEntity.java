@@ -85,6 +85,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
     /** Passage par un lecteur : carte reconnue, ou (lecteur administré, sans carte) puce autorisée. */
     public void useByReader(ServerPlayer p, boolean byCard, boolean ok) {
         if (!gate.isEmpty()) { useBy(p); return; }
+        if (breached) { p.displayClientMessage(Component.literal("Porte " + doorId + " détruite : réparez-la (trousse à outils + pièces de rechange, accroupi).").withStyle(ChatFormatting.RED), true); return; }
         if (lockdown) { p.displayClientMessage(Component.translatable("door.rebirth.sealed", doorId).withStyle(ChatFormatting.RED), true); deny(); return; }
         if (locked) { p.displayClientMessage(Component.translatable("door.rebirth.locked", doorId).withStyle(ChatFormatting.GOLD), true); deny(); return; }
         if (!ok) { p.displayClientMessage(Component.literal(byCard ? "Carte non reconnue." : "Accès refusé : présentez une carte d'accès.").withStyle(ChatFormatting.RED), true); deny(); return; }
@@ -109,13 +110,33 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
     public boolean hasMotion() { return motion; }
     public void setMotion(boolean m) { motion = m; motionIdle = 0; sync(); }
 
-    /** Thermite : verrous détruits, porte forcée ouverte. */
+    /** Détruite à la thermite : battants arrachés, ouverte et inutilisable jusqu'à réparation. */
+    private boolean breached;
+    /** Réparation en cours (0..3 passes de trousse). */
+    private int repair;
+    public boolean breached() { return breached; }
+
+    /** Thermite : verrous détruits, battants arrachés (porte bloquée ouverte, plus étanche). */
     public void breach() {
         locked = false;
         lockdown = false;
         setOpen(true);
+        breached = true;
+        repair = 0;
         sync();
         Doors.changed();
+    }
+
+    /** Une passe de réparation (trousse + pièces). Renvoie le message à afficher. */
+    public String repairStep() {
+        if (!breached) return "La porte " + doorId + " n'est pas endommagée.";
+        repair++;
+        if (repair < 3) { sync(); return "Porte " + doorId + " : réparation " + repair + "/3…"; }
+        breached = false; repair = 0;
+        setOpen(false);
+        sync();
+        Doors.changed();
+        return "Porte " + doorId + " réparée : battants remontés, serrure neuve.";
     }
 
     /** La personne passerait-elle les lecteurs de cette porte ? (détecteur de mouvement) */
@@ -297,6 +318,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
     }
 
     void useBy(ServerPlayer p) {
+        if (breached) { p.displayClientMessage(Component.literal("Porte " + doorId + " détruite : réparez-la (trousse à outils + pièces de rechange, accroupi).").withStyle(ChatFormatting.RED), true); return; }
         if (!gate.isEmpty()) {
             p.displayClientMessage(Component.literal("Porte de sas : elle se manœuvre depuis le panneau de sas.").withStyle(ChatFormatting.GOLD), true);
             deny();
@@ -332,6 +354,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
     /** Ouvre ou ferme (refusé si scellée, sauf pour fermer). */
     public boolean setOpen(boolean want) {
         if (want == open) return true;
+        if (!want && breached) return false;
         if (want && lockdown) return false;
         // Les portes marchent même sans électricité (secours mécanique) : pas de refus faute de courant.
         open = want;
@@ -354,6 +377,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
     }
 
     public void setLocked(boolean v) {
+        if (breached && v) return;
         locked = v;
         sync();
     }
@@ -459,6 +483,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         tag.putString("up", up.getName());
         tag.putBoolean("open", open);
         tag.putBoolean("locked", locked);
+        tag.putBoolean("breached", breached); tag.putInt("repair", repair);
         tag.putBoolean("lockdown", lockdown);
         tag.putFloat("progress", progress);
         if (style >= 0) tag.putInt("style", style);
@@ -490,6 +515,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         up = dir(tag.getString("up"), Direction.UP);
         open = tag.getBoolean("open");
         locked = tag.getBoolean("locked");
+        breached = tag.getBoolean("breached"); repair = tag.getInt("repair");
         lockdown = tag.getBoolean("lockdown");
         style = tag.contains("style") ? tag.getInt("style") : -1;
         ntm = tag.getString("ntm");

@@ -156,6 +156,24 @@ public class ToolkitItem extends BlockItem {
                 || st.getBlock() instanceof fr.wecraft.rebirth.block.GasPipeBlock
                 || st.getBlock() instanceof fr.wecraft.rebirth.chip.ShipLightBlock || st.getBlock() instanceof fr.wecraft.rebirth.local.ExteriorShutterBlock
                 || st.getBlock() instanceof fr.wecraft.rebirth.window.WindowBlock;
+        // Porte détruite à la thermite : accroupi, trois passes, deux pièces de rechange par passe
+        if (be instanceof fr.wecraft.rebirth.door.PressureDoorBlockEntity pd && pd.controller() != null && pd.controller().breached()
+                && player != null && player.isShiftKeyDown()) {
+            if (level.isClientSide) return InteractionResult.SUCCESS;
+            if (player.getCooldowns().isOnCooldown(this)) return InteractionResult.CONSUME;
+            var inv = player.getInventory();
+            if (!player.getAbilities().instabuild) {
+                int have = 0;
+                for (ItemStack it : inv.items) if (it.is(fr.wecraft.rebirth.registry.ModItems.REPAIR_PARTS.get())) have += it.getCount();
+                if (have < 2) { player.displayClientMessage(net.minecraft.network.chat.Component.literal("Il faut 2 pièces de rechange par passe.").withStyle(net.minecraft.ChatFormatting.GOLD), true); return InteractionResult.CONSUME; }
+                int need = 2;
+                for (ItemStack it : inv.items) if (need > 0 && it.is(fr.wecraft.rebirth.registry.ModItems.REPAIR_PARTS.get())) { int k = Math.min(need, it.getCount()); it.shrink(k); need -= k; }
+            }
+            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ANVIL_USE, net.minecraft.sounds.SoundSource.BLOCKS, 0.7f, 1.3f);
+            player.getCooldowns().addCooldown(this, 30);
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(pd.controller().repairStep()).withStyle(net.minecraft.ChatFormatting.AQUA), true);
+            return InteractionResult.CONSUME;
+        }
         boolean selecting = !sel(stack).isEmpty();
         // Poser la trousse : sur un bloc ordinaire, sans sélection en cours (ou accroupi, ce qui annule la sélection)
         if (!target && (!selecting || player != null && player.isShiftKeyDown())) {
