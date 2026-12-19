@@ -41,7 +41,8 @@ public final class HyperspaceTunnel {
         ClientHyperspace.Phase ph = ClientHyperspace.phase(t);
         long arrival = Hyperspace.TIMER_DELAY_MS + ClientHyperspace.durationMillis();
         return switch (ph) {
-            case INTRO -> Math.min(1f, t / (float) Hyperspace.INTRO_MS);
+            // le portail s'ouvre d'abord devant le vaisseau, le tunnel n'arrive qu'au moment de le franchir
+            case INTRO -> Math.max(0f, Math.min(1f, (t - 2600f) / (Hyperspace.INTRO_MS - 2600f)));
             case LOOP -> 1f;
             case ARRIVAL -> Math.max(0f, 1f - (t - arrival) / (float) Hyperspace.ARRIVAL_MS);
             default -> 0f;

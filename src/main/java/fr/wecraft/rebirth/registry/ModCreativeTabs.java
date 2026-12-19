@@ -152,6 +152,7 @@ public final class ModCreativeTabs {
                 }
                 fr.wecraft.rebirth.window.WindowItem.ITEMS.values().forEach(d -> out.accept(d.get()));
                 DECO_EXTRA.forEach(r -> r.accept(out));
+                ModItems.GLOWSTICKS.forEach(d -> out.accept(d.get()));
                 out.accept(ModItems.SHIP_LIGHT.get());
                 out.accept(ModItems.LIGHT_SWITCH.get());
                 out.accept(ModItems.EXTERIOR_SHUTTER.get());

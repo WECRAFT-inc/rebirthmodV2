@@ -92,6 +92,8 @@ public class RebirthClient {
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(fr.wecraft.rebirth.registry.ModEntities.CORPSE.get(), fr.wecraft.rebirth.client.coroner.CorpseRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerEntityRenderer(fr.wecraft.rebirth.registry.ModEntities.GLOWSTICK.get(), ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 0.75f, true)));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.HANGING_DISPLAY.get(), fr.wecraft.rebirth.client.display.HangingDisplayRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.PRESSURE_DOOR.get(), fr.wecraft.rebirth.client.PressureDoorRenderer::new));

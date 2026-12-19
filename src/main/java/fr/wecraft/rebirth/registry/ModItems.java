@@ -93,6 +93,16 @@ public final class ModItems {
             fr.wecraft.rebirth.window.WindowItem.ITEMS.put(k.id, ITEMS.register("window_" + k.id,
                     () -> new fr.wecraft.rebirth.window.WindowItem(k, new Item.Properties().stacksTo(16))));
     }
+    // Bâtons lumineux (à lancer)
+    public static final java.util.List<DeferredItem<fr.wecraft.rebirth.glow.GlowstickItem>> GLOWSTICKS = new java.util.ArrayList<>();
+    static {
+        String[][] g = {{"vert", "7CFF6B", "en vert"}, {"bleu", "52C8FF", "en bleu"}, {"orange", "FF9A3C", "en orange"}, {"rouge", "FF4A5A", "en rouge"},
+                {"violet", "C07CFF", "en violet"}, {"blanc", "F2F6FF", "en blanc"}};
+        for (String[] c : g) {
+            final int col = Integer.parseInt(c[1], 16); final String nm = c[2];
+            GLOWSTICKS.add(ITEMS.register("glowstick_" + c[0], () -> new fr.wecraft.rebirth.glow.GlowstickItem(col, nm, new Item.Properties())));
+        }
+    }
     // Postes informatiques (NTM Doors)
     public static final java.util.Map<fr.wecraft.rebirth.screen.ComputerDeskBlock.Setup, DeferredItem<fr.wecraft.rebirth.screen.ComputerDeskBlock.SetupItem>> COMPUTER_SETUPS = new java.util.EnumMap<>(fr.wecraft.rebirth.screen.ComputerDeskBlock.Setup.class);
     static {

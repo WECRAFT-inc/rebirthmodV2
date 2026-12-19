@@ -796,5 +796,12 @@
   "item.rebirth.window_baie_8": "Baie d'observation (8×4)",
   "item.rebirth.window_baie_10": "Grande baie d'observation (10×5)",
   "item.rebirth.window_alveoles": "Verrière alvéolée (4×3)",
-  "item.rebirth.window_verriere": "Verrière (3×3)"
+  "item.rebirth.window_verriere": "Verrière (3×3)",
+  "item.rebirth.glowstick_vert": "Bâton lumineux vert",
+  "item.rebirth.glowstick_bleu": "Bâton lumineux bleu",
+  "item.rebirth.glowstick_orange": "Bâton lumineux orange",
+  "item.rebirth.glowstick_rouge": "Bâton lumineux rouge",
+  "item.rebirth.glowstick_violet": "Bâton lumineux violet",
+  "item.rebirth.glowstick_blanc": "Bâton lumineux blanc",
+  "entity.rebirth.glowstick": "Bâton lumineux"
 }

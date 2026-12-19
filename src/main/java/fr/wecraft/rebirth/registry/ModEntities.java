@@ -14,6 +14,9 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<CorpseEntity>> CORPSE = ENTITIES.register("corpse",
             () -> EntityType.Builder.<CorpseEntity>of(CorpseEntity::new, MobCategory.MISC).sized(1.8f, 0.35f).clientTrackingRange(10).fireImmune().build("corpse"));
+    public static final DeferredHolder<EntityType<?>, EntityType<fr.wecraft.rebirth.glow.GlowstickEntity>> GLOWSTICK = ENTITIES.register("glowstick",
+            () -> EntityType.Builder.<fr.wecraft.rebirth.glow.GlowstickEntity>of(fr.wecraft.rebirth.glow.GlowstickEntity::new, MobCategory.MISC).sized(0.25f, 0.25f)
+                    .clientTrackingRange(8).updateInterval(5).build("glowstick"));
     public static final DeferredHolder<EntityType<?>, EntityType<fr.wecraft.rebirth.bridge.SeatEntity>> SEAT = ENTITIES.register("seat",
             () -> EntityType.Builder.<fr.wecraft.rebirth.bridge.SeatEntity>of(fr.wecraft.rebirth.bridge.SeatEntity::new, MobCategory.MISC).sized(0.2f, 0.2f).noSummon().clientTrackingRange(8).build("seat"));
 }
