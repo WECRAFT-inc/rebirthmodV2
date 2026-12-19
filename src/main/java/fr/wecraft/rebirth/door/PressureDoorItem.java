@@ -81,6 +81,11 @@ public class PressureDoorItem extends Item {
         if (preset != null && preset.startsWith("ntm:")) {
             NtmDoorData.Decl d = NtmDoorData.byId(preset.substring(4));
             if (d != null) return Component.literal(d.name() + " (" + w + "×" + h + ")");
+        } else if (preset != null) {
+            try {
+                DoorStyle st = DoorStyle.valueOf(preset);
+                return Component.literal((w == 1 && h == 1 ? "Trappe " : "Porte ") + st.label.toLowerCase(java.util.Locale.ROOT) + " (" + w + "×" + h + ")");
+            } catch (IllegalArgumentException ignored) {}
         }
         return w == 1 && h == 1 ? Component.translatable("item.rebirth.pressure_hatch") : Component.translatable("item.rebirth.pressure_door", w, h);
     }

@@ -38,8 +38,10 @@ public class DoorToolItem extends Item {
             return InteractionResult.CONSUME;
         }
         String label;
-        if (sp.isShiftKeyDown()) label = c.ntm() != null && c.ntm().skins().size() > 1 ? c.cycleSkin() : c.cycleStyle(-1);
-        else label = c.cycleStyle(1);
+        // Clic : variante de couleur du même modèle. Accroupi : changer de modèle (chaque modèle a aussi son objet).
+        if (sp.isShiftKeyDown()) label = c.cycleStyle(1);
+        else if (c.ntm() != null && c.ntm().skins().size() > 1) label = c.cycleSkin();
+        else label = c.styleLabel() + " — pas d'autre couleur (accroupi : autre modèle)";
         int n = c.styleChoices().size();
         sp.displayClientMessage(Component.literal("Porte " + c.doorId() + " — " + label + "  (" + (c.styleChoices().indexOf(c.styleKey()) + 1) + "/" + n + ")")
                 .withStyle(ChatFormatting.AQUA), true);
@@ -49,7 +51,7 @@ public class DoorToolItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack st, TooltipContext c, List<Component> tip, TooltipFlag f) {
-        tip.add(Component.literal("Clic sur une porte : style suivant (selon sa taille).").withStyle(ChatFormatting.GRAY));
-        tip.add(Component.literal("Accroupi : habillage suivant (modèles 3D) ou style précédent.").withStyle(ChatFormatting.GRAY));
+        tip.add(Component.literal("Clic sur une porte : variante de couleur du même modèle.").withStyle(ChatFormatting.GRAY));
+        tip.add(Component.literal("Accroupi : autre modèle de la même taille. Fenêtre : finition du cadre.").withStyle(ChatFormatting.GRAY));
     }
 }

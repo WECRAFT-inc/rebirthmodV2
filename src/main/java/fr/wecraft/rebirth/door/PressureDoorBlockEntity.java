@@ -426,7 +426,11 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
             if (!q.equals(broken) && level.getBlockState(q).is(ModBlocks.PRESSURE_DOOR.get())) level.setBlock(q, Blocks.AIR.defaultBlockState(), 3 | Block.UPDATE_SUPPRESS_DROPS);
         }
         net.minecraft.world.item.Item item = gate.isEmpty() ? DoorSizes.item(w, h) : fr.wecraft.rebirth.airlock.AirlockGateItem.itemFor(gate);
-        if (item != null) Block.popResource(level, broken, new net.minecraft.world.item.ItemStack(item));
+        if (item != null) {
+            net.minecraft.world.item.ItemStack drop = new net.minecraft.world.item.ItemStack(item);
+            if (gate.isEmpty() && (style >= 0 || !ntm.isEmpty())) drop.set(fr.wecraft.rebirth.registry.ModDataComponents.DOOR_STYLE.get(), styleKey());
+            Block.popResource(level, broken, drop);
+        }
         Doors.forget(doorId);
     }
 
