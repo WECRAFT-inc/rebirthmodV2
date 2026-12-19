@@ -37,6 +37,23 @@ public class IdCardItem extends Item {
         return InteractionResultHolder.sidedSuccess(st, level.isClientSide);
     }
 
+    /** Fonction (métier attribué dans la console) tenue à jour sur la carte du titulaire. */
+    @Override
+    public void inventoryTick(ItemStack st, Level level, net.minecraft.world.entity.Entity e, int slot, boolean selected) {
+        if (level.isClientSide || level.getGameTime() % 100 != 0) return;
+        CompoundTag t = data(st);
+        if (!t.hasUUID("owner")) return;
+        java.util.UUID ship = e instanceof net.minecraft.server.level.ServerPlayer sp && sp.getUUID().equals(t.getUUID("owner"))
+                ? fr.wecraft.rebirth.identity.Identity.shipIdentity(sp) : null;
+        if (ship == null) return;
+        var me = fr.wecraft.rebirth.chip.ChipData.person(ship.toString());
+        String job = fr.wecraft.rebirth.chip.ChipData.str(me, "job", "");
+        if (!job.equals(t.getString("job"))) {
+            t.putString("job", job);
+            st.set(DataComponents.CUSTOM_DATA, CustomData.of(t));
+        }
+    }
+
     private static final class Client {
         static void open(CompoundTag t) { net.minecraft.client.Minecraft.getInstance().setScreen(new fr.wecraft.rebirth.client.identity.IdCardScreen(t)); }
     }
