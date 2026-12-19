@@ -252,7 +252,7 @@ public class IdentitySheetScreen extends Screen {
     private void drag(double x) { height01 = Math.max(0, Math.min(1, (x - L - 4) / (COL - 8))); }
 
     private void click() {
-        if (minecraft != null) minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f, 0.5f));
+        if (minecraft != null) minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 0.5f));
     }
 
     @Override
