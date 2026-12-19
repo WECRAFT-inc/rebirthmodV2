@@ -40,6 +40,7 @@ public class CardHolderItem extends Item {
     public static List<String> ids(ItemStack holder) {
         List<String> out = new ArrayList<>();
         for (ItemStack c : cards(holder)) {
+            if (!(c.getItem() instanceof AccessCardItem)) continue;
             String id = AccessCardItem.existingId(c);
             if (!id.isEmpty()) out.add(id);
         }
@@ -48,9 +49,25 @@ public class CardHolderItem extends Item {
 
     private static int count(List<ItemStack> l) { int n = 0; for (ItemStack s : l) n += s.getCount(); return n; }
 
+    /** Ce qu'on peut ranger : cartes d'accès, carte d'identité, puce d'identité. Rien d'autre. */
+    public static boolean accepts(ItemStack s) {
+        return s.getItem() instanceof AccessCardItem || s.getItem() instanceof fr.wecraft.rebirth.identity.IdCardItem
+                || s.getItem() instanceof fr.wecraft.rebirth.identity.ChipItem;
+    }
+
+    /** Clic droit dans le vide : ouvre le porte-carte. */
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, Player player, net.minecraft.world.InteractionHand hand) {
+        ItemStack st = player.getItemInHand(hand);
+        if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer sp)
+            sp.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, p) -> new CardHolderMenu(id, inv, hand), Component.literal("Porte-carte")));
+        player.playSound(SoundEvents.BUNDLE_INSERT, 0.6f, 1.4f);
+        return net.minecraft.world.InteractionResultHolder.sidedSuccess(st, level.isClientSide);
+    }
+
     /** Range des cartes depuis la pile donnée ; renvoie le nombre rangé. */
     private static int insert(ItemStack holder, ItemStack from) {
-        if (!(from.getItem() instanceof AccessCardItem)) return 0;
+        if (!accepts(from)) return 0;
         List<ItemStack> l = cards(holder);
         int room = CAPACITY - count(l);
         int n = Math.min(room, from.getCount());
@@ -97,10 +114,11 @@ public class CardHolderItem extends Item {
         List<ItemStack> l = cards(st);
         lines.add(Component.literal(count(l) + " / " + CAPACITY + " cartes").withStyle(ChatFormatting.AQUA));
         for (ItemStack c : l) {
-            String id = AccessCardItem.existingId(c);
-            lines.add(Component.literal(" • " + (id.isEmpty() ? "carte vierge" : "carte n° " + id) + (c.getCount() > 1 ? " ×" + c.getCount() : "")).withStyle(ChatFormatting.GRAY));
+            String id = c.getItem() instanceof AccessCardItem ? AccessCardItem.existingId(c) : "";
+            String what = c.getItem() instanceof AccessCardItem ? (id.isEmpty() ? "carte vierge" : "carte n° " + id) : c.getHoverName().getString();
+            lines.add(Component.literal(" • " + what + (c.getCount() > 1 ? " ×" + c.getCount() : "")).withStyle(ChatFormatting.GRAY));
         }
         lines.add(Component.literal("Clic droit sur un lecteur : ouvre si une carte rangée est liée à la porte.").withStyle(ChatFormatting.DARK_GRAY));
-        lines.add(Component.literal("Inventaire : poser une carte dessus pour la ranger, clic droit pour ressortir la dernière.").withStyle(ChatFormatting.DARK_GRAY));
+        lines.add(Component.literal("Clic droit dans le vide : ouvrir. Cartes d'accès, carte d'identité et puce.").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

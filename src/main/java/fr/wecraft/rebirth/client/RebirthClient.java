@@ -51,6 +51,8 @@ public class RebirthClient {
                         .bounds(sos.width - 128, 6, 122, 20).build());
         });
         modBus.addListener(RebirthClient::registerLayers);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
+                e.register(fr.wecraft.rebirth.door.reader.CardHolderMenu.TYPE.get(), fr.wecraft.rebirth.client.inventory.CardHolderScreen::new));
         // Zones de gravité : modèles de blocs tournés vers le nouveau sol (compatible Sodium / Embeddium).
         modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult e) ->
                 e.getModels().replaceAll((k, m) -> "inventory".equals(k.variant()) || "standalone".equals(k.variant())
