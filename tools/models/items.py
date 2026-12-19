@@ -1,4 +1,5 @@
 """Objets en 3D (modèles d'objet Java) : enrouleur SAFELINE. python3 items.py [--write]"""
+import sys as _s, os as _o; _s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), '..')); from zfight import fix_elements as _nozfight
 import sys, os, json
 from PIL import Image
 from guns import Model, Mat, RAMPS, ramp, ROOT, DK, ST, RUB
@@ -48,6 +49,7 @@ if __name__ == "__main__":
         m.bake(); atlas = Image.fromarray(m.atlas)
         if write:
             os.makedirs(os.path.join(ROOT, "textures", "item", "gen"), exist_ok=True)
+            if j.get("elements"): _nozfight(j["elements"])
             json.dump(j, open(os.path.join(ROOT, "models", "item", name + ".json"), "w"), indent=1)
             atlas.save(os.path.join(ROOT, "textures", "item", "gen", name + ".png"))
         tex = {"rebirth:item/gen/" + name: atlas.convert("RGBA")}

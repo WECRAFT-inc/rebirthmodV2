@@ -1,274 +1,274 @@
 {
-  "parent": "minecraft:block/block",
-  "textures": {
-    "particle": "rebirth:block/exterior_shutter_frame",
-    "slats": "rebirth:block/exterior_shutter_slats",
-    "frame": "rebirth:block/exterior_shutter_frame"
-  },
-  "elements": [
-    {
-      "from": [
-        0,
-        8.0,
-        13.5
-      ],
-      "to": [
-        16,
-        16,
-        15.5
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            8.0,
-            16,
-            16
-          ],
-          "texture": "#slats"
-        },
-        "south": {
-          "uv": [
-            0,
-            8.0,
-            16,
-            16
-          ],
-          "texture": "#slats"
-        },
-        "east": {
-          "uv": [
-            13.5,
-            8.0,
-            15.5,
-            16
-          ],
-          "texture": "#slats"
-        },
-        "west": {
-          "uv": [
-            13.5,
-            8.0,
-            15.5,
-            16
-          ],
-          "texture": "#slats"
-        },
-        "down": {
-          "uv": [
-            0,
-            13.5,
-            16,
-            15.5
-          ],
-          "texture": "#slats"
-        }
-      }
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "rebirth:block/exterior_shutter_frame",
+  "slats": "rebirth:block/exterior_shutter_slats",
+  "frame": "rebirth:block/exterior_shutter_frame"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    7.96,
+    13.5
+   ],
+   "to": [
+    16,
+    16,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      8.0,
+      16,
+      16
+     ],
+     "texture": "#slats"
     },
-    {
-      "from": [
-        0,
-        8.0,
-        13
-      ],
-      "to": [
-        16,
-        9.5,
-        16
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            14.5,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "south": {
-          "uv": [
-            0,
-            14.5,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "east": {
-          "uv": [
-            13,
-            14.5,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "west": {
-          "uv": [
-            13,
-            14.5,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "up": {
-          "uv": [
-            0,
-            13,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "down": {
-          "uv": [
-            0,
-            13,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        }
-      }
+    "south": {
+     "uv": [
+      0,
+      8.0,
+      16,
+      16
+     ],
+     "texture": "#slats"
     },
-    {
-      "from": [
-        0,
-        9.5,
-        15.5
-      ],
-      "to": [
-        16,
-        10.0,
-        15.8
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            6.0,
-            16,
-            6.5
-          ],
-          "texture": "#frame"
-        },
-        "south": {
-          "uv": [
-            0,
-            6.0,
-            16,
-            6.5
-          ],
-          "texture": "#frame"
-        },
-        "east": {
-          "uv": [
-            15.5,
-            6.0,
-            15.8,
-            6.5
-          ],
-          "texture": "#frame"
-        },
-        "west": {
-          "uv": [
-            15.5,
-            6.0,
-            15.8,
-            6.5
-          ],
-          "texture": "#frame"
-        },
-        "up": {
-          "uv": [
-            0,
-            15.5,
-            16,
-            15.8
-          ],
-          "texture": "#frame"
-        },
-        "down": {
-          "uv": [
-            0,
-            15.5,
-            16,
-            15.8
-          ],
-          "texture": "#frame"
-        }
-      }
+    "east": {
+     "uv": [
+      13.5,
+      8.0,
+      15.5,
+      16
+     ],
+     "texture": "#slats"
     },
-    {
-      "from": [
-        0,
-        12.5,
-        15.5
-      ],
-      "to": [
-        16,
-        13.0,
-        15.8
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            3.0,
-            16,
-            3.5
-          ],
-          "texture": "#frame"
-        },
-        "south": {
-          "uv": [
-            0,
-            3.0,
-            16,
-            3.5
-          ],
-          "texture": "#frame"
-        },
-        "east": {
-          "uv": [
-            15.5,
-            3.0,
-            15.8,
-            3.5
-          ],
-          "texture": "#frame"
-        },
-        "west": {
-          "uv": [
-            15.5,
-            3.0,
-            15.8,
-            3.5
-          ],
-          "texture": "#frame"
-        },
-        "up": {
-          "uv": [
-            0,
-            15.5,
-            16,
-            15.8
-          ],
-          "texture": "#frame"
-        },
-        "down": {
-          "uv": [
-            0,
-            15.5,
-            16,
-            15.8
-          ],
-          "texture": "#frame"
-        }
-      }
+    "west": {
+     "uv": [
+      13.5,
+      8.0,
+      15.5,
+      16
+     ],
+     "texture": "#slats"
+    },
+    "down": {
+     "uv": [
+      0,
+      13.5,
+      16,
+      15.5
+     ],
+     "texture": "#slats"
     }
-  ],
-  "credit": "Rebirth d\u00e9tails (rideaux)"
+   }
+  },
+  {
+   "from": [
+    -0.04,
+    8.0,
+    13
+   ],
+   "to": [
+    16.04,
+    9.5,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      14.5,
+      16,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "south": {
+     "uv": [
+      0,
+      14.5,
+      16,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "east": {
+     "uv": [
+      13,
+      14.5,
+      16,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "west": {
+     "uv": [
+      13,
+      14.5,
+      16,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "up": {
+     "uv": [
+      0,
+      13,
+      16,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "down": {
+     "uv": [
+      0,
+      13,
+      16,
+      16
+     ],
+     "texture": "#frame"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    9.5,
+    15.5
+   ],
+   "to": [
+    16,
+    10.0,
+    15.8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      6.0,
+      16,
+      6.5
+     ],
+     "texture": "#frame"
+    },
+    "south": {
+     "uv": [
+      0,
+      6.0,
+      16,
+      6.5
+     ],
+     "texture": "#frame"
+    },
+    "east": {
+     "uv": [
+      15.5,
+      6.0,
+      15.8,
+      6.5
+     ],
+     "texture": "#frame"
+    },
+    "west": {
+     "uv": [
+      15.5,
+      6.0,
+      15.8,
+      6.5
+     ],
+     "texture": "#frame"
+    },
+    "up": {
+     "uv": [
+      0,
+      15.5,
+      16,
+      15.8
+     ],
+     "texture": "#frame"
+    },
+    "down": {
+     "uv": [
+      0,
+      15.5,
+      16,
+      15.8
+     ],
+     "texture": "#frame"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    12.5,
+    15.5
+   ],
+   "to": [
+    16,
+    13.0,
+    15.8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      3.0,
+      16,
+      3.5
+     ],
+     "texture": "#frame"
+    },
+    "south": {
+     "uv": [
+      0,
+      3.0,
+      16,
+      3.5
+     ],
+     "texture": "#frame"
+    },
+    "east": {
+     "uv": [
+      15.5,
+      3.0,
+      15.8,
+      3.5
+     ],
+     "texture": "#frame"
+    },
+    "west": {
+     "uv": [
+      15.5,
+      3.0,
+      15.8,
+      3.5
+     ],
+     "texture": "#frame"
+    },
+    "up": {
+     "uv": [
+      0,
+      15.5,
+      16,
+      15.8
+     ],
+     "texture": "#frame"
+    },
+    "down": {
+     "uv": [
+      0,
+      15.5,
+      16,
+      15.8
+     ],
+     "texture": "#frame"
+    }
+   }
+  }
+ ],
+ "credit": "Rebirth d\u00e9tails (rideaux)"
 }
