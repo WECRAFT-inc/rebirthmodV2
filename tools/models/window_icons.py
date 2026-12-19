@@ -1,49 +1,80 @@
-"""Icônes et assets des fenêtres (une par taille de porte) : cadre, vitre bleutée, reflet, rideau à moitié baissé.
+"""Icônes des fenêtres (une par modèle du catalogue WindowKind), rendues de face avec le même tracé que le jeu.
 python3 window_icons.py"""
-import json, os
-from PIL import Image, ImageDraw
-from icons import DOORS, ROOT
+import json, os, math, re
+import numpy as np
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..", "..", "src", "main", "resources", "assets", "rebirth")
+SRC = os.path.join(HERE, "..", "..", "src", "main", "java", "fr", "wecraft", "rebirth", "window", "WindowKind.java")
 
-ITEMS = os.path.join(ROOT, "textures", "item")
+def kinds():
+    s = open(SRC).read()
+    for m in re.finditer(r'\b[A-Z0-9_]+\("([a-z0-9_]+)", "([^"]+)", Shape\.(\w+), (\d+), (\d+), Deco\.(\w+)\)', s):
+        yield m.group(1), m.group(2), m.group(3), int(m.group(4)), int(m.group(5)), m.group(6)
 
-def icon(w, h):
-    im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    s = 28 / max(w, h)
-    W, H = max(6, round(w * s)), max(6, round(h * s))
-    x0, y0 = (32 - W) // 2, (32 - H) // 2
-    x1, y1 = x0 + W - 1, y0 + H - 1
-    round_ = w == h and w <= 3
-    if round_:
-        d.ellipse([x0, y0, x1, y1], fill=(18, 20, 26, 255))
-        d.ellipse([x0 + 1, y0 + 1, x1 - 1, y1 - 1], fill=(150, 158, 170, 255))
-        d.ellipse([x0 + 3, y0 + 3, x1 - 3, y1 - 3], fill=(96, 170, 205, 255))
-        d.line([x0 + 6, y1 - 8, x1 - 8, y0 + 6], fill=(200, 235, 250, 255), width=1)
-        return im
-    d.rectangle([x0, y0, x1, y1], fill=(18, 20, 26, 255))
-    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y1 - 1], fill=(150, 158, 170, 255))
-    gx0, gy0, gx1, gy1 = x0 + 2, y0 + 2, x1 - 2, y1 - 2
-    d.rectangle([gx0, gy0, gx1, gy1], fill=(92, 165, 200, 255))
-    for k in range(0, gx1 - gx0, 5):  # reflets diagonaux
-        d.line([gx0 + k, gy1, min(gx1, gx0 + k + (gy1 - gy0)), max(gy0, gy1 - (gx1 - gx0 - k))], fill=(150, 210, 235, 255))
-    # caisson + rideau au tiers
-    d.rectangle([gx0, gy0, gx1, gy0 + 1], fill=(70, 74, 82, 255))
-    cut = gy0 + 2 + (gy1 - gy0) // 3
-    for y in range(gy0 + 2, cut, 2):
-        d.line([gx0, y, gx1, y], fill=(120, 126, 136, 255))
-        d.line([gx0, y + 1, gx1, y + 1], fill=(88, 92, 100, 255))
-    if w >= 3:
-        for i in range(1, w):
-            x = x0 + round(i * (x1 - x0) / w)
-            d.line([x, gy0, x, gy1], fill=(150, 158, 170, 255))
-    return im
+def inside(shape, x, y, a, b):
+    ax, ay = abs(x), abs(y)
+    def rounded(r):
+        if ax > a or ay > b: return False
+        cx, cy = a - r, b - r
+        return ax <= cx or ay <= cy or (ax - cx) ** 2 + (ay - cy) ** 2 <= r * r
+    if shape == "RECT": return ax <= a and ay <= b
+    if shape == "ROUNDED": return rounded(min(a, b) * 0.38)
+    if shape == "PILL": return rounded(min(a, b))
+    if shape == "ROUND": return x * x / (a * a) + y * y / (b * b) <= 1
+    if shape == "HEX": return ax <= a * 0.9 and ay <= b - ax * (b * 0.5) / (a * 0.9)
+    if shape == "OCTA": return ax <= a and ay <= b and ax / a + ay / b <= 1.55
+    if shape == "DIAMOND": return ax / a + ay / b <= 1
+    if shape == "ARCH": return x * x + (y - (b - a)) ** 2 <= a * a if y > b - a else (ax <= a and y >= -b)
+
+def icon(shape, w, h, deco):
+    W, H = w * 16, h * 16
+    m = 3 if (w == 1 and h == 1) else max(3, min(7, round(min(W, H) * 0.1)))
+    if shape == "PILL" and min(w, h) == 1: m = 3
+    a, b = (W - 2 * m) / 2, (H - 2 * m) / 2
+    img = np.zeros((H, W, 4), np.uint8)
+    op = np.zeros((H, W), bool)
+    for v in range(H):
+        for u in range(W):
+            op[v, u] = inside(shape, u + .5 - W / 2, (H - 1 - v) + .5 - H / 2, a, b)
+    from scipy import ndimage
+    d = ndimage.distance_transform_cdt(op, metric="chessboard")
+    frame = (190, 196, 204, 255)
+    for v in range(H):
+        for u in range(W):
+            if not op[v, u]:
+                edge = u < 2 or v < 2 or u >= W - 2 or v >= H - 2
+                img[v, u] = (150, 156, 166, 255) if edge else frame
+            elif d[v, u] <= 2: img[v, u] = (120, 126, 136, 255) if d[v, u] == 1 else (96, 102, 112, 255)
+            else:
+                img[v, u] = (150, 205, 232, 255)
+                # reflet diagonal
+                if (u - (H - v)) % 9 in (0, 1): img[v, u] = (205, 235, 248, 255)
+    # recadrage dans 32x32 en gardant les proportions
+    im = Image.fromarray(img)
+    s = 30 / max(W, H)
+    im = im.resize((max(4, round(W * s)), max(4, round(H * s))), Image.LANCZOS)
+    out = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    out.paste(im, ((32 - im.width) // 2, (32 - im.height) // 2))
+    # contour sombre
+    a_ = np.array(out)
+    al = a_[..., 3] > 40
+    edge = ndimage.binary_dilation(al) & ~al
+    a_[edge] = (24, 28, 34, 255)
+    return Image.fromarray(a_)
 
 if __name__ == "__main__":
-    for w, h in DOORS:
-        n = f"window_{w}x{h}"
-        icon(w, h).save(os.path.join(ITEMS, n + ".png"))
+    lang = {}
+    for kid, label, shape, w, h, deco in kinds():
+        n = f"window_{kid}"
+        icon(shape, w, h, deco).save(os.path.join(ROOT, "textures", "item", n + ".png"))
         json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": f"rebirth:item/{n}"}},
                   open(os.path.join(ROOT, "models", "item", n + ".json"), "w"), indent=2)
-    json.dump({"variants": {f"axis={a}": {"model": "rebirth:block/window"} for a in "xyz"}}, open(os.path.join(ROOT, "blockstates", "window.json"), "w"), indent=2)
-    json.dump({"textures": {"particle": "rebirth:block/door_glass"}, "elements": []}, open(os.path.join(ROOT, "models", "block", "window.json"), "w"), indent=2)
-    print("ok")
+        lang[f"item.rebirth.{n}"] = f"{label} ({w}×{h})"
+    for f in ("fr_fr", "en_us"):
+        p = os.path.join(ROOT, "lang", f + ".json")
+        dct = json.load(open(p))
+        for k in [k for k in dct if re.match(r"item\.rebirth\.window_\d+x\d+", k)]: dct.pop(k)
+        dct.update(lang)
+        json.dump(dct, open(p, "w"), indent=2, ensure_ascii=False)
+    print(len(lang), "icônes")

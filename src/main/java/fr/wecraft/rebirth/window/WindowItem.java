@@ -24,13 +24,14 @@ import net.neoforged.neoforge.registries.DeferredItem;
 /** Fenêtre de w×h cases, posée comme une porte (à plat sur un sol/plafond si l'on regarde vers le bas ou le haut : verrière). */
 public class WindowItem extends Item {
     public static final Map<String, DeferredItem<WindowItem>> ITEMS = new LinkedHashMap<>();
+    public final WindowKind kind;
     public final int w, h;
 
-    public WindowItem(int w, int h, Properties p) { super(p); this.w = w; this.h = h; }
+    public WindowItem(WindowKind kind, Properties p) { super(p); this.kind = kind; this.w = kind.w; this.h = kind.h; }
 
     @Nullable
-    public static Item item(int w, int h) {
-        var d = ITEMS.get(w + "x" + h);
+    public static Item item(WindowKind k) {
+        var d = ITEMS.get(k.id);
         return d == null ? null : d.get();
     }
 
@@ -55,19 +56,20 @@ public class WindowItem extends Item {
             }
         }
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        place(level, origin, w, h, normal, right, up, null);
+        place(level, origin, kind, normal, right, up);
         if (!player.getAbilities().instabuild) ctx.getItemInHand().shrink(1);
         return InteractionResult.CONSUME;
     }
 
     /** Pose une fenêtre complète (les cases doivent être libres). */
-    public static WindowBlockEntity place(Level level, BlockPos origin, int w, int h, Direction normal, Direction right, Direction up, @Nullable String style) {
+    public static WindowBlockEntity place(Level level, BlockPos origin, WindowKind kind, Direction normal, Direction right, Direction up) {
+        int w = kind.w, h = kind.h;
         BlockState part = fr.wecraft.rebirth.registry.ModBlocks.WINDOW.get().defaultBlockState().setValue(WindowBlock.AXIS, normal.getAxis());
         for (int u = 0; u < w; u++) for (int v = 0; v < h; v++) level.setBlock(origin.relative(right, u).relative(up, v), part, 2);
         for (int u = 0; u < w; u++) for (int v = 0; v < h; v++)
             if (level.getBlockEntity(origin.relative(right, u).relative(up, v)) instanceof WindowBlockEntity be) be.setController(origin);
         WindowBlockEntity c = level.getBlockEntity(origin) instanceof WindowBlockEntity x ? x : null;
-        if (c != null) c.setup(w, h, normal, right, up, style);
+        if (c != null) c.setup(kind, normal, right, up);
         for (int u = 0; u < w; u++) for (int v = 0; v < h; v++) {
             BlockPos q = origin.relative(right, u).relative(up, v);
             level.sendBlockUpdated(q, part, part, 3);
@@ -77,11 +79,12 @@ public class WindowItem extends Item {
     }
 
     @Override
-    public Component getName(ItemStack st) { return Component.literal(w == 1 && h == 1 ? "Hublot" : "Fenêtre " + w + "×" + h); }
+    public Component getName(ItemStack st) { return Component.literal(kind.label + " (" + w + "×" + h + ")"); }
 
     @Override
     public void appendHoverText(ItemStack st, TooltipContext c, List<Component> tip, TooltipFlag f) {
-        tip.add(Component.literal("Étanche, vitre teintée, rideau de lamelles intégré.").withStyle(ChatFormatting.GRAY));
-        tip.add(Component.literal("Clic droit : lever / baisser le rideau. Tournevis : changer de style.").withStyle(ChatFormatting.GRAY));
+        tip.add(Component.literal("Étanche, cadre en relief, rideau de lamelles intégré.").withStyle(ChatFormatting.GRAY));
+        tip.add(Component.literal("Clic droit : rideau. Colorant : teinter la vitre (seau d'eau : la nettoyer).").withStyle(ChatFormatting.GRAY));
+        tip.add(Component.literal("Tournevis : finition du cadre.").withStyle(ChatFormatting.GRAY));
     }
 }
