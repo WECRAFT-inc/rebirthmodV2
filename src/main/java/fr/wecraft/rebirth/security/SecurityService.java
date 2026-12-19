@@ -69,6 +69,63 @@ public final class SecurityService {
         attempt(p, dev, null);
     }
 
+    /** Saisie en cours sur un pavé, par joueur et par pavé. */
+    private static final java.util.Map<String, String> TYPED = new java.util.HashMap<>();
+    private static final java.util.Map<String, Long> TYPED_AT = new java.util.HashMap<>();
+    /** Touches du pavé (repère de la face, vue de devant) : rangée de haut en bas, colonne de gauche à droite. */
+    private static final String[][] KEYS = {{"1", "2", "3"}, {"4", "5", "6"}, {"7", "8", "9"}, {"C", "0", "OK"}};
+
+    /**
+     * Clic direct sur les touches du pavé posé au mur (comme dans NTM Doors). Renvoie false si le clic doit suivre le
+     * chemin habituel (réglages, dispositif non configuré, verrou contourné…).
+     */
+    public static boolean pressKey(ServerPlayer p, SecurityReaderBlockEntity dev, BlockPos pos, net.minecraft.world.phys.Vec3 hit, net.minecraft.core.Direction facing) {
+        SecurityLock lock = dev.lock();
+        long now = p.serverLevel().getGameTime();
+        if (facing.getAxis().isVertical() || p.isShiftKeyDown() || lock.burnt || !lock.configured() || !lock.has(SecurityLock.CODE) || now < lock.bypassUntil) return false;
+        // coordonnées sur la face, vue de devant : h vers la droite, v vers le haut (en blocs)
+        net.minecraft.core.Direction right = facing.getOpposite().getClockWise();
+        double lx = hit.x - pos.getX() - 0.5, lz = hit.z - pos.getZ() - 0.5;
+        double h = lx * right.getStepX() + lz * right.getStepZ();
+        double v = hit.y - pos.getY();
+        // modèle NTM réduit à 0,62 : touches de 0,097 bloc, colonnes à -0,145 / 0 / +0,145, rangées
+        double[] rows = {0.17 + 0.62 * 0.629, 0.17 + 0.62 * 0.453, 0.17 + 0.62 * 0.277, 0.17 + 0.62 * 0.101};
+        double[] cols = {-0.145, 0, 0.145};
+        String key = null;
+        for (int r = 0; r < 4; r++) for (int c = 0; c < 3; c++)
+            if (Math.abs(v - rows[r]) <= 0.05 && Math.abs(h - cols[c]) <= 0.065) key = KEYS[r][c];
+        String id = p.getUUID() + "@" + pos.asLong();
+        if (TYPED_AT.getOrDefault(id, 0L) < now - 200) TYPED.remove(id);
+        String cur = TYPED.getOrDefault(id, "");
+        if (now < lock.lockedUntil) {
+            dev.deny(p, "Bloqué encore " + Math.max(1, (lock.lockedUntil - now) / 20) + " s.");
+            return true;
+        }
+        if (key == null) {
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("Tapez le code sur les touches du pavé, puis OK.").withStyle(net.minecraft.ChatFormatting.GRAY), true);
+            return true;
+        }
+        var sl = p.serverLevel();
+        switch (key) {
+            case "C" -> { cur = ""; sl.playSound(null, pos, net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BASS.value(), net.minecraft.sounds.SoundSource.BLOCKS, 0.5f, 0.8f); }
+            case "OK" -> {
+                TYPED.remove(id);
+                sl.playSound(null, pos, net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT.value(), net.minecraft.sounds.SoundSource.BLOCKS, 0.5f, 1.4f);
+                attempt(p, dev, cur);
+                return true;
+            }
+            default -> {
+                if (cur.length() < 8) cur += key;
+                sl.playSound(null, pos, net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HAT.value(), net.minecraft.sounds.SoundSource.BLOCKS, 0.45f, 1.2f + 0.08f * (key.charAt(0) - '0'));
+            }
+        }
+        TYPED.put(id, cur); TYPED_AT.put(id, now);
+        int len = Math.max(lock.code.length(), cur.length());
+        p.displayClientMessage(net.minecraft.network.chat.Component.literal("Code : " + "●".repeat(cur.length()) + "○".repeat(Math.max(0, len - cur.length())) + "   (C : effacer, OK : valider)")
+                .withStyle(net.minecraft.ChatFormatting.AQUA), true);
+        return true;
+    }
+
     private static void attempt(ServerPlayer p, Lockable dev, String typed) {
         SecurityLock lock = dev.lock();
         long now = p.serverLevel().getGameTime();
