@@ -33,21 +33,14 @@ public final class Ui {
     public static void text(GuiGraphics g, String s, float x, float y, int color, ResourceLocation f) { text(g, s, x, y, color, f, 0); }
 
     public static void text(GuiGraphics g, String s, float x, float y, int color, ResourceLocation f, float spacing) {
-        g.pose().pushPose();
-        g.pose().translate(x - (int) x, y - (int) y, 0);
-        if (spacing == 0) g.drawString(font(), c(s, f), (int) x, (int) y, color, false);
-        else {
-            float cx = 0;
-            for (int i = 0; i < s.length(); i++) {
-                String ch = String.valueOf(s.charAt(i));
-                g.pose().pushPose();
-                g.pose().translate(cx, 0, 0);
-                g.drawString(font(), c(ch, f), (int) x, (int) y, color, false);
-                g.pose().popPose();
-                cx += font().width(c(ch, f)) + spacing;
-            }
+        int iy = Math.round(y);
+        if (spacing == 0) { g.drawString(font(), c(s, f), Math.round(x), iy, color, false); return; }
+        float cx = x;
+        for (int i = 0; i < s.length(); i++) {
+            String ch = String.valueOf(s.charAt(i));
+            g.drawString(font(), c(ch, f), Math.round(cx), iy, color, false);
+            cx += font().width(c(ch, f)) + spacing;
         }
-        g.pose().popPose();
     }
 
     public static void centered(GuiGraphics g, String s, float cx, float y, int color, ResourceLocation f, float spacing) {

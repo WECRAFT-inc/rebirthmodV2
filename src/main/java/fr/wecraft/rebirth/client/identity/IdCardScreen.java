@@ -79,7 +79,7 @@ public class IdCardScreen extends Screen {
         int tx = 116, ty = HEAD + 12;
         lbl(g, "NOM", tx, ty);
         String name = (t.getString("first") + " " + t.getString("last")).trim();
-        Ui.text(g, name, tx, ty + 9, INK, Ui.width(name, Ui.TITLE, 0.2f) > W - tx - 14 ? Ui.BIG : Ui.TITLE, 0.2f);
+        Ui.text(g, name, tx, ty + 11, INK, Ui.width(name, Ui.TITLE, 0.2f) > W - tx - 14 ? Ui.BIG : Ui.TITLE, 0.2f);
         int r2 = ty + 34;
         lbl(g, "N° RNB", tx, r2); val(g, number(), tx, r2 + 9, Ui.BIG);
         lbl(g, "SEXE", tx + 82, r2); val(g, "F".equals(t.getString("sex")) ? "F" : "H", tx + 82, r2 + 9, Ui.BIG);

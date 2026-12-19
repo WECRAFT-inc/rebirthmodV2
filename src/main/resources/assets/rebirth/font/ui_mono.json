@@ -4,7 +4,7 @@
       "type": "ttf",
       "file": "rebirth:barlow_condensed_semibold.ttf",
       "size": 8.5,
-      "oversample": 6.0,
+      "oversample": 8.0,
       "shift": [
         0,
         0.5

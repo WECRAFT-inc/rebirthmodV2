@@ -130,6 +130,11 @@ public class IdentitySheetScreen extends Screen {
         ruler(g);
         g.pose().popPose();
         preview(g, mx, my);
+        g.pose().pushPose();
+        g.pose().translate(ox, oy, 200);
+        g.pose().scale(s, s, 1);
+        heightTag(g);
+        g.pose().popPose();
     }
 
     private void label(GuiGraphics g, String s, float x, float y) { Ui.text(g, s, x, y, LABEL, Ui.LABEL, 1.1f); }
@@ -155,7 +160,9 @@ public class IdentitySheetScreen extends Screen {
         Ui.rrect(g, L + 1, y + 1, Math.max(L + 12, k + 4), y + FIELD_H - 1, 5, BLUE);
         g.fillGradient(L + 2, y + 2, k + 2, y + 8, 0x22FFFFFF, 0x00FFFFFF);
         Ui.rrect(g, k - 1, y + 5, k + 2, y + FIELD_H - 5, 1, 0xFFEFF3FF);
-        Ui.centered(g, String.format(Locale.FRANCE, "%.2f m", cm() / 100.0), L + COL / 2f, y + 8, 0xFFF2F5FA, Ui.SEMI, 0);
+        // valeur dans la partie libre de la barre (jamais sous le curseur)
+        float vx = k < L + COL / 2 ? (k + L + COL) / 2f : (L + k) / 2f;
+        Ui.centered(g, String.format(Locale.FRANCE, "%.2f m", cm() / 100.0), vx, y + 8, 0xFFF2F5FA, Ui.SEMI, 0);
         Ui.text(g, String.format(Locale.FRANCE, "%.2f m", minCm / 100.0), L, y + FIELD_H + 4, MUTED, Ui.UI);
         Ui.right(g, String.format(Locale.FRANCE, "%.2f m  ·  2 blocs, le maximum", maxCm / 100.0), L + COL, y + FIELD_H + 4, MUTED, Ui.UI, 0);
     }
@@ -193,6 +200,10 @@ public class IdentitySheetScreen extends Screen {
         // taille choisie
         int yc = Math.round(yAt(cm()));
         g.fill(axis + 1, yc, x1 - 10, yc + 1, BLUE_HI);
+    }
+
+    private void heightTag(GuiGraphics g) {
+        int x1 = R1, yc = Math.round(yAt(cm()));
         String t = String.format(Locale.FRANCE, "%.2f m", cm() / 100.0);
         int tw = (int) Ui.width(t, Ui.SEMI, 0) + 10;
         Ui.rbox(g, x1 - 10 - tw, yc - 7, x1 - 10, yc + 7, 4, 0xFF1B3266, BLUE_HI);
