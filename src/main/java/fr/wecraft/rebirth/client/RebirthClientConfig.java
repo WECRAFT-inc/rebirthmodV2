@@ -8,20 +8,12 @@ public final class RebirthClientConfig {
     private RebirthClientConfig() {}
 
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.IntValue SFX_VOLUME;
-    public static final ModConfigSpec.IntValue ALARM_VOLUME;
     public static final ModConfigSpec.IntValue VISUALS, PLANET_QUALITY, ASTEROIDS;
     public static final ModConfigSpec.BooleanValue HUD_REBIRTH, HOTBAR_AUTOHIDE, REBIRTH_INVENTORIES;
     public static final ModConfigSpec.DoubleValue GAUGES_X, GAUGES_Y, ALERTS_X, ALERTS_Y;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-        b.push("sons");
-        SFX_VOLUME = b.comment("Volume des effets du vaisseau (hyperespace, portes, machines…), en %.")
-                .translation("rebirth.configuration.sfxVolume").defineInRange("sfxVolume", 80, 0, 100);
-        ALARM_VOLUME = b.comment("Volume des alarmes, signaux et annonces des haut-parleurs, en %.")
-                .translation("rebirth.configuration.alarmVolume").defineInRange("alarmVolume", 100, 0, 100);
-        b.pop();
         b.push("interface");
         HUD_REBIRTH = b.comment("Jauges Rebirth (faim, O₂, batterie, ergol, armure) à la place des jauges classiques.").define("rebirthGauges", true);
         REBIRTH_INVENTORIES = b.comment("Inventaires, établi et coffres aux couleurs du vaisseau.").define("rebirthInventories", true);
@@ -43,11 +35,8 @@ public final class RebirthClientConfig {
         SPEC = b.build();
     }
 
-    /** Multiplicateur de volume pour un son du mod (1 pour les autres). */
+    /** Multiplicateur de volume pour un son du mod (1 pour les autres) : volume général × famille (portes, alarmes…). */
     public static float factor(ResourceLocation sound) {
-        if (sound == null || !"rebirth".equals(sound.getNamespace()) || !SPEC.isLoaded()) return 1f;
-        String p = sound.getPath();
-        boolean alarm = p.startsWith("alarm") || p.startsWith("pa.") || p.startsWith("pa/");
-        return (alarm ? ALARM_VOLUME.get() : SFX_VOLUME.get()) / 100f;
+        return fr.wecraft.rebirth.client.sound.AlarmVolume.factor(sound);
     }
 }

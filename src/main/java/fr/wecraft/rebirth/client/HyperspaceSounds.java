@@ -54,7 +54,7 @@ public final class HyperspaceSounds {
             ClientHyperspace.Phase p = ClientHyperspace.phase(ClientHyperspace.elapsed());
             boolean on = p == ClientHyperspace.Phase.LOOP || p == ClientHyperspace.Phase.INTRO;
             fade = on ? Math.min(1f, fade + 0.05f) : fade - 0.04f;
-            volume = Math.max(0.01f, 0.6f * fade);
+            volume = Math.max(0.01f, 0.9f * fade);
             if (fade <= 0f) stop();
         }
     }

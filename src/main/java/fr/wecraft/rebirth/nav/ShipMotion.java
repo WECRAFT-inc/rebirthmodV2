@@ -157,9 +157,18 @@ public final class ShipMotion {
     public static boolean zoneIsSet() { NavState s = st(); return s != null && s.zoneSet; }
 
     /** Volume du vaisseau : réglé par commande, sinon enveloppe des compartiments de la dimension spatiale (+8). */
+    /** À bord du Meridian : d'après la forme du schematic une fois calé, sinon d'après la zone. */
+    public static boolean aboard(MinecraftServer srv, ServerLevel level, Vec3 p) {
+        Boolean h = fr.wecraft.rebirth.ship.ShipPlacement.aboard(srv, level, p);
+        if (h != null) return h;
+        return level == Navigation.spaceLevel(srv) && zone(srv).contains(p);
+    }
+
     public static AABB zone(MinecraftServer srv) {
         NavState s = st();
         if (s != null && s.zoneSet) return new AABB(s.zx0, s.zy0, s.zz0, s.zx1 + 1, s.zy1 + 1, s.zz1 + 1);
+        AABB hb = fr.wecraft.rebirth.ship.ShipPlacement.box(srv);
+        if (hb != null) return hb;
         long now = srv.getTickCount();
         if (zoneCache != null && now - zoneCacheAt < 200) return zoneCache;
         ServerLevel space = Navigation.spaceLevel(srv);
@@ -288,7 +297,7 @@ public final class ShipMotion {
                 if (id == null || b == null) continue;
                 seen.add(id);
                 Vec3 c = b.getCenter();
-                if (zone.contains(c)) { boardedOnce.add(id); lastFrameVel.remove(id); prevYaw.remove(id); continue; }
+                if (aboard(srv, space, c)) { boardedOnce.add(id); lastFrameVel.remove(id); prevYaw.remove(id); continue; }
                 Vec3 v = ShipFrame.frameVelocity(a, f, s.speed, s.yawRate, c);
                 Vec3 prev = lastFrameVel.get(id);
                 boolean boarded = boardedOnce.contains(id);
@@ -306,7 +315,7 @@ public final class ShipMotion {
             if (p.distanceToSqr(a) > 6000.0 * 6000.0) continue;
             UUID id = e.getUUID();
             seen.add(id);
-            if (zone.contains(p) || SableCompat.onSubLevel(space, p)) { boardedOnce.add(id); lastFrameVel.remove(id); continue; }
+            if (aboard(srv, space, p) || SableCompat.onSubLevel(space, p)) { boardedOnce.add(id); lastFrameVel.remove(id); continue; }
             Vec3 v = ShipFrame.frameVelocity(a, f, s.speed, s.yawRate, p);
             Vec3 prev = lastFrameVel.get(id);
             if (prev == null) prev = boardedOnce.contains(id) ? v : Vec3.ZERO;
@@ -329,9 +338,11 @@ public final class ShipMotion {
         NavState s = st();
         Vec3 a = anchor(), S = shipPos(), f = forward();
         AABB z = zone(srv);
+        fr.wecraft.rebirth.ship.ShipPlacement hp0 = fr.wecraft.rebirth.ship.ShipPlacement.get(srv);
+        fr.wecraft.rebirth.ship.ShipPlacement hp = hp0.set && fr.wecraft.rebirth.ship.ShipHull.meridian() != null ? hp0 : null;
         return new ShipPosePayload(a.x, a.y, a.z, S.x, S.y, S.z, yaw(), speed(), yawRate(), f.x, f.z, throttle(), turn(), CRUISE,
                 (int) Math.floor(z.minX), (int) Math.floor(z.minY), (int) Math.floor(z.minZ), (int) Math.ceil(z.maxX), (int) Math.ceil(z.maxY), (int) Math.ceil(z.maxZ),
-                srv.overworld().getGameTime());
+                srv.overworld().getGameTime(), hp != null, hp == null ? 0 : hp.x, hp == null ? 0 : hp.y, hp == null ? 0 : hp.z);
     }
 
     public static void sync(MinecraftServer srv, ServerPlayer only) {

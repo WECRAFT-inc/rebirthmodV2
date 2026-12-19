@@ -47,7 +47,7 @@ public class RebirthClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Init.Post e) -> {
             if (e.getScreen() instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen sos)
                 e.addListener(net.minecraft.client.gui.components.Button.builder(net.minecraft.network.chat.Component.translatable("rebirth.configuration.soundsButton"),
-                        b -> net.minecraft.client.Minecraft.getInstance().setScreen(new ConfigurationScreen(container, sos)))
+                        b -> net.minecraft.client.Minecraft.getInstance().setScreen(new fr.wecraft.rebirth.client.sound.AlarmVolumeScreen(sos)))
                         .bounds(sos.width - 128, 6, 122, 20).build());
         });
         modBus.addListener(RebirthClient::registerLayers);
