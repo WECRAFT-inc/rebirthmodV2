@@ -55,7 +55,14 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         pose.translate(-0.5, -0.5, -0.5);
         fr.wecraft.rebirth.door.NtmDoorData.Decl nd = be.ntm();
         if (nd != null) {
-            // Modèle 3D repris de NTM Doors : il porte son propre cadre
+            // Modèle 3D repris de NTM Doors : il porte son propre cadre. Détruite : arrachée, de travers.
+            if (be.breached()) {
+                pose.translate(w / 2f, 0, 0.5f);
+                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-14));
+                pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(6));
+                pose.translate(-w / 2f, 0.05f, -0.2f);
+                p = 0f;
+            }
             fr.wecraft.rebirth.client.ntm.NtmDoorRenderer.render(nd, be.skin(), p, w, pose, buffers, light(be, w / 2, h / 2));
             pose.popPose();
             return;
@@ -80,8 +87,27 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
             box(c.vc, pose, F, F - 0.6f * PX, FN0 - 0.2f * PX, w - F, F, FN1 + 0.2f * PX, hz, -1, light(be, w / 2, 0));
         }
 
+        // Détruite : petite porte → battant arraché qui pend en travers ; grande → battants volatilisés (seul le cadre reste)
+        if (be.breached()) {
+            if (w * h <= 6) {
+                pose.pushPose();
+                pose.translate(F, F, 0.5f);
+                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-24));
+                pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-11));
+                pose.translate(-F, -F + 0.04f, -0.5f + 0.35f);
+                c.clip = false;
+                leaf(c, st, F, w - F, F, h - F, 0, 0, 1);
+                c.clip = true;
+                pose.popPose();
+            }
+            // traces de brûlure sur le cadre
+            TextureAtlasSprite burn = sprite("door_frame_dark");
+            box(c.vc, pose, -0.01f, -0.01f, FN0 - 0.02f, F * 0.6f, h * 0.6f, FN1 + 0.02f, burn, 0xFF2A2420, light(be, 0, 0));
+            box(c.vc, pose, w - F * 0.6f, h * 0.3f, FN0 - 0.02f, w + 0.01f, h * 0.8f, FN1 + 0.02f, burn, 0xFF2A2420, light(be, w - 1, h / 2));
+            p = 1f;
+        }
         // Battants
-        if (p < 0.999f || st.mode == DoorStyle.Mode.RAMP) {
+        if (!be.breached() && (p < 0.999f || st.mode == DoorStyle.Mode.RAMP)) {
             int mode = st.mode.ordinal();
             if (w < 2 && st.mode == DoorStyle.Mode.SPLIT && st.glass == DoorStyle.Glass.NONE) mode = DoorStyle.Mode.UP.ordinal();
             float half = w / 2f, mid = h / 2f;

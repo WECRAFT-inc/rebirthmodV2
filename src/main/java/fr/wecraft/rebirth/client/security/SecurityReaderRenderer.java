@@ -39,6 +39,8 @@ public class SecurityReaderRenderer implements BlockEntityRenderer<SecurityReade
         }
         float s = keypad ? 0.62f : 0.66f;
         pose.translate(0, -0.5 * s - 0.02, -0.5 + (keypad ? 0.0625 * s : 0));
+        // le pavé NTM a ses touches vers -Z : on le retourne pour qu'elles regardent la pièce (dos contre le mur)
+        if (keypad) pose.mulPose(Axis.YP.rotationDegrees(180));
         pose.scale(s, s, s);
         if (keypad) {
             ObjModel m = ObjModel.get("keypad.obj");

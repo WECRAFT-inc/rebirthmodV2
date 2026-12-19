@@ -65,6 +65,29 @@ public class WindowBlock extends BaseEntityBlock {
         return InteractionResult.CONSUME;
     }
 
+    /** Colorant : teinte la vitre ; seau d'eau : la rend claire. */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                                                  net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        boolean dye = stack.getItem() instanceof net.minecraft.world.item.DyeItem, water = stack.is(net.minecraft.world.item.Items.WATER_BUCKET);
+        if (!dye && !water) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (level.isClientSide) return net.minecraft.world.ItemInteractionResult.SUCCESS;
+        if (level.getBlockEntity(pos) instanceof WindowBlockEntity be && be.controller() != null) {
+            var c = be.controller();
+            if (dye) {
+                int rgb = ((net.minecraft.world.item.DyeItem) stack.getItem()).getDyeColor().getTextureDiffuseColor() & 0xFFFFFF;
+                if (c.tint() == rgb) return net.minecraft.world.ItemInteractionResult.CONSUME;
+                c.setTint(rgb);
+                if (!player.getAbilities().instabuild) stack.shrink(1);
+                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.DYE_USE, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
+            } else {
+                c.setTint(-1);
+                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.BUCKET_EMPTY, net.minecraft.sounds.SoundSource.BLOCKS, 0.6f, 1.4f);
+            }
+        }
+        return net.minecraft.world.ItemInteractionResult.CONSUME;
+    }
+
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
         if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof WindowBlockEntity be && be.controller() != null)

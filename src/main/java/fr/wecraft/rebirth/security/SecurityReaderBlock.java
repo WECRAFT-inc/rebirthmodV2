@@ -90,7 +90,10 @@ public class SecurityReaderBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof SecurityReaderBlockEntity be) SecurityService.use(sp, be, pos);
+        if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof SecurityReaderBlockEntity be) {
+            if (be.kind() == Kind.KEYPAD && SecurityService.pressKey(sp, be, pos, hit.getLocation(), state.getValue(FACING))) return InteractionResult.CONSUME;
+            SecurityService.use(sp, be, pos);
+        }
         return InteractionResult.CONSUME;
     }
 

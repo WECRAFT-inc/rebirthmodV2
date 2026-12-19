@@ -1,4 +1,5 @@
 """Armes à feu (modèles d'objet Java, canon vers le nord, centrées en x = 8). python3 guns.py [--write]"""
+import sys as _s, os as _o; _s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), '..')); from zfight import fix_elements as _nozfight
 import sys, os, json
 from PIL import Image
 SKILL = "/root/.claude/skills/synced/7a325ac5-f4a7-4fc9-b400-990d6dbaa051_5f1e9307-5b06-4983-be06-3f7cf67d4dab/modelisation-3d-minecraft/scripts"
@@ -170,6 +171,7 @@ def build(fn, write):
     m.bake()
     atlas = Image.fromarray(m.atlas)
     if write:
+        if j.get("elements"): _nozfight(j["elements"])
         json.dump(j, open(os.path.join(ROOT, "models", "item", name + ".json"), "w"), indent=1)
         atlas.save(os.path.join(ROOT, "textures", "item", "gun", name + ".png"))
     return name, j, atlas

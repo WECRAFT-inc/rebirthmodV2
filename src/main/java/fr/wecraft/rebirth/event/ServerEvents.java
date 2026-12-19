@@ -132,5 +132,6 @@ public class ServerEvents {
     public void onRegisterCommands(RegisterCommandsEvent event) {
         RebirthCommand.register(event.getDispatcher(), event.getBuildContext());
         fr.wecraft.rebirth.nav.NavCommands.register(event.getDispatcher());
+        fr.wecraft.rebirth.ship.ShipCommands.register(event.getDispatcher());
     }
 }

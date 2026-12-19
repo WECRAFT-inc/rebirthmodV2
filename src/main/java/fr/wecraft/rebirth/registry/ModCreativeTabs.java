@@ -132,7 +132,16 @@ public final class ModCreativeTabs {
             .withTabsBefore(MAIN.getId())
             .displayItems((params, out) -> {
                 out.accept(ModItems.DOOR_TOOL.get());
-                fr.wecraft.rebirth.door.DoorSizes.ITEMS.values().forEach(d -> out.accept(d.get()));
+                // Une porte par style et par taille (le tournevis ne sert plus qu'aux variantes de couleur)
+                for (fr.wecraft.rebirth.door.DoorStyle stl : fr.wecraft.rebirth.door.DoorStyle.values())
+                    for (int[] sz : fr.wecraft.rebirth.door.DoorSizes.SIZES) {
+                        if (!stl.fits(sz[0], sz[1])) continue;
+                        var it = fr.wecraft.rebirth.door.DoorSizes.item(sz[0], sz[1]);
+                        if (it == null) continue;
+                        net.minecraft.world.item.ItemStack st = new net.minecraft.world.item.ItemStack(it);
+                        st.set(ModDataComponents.DOOR_STYLE.get(), stl.name());
+                        out.accept(st);
+                    }
                 // Modèles 3D repris de NTM Doors : porte de la bonne taille, style déjà choisi
                 for (fr.wecraft.rebirth.door.NtmDoorData.Decl d : fr.wecraft.rebirth.door.NtmDoorData.ALL) {
                     var it = fr.wecraft.rebirth.door.DoorSizes.item(d.w(), d.h());
@@ -143,6 +152,7 @@ public final class ModCreativeTabs {
                 }
                 fr.wecraft.rebirth.window.WindowItem.ITEMS.values().forEach(d -> out.accept(d.get()));
                 DECO_EXTRA.forEach(r -> r.accept(out));
+                ModItems.GLOWSTICKS.forEach(d -> out.accept(d.get()));
                 out.accept(ModItems.SHIP_LIGHT.get());
                 out.accept(ModItems.LIGHT_SWITCH.get());
                 out.accept(ModItems.EXTERIOR_SHUTTER.get());

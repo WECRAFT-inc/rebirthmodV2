@@ -78,6 +78,7 @@ public class SpaceSkyEffects extends DimensionSpecialEffects {
             float k = HyperspaceTunnel.intensity(ht);
             if (k < 1) renderStars(modelViewMatrix);
             HyperspaceTunnel.render(modelViewMatrix, ClientHyperspace.axis(), ht);
+            if (ClientHyperspace.phase(ht) == ClientHyperspace.Phase.INTRO) HyperspacePortal.render(modelViewMatrix, ClientHyperspace.axis(), ht);
         } else {
             // Meridian mobile : le ciel étoilé tourne avec l'univers quand le vaisseau vire
             Matrix4f mv = new Matrix4f(modelViewMatrix);

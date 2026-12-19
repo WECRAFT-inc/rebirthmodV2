@@ -311,10 +311,11 @@ public final class ClientWorldTest {
         // Fenêtres (dans le champ de la vue des portes) : hexagonale 3×3 au-dessus de la grande porte, à croisillons 2×2 rideau baissé
         for (int x = 898; x <= 900; x++) for (int yy = y + 3; yy <= y + 5; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
         for (int x = 902; x <= 903; x++) for (int yy = y; yy <= y + 1; yy++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-        fr.wecraft.rebirth.window.WindowItem.place(lvl, new net.minecraft.core.BlockPos(898, y + 3, z), 3, 3,
-                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP, "HEXAGONE");
-        var win = fr.wecraft.rebirth.window.WindowItem.place(lvl, new net.minecraft.core.BlockPos(902, y, z), 2, 2,
-                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP, "CROISILLON");
+        var hexw = fr.wecraft.rebirth.window.WindowItem.place(lvl, new net.minecraft.core.BlockPos(898, y + 3, z), fr.wecraft.rebirth.window.WindowKind.HEX_3,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP);
+        if (hexw != null) hexw.setTint(0x3AB3DA);
+        var win = fr.wecraft.rebirth.window.WindowItem.place(lvl, new net.minecraft.core.BlockPos(902, y, z), fr.wecraft.rebirth.window.WindowKind.CABINE,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP);
         if (win != null) win.setOpen(false);
         ServerPlayer pl = server.getPlayerList().getPlayers().get(0);
         pl.teleportTo(lvl, 900.0, y, z + 7.5, 180.0F, 5.0F);

@@ -94,8 +94,11 @@ public final class Identity {
         Chip g = chipOf(fr.wecraft.rebirth.health.Gear.chip(p));   // l'emplacement « puce » passe en premier
         if (g != null) l.add(g);
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
-            Chip c = chipOf(p.getInventory().getItem(i));
+            ItemStack st = p.getInventory().getItem(i);
+            Chip c = chipOf(st);
             if (c != null) l.add(c);
+            if (st.getItem() instanceof fr.wecraft.rebirth.door.reader.CardHolderItem)
+                for (ItemStack in : fr.wecraft.rebirth.door.reader.CardHolderItem.cards(st)) { Chip ci = chipOf(in); if (ci != null) l.add(ci); }
         }
         return l;
     }
@@ -150,8 +153,26 @@ public final class Identity {
         d.names.put(p.getUUID(), name);
         d.setDirty();
         ItemStack s = makeChip(p.getUUID(), name, serial);
-        if (!p.getInventory().add(s)) p.drop(s, false);
+        if (fr.wecraft.rebirth.health.Gear.chip(p).isEmpty()) fr.wecraft.rebirth.health.Gear.of(p).setStackInSlot(fr.wecraft.rebirth.health.Gear.CHIP, s);
+        else if (!p.getInventory().add(s)) p.drop(s, false);
         p.sendSystemMessage(msg(String.format("Puce d'identité n° %06d remise au nom de « %s ». Gardez-la sur vous.", serial, name), ChatFormatting.AQUA));
+    }
+
+    /**
+     * La puce va dans son emplacement : si l'emplacement est vide et que le joueur a sa propre puce valide dans son
+     * inventaire, elle y est rangée (chaque seconde, aussi en créatif).
+     */
+    public static void keepChipSlotted(ServerPlayer p) {
+        var gear = fr.wecraft.rebirth.health.Gear.of(p);
+        if (!gear.getStackInSlot(fr.wecraft.rebirth.health.Gear.CHIP).isEmpty()) return;
+        Integer v = IdentityData.get(p.server).validSerial.get(p.getUUID());
+        var inv = p.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            Chip c = chipOf(inv.getItem(i));
+            if (c == null || !c.owner().equals(p.getUUID()) || (v != null && c.serial() != v)) continue;
+            gear.setStackInSlot(fr.wecraft.rebirth.health.Gear.CHIP, inv.removeItem(i, 1));
+            return;
+        }
     }
 
     /** Appelé quand le joueur choisit ou change son nom à bord. */

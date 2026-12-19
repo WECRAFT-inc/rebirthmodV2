@@ -55,6 +55,8 @@ public final class ForceField {
     /** Volume protégé : zone réglée par commande, sinon enveloppe apprise du Meridian, sinon zone par défaut. */
     public static AABB hull(MinecraftServer srv) {
         if (ShipMotion.zoneIsSet()) return ShipMotion.zone(srv);
+        AABB hb = fr.wecraft.rebirth.ship.ShipPlacement.box(srv);
+        if (hb != null) return hb;
         AABB e = ShipEnvelope.get(srv).box();
         return e != null ? e : ShipMotion.zone(srv);
     }

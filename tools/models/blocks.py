@@ -2,6 +2,7 @@
 python3 blocks.py [noms…] [--write] [--sheet out.png]
 Chaque modèle a son atlas peint dans textures/block/gen/<nom>.png ; les écrans d'origine
 (icônes de face avant) sont repris tels quels au centre de la façade."""
+import sys as _s, os as _o; _s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), '..')); from zfight import fix_elements as _nozfight
 import sys, os, json
 import numpy as np
 from PIL import Image
@@ -1445,6 +1446,7 @@ def write(s):
     j = s.json()
     s.m.bake()
     Image.fromarray(s.m.atlas).save(os.path.join(GEN, s.name + ".png"))
+    if j.get("elements"): _nozfight(j["elements"])
     with open(os.path.join(MODELS, s.name + ".json"), "w") as fh:
         json.dump(j, fh, indent=1)
     return j

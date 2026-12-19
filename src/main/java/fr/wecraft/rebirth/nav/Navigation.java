@@ -653,6 +653,7 @@ public final class Navigation {
         }
         simTick(srv, now);
         if (now % 20 == 7) rescue(srv, now);
+        if (now % 6000 == 1200) fr.wecraft.rebirth.ship.ShipCommands.autoCalibrate(srv);
         if (now % 10 == 0) rethium(srv, now);
         if (now % 1200 == 0) cooldown.values().removeIf(t -> t < now);
     }

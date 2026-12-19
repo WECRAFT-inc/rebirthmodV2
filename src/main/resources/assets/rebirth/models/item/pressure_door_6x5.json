@@ -2,5 +2,235 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "rebirth:item/pressure_door_6x5"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "rebirth:style": 0.001
+      },
+      "model": "rebirth:item/door_icon/coursive"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.002
+      },
+      "model": "rebirth:item/door_icon/service"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.003
+      },
+      "model": "rebirth:item/door_icon/securite"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.004
+      },
+      "model": "rebirth:item/door_icon/medical"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.005
+      },
+      "model": "rebirth:item/door_icon/hangar"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.006
+      },
+      "model": "rebirth:item/door_icon/cabine"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.007
+      },
+      "model": "rebirth:item/door_icon/vitree"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.008
+      },
+      "model": "rebirth:item/door_icon/labo"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.009
+      },
+      "model": "rebirth:item/door_icon/technique"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.01
+      },
+      "model": "rebirth:item/door_icon/passerelle"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.011
+      },
+      "model": "rebirth:item/door_icon/cellule"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.012
+      },
+      "model": "rebirth:item/door_icon/cargo"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.013
+      },
+      "model": "rebirth:item/door_icon/blindee"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.014
+      },
+      "model": "rebirth:item/door_icon/soute"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.015
+      },
+      "model": "rebirth:item/door_icon/hangar_vitre"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.016
+      },
+      "model": "rebirth:item/door_icon/ntm_vault_door"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.017
+      },
+      "model": "rebirth:item/door_icon/ntm_sliding_blast_door"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.018
+      },
+      "model": "rebirth:item/door_icon/ntm_qe_sliding_door"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.019
+      },
+      "model": "rebirth:item/door_icon/ntm_qe_sliding_panel"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.02
+      },
+      "model": "rebirth:item/door_icon/ntm_fire_door"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.021
+      },
+      "model": "rebirth:item/door_icon/ntm_secure_access_door"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.022
+      },
+      "model": "rebirth:item/door_icon/ntm_sliding_seal_door"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.023
+      },
+      "model": "rebirth:item/door_icon/ntm_round_airlock_door"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.024
+      },
+      "model": "rebirth:item/door_icon/ntm_cargo_door"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.025
+      },
+      "model": "rebirth:item/door_icon/ntm_large_vehicle_door"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.026
+      },
+      "model": "rebirth:item/door_icon/ntm_qe_containment"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.027
+      },
+      "model": "rebirth:item/door_icon/ntm_water_door"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.028
+      },
+      "model": "rebirth:item/door_icon/ntm_test_door"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.029
+      },
+      "model": "rebirth:item/door_icon/ntm_blast_shutter"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.03
+      },
+      "model": "rebirth:item/door_icon/ntm_office_door_1"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.031
+      },
+      "model": "rebirth:item/door_icon/ntm_office_door_1_double"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.032
+      },
+      "model": "rebirth:item/door_icon/ntm_office_door_2"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.033
+      },
+      "model": "rebirth:item/door_icon/ntm_office_door_2_double"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.034
+      },
+      "model": "rebirth:item/door_icon/ntm_office_door_3"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.035
+      },
+      "model": "rebirth:item/door_icon/ntm_office_door_3_double"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.036
+      },
+      "model": "rebirth:item/door_icon/ntm_office_door_1_double_3x3"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.037
+      },
+      "model": "rebirth:item/door_icon/ntm_office_door_2_double_3x3"
+    },
+    {
+      "predicate": {
+        "rebirth:style": 0.038
+      },
+      "model": "rebirth:item/door_icon/ntm_office_door_3_double_3x3"
+    }
+  ]
 }

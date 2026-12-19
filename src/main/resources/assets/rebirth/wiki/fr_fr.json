@@ -787,19 +787,17 @@
     {
       "id": "alarm_volume",
       "category": "Sécurité",
-      "title": "Volume des alarmes",
+      "title": "Volumes des sons",
       "item": "rebirth:chip",
       "text": [
-        "Les alarmes, klaxons et sirènes du bord ont leur propre volume, réglé par chaque joueur (50 % par défaut).",
-        "",
-        "# Régler",
-        "- Menu N › Aide › « Volume des alarmes… ».",
-        "- Ou la commande /alarmes.",
-        "- Le réglage s'ouvre tout seul la première fois que vous choisissez votre nom.",
-        "",
-        "# Portes",
-        "- Les sons des portes suivent par défaut le volume des alarmes.",
-        "- Dans le même réglage : délier les portes et leur donner leur propre volume."
+        "Les sons du mod se règlent par famille, sous un volume général : Options › Musique et sons › bouton Rebirth, menu N › Aide, ou /alarmes.",
+        "- Général : tous les sons du mod.",
+        "- Alarmes : alarmes, klaxons, sirènes, relève.",
+        "- Portes : comme les alarmes, ou à part.",
+        "- Communications : appels, annonces, bips de com.",
+        "- Vaisseau : hyperespace, moteurs, réacteur, électricité.",
+        "- Armes et Équipage (toux, respiration).",
+        "- Le bouton ♪ fait écouter un son de la famille."
       ]
     },
     {
@@ -1636,7 +1634,7 @@
         "- Voyant : vert = accès accordé, rouge = refusé, orange clignotant = bloqué après trop d'erreurs.",
         "",
         "# Trois modèles",
-        "- Pavé à code : un code de 4 à 8 chiffres, tapé sur le clavier qui s'affiche.",
+        "- Pavé à code : un code de 4 à 8 chiffres, tapé directement sur les touches du pavé (C efface, OK valide).",
         "- Lecteur biométrique : reconnaît la main posée dessus. Aucune carte, aucun objet : seules les personnes enregistrées passent.",
         "- Lecteur polyvalent : carte, code et biométrie activables séparément. « Un seul mode suffit » ou « Tous les modes exigés » (ex. carte + empreinte).",
         "",
@@ -1690,11 +1688,11 @@
       "item": "rebirth:thermite_charge",
       "text": [
         "Une charge de thermite à coller sur une porte, un coffre ou un lecteur.",
-        "- Clic droit avec la charge sur la cible : elle s'amorce et brûle 12 secondes (étincelles, fumée, sifflement).",
-        "- Porte : la serrure fond, la porte s'ouvre et reste ouverte (hors service).",
-        "- Coffre : la serrure fond, le coffre s'ouvre pour tout le monde jusqu'à réparation.",
-        "- Lecteur ou pavé : détruit.",
-        "- Le propriétaire répare la serrure dans les réglages du dispositif."
+        "- Clic droit avec la charge sur la cible : elle s'amorce et brûle 12 secondes (cœur blanc aveuglant, gerbes d'étincelles, métal fondu, fumée), puis perce dans un éclair.",
+        "- Porte : battants arrachés (une petite porte pend de travers, une grande est volatilisée). Elle reste ouverte, n'est plus étanche et ne se ferme plus.",
+        "- Réparer une porte : accroupi + clic droit avec la trousse à outils, 3 passes de 2 pièces de rechange chacune.",
+        "- Coffre : la serrure fond, le coffre s'ouvre pour tout le monde jusqu'à réparation dans ses réglages.",
+        "- Lecteur ou pavé : détruit."
       ]
     },
     {
@@ -1715,30 +1713,34 @@
       "title": "Tournevis de configuration",
       "item": "rebirth:door_tool",
       "text": [
-        "L'outil qui change l'apparence des portes et des fenêtres (remplace l'ancien clic accroupi main vide).",
-        "- Clic : style suivant (seuls les styles adaptés à la taille défilent, y compris les 23 portes animées reprises de NTM Doors).",
-        "- Accroupi + clic : habillage suivant pour une porte NTM qui en a plusieurs, sinon style précédent.",
-        "- Sur une fenêtre : style suivant (accroupi : précédent)."
+        "Chaque modèle de porte a son objet (onglet Déco : un par style et par taille, et les 23 portes animées). Le tournevis sert aux variantes.",
+        "- Clic sur une porte : variante de couleur du même modèle (portes animées à plusieurs habillages).",
+        "- Accroupi + clic : autre modèle de la même taille.",
+        "- Sur une fenêtre : finition du cadre.",
+        "- Une porte cassée rend l'objet de son modèle."
       ]
     },
     {
       "id": "windows",
       "category": "Portes",
       "title": "Fenêtres",
-      "item": "rebirth:window_3x3",
+      "item": "rebirth:window_hex_3",
       "text": [
-        "Des fenêtres étanches des mêmes tailles que les portes (1×1 à 12×7), avec un rideau de lamelles intégré.",
+        "26 modèles de fenêtres étanches, chacun avec son objet : hublots (1×1, 2×2), oculus (3×3, 5×5), hexagonales (2×2 à 5×5), octogonales, losange, arches, meurtrières, bandeaux, fenêtres de cabine, panoramiques, baies d'observation (jusqu'à 10×5), verrières.",
         "",
         "# Poser",
         "- Comme une porte : vue de face, elle part de la case visée vers la droite et le haut. En visant le sol ou le plafond à la verticale : verrière.",
-        "- Étanche : elle sépare deux compartiments.",
+        "- Cadre en relief : rebord saillant, chanfrein en gradins jusqu'à la vitre, rivets, et selon le modèle croisillons, rayons ou alvéoles.",
         "",
-        "# Quinze styles",
-        "Simple, à croisillons, bandeau, hublot rond, hexagonale (observation), octogonale, passerelle, blindée, laboratoire, serre, grande baie, industrielle, quartiers, meurtrière, alvéoles. Les formes rondes, hexagonales et octogonales existent en tailles carrées. Tournevis de configuration pour changer.",
+        "# Vitre",
+        "- Transparente par défaut.",
+        "- Clic droit avec un colorant : la vitre prend sa teinte. Seau d'eau : elle redevient claire.",
         "",
         "# Rideau intégré",
-        "- Le rideau descend de son caisson et épouse la forme de la vitre (rond, hexagone…).",
-        "- Clic droit, bouton ou levier contre la fenêtre, ou interrupteur relié à la trousse (comme les rideaux extérieurs)."
+        "- Il descend du haut de l'ouverture en épousant sa forme. Clic droit, bouton ou levier, ou interrupteur relié à la trousse.",
+        "",
+        "# Finition",
+        "- Tournevis de configuration : acier sombre, blanc coque, gris acier, blindage, gris clair."
       ]
     },
     {
@@ -1770,9 +1772,33 @@
       "item": "rebirth:id_card",
       "text": [
         "À la première connexion, chaque joueur remplit sa fiche d'identité avant de choisir son nom RP.",
-        "- Prénom, nom, sexe, âge (18 à 80 ans), lieu de naissance, taille (150 à 200 cm) et corpulence (mince, normale, forte).",
-        "- La taille et la corpulence changent vraiment la silhouette du personnage (et sa hauteur).",
-        "- La fiche donne une carte d'identité : clic droit pour la consulter ou la montrer."
+        "- Prénom, nom, sexe, âge (18 à 80 ans), lieu de naissance, taille (1,50 à 2,00 m) et corpulence (mince, moyenne, forte), avec l'aperçu du personnage à côté d'une toise.",
+        "- La taille et la corpulence changent vraiment la silhouette du personnage.",
+        "- La fiche donne une carte d'identité : clic droit pour la consulter ou la montrer. La fonction suit le métier attribué dans la console."
+      ]
+    },
+    {
+      "id": "card_holder",
+      "category": "Sécurité",
+      "title": "Porte-carte",
+      "item": "rebirth:card_holder",
+      "text": [
+        "Range jusqu'à 8 cartes : cartes d'accès, carte d'identité et puce d'identité (rien d'autre).",
+        "- Clic droit dans le vide : l'ouvrir et y ranger ou reprendre des cartes.",
+        "- Présenté à un lecteur, il ouvre si l'une de ses cartes est liée à la porte, sans sortir la carte.",
+        "- Une puce rangée dedans compte comme portée."
+      ]
+    },
+    {
+      "id": "glowstick",
+      "category": "Équipement",
+      "title": "Bâtons lumineux",
+      "item": "rebirth:glowstick_vert",
+      "text": [
+        "Comme dans Subnautica : on le plie, on le lance, il éclaire la zone pendant 5 minutes.",
+        "- Clic droit : lancer. Accroupi : le poser devant soi.",
+        "- Il rebondit puis se pose ; il éclaire aussi sous l'eau. Sa lumière baisse la dernière demi-minute.",
+        "- Six couleurs : vert, bleu, orange, rouge, violet, blanc."
       ]
     }
   ]

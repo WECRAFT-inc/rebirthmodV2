@@ -1,0 +1,18 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "rebirth:barlow_semibold.ttf",
+      "size": 7.5,
+      "oversample": 8.0,
+      "shift": [
+        0,
+        0.0
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

@@ -23,7 +23,11 @@ import net.minecraft.world.phys.AABB;
 /** Case de fenêtre ; la case de référence (coin bas-gauche) porte la taille, le style et le rideau. */
 public class WindowBlockEntity extends BlockEntity {
     @Nullable private BlockPos ctrl;
-    private int w = 1, h = 1, style = -1;
+    private int w = 1, h = 1, finish = 0;
+    /** Modèle (catalogue), vide pour les anciennes fenêtres. */
+    private String kind = "";
+    /** Teinte de la vitre (couleur RVB d'un colorant), -1 = verre clair. */
+    private int tint = -1;
     private Direction normal = Direction.SOUTH, right = Direction.EAST, up = Direction.UP;
     /** Rideau : true = levé (on voit dehors). */
     private boolean open = true, powered;
@@ -39,7 +43,14 @@ public class WindowBlockEntity extends BlockEntity {
     public Direction right() { return right; }
     public Direction up() { return up; }
     public boolean isOpen() { return open; }
-    public WindowStyle style() { return style < 0 || style >= WindowStyle.values().length ? WindowStyle.auto(w, h) : WindowStyle.values()[style]; }
+    public WindowKind kind() {
+        WindowKind k = WindowKind.byId(kind);
+        return k != null ? k : WindowKind.closest(w, h);
+    }
+    public WindowKind.Finish finish() { return WindowKind.Finish.values()[Math.floorMod(finish, WindowKind.Finish.values().length)]; }
+    public int tint() { return tint; }
+
+    public void setTint(int rgb) { tint = rgb; sync(); }
     public float progress(float partial) { return prevProgress + (progress - prevProgress) * partial; }
 
     @Nullable
@@ -49,9 +60,8 @@ public class WindowBlockEntity extends BlockEntity {
         return level.getBlockEntity(ctrl) instanceof WindowBlockEntity c ? c : null;
     }
 
-    void setup(int w, int h, Direction normal, Direction right, Direction up, @Nullable String styleName) {
-        this.w = w; this.h = h; this.normal = normal; this.right = right; this.up = up; this.ctrl = worldPosition;
-        if (styleName != null) try { style = WindowStyle.valueOf(styleName).ordinal(); } catch (IllegalArgumentException ignored) {}
+    void setup(WindowKind k, Direction normal, Direction right, Direction up) {
+        this.w = k.w; this.h = k.h; this.kind = k.id; this.normal = normal; this.right = right; this.up = up; this.ctrl = worldPosition;
         sync();
     }
 
@@ -80,9 +90,9 @@ public class WindowBlockEntity extends BlockEntity {
     }
 
     public String cycleStyle(int dir) {
-        style = style().next(w, h, dir).ordinal();
+        finish = Math.floorMod(finish + dir, WindowKind.Finish.values().length);
         sync();
-        return style().label;
+        return kind().label + " · " + finish().label;
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, WindowBlockEntity be) {
@@ -99,7 +109,7 @@ public class WindowBlockEntity extends BlockEntity {
             BlockPos q = part(u, v);
             if (!q.equals(broken) && level.getBlockState(q).getBlock() instanceof WindowBlock) level.setBlock(q, Blocks.AIR.defaultBlockState(), 35);
         }
-        var it = WindowItem.item(w, h);
+        var it = WindowItem.item(kind());
         if (it != null && !(level.getNearestPlayer(broken.getX(), broken.getY(), broken.getZ(), 8, false) instanceof net.minecraft.world.entity.player.Player p && p.isCreative()))
             net.minecraft.world.level.block.Block.popResource(level, broken, new ItemStack(it));
     }
@@ -113,7 +123,7 @@ public class WindowBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) {
         super.saveAdditional(t, r);
         if (ctrl != null) t.put("ctrl", NbtUtils.writeBlockPos(ctrl));
-        t.putInt("w", w); t.putInt("h", h); t.putInt("style", style);
+        t.putInt("w", w); t.putInt("h", h); t.putString("kind", kind); t.putInt("finish", finish); t.putInt("tint", tint);
         t.putString("normal", normal.getName()); t.putString("right", right.getName()); t.putString("up", up.getName());
         t.putBoolean("open", open); t.putBoolean("powered", powered);
         t.putFloat("progress", progress);
@@ -124,7 +134,7 @@ public class WindowBlockEntity extends BlockEntity {
         super.loadAdditional(t, r);
         ctrl = NbtUtils.readBlockPos(t, "ctrl").orElse(null);
         w = Math.max(1, t.getInt("w")); h = Math.max(1, t.getInt("h"));
-        style = t.contains("style") ? t.getInt("style") : -1;
+        kind = t.getString("kind"); finish = t.getInt("finish"); tint = t.contains("tint") ? t.getInt("tint") : -1;
         Direction n = Direction.byName(t.getString("normal")), rr = Direction.byName(t.getString("right")), u = Direction.byName(t.getString("up"));
         if (n != null) normal = n;
         if (rr != null) right = rr;

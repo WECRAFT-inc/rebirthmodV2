@@ -164,6 +164,7 @@ public final class Health {
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || !p.isAlive() || p.tickCount % 20 != 0) return;
+        fr.wecraft.rebirth.identity.Identity.keepChipSlotted(p);
         BodyState b = body(p);
         if (p.isCreative() || p.isSpectator()) { if (p.tickCount % 100 == 0) sync(p); return; }
         RandomSource r = p.getRandom();

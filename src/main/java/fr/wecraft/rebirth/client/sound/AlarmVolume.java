@@ -26,59 +26,102 @@ import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 public final class AlarmVolume {
     private AlarmVolume() {}
 
-    private static float volume = 0.5f;
-    /** Volume des portes : -1 = le même que les alarmes (par défaut), sinon réglé à part. */
-    private static float doors = -1f;
+    /** Familles de sons du mod, réglées chacune à part, sous un volume général. */
+    public enum Mix {
+        GENERAL("Général", "Tous les sons du mod", 1f),
+        ALARMES("Alarmes", "Alarmes, klaxons, sirènes, relève", 0.5f),
+        PORTES("Portes", "Portes, sas, trappes, verrous", -1f),
+        COMMS("Communications", "Appels, annonces des haut-parleurs, bips de com", 1f),
+        VAISSEAU("Vaisseau", "Hyperespace, moteurs, réacteur, électricité", 0.8f),
+        ARMES("Armes", "Tirs, rechargements, douilles", 1f),
+        CORPS("Équipage", "Toux, respiration, combinaison", 1f);
+
+        public final String label, hint;
+        final float def;
+        Mix(String label, String hint, float def) { this.label = label; this.hint = hint; this.def = def; }
+    }
+
+    private static final float[] VALUES = new float[Mix.values().length];
     private static boolean loaded;
 
     private static Path file() { return Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("rebirth-client.properties"); }
 
-    public static float get() {
-        if (!loaded) {
-            loaded = true;
-            try (Reader r = Files.newBufferedReader(file())) {
-                Properties p = new Properties(); p.load(r);
-                volume = Math.max(0, Math.min(1, Float.parseFloat(p.getProperty("alarmVolume", "0.5"))));
-                doors = Math.max(-1, Math.min(1, Float.parseFloat(p.getProperty("doorVolume", "-1"))));
-            } catch (IOException | RuntimeException ignored) {}
-        }
-        return volume;
+    private static void load() {
+        if (loaded) return;
+        loaded = true;
+        for (Mix m : Mix.values()) VALUES[m.ordinal()] = m.def;
+        try (Reader r = Files.newBufferedReader(file())) {
+            Properties p = new Properties(); p.load(r);
+            // anciens réglages
+            VALUES[Mix.ALARMES.ordinal()] = clamp(Float.parseFloat(p.getProperty("alarmVolume", "0.5")), 0);
+            VALUES[Mix.PORTES.ordinal()] = clamp(Float.parseFloat(p.getProperty("doorVolume", "-1")), -1);
+            for (Mix m : Mix.values()) {
+                String v = p.getProperty("volume." + m.name().toLowerCase(java.util.Locale.ROOT));
+                if (v != null) VALUES[m.ordinal()] = clamp(Float.parseFloat(v), m == Mix.PORTES ? -1 : 0);
+            }
+        } catch (IOException | RuntimeException ignored) {}
     }
 
+    private static float clamp(float v, float lo) { return Math.max(lo, Math.min(1, v)); }
+
+    /** Réglage brut d'une famille (portes : -1 = comme les alarmes). */
+    public static float raw(Mix m) { load(); return VALUES[m.ordinal()]; }
+
+    /** Volume effectif d'une famille (sans le général). */
+    public static float of(Mix m) {
+        load();
+        if (m == Mix.PORTES && VALUES[m.ordinal()] < 0) return VALUES[Mix.ALARMES.ordinal()];
+        return VALUES[m.ordinal()];
+    }
+
+    public static void set(Mix m, float v) { load(); VALUES[m.ordinal()] = clamp(v, m == Mix.PORTES ? -1 : 0); save(); }
+
+    /** Volume des alarmes (ancien réglage unique). */
+    public static float get() { return of(Mix.ALARMES); }
+    public static void set(float v) { set(Mix.ALARMES, v); }
     /** Volume effectif des portes. */
-    public static float doors() { get(); return doors < 0 ? volume : doors; }
+    public static float doors() { return of(Mix.PORTES); }
     /** true si les portes suivent le volume des alarmes. */
-    public static boolean doorsLinked() { get(); return doors < 0; }
-
-    public static void setDoors(float v) { get(); doors = v < 0 ? -1f : Math.min(1, v); save(); }
-
-    public static void set(float v) {
-        get();
-        volume = Math.max(0, Math.min(1, v));
-        save();
-    }
+    public static boolean doorsLinked() { return raw(Mix.PORTES) < 0; }
+    public static void setDoors(float v) { set(Mix.PORTES, v < 0 ? -1f : v); }
 
     private static void save() {
-        loaded = true;
         try {
             Files.createDirectories(file().getParent());
             Properties p = new Properties();
             try (Reader r = Files.newBufferedReader(file())) { p.load(r); } catch (IOException ignored) {}
-            p.setProperty("alarmVolume", String.valueOf(volume));
-            p.setProperty("doorVolume", String.valueOf(doors));
+            for (Mix m : Mix.values()) p.setProperty("volume." + m.name().toLowerCase(java.util.Locale.ROOT), String.valueOf(VALUES[m.ordinal()]));
+            p.setProperty("alarmVolume", String.valueOf(VALUES[Mix.ALARMES.ordinal()]));
+            p.setProperty("doorVolume", String.valueOf(VALUES[Mix.PORTES.ordinal()]));
             try (Writer w = Files.newBufferedWriter(file())) { p.store(w, "Rebirth : réglages du joueur"); }
-        } catch (IOException e) { RebirthMod.LOGGER.warn("Réglage du volume des alarmes non enregistré", e); }
+        } catch (IOException e) { RebirthMod.LOGGER.warn("Réglage des volumes non enregistré", e); }
+    }
+
+    /** Famille d'un son du mod, null pour les sons des autres mods et de Minecraft. */
+    @javax.annotation.Nullable
+    public static Mix family(ResourceLocation id) {
+        if (id == null || !id.getNamespace().equals(RebirthMod.MODID)) return null;
+        String p = id.getPath();
+        if (p.startsWith("door.") || p.startsWith("ntm.") || p.startsWith("airlock")) return Mix.PORTES;
+        if (p.startsWith("alarm.comm") || p.startsWith("pa.") || p.startsWith("pa/") || p.startsWith("chip") || p.startsWith("comm")) return Mix.COMMS;
+        if (p.startsWith("alarm") || p.contains("alarm") || p.contains("siren") || p.contains("klaxon")) return Mix.ALARMES;
+        if (p.startsWith("gun.")) return Mix.ARMES;
+        if (p.startsWith("health.") || p.startsWith("suit") || p.startsWith("breath")) return Mix.CORPS;
+        return Mix.VAISSEAU;
+    }
+
+    /** Multiplicateur appliqué à un son du mod : volume général × volume de sa famille. */
+    public static float factor(ResourceLocation id) {
+        Mix m = family(id);
+        if (m == null) return 1f;
+        return of(Mix.GENERAL) * of(m);
     }
 
     /** Sons des portes du mod (portes dessinées, grandes portes, modèles NTM). */
-    public static boolean isDoor(ResourceLocation id) {
-        return id.getNamespace().equals(RebirthMod.MODID) && (id.getPath().startsWith("door.") || id.getPath().startsWith("ntm."));
-    }
+    public static boolean isDoor(ResourceLocation id) { return family(id) == Mix.PORTES; }
 
     /** Sons concernés : alarmes, klaxons, sirènes du mod. */
-    public static boolean isAlarm(ResourceLocation id) {
-        return id.getNamespace().equals(RebirthMod.MODID) && (id.getPath().startsWith("alarm.") || id.getPath().contains("alarm") || id.getPath().contains("siren") || id.getPath().contains("klaxon"));
-    }
+    public static boolean isAlarm(ResourceLocation id) { return family(id) == Mix.ALARMES; }
 
     public static void onPlaySound(PlaySoundEvent e) {
         SoundInstance s = e.getSound();
@@ -89,13 +132,7 @@ public final class AlarmVolume {
             s = s instanceof TickableSoundInstance t ? new TickScaled(t, m) : new Scaled(s, m);
             e.setSound(s);
         }
-        float v;
-        if (isDoor(s.getLocation())) v = doors();
-        else if (isAlarm(s.getLocation())) v = get();
-        else return;
-        if (v <= 0.001f) { e.setSound(null); return; }
-        if (v >= 0.999f) return;
-        e.setSound(s instanceof TickableSoundInstance t ? new TickScaled(t, v) : new Scaled(s, v));
+        if (factor(s.getLocation()) <= 0.001f) e.setSound(null);   // coupé : on ne le joue pas du tout
     }
 
     public static void onClientCommands(RegisterClientCommandsEvent e) {

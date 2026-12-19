@@ -67,6 +67,17 @@ public final class ClientShipPose {
         return ShipFrame.toWorld(anchor(), ship(partial), yaw(partial), x, y, z);
     }
 
+    /** À bord : forme du schematic si le serveur l'a calée, sinon la boîte du vaisseau. */
+    public static boolean aboard(Vec3 pos) {
+        ShipPosePayload p = pose;
+        if (p == null) return false;
+        if (p.hull()) {
+            var h = fr.wecraft.rebirth.ship.ShipHull.meridian();
+            if (h != null) return h.aboard(pos, p.hx(), p.hy(), p.hz());
+        }
+        return zone().contains(pos);
+    }
+
     public static AABB zone() {
         ShipPosePayload p = pose;
         return p == null ? new AABB(0, 0, 0, 0, 0, 0) : new AABB(p.minX(), p.minY(), p.minZ(), p.maxX(), p.maxY(), p.maxZ());
@@ -89,7 +100,7 @@ public final class ClientShipPose {
         if (!data.framed() || !mc.level.dimension().location().toString().equals(data.dimension())) { lastFrameVel = null; boarded = false; return; }
         var pl = mc.player;
         Vec3 pos = pl.position();
-        if (pl.isPassenger() || pl.isSpectator() || pl.getAbilities().flying || zone().contains(pos)
+        if (pl.isPassenger() || pl.isSpectator() || pl.getAbilities().flying || aboard(pos)
                 || fr.wecraft.rebirth.nav.SableCompat.onSubLevel(mc.level, pos)) {
             boarded = true; lastFrameVel = null; return;
         }

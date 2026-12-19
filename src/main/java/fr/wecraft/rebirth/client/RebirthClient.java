@@ -47,10 +47,12 @@ public class RebirthClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Init.Post e) -> {
             if (e.getScreen() instanceof net.minecraft.client.gui.screens.options.SoundOptionsScreen sos)
                 e.addListener(net.minecraft.client.gui.components.Button.builder(net.minecraft.network.chat.Component.translatable("rebirth.configuration.soundsButton"),
-                        b -> net.minecraft.client.Minecraft.getInstance().setScreen(new ConfigurationScreen(container, sos)))
+                        b -> net.minecraft.client.Minecraft.getInstance().setScreen(new fr.wecraft.rebirth.client.sound.AlarmVolumeScreen(sos)))
                         .bounds(sos.width - 128, 6, 122, 20).build());
         });
         modBus.addListener(RebirthClient::registerLayers);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) ->
+                e.register(fr.wecraft.rebirth.door.reader.CardHolderMenu.TYPE.get(), fr.wecraft.rebirth.client.inventory.CardHolderScreen::new));
         // Zones de gravité : modèles de blocs tournés vers le nouveau sol (compatible Sodium / Embeddium).
         modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult e) ->
                 e.getModels().replaceAll((k, m) -> "inventory".equals(k.variant()) || "standalone".equals(k.variant())
@@ -90,12 +92,15 @@ public class RebirthClient {
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(fr.wecraft.rebirth.registry.ModEntities.CORPSE.get(), fr.wecraft.rebirth.client.coroner.CorpseRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerEntityRenderer(fr.wecraft.rebirth.registry.ModEntities.GLOWSTICK.get(), ctx -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(ctx, 0.75f, true)));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.HANGING_DISPLAY.get(), fr.wecraft.rebirth.client.display.HangingDisplayRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.PRESSURE_DOOR.get(), fr.wecraft.rebirth.client.PressureDoorRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.AIRLOCK_CORE.get(), AirlockCoreRenderer::new));
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(DisplayIcons::register));
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(DoorIcons::register));
         if (fr.wecraft.rebirth.compat.RfCompat.loaded())
             modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(RfClientHook::bind));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {

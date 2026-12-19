@@ -34,6 +34,7 @@ public class RebirthMod {
         ModBlocks.BLOCKS.register(modBus);
         fr.wecraft.rebirth.registry.ModArmorMaterials.MATERIALS.register(modBus);
         ModItems.ITEMS.register(modBus);
+        fr.wecraft.rebirth.door.reader.CardHolderMenu.MENUS.register(modBus);
         fr.wecraft.rebirth.door.reader.CardCopyRecipe.SERIALIZERS.register(modBus);
         fr.wecraft.rebirth.weapon.WeaponItems.ITEMS.register(modBus);
         // Pack de ressources intégré : uniformes à la résolution d'un skin (Options > Packs de ressources)
