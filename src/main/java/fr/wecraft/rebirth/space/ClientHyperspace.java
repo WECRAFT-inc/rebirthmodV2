@@ -33,9 +33,13 @@ public final class ClientHyperspace {
         return axis;
     }
 
+    /** Temps figé (tests automatiques), -1 sinon. */
+    private static long frozen = -1;
+    public static void freezeForTest(long t) { frozen = t; }
+
     /** Temps écoulé depuis le début du saut (ms). */
     public static long elapsed() {
-        return System.currentTimeMillis() - startMillis;
+        return frozen >= 0 ? frozen : System.currentTimeMillis() - startMillis;
     }
 
     public static long durationMillis() {

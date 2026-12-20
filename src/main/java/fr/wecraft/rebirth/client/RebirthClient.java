@@ -154,6 +154,7 @@ public class RebirthClient {
         fr.wecraft.rebirth.client.damage.ClientPanels.init();
         fr.wecraft.rebirth.client.damage.ClientScorch.init();
         PlanetRenderer.init();
+        HyperspacePortal.init();
         ClientShipPose.init();
         PlanetSkyRenderer.init();
         CorpulenceRender.init();
