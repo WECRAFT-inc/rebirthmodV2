@@ -1,5 +1,7 @@
 package fr.wecraft.rebirth.client;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -8,148 +10,268 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexSorting;
 
+import fr.wecraft.rebirth.space.ClientHyperspace;
+import fr.wecraft.rebirth.space.Hyperspace;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.Direction;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
+import org.joml.Vector4f;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 
 /**
- * Portail de saut : il s'ouvre devant le Meridian (anneau qui jaillit d'un point, bras en spirale, couronne de
- * plaques lumineuses qui tourne, arcs électriques), puis grandit jusqu'à engloutir le vaisseau, et le tunnel
- * d'hyperespace prend le relais. Dessiné dans le ciel, dans l'axe du saut, aux couleurs du tunnel.
+ * Trou de ver du saut : l'espace se courbe devant le Meridian. L'image réellement vue est déformée comme par une
+ * lentille gravitationnelle (les étoiles s'enroulent et s'étirent autour d'un anneau de lumière), le trou s'ouvre sur
+ * l'hyperespace (nuées bleu-vert/rouges qui viennent vers nous), grandit à mesure que le vaisseau avance, puis on le
+ * franchit : éclair, coup de vitesse (champ de vision qui s'ouvre, secousse), et le tunnel prend le relais.
+ *
+ * Chronologie de l'intro (ms) : formation 0 → FORM, approche FORM → CROSS, franchissement CROSS → CROSS_END.
  */
 public final class HyperspacePortal {
     private HyperspacePortal() {}
 
-    /** Fin du portail (ms après le début du saut) : le tunnel est alors installé. */
-    public static final long END = 4300;
-    private static final float D = 90f;
+    public static final long FORM = 3400, CROSS = 7300, CROSS_END = 8200;
+    /** Profondeur du ciel (juste devant le plan lointain) : le trou ne se dessine que là où l'on voit l'espace. */
+    private static final float Z = -999.9f;
+    private static RenderTarget copy;
 
-    public static void render(Matrix4f mv, Direction axisDir, long t) {
-        if (t < 0 || t > END) return;
-        float time = t / 1000f;
-        // ouverture (0 → 1,6 s) puis approche : le rayon angulaire passe de 14° à plus de 100°
-        float open = smooth(0f, 1.6f, time);
-        float approach = smooth(1.5f, END / 1000f, time);
-        float angle = (float) Math.toRadians(2 + 12 * open + 120 * approach * approach);
-        float r = (float) Math.tan(Math.min(angle, Math.toRadians(85))) * D;
-        float fade = 1f - smooth(3.7f, END / 1000f, time);
-        if (fade <= 0) return;
-
-        Vector3f ax = new Vector3f(axisDir.getStepX(), axisDir.getStepY(), axisDir.getStepZ());
-        Vector3f ref = Math.abs(ax.y) > 0.9f ? new Vector3f(0, 0, 1) : new Vector3f(0, 1, 0);
-        Vector3f b1 = new Vector3f(ref).cross(ax).normalize(), b2 = new Vector3f(ax).cross(b1).normalize();
-        Vector3f c = new Vector3f(ax).mul(D);
-
-        RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        // 1. Cœur sombre (masque les étoiles)
-        RenderSystem.defaultBlendFunc();
-        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-        disc(b, mv, c, b1, b2, r * 0.97f, 0.01f, 0.03f, 0.05f, 0.92f * open * fade);
-        draw(b);
-
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-        b = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-        // 2. Bras en spirale (bleu-vert au centre → rouge au bord), qui tournent
-        int arms = 7;
-        for (int a = 0; a < arms; a++) {
-            float base = (float) (a * Math.PI * 2 / arms) + time * 1.9f;
-            int seg = 40;
-            for (int i = 0; i < seg; i++) {
-                float u0 = i / (float) seg, u1 = (i + 1) / (float) seg;
-                float th0 = base + u0 * 3.4f, th1 = base + u1 * 3.4f;
-                float w0 = 0.09f * (1 - u0) + 0.02f, w1 = 0.09f * (1 - u1) + 0.02f;
-                float[] g0 = HyperspaceTunnel.grad(1.0f - u0 * 0.9f, 1f), g1 = HyperspaceTunnel.grad(1.0f - u1 * 0.9f, 1f);
-                float al0 = 0.55f * open * fade * (1 - u0 * 0.6f), al1 = 0.55f * open * fade * (1 - u1 * 0.6f);
-                float ra0 = r * (0.05f + 0.9f * u0), ra1 = r * (0.05f + 0.9f * u1);
-                quad(b, mv, c, b1, b2, ra0, th0 - w0 * (1 + u0 * 3), ra0, th0 + w0 * (1 + u0 * 3), ra1, th1 + w1 * (1 + u1 * 3), ra1, th1 - w1 * (1 + u1 * 3),
-                        g0, al0, g1, al1);
-            }
-        }
-        // 3. Bord lumineux (anneau) + halo
-        ring(b, mv, c, b1, b2, r * 0.92f, r * 1.0f, new float[]{0.9f, 0.98f, 1f}, 0.9f * open * fade, 0.25f * open * fade);
-        ring(b, mv, c, b1, b2, r * 1.0f, r * 1.22f, new float[]{0.95f, 0.3f, 0.35f}, 0.35f * open * fade, 0f);
-        // 4. Couronne de plaques qui tourne à contre-sens
-        int plates = 16;
-        for (int i = 0; i < plates; i++) {
-            float th = (float) (i * Math.PI * 2 / plates) - time * 0.6f, half = (float) (Math.PI / plates) * 0.55f;
-            boolean lit = ((int) (time * 6) + i) % 4 == 0;
-            float[] col = lit ? new float[]{1f, 1f, 1f} : new float[]{0.25f, 0.85f, 0.9f};
-            float al = (lit ? 0.95f : 0.6f) * open * fade;
-            quad(b, mv, c, b1, b2, r * 1.03f, th - half, r * 1.03f, th + half, r * 1.13f, th + half * 0.8f, r * 1.13f, th - half * 0.8f, col, al, col, al);
-        }
-        // 5. Onde de choc à l'ouverture
-        float sw = smooth(0.15f, 1.3f, time);
-        if (sw > 0 && sw < 1) ring(b, mv, c, b1, b2, r * (0.2f + 2.2f * sw), r * (0.26f + 2.3f * sw), new float[]{0.6f, 1f, 1f}, 0.6f * (1 - sw) * fade, 0f);
-        // 6. Arcs électriques sur le bord
-        for (int k = 0; k < 5; k++) {
-            float seed = (float) Math.floor(time * 9) + k * 17.3f;
-            if (hash(seed) < 0.45f) continue;
-            float th = hash(seed * 1.7f) * 6.283f, len = 0.25f + 0.35f * hash(seed * 2.3f);
-            float prevR = r * 1.0f, prevT = th;
-            for (int s = 1; s <= 6; s++) {
-                float nr = r * (1.0f - s * 0.06f * len * 3), nt = th + (hash(seed + s) - 0.5f) * 0.12f;
-                lineQuad(b, mv, c, b1, b2, prevR, prevT, nr, nt, r * 0.006f, new float[]{0.85f, 0.95f, 1f}, 0.9f * open * fade);
-                prevR = nr; prevT = nt;
-            }
-        }
-        draw(b);
-        RenderSystem.defaultBlendFunc();
+    public static void init() {
+        NeoForge.EVENT_BUS.addListener(HyperspacePortal::onStage);
+        NeoForge.EVENT_BUS.addListener(HyperspacePortal::onFov);
+        NeoForge.EVENT_BUS.addListener(HyperspacePortal::onAngles);
     }
 
-    // ------------------------------------------------------------------ géométrie
-
-    private static Vector3f at(Vector3f c, Vector3f b1, Vector3f b2, float rad, float th) {
-        return new Vector3f(c).add(new Vector3f(b1).mul(rad * (float) Math.cos(th))).add(new Vector3f(b2).mul(rad * (float) Math.sin(th)));
+    private static long now() {
+        return ClientHyperspace.isActive() ? ClientHyperspace.elapsed() : -1;
     }
 
-    private static void v(BufferBuilder b, Matrix4f mv, Vector3f p, float[] col, float a) {
-        b.addVertex(mv, p.x, p.y, p.z).setColor(col[0], col[1], col[2], Math.max(0, Math.min(1, a)));
-    }
-
-    private static void quad(BufferBuilder b, Matrix4f mv, Vector3f c, Vector3f b1, Vector3f b2, float r0, float t0, float r1, float t1,
-                             float r2, float t2, float r3, float t3, float[] g0, float a0, float[] g1, float a1) {
-        Vector3f p0 = at(c, b1, b2, r0, t0), p1 = at(c, b1, b2, r1, t1), p2 = at(c, b1, b2, r2, t2), p3 = at(c, b1, b2, r3, t3);
-        v(b, mv, p0, g0, a0); v(b, mv, p1, g0, a0); v(b, mv, p2, g1, a1);
-        v(b, mv, p0, g0, a0); v(b, mv, p2, g1, a1); v(b, mv, p3, g1, a1);
-    }
-
-    private static void ring(BufferBuilder b, Matrix4f mv, Vector3f c, Vector3f b1, Vector3f b2, float ri, float ro, float[] col, float aIn, float aOut) {
-        int n = 96;
-        for (int i = 0; i < n; i++) {
-            float t0 = (float) (i * Math.PI * 2 / n), t1 = (float) ((i + 1) * Math.PI * 2 / n);
-            quad(b, mv, c, b1, b2, ri, t0, ri, t1, ro, t1, ro, t0, col, aIn, col, aOut);
-        }
-    }
-
-    private static void disc(BufferBuilder b, Matrix4f mv, Vector3f c, Vector3f b1, Vector3f b2, float r, float cr, float cg, float cb, float a) {
-        int n = 96;
-        float[] col = {cr, cg, cb};
-        for (int i = 0; i < n; i++) {
-            float t0 = (float) (i * Math.PI * 2 / n), t1 = (float) ((i + 1) * Math.PI * 2 / n);
-            v(b, mv, c, col, a); v(b, mv, at(c, b1, b2, r, t0), col, a); v(b, mv, at(c, b1, b2, r, t1), col, a);
-        }
-    }
-
-    private static void lineQuad(BufferBuilder b, Matrix4f mv, Vector3f c, Vector3f b1, Vector3f b2, float ra, float ta, float rb, float tb, float w, float[] col, float a) {
-        Vector3f p = at(c, b1, b2, ra, ta), q = at(c, b1, b2, rb, tb);
-        Vector3f d = new Vector3f(q).sub(p), n = new Vector3f(d).cross(new Vector3f(c).normalize()).normalize().mul(w);
-        Vector3f p0 = new Vector3f(p).add(n), p1 = new Vector3f(p).sub(n), p2 = new Vector3f(q).sub(n), p3 = new Vector3f(q).add(n);
-        v(b, mv, p0, col, a); v(b, mv, p1, col, a); v(b, mv, p2, col, a);
-        v(b, mv, p0, col, a); v(b, mv, p2, col, a); v(b, mv, p3, col, a);
-    }
-
-    private static void draw(BufferBuilder b) {
-        MeshData m = b.build();
-        if (m != null) BufferUploader.drawWithShader(m);
-    }
+    private static boolean active(long t) { return t >= 0 && t < Hyperspace.INTRO_MS && ClientHyperspace.phase(t) == ClientHyperspace.Phase.INTRO; }
 
     private static float smooth(float a, float b, float x) {
         float t = Math.max(0, Math.min(1, (x - a) / (b - a)));
         return t * t * (3 - 2 * t);
     }
 
-    private static float hash(float x) { float s = (float) Math.sin(x) * 43758.5453f; return s - (float) Math.floor(s); }
+    /** Coup de vitesse : pic au franchissement, puis un champ de vision un peu ouvert pendant le voyage. */
+    static float punch(long t) {
+        if (t < CROSS - 900) return 0;
+        float up = smooth(CROSS - 900, CROSS + 250, t), down = smooth(CROSS + 250, CROSS_END + 800, t);
+        return up * (1 - 0.7f * down);
+    }
+
+    private static void onFov(ViewportEvent.ComputeFov e) {
+        long t = now();
+        if (t < 0) return;
+        float p = t < Hyperspace.INTRO_MS ? punch(t) : ClientHyperspace.phase(t) == ClientHyperspace.Phase.LOOP ? 0.3f : 0;
+        if (p > 0) e.setFOV(e.getFOV() * (1 + 0.32 * p));
+    }
+
+    private static void onAngles(ViewportEvent.ComputeCameraAngles e) {
+        long t = now();
+        if (!active(t)) return;
+        float shake = smooth(CROSS - 700, CROSS, t) * (1 - smooth(CROSS + 200, CROSS_END + 300, t)) + 0.15f * smooth(FORM, CROSS, t);
+        if (shake <= 0) return;
+        double s = t / 1000.0;
+        e.setRoll(e.getRoll() + (float) (Math.sin(s * 47) * 0.7 + Math.sin(s * 83) * 0.4) * shake);
+        e.setPitch(e.getPitch() + (float) (Math.sin(s * 61) * 0.35) * shake);
+    }
+
+    private static void onStage(RenderLevelStageEvent e) {
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+        long t = now();
+        if (!active(t)) return;
+        var mc = Minecraft.getInstance();
+        if (!(mc.level != null && mc.level.effects() instanceof SpaceSkyEffects)) return;
+        Direction ax = ClientHyperspace.axis();
+        // centre du trou à l'écran
+        Vector4f v = new Vector4f(ax.getStepX(), ax.getStepY(), ax.getStepZ(), 0);
+        e.getModelViewMatrix().transform(v);
+        v.w = 1;
+        Vector4f c = new Vector4f(v.x, v.y, v.z, 1);
+        e.getProjectionMatrix().transform(c);
+        RenderTarget main = mc.getMainRenderTarget();
+        int W = main.width, H = main.height;
+        boolean behind = c.w <= 0.0001f;
+        float cx = behind ? W / 2f : (c.x / c.w * 0.5f + 0.5f) * W, cy = behind ? H / 2f : (1 - (c.y / c.w * 0.5f + 0.5f)) * H;
+        // taille du trou : de rien à plus grand que l'écran (le vaisseau avance dedans)
+        float ts = t / 1000f;
+        float form = smooth(0.3f, FORM / 1000f, ts), approach = smooth(FORM / 1000f, CROSS / 1000f, ts);
+        float fovScale = H / (2f * (float) Math.tan(Math.toRadians(mc.options.fov().get() / 2.0)));
+        float ang = (float) Math.toRadians(0.5f + 7.5f * form + 95f * approach * approach * approach);
+        float R = (float) Math.tan(Math.min(ang, Math.toRadians(80))) * fovScale;
+        if (ts > CROSS / 1000f) R *= 1 + 6 * smooth(CROSS / 1000f, CROSS_END / 1000f, ts);
+        float strength = form;
+        float swirl = (0.6f + 2.2f * approach) * form;
+        if (behind) { strength *= 0; }
+
+        if (copy == null) copy = new TextureTarget(W, H, false, Minecraft.ON_OSX);
+        if (copy.width != W || copy.height != H) copy.resize(W, H, Minecraft.ON_OSX);
+        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copy.frameBufferId);
+        GlStateManager._glBlitFrameBuffer(0, 0, W, H, 0, 0, W, H, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+        main.bindWrite(false);
+
+        Matrix4f backupProj = new Matrix4f(RenderSystem.getProjectionMatrix());
+        VertexSorting backupSort = RenderSystem.getVertexSorting();
+        RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, W, H, 0, -1000, 1000), VertexSorting.ORTHOGRAPHIC_Z);
+        var mvs = RenderSystem.getModelViewStack();
+        mvs.pushMatrix();
+        mvs.identity();
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+
+        float maxR = (float) Math.max(Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy)), Math.max(Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy))) + 4;
+        // 1. Lentille : l'image se courbe autour du trou
+        if (strength > 0.001f && R < maxR) {
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+            RenderSystem.setShaderTexture(0, copy.getColorTextureId());
+            RenderSystem.disableBlend();
+            BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+            int RINGS = 70, SEGS = 128;
+            for (int i = 0; i < RINGS; i++) {
+                float r0 = rr(i, RINGS, R, maxR), r1 = rr(i + 1, RINGS, R, maxR);
+                for (int j = 0; j < SEGS; j++) {
+                    float p0 = (float) (2 * Math.PI * j / SEGS), p1 = (float) (2 * Math.PI * (j + 1) / SEGS);
+                    lensVert(b, cx, cy, r0, p0, R, strength, swirl, ts, W, H);
+                    lensVert(b, cx, cy, r1, p0, R, strength, swirl, ts, W, H);
+                    lensVert(b, cx, cy, r1, p1, R, strength, swirl, ts, W, H);
+                    lensVert(b, cx, cy, r0, p1, R, strength, swirl, ts, W, H);
+                }
+            }
+            draw(b);
+        }
+        RenderSystem.enableBlend();
+        // 2. L'autre côté : l'hyperespace vu à travers le trou (nuées qui viennent vers nous, cœur lumineux)
+        HyperspaceTunnel.ensureClouds();
+        float inner = Math.min(R, maxR);
+        float showInside = behind ? 0 : form * (1 - smooth(CROSS + 100, CROSS_END, t));   // le tunnel (dans le ciel) prend le relais
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        disc(b, cx, cy, inner, 0.02f, 0.04f, 0.07f, 0.97f * showInside, 0.02f, 0.03f, 0.05f, 0.97f * showInside);
+        draw(b);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, HyperspaceTunnel.CLOUDS);
+        Minecraft.getInstance().getTextureManager().getTexture(HyperspaceTunnel.CLOUDS).bind();
+        RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
+        RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
+        for (int layer = 0; layer < 2; layer++) {
+            if (layer == 1) RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+            b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            int RG = 24, SG = 96;
+            for (int i = 0; i < RG; i++) {
+                float f0 = i / (float) RG, f1 = (i + 1) / (float) RG;
+                for (int j = 0; j < SG; j++) {
+                    float p0 = (float) (2 * Math.PI * j / SG), p1 = (float) (2 * Math.PI * (j + 1) / SG);
+                    inVert(b, cx, cy, inner, f0, p0, ts, layer, showInside);
+                    inVert(b, cx, cy, inner, f1, p0, ts, layer, showInside);
+                    inVert(b, cx, cy, inner, f1, p1, ts, layer, showInside);
+                    inVert(b, cx, cy, inner, f0, p1, ts, layer, showInside);
+                }
+            }
+            draw(b);
+        }
+        // cœur lumineux + anneau de photons + halo rouge
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        b = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        float pulse = 0.85f + 0.15f * (float) Math.sin(ts * 5);
+        disc(b, cx, cy, inner * 0.22f, 0.9f, 1f, 1f, 0.9f * showInside * pulse, 0.3f, 0.85f, 0.95f, 0f);
+        disc(b, cx, cy, inner * 0.6f, 0.25f, 0.8f, 0.9f, 0.35f * showInside, 0.1f, 0.4f, 0.6f, 0f);
+        if (R < maxR && !behind) {
+            annulus(b, cx, cy, R * 0.97f, R * 1.0f, new float[]{0.6f, 0.95f, 1f}, 0f, 0.95f * form);
+            annulus(b, cx, cy, R * 1.0f, R * 1.035f, new float[]{0.9f, 1f, 1f}, 0.95f * form, 0f);
+            annulus(b, cx, cy, R * 1.03f, R * 1.6f, new float[]{0.95f, 0.3f, 0.36f}, 0.22f * form, 0f);
+        }
+        draw(b);
+        // 3. Éclair du franchissement
+        float flash = smooth(CROSS - 250, CROSS + 150, t) * (1 - smooth(CROSS + 150, CROSS_END, t));
+        if (flash > 0.001f) {
+            RenderSystem.disableDepthTest();
+            RenderSystem.defaultBlendFunc();
+            b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            b.addVertex(0, 0, 0).setColor(0.85f, 1f, 1f, 0.9f * flash);
+            b.addVertex(0, H, 0).setColor(0.85f, 1f, 1f, 0.9f * flash);
+            b.addVertex(W, H, 0).setColor(0.85f, 1f, 1f, 0.9f * flash);
+            b.addVertex(W, 0, 0).setColor(0.85f, 1f, 1f, 0.9f * flash);
+            draw(b);
+        }
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
+        mvs.popMatrix();
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.setProjectionMatrix(backupProj, backupSort);
+    }
+
+    /** Rayons de la grille : serrés près de l'anneau (là où l'image se plie le plus). */
+    private static float rr(int i, int n, float R, float maxR) {
+        float f = i / (float) n;
+        return R + (maxR - R) * f * f;
+    }
+
+    /** Lentille gravitationnelle : on va chercher l'image plus près du centre (r − R²/r) et on l'enroule autour du trou. */
+    private static void lensVert(BufferBuilder b, float cx, float cy, float r, float p, float R, float k, float swirl, float ts, int W, int H) {
+        float rs = r - k * R * R / Math.max(r, 1e-3f);
+        if (rs < 0) rs = -rs * 0.6f;                                 // image en miroir (anneau d'Einstein)
+        float q = R / Math.max(r, 1e-3f);
+        float ps = p + swirl * q * q + 0.25f * k * q * (float) Math.sin(ts * 0.9f);
+        float x = cx + r * (float) Math.cos(p), y = cy + r * (float) Math.sin(p);
+        float sx = cx + rs * (float) Math.cos(ps), sy = cy + rs * (float) Math.sin(ps);
+        b.addVertex(x, y, Z).setUv(clamp(sx / W), clamp(1 - sy / H));
+    }
+
+    private static float clamp(float v) { return Math.max(0.001f, Math.min(0.999f, v)); }
+
+    /** Intérieur du trou : nuées de l'hyperespace en coordonnées polaires, qui sortent du centre vers nous. */
+    private static void inVert(BufferBuilder b, float cx, float cy, float R, float f, float p, float ts, int layer, float show) {
+        float r = R * f;
+        float x = cx + r * (float) Math.cos(p), y = cy + r * (float) Math.sin(p);
+        float depth = layer == 0 ? 0.35f : 0.55f;
+        float v = depth / (f + 0.08f) + ts * (layer == 0 ? 0.55f : 0.85f);
+        float u = (layer == 0 ? 2f : 3f) * p / (float) (2 * Math.PI) + ts * 0.05f + 0.25f / (f + 0.3f);
+        float[] g = HyperspaceTunnel.grad(0.15f + f * 1.6f, 1f);
+        float edge = smooth(1f, 0.82f, f);
+        float a = show * edge * (layer == 0 ? 0.9f * smooth(0.05f, 0.35f, f) : 0.5f * smooth(0.2f, 0.6f, f));
+        b.addVertex(x, y, Z).setUv(u, v).setColor(g[0], g[1], g[2], a);
+    }
+
+    private static void disc(BufferBuilder b, float cx, float cy, float r, float ir, float ig, float ib, float ia, float or, float og, float ob, float oa) {
+        int n = 96;
+        for (int i = 0; i < n; i++) {
+            float p0 = (float) (2 * Math.PI * i / n), p1 = (float) (2 * Math.PI * (i + 1) / n);
+            b.addVertex(cx, cy, Z).setColor(ir, ig, ib, ia);
+            b.addVertex(cx + r * (float) Math.cos(p0), cy + r * (float) Math.sin(p0), Z).setColor(or, og, ob, oa);
+            b.addVertex(cx + r * (float) Math.cos(p1), cy + r * (float) Math.sin(p1), Z).setColor(or, og, ob, oa);
+        }
+    }
+
+    private static void annulus(BufferBuilder b, float cx, float cy, float r0, float r1, float[] col, float a0, float a1) {
+        int n = 128;
+        for (int i = 0; i < n; i++) {
+            float p0 = (float) (2 * Math.PI * i / n), p1 = (float) (2 * Math.PI * (i + 1) / n);
+            float c0 = (float) Math.cos(p0), s0 = (float) Math.sin(p0), c1 = (float) Math.cos(p1), s1 = (float) Math.sin(p1);
+            b.addVertex(cx + r0 * c0, cy + r0 * s0, Z).setColor(col[0], col[1], col[2], a0);
+            b.addVertex(cx + r1 * c0, cy + r1 * s0, Z).setColor(col[0], col[1], col[2], a1);
+            b.addVertex(cx + r1 * c1, cy + r1 * s1, Z).setColor(col[0], col[1], col[2], a1);
+            b.addVertex(cx + r0 * c0, cy + r0 * s0, Z).setColor(col[0], col[1], col[2], a0);
+            b.addVertex(cx + r1 * c1, cy + r1 * s1, Z).setColor(col[0], col[1], col[2], a1);
+            b.addVertex(cx + r0 * c1, cy + r0 * s1, Z).setColor(col[0], col[1], col[2], a0);
+        }
+    }
+
+    private static void draw(BufferBuilder b) {
+        MeshData m = b.build();
+        if (m != null) BufferUploader.drawWithShader(m);
+    }
 }

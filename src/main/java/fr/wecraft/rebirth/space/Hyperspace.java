@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *  3 s + D → 8 s + D : arrivée (5 premières secondes de la vidéo à l'envers)
  */
 public final class Hyperspace {
-    public static final long INTRO_MS = 5000, TIMER_DELAY_MS = 3000, ARRIVAL_MS = 5000;
+    public static final long INTRO_MS = 9000, TIMER_DELAY_MS = 3000, ARRIVAL_MS = 5000;
 
     private static boolean active;
     private static int durationSeconds;

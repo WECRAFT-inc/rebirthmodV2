@@ -147,6 +147,13 @@ public final class ClientWorldTest {
                 mc.player.setYRot(0f); mc.player.setXRot(-10f);
             }
             case 478 -> capture(mc, "16_hyperspace");
+            // Trou de ver : formation, approche, franchissement
+            case 479 -> fr.wecraft.rebirth.space.ClientHyperspace.update(new fr.wecraft.rebirth.space.HyperspacePayload(true, 60, 2600, net.minecraft.core.Direction.SOUTH));
+            case 481 -> capture(mc, "16a_hyperspace_portal_form");
+            case 482 -> fr.wecraft.rebirth.space.ClientHyperspace.update(new fr.wecraft.rebirth.space.HyperspacePayload(true, 60, 6100, net.minecraft.core.Direction.SOUTH));
+            case 484 -> capture(mc, "16b_hyperspace_portal_approach");
+            case 485 -> fr.wecraft.rebirth.space.ClientHyperspace.update(new fr.wecraft.rebirth.space.HyperspacePayload(true, 60, 7050, net.minecraft.core.Direction.SOUTH));
+            case 487 -> capture(mc, "16c_hyperspace_portal_cross");
             case 587 -> server.execute(() -> {
                 // Générateur de champ de force en marche : le bouclier doit être chargé avant la capture 22
                 var lvl = server.overworld();

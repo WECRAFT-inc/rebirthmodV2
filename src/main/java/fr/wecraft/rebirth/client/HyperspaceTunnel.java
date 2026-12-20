@@ -42,7 +42,7 @@ public final class HyperspaceTunnel {
         long arrival = Hyperspace.TIMER_DELAY_MS + ClientHyperspace.durationMillis();
         return switch (ph) {
             // le portail s'ouvre d'abord devant le vaisseau, le tunnel n'arrive qu'au moment de le franchir
-            case INTRO -> Math.max(0f, Math.min(1f, (t - 2600f) / (Hyperspace.INTRO_MS - 2600f)));
+            case INTRO -> Math.max(0f, Math.min(1f, (t - (HyperspacePortal.CROSS - 400f)) / (HyperspacePortal.CROSS_END - HyperspacePortal.CROSS + 400f)));
             case LOOP -> 1f;
             case ARRIVAL -> Math.max(0f, 1f - (t - arrival) / (float) Hyperspace.ARRIVAL_MS);
             default -> 0f;
@@ -267,7 +267,7 @@ public final class HyperspaceTunnel {
     private static void clouds(BufferBuilder b, Matrix4f mv, Vector3f ax, Vector3f bx, Vector3f cx, float rep, float depth, float flow, float swirl, Band band) {
         for (int i = 0; i < RINGS; i++) {
             float t0 = th(i), t1 = th(i + 1);
-            float v0 = depth / (t0 + 0.06f) - flow, v1 = depth / (t1 + 0.06f) - flow;
+            float v0 = depth / (t0 + 0.06f) + flow, v1 = depth / (t1 + 0.06f) + flow;   // les nuées viennent du cœur vers nous
             float[] c0 = band.at(t0), c1 = band.at(t1);
             for (int j = 0; j < SEGS; j++) {
                 float p0 = (float) (2 * Math.PI * j / SEGS), p1 = (float) (2 * Math.PI * (j + 1) / SEGS);
