@@ -131,7 +131,8 @@ public final class ClientWorldTest {
                 else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL gearslot : la puce posée en créatif n'est pas arrivée côté serveur");
             });
             case 432 -> server.execute(() -> buildPrefabAirlock(server));
-            case 450 -> capture(mc, "13_prefab_airlock");
+            case 450 -> retryAirlock = !capture(mc, "13_prefab_airlock", true);
+            case 462 -> { if (retryAirlock) capture(mc, "13_prefab_airlock"); }
             case 452 -> RebirthVisuals.forceForTest(0);
             case 456 -> capture(mc, "14_visuals_off");
             case 458 -> RebirthVisuals.forceForTest(2);
@@ -140,6 +141,20 @@ public final class ClientWorldTest {
                 if (RebirthVisuals.active() && !RebirthVisuals.failed()) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK visuals");
                 else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL visuals active={} failed={}", RebirthVisuals.active(), RebirthVisuals.failed());
                 RebirthVisuals.forceForTest(-1);
+            }
+            case 468 -> {
+                server.execute(() -> {
+                    var sp = server.getPlayerList().getPlayers().get(0);
+                    sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.EVA_HELMET.get()));
+                    sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.EVA_SUIT.get()));
+                    sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.EVA_LEGGINGS.get()));
+                    sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.EVA_BOOTS.get()));
+                    var jp = new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.JETPACK.get());
+                    fr.wecraft.rebirth.suit.JetpackItem.setFuel(jp, 5000);
+                    fr.wecraft.rebirth.health.Gear.of(sp).setStackInSlot(fr.wecraft.rebirth.health.Gear.LIFEPACK, jp);
+                    sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                    fr.wecraft.rebirth.suit.Suit.toggleLamp(sp);
+                });
             }
             case 470 -> {
                 // Tunnel d'hyperespace (faux saut côté client, en pleine boucle) et jauges Rebirth
@@ -155,18 +170,6 @@ public final class ClientWorldTest {
             case 483 -> {
                 fr.wecraft.rebirth.space.ClientHyperspace.freezeForTest(-1);
                 fr.wecraft.rebirth.space.ClientHyperspace.clear();
-                server.execute(() -> {
-                    var sp = server.getPlayerList().getPlayers().get(0);
-                    sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.EVA_HELMET.get()));
-                    sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.EVA_SUIT.get()));
-                    sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.EVA_LEGGINGS.get()));
-                    sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.EVA_BOOTS.get()));
-                    var jp = new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.JETPACK.get());
-                    fr.wecraft.rebirth.suit.JetpackItem.setFuel(jp, 5000);
-                    fr.wecraft.rebirth.health.Gear.of(sp).setStackInSlot(fr.wecraft.rebirth.health.Gear.LIFEPACK, jp);
-                    sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-                    fr.wecraft.rebirth.suit.Suit.toggleLamp(sp);
-                });
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
             }
             case 492 -> {
@@ -415,7 +418,13 @@ public final class ClientWorldTest {
         player.teleportTo(level, OX + 0.5, 96.0, 0.5, 180.0F, 0.0F);
     }
 
-    private static void capture(Minecraft mc, String name) {
+    private static boolean retryAirlock;
+
+    private static void capture(Minecraft mc, String name) { capture(mc, name, false); }
+
+    /** soft : une vue sombre n'est qu'un avertissement (on recapture plus tard, le rendu des tronçons peut traîner). Renvoie false si trop sombre. */
+    private static boolean capture(Minecraft mc, String name, boolean soft) {
+        boolean lit = true;
         Camera camera = mc.gameRenderer.getMainCamera();
         Vector3f look = camera.getLookVector(), up = camera.getUpVector();
         RebirthMod.LOGGER.info("REBIRTH_STATE {} gravity={} pos={} onGround={} yRot={} xRot={} look=({},{},{}) up=({},{},{})",
@@ -436,7 +445,9 @@ public final class ClientWorldTest {
             boolean mustBeLit = !name.startsWith("2_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
                     && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack");
             if (mustBeLit && luminance < 25) {
-                RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL view {} trop sombre (luminosité {})", name, Math.round(luminance));
+                lit = false;
+                if (soft) RebirthMod.LOGGER.warn("REBIRTH_VIEW {} encore sombre (luminosité {}), nouvel essai plus tard", name, Math.round(luminance));
+                else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL view {} trop sombre (luminosité {})", name, Math.round(luminance));
             } else {
                 RebirthMod.LOGGER.info("REBIRTH_VIEW {} luminosité={}", name, Math.round(luminance));
             }
@@ -448,6 +459,7 @@ public final class ClientWorldTest {
         } catch (Exception e) {
             RebirthMod.LOGGER.error("Capture impossible", e);
         }
+        return lit;
     }
 
     private static String r(float v) {
