@@ -161,7 +161,7 @@ public final class ClientWorldTest {
                 lvl.setBlock(new net.minecraft.core.BlockPos(906, 112, 690), fr.wecraft.rebirth.registry.ModBlocks.FORCE_FIELD_GENERATOR.get().defaultBlockState()
                         .setValue(fr.wecraft.rebirth.shield.ForceFieldGeneratorBlock.ON, true), 3);
             });
-            case 480 -> {
+            case 488 -> {
                 fr.wecraft.rebirth.space.ClientHyperspace.clear();
                 server.execute(() -> {
                     var sp = server.getPlayerList().getPlayers().get(0);
