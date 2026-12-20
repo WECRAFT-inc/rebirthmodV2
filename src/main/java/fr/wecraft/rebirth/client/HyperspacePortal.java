@@ -39,7 +39,6 @@ public final class HyperspacePortal {
     public static final long FORM = 3400, CROSS = 7300, CROSS_END = 8200;
     /** Profondeur du ciel (juste devant le plan lointain) : le trou ne se dessine que là où l'on voit l'espace. */
     private static final float Z = -999.9f;
-    private static RenderTarget copy;
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(HyperspacePortal::onStage);
@@ -82,11 +81,29 @@ public final class HyperspacePortal {
         e.setPitch(e.getPitch() + (float) (Math.sin(s * 61) * 0.35) * shake);
     }
 
+    /** Ciel seul (étoiles, voie lactée), copié avant le dessin du monde : la lentille ne déforme que lui, jamais le vaisseau. */
+    private static RenderTarget sky;
+
+    private static void blit(RenderTarget from, RenderTarget to) {
+        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, from.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, to.frameBufferId);
+        GlStateManager._glBlitFrameBuffer(0, 0, from.width, from.height, 0, 0, to.width, to.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+        from.bindWrite(false);
+    }
+
     private static void onStage(RenderLevelStageEvent e) {
+        var mc = Minecraft.getInstance();
+        if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
+            if (!active(now()) || !(mc.level != null && mc.level.effects() instanceof SpaceSkyEffects)) return;
+            RenderTarget main = mc.getMainRenderTarget();
+            if (sky == null) sky = new TextureTarget(main.width, main.height, false, Minecraft.ON_OSX);
+            if (sky.width != main.width || sky.height != main.height) sky.resize(main.width, main.height, Minecraft.ON_OSX);
+            blit(main, sky);
+            return;
+        }
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
         long t = now();
-        if (!active(t)) return;
-        var mc = Minecraft.getInstance();
+        if (!active(t) || sky == null) return;
         if (!(mc.level != null && mc.level.effects() instanceof SpaceSkyEffects)) return;
         Direction ax = ClientHyperspace.axis();
         // centre du trou à l'écran
@@ -110,12 +127,7 @@ public final class HyperspacePortal {
         float swirl = (0.6f + 2.2f * approach) * form;
         if (behind) { strength *= 0; }
 
-        if (copy == null) copy = new TextureTarget(W, H, false, Minecraft.ON_OSX);
-        if (copy.width != W || copy.height != H) copy.resize(W, H, Minecraft.ON_OSX);
-        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
-        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copy.frameBufferId);
-        GlStateManager._glBlitFrameBuffer(0, 0, W, H, 0, 0, W, H, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
-        main.bindWrite(false);
+        if (sky.width != W || sky.height != H) return;
 
         Matrix4f backupProj = new Matrix4f(RenderSystem.getProjectionMatrix());
         VertexSorting backupSort = RenderSystem.getVertexSorting();
@@ -133,7 +145,7 @@ public final class HyperspacePortal {
         // 1. Lentille : l'image se courbe autour du trou
         if (strength > 0.001f && R < maxR) {
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderTexture(0, copy.getColorTextureId());
+            RenderSystem.setShaderTexture(0, sky.getColorTextureId());
             RenderSystem.disableBlend();
             BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
             int RINGS = 70, SEGS = 128;

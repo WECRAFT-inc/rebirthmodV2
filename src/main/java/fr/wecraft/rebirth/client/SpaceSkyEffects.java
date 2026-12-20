@@ -73,15 +73,15 @@ public class SpaceSkyEffects extends DimensionSpecialEffects {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
         long ht = ClientHyperspace.elapsed();
+        // Meridian mobile : le ciel étoilé tourne avec l'univers quand le vaisseau vire (le même ciel avant et pendant le saut)
+        Matrix4f mv = new Matrix4f(modelViewMatrix);
+        if (ClientShipPose.ready() && fr.wecraft.rebirth.nav.ClientPlanets.current.framed()) mv.rotateY((float) -ClientShipPose.yaw(partialTick));
         if (ClientHyperspace.phase(ht) != ClientHyperspace.Phase.NONE) {
-            // Les étoiles s'étirent puis le tunnel prend le relais (et l'inverse à l'arrivée)
+            // Les étoiles restent celles du système jusqu'au franchissement, puis le tunnel prend le relais
             float k = HyperspaceTunnel.intensity(ht);
-            if (k < 1) renderStars(modelViewMatrix);
+            if (k < 1) renderStars(mv);
             HyperspaceTunnel.render(modelViewMatrix, ClientHyperspace.axis(), ht);
         } else {
-            // Meridian mobile : le ciel étoilé tourne avec l'univers quand le vaisseau vire
-            Matrix4f mv = new Matrix4f(modelViewMatrix);
-            if (ClientShipPose.ready() && fr.wecraft.rebirth.nav.ClientPlanets.current.framed()) mv.rotateY((float) -ClientShipPose.yaw(partialTick));
             renderStars(mv);
         }
 
