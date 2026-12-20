@@ -240,7 +240,7 @@ public final class HyperspacePortal {
         float depth = layer == 0 ? 0.35f : 0.55f;
         float v = depth / (f + 0.08f) + ts * (layer == 0 ? 0.55f : 0.85f);
         float u = (layer == 0 ? 2f : 3f) * p / (float) (2 * Math.PI) + ts * 0.05f + 0.25f / (f + 0.3f);
-        float[] g = HyperspaceTunnel.grad(0.15f + f * 1.6f, 1f);
+        float[] g = HyperspaceTunnel.grad(0.08f + f * f * 1.1f, 1f);   // bleu-vert au cœur, rouge seulement vers le bord
         float edge = smooth(1f, 0.82f, f);
         float a = show * edge * (layer == 0 ? 0.9f * smooth(0.05f, 0.35f, f) : 0.5f * smooth(0.2f, 0.6f, f));
         b.addVertex(x, y, Z).setUv(u, v).setColor(g[0], g[1], g[2], a);
