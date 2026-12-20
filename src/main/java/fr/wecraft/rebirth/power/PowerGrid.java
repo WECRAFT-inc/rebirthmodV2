@@ -217,7 +217,7 @@ public final class PowerGrid extends SavedData {
         String deck = l.substring(5);
         String dim = level.dimension().location().toString();
         BlockPos best = null; double bd = Double.MAX_VALUE;
-        for (Panel p : panels.values()) if (p.deckMeter && deck.equals(p.deck) && p.key.startsWith(dim + "|")) {
+        for (Panel p : new ArrayList<>(panels.values())) if (p.deckMeter && deck.equals(p.deck) && p.key.startsWith(dim + "|")) {
             BlockPos q = posOf(p.key);
             double d = q.distSqr(device);
             if (d < bd) { bd = d; best = q; }
@@ -302,12 +302,12 @@ public final class PowerGrid extends SavedData {
     }
 
     private String roomMeter(String room) {
-        for (Panel p : panels.values()) if (!p.deckMeter && room.equals(p.room)) return p.key;
+        for (Panel p : new ArrayList<>(panels.values())) if (!p.deckMeter && room.equals(p.room)) return p.key;
         return null;
     }
 
     private String deckMeterOf(String deck) {
-        for (Panel p : panels.values()) if (p.deckMeter && deck.equals(p.deck)) return p.key;
+        for (Panel p : new ArrayList<>(panels.values())) if (p.deckMeter && deck.equals(p.deck)) return p.key;
         return null;
     }
 
@@ -335,7 +335,7 @@ public final class PowerGrid extends SavedData {
         RandomSource rnd = server.overworld().getRandom();
         long now = server.overworld().getGameTime();
         // 1. Lieux des compteurs
-        for (Panel p : panels.values()) {
+        for (Panel p : new ArrayList<>(panels.values())) {
             if (p.placeAt < 0 || now - p.placeAt > 200) {
                 ServerLevel lv = levelOf(server, p.key);
                 if (lv != null && lv.isLoaded(posOf(p.key))) {
@@ -347,13 +347,13 @@ public final class PowerGrid extends SavedData {
             if (p.deckMeter) deck(p.deck);
             else { Breaker rb = breakers.computeIfAbsent("room:" + p.key, id -> new Breaker(id, 0)); rb.parent = "deck:" + p.deck; deck(p.deck); }
         }
-        for (Breaker b : breakers.values()) { b.load = 0; b.vitalLoad = 0; b.want = 0; }
+        for (Breaker b : new ArrayList<>(breakers.values())) { b.load = 0; b.vitalLoad = 0; b.want = 0; }
 
         // 2. Appareils : demande, survie, chemin
         fr.wecraft.rebirth.damage.Damage dmg = fr.wecraft.rebirth.damage.Damage.get(server);
         List<Dev> devs = new ArrayList<>();
         List<String> stale = new ArrayList<>();
-        for (String k : nodes) {
+        for (String k : new ArrayList<>(nodes)) {
             ServerLevel lv = levelOf(server, k);
             BlockPos pos = posOf(k);
             if (lv == null || !lv.isLoaded(pos)) continue;
@@ -414,7 +414,7 @@ public final class PowerGrid extends SavedData {
         double offer = 0, battDis = 0, battCh = 0;
         List<PowerNode> gens = new ArrayList<>(), batts = new ArrayList<>();
         batteryStored = 0; batteryCapacity = 0;
-        for (String k : sources) {
+        for (String k : new ArrayList<>(sources)) {
             ServerLevel lv = levelOf(server, k);
             BlockPos pos = posOf(k);
             if (lv == null || !lv.isLoaded(pos) || !(lv.getBlockEntity(pos) instanceof PowerNode n)) continue;
@@ -428,7 +428,7 @@ public final class PowerGrid extends SavedData {
 
         // 4. Délestage : la consommation dépasse ce que la salle des machines peut fournir → plombs de pont
         double vital = 0, other = 0;
-        for (Breaker b : breakers.values()) if (b.id.startsWith("deck:")) {
+        for (Breaker b : new ArrayList<>(breakers.values())) if (b.id.startsWith("deck:")) {
             if (b.manualOpen || b.health <= 0) continue;
             vital += b.vitalLoad;
             if (!b.tripped) other += b.load - b.vitalLoad;
@@ -437,7 +437,7 @@ public final class PowerGrid extends SavedData {
         lastBattDis = batteryStored > 1000 ? battDis : 0;
         if (vital + other > avail + 1 && other > 0) {
             List<String> names = new ArrayList<>();
-            for (Breaker b : breakers.values())
+            for (Breaker b : new ArrayList<>(breakers.values()))
                 if (b.id.startsWith("deck:") && b.closed() && b.load - b.vitalLoad > 0) {
                     b.tripped = true; b.reason = "délestage : consommation supérieure à la production";
                     shedDecks.add(b.id); names.add(label(b));
@@ -451,7 +451,7 @@ public final class PowerGrid extends SavedData {
         }
         double fVital = vital <= 0 ? 1 : Math.min(1, avail / vital);
         boolean shedding = false;
-        for (Breaker b : breakers.values()) if (b.id.startsWith("deck:") && b.tripped && shedDecks.contains(b.id)) shedding = true;
+        for (Breaker b : new ArrayList<>(breakers.values())) if (b.id.startsWith("deck:") && b.tripped && shedDecks.contains(b.id)) shedding = true;
         String newMode = fVital < 0.999 ? "pénurie" : shedding ? "délestage" : "normal";
         if (newMode.equals("pénurie") && !mode.equals("pénurie"))
             event(server, String.format(Locale.ROOT, "Pénurie : même la survie n'est plus couverte (%s demandés, %s disponibles).", fmt(vital), fmt(avail)));
@@ -483,7 +483,7 @@ public final class PowerGrid extends SavedData {
         if (!panels.isEmpty() || !breakers.isEmpty()) {
             if (rnd.nextDouble() < RebirthConfig.POWER_RANDOM_TRIPS_PER_HOUR.get() * perStep) {
                 List<Breaker> cands = new ArrayList<>();
-                for (Breaker b : breakers.values()) if (b.closed() && b.load > 0) cands.add(b);
+                for (Breaker b : new ArrayList<>(breakers.values())) if (b.closed() && b.load > 0) cands.add(b);
                 if (!cands.isEmpty()) trip(server, cands.get(rnd.nextInt(cands.size())), "déclenchement intempestif", rnd);
             }
             if (!panels.isEmpty() && rnd.nextDouble() < RebirthConfig.POWER_FIRES_PER_HOUR.get() * perStep) {
@@ -609,13 +609,13 @@ public final class PowerGrid extends SavedData {
 
     public List<String> devicesInRoom(String room) {
         List<String> out = new ArrayList<>();
-        for (String k : nodes) { String[] pl = place.get(k); if (pl != null && room.equals(pl[0])) out.add(k); }
+        for (String k : new ArrayList<>(nodes)) { String[] pl = place.get(k); if (pl != null && room.equals(pl[0])) out.add(k); }
         return out;
     }
 
     public List<String> panelsInRoom(String room) {
         List<String> out = new ArrayList<>();
-        for (Panel p : panels.values()) if (room.equals(p.room)) out.add(p.key);
+        for (Panel p : new ArrayList<>(panels.values())) if (room.equals(p.room)) out.add(p.key);
         return out;
     }
 
@@ -645,7 +645,7 @@ public final class PowerGrid extends SavedData {
             case "power.fire" -> {
                 if (!on) return null;
                 String m = roomMeter(roomOrDeck);
-                if (m == null) for (Panel p : panels.values()) if (p.deckMeter && roomOrDeck.equals(p.deck)) m = p.key;
+                if (m == null) for (Panel p : new ArrayList<>(panels.values())) if (p.deckMeter && roomOrDeck.equals(p.deck)) m = p.key;
                 if (m == null && !panels.isEmpty()) m = panels.keySet().iterator().next();
                 if (m == null) return "Aucun compteur dans le vaisseau.";
                 return electricalFire(server, m, rnd) ? null : "Compteur non chargé.";
@@ -668,7 +668,7 @@ public final class PowerGrid extends SavedData {
         o.addProperty("batteryCapJ", Math.round(batteryCapacity));
         o.addProperty("lights", lights);
         JsonObject bs = new JsonObject();
-        for (Breaker b : breakers.values()) {
+        for (Breaker b : new ArrayList<>(breakers.values())) {
             JsonObject j = new JsonObject();
             j.addProperty("name", label(b));
             j.addProperty("kind", b.id.startsWith("deck:") ? "deck" : "room");
@@ -715,7 +715,7 @@ public final class PowerGrid extends SavedData {
     /** Compteurs et appareils sur le plan, par pont (vue réseau du site). */
     public JsonObject planJson(MinecraftServer server) {
         JsonObject out = new JsonObject();
-        for (Panel p : panels.values()) {
+        for (Panel p : new ArrayList<>(panels.values())) {
             ServerLevel lv = levelOf(server, p.key);
             if (lv == null) continue;
             BlockPos pos = posOf(p.key);
@@ -791,8 +791,8 @@ public final class PowerGrid extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider reg) {
-        ListTag bl = new ListTag(); for (Breaker b : breakers.values()) bl.add(b.save()); tag.put("breakers", bl);
-        ListTag pl = new ListTag(); for (Panel p : panels.values()) { CompoundTag t = new CompoundTag(); t.putString("k", p.key); t.putBoolean("deck", p.deckMeter); pl.add(t); } tag.put("panels", pl);
+        ListTag bl = new ListTag(); for (Breaker b : new ArrayList<>(breakers.values())) bl.add(b.save()); tag.put("breakers", bl);
+        ListTag pl = new ListTag(); for (Panel p : new ArrayList<>(panels.values())) { CompoundTag t = new CompoundTag(); t.putString("k", p.key); t.putBoolean("deck", p.deckMeter); pl.add(t); } tag.put("panels", pl);
         ListTag nl = new ListTag(); for (String s : nodes) { CompoundTag t = new CompoundTag(); t.putString("k", s); nl.add(t); } tag.put("nodes", nl);
         ListTag sl = new ListTag(); for (String s : sources) { CompoundTag t = new CompoundTag(); t.putString("k", s); sl.add(t); } tag.put("sources", sl);
         ListTag cl = new ListTag(); for (String s : cut) { CompoundTag t = new CompoundTag(); t.putString("k", s); cl.add(t); } tag.put("cut", cl);
