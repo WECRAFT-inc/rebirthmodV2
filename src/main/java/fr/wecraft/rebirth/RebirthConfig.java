@@ -318,8 +318,8 @@ public final class RebirthConfig {
         B.push("restraint");
         TASER_STUN_SECONDS = B.comment("Durée de la paralysie d'une décharge de taser (s).")
                 .defineInRange("taserStunSeconds", 6, 1, 60);
-        HANDCUFF_BREAK_SECONDS = B.comment("Temps de frappe continue (comme pour casser un bloc) pour que des menottes cèdent (s).")
-                .defineInRange("handcuffBreakSeconds", 150, 5, 3600);
+        HANDCUFF_BREAK_SECONDS = B.comment("Temps de frappe cumulé (comme pour casser un bloc, en une ou plusieurs fois) pour que des menottes cèdent (s).")
+                .defineInRange("handcuffWearSeconds", 300, 5, 3600);
         B.pop();
 
         B.push("display");

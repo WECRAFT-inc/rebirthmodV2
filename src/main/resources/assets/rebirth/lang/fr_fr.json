@@ -812,5 +812,6 @@
   "item.rebirth.taser": "Taser T-4 « Torpeur »",
   "item.rebirth.ammo_taser": "Cartouche de taser",
   "item.rebirth.handcuffs": "Menottes",
-  "item.rebirth.handcuff_key": "Clé de menottes"
+  "item.rebirth.handcuff_key": "Clé de menottes",
+  "rebirth.configuration.handcuffWearSeconds": "Frappe cumulée pour forcer des menottes (s)"
 }

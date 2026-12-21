@@ -872,7 +872,7 @@
         "- Clic sur une personne paralysée par le taser, ou qui se rend (accroupie).",
         "- Menotté : plus d'outils, d'inventaire, de machines ni de portes à la main ; on ne jette rien.",
         "- Laisse ou chaîne en main, clic sur la personne : elle vous suit. Clic sur un poteau (barrière, mur, barreaux, chaîne) : elle y est attachée. Re-clic avec la laisse : la reprendre ou la lâcher.",
-        "- Frapper comme pour casser un bloc ne casse rien mais use les menottes : au bout de 2 min 30 de frappe (réglable), elles cèdent.",
+        "- Frapper comme pour casser un bloc ne casse rien mais use les menottes : après 5 min de frappe au total (en une ou plusieurs fois, réglable), elles cèdent. L'usure est gardée même après une déconnexion.",
         "",
         "# Clé de menottes",
         "- Clic sur une personne menottée : la libérer (les menottes vous reviennent).",
