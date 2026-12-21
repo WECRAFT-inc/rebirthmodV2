@@ -72,6 +72,7 @@ public final class ClientChip {
     public static void send(String op) { JsonObject a = new JsonObject(); a.addProperty("op", op); send(a); }
 
     public static boolean overlay() { return overlay; }
+    public static void toggleOverlay() { overlay = !overlay; }
     public static boolean gpsActive() { return data.has("gps") || path.length >= 6; }
     static JsonObject me() { return ChipData.obj(data, "me"); }
     static JsonArray arr(String k) { return ChipData.arr(data, k); }

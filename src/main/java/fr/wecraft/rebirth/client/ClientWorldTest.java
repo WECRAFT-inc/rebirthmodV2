@@ -226,14 +226,23 @@ public final class ClientWorldTest {
             case 861 -> capture(mc, "26_idcard");
             case 862 -> mc.setScreen(new fr.wecraft.rebirth.client.security.HackScreen(net.minecraft.core.BlockPos.ZERO, com.google.gson.JsonParser.parseString(
                     "{\"seconds\":30,\"level\":2,\"seed\":7,\"title\":\"Coffre-fort\"}").getAsJsonObject()));
-            case 865 -> { capture(mc, "27_hack"); mc.setScreen(null); }
-            case 868 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
+            case 865 -> { capture(mc, "27_hack"); mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 0, 0)); }
+            case 868 -> { capture(mc, "28_menu_status"); mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 2, 2)); }
+            case 871 -> { capture(mc, "29_menu_guide"); mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 5, 0)); }
+            case 874 -> { capture(mc, "30_menu_settings"); mc.setScreen(null); }
+            case 877 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
             case 960 -> capture(mc, "19_airlock_late");
             case 970 -> server.execute(() -> buildLightScene(server));
             case 1100 -> capture(mc, "20_rt_scene");
             case 1110 -> { hangWatch(); mc.stop(); }
             default -> {}
         }
+    }
+
+    private static com.google.gson.JsonObject MENU_DEMO() {
+        return com.google.gson.JsonParser.parseString("{\"rp\":\"Ada Okafor\",\"role\":\"Ingénieure de bord\",\"rank\":\"Lieutenant\",\"group\":\"Ingénierie\",\"level\":3,"
+                + "\"hp\":14,\"maxHp\":20,\"worn\":{\"name\":\"Ada Okafor\",\"serial\":230588,\"own\":true,\"valid\":true},"
+                + "\"chips\":[{\"name\":\"Ada Okafor\",\"serial\":230588,\"own\":true}],\"near\":[],\"offers\":0}").getAsJsonObject();
     }
 
     /** Sas préfabriqué « drone » à section voûtée, porte latérale ouverte et rampe abaissée, vu de trois quarts. */
