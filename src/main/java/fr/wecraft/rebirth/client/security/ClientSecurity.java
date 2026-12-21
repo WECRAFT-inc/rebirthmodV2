@@ -26,6 +26,7 @@ public final class ClientSecurity {
             case "hack_abort" -> { if (mc.screen instanceof HackScreen) mc.setScreen(null); }
             case "session" -> mc.setScreen(new SessionScreen(p.pos(), o));
             case "netdir" -> mc.setScreen(new NetDirectoryScreen(p.pos(), o));
+            case "sign" -> mc.setScreen(new fr.wecraft.rebirth.client.sign.SignEditScreen(p.pos(), o));
             default -> { }
         }
     }

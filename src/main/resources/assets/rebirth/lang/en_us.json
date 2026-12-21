@@ -804,5 +804,8 @@
   "item.rebirth.glowstick_violet": "Glow stick violet",
   "item.rebirth.glowstick_blanc": "Glow stick blanc",
   "entity.rebirth.glowstick": "Glow stick",
-  "rebirth.configuration.keepShipLoaded": "Garder tout le vaisseau chargé"
+  "rebirth.configuration.keepShipLoaded": "Garder tout le vaisseau chargé",
+  "block.rebirth.ship_sign": "Panneau de bord",
+  "block.rebirth.memorial_plaque": "Plaque mémorielle",
+  "item.rebirth.door_plate": "Plaque de porte"
 }

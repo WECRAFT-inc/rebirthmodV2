@@ -151,6 +151,9 @@ public final class ModCreativeTabs {
                     out.accept(st);
                 }
                 fr.wecraft.rebirth.window.WindowItem.ITEMS.values().forEach(d -> out.accept(d.get()));
+                out.accept(ModItems.DOOR_PLATE.get());
+                out.accept(ModItems.SHIP_SIGN.get());
+                out.accept(ModItems.MEMORIAL_PLAQUE.get());
                 DECO_EXTRA.forEach(r -> r.accept(out));
                 ModItems.GLOWSTICKS.forEach(d -> out.accept(d.get()));
                 out.accept(ModItems.SHIP_LIGHT.get());

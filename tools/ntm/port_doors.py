@@ -26,8 +26,34 @@ NAMES = {
     "office_door_2_double": "Double porte de bureau (vitrée)", "office_door_3_double": "Double porte de bureau (pleine)",
     "office_door_1_double_3x3": "Grande double porte de bureau (panneaux)", "office_door_2_double_3x3": "Grande double porte de bureau (vitrée)",
     "office_door_3_double_3x3": "Grande double porte de bureau (pleine)",
+    "transition_seal": "Joint de transition",
 }
-SKIP = {"silo_hatch", "silo_hatch_large", "blast_door", "transition_seal"}
+SKIP = {"silo_hatch", "silo_hatch_large", "blast_door"}
+# Copies réduites d'une porte : (id, nom, largeur, hauteur, échelle). Elles réutilisent le modèle et l'animation.
+VARIANTS = {
+    "transition_seal": [
+        ("transition_seal_half", "Joint de transition (1/2)", 13, 12, 0.5),
+        ("transition_seal_quarter", "Joint de transition (1/4)", 7, 6, 0.25),
+        ("transition_seal_eighth", "Joint de transition (1/8)", 4, 3, 0.125),
+        ("transition_seal_5x5", "Joint de transition", 5, 5, 5 / 26),
+        ("transition_seal_3x3", "Joint de transition", 3, 3, 3 / 26),
+        ("transition_seal_1x1", "Joint de transition", 1, 1, 1 / 26),
+    ],
+}
+
+def keyframes(src, dst, step=4):
+    """Animation par images clés (matrices 3×4 par groupe, en fonction de l'ouverture) : on ne garde que les groupes
+    qui bougent et une image sur `step`."""
+    fr = {}
+    for l in open(src):
+        if l.startswith("#") or not l.strip(): continue
+        q = l.split(); fr.setdefault(q[0], []).append([float(x) for x in q[1:]])
+    with open(dst, "w") as o:
+        o.write("# Images clés reprises de NTM Doors (LGPL-3.0) : groupe ouverture m00 m01 m02 m03 m10 m11 m12 m13 m20 m21 m22 m23\n")
+        for g, lst in fr.items():
+            if all(abs(a - b) < 1e-5 for x in lst for a, b in zip(x[1:], lst[0][1:])): continue
+            keep = lst[::step] + ([lst[-1]] if (len(lst) - 1) % step else [])
+            for x in keep: o.write(g + " " + " ".join(f"{v:.4f}" for v in x) + "\n")
 
 decls = json.load(open(DECLS))["decls"]
 os.makedirs(f"{A}/models/ntm", exist_ok=True)
@@ -86,11 +112,17 @@ for d in decls:
     for s in snd_open + snd_close + [x[1] for x in cues]:
         if s: sounds_used.add(s)
     shutil.copy(f"{NA}/models/doors/{model}", f"{A}/models/ntm/{model}")
+    if "keyframeAnim" in c:
+        keyframes(f"{NA}/" + c["keyframeAnim"][0], f"{A}/models/ntm/" + model[:-4] + ".anim")
     for sk in skins + list(part_tex.values()):
         shutil.copy(f"{NA}/{sk}", f"{A}/textures/ntm/doors/{sk.split('/')[-1]}")
     out.append(dict(id=did, name=NAMES[did], w=w, h=h, minX=fp[0], open=t_open, close=t_close, yaw=yaw, off=off, model=model,
                     skins=[s.split("/")[-1] for s in skins], part={k: v.split("/")[-1] for k, v in part_tex.items()},
-                    anims=anims, so=snd_open, sc=snd_close, cues=cues, vol=vol))
+                    anims=anims, so=snd_open, sc=snd_close, cues=cues, vol=vol, scale=1.0, base=None))
+    for vid, vname, vw, vh, sc in VARIANTS.get(did, []):
+        t = max(40, round(t_open * sc ** 0.5))
+        out.append(dict(out[-1], id=vid, name=vname, w=vw, h=vh, minX=-((vw - 1) // 2), open=t, close=t,
+                        vol=max(0.6, vol * sc), scale=sc, base=did))
 
 for s in sounds_used:
     shutil.copy(f"{NA}/sounds/doors/{s}.ogg", f"{A}/sounds/ntm/{s}.ogg")
@@ -110,10 +142,11 @@ L.append("    public record Anim(boolean rotate, float x, float y, float z, floa
 L.append("        public float progress(float t) {\n            if (constant) return 1f;\n            float span = end - start;\n            if (span <= 0) return t >= end ? 1f : 0f;\n            float k = Math.max(0f, Math.min(1f, (t - start) / span));\n            return k * k * (3 - 2 * k);\n        }\n    }")
 L.append("    /** Son joué à un tick donné de la manœuvre. */")
 L.append("    public record Cue(int tick, String sound, boolean onOpen, boolean onClose) {}")
-L.append("    /** Une porte : taille (w×h), case centrale (minX), durées, modèle et habillages, mouvements, sons {début, boucle, fin}. */")
+L.append("    /** Une porte : taille (w×h), case centrale (minX), durées, modèle et habillages, mouvements, sons {début, boucle, fin} ;")
+L.append("     *  une copie réduite porte son échelle et l'id de la porte d'origine (base), dont elle reprend le placement du modèle. */")
 L.append("    public record Decl(String id, String name, int w, int h, int minX, int openTicks, int closeTicks, float yaw, float ox, float oy, float oz,")
 L.append("                       String model, List<String> skins, Map<String, String> partTextures, Map<String, List<Anim>> anims,")
-L.append("                       String[] openSounds, String[] closeSounds, List<Cue> cues, float volume) {}\n")
+L.append("                       String[] openSounds, String[] closeSounds, List<Cue> cues, float volume, float scale, String base) {}\n")
 L.append("    public static final List<Decl> ALL = List.of(")
 items = []
 for o in out:
@@ -126,7 +159,7 @@ for o in out:
     cues = ", ".join(f"new Cue({int(cq[0])}, {jstr(cq[1])}, {str(cq[2]).lower()}, {str(cq[3]).lower()})" for cq in o["cues"])
     items.append(f'        new Decl("{o["id"]}", {jstr(o["name"])}, {o["w"]}, {o["h"]}, {o["minX"]}, {o["open"]}, {o["close"]}, {jf(o["yaw"])}, '
                  f'{jf(o["off"][0])}, {jf(o["off"][1])}, {jf(o["off"][2])},\n            "{o["model"]}", List.of({", ".join(jstr(s) for s in o["skins"])}), Map.ofEntries({pt}),\n'
-                 f'            Map.ofEntries({an}),\n            new String[]{{{", ".join(jstr(s) for s in o["so"])}}}, new String[]{{{", ".join(jstr(s) for s in o["sc"])}}}, List.of({cues}), {jf(o["vol"])})')
+                 f'            Map.ofEntries({an}),\n            new String[]{{{", ".join(jstr(s) for s in o["so"])}}}, new String[]{{{", ".join(jstr(s) for s in o["sc"])}}}, List.of({cues}), {jf(o["vol"])}, {jf(o["scale"])}, {jstr(o["base"])})')
 L.append(",\n".join(items))
 L.append("    );\n")
 L.append("    public static Decl byId(String id) {\n        for (Decl d : ALL) if (d.id().equals(id)) return d;\n        return null;\n    }\n}")

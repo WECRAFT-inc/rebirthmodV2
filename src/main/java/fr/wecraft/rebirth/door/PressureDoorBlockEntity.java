@@ -76,6 +76,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
     public boolean hasReaders() { return !readers.isEmpty(); }
     /** Un lecteur délié coupe la porte du système d'administration. */
     public boolean standalone() { return readers.containsValue(false); }
+    public java.util.Set<Long> readerPositions() { return java.util.Collections.unmodifiableSet(readers.keySet()); }
     public void addReader(BlockPos p, boolean managed) { readers.put(p.asLong(), managed); setChanged(); Doors.changed(); }
     public void removeReader(BlockPos p) { if (readers.remove(p.asLong()) != null) { setChanged(); Doors.changed(); } }
     public boolean cardOk(String id) { return id != null && !id.isEmpty() && cards.contains(id); }
@@ -288,6 +289,21 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
 
     /* ------------------------------------------------------------ mise en place */
 
+    /* ---------------- Plaque de nom / fonction (portes 1×2 à 3×3) ---------------- */
+    @Nullable private fr.wecraft.rebirth.sign.SignData plate;
+    @Nullable private java.util.UUID plateOwner;
+    @Nullable public fr.wecraft.rebirth.sign.SignData plate() { return plate; }
+    @Nullable public java.util.UUID plateOwner() { return plateOwner; }
+    public void setPlate(@Nullable fr.wecraft.rebirth.sign.SignData d, @Nullable java.util.UUID owner) { plate = d; plateOwner = d == null ? null : owner; sync(); }
+
+    /** Porte fictive hors du monde (icône 3D de l'objet) : fermée, vue de face. */
+    public static PressureDoorBlockEntity preview(int w, int h, @Nullable String preset) {
+        PressureDoorBlockEntity be = new PressureDoorBlockEntity(BlockPos.ZERO, fr.wecraft.rebirth.registry.ModBlocks.PRESSURE_DOOR.get().defaultBlockState());
+        be.setupController("icone", w, h, Direction.SOUTH, Direction.EAST, Direction.UP);
+        if (preset != null) be.applyStyle(preset);
+        return be;
+    }
+
     void setupController(String id, int w, int h, Direction normal, Direction right, Direction up) {
         this.doorId = id;
         this.w = w;
@@ -490,6 +506,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         if (!ntm.isEmpty()) { tag.putString("ntm", ntm); tag.putInt("skin", skin); }
         if (motion) tag.putBoolean("motion", true);
         if (!gate.isEmpty()) tag.putString("gate", gate);
+        if (plate != null) { tag.put("plate", plate.save()); if (plateOwner != null) tag.putUUID("plateOwner", plateOwner); }
         if (!cards.isEmpty()) {
             net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
             for (String c : cards) l.add(net.minecraft.nbt.StringTag.valueOf(c));
@@ -522,6 +539,8 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         motion = tag.getBoolean("motion");
         skin = tag.getInt("skin");
         gate = tag.getString("gate");
+        plate = tag.contains("plate") ? fr.wecraft.rebirth.sign.SignData.load(tag.getCompound("plate")) : null;
+        plateOwner = tag.hasUUID("plateOwner") ? tag.getUUID("plateOwner") : null;
         cards.clear();
         for (var c : tag.getList("cards", 8)) cards.add(c.getAsString());
         readers.clear();

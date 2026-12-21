@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/memorial_plaque"
+  },
+  "facing=south": {
+   "model": "rebirth:block/memorial_plaque"
+  },
+  "facing=east": {
+   "model": "rebirth:block/memorial_plaque"
+  },
+  "facing=west": {
+   "model": "rebirth:block/memorial_plaque"
+  }
+ }
+}

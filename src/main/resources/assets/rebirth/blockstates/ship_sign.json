@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/ship_sign"
+  },
+  "facing=south": {
+   "model": "rebirth:block/ship_sign"
+  },
+  "facing=east": {
+   "model": "rebirth:block/ship_sign"
+  },
+  "facing=west": {
+   "model": "rebirth:block/ship_sign"
+  }
+ }
+}

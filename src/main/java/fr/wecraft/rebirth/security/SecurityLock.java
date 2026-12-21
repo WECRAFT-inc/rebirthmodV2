@@ -81,6 +81,16 @@ public final class SecurityLock {
         return Result.DENIED;
     }
 
+    /** Réglages partagés par tous les lecteurs d'une même porte (le mode de lecture reste celui de chaque appareil). */
+    public void copyConfig(SecurityLock o) {
+        code = o.code;
+        requireAll = o.requireAll;
+        owner = o.owner;
+        ownerName = o.ownerName;
+        bio.clear();
+        bio.putAll(o.bio);
+    }
+
     public CompoundTag save() {
         CompoundTag t = new CompoundTag();
         t.putInt("modes", modes);

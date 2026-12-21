@@ -61,10 +61,31 @@ public class SecurityReaderBlockEntity extends BlockEntity implements Lockable {
         }
         if (best != null) {
             door = best.getBlockPos();
+            // un lecteur ajouté à une porte prend les réglages des lecteurs déjà en place : impossible de se créer un
+            // accès en posant son propre pavé à côté d'une porte verrouillée
+            for (SecurityReaderBlockEntity o : siblings(level, best)) if (o.lock().configured() || o.lock().owner != null) { lock.copyConfig(o.lock()); break; }
             best.addReader(worldPosition, false);
             setChanged();
         }
         return best;
+    }
+
+    /** Les autres lecteurs électroniques liés à la même porte. */
+    public java.util.List<SecurityReaderBlockEntity> siblings(ServerLevel level, PressureDoorBlockEntity d) {
+        java.util.List<SecurityReaderBlockEntity> l = new java.util.ArrayList<>();
+        for (long k : d.readerPositions()) {
+            BlockPos q = BlockPos.of(k);
+            if (q.equals(worldPosition) || !level.isLoaded(q)) continue;
+            if (level.getBlockEntity(q) instanceof SecurityReaderBlockEntity r) l.add(r);
+        }
+        return l;
+    }
+
+    /** Recopie les réglages de ce lecteur sur tous les lecteurs de sa porte. */
+    public void propagate(ServerLevel level) {
+        PressureDoorBlockEntity d = door(level);
+        if (d == null) return;
+        for (SecurityReaderBlockEntity o : siblings(level, d)) { o.lock().copyConfig(lock); o.changed(); }
     }
 
     public void unbind(ServerLevel level) {

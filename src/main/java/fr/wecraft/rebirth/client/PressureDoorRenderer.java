@@ -55,16 +55,14 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         pose.translate(-0.5, -0.5, -0.5);
         fr.wecraft.rebirth.door.NtmDoorData.Decl nd = be.ntm();
         if (nd != null) {
-            // Modèle 3D repris de NTM Doors : il porte son propre cadre. Détruite : arrachée, de travers.
+            // Modèle 3D repris de NTM Doors : il porte son propre cadre. Détruite : le cadre reste droit, les pièces mobiles
+            // sont figées grandes ouvertes, calcinées et faussées, et des débris jonchent le seuil : on voit qu'on passe.
             if (be.breached()) {
-                pose.translate(w / 2f, 0, 0.5f);
-                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-14));
-                pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(6));
-                pose.translate(-w / 2f, 0.05f, -0.2f);
-                p = 0f;
-            }
-            fr.wecraft.rebirth.client.ntm.NtmDoorRenderer.render(nd, be.skin(), p, w, pose, buffers, light(be, w / 2, h / 2));
+                fr.wecraft.rebirth.client.ntm.NtmDoorRenderer.renderBroken(nd, be.skin(), w, pose, buffers, light(be, w / 2, h / 2));
+                debris(be, pose, buffers, w, h);
+            } else fr.wecraft.rebirth.client.ntm.NtmDoorRenderer.render(nd, be.skin(), p, w, pose, buffers, light(be, w / 2, h / 2));
             pose.popPose();
+            plate(be, pose, buffers, r, u, n);
             return;
         }
         Ctx c = new Ctx();
@@ -87,19 +85,21 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
             box(c.vc, pose, F, F - 0.6f * PX, FN0 - 0.2f * PX, w - F, F, FN1 + 0.2f * PX, hz, -1, light(be, w / 2, 0));
         }
 
-        // Détruite : petite porte → battant arraché qui pend en travers ; grande → battants volatilisés (seul le cadre reste)
+        // Détruite : le cadre reste droit, le battant est arraché et gît à plat dans le passage (petite porte) ou part en
+        // débris (grande) : l'ouverture est visiblement libre.
         if (be.breached()) {
             if (w * h <= 6) {
+                float lh = Math.min(0.9f, h - 2 * F);
                 pose.pushPose();
-                pose.translate(F, F, 0.5f);
-                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-24));
-                pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-11));
-                pose.translate(-F, -F + 0.04f, -0.5f + 0.35f);
+                pose.translate(F, 0.03f, 0.5f);
+                pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-7));
+                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-88));
+                pose.translate(-F, -F, -0.5f);
                 c.clip = false;
-                leaf(c, st, F, w - F, F, h - F, 0, 0, 1);
+                leaf(c, st, F, w - F, F, F + lh, 0, 0, 1);
                 c.clip = true;
                 pose.popPose();
-            }
+            } else debris(be, pose, buffers, w, h);
             // traces de brûlure sur le cadre
             TextureAtlasSprite burn = sprite("door_frame_dark");
             box(c.vc, pose, -0.01f, -0.01f, FN0 - 0.02f, F * 0.6f, h * 0.6f, FN1 + 0.02f, burn, 0xFF2A2420, light(be, 0, 0));
@@ -142,6 +142,51 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         int col = be.isLockedDown() ? 0xFFFF3030 : be.isLocked() ? 0xFFFFA020 : be.isOpen() ? 0xFF40FF70 : 0xFFE8F4FF;
         float cx = w / 2f;
         box(c.vc, pose, cx - 0.12f, h - F * 0.75f, FN0 - 0.01f, cx + 0.12f, h - F * 0.25f, FN1 + 0.01f, frame, col, LightTexture.FULL_BRIGHT);
+        pose.popPose();
+        plate(be, pose, buffers, r, u, n);
+    }
+
+    /** Débris calcinés au pied d'une porte détruite (plaques tordues posées au sol, dans le passage). */
+    private static void debris(PressureDoorBlockEntity be, PoseStack pose, MultiBufferSource buffers, int w, int h) {
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
+        TextureAtlasSprite sp = sprite("door_frame_dark");
+        int n = Math.min(10, 2 + w);
+        long seed = be.getBlockPos().asLong() * 31 + 7;
+        for (int i = 0; i < n; i++) {
+            seed = seed * 6364136223846793005L + 1442695040888963407L;
+            float x = 0.3f + (w - 0.6f) * ((seed >>> 20 & 1023) / 1023f), z = 0.15f + 0.7f * ((seed >>> 40 & 1023) / 1023f);
+            float sx = 0.25f + 0.35f * ((seed >>> 8 & 255) / 255f), sz = 0.15f + 0.3f * ((seed >>> 30 & 255) / 255f);
+            pose.pushPose();
+            pose.translate(x, 0.01f, z);
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees((seed >>> 50 & 255) * 1.4f));
+            pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(((seed >>> 12 & 31) - 16) * 0.8f));
+            box(vc, pose, -sx / 2, 0, -sz / 2, sx / 2, 0.06f, sz / 2, sp, 0xFF3A3430, light(be, Math.round(x), 0));
+            pose.popPose();
+        }
+    }
+
+    /** Plaque de nom / fonction, sur le mur à côté de la porte (ou au-dessus), lisible des deux côtés. */
+    private static void plate(PressureDoorBlockEntity be, PoseStack pose, MultiBufferSource buffers, Direction r, Direction u, Direction n) {
+        fr.wecraft.rebirth.sign.SignData d = be.plate();
+        if (d == null) return;
+        int w = be.width(), h = be.height();
+        float W = 0.78f, H = fr.wecraft.rebirth.client.sign.SignPainter.height(d);
+        float x = d.side == 0 ? w + 0.1f : d.side == 1 ? -0.1f - W : w / 2f - W / 2f;
+        float y = d.side == 2 ? h + 0.1f : Math.min(1.45f, h - H - 0.1f);
+        if (d.side == 2 && h >= 3) y = h + 0.06f;
+        pose.pushPose();
+        pose.translate(0.5, 0.5, 0.5);
+        pose.mulPose(new Matrix4f(r.getStepX(), r.getStepY(), r.getStepZ(), 0, u.getStepX(), u.getStepY(), u.getStepZ(), 0,
+                n.getStepX(), n.getStepY(), n.getStepZ(), 0, 0, 0, 0, 1));
+        pose.translate(-0.5, -0.5, -0.5);
+        int light = light(be, d.side == 1 ? 0 : w - 1, 1);
+        for (int side = 0; side < 2; side++) {
+            pose.pushPose();
+            if (side == 1) { pose.translate(w / 2f, 0, 0.5f); pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180)); pose.translate(-w / 2f, 0, -0.5f); }
+            pose.translate(x, y, 1.012f);
+            fr.wecraft.rebirth.client.sign.SignPainter.draw(pose, buffers, d, W, H, light);
+            pose.popPose();
+        }
         pose.popPose();
     }
 
@@ -322,6 +367,6 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
 
     @Override
     public AABB getRenderBoundingBox(PressureDoorBlockEntity be) {
-        return be.box().inflate(be.ntm() != null ? 6 : 1);   // les battants des modèles 3D sortent du cadre
+        return be.box().inflate(be.ntm() != null ? 6 : be.plate() != null ? 1.5 : 1);   // battants 3D et plaques sortent du cadre
     }
 }

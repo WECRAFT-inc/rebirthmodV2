@@ -20,6 +20,14 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 public final class NtmDoorRenderer {
     private NtmDoorRenderer() {}
 
+    /** Porte détruite : cadre intact, pièces mobiles figées ouvertes, assombries et légèrement faussées. */
+    public static void renderBroken(NtmDoorData.Decl d, int skin, int w, PoseStack pose, MultiBufferSource buffers, int light) {
+        broken = true;
+        try { render(d, skin, 1f, w, pose, buffers, light); } finally { broken = false; }
+    }
+
+    private static boolean broken;
+
     public static void render(NtmDoorData.Decl d, int skin, float progress, int w, PoseStack pose, MultiBufferSource buffers, int light) {
         ObjModel m = ObjModel.get(d.model());
         if (m.groups.isEmpty()) return;
@@ -29,17 +37,27 @@ public final class NtmDoorRenderer {
         pose.translate(w / 2f, 0, 0.5f);
         pose.mulPose(Axis.YP.rotationDegrees(180f));
         pose.translate(-w / 2f, 0, -0.5f);
+        // copie réduite : on place le modèle comme la porte d'origine, puis on le réduit autour du milieu du bas de la porte
+        NtmDoorData.Decl place = d;
+        if (d.base() != null && NtmDoorData.byId(d.base()) != null) {
+            place = NtmDoorData.byId(d.base());
+            pose.translate(w / 2f, 0, 0.5f);
+            pose.scale(d.scale(), d.scale(), d.scale());
+            pose.translate(-place.w() / 2f, 0, -0.5f);
+        }
         // case centrale NTM (x = 0 du modèle) : colonne -minX
-        pose.translate(0.5f - d.minX(), 0, 0.5f);
-        pose.mulPose(Axis.YP.rotationDegrees(d.yaw()));
-        pose.translate(d.ox(), d.oy(), d.oz());
+        pose.translate(0.5f - place.minX(), 0, 0.5f);
+        pose.mulPose(Axis.YP.rotationDegrees(place.yaw()));
+        pose.translate(place.ox(), place.oy(), place.oz());
+        NtmKeyframes keys = NtmKeyframes.get(d.model());
         for (Map.Entry<String, List<float[][]>> g : m.groups.entrySet()) {
             String tex = d.partTextures().getOrDefault(g.getKey(), skinTex);
             if (tex == null || !shown(d, g.getKey())) continue;
             var vc = buffers.getBuffer(RenderType.entityCutoutNoCull(RebirthMod.id("textures/ntm/doors/" + tex)));
             pose.pushPose();
             List<NtmDoorData.Anim> anims = d.anims().get(g.getKey());
-            if (anims != null) for (NtmDoorData.Anim a : anims) {
+            if (keys.has(g.getKey())) NtmKeyframes.apply(pose, keys.at(g.getKey(), progress));
+            else if (anims != null) for (NtmDoorData.Anim a : anims) {
                 float k = a.progress(progress);
                 if (!a.rotate()) pose.translate(a.x() * k, a.y() * k, a.z() * k);
                 else {
@@ -48,7 +66,14 @@ public final class NtmDoorRenderer {
                     pose.translate(-a.px(), -a.py(), -a.pz());
                 }
             }
-            m.draw(g.getKey(), pose, vc, light, OverlayTexture.NO_OVERLAY);
+            int li = light;
+            if (broken && (anims != null || keys.has(g.getKey()))) {
+                // calciné (lumière très basse) et faussé : petit décalage propre à chaque pièce
+                int hsh = g.getKey().hashCode();
+                pose.translate(((hsh & 7) - 3.5f) * 0.012f, -0.04f - (hsh >>> 3 & 3) * 0.015f, ((hsh >>> 5 & 7) - 3.5f) * 0.01f);
+                li = net.minecraft.client.renderer.LightTexture.pack(1, 2);
+            }
+            m.draw(g.getKey(), pose, vc, li, OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
         pose.popPose();
