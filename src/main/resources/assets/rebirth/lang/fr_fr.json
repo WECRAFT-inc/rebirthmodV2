@@ -803,5 +803,6 @@
   "item.rebirth.glowstick_rouge": "Bâton lumineux rouge",
   "item.rebirth.glowstick_violet": "Bâton lumineux violet",
   "item.rebirth.glowstick_blanc": "Bâton lumineux blanc",
-  "entity.rebirth.glowstick": "Bâton lumineux"
+  "entity.rebirth.glowstick": "Bâton lumineux",
+  "rebirth.configuration.keepShipLoaded": "Garder tout le vaisseau chargé"
 }

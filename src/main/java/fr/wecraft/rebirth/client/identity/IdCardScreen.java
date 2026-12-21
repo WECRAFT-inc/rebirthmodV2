@@ -14,8 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Carte d'identité du registre de bord, façon carte plastifiée : bandeau marine avec l'emblème, fond clair à
- * filigrane concentrique, photo du titulaire tamponnée « VISÉ », nom, numéro, signalement, fonction, statut, code-barres
+ * Carte d'identité du registre de bord, façon carte plastifiée : bandeau marine avec le logo du Meridian, fond clair à
+ * filigrane concentrique, photo du titulaire tamponnée « EMBARQUÉ » par le contrôle d'embarquement, nom, numéro, signalement, fonction, statut, code-barres
  * et ligne lisible par machine.
  */
 public class IdCardScreen extends Screen {
@@ -52,10 +52,8 @@ public class IdCardScreen extends Screen {
         g.fill(0, HEAD, W, HEAD + 10, PAPER);
         g.fillGradient(0, 0, W, HEAD, 0x00000000, 0x30000000);
         g.fill(0, HEAD - 2, W, HEAD, TEAL);
-        // emblème : anneaux
-        Ui.ring(g, 26, 23, 14, 2.2f, TEAL, null);
-        Ui.ring(g, 26, 23, 8.5f, 2f, TEAL, null);
-        Ui.disc(g, 26, 23, 3.2f, TEAL);
+        // emblème du Meridian : le globe et son méridien, percé par la flèche du vaisseau
+        logo(g, 9, 6, 34, TEAL);
         Ui.text(g, "MERIDIAN · REGISTRE DE BORD", 48, 11, 0xFFE4EEF6, Ui.BIG, 0.8f);
         Ui.text(g, "CARTE D'IDENTITÉ — REGISTRE NOMINATIF DE BORD", 48, 28, TEAL, Ui.LABEL, 0.9f);
         Ui.right(g, "RNB", W - 14, 13, 0xFFB7C6D4, Ui.TITLE, 1.5f);
@@ -114,17 +112,32 @@ public class IdCardScreen extends Screen {
 
     private String number() { return String.format(Locale.ROOT, "%06d", t.getInt("number")); }
 
-    /** Tampon « VISÉ » penché, à moitié sur la photo. */
+    public static final ResourceLocation LOGO = ResourceLocation.fromNamespaceAndPath("rebirth", "textures/gui/meridian_logo.png");
+
+    /** Logo du Meridian (blanc sur transparent) teinté de la couleur voulue. */
+    public static void logo(GuiGraphics g, int x, int y, int size, int argb) {
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        g.setColor((argb >> 16 & 255) / 255f, (argb >> 8 & 255) / 255f, (argb & 255) / 255f, (argb >>> 24) / 255f);
+        g.blit(LOGO, x, y, size, size, 0, 0, 256, 256, 256, 256);
+        g.setColor(1, 1, 1, 1);
+    }
+
+    /** Tampon du contrôle d'embarquement, penché, à moitié sur la photo. */
     private void stamp(GuiGraphics g, int cx, int cy) {
         g.pose().pushPose();
         g.pose().translate(cx, cy, 0);
-        g.pose().mulPose(Axis.ZP.rotationDegrees(-16));
-        int c = 0xB82F64C8;
-        Ui.ring(g, 0, 0, 22, 1.6f, c, null);
-        Ui.ring(g, 0, 0, 18.5f, 0.9f, c, null);
-        Ui.rrect(g, -26, -6, 26, 7, 1, 0xD02F64C8);
-        Ui.centered(g, "VISÉ", 0, -3.5f, 0xFFF2F6FF, Ui.SEMI, 1.5f);
-        Ui.centered(g, "MERIDIAN", 0, -15, c, Ui.LABEL, 0.8f);
+        g.pose().mulPose(Axis.ZP.rotationDegrees(-12));
+        int c = 0xC02F64C8, w = 0xFFE9EEF5;
+        Ui.rrect(g, -33, -16, 33, 16, 3, c);
+        Ui.rrect(g, -32, -15, 32, 15, 2, w);
+        Ui.rrect(g, -31, -14, 31, 14, 2, c);
+        g.pose().pushPose();
+        g.pose().scale(0.7f, 0.7f, 1);
+        Ui.centered(g, "CONTRÔLE D'EMBARQUEMENT", 0, -17.5f, w, Ui.LABEL, 0.2f);
+        String d = t.getString("issued");
+        Ui.centered(g, d.isEmpty() ? "PASSERELLE A" : "LE " + d, 0, 9.5f, w, Ui.MONO, 0.8f);
+        g.pose().popPose();
+        Ui.centered(g, "EMBARQUÉ", 0, -4.5f, 0xFFF2F6FF, Ui.SEMI, 1.2f);
         g.pose().popPose();
     }
 

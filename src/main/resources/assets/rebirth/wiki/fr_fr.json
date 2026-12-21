@@ -1749,20 +1749,19 @@
       "title": "Sessions informatiques",
       "item": "rebirth:computer_single",
       "text": [
-        "Les ordinateurs du bord sont des terminaux du serveur du vaisseau : chacun a sa session, protégée par un mot de passe.",
+        "Les ordinateurs du bord sont des terminaux du serveur du vaisseau : chacun a sa session, ouverte par sa puce d'identité.",
         "",
         "# Postes",
         "- Écran simple, double, quadruple, triple, mural, bureaux 2 et 3 places : un seul objet à poser, le poste occupe toute sa place.",
         "",
         "# Session",
-        "- Première connexion : choisir un mot de passe (vous pouvez le laisser vide).",
-        "- Ensuite, le mot de passe est demandé à l'ouverture ; la session reste ouverte 5 minutes sur ce poste.",
+        "- Clic sur un poste : votre session s'ouvre (pas de mot de passe) et reste ouverte 5 minutes sur ce poste.",
         "- « Fermer la session » dans l'ordinateur pour la verrouiller tout de suite.",
         "- Les applications et pages proposées dépendent de votre métier (attribué par la console).",
         "",
         "# Technicien réseau",
-        "- Les techniciens réseau (et informaticiens, administrateurs système) ont l'application « Annuaire réseau » : tous les comptes et leurs mots de passe.",
-        "- Leur clé réseau ouvre la session de n'importe quel joueur sur l'écran de connexion (« Utiliser la clé réseau »)."
+        "- Les techniciens réseau (et informaticiens, administrateurs système) ont l'application « Annuaire réseau » : tous les comptes du serveur.",
+        "- Leur clé réseau ouvre la session de n'importe quel joueur : avec la clé sur soi, un clic sur le poste propose « Ouvrir ma session » ou la liste des comptes."
       ]
     },
     {

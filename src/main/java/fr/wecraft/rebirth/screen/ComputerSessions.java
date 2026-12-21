@@ -27,16 +27,16 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Sessions informatiques du Meridian : chaque membre d'équipage a un compte sur le serveur du vaisseau, protégé par un
- * mot de passe qu'il choisit à sa première connexion. Une session ouverte sur un poste le reste cinq minutes. Les
- * techniciens réseau voient les mots de passe dans l'annuaire réseau ; leur clé réseau ouvre n'importe quelle session.
+ * Sessions informatiques du Meridian : chaque membre d'équipage a un compte sur le serveur du vaisseau, ouvert par sa
+ * puce (pas de mot de passe). Une session ouverte sur un poste le reste cinq minutes. Les techniciens réseau voient les
+ * comptes dans l'annuaire réseau ; leur clé réseau ouvre n'importe quelle session.
  */
 public final class ComputerSessions {
     private ComputerSessions() {}
 
     private static final long KEEP_TICKS = 20 * 60 * 5;
 
-    /** Comptes : identité de bord → (nom, mot de passe, création). */
+    /** Comptes : identité de bord → (nom, champ libre hérité des anciens mots de passe, création). */
     public static final class Accounts extends SavedData {
         final Map<UUID, String[]> map = new LinkedHashMap<>();
 
@@ -100,7 +100,20 @@ public final class ComputerSessions {
             ComputerService.openAs(p, pos, o.as, o.name);
             return;
         }
-        sendLogin(p, pos, "");
+        if (hasKey(p)) { sendLogin(p, pos, ""); return; }
+        openOwn(p, pos);
+    }
+
+    /** Ouvre la session du joueur (compte créé à la première connexion). */
+    static void openOwn(ServerPlayer p, BlockPos pos) {
+        Accounts acc = Accounts.get(p.server);
+        UUID me = me(p);
+        String[] cur = acc.map.get(me);
+        if (cur == null || !cur[0].equals(Identity.shipName(p))) {
+            acc.map.put(me, new String[]{Identity.shipName(p), "", cur != null ? cur[2] : java.time.LocalDate.now().toString()});
+            acc.setDirty();
+        }
+        opened(p, pos, me, Identity.shipName(p), "");
     }
 
     static void sendLogin(ServerPlayer p, BlockPos pos, String msg) {
@@ -108,7 +121,6 @@ public final class ComputerSessions {
         UUID me = me(p);
         JsonObject j = new JsonObject();
         j.addProperty("name", Identity.shipName(p));
-        j.addProperty("hasPw", acc.map.containsKey(me) && !acc.map.get(me)[1].isEmpty());
         j.addProperty("chip", Identity.shipIdentity(p) != null);
         j.addProperty("tech", isNetworkTech(p));
         j.addProperty("msg", msg);
@@ -136,29 +148,7 @@ public final class ComputerSessions {
         String op = o.has("op") ? o.get("op").getAsString() : "";
         UUID me = me(p);
         switch (op) {
-            case "setpw" -> {
-                String pw = o.get("pw").getAsString();
-                if (pw.length() < 4 || pw.length() > 24) { sendLogin(p, pos, "Le mot de passe fait 4 à 24 caractères."); return; }
-                String[] cur = acc.map.get(me);
-                if (cur != null && !cur[1].isEmpty() && !cur[1].equals(o.has("old") ? o.get("old").getAsString() : "")) { sendLogin(p, pos, "Ancien mot de passe incorrect."); return; }
-                acc.map.put(me, new String[]{Identity.shipName(p), pw, cur != null ? cur[2] : java.time.LocalDate.now().toString()});
-                acc.setDirty();
-                opened(p, pos, me, Identity.shipName(p), " (mot de passe enregistré)");
-            }
-            case "login" -> {
-                String user = norm(o.get("user").getAsString()), pw = o.get("pw").getAsString();
-                for (Map.Entry<UUID, String[]> e : acc.map.entrySet()) {
-                    if (!norm(e.getValue()[0]).equals(user)) continue;
-                    if (!e.getValue()[1].isEmpty() && e.getValue()[1].equals(pw)) {
-                        if (!e.getKey().equals(me)) notifyOwner(p.server, e.getKey(), "Votre session a été ouverte sur un autre poste.");
-                        opened(p, pos, e.getKey(), e.getValue()[0], "");
-                        return;
-                    }
-                    break;
-                }
-                p.serverLevel().playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 0.7f, 0.6f);
-                sendLogin(p, pos, "Identifiant ou mot de passe incorrect.");
-            }
+            case "own" -> openOwn(p, pos);
             case "keyLogin" -> {
                 if (!hasKey(p)) { sendLogin(p, pos, "Clé réseau absente."); return; }
                 UUID id = UUID.fromString(o.get("id").getAsString());
@@ -176,7 +166,7 @@ public final class ComputerSessions {
                 JsonArray a = new JsonArray();
                 acc.map.forEach((k, v) -> {
                     JsonObject e = new JsonObject();
-                    e.addProperty("name", v[0]); e.addProperty("pw", v[1]); e.addProperty("since", v[2]);
+                    e.addProperty("name", v[0]); e.addProperty("since", v[2]);
                     a.add(e);
                 });
                 j.add("accounts", a);

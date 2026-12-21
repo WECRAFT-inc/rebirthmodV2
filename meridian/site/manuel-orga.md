@@ -315,7 +315,7 @@ Pavés à code, lecteurs biométriques et lecteurs polyvalents verrouillent une 
 
 ### Sessions informatiques
 
-- Chaque poste (écran simple, double, quadruple, triple, mural, bureaux 2 et 3 places) est un terminal du serveur du vaisseau : on ouvre **sa** session avec son mot de passe (choisi à la première connexion), elle reste ouverte 5 min sur ce poste, « Fermer la session » la verrouille.
+- Chaque poste (écran simple, double, quadruple, triple, mural, bureaux 2 et 3 places) est un terminal du serveur du vaisseau : la puce ouvre **sa** session au clic, sans mot de passe ; elle reste ouverte 5 min sur ce poste, « Fermer la session » la verrouille.
 - Ce qui est proposé dans l'ordinateur dépend du métier attribué par la console.
 - **Techniciens réseau** (et informaticiens, administrateurs système) : application « Annuaire réseau » (comptes et mots de passe) ; leur **clé réseau** ouvre la session de n'importe qui.
 

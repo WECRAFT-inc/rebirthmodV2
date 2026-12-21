@@ -67,6 +67,7 @@ public class RebirthClient {
             }
         });
         modBus.addListener(RebirthClient::registerSkies);
+        modBus.addListener(HyperspacePortal::registerShaders);
         modBus.addListener(RebirthClient::registerFluidRendering);
         fr.wecraft.rebirth.client.weapon.ClientGuns.init(modBus);
         UpdateClient.init(modBus);

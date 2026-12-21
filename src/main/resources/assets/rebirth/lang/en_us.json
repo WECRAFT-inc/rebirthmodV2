@@ -803,5 +803,6 @@
   "item.rebirth.glowstick_rouge": "Glow stick rouge",
   "item.rebirth.glowstick_violet": "Glow stick violet",
   "item.rebirth.glowstick_blanc": "Glow stick blanc",
-  "entity.rebirth.glowstick": "Glow stick"
+  "entity.rebirth.glowstick": "Glow stick",
+  "rebirth.configuration.keepShipLoaded": "Garder tout le vaisseau chargé"
 }

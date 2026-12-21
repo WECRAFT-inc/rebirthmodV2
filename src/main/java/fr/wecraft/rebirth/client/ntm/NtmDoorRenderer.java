@@ -35,7 +35,7 @@ public final class NtmDoorRenderer {
         pose.translate(d.ox(), d.oy(), d.oz());
         for (Map.Entry<String, List<float[][]>> g : m.groups.entrySet()) {
             String tex = d.partTextures().getOrDefault(g.getKey(), skinTex);
-            if (tex == null) continue;
+            if (tex == null || !shown(d, g.getKey())) continue;
             var vc = buffers.getBuffer(RenderType.entityCutoutNoCull(RebirthMod.id("textures/ntm/doors/" + tex)));
             pose.pushPose();
             List<NtmDoorData.Anim> anims = d.anims().get(g.getKey());
@@ -52,5 +52,10 @@ public final class NtmDoorRenderer {
             pose.popPose();
         }
         pose.popPose();
+    }
+
+    /** Le panneau coulissant 1×2 réutilise le modèle de la porte double : seul son battant mobile est dessiné. */
+    static boolean shown(NtmDoorData.Decl d, String group) {
+        return !d.id().equals("qe_sliding_panel") || group.equals("Right");
     }
 }
