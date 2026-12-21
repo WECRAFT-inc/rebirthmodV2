@@ -126,6 +126,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> KEYPAD = ITEMS.registerSimpleBlockItem("keypad", ModBlocks.KEYPAD);
     public static final DeferredItem<BlockItem> SHIP_SIGN = ITEMS.registerSimpleBlockItem("ship_sign", ModBlocks.SHIP_SIGN);
     public static final DeferredItem<BlockItem> MEMORIAL_PLAQUE = ITEMS.registerSimpleBlockItem("memorial_plaque", ModBlocks.MEMORIAL_PLAQUE);
+    public static final DeferredItem<fr.wecraft.rebirth.restraint.HandcuffsItem> HANDCUFFS = ITEMS.registerItem("handcuffs", fr.wecraft.rebirth.restraint.HandcuffsItem::new);
+    public static final DeferredItem<fr.wecraft.rebirth.restraint.HandcuffKeyItem> HANDCUFF_KEY = ITEMS.registerItem("handcuff_key", fr.wecraft.rebirth.restraint.HandcuffKeyItem::new);
     public static final DeferredItem<fr.wecraft.rebirth.sign.DoorPlateItem> DOOR_PLATE = ITEMS.registerItem("door_plate", fr.wecraft.rebirth.sign.DoorPlateItem::new);
     public static final DeferredItem<BlockItem> BIOMETRIC_READER = ITEMS.registerSimpleBlockItem("biometric_reader", ModBlocks.BIOMETRIC_READER);
     public static final DeferredItem<BlockItem> MULTI_READER = ITEMS.registerSimpleBlockItem("multi_reader", ModBlocks.MULTI_READER);

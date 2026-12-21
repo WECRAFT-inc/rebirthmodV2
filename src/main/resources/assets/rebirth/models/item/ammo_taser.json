@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "rebirth:item/ammo_cell"
+    "layer0": "rebirth:item/ammo_taser"
   }
 }

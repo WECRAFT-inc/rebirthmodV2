@@ -59,6 +59,10 @@ public final class Uniforms {
         return new Sync(o.toString());
     }
 
+    /** Uniforme et grade d'un joueur (t, k, n, c, g, nm), tels que transmis par la console ; null s'il n'en a pas. */
+    @javax.annotation.Nullable
+    public static JsonObject spec(java.util.UUID player) { return SPECS.get(player.toString()); }
+
     public static void broadcast(MinecraftServer server) { PacketDistributor.sendToAllPlayers(payload(server)); }
 
     @SubscribeEvent

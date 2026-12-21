@@ -69,7 +69,7 @@ public final class Weapons {
     /* ------------------------------------------------------------ tir */
     public static void fire(ServerPlayer p) {
         ItemStack st = p.getItemInHand(InteractionHand.MAIN_HAND);
-        if (!(st.getItem() instanceof GunItem gi) || p.isSpectator()) return;
+        if (!(st.getItem() instanceof GunItem gi) || p.isSpectator() || fr.wecraft.rebirth.restraint.Restraint.restrained(p)) return;
         Guns.Gun g = gi.gun;
         ServerLevel level = p.serverLevel();
         long now = level.getGameTime();
@@ -99,10 +99,26 @@ public final class Weapons {
             trace(level, p, eye, dir, g.range(), ammo, per, hits);
         }
         DamageSource src = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BULLET), p, p);
+        boolean taser = g.id().equals("taser");
         for (Map.Entry<LivingEntity, Float> e : hits.entrySet()) {
             LivingEntity t = e.getKey();
             t.invulnerableTime = 0;
             t.hurt(src, e.getValue());
+            if (taser) {
+                // dards : décharge visible le long des fils, puis la cible tombe, paralysée
+                Vec3 to = t.getBoundingBox().getCenter(), from = eye.add(look.scale(0.8));
+                for (int k = 1; k <= 12; k++) {
+                    Vec3 q = from.add(to.subtract(from).scale(k / 12.0));
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK, q.x, q.y, q.z, 1, 0.02, 0.02, 0.02, 0.0);
+                }
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, to.x, to.y, to.z, 14, 0.25, 0.4, 0.25, 0.2);
+                int ticks = fr.wecraft.rebirth.RebirthConfig.TASER_STUN_SECONDS.get() * 20;
+                if (t instanceof ServerPlayer tp) fr.wecraft.rebirth.restraint.Restraint.stun(tp, ticks);
+                else {
+                    t.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, ticks, 9, false, false));
+                    t.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, ticks, 4, false, false));
+                }
+            }
         }
         // bouche du canon : éclair et fumée, son
         Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();

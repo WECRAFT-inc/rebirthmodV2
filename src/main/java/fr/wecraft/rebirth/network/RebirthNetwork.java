@@ -24,6 +24,9 @@ public final class RebirthNetwork {
         registrar.playToClient(fr.wecraft.rebirth.chip.ChipPayloads.Path.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.Path.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.chipPath(p)));
         registrar.playToServer(fr.wecraft.rebirth.chip.ChipPayloads.Action.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.Action.CODEC,
                 (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.chip.ChipService.onAction(sp, p.json()); }));
+        registrar.playToClient(fr.wecraft.rebirth.restraint.RestraintPayloads.State.TYPE, fr.wecraft.rebirth.restraint.RestraintPayloads.State.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.restraint(p)));
+        registrar.playToServer(fr.wecraft.rebirth.restraint.RestraintPayloads.UseKey.TYPE, fr.wecraft.rebirth.restraint.RestraintPayloads.UseKey.CODEC,
+                (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.restraint.Restraint.useKey(sp); }));
         registrar.playToClient(EnvironmentPayload.TYPE, EnvironmentPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientEnvironment.update(payload)));
         registrar.playToClient(GravityZonesPayload.TYPE, GravityZonesPayload.CODEC,
@@ -143,6 +146,7 @@ public final class RebirthNetwork {
 
     /** Appels vers le client, isolés pour ne jamais charger de classe client sur un serveur dédié. */
     private static final class ClientHooks {
+        static void restraint(fr.wecraft.rebirth.restraint.RestraintPayloads.State p) { fr.wecraft.rebirth.client.ClientRestraint.update(p); }
         static void securityOpen(fr.wecraft.rebirth.security.SecurityPayloads.Open p) { fr.wecraft.rebirth.client.security.ClientSecurity.open(p); }
         static void suitState(fr.wecraft.rebirth.suit.SuitPayloads.State p) { fr.wecraft.rebirth.client.ClientSuit.state(p); }
         static void shipPose(fr.wecraft.rebirth.nav.ShipPosePayload p) { fr.wecraft.rebirth.client.ClientShipPose.update(p); }

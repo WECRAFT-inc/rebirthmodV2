@@ -60,7 +60,7 @@ public final class SafelineRenderer {
      * Câble tressé : tube à 6 pans, rayures jaunes et noires en hélice (aspect de corde tressée), chaînette
      * naturelle quand il n'est pas tendu, ombré selon l'orientation de chaque pan.
      */
-    private static void drawCable(Matrix4f m, VertexConsumer vc, ClientLevel level, Vec3 a, Vec3 b) {
+    static void drawCable(Matrix4f m, VertexConsumer vc, ClientLevel level, Vec3 a, Vec3 b) {
         Vec3 d = b.subtract(a);
         double len = d.length();
         if (len < 1e-3) return;

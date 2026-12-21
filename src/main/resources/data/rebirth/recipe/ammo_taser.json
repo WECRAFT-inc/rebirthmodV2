@@ -11,14 +11,14 @@
       "item": "minecraft:redstone"
     },
     "G": {
-      "item": "minecraft:glowstone_dust"
+      "item": "minecraft:string"
     },
     "C": {
       "item": "minecraft:copper_ingot"
     }
   },
   "result": {
-    "id": "rebirth:ammo_cell",
-    "count": 8
+    "id": "rebirth:ammo_taser",
+    "count": 4
   }
 }

@@ -16,11 +16,11 @@
       "item": "rebirth:gun_frame"
     },
     "C": {
-      "item": "minecraft:amethyst_shard"
+      "item": "minecraft:copper_ingot"
     }
   },
   "result": {
-    "id": "rebirth:eclat",
+    "id": "rebirth:taser",
     "count": 1
   }
 }

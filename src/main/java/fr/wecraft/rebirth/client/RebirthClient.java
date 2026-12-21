@@ -163,6 +163,7 @@ public class RebirthClient {
             fr.wecraft.rebirth.client.uniform.ClientUniforms.clear();
         });
         SafelineRenderer.init();
+        ClientRestraint.init();
         fr.wecraft.rebirth.client.damage.ClientPanels.init();
         fr.wecraft.rebirth.client.damage.ClientScorch.init();
         PlanetRenderer.init();

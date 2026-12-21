@@ -220,6 +220,8 @@ public final class ModCreativeTabs {
                     out.accept(st);
                 }
                 for (var a : fr.wecraft.rebirth.weapon.WeaponItems.AMMO.values()) out.accept(a.get());
+                out.accept(ModItems.HANDCUFFS.get());
+                out.accept(ModItems.HANDCUFF_KEY.get());
                 for (var p : fr.wecraft.rebirth.weapon.WeaponItems.PARTS.values()) out.accept(p.get());
                 out.accept(fr.wecraft.rebirth.weapon.WeaponItems.SECURITY_GATE.get());
             })

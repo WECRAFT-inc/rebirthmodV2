@@ -4,8 +4,8 @@
   64
  ],
  "textures": {
-  "0": "rebirth:item/gun/eclat",
-  "particle": "rebirth:item/gun/eclat"
+  "0": "rebirth:item/gun/taser",
+  "particle": "rebirth:item/gun/taser"
  },
  "elements": [
   {

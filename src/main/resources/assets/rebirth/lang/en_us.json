@@ -549,8 +549,6 @@
   "painting.rebirth.service_travaux_1.author": "Alterra · communications",
   "painting.rebirth.service_travaux_2.title": "Écusson Works & extraction · 2×2",
   "painting.rebirth.service_travaux_2.author": "Alterra · communications",
-  "item.rebirth.eclat": "LX-2 \"Eclat\" energy pistol",
-  "item.rebirth.ammo_cell": "Energy cell",
   "subtitles.rebirth.gun.blaster": "Energy weapon fires",
   "block.rebirth.transfer_grille": "Air transfer grille",
   "block.rebirth.morgue": "Morgue drawers",
@@ -807,5 +805,12 @@
   "rebirth.configuration.keepShipLoaded": "Garder tout le vaisseau chargé",
   "block.rebirth.ship_sign": "Panneau de bord",
   "block.rebirth.memorial_plaque": "Plaque mémorielle",
-  "item.rebirth.door_plate": "Plaque de porte"
+  "item.rebirth.door_plate": "Plaque de porte",
+  "rebirth.configuration.restraint": "Taser et menottes",
+  "rebirth.configuration.taserStunSeconds": "Paralysie du taser (s)",
+  "rebirth.configuration.handcuffBreakSeconds": "Frappe pour forcer des menottes (s)",
+  "item.rebirth.taser": "Taser T-4 « Torpeur »",
+  "item.rebirth.ammo_taser": "Cartouche de taser",
+  "item.rebirth.handcuffs": "Menottes",
+  "item.rebirth.handcuff_key": "Clé de menottes"
 }

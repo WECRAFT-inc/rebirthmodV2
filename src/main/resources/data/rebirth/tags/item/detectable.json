@@ -23,7 +23,7 @@
     "minecraft:crossbow",
     "minecraft:trident",
     "minecraft:mace",
-    "rebirth:eclat",
-    "rebirth:ammo_cell"
+    "rebirth:taser",
+    "rebirth:ammo_taser"
   ]
 }

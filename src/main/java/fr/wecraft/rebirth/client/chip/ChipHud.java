@@ -20,7 +20,8 @@ public class ChipHud implements LayeredDraw.Layer {
     @Override
     public void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui || !ClientChip.overlay() || mc.screen instanceof ChipScreen) return;
+        if (mc.player == null || mc.options.hideGui || mc.screen instanceof ChipScreen) return;
+        if (!ClientChip.overlay()) { indicator(g, mc); return; }
         float time = (mc.player.tickCount + delta.getGameTimeDeltaPartialTick(false)) / 20f;
         int x = g.guiWidth() - W - 8, y = 8;
         if (!ChipCams.pinned.isEmpty()) {
@@ -49,6 +50,9 @@ public class ChipHud implements LayeredDraw.Layer {
             bar(g, x + 6, y + 44, W - 12, 3, c.onDuty() ? 1 - c.frac() : 0, c.onDuty() ? (c.frac() > 0.9f ? AMB : CY) : FAINT);
         }
         y += h + 5;
+        // ---- atmosphère (widget)
+        int ah = fr.wecraft.rebirth.client.EnvironmentHud.widget(g, x, y, W);
+        if (ah > 0) y += ah + 5;
         if (!chip) { hints(g, x, y); return; }
 
         // ---- mobilisations
@@ -103,6 +107,21 @@ public class ChipHud implements LayeredDraw.Layer {
         y = channel(g, x, y, "Canal général", ClientChip.arr("general"), 2);
         if (ChipData.bool(me, "crew")) y = channel(g, x, y, "Canal équipage", ClientChip.arr("crew"), 2);
         hints(g, x, y);
+    }
+
+    /** Surimpression masquée : un petit voyant dit l'état de la puce, l'alerte d'air éventuelle, et comment l'ouvrir. */
+    private static void indicator(GuiGraphics g, Minecraft mc) {
+        boolean chip = ChipData.bool(ClientChip.data, "chip");
+        int a = fr.wecraft.rebirth.client.EnvironmentHud.alert();
+        boolean calls = !ClientChip.arr("calls").isEmpty() || !ClientChip.arr("mob").isEmpty();
+        float t = mc.player.tickCount / 20f;
+        int col = a == 2 ? ((int) (t * 3) % 2 == 0 ? RED : 0xFFB02020) : a == 1 || calls ? AMB : chip ? CY : FAINT;
+        String s = (chip ? "Puce" : "Aucune puce") + (a == 2 ? " · AIR DANGEREUX" : a == 1 ? " · air à surveiller" : "") + (calls ? " · appel / alerte" : "")
+                + "   [" + key(ClientChip.OVERLAY_KEY) + "] afficher";
+        int w = smallWidth(s) + 26, x = g.guiWidth() - w - 6, y = 6;
+        panel(g, x, y, w, 14, col);
+        icon(g, Icon.CHIP, x + 5, y + 3, col);
+        small(g, s, x + 18, y + 4, col == FAINT ? MUTED : TXT);
     }
 
     private static void hints(GuiGraphics g, int x, int y) {

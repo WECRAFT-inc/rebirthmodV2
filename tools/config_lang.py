@@ -43,7 +43,7 @@ L = {
 "shortFireChance": "Risque d'incendie au court-circuit", "hullCracksPerHour": "Fissures de coque (/h)", "pipeLeaksPerHour": "Fuites de tuyaux (/h)",
 "exteriorFaultsPerHour": "Avaries extérieures (/h)", "structCrackIntervalSeconds": "Intervalle des fissures (s)", "minDeltaKPa": "Écart de pression minimal (kPa)",
 "halfLifeSeconds": "Demi-vie (s)", "maxSpeed": "Vitesse max", "affectsCreative": "S'applique en créatif", "safelineLength": "Longueur de la SAFELINE",
-"spaceDimension": "Dimension de l'espace", "keepShipLoaded": "Garder tout le vaisseau chargé", "antimatterTankCapacityG": "Réservoir d'antimatière (g)", "antimatterCapsuleG": "Capsule d'antimatière (g)",
+"spaceDimension": "Dimension de l'espace", "keepShipLoaded": "Garder tout le vaisseau chargé", "restraint": "Taser et menottes", "taserStunSeconds": "Paralysie du taser (s)", "handcuffBreakSeconds": "Frappe pour forcer des menottes (s)", "antimatterTankCapacityG": "Réservoir d'antimatière (g)", "antimatterCapsuleG": "Capsule d'antimatière (g)",
 "rethiumSeconds": "Protection du Rethium (s)", "planetArrivalY": "Altitude d'arrivée sur planète", "joulesPerFE": "Joules par FE",
 }
 for f, title in (("fr_fr", None), ("en_us", None)):
