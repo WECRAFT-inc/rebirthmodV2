@@ -23,7 +23,7 @@ public final class ShipChunkLoader {
 
     /** Niveau 31 (distance 2) : entités et blocs à tic, comme un chunk forcé. */
     private static final TicketType<ChunkPos> SHIP = TicketType.create(RebirthMod.MODID + ":ship", Comparator.comparingLong(ChunkPos::toLong));
-    private static final int MAX_CHUNKS = 6000;
+    private static final int MAX_CHUNKS = 2500;
     private static final Set<Long> held = new HashSet<>();
     private static ServerLevel heldIn;
 
@@ -31,7 +31,13 @@ public final class ShipChunkLoader {
         if (heldIn != null && heldIn.getServer() != srv) reset();       // nouveau monde : les anciens tickets n'existent plus
         if (srv.getTickCount() % 200 != 37) return;
         ServerLevel space = Navigation.spaceLevel(srv);
-        AABB z = RebirthConfig.KEEP_SHIP_LOADED.get() && space != null ? fr.wecraft.rebirth.shield.ForceField.hull(srv) : null;
+        // seulement une zone connue du vaisseau (calée sur le schematic, ou réglée par commande) : jamais la zone par
+        // défaut, qui ferait charger (et générer) des milliers de chunks vides
+        AABB z = null;
+        if (RebirthConfig.KEEP_SHIP_LOADED.get() && space != null) {
+            if (fr.wecraft.rebirth.nav.ShipMotion.zoneIsSet()) z = fr.wecraft.rebirth.nav.ShipMotion.zone(srv);
+            else z = fr.wecraft.rebirth.ship.ShipPlacement.box(srv);
+        }
         Set<Long> want = new HashSet<>();
         if (z != null) {
             int x0 = ((int) Math.floor(z.minX)) >> 4, x1 = ((int) Math.floor(z.maxX)) >> 4, z0 = ((int) Math.floor(z.minZ)) >> 4, z1 = ((int) Math.floor(z.maxZ)) >> 4;
