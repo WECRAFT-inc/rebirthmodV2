@@ -41,6 +41,10 @@ public class PowerPanelScreen extends MeridianPanel {
             y += 24;
         }
         button("Fermer", px + pw - 70, py + ph - 26, 60, Style.GHOST, this::onClose);
+        button("Tous les systèmes", px + 10, py + ph - 26, 110, Style.SOLID, () -> {
+            com.google.gson.JsonObject o = new com.google.gson.JsonObject(); o.addProperty("op", "sys.open");
+            fr.wecraft.rebirth.client.security.ClientSecurity.send(pos(), o);
+        });
     }
 
     @Override

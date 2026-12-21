@@ -176,6 +176,7 @@ public final class SecurityService {
         try { o = JsonParser.parseString(a.json()).getAsJsonObject(); } catch (Exception e) { return; }
         String op = o.has("op") ? o.get("op").getAsString() : "";
         if (op.equals("hack")) { LockHack.finish(p, a.pos(), o.has("ok") && o.get("ok").getAsBoolean()); return; }
+        if (op.startsWith("sys.")) { fr.wecraft.rebirth.power.SystemsBoard.handle(p, a.pos(), o); return; }
         if (op.startsWith("sign.")) { fr.wecraft.rebirth.sign.SignService.handle(p, a.pos(), o); return; }
         if (op.startsWith("session.")) { o.addProperty("op", op.substring(8)); fr.wecraft.rebirth.screen.ComputerSessions.handle(p, a.pos(), o); return; }
         Lockable dev = at(p.serverLevel(), a.pos());

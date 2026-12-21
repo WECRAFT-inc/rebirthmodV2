@@ -123,6 +123,14 @@ public final class PowerGrid extends SavedData {
         return null;
     }
     public double production() { return production; }
+    /** Plombs de pont, dans l'ordre des ponts. */
+    public List<Breaker> deckBreakers() {
+        List<Breaker> l = new ArrayList<>();
+        for (Breaker b : new ArrayList<>(breakers.values())) if (b.id.startsWith("deck:")) l.add(b);
+        l.sort(java.util.Comparator.comparing(b -> b.id));
+        return l;
+    }
+    public String breakerLabel(Breaker b) { return label(b); }
     public double demandW() { return demand; }
     public double batteryStored() { return batteryStored; }
     public double batteryCapacity() { return batteryCapacity; }
