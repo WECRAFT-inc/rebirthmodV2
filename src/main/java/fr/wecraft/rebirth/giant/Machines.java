@@ -31,6 +31,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import fr.wecraft.rebirth.atmosphere.ShipStores;
+import fr.wecraft.rebirth.damage.Damage;
 
 /**
  * Les machines centrales : quelques grosses installations qui font vivre tout le vaisseau. Elles ne sont plus reliées
@@ -81,13 +82,13 @@ public final class Machines {
         boolean fuel() { return level != null && level.getServer() != null && ShipStores.get(level.getServer()).h2 > 0.5; }
         @Override protected void serverTick(ServerLevel level) {
             if (h2.gas().get(Substance.H2) > 0) { ShipStores.get(level.getServer()).put(Substance.H2, h2.gas().get(Substance.H2)); h2.gas().clear(); }
-            boolean on = fuel() && throttle > 0.01 && !fr.wecraft.rebirth.damage.Damage.get(level.getServer()).broken(level, worldPosition);
+            boolean on = fuel() && throttle > 0.01 && !Damage.get(level.getServer()).broken(level, worldPosition);
             spool = Math.max(0, Math.min(1, spool + (on ? 1.0 / 400 : -1.0 / 200)));
             if (ticks % 20 == 0) {
                 Thermal.addJoules(level, worldPosition, intensity * rated() * (throttle > 1 ? 0.08 : 0.03));
                 // surrégime : le confinement magnétique peut lâcher
                 if (throttle > 1.0 && spool > 0.9 && level.random.nextDouble() < (throttle - 1.0) * RebirthConfig.FUSION_OVERDRIVE_FAULTS_PER_HOUR.get() * 5 / 3600.0)
-                    fr.wecraft.rebirth.damage.Damage.get(level.getServer()).inflict(level, worldPosition, fr.wecraft.rebirth.damage.Damage.Kind.BURNT, "perte de confinement en surrégime");
+                    Damage.get(level.getServer()).inflict(level, worldPosition, Damage.Kind.BURNT, "perte de confinement en surrégime");
             }
         }
         @Override public double powerOffer() { return fuel() ? rated() * spool * throttle : 0; }
@@ -189,7 +190,7 @@ public final class Machines {
             }
             double mol = rate() / 20.0;
             if (fr.wecraft.rebirth.atmosphere.O2Boost.machineBoosted(worldPosition, level.getGameTime())) mol *= 2;
-            boolean can = water.getFluidAmount() > mol * 18 + 1 && st.space(Substance.O2) > mol && !fr.wecraft.rebirth.damage.Damage.get(level.getServer()).broken(level, worldPosition);
+            boolean can = water.getFluidAmount() > mol * 18 + 1 && st.space(Substance.O2) > mol && !Damage.get(level.getServer()).broken(level, worldPosition);
             want = can ? mol * 20 * Chemistry.ELECTROLYSIS_KJ * 1000 : 2000;
             double fr = PowerGrid.get(level.getServer()).fraction(level, worldPosition);
             double done = can ? mol * fr : 0;
@@ -266,7 +267,7 @@ public final class Machines {
             ShipStores st = ShipStores.get(level.getServer());
             served = st.ventilatedRooms().size();
             double fr = PowerGrid.get(level.getServer()).fraction(level, worldPosition);
-            boolean broken = fr.wecraft.rebirth.damage.Damage.get(level.getServer()).broken(level, worldPosition);
+            boolean broken = Damage.maybe() != null && Damage.maybe().broken(level, worldPosition);
             double budget = filterOk() && !broken ? cap() * fr : 0;
             double removed = st.scrub(budget);
             want = 8000 + (removed > 0 ? cap() * 45_000 : 0);
