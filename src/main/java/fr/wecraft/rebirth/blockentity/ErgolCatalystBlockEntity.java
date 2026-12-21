@@ -97,6 +97,14 @@ public class ErgolCatalystBlockEntity extends GasMachineBlockEntity {
 
     @Override
     protected boolean tickServer(ServerLevel level) {
+        // méthane et oxygène liquéfiés à partir des réserves centrales (plus de condenseur ni de tuyaux)
+        if (level.getGameTime() % 20 == 0) {
+            var st = fr.wecraft.rebirth.atmosphere.ShipStores.get(level.getServer());
+            int mb = Math.min(lch4.getSpace(), 200);
+            if (mb > 0) { double mol = st.take(Substance.CH4, mb * Substance.CH4.molesPerMb()); lch4.fill(ModFluids.LIQUID_METHANE.stack((int) Math.floor(mol / Substance.CH4.molesPerMb())), IFluidHandler.FluidAction.EXECUTE); }
+            mb = Math.min(lox.getSpace(), 400);
+            if (mb > 0 && st.o2 > 2000) { double mol = st.take(Substance.O2, mb * Substance.O2.molesPerMb()); lox.fill(ModFluids.LIQUID_OXYGEN.stack((int) Math.floor(mol / Substance.O2.molesPerMb())), IFluidHandler.FluidAction.EXECUTE); }
+        }
         double ch4Mol = RebirthConfig.ERGOL_CH4_MOL_PER_SECOND.get() / 20.0;
         double ch4Mb = ch4Mol / Substance.CH4.molesPerMb();
         double o2Mb = 2 * ch4Mol / Substance.O2.molesPerMb();

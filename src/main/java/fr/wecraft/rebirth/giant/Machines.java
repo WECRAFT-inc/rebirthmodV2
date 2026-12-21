@@ -30,8 +30,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import fr.wecraft.rebirth.atmosphere.ShipStores;
 
-/** Les machines centrales : quelques grosses installations qui font vivre tout le vaisseau. */
+/**
+ * Les machines centrales : quelques grosses installations qui font vivre tout le vaisseau. Elles ne sont plus reliées
+ * par des tuyaux : toutes puisent et versent dans les réserves centrales ({@link ShipStores}).
+ */
 public final class Machines {
     private Machines() {}
 
@@ -55,45 +59,61 @@ public final class Machines {
 
     /* ===================================================================== Réacteur à fusion */
     /**
-     * Réacteur à fusion « Prométhée » : brûle l'hydrogène (le deutérium qu'il contient) dans un tore magnétique.
-     * Jusqu'à 1,5 MW ; ~0,6 mol/s d'H₂ à pleine puissance. Démarrage : 20 s de montée en régime.
+     * Réacteur à fusion « Prométhée » : brûle le deutérium de la réserve d'hydrogène dans un tore magnétique.
+     * Puissance réglable de 0 à 120 % (au-delà de 100 % : plus de chaleur et risque de perte de confinement).
+     * Démarrage : 20 s de montée en régime.
      */
     public static class Fusion extends GiantCoreBlockEntity {
-        final Holders.Buffer h2 = buffer(this, 4.0);
+        final Holders.Buffer h2 = buffer(this, 4.0);   // ancien tampon (anciennes sauvegardes) : reversé dans la réserve
         double spool; // 0..1
+        /** Consigne de puissance (0..1,2). */
+        double throttle = 1.0;
+        public double throttle() { return throttle; }
+        public void setThrottle(double t) { throttle = Math.max(0, Math.min(1.2, t)); setChanged(); }
+        public double spool() { return spool; }
 
         public Fusion(BlockPos p, BlockState s) { super(ModBlockEntities.FUSION_REACTOR.get(), p, s); }
         @Override public GiantSpec spec() { return FUSION; }
         static double rated() { return RebirthConfig.FUSION_RATED_W.get(); }
         static double molPerJ() { return 1.0 / 2.5e6; }
 
-        @Nullable @Override
-        public GasHolder gasPort(int lx, int ly, int lz, Direction side) {
-            return ly == 0 && lz == -2 && ((lx == -2 && side == Direction.WEST) || (lx == 2 && side == Direction.EAST)) ? h2 : null;
-        }
 
+        boolean fuel() { return level != null && level.getServer() != null && ShipStores.get(level.getServer()).h2 > 0.5; }
         @Override protected void serverTick(ServerLevel level) {
-            boolean fuel = h2.gas().get(Substance.H2) > 0.05;
-            spool = Math.max(0, Math.min(1, spool + (fuel ? 1.0 / 400 : -1.0 / 200)));
-            if (ticks % 20 == 0) Thermal.addJoules(level, worldPosition, intensity * rated() * 0.03);
+            if (h2.gas().get(Substance.H2) > 0) { ShipStores.get(level.getServer()).put(Substance.H2, h2.gas().get(Substance.H2)); h2.gas().clear(); }
+            boolean on = fuel() && throttle > 0.01 && !fr.wecraft.rebirth.damage.Damage.get(level.getServer()).broken(level, worldPosition);
+            spool = Math.max(0, Math.min(1, spool + (on ? 1.0 / 400 : -1.0 / 200)));
+            if (ticks % 20 == 0) {
+                Thermal.addJoules(level, worldPosition, intensity * rated() * (throttle > 1 ? 0.08 : 0.03));
+                // surrégime : le confinement magnétique peut lâcher
+                if (throttle > 1.0 && spool > 0.9 && level.random.nextDouble() < (throttle - 1.0) * RebirthConfig.FUSION_OVERDRIVE_FAULTS_PER_HOUR.get() * 5 / 3600.0)
+                    fr.wecraft.rebirth.damage.Damage.get(level.getServer()).inflict(level, worldPosition, fr.wecraft.rebirth.damage.Damage.Kind.BURNT, "perte de confinement en surrégime");
+            }
         }
-        @Override public double powerOffer() { return h2.gas().get(Substance.H2) > 0.05 ? rated() * spool : 0; }
+        @Override public double powerOffer() { return fuel() ? rated() * spool * throttle : 0; }
         @Override public void powerResult(double fr, double producedW, double b) {
             double mol = producedW * 0.5 * molPerJ();
-            h2.gas().add(Substance.H2, -Math.min(mol, h2.gas().get(Substance.H2)));
+            if (level != null && level.getServer() != null) ShipStores.get(level.getServer()).take(Substance.H2, mol);
             intensity = (float) (producedW / rated());
             running = spool > 0.05;
         }
         @Override protected float spinSpeed() { return 9f; }
         @Override public String runSound() { return "giant.fusion"; }
         @Override protected void info(List<Component> l) {
-            l.add(Component.literal(f("Régime %.0f %% · production %s / %s", spool * 100, w(intensity * rated()), w(rated()))));
-            l.add(Component.literal(f("H₂ en entrée : %.1f mol (%.0f kPa)", h2.gas().get(Substance.H2), kPa(h2, Substance.H2))).withStyle(ChatFormatting.GRAY));
-            l.add(Component.literal("Ports H₂ : bas de chaque flanc, au milieu.").withStyle(ChatFormatting.DARK_GRAY));
+            l.add(Component.literal(f("Consigne %.0f %% · régime %.0f %% · production %s / %s", throttle * 100, spool * 100, w(intensity * rated()), w(rated() * throttle))));
+            double st = level != null && level.getServer() != null ? ShipStores.get(level.getServer()).h2 : 0;
+            l.add(Component.literal(f("Deutérium (réserve d'H₂) : %.0f mol", st)).withStyle(st < 100 ? ChatFormatting.RED : ChatFormatting.GRAY));
+            l.add(Component.literal("Consigne : tableau électrique, console ou /rebirth reacteur <0-120>.").withStyle(ChatFormatting.DARK_GRAY));
         }
-        @Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); saveBuf(t, "h2", h2); t.putDouble("spool", spool); }
-        @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) { super.loadAdditional(t, r); loadBuf(t, "h2", h2); spool = t.getDouble("spool"); }
-        @Override public void onLoad() { super.onLoad(); if (level instanceof ServerLevel sl) PowerGrid.get(sl.getServer()).addSource(sl, worldPosition); }
+        @Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); saveBuf(t, "h2", h2); t.putDouble("spool", spool); t.putDouble("throttle", throttle); }
+        @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) { super.loadAdditional(t, r); loadBuf(t, "h2", h2); spool = t.getDouble("spool"); throttle = t.contains("throttle") ? t.getDouble("throttle") : 1.0; }
+        /** Réacteurs chargés (consigne de puissance depuis le tableau, la console ou une commande). */
+        public static final java.util.Set<Fusion> LOADED = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+        @Override public void onLoad() { super.onLoad(); if (level instanceof ServerLevel sl) { PowerGrid.get(sl.getServer()).addSource(sl, worldPosition); LOADED.add(this); } }
+        @Override public void setRemoved() { super.setRemoved(); LOADED.remove(this); }
+        /** Consigne commune à tous les réacteurs. */
+        public static void setAll(double t) { for (Fusion f : new java.util.ArrayList<>(LOADED)) if (!f.isRemoved()) f.setThrottle(t); }
+        public static double current() { for (Fusion f : LOADED) if (!f.isRemoved()) return f.throttle; return 1.0; }
     }
 
     /* ===================================================================== Pile à combustible */
@@ -103,23 +123,18 @@ public final class Machines {
         public FuelCell(BlockPos p, BlockState s) { super(ModBlockEntities.FUEL_CELL.get(), p, s); }
         @Override public GiantSpec spec() { return FUEL_CELL; }
         static final double RATED = 250_000, J_PER_MOL = 140_000;
-        @Nullable @Override public GasHolder gasPort(int lx, int ly, int lz, Direction side) {
-            if (ly != 0 || lz != -1) return null;
-            return lx == -1 && side == Direction.WEST ? h2 : lx == 1 && side == Direction.EAST ? o2 : null;
-        }
+        ShipStores st() { return ShipStores.get(level.getServer()); }
         @Override protected void serverTick(ServerLevel level) { if (ticks % 20 == 0) Thermal.addJoules(level, worldPosition, intensity * RATED * 0.4); }
         @Override public int powerPriority() { return 1; }
-        @Override public double powerOffer() { return h2.gas().get(Substance.H2) > 0.05 && o2.gas().get(Substance.O2) > 0.03 ? RATED : 0; }
+        @Override public double powerOffer() { return level != null && level.getServer() != null && st().h2 > 1 && st().o2 > 1 ? RATED : 0; }
         @Override public void powerResult(double fr, double producedW, double b) {
             double mol = producedW * 0.5 / J_PER_MOL;
-            h2.gas().add(Substance.H2, -Math.min(mol, h2.gas().get(Substance.H2)));
-            o2.gas().add(Substance.O2, -Math.min(mol / 2, o2.gas().get(Substance.O2)));
+            if (level != null && level.getServer() != null) { st().take(Substance.H2, mol); st().take(Substance.O2, mol / 2); }
             intensity = (float) (producedW / RATED); running = producedW > 1;
         }
         @Override protected void info(List<Component> l) {
             l.add(Component.literal(f("Production %s / %s (secours : sert après la production principale)", w(intensity * RATED), w(RATED))));
-            l.add(Component.literal(f("H₂ %.1f mol · O₂ %.1f mol", h2.gas().get(Substance.H2), o2.gas().get(Substance.O2))).withStyle(ChatFormatting.GRAY));
-            l.add(Component.literal("Ports : H₂ flanc gauche, O₂ flanc droit (en bas, à l'arrière).").withStyle(ChatFormatting.DARK_GRAY));
+            l.add(Component.literal("Puise l'H₂ et l'O₂ dans les réserves centrales (attention : c'est aussi l'air de l'équipage).").withStyle(ChatFormatting.GRAY));
         }
         @Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); saveBuf(t, "h2", h2); saveBuf(t, "o2", o2); }
         @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) { super.loadAdditional(t, r); loadBuf(t, "h2", h2); loadBuf(t, "o2", o2); }
@@ -161,18 +176,20 @@ public final class Machines {
         public Electrolyzer(BlockPos p, BlockState s) { super(ModBlockEntities.INDUSTRIAL_ELECTROLYZER.get(), p, s); }
         @Override public GiantSpec spec() { return ELECTROLYZER; }
         static double rate() { return RebirthConfig.INDUSTRIAL_ELECTROLYZER_MOL_PER_SECOND.get(); }
-        @Nullable @Override public GasHolder gasPort(int lx, int ly, int lz, Direction side) {
-            if (lx == 0 && ly == 3 && lz == -1 && side == Direction.UP) return o2;
-            if (lx == 1 && ly == 0 && lz == -1 && side == Direction.EAST) return h2;
-            return null;
-        }
-        @Nullable @Override public IFluidHandler fluidPort(int lx, int ly, int lz, Direction side) { return lx == -1 && ly == 0 && lz == -1 && side == Direction.WEST ? water : null; }
         @Override public boolean vitalPower() { return true; }
         @Override public double powerDemand() { return want; }
         @Override protected void serverTick(ServerLevel level) {
+            ShipStores st = ShipStores.get(level.getServer());
+            // anciens tampons : reversés dans les réserves ; l'eau vient des citernes (et du petit réservoir interne)
+            if (o2.gas().get(Substance.O2) > 0) { st.put(Substance.O2, o2.gas().get(Substance.O2)); o2.gas().clear(); }
+            if (h2.gas().get(Substance.H2) > 0) { st.put(Substance.H2, h2.gas().get(Substance.H2)); h2.gas().clear(); }
+            if (ticks % 20 == 0 && water.getSpace() > 4000) {
+                int got = st.drainWater(level.getServer(), water.getSpace());
+                if (got > 0) water.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, got), IFluidHandler.FluidAction.EXECUTE);
+            }
             double mol = rate() / 20.0;
             if (fr.wecraft.rebirth.atmosphere.O2Boost.machineBoosted(worldPosition, level.getGameTime())) mol *= 2;
-            boolean can = water.getFluidAmount() > mol * 18 + 1 && o2.gas().pressureKPa(o2.volume()) < 900 && h2.gas().pressureKPa(h2.volume()) < 900;
+            boolean can = water.getFluidAmount() > mol * 18 + 1 && st.space(Substance.O2) > mol && !fr.wecraft.rebirth.damage.Damage.get(level.getServer()).broken(level, worldPosition);
             want = can ? mol * 20 * Chemistry.ELECTROLYSIS_KJ * 1000 : 2000;
             double fr = PowerGrid.get(level.getServer()).fraction(level, worldPosition);
             double done = can ? mol * fr : 0;
@@ -180,7 +197,7 @@ public final class Machines {
                 waterDebt += done * 18.015;
                 int whole = (int) Math.floor(waterDebt);
                 if (whole > 0) { water.drain(whole, IFluidHandler.FluidAction.EXECUTE); waterDebt -= whole; }
-                o2.gas().add(Substance.O2, done / 2); h2.gas().add(Substance.H2, done);
+                st.lastProducedO2 += st.put(Substance.O2, done / 2); st.put(Substance.H2, done);
             }
             running = done > 0; intensity = (float) (done / Math.max(1e-9, mol));
             if (ticks % 20 == 0) Thermal.addJoules(level, worldPosition, want * fr * 0.15);
@@ -188,8 +205,7 @@ public final class Machines {
         @Override protected float spinSpeed() { return 4f; }
         @Override protected void info(List<Component> l) {
             l.add(Component.literal(f("Débit %.0f %% de %.2f mol/s d'eau · eau %d / 64 000 mB", intensity * 100, rate(), water.getFluidAmount())));
-            l.add(Component.literal(f("Sortie O₂ %.0f kPa · sortie H₂ %.0f kPa", o2.gas().pressureKPa(o2.volume()), h2.gas().pressureKPa(h2.volume()))).withStyle(ChatFormatting.GRAY));
-            l.add(Component.literal("Ports : eau flanc gauche (bas), O₂ sur le dessus, H₂ flanc droit (bas).").withStyle(ChatFormatting.DARK_GRAY));
+            l.add(Component.literal("Eau puisée dans les citernes ; O₂ et H₂ versés dans les réserves centrales.").withStyle(ChatFormatting.DARK_GRAY));
         }
         @Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); t.put("water", water.writeToNBT(r, new CompoundTag())); saveBuf(t, "o2", o2); saveBuf(t, "h2", h2); }
         @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) { super.loadAdditional(t, r); water.readFromNBT(r, t.getCompound("water")); loadBuf(t, "o2", o2); loadBuf(t, "h2", h2); }
@@ -242,52 +258,41 @@ public final class Machines {
         @Override protected void removed() { super.removed(); if (level != null && !filter.getStackInSlot(0).isEmpty()) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), filter.getStackInSlot(0)); }
         @Override public GiantSpec spec() { return RECYCLER; }
         static double cap() { return RebirthConfig.RECYCLER_CO2_MOL_PER_SECOND.get(); }
-        @Nullable @Override public GasHolder gasPort(int lx, int ly, int lz, Direction side) {
-            if (lx == 1 && ly == 0 && lz == -1 && side == Direction.EAST) return h2;
-            if (lx == 0 && ly == 0 && lz == -2 && side == Direction.NORTH) return exhaust;
-            return null;
-        }
-        @Nullable @Override public IFluidHandler fluidPort(int lx, int ly, int lz, Direction side) { return lx == -1 && ly == 0 && lz == -1 && side == Direction.WEST ? water : null; }
         @Override public boolean vitalPower() { return true; }
         @Override public double powerDemand() { return want; }
-        @Override public boolean hasGasPort(int lx, int ly, int lz) { return super.hasGasPort(lx, ly, lz) || (lx == 0 && ly == 2 && lz == -1); }
+        @Override public boolean hasGasPort(int lx, int ly, int lz) { return false; }
         @Override protected void serverTick(ServerLevel level) {
             if (ticks % 20 != 0) return;
-            List<Compartment> rooms = PipeReach.rooms(level, at(0, 2, -1), Direction.UP);
-            served = rooms.size();
+            ShipStores st = ShipStores.get(level.getServer());
+            served = st.ventilatedRooms().size();
             double fr = PowerGrid.get(level.getServer()).fraction(level, worldPosition);
-            double budget = filterOk() ? cap() * fr : 0, removed = 0;
-            double total = 0;
-            for (Compartment c : rooms) total += Math.max(0, c.co2KPa() - 0.04);
-            if (total > 0) for (Compartment c : rooms) {
-                double share = Math.max(0, c.co2KPa() - 0.04) / total;
-                double take = Math.min(c.co2Moles(), budget * share);
-                c.addCo2(-take); removed += take;
-            }
-            want = 8000 + (total > 0 ? cap() * 45_000 : 0);
-            double hAvail = h2.gas().get(Substance.H2), sab = Math.min(removed, hAvail / 4);
-            if (sab > 0 && water.getSpace() > 40) {
-                h2.gas().add(Substance.H2, -sab * 4);
-                exhaust.gas().add(Substance.CH4, sab);
+            boolean broken = fr.wecraft.rebirth.damage.Damage.get(level.getServer()).broken(level, worldPosition);
+            double budget = filterOk() && !broken ? cap() * fr : 0;
+            double removed = st.scrub(budget);
+            want = 8000 + (removed > 0 ? cap() * 45_000 : 0);
+            // Sabatier : CO₂ + 4 H₂ → CH₄ + 2 H₂O (l'eau repart aux citernes)
+            double sab = Math.min(removed, st.h2 / 4 * 0.25);
+            if (sab > 0) {
+                st.take(Substance.H2, sab * 4);
+                st.put(Substance.CH4, sab);
                 waterDebt += sab * 2 * 18.015;
                 int whole = (int) Math.floor(waterDebt);
-                if (whole > 0) { water.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, whole), IFluidHandler.FluidAction.EXECUTE); waterDebt -= whole; }
-            } else sab = 0;
-            exhaust.gas().add(Substance.CO2, removed - sab);
+                if (whole > 0) { st.fillWater(level.getServer(), whole); waterDebt -= whole; }
+            }
+            st.put(Substance.CO2, removed - sab);
             clog(removed);
-            if (exhaust.gas().pressureKPa(exhaust.volume()) > 1500) exhaust.gas().clear(); // purge vers l'extérieur
             running = removed > 1e-4; intensity = (float) Math.min(1, removed / Math.max(1e-9, cap()));
             Thermal.addJoules(level, worldPosition, want * fr * 0.3);
         }
         @Override protected float spinSpeed() { return 12f; }
         @Override protected void info(List<Component> l) {
             l.add(Component.literal(f("%d pièce(s) desservie(s) · captage %.0f %% de %.1f mol/s de CO₂", served, intensity * 100, cap())));
-            l.add(Component.literal(f("H₂ %.1f mol · eau produite %d mB", h2.gas().get(Substance.H2), water.getFluidAmount())).withStyle(ChatFormatting.GRAY));
+
             ItemStack fs = filter.getStackInSlot(0);
             l.add(Component.literal(filterOk() ? f("Cartouche filtrante : usée à %d %%", Math.round(100.0 * fs.getDamageValue() / Math.max(1, fs.getMaxDamage())))
                     : fs.isEmpty() ? "⚠ Aucune cartouche filtrante : recycleur arrêté. Clic droit avec une cartouche." : "⚠ Cartouche encrassée : recycleur arrêté. Main vide pour la retirer, puis une neuve.")
                     .withStyle(filterOk() ? ChatFormatting.GRAY : ChatFormatting.RED));
-            l.add(Component.literal("Prise d'air : dessus (tuyaux vers les bouches) · H₂ flanc droit · eau flanc gauche · rejets à l'arrière.").withStyle(ChatFormatting.DARK_GRAY));
+            l.add(Component.literal("Capte le CO₂ de toutes les pièces ventilées (bouches en mode normal), sans tuyaux.").withStyle(ChatFormatting.DARK_GRAY));
         }
         @Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); t.put("water", water.writeToNBT(r, new CompoundTag())); saveBuf(t, "h2", h2); saveBuf(t, "ex", exhaust); t.put("filter", filter.serializeNBT(r)); t.putDouble("dep", deposit); }
         @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) {
@@ -306,10 +311,10 @@ public final class Machines {
         @Override public GiantSpec spec() { return HVAC; }
         @Override public boolean vitalPower() { return true; }
         @Override public double powerDemand() { return want; }
-        @Override public boolean hasGasPort(int lx, int ly, int lz) { return lx == 0 && ly == 2 && lz == -1; }
+        @Override public boolean hasGasPort(int lx, int ly, int lz) { return false; }
         @Override protected void serverTick(ServerLevel level) {
             if (ticks % 20 != 0) return;
-            List<Compartment> rooms = PipeReach.rooms(level, at(0, 2, -1), Direction.UP);
+            List<Compartment> rooms = ShipStores.get(level.getServer()).ventilatedRooms();
             served = rooms.size();
             double fr = PowerGrid.get(level.getServer()).fraction(level, worldPosition);
             double need = 0;
@@ -327,7 +332,7 @@ public final class Machines {
         @Override protected float spinSpeed() { return 14f; }
         @Override protected void info(List<Component> l) {
             l.add(Component.literal(f("%d pièce(s) desservie(s) · %s thermiques échangés", served, w(moved))));
-            l.add(Component.literal("Prise d'air sur le dessus, reliée par tuyaux aux bouches des pièces. Consigne : site, page Environnement.").withStyle(ChatFormatting.DARK_GRAY));
+            l.add(Component.literal("Chauffe ou refroidit toutes les pièces ventilées, sans tuyaux. Consigne : console, page Environnement.").withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 
@@ -338,9 +343,14 @@ public final class Machines {
         public WaterTank(BlockPos p, BlockState s) { super(ModBlockEntities.WATER_TANK.get(), p, s); }
         @Override public GiantSpec spec() { return WATER_TANK; }
         @Nullable @Override public IFluidHandler fluidPort(int lx, int ly, int lz, Direction side) { return ly == 0 || side == Direction.UP ? water : null; }
+        public IFluidHandler tank() { return water; }
         @Override protected void serverTick(ServerLevel level) { intensity = water.getFluidAmount() / 256_000f; running = false; }
+        @Override public void onLoad() { super.onLoad(); if (level instanceof ServerLevel sl) ShipStores.get(sl.getServer()).addTank(sl, worldPosition); }
         @Override public String runSound() { return null; }
-        @Override protected void info(List<Component> l) { l.add(Component.literal(f("Eau : %d / 256 000 mB (%.0f %%)", water.getFluidAmount(), intensity * 100))); }
+        @Override protected void info(List<Component> l) {
+            l.add(Component.literal(f("Eau : %d / 256 000 mB (%.0f %%)", water.getFluidAmount(), intensity * 100)));
+            l.add(Component.literal("Réserve d'eau du vaisseau : l'électrolyseur y puise, le recycleur y reverse. Remplir au seau ou par tuyaux d'eau.").withStyle(ChatFormatting.DARK_GRAY));
+        }
         @Override protected void saveClient(CompoundTag t) { t.putInt("w", water.getFluidAmount()); }
         @Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); t.put("water", water.writeToNBT(r, new CompoundTag())); }
         @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) { super.loadAdditional(t, r); water.readFromNBT(r, t.getCompound("water")); }

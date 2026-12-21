@@ -88,6 +88,8 @@ public final class RebirthConfig {
     public static final ModConfigSpec.IntValue PLANET_ARRIVAL_Y;
     public static final ModConfigSpec.ConfigValue<String> SPACE_DIMENSION;
     public static final ModConfigSpec.BooleanValue KEEP_SHIP_LOADED;
+    public static final ModConfigSpec.DoubleValue STORE_O2_CAP, STORE_O2_START, STORE_N2_CAP, STORE_N2_START, STORE_H2_CAP, STORE_H2_START, STORE_N2_RECOVERY,
+            VENT_MOL_PER_SECOND, VENT_FAST_MOL_PER_SECOND;
     public static final ModConfigSpec.IntValue HANDCUFF_BREAK_SECONDS;
     public static final ModConfigSpec.IntValue TASER_STUN_SECONDS;
     public static final ModConfigSpec.IntValue CENTRIFUGE_TICKS_PER_FILTER;
@@ -103,7 +105,7 @@ public final class RebirthConfig {
     public static final ModConfigSpec.DoubleValue LIFEPACK_VACUUM_DAMAGE;
     public static final ModConfigSpec.BooleanValue BULLETS_BREAK_GLASS;
     public static final ModConfigSpec.DoubleValue JUMP_CHARGE_J, JUMP_CHARGE_W, ANTIMATTER_GRAMS_PER_CRYSTAL, ANTIMATTER_SECONDS_PER_CRYSTAL;
-    public static final ModConfigSpec.DoubleValue FUSION_RATED_W, INDUSTRIAL_ELECTROLYZER_MOL_PER_SECOND, RECYCLER_CO2_MOL_PER_SECOND;
+    public static final ModConfigSpec.DoubleValue FUSION_OVERDRIVE_FAULTS_PER_HOUR, FUSION_RATED_W, INDUSTRIAL_ELECTROLYZER_MOL_PER_SECOND, RECYCLER_CO2_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue BIOWASTE_BASE_PER_HOUR, BIOWASTE_PER_CREW_PER_HOUR, BIOMASS_SECONDS_PER_BLOCK, BIOMASS_NH3_MOL, BIOMASS_CH4_MOL, CRACKER_NH3_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue POWER_ROOM_RATING_W, POWER_SECTION_RATING_W, POWER_DECK_RATING_W, POWER_RANDOM_TRIPS_PER_HOUR, POWER_FIRES_PER_HOUR, MACHINE_FAILURES_PER_HOUR, SHORT_FIRE_CHANCE, HULL_CRACKS_PER_HOUR, PIPE_LEAKS_PER_HOUR, EXTERIOR_FAULTS_PER_HOUR, STRUCT_CRACK_INTERVAL_SECONDS;
 
@@ -252,6 +254,8 @@ public final class RebirthConfig {
         JUMP_CHARGE_W = B.comment("Moteur de saut : puissance de charge (W).").defineInRange("jumpChargeW", 800_000.0, 1.0, 1.0e10);
         ANTIMATTER_GRAMS_PER_CRYSTAL = B.comment("Synthétiseur : matière noire tirée d'un cristal d'exotite (g).").defineInRange("antimatterGramsPerCrystal", 0.05, 0.0, 1000.0);
         ANTIMATTER_SECONDS_PER_CRYSTAL = B.comment("Synthétiseur : durée de traitement d'un cristal (s).").defineInRange("antimatterSecondsPerCrystal", 60.0, 1.0, 100000.0);
+        FUSION_OVERDRIVE_FAULTS_PER_HOUR = B.comment("Réacteur à fusion en surrégime : pertes de confinement par heure à 120 % (proportionnel au dépassement).")
+                .defineInRange("fusionOverdriveFaultsPerHour", 1.5, 0.0, 1000.0);
         FUSION_RATED_W = B.comment("Réacteur à fusion : puissance nominale (W). 2,5 MW couvrent un vaisseau de 60 personnes avec la charge du moteur de saut ; ~1 mol/s d H₂ à plein régime.").defineInRange("fusionRatedWatts", 2.5e6, 1000.0, 1.0e10);
         INDUSTRIAL_ELECTROLYZER_MOL_PER_SECOND = B.comment("Électrolyseur industriel : eau décomposée (mol/s). 1 mol/s ≈ O₂ pour 35 personnes.")
                 .defineInRange("industrialElectrolyzerMolPerSecond", 1.0, 0.0, 100.0);
@@ -313,6 +317,20 @@ public final class RebirthConfig {
                 .defineInRange("planetArrivalY", 220, 0, 2000);
         KEEP_SHIP_LOADED = B.comment("Garder tout le vaisseau chargé, même loin des joueurs : bouclier, réseau électrique, machines et saut marchent partout à bord.")
                 .define("keepShipLoaded", true);
+        B.pop();
+
+        B.push("lifeSupport");
+        STORE_O2_CAP = B.comment("Réserve centrale d'oxygène : capacité (mol). 1 personne respire ~0,005 mol/s d'O₂ ; une pièce de 100 m³ en contient ~860 mol.")
+                .defineInRange("storeO2Cap", 60000.0, 0.0, 1.0e9);
+        STORE_O2_START = B.comment("Réserve d'oxygène au premier démarrage (mol).").defineInRange("storeO2Start", 40000.0, 0.0, 1.0e9);
+        STORE_N2_CAP = B.comment("Réserve centrale d'azote : capacité (mol). Elle ne se perd qu'en vidant ou en perçant des pièces.")
+                .defineInRange("storeN2Cap", 200000.0, 0.0, 1.0e9);
+        STORE_N2_START = B.comment("Réserve d'azote au premier démarrage (mol).").defineInRange("storeN2Start", 150000.0, 0.0, 1.0e9);
+        STORE_H2_CAP = B.comment("Réserve d'hydrogène (deutérium, carburant du réacteur à fusion) : capacité (mol).").defineInRange("storeH2Cap", 40000.0, 0.0, 1.0e9);
+        STORE_H2_START = B.comment("Réserve d'hydrogène au premier démarrage (mol).").defineInRange("storeH2Start", 20000.0, 0.0, 1.0e9);
+        STORE_N2_RECOVERY = B.comment("Azote récupéré chaque seconde par le recyclage des déchets (mol/s).").defineInRange("storeN2RecoveryMolPerSecond", 0.05, 0.0, 1000.0);
+        VENT_MOL_PER_SECOND = B.comment("Débit d'une bouche en mode normal (mol/s) : renouvelle l'air de la pièce depuis les réserves.").defineInRange("ventMolPerSecond", 3.0, 0.0, 1000.0);
+        VENT_FAST_MOL_PER_SECOND = B.comment("Débit d'une bouche en remplissage rapide ou en vidage (mol/s).").defineInRange("ventFastMolPerSecond", 30.0, 0.0, 10000.0);
         B.pop();
 
         B.push("restraint");

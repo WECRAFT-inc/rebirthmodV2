@@ -32,7 +32,7 @@ public class FireSuppressorBlockEntity extends BlockEntity implements GasNode, f
     @Nullable private BlockPos link;
 
     @Override public String toolLink(ServerLevel level, BlockPos target) {
-        if (!(level.getBlockState(target).getBlock() instanceof fr.wecraft.rebirth.block.GasPipeBlock)) return "Reliez le diffuseur à un tuyau de gaz.";
+        if (!(level.getBlockState(target).getBlock() instanceof fr.wecraft.rebirth.block.GasPipeBlock)) return "Plus besoin de tuyau : le diffuseur puise l'azote dans la réserve centrale.";
         if (target.distSqr(worldPosition) > 16 * 16) return "Tuyau trop loin (16 blocs maximum).";
         if (target.equals(link)) { link = null; setChanged(); return "Diffuseur détaché du tuyau."; }
         link = target.immutable(); setChanged();
@@ -45,19 +45,13 @@ public class FireSuppressorBlockEntity extends BlockEntity implements GasNode, f
 
     /** Alimentation à distance : on prélève dans les cuves du réseau du tuyau relié et on lâche le gaz dans la pièce. */
     private boolean remoteFeed(ServerLevel sl, Compartment room) {
-        if (link == null || !(sl.getBlockState(link).getBlock() instanceof fr.wecraft.rebirth.block.GasPipeBlock)) return false;
-        GasNetworks.Network net = GasNetworks.get(sl).networkOfPipe(sl, link);
-        if (net == null) return false;
-        double moved = 0;
-        for (GasHolder h : GasNetworks.holders(sl, net)) {
-            if (h.infinite() || h.gas().isEmpty()) continue;
-            fr.wecraft.rebirth.chem.GasMix m = h.gas().takeMoles(Math.min(h.gas().total(), 6.0 - moved));
-            h.changed();
-            if (room != null) { GasHolder rh = Holders.compartment(room, CompartmentManager.get(sl)); rh.gas().addAll(m); rh.changed(); }
-            moved += m.total();
-            if (moved >= 6.0) break;
-        }
-        return moved > 0.01;
+        // azote puisé dans la réserve centrale du vaisseau et lâché dans la pièce (étouffe le feu)
+        if (room == null) return false;
+        double got = fr.wecraft.rebirth.atmosphere.ShipStores.get(sl.getServer()).take(fr.wecraft.rebirth.chem.Substance.N2, 6.0);
+        if (got <= 0.01) return false;
+        room.gas().add(fr.wecraft.rebirth.chem.Substance.N2, got);
+        CompartmentManager.get(sl).setDirty();
+        return true;
     }
 
     public FireSuppressorBlockEntity(BlockPos pos, BlockState state) {
@@ -88,7 +82,7 @@ public class FireSuppressorBlockEntity extends BlockEntity implements GasNode, f
         // Le jet direct n'existe que si un tuyau l'alimente par l'arrière.
         BlockPos b = pos.relative(state.getValue(FireDeviceBlock.FACING).getOpposite());
         boolean piped = sl.getBlockEntity(b) instanceof GasNode || sl.getBlockState(b).getBlock() instanceof fr.wecraft.rebirth.block.GasPipeBlock;
-        if (on && be.link != null) piped = be.remoteFeed(sl, room) || piped;
+        if (on) piped = be.remoteFeed(sl, room) || piped;
         if (on != state.getValue(FireDeviceBlock.ACTIVE)) {
             sl.setBlock(pos, state.setValue(FireDeviceBlock.ACTIVE, on), Block.UPDATE_CLIENTS);
             if (on) sl.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.2f, 0.6f);

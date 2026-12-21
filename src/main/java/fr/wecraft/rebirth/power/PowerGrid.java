@@ -97,6 +97,45 @@ public final class PowerGrid extends SavedData {
         Panel(String key) { this.key = key; }
     }
 
+    /**
+     * Systèmes, du plus prioritaire au moins prioritaire. Quand la production ne suffit plus, on coupe d'abord le confort,
+     * puis les machines, puis l'éclairage normal (secours rouge), puis les portes ; la survie passe en dernier. L'équipage
+     * peut aussi couper un système à la main.
+     */
+    public enum Sys {
+        SURVIE("Survie"), PORTES("Portes et sécurité"), ECLAIRAGE("Éclairage"), MACHINES("Machines"), CONFORT("Confort");
+        public final String label;
+        Sys(String l) { label = l; }
+        public static Sys of(String s) { for (Sys x : values()) if (x.name().equalsIgnoreCase(s)) return x; return null; }
+    }
+    /** Systèmes coupés à la main. */
+    private final Set<Sys> sysOff = java.util.EnumSet.noneOf(Sys.class);
+    /** Systèmes coupés par manque de production au dernier calcul. */
+    private final Set<Sys> sysShed = java.util.EnumSet.noneOf(Sys.class);
+    private final Map<Sys, Double> sysDemand = new java.util.EnumMap<>(Sys.class);
+    public boolean sysOn(Sys s) { return !sysOff.contains(s) && !sysShed.contains(s); }
+    public boolean sysManualOff(Sys s) { return sysOff.contains(s); }
+    public boolean sysShed(Sys s) { return sysShed.contains(s); }
+    public double sysDemand(Sys s) { return sysDemand.getOrDefault(s, 0.0); }
+    public String setSys(Sys s, boolean on) {
+        if (on) sysOff.remove(s); else sysOff.add(s);
+        setDirty();
+        return null;
+    }
+    public double production() { return production; }
+    public double demandW() { return demand; }
+    public double batteryStored() { return batteryStored; }
+    public double batteryCapacity() { return batteryCapacity; }
+    public double batteryW() { return batteryW; }
+
+    static Sys sysOf(BlockEntity be, BlockState st, boolean vital) {
+        if (vital) return Sys.SURVIE;
+        if (be instanceof fr.wecraft.rebirth.door.PressureDoorBlockEntity || be instanceof fr.wecraft.rebirth.security.SecurityReaderBlockEntity
+                || st.getBlock().getDescriptionId().contains("card_reader") || st.getBlock().getDescriptionId().contains("camera")) return Sys.PORTES;
+        if (be instanceof PowerNode) return Sys.MACHINES;
+        return Sys.CONFORT;
+    }
+
     /** État d'un appareil au dernier calcul. */
     public record Served(double demand, double fraction, boolean vital, String panel, String label) {}
 
@@ -270,7 +309,7 @@ public final class PowerGrid extends SavedData {
         if (rb != null && !rb.closed()) return 0;
         Breaker db = breakers.get("deck:" + pl[1]);
         if (db != null && (db.manualOpen || db.health <= 0)) return 0;
-        if ((db != null && db.tripped) || "pénurie".equals(mode)) return 1;
+        if ((db != null && db.tripped) || "pénurie".equals(mode) || !sysOn(Sys.ECLAIRAGE)) return 1;
         return 2;
     }
 
@@ -329,7 +368,7 @@ public final class PowerGrid extends SavedData {
         return b;
     }
 
-    private record Dev(String key, double d, boolean vital, String label, String room, String deck, String feeder, int state) {}
+    private record Dev(String key, double d, boolean vital, String label, String room, String deck, String feeder, int state, Sys sys) {}
 
     private void step(MinecraftServer server) {
         RandomSource rnd = server.overworld().getRandom();
@@ -383,7 +422,7 @@ public final class PowerGrid extends SavedData {
             double dd = off ? 0 : Math.max(0, d);
             if (state > 0) db.want += dd;
             if (state > 0 && (vital || state == 2)) { if (rb != null) { rb.load += dd; if (vital) rb.vitalLoad += dd; } db.load += dd; if (vital) db.vitalLoad += dd; }
-            devs.add(new Dev(k, dd, vital, label, pl[0], pl[1], rb != null ? rb.id : db.id, off ? 0 : state));
+            devs.add(new Dev(k, dd, vital, label, pl[0], pl[1], rb != null ? rb.id : db.id, off ? 0 : state, sysOf(be, st, vital)));
         }
         for (String k : stale) { nodes.remove(k); place.remove(k); placeAt.remove(k); }
 
@@ -435,6 +474,41 @@ public final class PowerGrid extends SavedData {
         }
         double avail = offer + battDis;
         lastBattDis = batteryStored > 1000 ? battDis : 0;
+        // 4a. Priorités par système : on coupe du moins prioritaire au plus prioritaire jusqu'à tenir dans la production
+        sysDemand.clear();
+        for (Dev v : devs) if (v.state > 0) sysDemand.merge(v.sys, v.d, Double::sum);
+        sysDemand.merge(Sys.ECLAIRAGE, lights * LIGHT_W, Double::sum);
+        Set<Sys> wasShed = java.util.EnumSet.copyOf(sysShed.isEmpty() ? java.util.EnumSet.noneOf(Sys.class) : sysShed);
+        sysShed.clear();
+        double want = 0;
+        for (Sys x : Sys.values()) if (!sysOff.contains(x)) want += sysDemand.getOrDefault(x, 0.0);
+        Sys[] order = Sys.values();
+        for (int i = order.length - 1; i >= 1 && want > avail + 1; i--) {
+            Sys x = order[i];
+            if (sysOff.contains(x)) continue;
+            double d = sysDemand.getOrDefault(x, 0.0);
+            if (x == Sys.ECLAIRAGE) d *= 0.8;   // l'éclairage de secours reste
+            if (d <= 0) continue;
+            sysShed.add(x);
+            want -= d;
+        }
+        for (Sys x : sysShed) if (!wasShed.contains(x))
+            event(server, "Production insuffisante (" + fmt(avail) + ") : système « " + x.label + " » coupé pour préserver les plus prioritaires.");
+        for (Sys x : wasShed) if (!sysShed.contains(x)) event(server, "Système « " + x.label + " » réalimenté.");
+        // les appareils des systèmes coupés ne comptent plus sur leurs plombs
+        if (!sysShed.isEmpty() || !sysOff.isEmpty()) for (Dev v : devs) {
+            if (v.vital || sysOn(v.sys) || v.state == 0) continue;
+            Breaker f = breakers.get(v.feeder);
+            if (f != null) f.load -= v.d;
+            Breaker db = breakers.get("deck:" + v.deck);
+            if (db != null && db != f) db.load -= v.d;
+        }
+        vital = 0; other = 0;
+        for (Breaker b : new ArrayList<>(breakers.values())) if (b.id.startsWith("deck:")) {
+            if (b.manualOpen || b.health <= 0) continue;
+            vital += b.vitalLoad;
+            if (!b.tripped) other += Math.max(0, b.load - b.vitalLoad);
+        }
         if (vital + other > avail + 1 && other > 0) {
             List<String> names = new ArrayList<>();
             for (Breaker b : new ArrayList<>(breakers.values()))
@@ -462,6 +536,7 @@ public final class PowerGrid extends SavedData {
         delivered = 0;
         for (Dev v : devs) {
             double f = switch (v.state) { case 2 -> v.vital ? fVital : 1; case 1 -> v.vital ? fVital : 0; default -> 0; };
+            if (!v.vital && !sysOn(v.sys)) f = 0;
             if (v.state == 0 && !cut.contains(v.key) && dmg.at(v.key) == null) f = 0;
             served.put(v.key, new Served(v.d, f, v.vital, v.feeder, v.label));
             delivered += v.d * f;
@@ -667,6 +742,15 @@ public final class PowerGrid extends SavedData {
         o.addProperty("batteryJ", Math.round(batteryStored));
         o.addProperty("batteryCapJ", Math.round(batteryCapacity));
         o.addProperty("lights", lights);
+        JsonArray sys = new JsonArray();
+        for (Sys x : Sys.values()) {
+            JsonObject j = new JsonObject();
+            j.addProperty("id", x.name()); j.addProperty("label", x.label);
+            j.addProperty("w", Math.round(sysDemand.getOrDefault(x, 0.0)));
+            j.addProperty("off", sysOff.contains(x)); j.addProperty("shed", sysShed.contains(x));
+            sys.add(j);
+        }
+        o.add("systems", sys);
         JsonObject bs = new JsonObject();
         for (Breaker b : new ArrayList<>(breakers.values())) {
             JsonObject j = new JsonObject();
@@ -798,6 +882,7 @@ public final class PowerGrid extends SavedData {
         ListTag cl = new ListTag(); for (String s : cut) { CompoundTag t = new CompoundTag(); t.putString("k", s); cl.add(t); } tag.put("cut", cl);
         ListTag rl = new ListTag(); for (String s : roomsOff) { CompoundTag t = new CompoundTag(); t.putString("k", s); rl.add(t); } tag.put("roomsOff", rl);
         ListTag dl = new ListTag(); for (String s : shedDecks) { CompoundTag t = new CompoundTag(); t.putString("k", s); dl.add(t); } tag.put("shed", dl);
+        ListTag yl = new ListTag(); for (Sys x : sysOff) yl.add(net.minecraft.nbt.StringTag.valueOf(x.name())); tag.put("sysOff", yl);
         return tag;
     }
 
@@ -816,6 +901,7 @@ public final class PowerGrid extends SavedData {
         for (Tag t : tag.getList("cut", Tag.TAG_COMPOUND)) g.cut.add(((CompoundTag) t).getString("k"));
         for (Tag t : tag.getList("roomsOff", Tag.TAG_COMPOUND)) g.roomsOff.add(((CompoundTag) t).getString("k"));
         for (Tag t : tag.getList("shed", Tag.TAG_COMPOUND)) g.shedDecks.add(((CompoundTag) t).getString("k"));
+        for (Tag t : tag.getList("sysOff", Tag.TAG_STRING)) { Sys x = Sys.of(t.getAsString()); if (x != null) g.sysOff.add(x); }
         return g;
     }
 
