@@ -33,7 +33,7 @@ public final class Guns {
             new Ammo("ammo_12_buckshot", "12ga", "Calibre 12 chevrotine", 1f, 8, 3.5f, 1f, false, false, 6),
             new Ammo("ammo_12_slug", "12ga", "Calibre 12 balle (slug)", 1f, 1, 15f, 0.15f, false, false, 6),
             new Ammo("ammo_338", "338", ".338 Lapua Magnum", 1f, 0, 0, 1f, false, true, 5),
-            new Ammo("ammo_cell", "cell", "Cellule d'énergie", 1f, 0, 0, 1f, true, false, 8));
+            new Ammo("ammo_taser", "taser", "Cartouche de taser (dards)", 1f, 0, 0, 1f, true, false, 4));
 
     public static final List<Gun> GUNS = List.of(
             new Gun("p9", "Pistolet P-9 « Alterra »", "Arme de service de la sécurité", "9mm", 15, 6f, 4, false, 1, 1.2f, 48, 30, 2.5f, 0.9f, "pistol", false),
@@ -41,7 +41,7 @@ public final class Guns {
             new Gun("ar7", "Fusil d'assaut AR-7 « Meridian »", "Armée : fusil polyvalent, automatique", "556", 30, 7f, 3, true, 1, 1.5f, 96, 50, 1.7f, 0.75f, "rifle", true),
             new Gun("breacher", "Fusil à pompe « Breacher 12 »", "Ouverture de passage, combat rapproché", "12ga", 6, 15f, 18, false, 8, 7f, 24, 60, 6f, 0.9f, "shotgun", true),
             new Gun("horizon", "Fusil de précision LR-338 « Horizon »", "Tireur d'élite, lunette ×4", "338", 5, 22f, 30, false, 1, 0.1f, 160, 70, 8f, 0.25f, "sniper", true),
-            new Gun("eclat", "Pistolet à énergie LX-2 « Éclat »", "Arme à décharge : ne perce pas la coque", "cell", 12, 7f, 5, false, 1, 0.8f, 64, 35, 1.2f, 0.9f, "blaster", false));
+            new Gun("taser", "Taser T-4 « Torpeur »", "Met au sol et paralyse quelques secondes, sans tuer", "taser", 1, 1f, 10, false, 1, 0.6f, 9, 40, 0.8f, 0.95f, "blaster", false));
 
     private static final Map<String, Ammo> AMMO_BY_ID = new LinkedHashMap<>();
     private static final Map<String, Gun> GUN_BY_ID = new LinkedHashMap<>();

@@ -176,6 +176,7 @@ public final class SecurityService {
         try { o = JsonParser.parseString(a.json()).getAsJsonObject(); } catch (Exception e) { return; }
         String op = o.has("op") ? o.get("op").getAsString() : "";
         if (op.equals("hack")) { LockHack.finish(p, a.pos(), o.has("ok") && o.get("ok").getAsBoolean()); return; }
+        if (op.startsWith("sign.")) { fr.wecraft.rebirth.sign.SignService.handle(p, a.pos(), o); return; }
         if (op.startsWith("session.")) { o.addProperty("op", op.substring(8)); fr.wecraft.rebirth.screen.ComputerSessions.handle(p, a.pos(), o); return; }
         Lockable dev = at(p.serverLevel(), a.pos());
         if (dev == null) return;
@@ -218,6 +219,7 @@ public final class SecurityService {
             default -> { return; }
         }
         dev.changed();
+        if (dev instanceof SecurityReaderBlockEntity r) r.propagate(p.serverLevel());
         p.serverLevel().playSound(null, a.pos(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.4f, 1.4f);
         openConfig(p, dev, a.pos());
     }

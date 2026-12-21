@@ -71,6 +71,7 @@ public final class ShieldRenderer {
         long now = System.currentTimeMillis();
         hits.removeIf(h -> now - h[3] > 1400);
         shownCharge += (charge - shownCharge) * 0.08f;
+        if (Math.abs(charge - shownCharge) < 0.004f) shownCharge = charge;
         Vec3 c = z.getCenter();
         Vec3 r = new Vec3(z.getXsize() * 0.72 + 6, z.getYsize() * 0.72 + 6, z.getZsize() * 0.72 + 6);
         // Éclairs du tunnel d'hyperespace : ils frappent le bouclier par le haut
@@ -116,7 +117,9 @@ public final class ShieldRenderer {
                 double fres = 1 - Math.abs((nx * vx + ny * vy + nz * vz) / (nl * vl));
                 // montée en charge : les alvéoles s'allument une à une, du bas vers le haut
                 float cell = hash((float) Math.floor(ph / (2 * Math.PI) * 14) * 7.1f + (float) Math.floor(th / Math.PI * 9) * 3.3f);
-                float reveal = smooth(cell * 0.8f + (float) (th / Math.PI) * 0.2f - 0.05f, cell * 0.8f + (float) (th / Math.PI) * 0.2f + 0.1f, shownCharge);
+                // seuils entre 0 et 0,85 : à pleine charge, toutes les alvéoles sont allumées
+                float at = (cell * 0.8f + (float) (th / Math.PI) * 0.2f) * 0.75f;
+                float reveal = shownCharge >= 0.995f ? 1f : smooth(at - 0.05f, at + 0.1f, shownCharge);
                 float wave = 0.5f + 0.5f * (float) Math.sin(th * 7 - t * 1.6);
                 float a = shownCharge * reveal * flick * (0.1f + 0.7f * (float) Math.pow(fres, 2.2) + 0.08f * wave * wave);
                 float hot = 0;

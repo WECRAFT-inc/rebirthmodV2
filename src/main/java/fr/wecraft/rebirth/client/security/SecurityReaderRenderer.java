@@ -21,6 +21,26 @@ import net.minecraft.core.Direction;
 public class SecurityReaderRenderer implements BlockEntityRenderer<SecurityReaderBlockEntity> {
     public SecurityReaderRenderer(BlockEntityRendererProvider.Context c) {}
 
+    /** Chiffres gravés sur les touches (centres des touches du modèle NTM, face avant vers -Z). */
+    private static final String[] LABELS = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "OK"};
+    private static final float[] KX = {0.234f, 0f, -0.234f};
+    private static final float[] KY = {0.629f, 0.453f, 0.277f, 0.101f};
+
+    private static void drawKeyLabels(PoseStack pose, MultiBufferSource buffers, int light) {
+        net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
+        for (int i = 0; i < LABELS.length; i++) {
+            String t = LABELS[i];
+            pose.pushPose();
+            pose.translate(KX[i % 3], KY[i / 3], -0.0635);
+            pose.mulPose(Axis.YP.rotationDegrees(180));
+            float k = t.length() > 1 ? 0.0075f : 0.0095f;
+            pose.scale(k, -k, k);
+            font.drawInBatch(t, -font.width(t) / 2f, -3.5f, 0xFFF2F4F6, false, pose.last().pose(), buffers,
+                    net.minecraft.client.gui.Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT);
+            pose.popPose();
+        }
+    }
+
     @Override
     public void render(SecurityReaderBlockEntity be, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Direction f = be.getBlockState().getValue(SecurityReaderBlock.FACING);
@@ -47,6 +67,7 @@ public class SecurityReaderRenderer implements BlockEntityRenderer<SecurityReade
             String tex = fb > 0 ? "keypad_success.png" : fb < 0 ? "keypad_error.png" : "keypad.png";
             var vc = buffers.getBuffer(RenderType.entityCutoutNoCull(RebirthMod.id("textures/ntm/doors/" + tex)));
             for (String g : m.groups.keySet()) m.draw(g, pose, vc, g.equals("Display") ? LightTexture.FULL_BRIGHT : light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+            drawKeyLabels(pose, buffers, light);
         } else {
             ObjModel m = ObjModel.get("keycard_scanner.obj");
             var vc = buffers.getBuffer(RenderType.entityCutoutNoCull(RebirthMod.id("textures/ntm/doors/keycard_scanner.png")));

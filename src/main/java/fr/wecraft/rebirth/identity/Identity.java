@@ -352,9 +352,10 @@ public final class Identity {
         if (e.isCanceled()) return;
         ServerPlayer from = e.getPlayer();
         e.setCanceled(true);
+        net.minecraft.network.chat.MutableComponent tags = ChatTags.prefix(from);
         for (ServerPlayer to : from.server.getPlayerList().getPlayers()) {
             String n = shown(from.server, to, from);
-            to.sendSystemMessage(Component.literal("<" + n + "> ").withStyle(n.equals(UNKNOWN) ? ChatFormatting.GRAY : ChatFormatting.WHITE)
+            to.sendSystemMessage(tags.copy().append(Component.literal("<" + n + "> ").withStyle(n.equals(UNKNOWN) ? ChatFormatting.GRAY : ChatFormatting.WHITE))
                     .append(Component.literal(e.getRawText()).withStyle(ChatFormatting.WHITE)));
         }
         RebirthMod.LOGGER.info("[chat] <{} / {}> {}", from.getGameProfile().getName(), shipName(from), e.getRawText());

@@ -89,6 +89,8 @@ public final class ModBlockEntities {
     }
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.window.WindowBlockEntity>> WINDOW = be("window", fr.wecraft.rebirth.window.WindowBlockEntity::new,
             () -> java.util.List.of(ModBlocks.WINDOW.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.sign.ShipSignBlockEntity>> SHIP_SIGN = be("ship_sign", fr.wecraft.rebirth.sign.ShipSignBlockEntity::new,
+            () -> java.util.List.of(ModBlocks.SHIP_SIGN.get(), ModBlocks.MEMORIAL_PLAQUE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.security.SecurityReaderBlockEntity>> SECURITY_READER = be("security_reader", fr.wecraft.rebirth.security.SecurityReaderBlockEntity::new,
             () -> java.util.List.of(ModBlocks.KEYPAD.get(), ModBlocks.BIOMETRIC_READER.get(), ModBlocks.MULTI_READER.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.security.SafeBlockEntity>> SAFE = be("safe", fr.wecraft.rebirth.security.SafeBlockEntity::new,

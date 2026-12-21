@@ -575,5 +575,14 @@
     "sounds": [
       "minecraft:tile/piston/in"
     ]
+  },
+  "ntm.door_transition_seal": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_transition_seal"
+      }
+    ]
   }
 }

@@ -81,29 +81,37 @@ public final class HyperspacePortal {
         e.setPitch(e.getPitch() + (float) (Math.sin(s * 61) * 0.35) * shake);
     }
 
-    /** Ciel seul (étoiles, voie lactée), copié avant le dessin du monde : la lentille ne déforme que lui, jamais le vaisseau. */
-    private static RenderTarget sky;
+    /**
+     * Copie de l'image et de la profondeur juste avant la lentille. Le shader « rebirth:lens » ne déforme que les pixels
+     * de ciel (profondeur au plan lointain) : le vaisseau n'est jamais aspiré ni dédoublé. La copie se fait en fin de
+     * rendu du monde, ce qui marche aussi avec un pack de shaders (Iris), contrairement à une copie juste après le ciel.
+     */
+    private static RenderTarget frame;
+    private static net.minecraft.client.renderer.ShaderInstance lensShader;
 
-    private static void blit(RenderTarget from, RenderTarget to) {
-        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, from.frameBufferId);
-        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, to.frameBufferId);
-        GlStateManager._glBlitFrameBuffer(0, 0, from.width, from.height, 0, 0, to.width, to.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
-        from.bindWrite(false);
+    public static void registerShaders(net.neoforged.neoforge.client.event.RegisterShadersEvent e) {
+        try {
+            e.registerShader(new net.minecraft.client.renderer.ShaderInstance(e.getResourceProvider(), fr.wecraft.rebirth.RebirthMod.id("lens"), DefaultVertexFormat.POSITION_TEX), s -> lensShader = s);
+        } catch (java.io.IOException ex) {
+            fr.wecraft.rebirth.RebirthMod.LOGGER.warn("Shader de lentille introuvable", ex);
+        }
+    }
+
+    private static void copyFrame(RenderTarget main) {
+        if (frame == null) frame = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
+        if (frame.width != main.width || frame.height != main.height) frame.resize(main.width, main.height, Minecraft.ON_OSX);
+        if (main.isStencilEnabled() && !frame.isStencilEnabled()) frame.enableStencil();   // même format de profondeur pour la copie
+        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, frame.frameBufferId);
+        GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, frame.width, frame.height, GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT, GL11.GL_NEAREST);
+        main.bindWrite(false);
     }
 
     private static void onStage(RenderLevelStageEvent e) {
         var mc = Minecraft.getInstance();
-        if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
-            if (!active(now()) || !(mc.level != null && mc.level.effects() instanceof SpaceSkyEffects)) return;
-            RenderTarget main = mc.getMainRenderTarget();
-            if (sky == null) sky = new TextureTarget(main.width, main.height, false, Minecraft.ON_OSX);
-            if (sky.width != main.width || sky.height != main.height) sky.resize(main.width, main.height, Minecraft.ON_OSX);
-            blit(main, sky);
-            return;
-        }
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
         long t = now();
-        if (!active(t) || sky == null) return;
+        if (!active(t) || lensShader == null) return;
         if (!(mc.level != null && mc.level.effects() instanceof SpaceSkyEffects)) return;
         Direction ax = ClientHyperspace.axis();
         // centre du trou à l'écran
@@ -127,7 +135,7 @@ public final class HyperspacePortal {
         float swirl = (0.6f + 2.2f * approach) * form;
         if (behind) { strength *= 0; }
 
-        if (sky.width != W || sky.height != H) return;
+        copyFrame(main);
 
         Matrix4f backupProj = new Matrix4f(RenderSystem.getProjectionMatrix());
         VertexSorting backupSort = RenderSystem.getVertexSorting();
@@ -144,8 +152,10 @@ public final class HyperspacePortal {
         float maxR = (float) Math.max(Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy)), Math.max(Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy))) + 4;
         // 1. Lentille : l'image se courbe autour du trou
         if (strength > 0.001f && R < maxR) {
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderTexture(0, sky.getColorTextureId());
+            RenderSystem.setShader(() -> lensShader);
+            RenderSystem.setShaderTexture(0, frame.getColorTextureId());
+            RenderSystem.setShaderTexture(1, frame.getDepthTextureId());
+            lensShader.safeGetUniform("Center").set(cx / W, 1 - cy / H);
             RenderSystem.disableBlend();
             BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
             int RINGS = 70, SEGS = 128;
@@ -234,7 +244,8 @@ public final class HyperspacePortal {
 
     /** Lentille gravitationnelle : on va chercher l'image plus près du centre (r − R²/r) et on l'enroule autour du trou. */
     private static void lensVert(BufferBuilder b, float cx, float cy, float r, float p, float R, float k, float swirl, float ts, int W, int H) {
-        float rs = r - k * R * R / Math.max(r, 1e-3f);
+        float Re = R * 1.9f;                                          // rayon d'Einstein : la courbure se voit loin du bord
+        float rs = r - k * Re * Re / Math.max(r, 1e-3f);
         if (rs < 0) rs = -rs * 0.6f;                                 // image en miroir (anneau d'Einstein)
         float q = R / Math.max(r, 1e-3f);
         float ps = p + swirl * q * q + 0.25f * k * q * (float) Math.sin(ts * 0.9f);

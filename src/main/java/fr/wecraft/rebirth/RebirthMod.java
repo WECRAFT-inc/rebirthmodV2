@@ -84,6 +84,7 @@ public class RebirthMod {
         });
 
         NeoForge.EVENT_BUS.register(new ServerEvents());
+        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.restraint.Restraint.INSTANCE);
         NeoForge.EVENT_BUS.register(new GravityCore());
         NeoForge.EVENT_BUS.register(new SectionEvents());
         NeoForge.EVENT_BUS.register(new SpaceEvents());

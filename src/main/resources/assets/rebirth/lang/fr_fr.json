@@ -549,8 +549,6 @@
   "painting.rebirth.service_travaux_1.author": "Alterra · service communication",
   "painting.rebirth.service_travaux_2.title": "Écusson Travaux et extraction · 2×2",
   "painting.rebirth.service_travaux_2.author": "Alterra · service communication",
-  "item.rebirth.eclat": "Pistolet à énergie LX-2 « Éclat »",
-  "item.rebirth.ammo_cell": "Cellule d’énergie",
   "subtitles.rebirth.gun.blaster": "Tir d’arme à énergie",
   "block.rebirth.transfer_grille": "Grille de transfert d’air",
   "block.rebirth.morgue": "Tiroirs de morgue",
@@ -803,5 +801,16 @@
   "item.rebirth.glowstick_rouge": "Bâton lumineux rouge",
   "item.rebirth.glowstick_violet": "Bâton lumineux violet",
   "item.rebirth.glowstick_blanc": "Bâton lumineux blanc",
-  "entity.rebirth.glowstick": "Bâton lumineux"
+  "entity.rebirth.glowstick": "Bâton lumineux",
+  "rebirth.configuration.keepShipLoaded": "Garder tout le vaisseau chargé",
+  "block.rebirth.ship_sign": "Panneau de bord",
+  "block.rebirth.memorial_plaque": "Plaque mémorielle",
+  "item.rebirth.door_plate": "Plaque de porte",
+  "rebirth.configuration.restraint": "Taser et menottes",
+  "rebirth.configuration.taserStunSeconds": "Paralysie du taser (s)",
+  "rebirth.configuration.handcuffBreakSeconds": "Frappe pour forcer des menottes (s)",
+  "item.rebirth.taser": "Taser T-4 « Torpeur »",
+  "item.rebirth.ammo_taser": "Cartouche de taser",
+  "item.rebirth.handcuffs": "Menottes",
+  "item.rebirth.handcuff_key": "Clé de menottes"
 }

@@ -87,6 +87,9 @@ public final class RebirthConfig {
     public static final ModConfigSpec.IntValue RETHIUM_SECONDS;
     public static final ModConfigSpec.IntValue PLANET_ARRIVAL_Y;
     public static final ModConfigSpec.ConfigValue<String> SPACE_DIMENSION;
+    public static final ModConfigSpec.BooleanValue KEEP_SHIP_LOADED;
+    public static final ModConfigSpec.IntValue HANDCUFF_BREAK_SECONDS;
+    public static final ModConfigSpec.IntValue TASER_STUN_SECONDS;
     public static final ModConfigSpec.IntValue CENTRIFUGE_TICKS_PER_FILTER;
     public static final ModConfigSpec.IntValue CENTRIFUGE_FE_PER_TICK;
     public static final ModConfigSpec.DoubleValue PORT_BUFFER_M3;
@@ -308,6 +311,15 @@ public final class RebirthConfig {
                 .defineInRange("rethiumSeconds", 15, 1, 3600);
         PLANET_ARRIVAL_Y = B.comment("Altitude d'arrivée dans une dimension planétaire.")
                 .defineInRange("planetArrivalY", 220, 0, 2000);
+        KEEP_SHIP_LOADED = B.comment("Garder tout le vaisseau chargé, même loin des joueurs : bouclier, réseau électrique, machines et saut marchent partout à bord.")
+                .define("keepShipLoaded", true);
+        B.pop();
+
+        B.push("restraint");
+        TASER_STUN_SECONDS = B.comment("Durée de la paralysie d'une décharge de taser (s).")
+                .defineInRange("taserStunSeconds", 6, 1, 60);
+        HANDCUFF_BREAK_SECONDS = B.comment("Temps de frappe continue (comme pour casser un bloc) pour que des menottes cèdent (s).")
+                .defineInRange("handcuffBreakSeconds", 150, 5, 3600);
         B.pop();
 
         B.push("display");

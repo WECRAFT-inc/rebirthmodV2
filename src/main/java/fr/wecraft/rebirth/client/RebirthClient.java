@@ -67,6 +67,18 @@ public class RebirthClient {
             }
         });
         modBus.addListener(RebirthClient::registerSkies);
+        modBus.addListener(HyperspacePortal::registerShaders);
+        // portes : icône = modèle 3D de la porte
+        modBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> {
+            var ext = new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+                @Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() { return DoorItemRenderer.get(); }
+            };
+            fr.wecraft.rebirth.door.DoorSizes.ITEMS.values().forEach(d -> e.registerItem(ext, d.get()));
+            var signs = new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+                @Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() { return fr.wecraft.rebirth.client.sign.SignItemRenderer.get(); }
+            };
+            e.registerItem(signs, fr.wecraft.rebirth.registry.ModItems.SHIP_SIGN.get(), fr.wecraft.rebirth.registry.ModItems.MEMORIAL_PLAQUE.get(), fr.wecraft.rebirth.registry.ModItems.DOOR_PLATE.get());
+        });
         modBus.addListener(RebirthClient::registerFluidRendering);
         fr.wecraft.rebirth.client.weapon.ClientGuns.init(modBus);
         UpdateClient.init(modBus);
@@ -87,6 +99,7 @@ public class RebirthClient {
             e.registerEntityRenderer(fr.wecraft.rebirth.registry.ModEntities.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
             e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.HOLO_TABLE.get(), HoloTableRenderer::new);
             e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.SECURITY_READER.get(), fr.wecraft.rebirth.client.security.SecurityReaderRenderer::new);
+            e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.SHIP_SIGN.get(), fr.wecraft.rebirth.client.sign.ShipSignRenderer::new);
             e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.WINDOW.get(), WindowRenderer::new);
         });
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
@@ -100,7 +113,6 @@ public class RebirthClient {
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.AIRLOCK_CORE.get(), AirlockCoreRenderer::new));
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(DisplayIcons::register));
-        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(DoorIcons::register));
         if (fr.wecraft.rebirth.compat.RfCompat.loaded())
             modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(RfClientHook::bind));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
@@ -151,6 +163,7 @@ public class RebirthClient {
             fr.wecraft.rebirth.client.uniform.ClientUniforms.clear();
         });
         SafelineRenderer.init();
+        ClientRestraint.init();
         fr.wecraft.rebirth.client.damage.ClientPanels.init();
         fr.wecraft.rebirth.client.damage.ClientScorch.init();
         PlanetRenderer.init();

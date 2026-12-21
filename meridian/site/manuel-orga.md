@@ -304,20 +304,25 @@ Pavés à code, lecteurs biométriques et lecteurs polyvalents verrouillent une 
 - **Lecteur polyvalent** : carte, code et biométrie activables séparément ; « un seul mode suffit » ou « tous exigés » (ex. carte + empreinte). Les cartes acceptées s'ajoutent en les tenant en main.
 - **Coffres** : 27 emplacements, code ou empreinte ; seuls le propriétaire et l'organisation les cassent.
 - **Forcer** (boîtier d'intrusion) : terminal en trois étapes (caler l'onde, reproduire une séquence, injecter au bon moment) puis injection à moins de 3,5 blocs : 25 s (pavé), 40 s (biométrique), 55 s (polyvalent), 50 à 75 s (coffre). Réussite : verrou contourné 60 s. Échec (3 erreurs, ou on s'éloigne) : bloqué 20 s et propriétaire prévenu.
-- **Charge thermique** : collée sur une porte, un coffre ou un lecteur, brûle 12 s. La porte est arrachée (pend de travers ou volatilisée), reste ouverte et n'est plus étanche : elle se répare à la trousse (accroupi, 3 passes de 2 pièces de rechange). Le coffre s'ouvre à tous, le lecteur est détruit ; « Réparer » dans les réglages les remet en service.
+- **Tous les lecteurs d'une porte partagent les mêmes réglages** (code, empreintes, propriétaire) : un pavé ajouté à une porte déjà équipée prend ses réglages, on ne se crée pas d'accès en posant son propre lecteur.
+- **Charge thermique** : collée sur une porte, un coffre ou un lecteur, brûle 12 s. La porte est arrachée (cadre droit, battant au sol ou pièces figées ouvertes et calcinées, débris dans le passage : on voit qu'on passe), reste ouverte et n'est plus étanche : elle se répare à la trousse (accroupi, 3 passes de 2 pièces de rechange). Le coffre s'ouvre à tous, le lecteur est détruit ; « Réparer » dans les réglages les remet en service.
+- **Taser T-4 « Torpeur »** (remplace le pistolet LX-2) : une cartouche, 9 blocs ; la personne touchée tombe, paralysée 6 s (`taserStunSeconds`).
+- **Menottes** : sur une personne paralysée ou qui se rend (accroupie). Menotté : ni outils, ni inventaire, ni machines, ni portes. Laisse ou chaîne en main : clic sur la personne pour la faire suivre, puis clic sur une barrière, un mur, des barreaux pour l'y attacher. Frapper comme pour casser un bloc use les menottes : elles cèdent après 2 min 30 de frappe (`handcuffBreakSeconds`). **Clé de menottes** : clic sur la personne, ou menotté avec la clé sur soi (même au fond de l'inventaire) : clic droit.
 - **Détecteur de mouvement** : accroupi + clic droit sur une porte pour le monter ou le retirer. La porte s'ouvre devant toute personne autorisée (carte sur elle, empreinte, droits console) et se referme une seconde après son passage ; jamais en confinement.
 
 ### Portes, fenêtres et tournevis
 
 - **Un objet par modèle de porte** (onglet Déco : chaque style dans chaque taille, et les 23 portes animées). **Tournevis** : clic = variante de couleur, accroupi + clic = autre modèle de la même taille.
 - **23 portes animées reprises de NTM Doors** (coffre-fort 5×5, accès sécurisé, porte blindée coulissante 7×4, sas rond, porte coupe-feu, confinement, bureau…) avec leurs sons, dans le même système (étanchéité, lecteurs, console). Leurs sons suivent le volume des alarmes, ou leur propre volume (réglage du volume des alarmes).
+- **Joint de transition** (NTM) : sas circulaire 26×24 animé (24 s), et copies réduites 13×12, 7×6, 4×3, 5×5, 3×3, 1×1. Les icônes des portes montrent le vrai modèle 3D.
+- **Plaques de porte** (portes 1×2, 2×2, 2×3, 3×3) : nom de la pièce ou de l'occupant et fonction, à droite, à gauche ou au-dessus ; accroupi + plaque pour la retirer. **Panneaux de bord** (direction, zone, fonction, nom ; 1 à 4 blocs ; 16 pictogrammes ; flèche) et **plaques mémorielles** (laiton). Modifiables par celui qui les a posés, l'orga ou en créatif.
 - **Fenêtres** : 26 modèles, un objet chacun (hublots, oculus, hexagonales, octogonales, losange, arches, meurtrières, bandeaux, cabines, panoramiques, baies d'observation, verrières), cadre en relief, étanches. Verre transparent, teinté au colorant (seau d'eau : clair). Rideau intégré à la forme : clic droit, redstone ou interrupteur. Tournevis : finition du cadre.
 
 ### Sessions informatiques
 
-- Chaque poste (écran simple, double, quadruple, triple, mural, bureaux 2 et 3 places) est un terminal du serveur du vaisseau : on ouvre **sa** session avec son mot de passe (choisi à la première connexion), elle reste ouverte 5 min sur ce poste, « Fermer la session » la verrouille.
+- Chaque poste (écran simple, double, quadruple, triple, mural, bureaux 2 et 3 places) est un terminal du serveur du vaisseau : la puce ouvre **sa** session au clic, sans mot de passe ; elle reste ouverte 5 min sur ce poste, « Fermer la session » la verrouille.
 - Ce qui est proposé dans l'ordinateur dépend du métier attribué par la console.
-- **Techniciens réseau** (et informaticiens, administrateurs système) : application « Annuaire réseau » (comptes et mots de passe) ; leur **clé réseau** ouvre la session de n'importe qui.
+- **Techniciens réseau** (et informaticiens, administrateurs système) : application « Annuaire réseau » (liste des comptes) ; avec leur **clé réseau** sur eux, un clic sur un poste propose « Ouvrir ma session » ou la session de n'importe qui.
 
 ### Fiche et carte d'identité
 
@@ -326,6 +331,16 @@ Pavés à code, lecteurs biométriques et lecteurs polyvalents verrouillent une 
 ### Volume des alarmes
 
 Chaque joueur règle le volume des alarmes, klaxons et sirènes du bord (50 % par défaut) : menu N › Aide › « Volume des alarmes… », ou `/alarmes`. Le réglage s'ouvre tout seul la première fois qu'un joueur choisit son nom RP. Les sons se règlent par famille sous un volume général : alarmes, portes (liées aux alarmes ou à part), communications, vaisseau, armes, équipage.
+
+### Chat, puce et sons
+
+- **Chat** : devant chaque message, écusson du service (d'après le métier de la console), écusson d'unité porté, grade (couleur de l'insigne) et métier ; le détail au survol.
+- **Atmosphère** : plus de panneau d'air seul à l'écran ; c'est un widget de la surimpression de la puce (P). Surimpression masquée : un voyant en haut à droite (puce, air dangereux, appel) rappelle la touche.
+- **Sons à travers les cloisons** : voix, machines et portes arrivent assourdis à travers murs, portes fermées et vitres (jusqu'à 4 cloisons).
+
+### Vaisseau toujours chargé
+
+Tout le Meridian (zone du schematic calée) reste chargé, même loin des joueurs : bouclier, réseau électrique, machines de survie et moteur de saut tournent partout à bord. Réglage serveur `keepShipLoaded` (activé par défaut). Pensez à caler le vaisseau (`/rebirth vaisseau caler`).
 
 ### Gravité des entités
 

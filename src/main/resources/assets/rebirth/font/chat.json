@@ -1,0 +1,46 @@
+{
+ "providers": [
+  {
+   "type": "bitmap",
+   "file": "rebirth:font/chat_shapes.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue100\ue101\ue102\ue103\ue104"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "rebirth:font/chat_symbols.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue110\ue111\ue112\ue113\ue114\ue115\ue116\ue117",
+    "\ue118\ue119\ue11a\ue11b\ue11c\ue11d\ue11e\ue11f",
+    "\ue120\ue121\ue122\ue123\ue124\ue125\ue126\u0000"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "rebirth:font/chat_patch_icons.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue140\ue141\ue142\ue143\ue144\ue145\ue146\ue147",
+    "\ue148\ue149\ue14a\ue14b\ue14c\ue14d\ue14e\u0000"
+   ]
+  },
+  {
+   "type": "space",
+   "advances": {
+    "\ue1f0": -10,
+    "\ue1f1": 1,
+    "\ue1f2": 2
+   }
+  },
+  {
+   "type": "reference",
+   "id": "minecraft:default"
+  }
+ ]
+}

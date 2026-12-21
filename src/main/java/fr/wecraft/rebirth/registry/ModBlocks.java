@@ -137,6 +137,11 @@ public final class ModBlocks {
     /** Postes informatiques multi-blocs (bureaux et écrans repris de NTM Doors). */
     public static final DeferredBlock<fr.wecraft.rebirth.screen.ComputerDeskBlock> COMPUTER_DESK = BLOCKS.register("computer_desk",
             () -> new fr.wecraft.rebirth.screen.ComputerDeskBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(2f, 6f).sound(SoundType.WOOD).noOcclusion().noLootTable()));
+    // Signalétique : panneaux de bord, plaques mémorielles
+    public static final DeferredBlock<fr.wecraft.rebirth.sign.ShipSignBlock> SHIP_SIGN = BLOCKS.register("ship_sign",
+            () -> new fr.wecraft.rebirth.sign.ShipSignBlock(device().noCollission().strength(1.5f, 6f), fr.wecraft.rebirth.sign.SignData.Kind.DIRECTION));
+    public static final DeferredBlock<fr.wecraft.rebirth.sign.ShipSignBlock> MEMORIAL_PLAQUE = BLOCKS.register("memorial_plaque",
+            () -> new fr.wecraft.rebirth.sign.ShipSignBlock(device().noCollission().strength(2f, 12f), fr.wecraft.rebirth.sign.SignData.Kind.MEMORIAL));
     // Sécurité : lecteurs électroniques, coffres-forts, thermite
     public static final DeferredBlock<fr.wecraft.rebirth.security.SecurityReaderBlock> KEYPAD = BLOCKS.register("keypad",
             () -> new fr.wecraft.rebirth.security.SecurityReaderBlock(device().noCollission().strength(3f, 1200f), fr.wecraft.rebirth.security.SecurityReaderBlock.Kind.KEYPAD));
