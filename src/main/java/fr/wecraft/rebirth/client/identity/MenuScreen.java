@@ -59,10 +59,15 @@ public class MenuScreen extends MeridianPanel {
     void refresh(JsonObject o) { data = o; rebuildWidgets(); }
 
     // Géométrie
-    private static final int RAIL = 104, ID_H = 44;
+    private static final int RAIL = 104;
+    /** Petit écran (grande échelle d'interface) : carte d'identité et rail resserrés. */
+    private boolean compact() { return ph < 270; }
+    private int idH() { return compact() ? 26 : 44; }
+    /** Pas du rail : sept onglets doivent tenir dans la hauteur du contenu. */
+    private int rs() { return Math.max(15, Math.min(23, contentH() / Tab.values().length)); }
     private int cx() { return px + 14 + RAIL + 8; }
     private int cw() { return pw - 28 - RAIL - 8; }
-    private int top() { return py + 30 + ID_H + 8; }
+    private int top() { return py + 30 + idH() + 8; }
     private int contentH() { return py + ph - 22 - top(); }
 
     private int offers() { return data.has("offers") ? data.get("offers").getAsInt() : 0; }
@@ -73,8 +78,8 @@ public class MenuScreen extends MeridianPanel {
         // Rail des onglets
         int ry = top();
         for (Tab t : Tab.values()) {
-            button(t.label, px + 14, ry, RAIL, Style.TAB, () -> { tab = t; aliasMode = false; rebuildWidgets(); }).selected(tab == t);
-            ry += 23;
+            addRenderableWidget(new MButton(px + 14, ry, RAIL, Math.min(20, rs() - 2), t.label, Style.TAB, () -> { tab = t; aliasMode = false; rebuildWidgets(); })).selected(tab == t);
+            ry += rs();
         }
         int x = cx() + 8, w = cw() - 16, y = top() + 20;
         switch (tab) {
@@ -271,7 +276,7 @@ public class MenuScreen extends MeridianPanel {
             case MANUAL -> {
                 if (!query.isBlank() && results().isEmpty()) text(g, "Aucune fiche ne parle de « " + query + " ».", x, ty + 26, w, DIM);
             }
-            case SETTINGS -> text(g, "Les réglages sont gardés sur votre ordinateur. Les effets visuels se coupent d'office avec un pack de shaders.", x, ty + 118, w, DIM);
+            case SETTINGS -> { if (contentH() > 170) text(g, "Les réglages sont gardés sur votre ordinateur. Les effets visuels se coupent d'office avec un pack de shaders.", x, ty + 118, w, DIM); }
             case GESTURES -> {
                 String[] keys = {ChipUi.key(RebirthClient.SALUTE_KEY), ChipUi.key(RebirthClient.ATTENTION_KEY), ChipUi.key(RebirthClient.MARCH_KEY)};
                 for (int i = 0; i < 3; i++) keycap(g, keys[i], x + w, ty + 4 + i * 24);
@@ -301,42 +306,46 @@ public class MenuScreen extends MeridianPanel {
         // Pictogrammes du rail, par-dessus les boutons ; pastille si une présentation attend
         int ry = top();
         for (Tab t : Tab.values()) {
-            ChipUi.icon(g, t.icon, px + 14 + 7, ry + 6, tab == t ? CY : MU);
-            if (t == Tab.PRESENT && offers() > 0) ChipUi.dot(g, px + 14 + RAIL - 9, ry + 9, AMB);
-            ry += 23;
+            int oy = (Math.min(20, rs() - 2) - 8) / 2;
+            ChipUi.icon(g, t.icon, px + 14 + 7, ry + oy, tab == t ? CY : MU);
+            if (t == Tab.PRESENT && offers() > 0) ChipUi.dot(g, px + 14 + RAIL - 9, ry + oy + 3, AMB);
+            ry += rs();
         }
     }
 
     /** Carte d'identité : visage, nom à bord, puce portée et son état. */
     private void identity(GuiGraphics g) {
         int x = px + 14, y = py + 30, w = pw - 28;
-        card(g, x, y, w, ID_H, null);
-        g.fill(x, y, x + 2, y + ID_H, CY2);
+        boolean c0 = compact();
+        int ih = idH(), face = c0 ? 18 : 32, ly = c0 ? y + 15 : y + 27;
+        card(g, x, y, w, ih, null);
+        g.fill(x, y, x + 2, y + ih, CY2);
         if (minecraft.player != null) {
-            g.fill(x + 7, y + 5, x + 41, y + 39, LINE);
-            PlayerFaceRenderer.draw(g, minecraft.player.getSkin(), x + 8, y + 6, 32);
+            g.fill(x + 7, y + (ih - face) / 2 - 1, x + 9 + face, y + (ih + face) / 2 + 1, LINE);
+            PlayerFaceRenderer.draw(g, minecraft.player.getSkin(), x + 8, y + (ih - face) / 2, face);
         }
-        int tx = x + 50;
+        int tx = x + face + 18;
         String rp = data.has("rp") ? data.get("rp").getAsString() : "?";
+        float ns = c0 ? 1f : 1.5f;
         g.pose().pushPose();
-        g.pose().translate(tx, y + 8, 0);
-        g.pose().scale(1.5f, 1.5f, 1f);
-        g.drawString(font, fit(rp, (int) ((w - 60 - 110) / 1.5f)), 0, 0, TX, false);
+        g.pose().translate(tx, c0 ? y + 4 : y + 8, 0);
+        g.pose().scale(ns, ns, 1f);
+        g.drawString(font, fit(rp, (int) ((w - 60 - 110) / ns)), 0, 0, TX, false);
         g.pose().popPose();
         if (data.has("worn")) {
             JsonObject wo = data.getAsJsonObject("worn");
             boolean own = wo.get("own").getAsBoolean(), valid = wo.get("valid").getAsBoolean();
             String st = !valid ? "Invalidée" : own ? "Puce valide" : "Puce d'autrui";
             int c = !valid ? RED : own ? OK : AMB;
-            pill(g, st, x + w - 8 - spacedWidth(st.toUpperCase(), 1) - 9, y + 7, c);
-            ChipUi.icon(g, ChipUi.Icon.CHIP, tx, y + 27, CY2);
+            pill(g, st, x + w - 8 - spacedWidth(st.toUpperCase(), 1) - 9, c0 ? y + 4 : y + 7, c);
+            ChipUi.icon(g, ChipUi.Icon.CHIP, tx, ly, CY2);
             String line = String.format("n° %06d · %s", wo.get("serial").getAsInt(), wo.get("name").getAsString());
             if (!own) line += " — pour le vaisseau, vous êtes cette personne";
             else if (!valid) line += " — les portes la refusent";
-            g.drawString(font, fit(line, w - 70), tx + 12, y + 27, own && valid ? MU : c, false);
+            g.drawString(font, fit(line, w - 70), tx + 12, ly, own && valid ? MU : c, false);
         } else {
-            pill(g, "Aucune puce", x + w - 8 - spacedWidth("AUCUNE PUCE", 1) - 9, y + 7, RED);
-            g.drawString(font, fit("Portes fermées, consoles refusées.", w - 60), tx, y + 27, RED, false);
+            pill(g, "Aucune puce", x + w - 8 - spacedWidth("AUCUNE PUCE", 1) - 9, c0 ? y + 4 : y + 7, RED);
+            g.drawString(font, fit("Portes fermées, consoles refusées.", w - 60), tx, ly, RED, false);
         }
     }
 
