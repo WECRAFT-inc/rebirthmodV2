@@ -262,6 +262,7 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 
 - **Puce d'identité** : portée dans son emplacement dédié (à côté du personnage), elle passe avant celles du sac. Une puce ramassée donne l'identité de son propriétaire aux yeux du vaisseau.
 - **Se présenter** : personne ne connaît votre nom tant que vous ne vous êtes pas présenté (menu N). Au-dessus des têtes : le nom connu, sinon « Inconnu ».
+- **Menu N (refonte du 22/12)** : onglets Mon état (poste, grade, accès, santé, puces à porter), Présenter, Guide (8 étapes illustrées pour débuter, chacune liée à sa fiche), Manuel (recherche dans les fiches), Gestes, Réglages (jauges, inventaires, écran de puce, effets visuels, planètes, astéroïdes, volume des alarmes, touches) et Aide (écrire au staff).
 - **Interface de puce** : P = surimpression (horloge, quart, appels, GPS), O = commandes (appels, contacts, GPS, canaux, caméras détournées).
 - **Menu N** : carte d'identité (visage, puce portée et son état), puis quatre onglets : se présenter (à la personne visée, à tous, sous pseudonyme, vraie identité), puces sur soi, gestes, aide (demande au staff).
 
@@ -330,7 +331,7 @@ Pavés à code, lecteurs biométriques et lecteurs polyvalents verrouillent une 
 
 ### Volume des alarmes
 
-Chaque joueur règle le volume des alarmes, klaxons et sirènes du bord (50 % par défaut) : menu N › Aide › « Volume des alarmes… », ou `/alarmes`. Le réglage s'ouvre tout seul la première fois qu'un joueur choisit son nom RP. Les sons se règlent par famille sous un volume général : alarmes, portes (liées aux alarmes ou à part), communications, vaisseau, armes, équipage.
+Chaque joueur règle le volume des alarmes, klaxons et sirènes du bord (50 % par défaut) : menu N › Réglages (ou Aide) › « Volume des alarmes… », ou `/alarmes`. Le réglage s'ouvre tout seul la première fois qu'un joueur choisit son nom RP. Les sons se règlent par famille sous un volume général : alarmes, portes (liées aux alarmes ou à part), communications, vaisseau, armes, équipage.
 
 ### Chat, puce et sons
 

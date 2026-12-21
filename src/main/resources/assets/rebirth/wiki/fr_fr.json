@@ -26,6 +26,21 @@
       ]
     },
     {
+      "id": "menu_n",
+      "category": "Démarrer",
+      "title": "Menu de bord (touche N)",
+      "text": [
+        "La touche N ouvre votre menu de bord. En haut, votre carte : visage, nom à bord, puce portée et son état.",
+        "• Mon état : poste, grade, groupe, niveau d'accès, santé, menottes. En dessous, les puces que vous avez sur vous : cliquez sur l'une d'elles pour la porter.",
+        "• Présenter : dire son nom à la personne en face ou à tout le monde, donner un pseudonyme, révéler sa vraie identité, accepter une présentation reçue.",
+        "• Guide : huit étapes illustrées pour débuter (puce, portes, air, sortie dans le vide, incendie, soins, ordinateurs, aide). Chaque étape ouvre la fiche complète du manuel.",
+        "• Manuel : tapez un mot (porte, oxygène, feu…) et les fiches correspondantes s'affichent ; « Ouvrir le manuel complet » garde la recherche.",
+        "• Gestes : saluer, garde-à-vous, marche au pas (aussi au clavier).",
+        "• Réglages : jauges Rebirth, inventaires du vaisseau, barre d'outils qui se cache, écran de puce, effets visuels, qualité des planètes, astéroïdes, position des jauges, volume des alarmes, touches du clavier. Ces réglages restent sur votre ordinateur.",
+        "• Aide : écrire au staff (question, bug, urgence) et retrouver votre dernière demande."
+      ]
+    },
+    {
       "id": "space",
       "category": "Démarrer",
       "title": "Le monde spatial",
