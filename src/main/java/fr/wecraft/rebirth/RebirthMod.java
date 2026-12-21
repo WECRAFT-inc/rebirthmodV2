@@ -109,6 +109,7 @@ public class RebirthMod {
         // Grosse mise à jour : réseau électrique, eau, appareils branchés, santé
         fr.wecraft.rebirth.health.Health.ATTACHMENTS.register(modBus);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.power.PowerGrid.class);
+        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.atmosphere.ShipStores.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.power.Appliances.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.water.WaterNetworks.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.health.Health.class);

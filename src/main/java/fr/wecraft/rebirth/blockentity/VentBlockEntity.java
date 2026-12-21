@@ -31,11 +31,20 @@ import net.minecraft.world.level.block.state.BlockState;
  * </ul>
  */
 public class VentBlockEntity extends BlockEntity implements GasNode {
-    public enum Mode { FREE, SUPPLY, EXTRACT }
+    /**
+     * Modes d'une bouche (l'air vient des réserves centrales, voir {@link fr.wecraft.rebirth.atmosphere.ShipStores}) :
+     * NORMAL renouvelle l'air vicié, PAUSE n'y touche plus, DRAIN vide la pièce (l'air repart en réserve), FILL la
+     * remplit rapidement.
+     */
+    public enum Mode {
+        NORMAL("Normal : renouvelle l'air"), PAUSE("Pause : n'échange plus"), DRAIN("Vidage : l'air repart en réserve"), FILL("Remplissage rapide");
+        public final String label;
+        Mode(String l) { label = l; }
+    }
 
     public static final double TARGET_KPA = 101.3, TARGET_O2_KPA = 21.2, BUFFER_M3 = 1.0;
     private boolean registered;
-    private Mode mode = Mode.FREE;
+    private Mode mode = Mode.NORMAL;
     /** Tampon du clapet (soufflage / reprise) : il s'équilibre avec le réseau, la bouche le vide ou le remplit. */
     private final Holders.Buffer buffer = new Holders.Buffer(BUFFER_M3, this::setChanged);
 
@@ -104,31 +113,6 @@ public class VentBlockEntity extends BlockEntity implements GasNode {
         return mode;
     }
 
-    /** Clapet : une fois par tick, passe le gaz entre le tampon et la pièce dans le sens autorisé. */
-    private void valve(ServerLevel server) {
-        if (mode == Mode.FREE) return;
-        CompartmentManager m = CompartmentManager.get(server);
-        Compartment c = m.byVent(worldPosition);
-        if (c == null || c.status() != Compartment.Status.SEALED) return; // pièce percée : clapet fermé
-        GasHolder room = Holders.compartment(c, m);
-        double vR = room.volume(), vB = buffer.volume();
-        double nR = room.gas().total(), nB = buffer.gas().total();
-        double rate = fr.wecraft.rebirth.RebirthConfig.PIPE_MAX_MOL_PER_SECOND.get() / 20.0;
-        if (mode == Mode.SUPPLY) {
-            // Passage naturel (le réseau est à plus haute pression), plafonné par le détendeur.
-            double free = Math.max(0, (nB * vR - nR * vB) / (vR + vB));
-            double capTotal = Math.max(0, Gas.moles(TARGET_KPA, vR) - nR);
-            double xO2 = nB > 1e-9 ? buffer.gas().get(Substance.O2) / nB : 0;
-            double capO2 = xO2 > 1e-6 ? Math.max(0, (Gas.moles(TARGET_O2_KPA, vR) - room.gas().get(Substance.O2)) / xO2) : Double.MAX_VALUE;
-            double n = Math.min(Math.min(rate, free), Math.min(capTotal, capO2));
-            if (n > 1e-9) { room.gas().addAll(buffer.gas().takeMoles(n)); room.changed(); setChanged(); }
-        } else {
-            double free = Math.max(0, (nR * vB - nB * vR) / (vR + vB));
-            double n = Math.min(rate, free);
-            if (n > 1e-9) { buffer.gas().addAll(room.gas().takeMoles(n)); room.changed(); setChanged(); }
-        }
-    }
-
     public VentBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.VENT.get(), pos, state);
     }
@@ -144,7 +128,7 @@ public class VentBlockEntity extends BlockEntity implements GasNode {
         }
         if (server.getGameTime() % 20 == Math.floorMod(pos.asLong(), 20)) be.watch(server);
         if (!be.isOpen()) return;
-        if (be.isGrille()) be.transfer(server); else be.valve(server);
+        if (be.isGrille()) be.transfer(server);   // les bouches, elles, sont servies par les réserves centrales
     }
 
     /** Clapet anti-retour fermé : écart de pression trop fort (une des pièces est percée). */
@@ -178,25 +162,13 @@ public class VentBlockEntity extends BlockEntity implements GasNode {
         return s.hasProperty(VentBlock.FACING) ? s.getValue(VentBlock.FACING) : Direction.NORTH;
     }
 
+    /** Plus de tuyaux : la bouche est reliée aux réserves centrales. */
     @Override
-    public boolean connectsGas(Direction side) {
-        return !isGrille() && side == front().getOpposite();
-    }
+    public boolean connectsGas(Direction side) { return false; }
 
     @Nullable
     @Override
-    public GasHolder gasHolder(Direction side) {
-        if (!(level instanceof ServerLevel server) || side != front().getOpposite() || isGrille() || !isOpen()) return null;
-        if (mode != Mode.FREE) return buffer;
-        CompartmentManager m = CompartmentManager.get(server);
-        Compartment c = m.byVent(worldPosition);
-        if (c == null) return null;
-        return switch (c.status()) {
-            case SEALED -> Holders.compartment(c, m);
-            case BREACHED -> Holders.outside(server);
-            case UNSCANNED -> null;
-        };
-    }
+    public GasHolder gasHolder(Direction side) { return null; }
 
     @Override
     protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider reg) {
@@ -214,7 +186,7 @@ public class VentBlockEntity extends BlockEntity implements GasNode {
         closed = tag.getBoolean("closed");
         locked = tag.getBoolean("locked");
         airlock = tag.getBoolean("airlock");
-        try { mode = Mode.valueOf(tag.getString("mode")); } catch (IllegalArgumentException e) { mode = Mode.FREE; }
+        try { mode = Mode.valueOf(tag.getString("mode")); } catch (IllegalArgumentException e) { mode = Mode.NORMAL; }   // anciens modes (libre, soufflage, reprise)
         if (tag.contains("buffer")) { buffer.gas().takeFraction(1.0); buffer.gas().addAll(fr.wecraft.rebirth.chem.GasMix.load(tag.getCompound("buffer"))); }
     }
 

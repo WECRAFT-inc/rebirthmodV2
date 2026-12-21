@@ -145,6 +145,10 @@ public final class Nitrogen {
         }
         @Override protected void serverTick(ServerLevel level) {
             if (ticks % 20 != 0) return;
+            // plus de tuyaux : l'ammoniac et le biogaz partent dans les réserves centrales
+            var st = fr.wecraft.rebirth.atmosphere.ShipStores.get(level.getServer());
+            nh3.gas().add(Substance.NH3, -st.put(Substance.NH3, nh3.gas().get(Substance.NH3)));
+            ch4.gas().add(Substance.CH4, -st.put(Substance.CH4, ch4.gas().get(Substance.CH4)));
             if (!loaded && !inv.extractItem(0, 1, false).isEmpty()) { loaded = true; digest = 0; }
             boolean room = inv.getStackInSlot(1).getCount() < 64 && nh3.gas().pressureKPa(nh3.volume()) < 600 && ch4.gas().pressureKPa(ch4.volume()) < 600;
             double fr = PowerGrid.get(level.getServer()).fraction(level, worldPosition);
@@ -212,6 +216,13 @@ public final class Nitrogen {
             return null;
         }
         @Override protected void serverTick(ServerLevel level) {
+            var st = fr.wecraft.rebirth.atmosphere.ShipStores.get(level.getServer());
+            if (ticks % 20 == 0) {
+                // ammoniac puisé dans les réserves, azote et hydrogène reversés dedans
+                if (nh3.gas().get(Substance.NH3) < cap() * 2) nh3.gas().add(Substance.NH3, st.take(Substance.NH3, cap() * 2));
+                n2.gas().add(Substance.N2, -st.put(Substance.N2, n2.gas().get(Substance.N2)));
+                h2.gas().add(Substance.H2, -st.put(Substance.H2, h2.gas().get(Substance.H2)));
+            }
             double avail = nh3.gas().get(Substance.NH3);
             boolean room = n2.gas().pressureKPa(n2.volume()) < 900 && h2.gas().pressureKPa(h2.volume()) < 900;
             double mol = room ? Math.min(cap() / 20.0, avail) : 0;

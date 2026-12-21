@@ -96,6 +96,10 @@ public class BridgeScreen extends Screen {
                     addRenderableWidget(Button.builder(Component.literal(v < 0 ? "Arr." : Math.round(v * 100) + " %"), b -> send("throttle", Double.toString(v))).bounds(x0 + 12 + i * (bw + 4), y0 + 150, bw, 20).build());
                 }
                 addRenderableWidget(Button.builder(Component.literal("ARRÊT D'URGENCE").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), b -> send("stop", "")).bounds(x0 + 12, by, W - 24, 20).build());
+                addRenderableWidget(Button.builder(Component.literal("Systèmes du vaisseau (électricité, air)…"), b -> {
+                    com.google.gson.JsonObject o = new com.google.gson.JsonObject(); o.addProperty("op", "sys.open");
+                    fr.wecraft.rebirth.client.security.ClientSecurity.send(pos, o);
+                }).bounds(x0 + 12, by - 24, W - 24, 20).build());
             }
             case COMMS -> {
                 text = new EditBox(font, x0 + 12, y0 + 52, W - 24, 18, Component.literal("Message"));

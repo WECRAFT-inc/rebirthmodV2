@@ -338,6 +338,16 @@ Chaque joueur règle le volume des alarmes, klaxons et sirènes du bord (50 % pa
 - **Atmosphère** : plus de panneau d'air seul à l'écran ; c'est un widget de la surimpression de la puce (P). Surimpression masquée : un voyant en haut à droite (puce, air dangereux, appel) rappelle la touche.
 - **Sons à travers les cloisons** : voix, machines et portes arrivent assourdis à travers murs, portes fermées et vitres (jusqu'à 4 cloisons).
 
+### Survie centrale et électricité (refonte du 21/12)
+
+- **Plus de tuyaux pour l'air** : réserves centrales d'O₂, N₂, H₂ (deutérium), CO₂, CH₄, NH₃ + eau des citernes. Électrolyseur (eau → O₂ + H₂), recycleur (CO₂, cartouche), climatisation, réacteur à fusion (H₂), pile à combustible, chaîne de l'azote : tous branchés directement dessus.
+- **Bouches** (accroupi + clic droit) : normal, pause, vidage (l'air repart en réserve), remplissage rapide. Une bouche ne marche que sous tension (pont et pièce). Pièce percée : grilles verrouillées, portes d'urgence fermées.
+- **Réacteur** : consigne 0-120 % (`/rebirth reacteur <%>` ou tableau des systèmes). Au-delà de 100 % : chaleur et pertes de confinement (`fusionOverdriveFaultsPerHour`).
+- **Priorités** : Survie > Portes et sécurité > Éclairage > Machines > Confort ; délestage automatique dans cet ordre ; `/rebirth systeme <nom> on|off`.
+- **Tableau des systèmes** (poste Machines de la passerelle, bouton d'un tableau de pont) : production, réacteur, batteries, systèmes, réserves, eau, pièces ventilées, plombs de pont.
+- **Réglages** (`lifeSupport`) : capacités et réserves de départ, débit des bouches, récupération d'azote. `/rebirth survie` (état), `/rebirth reserve <gaz> <mol>` (fixer une réserve).
+- Anciennes machines à gaz (compresseur, condenseur, embouteilleur, dépressuriseur, tuyau directionnel) : onglet créatif « anciennes machines », déco sans recette.
+
 ### Vaisseau toujours chargé
 
 Tout le Meridian (zone du schematic calée) reste chargé, même loin des joueurs : bouclier, réseau électrique, machines de survie et moteur de saut tournent partout à bord. Réglage serveur `keepShipLoaded` (activé par défaut). Pensez à caler le vaisseau (`/rebirth vaisseau caler`).

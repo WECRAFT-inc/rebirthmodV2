@@ -28,13 +28,8 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.TRANSFER_GRILLE.get());
                 out.accept(ModItems.GAS_PIPE.get());
                 out.accept(ModItems.AIR_DUCT.get());
-                out.accept(ModItems.DIRECTIONAL_PIPE.get());
-                out.accept(ModItems.DEPRESSURIZER.get());
                 out.accept(ModItems.GAS_TANK.get());
                 out.accept(ModItems.CRYO_TANK.get());
-                out.accept(ModItems.COMPRESSOR.get());
-                out.accept(ModItems.CONDENSER.get());
-                out.accept(ModItems.BOTTLER.get());
                 out.accept(ModItems.ERGOL_CATALYST.get());
                 out.accept(ModItems.CENTRIFUGE.get());
                 out.accept(ModItems.LIFEPACK_COMPRESSOR.get());
@@ -126,6 +121,19 @@ public final class ModCreativeTabs {
     public static final java.util.List<java.util.function.Consumer<CreativeModeTab.Output>> DECO_EXTRA = new java.util.ArrayList<>();
 
     /** Déco Rebirth : portes, fenêtres, éclairage, volets, postes de travail, mobilier, maquette. */
+    /** Anciennes machines du circuit des gaz, devenues inutiles avec les réserves centrales : déco seulement, sans recette. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> LEGACY = TABS.register("legacy_machines", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.rebirth.legacy_machines"))
+            .icon(() -> ModItems.COMPRESSOR.get().getDefaultInstance())
+            .withTabsBefore(MAIN.getId())
+            .displayItems((params, out) -> {
+                out.accept(ModItems.COMPRESSOR.get());
+                out.accept(ModItems.CONDENSER.get());
+                out.accept(ModItems.BOTTLER.get());
+                out.accept(ModItems.DEPRESSURIZER.get());
+                out.accept(ModItems.DIRECTIONAL_PIPE.get());
+            }).build());
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> DECO = TABS.register("deco", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rebirth.deco"))
             .icon(() -> ModItems.SHIP_LIGHT.get().getDefaultInstance())

@@ -92,17 +92,13 @@ public class LifepackCompressorBlockEntity extends GasMachineBlockEntity {
             charged = true;
         }
         if (room <= 1e-9) return charged;
-        GasHolder source = intake(level, intake);
-        if (source == null) return false;
-        double pO2 = source.gas().kPa(Substance.O2, source.volume());
-        double floor = source == intake.buffer ? 0.5 : ROOM_O2_FLOOR_KPA;
-        if (pO2 <= floor) return false;
+        // l'oxygène vient de la réserve centrale du vaisseau (plus de tuyaux)
+        var st = fr.wecraft.rebirth.atmosphere.ShipStores.get(level.getServer());
         double mol = Math.min(RebirthConfig.LIFEPACK_COMPRESSOR_MOL_PER_SECOND.get() / 20.0, room);
-        mol = Math.min(mol, source.gas().get(Substance.O2));
+        mol = Math.min(mol, st.o2);
         if (mol <= 1e-9) return false;
-        if (!useEnergy(compressionFe(mol, pO2, FILL_KPA))) return false;
-        double taken = source.gas().take(Substance.O2, mol);
-        source.changed();
+        if (!useEnergy(compressionFe(mol, ROOM_O2_FLOOR_KPA * 5, FILL_KPA))) return false;
+        double taken = st.take(Substance.O2, mol);
         ItemStack copy = pack.copy();
         LifepackItem.setOxygen(copy, have + taken);
         inv.setStackInSlot(0, copy);

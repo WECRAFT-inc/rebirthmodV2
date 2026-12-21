@@ -146,11 +146,11 @@ public class AirlockPanelBlockEntity extends BlockEntity implements ToolLinkable
         double p = be.pressure(l);
         boolean done = toOut ? (p < 0 || p <= LOW_KPA || outsidePressure(l, be) > HIGH_KPA) : (p >= HIGH_KPA);
         if (!done && powered) {
-            be.setVents(l, toOut ? VentBlockEntity.Mode.EXTRACT : VentBlockEntity.Mode.SUPPLY);
+            be.setVents(l, toOut ? VentBlockEntity.Mode.DRAIN : VentBlockEntity.Mode.FILL);
             if (be.timer % 40 == 0) l.playSound(null, pos, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.5f, toOut ? 0.6f : 1.1f);
             if (be.timer < 20 * 120) return;   // délai de sécurité : 2 min
         }
-        be.setVents(l, VentBlockEntity.Mode.FREE);
+        be.setVents(l, VentBlockEntity.Mode.NORMAL);
         if (!done) { be.phase = Phase.IDLE; be.setChanged(); return; }
         if (openIt != null) openIt.setOpen(true);
         if (toOut) { Compartment ch = be.chamber(l); if (ch != null && !ch.positions().isEmpty()) fr.wecraft.rebirth.coroner.Coroner.eject(l, boundsOf(ch), be.airlockId()); }
