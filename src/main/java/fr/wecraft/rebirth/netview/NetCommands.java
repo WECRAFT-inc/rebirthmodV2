@@ -37,6 +37,14 @@ public final class NetCommands {
             case "power.device" -> PowerGrid.get(server).setCut(c.get("device").getAsString(), c.get("off").getAsBoolean());
             case "power.room" -> { PowerGrid.get(server).setRoomOff(c.get("room").getAsString(), c.get("off").getAsBoolean()); yield null; }
             case "air.room" -> AirControl.setRoom(server, c.get("room").getAsString(), c.get("closed").getAsBoolean());
+            case "air.mode" -> AirControl.setMode(server, c.get("room").getAsString(), c.get("mode").getAsString());
+            case "power.reactor" -> { fr.wecraft.rebirth.giant.Machines.Fusion.setAll(Math.max(0, Math.min(1.2, c.get("value").getAsDouble()))); yield null; }
+            case "power.system" -> {
+                PowerGrid.Sys x = PowerGrid.Sys.of(c.get("system").getAsString());
+                if (x == null) yield "Système inconnu";
+                if (x == PowerGrid.Sys.SURVIE && !c.get("on").getAsBoolean()) yield "La survie ne se coupe pas.";
+                yield PowerGrid.get(server).setSys(x, c.get("on").getAsBoolean());
+            }
             case "pipe.block" -> {
                 String key = c.get("pipe").getAsString();
                 boolean on = c.get("on").getAsBoolean();
