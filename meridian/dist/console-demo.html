@@ -362,6 +362,11 @@ button.mn{background:#2c3a44;box-shadow:inset 2px 2px 0 #46606e,inset -2px -2px 
 .todo{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid rgba(34,80,94,.5);cursor:pointer;color:var(--tx);text-decoration:none}
 .todo:hover{background:rgba(98,230,242,.05)}.todo .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--amb)}.todo.l2 .dot{background:var(--red)}
 .todo div{flex:1;min-width:0;display:flex;flex-direction:column}.todo small{color:var(--mu)}.todo i{color:var(--cy);font-style:normal;font-size:18px}
+.mw-board{position:absolute;right:14px;top:14px;bottom:120px;width:min(560px,46vw);overflow:auto;padding:12px;background:rgba(3,10,14,.72);border:1px solid #22505e;backdrop-filter:blur(6px)}
+.mw-board .hm-head{margin-bottom:8px}.mw-board .hm-head b{font-size:18px}.mw-board .hm-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.mw-board .hm-tile{min-height:72px;padding:10px 10px 10px 26px}.mw-board .hm-dot{left:10px;top:15px}
+.mw-bl{margin:12px 0 6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
+@media (max-width:900px){.mw-board{position:static;width:auto;margin:180px 14px 60px}}
 </style>
 
 <div id="app"></div>
@@ -5976,6 +5981,17 @@ FN.maxWin = (el) => { const w = ui.wins.find(x => x.app === el.dataset.arg); if 
 FN.taskWin = (el) => { const w = ui.wins.find(x => x.app === el.dataset.arg); if (!w) return; if (w.min || w.z !== winZ) { w.min = false; w.z = ++winZ; } else w.min = true; render(); };
 FN.startMenu = () => { ui.startMenu = !ui.startMenu; render(); };
 FN.toDesk = () => { ui.app = null; render(); };
+/* Bureau : ouvre la console Meridian directement sur une page (raccourcis et tableau de bord du bureau). */
+FN.openPage = (el) => { ui.startMenu = false; if (V.me.pages.includes(el.dataset.arg)) ui.page = el.dataset.arg; if (el.dataset.room) ui.room = el.dataset.room; openApp("meridian"); };
+/* Tableau de bord du bureau : l'état du vaisseau et ce qu'il faut faire, comme l'accueil de la console. */
+function deskBoard() {
+  if (!V.me.pages.includes("home")) return "";
+  const todo = todoList();
+  const lvl = V.ship.alert, red = lvl >= "3" || todo.some(t => t.lvl === 2);
+  const go = (h) => h.replace(/data-go="/g, 'data-fn="openPage" data-arg="').replace(/data-room="/g, 'data-room="');
+  const list = todo.length ? todo.slice(0, 5).map(t => `<a class="todo l${t.lvl}" data-go="${t.page}"${t.room ? ` data-room="${esc(t.room)}"` : ""} tabindex="0"><span class="dot"></span><div><b>${esc(t.text)}</b><small>${esc(t.what)}</small></div><i>›</i></a>`).join("") : `<p class="empty">Rien à faire pour l’instant.</p>`;
+  return go(`<aside class="mw-board"><div class="hm-head ${red ? "red" : todo.length || lvl ? "amb" : "ok"}"><b>${lvl ? "Alerte niveau " + esc(lvl) : red ? "Urgences à bord" : todo.length ? "Points à surveiller" : "Tout va bien"}</b></div><div class="mw-bl">À faire maintenant</div>${list}<div class="mw-bl">Le vaisseau</div>${homeTiles()}</aside>`);
+}
 document.addEventListener("pointerdown", (e) => {
   const win = e.target.closest && e.target.closest(".mw-win");
   if (win) { const w = ui.wins.find(x => x.app === win.dataset.app); if (w && w.z !== winZ) { w.z = ++winZ; win.style.zIndex = w.z; } }
@@ -6001,7 +6017,7 @@ function renderDesktop() {
   const tasks = ui.wins.filter(w => apps.includes(w.app)).map(w => `<button class="mw-task${!w.min && w.z === winZ ? " on" : ""}" data-fn="taskWin" data-arg="${w.app}">${appIcon(w.app)}<span>${esc(MC.PC_APPS[w.app].name)}</span></button>`).join("");
   const menu = ui.startMenu ? `<div class="mw-start"><div class="mw-su"><b>${esc(V.me.name)}</b><span>${esc(V.me.job || V.me.role || "")}</span></div>${apps.map(a => `<button data-fn="openApp" data-arg="${a}">${appIcon(a)}${esc(MC.PC_APPS[a].name)}</button>`).join("")}</div>` : "";
   morph(app, `<div class="mw">
-    <div class="mw-desk">${icons}</div>
+    <div class="mw-desk">${icons}</div>${deskBoard()}
     <div class="mw-logo"><b>Mindows</b><span>Édition Meridian · poste ${esc(PC_KEY)}</span></div>
     ${wins}${menu}${ui.bhForced ? `<div class="bh-m bh-forced" role="dialog" aria-label="BlocHub"><div><b class="bh-logo">Bloc<i>Hub</i></b><p>${esc(ui.bhForced)}</p><div class="btns"><button class="bh-btn" data-fn="bhForcedOpen">Voir</button><button class="b sm ghost" data-fn="bhForcedClose">Fermer</button></div></div></div>` : ""}
     <div class="mw-bar"><button class="mw-go" data-fn="startMenu" aria-label="Démarrer"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="#62e6f2" stroke-width="2"/><path d="M6 13V7l4 4 4-4v6" fill="none" stroke="#62e6f2" stroke-width="1.8" stroke-linejoin="round"/></svg></button>${tasks}<span class="sp"></span><span class="mw-clock">${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}</span></div>
