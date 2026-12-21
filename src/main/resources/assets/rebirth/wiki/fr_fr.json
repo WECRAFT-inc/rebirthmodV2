@@ -766,13 +766,14 @@
       "title": "Portes pressurisées",
       "item": "rebirth:pressure_door_3x3",
       "text": [
-        "20 tailles, de la trappe 1×1 au grand sas 12×7. Un seul objet à poser : la porte occupe toute sa taille.",
+        "22 tailles, de la trappe 1×1 au joint de transition 26×24. Un seul objet à poser : la porte occupe toute sa taille. L'icône de l'objet montre la vraie porte, en 3D.",
         "",
         "# Styles",
         "Quinze styles, proposés selon la taille. Le style par défaut vient de la taille ; le Tournevis de configuration passe au suivant (clic) ou change l'habillage (accroupi + clic) — seuls les styles adaptés à cette taille défilent, dont les 23 portes animées reprises de NTM Doors, avec leurs sons.",
         "- Portes de personnel (1 à 2 de large, 11 styles) : service (rideau), coursive (hublots), médical, sécurité, cabine (quartiers, hublot), vitrée (bureau, labo : battant tout vitré), laboratoire (fentes vitrées), technique (tôle striée), passerelle (bleu nuit et or, bandeau vitré), cellule (vitre à barreaux), blindée (mâchoire).",
         "- Portes moyennes (3 à 6 de large, 9 styles) : coursive, médical, sécurité, passerelle, hangar, cargo (rideau ondulé), blindée, soute (bandeau vitré), hangar vitré.",
         "- Grandes portes (7 de large et plus, 6 styles) : sécurité, hangar, cargo, blindée, soute, hangar vitré.",
+        "- Joint de transition (repris de NTM Doors) : immense sas circulaire 26×24 qui s'ouvre en 24 s, et ses copies réduites 13×12 (1/2), 7×6 (1/4), 4×3 (1/8), 5×5, 3×3 et 1×1.",
         "- Les vitres sont teintées et transparentes : on voit de l'autre côté.",
         "",
         "- Vue de face, la porte part de la case visée vers la droite et le haut. En visant le sol ou le plafond à la verticale, elle se pose à plat (trappe).",
@@ -781,7 +782,11 @@
         "- Badge : avec l'ordinateur de bord, seules les personnes autorisées (règles d'accès du Meridian) peuvent l'ouvrir.",
         "- Verrouillée : personne ne l'ouvre à la main. Scellée : elle se ferme et ne s'ouvre plus, même par redstone.",
         "- Elle ne se referme pas sur quelqu'un (sauf scellé d'urgence). À partir de 4×3, le bruit de grosse porte.",
-        "- Casser une case fait tomber toute la porte."
+        "- Casser une case fait tomber toute la porte.",
+        "",
+        "# Porte détruite (charge thermique)",
+        "- Le cadre reste droit ; le battant est arraché et gît au sol (petite porte), ou les pièces mobiles restent grandes ouvertes, calcinées, avec des débris dans le passage.",
+        "- On voit donc qu'on peut passer. La trousse à outils la répare (accroupi, 3 passes)."
       ]
     },
     {
@@ -797,7 +802,10 @@
         "- Communications : appels, annonces, bips de com.",
         "- Vaisseau : hyperespace, moteurs, réacteur, électricité.",
         "- Armes et Équipage (toux, respiration).",
-        "- Le bouton ♪ fait écouter un son de la famille."
+        "- Le bouton ♪ fait écouter un son de la famille.",
+        "",
+        "# Murs et portes",
+        "- Les sons (voix, machines, portes…) arrivent assourdis et plus faibles à travers les murs, les portes fermées et les vitres : jusqu'à 4 cloisons comptent."
       ]
     },
     {
@@ -821,7 +829,67 @@
         "# Fabrication",
         "- Lecteur délié : 7 lingots de fer, 1 redstone, 1 pépite d'or.",
         "- Lecteur administré : lecteur délié + comparateur.",
-        "- Cartes : papier + pépite d'or (×2)."
+        "- Cartes : papier + pépite d'or (×2).",
+        "",
+        "# Lecteurs d'une même porte",
+        "- Tous les pavés à code, lecteurs biométriques et polyvalents d'une porte partagent les mêmes réglages (code, empreintes, propriétaire).",
+        "- Un lecteur ajouté à une porte déjà équipée prend ses réglages : impossible de se créer un accès en posant son propre pavé."
+      ]
+    },
+    {
+      "id": "signage",
+      "category": "Équipage",
+      "title": "Panneaux, plaques de porte, plaques mémorielles",
+      "item": "rebirth:ship_sign",
+      "text": [
+        "Signalétique de bord, à personnaliser : texte, pictogramme, flèche, couleurs.",
+        "",
+        "# Panneau de bord",
+        "- Se pose au mur ; un écran s'ouvre aussitôt. Clic droit ensuite pour le modifier (celui qui l'a posé, l'orga ou en créatif).",
+        "- Genres : direction, zone, fonction, nom. Largeur 1 à 4 blocs. 16 pictogrammes (Meridian, médical, ingénierie, passerelle, danger, sas, oxygène, énergie, quartiers, restauration, laboratoire, sécurité, cargo, sortie, incendie…). Flèche à gauche, droite, haut ou bas.",
+        "",
+        "# Plaque de porte",
+        "- Clic avec la plaque sur une porte 1×2, 2×2, 2×3 ou 3×3 : nom de la pièce ou de l'occupant et fonction. À droite, à gauche ou au-dessus de la porte, lisible des deux côtés.",
+        "- Accroupi + clic avec une plaque : la retirer (elle vous est rendue).",
+        "",
+        "# Plaque mémorielle",
+        "- Plaque en laiton : « À la mémoire de », nom, dates ou épitaphe, logo du Meridian en option."
+      ]
+    },
+    {
+      "id": "restraint",
+      "category": "Sécurité",
+      "title": "Taser et menottes",
+      "item": "rebirth:handcuffs",
+      "text": [
+        "Neutraliser sans tuer, puis maîtriser.",
+        "",
+        "# Taser T-4 « Torpeur »",
+        "- Remplace le pistolet à énergie LX-2. Une cartouche (dards), portée 9 blocs, rechargement 2 s.",
+        "- Touché : la personne tombe au sol, paralysée 6 secondes (réglable) ; elle ne peut ni bouger, ni utiliser d'objet.",
+        "",
+        "# Menottes",
+        "- Clic sur une personne paralysée par le taser, ou qui se rend (accroupie).",
+        "- Menotté : plus d'outils, d'inventaire, de machines ni de portes à la main ; on ne jette rien.",
+        "- Laisse ou chaîne en main, clic sur la personne : elle vous suit. Clic sur un poteau (barrière, mur, barreaux, chaîne) : elle y est attachée. Re-clic avec la laisse : la reprendre ou la lâcher.",
+        "- Frapper comme pour casser un bloc ne casse rien mais use les menottes : au bout de 2 min 30 de frappe (réglable), elles cèdent.",
+        "",
+        "# Clé de menottes",
+        "- Clic sur une personne menottée : la libérer (les menottes vous reviennent).",
+        "- Menotté avec une clé sur soi, même au fond de l'inventaire : clic droit pour se libérer."
+      ]
+    },
+    {
+      "id": "chat_tags",
+      "category": "Équipage",
+      "title": "Chat : service, unité, grade",
+      "item": "rebirth:id_card",
+      "text": [
+        "Devant chaque message du chat :",
+        "- l'écusson du service (pastille colorée et symbole), d'après le métier donné par la console ;",
+        "- l'écusson d'unité porté sur l'uniforme ;",
+        "- le grade (abréviation, couleur de l'insigne) et le métier.",
+        "- Au survol : le détail en clair (métier, service, unité)."
       ]
     },
     {
@@ -1178,7 +1246,7 @@
       "text": [
         "La puce s’affiche par-dessus le jeu.",
         "",
-        "- P : surimpression (horloge, quart, mobilisations, appels, GPS, canaux).",
+        "- P : surimpression (horloge, quart, atmosphère, mobilisations, appels, GPS, canaux).",
         "- O : écran de commande : appels, contacts, GPS, canaux, mobilisation.",
         "",
         "# GPS",
@@ -1187,7 +1255,11 @@
         "",
         "# Appels",
         "- Contacts : les personnes qui se sont présentées à vous. Services : via le standard, qui transfère.",
-        "> Avec Simple Voice Chat, la voix passe filtrée façon téléphone ; sinon, messages."
+        "> Avec Simple Voice Chat, la voix passe filtrée façon téléphone ; sinon, messages.",
+        "",
+        "# Atmosphère",
+        "- Les infos d'air (état du compartiment, pression, O₂, CO₂, gravité) sont un widget de la puce : elles ne s'affichent plus seules à l'écran.",
+        "- Surimpression masquée : un petit voyant en haut à droite dit l'état de la puce, signale un air dangereux ou un appel, et rappelle la touche pour l'afficher."
       ]
     },
     {
@@ -1616,7 +1688,11 @@
         "- Le bouclier monte en charge en quelques secondes, alvéole par alvéole.",
         "- Il arrête les projectiles venus de l'extérieur ; chaque impact l'use et fait flamber les alvéoles autour du point touché. Il se recharge seul.",
         "- Vidé, il s'effondre (surcharge) pendant 20 secondes.",
-        "- En hyperespace, les éclairs du tunnel viennent s'y briser."
+        "- En hyperespace, les éclairs du tunnel viennent s'y briser.",
+        "",
+        "# Toujours actif",
+        "- Le vaisseau entier reste chargé, même loin des joueurs (réglage « Garder tout le vaisseau chargé ») : le bouclier, le réseau électrique, les machines et le moteur de saut marchent partout à bord.",
+        "- À pleine charge, toutes les alvéoles sont allumées."
       ]
     },
     {

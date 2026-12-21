@@ -111,7 +111,8 @@ public final class ClientWorldTest {
                 RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK screens_client mcef={}", fr.wecraft.rebirth.client.screen.ClientScreens.mcefPresent());
             }
             case 375 -> server.execute(() -> buildDoors(server));
-            case 386 -> capture(mc, "10_doors");
+            case 386 -> retryDoors = !capture(mc, "10_doors", true);
+            case 387 -> { if (retryDoors) capture(mc, "10_doors"); }
             case 388 -> fr.wecraft.rebirth.client.identity.ClientIdentity.onPanel("menu",
                     "{\"rp\":\"Lt. Ada Okafor\",\"offers\":1,\"worn\":{\"serial\":4217,\"name\":\"Ada Okafor\",\"own\":true,\"valid\":true},"
                     + "\"chips\":[{\"serial\":4217,\"name\":\"Ada Okafor\"},{\"serial\":1093,\"name\":\"Marc Venn\"}],\"near\":[{\"name\":\"Marc Venn\"}],\"tickets\":[]}");
@@ -419,6 +420,8 @@ public final class ClientWorldTest {
     }
 
     private static boolean retryAirlock;
+
+    private static boolean retryDoors;
 
     private static void capture(Minecraft mc, String name) { capture(mc, name, false); }
 
