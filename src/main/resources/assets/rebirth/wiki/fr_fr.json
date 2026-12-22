@@ -1649,12 +1649,25 @@
       "title": "Interface Rebirth",
       "item": "rebirth:chip",
       "text": [
-        "- Jauges Rebirth à droite de la barre d'outils : n'apparaît que ce qui demande l'attention — une réserve qui bouge (O₂, batterie, ergol en cours d'usage, faim qui baisse) ou qui est basse. Le pourcentage n'est écrit que sous 25 %. La barre d'expérience est retirée ; l'armure reste dans l'inventaire.",
+        "= Deux ailes autour de la barre d'outils : à gauche la vie et l'armure, à droite l'oxygène et la faim ; au centre la température de la pièce ; dessous, le carburant du jetpack.",
+        "# Aile gauche",
+        "- Barre rouge : la vie (chiffre « VIE » en dessous). Elle clignote sous 25 %.",
+        "- Losanges bleus au-dessus : l'armure (un losange pour 2 points).",
+        "- Au bout : la silhouette des blessures (couleur par partie), le sang perdu et les symptômes.",
+        "# Aile droite",
+        "- Barre bleue : l'oxygène de votre bonbonne (lifepack porté et réservoir de la combinaison).",
+        "- Chiffre « O² » : un compte à rebours quand la bonbonne se vide (vous respirez dessus), sinon la réserve sur 20. « O² EXT » : pas de bonbonne, vous respirez l'air de la pièce.",
+        "- Sous l'eau sans bonbonne : la barre montre votre souffle.",
+        "- Losanges orange au-dessus : la faim (un losange pour 2 points).",
+        "# Centre et dessous",
+        "- Température de la pièce où vous êtes (bleue s'il fait froid, orange puis rouge s'il fait chaud).",
+        "- Barre orange sous la barre d'outils : le carburant du jetpack porté.",
+        "# Le reste",
+        "- Batterie de la combinaison et autres réserves : petit panneau au-dessus de l'aile droite, seulement quand elles bougent ou sont basses.",
         "- La barre d'outils se cache après quelques secondes et revient dès qu'on change d'objet ou qu'on fait défiler.",
-        "- /interface : déplacer les jauges et le panneau d'environnement à la souris, revenir aux jauges classiques, garder la barre d'outils visible.",
-        "- Inventaire, établi, coffres et infobulles aux couleurs du vaisseau (désactivable dans /interface).",
-        "- Dans le vide, les sons ne portent plus et deviennent sourds : on n'entend que ce qu'on touche.",
-        "- Boutons de tous les menus en acier sombre à liseré cyan."
+        "- /interface (ou N › Réglages) : déplacer le petit panneau, revenir au HUD classique, garder la barre d'outils visible.",
+        "- Inventaire, établi, coffres : fond nuit à crochets cyan, sections SAC / CEINTURE / FABRICATION, remplissage du sac en haut à droite (désactivable).",
+        "- Dans le vide, les sons ne portent plus et deviennent sourds : on n'entend que ce qu'on touche."
       ]
     },
     {
