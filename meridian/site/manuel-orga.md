@@ -264,7 +264,7 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 ### Identité et puce
 
 - **Puce d'identité** : portée dans son emplacement dédié (à côté du personnage), elle passe avant celles du sac. Une puce ramassée donne l'identité de son propriétaire aux yeux du vaisseau.
-- **Se présenter** : personne ne connaît votre nom tant que vous ne vous êtes pas présenté (menu N). Au-dessus des têtes : le nom connu, sinon « Inconnu ».
+- **Se présenter** : personne ne connaît votre nom tant que vous ne vous êtes pas présenté (accroupi + clic droit main vide sur la personne : menu d'identité, ou menu N). Le même menu permet de demander son identité, de fouiller une personne menottée ou au sol, et de voir son pseudo Minecraft. Au-dessus des têtes : le nom connu, sinon « Inconnu ».
 - **Menu N (refonte du 22/12)** : onglets Mon état (poste, grade, accès, santé, puces à porter), Présenter, Guide (8 étapes illustrées pour débuter, chacune liée à sa fiche), Manuel (recherche dans les fiches), Gestes, Réglages (jauges, inventaires, écran de puce, effets visuels, planètes, astéroïdes, volume des alarmes, touches) et Aide (écrire au staff).
 - **Interface de puce** : P = surimpression (horloge, quart, appels, GPS), O = commandes (appels, contacts, GPS, canaux, caméras détournées).
 - **Menu N** : carte d'identité (visage, puce portée et son état), puis quatre onglets : se présenter (à la personne visée, à tous, sous pseudonyme, vraie identité), puces sur soi, gestes, aide (demande au staff).

@@ -78,7 +78,8 @@
     "client.CreativeGearMixin",
     "client.CreativeSlotWrapperAccessor",
     "client.ParticleGravityMixin",
-    "client.ChannelMuffleMixin"
+    "client.ChannelMuffleMixin",
+    "client.InventoryScreenBgMixin"
   ],
   "injectors": {
     "defaultRequire": 1

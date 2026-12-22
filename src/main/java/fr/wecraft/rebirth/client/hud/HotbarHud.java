@@ -13,13 +13,10 @@ public final class HotbarHud implements LayeredDraw.Layer {
     public static final int SLOT = 20;
 
     static void cell(GuiGraphics g, int x, int y, boolean sel) {
-        g.fill(x, y, x + SLOT, y + SLOT, sel ? 0xB0123A44 : 0x9A081016);
-        int c = sel ? VitalsHud.CY : 0x7062E6F2;
-        g.fill(x, y, x + SLOT, y + 1, c);
-        g.fill(x, y + SLOT - 1, x + SLOT, y + SLOT, c);
-        g.fill(x, y, x + 1, y + SLOT, c);
-        g.fill(x + SLOT - 1, y, x + SLOT, y + SLOT, c);
-        if (sel) { g.fill(x + 3, y - 2, x + SLOT - 3, y - 1, VitalsHud.CY); g.fill(x + 1, y + 1, x + SLOT - 1, y + 2, 0x4062E6F2); }
+        int x0 = x + 1, y0 = y + 1, w = SLOT - 2;
+        g.fill(x0, y0, x0 + w, y0 + w, sel ? 0xC0102A31 : 0xA0070D12);
+        fr.wecraft.rebirth.client.ui.Hud.outline(g, x0, y0, w, w, sel ? VitalsHud.CY : 0x809FB4BE);
+        if (sel) { fr.wecraft.rebirth.client.ui.Hud.outline(g, x0 - 1, y0 - 1, w + 2, w + 2, 0x505FD6E6); g.fill(x0 + 4, y0 + w + 1, x0 + w - 4, y0 + w + 2, VitalsHud.CY); }
     }
 
     @Override
@@ -27,7 +24,7 @@ public final class HotbarHud implements LayeredDraw.Layer {
         Minecraft mc = Minecraft.getInstance();
         Player p = mc.player;
         if (!VitalsHud.enabled() || p == null || mc.options.hideGui || p.isSpectator()) return;
-        int sw = g.guiWidth(), sh = g.guiHeight(), cx = sw / 2, y = sh - 24;
+        int sw = g.guiWidth(), sh = g.guiHeight(), cx = sw / 2, y = sh - 26;
         float off = fr.wecraft.rebirth.client.RebirthHud.hotbarOffsetPublic(delta.getGameTimeDeltaPartialTick(false));
         g.pose().pushPose();
         g.pose().translate(0, off, 0);

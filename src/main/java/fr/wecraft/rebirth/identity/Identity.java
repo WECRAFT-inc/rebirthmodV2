@@ -288,6 +288,43 @@ public final class Identity {
         return null;
     }
 
+    /** Demander son identité à la personne en face : elle reçoit un message avec « Me présenter ». */
+    static String ask(ServerPlayer from, UUID targetId) {
+        ServerPlayer t = from.server.getPlayerList().getPlayer(targetId);
+        if (t == null || t.distanceToSqr(from) > PRESENT_RANGE * PRESENT_RANGE * 4) return "Cette personne n'est plus à côté de vous.";
+        MutableComponent m = msg(shown(from.server, t, from) + " vous demande votre identité. ", ChatFormatting.AQUA);
+        m.append(Component.literal("[Me présenter]").withStyle(st -> st.withColor(ChatFormatting.GREEN).withUnderlined(true)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/identite repondre " + from.getUUID()))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Donner le nom de votre puce (ou votre vrai nom sans puce)")))));
+        t.sendSystemMessage(m);
+        from.sendSystemMessage(msg("Demande d'identité envoyée.", ChatFormatting.AQUA));
+        return null;
+    }
+
+    /** Fouiller : seulement une personne menottée ou au sol (taser). Ouvre son sac. */
+    static String frisk(ServerPlayer from, UUID targetId) {
+        ServerPlayer t = from.server.getPlayerList().getPlayer(targetId);
+        if (t == null || t.distanceToSqr(from) > 9) return "Approchez-vous de la personne.";
+        if (!fr.wecraft.rebirth.restraint.Restraint.restrained(t)) return "On ne fouille qu'une personne menottée ou au sol.";
+        net.minecraft.world.Container bag = new net.minecraft.world.Container() {
+            final net.minecraft.world.entity.player.Inventory inv = t.getInventory();
+            @Override public int getContainerSize() { return 36; }
+            @Override public boolean isEmpty() { for (int i = 0; i < 36; i++) if (!inv.getItem(i).isEmpty()) return false; return true; }
+            @Override public net.minecraft.world.item.ItemStack getItem(int i) { return inv.getItem(i); }
+            @Override public net.minecraft.world.item.ItemStack removeItem(int i, int n) { return inv.removeItem(i, n); }
+            @Override public net.minecraft.world.item.ItemStack removeItemNoUpdate(int i) { return inv.removeItemNoUpdate(i); }
+            @Override public void setItem(int i, net.minecraft.world.item.ItemStack st) { inv.setItem(i, st); }
+            @Override public void setChanged() { inv.setChanged(); }
+            @Override public boolean stillValid(net.minecraft.world.entity.player.Player pl) { return t.isAlive() && !t.hasDisconnected() && pl.distanceToSqr(t) < 16 && fr.wecraft.rebirth.restraint.Restraint.restrained(t); }
+            @Override public void clearContent() {}
+        };
+        String who = shown(from.server, from, t);
+        from.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new net.minecraft.world.inventory.ChestMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x4, id, inv, bag, 4),
+                Component.literal("Fouille : " + who)));
+        t.sendSystemMessage(msg("Vous êtes fouillé.", ChatFormatting.YELLOW));
+        return null;
+    }
+
     static int accept(ServerPlayer p) {
         List<Offer> l = OFFERS.remove(p.getUUID());
         long now = p.server.getTickCount();
@@ -549,6 +586,13 @@ public final class Identity {
             }
             case "present" -> err = present(p, a.has("target") ? UUID.fromString(str(a, "target")) : null, a.has("all") && a.get("all").getAsBoolean(), str(a, "kind"), str(a, "alias"));
             case "accept" -> { accept(p); return; }
+            case "ask" -> err = ask(p, UUID.fromString(str(a, "target")));
+            case "frisk" -> err = frisk(p, UUID.fromString(str(a, "target")));
+            case "mcname" -> {
+                ServerPlayer t = p.server.getPlayerList().getPlayer(UUID.fromString(str(a, "target")));
+                if (t == null || t.distanceToSqr(p) > 64) err = "Cette personne n'est plus à côté de vous.";
+                else p.sendSystemMessage(msg("Pseudo Minecraft (hors jeu) : " + t.getGameProfile().getName(), ChatFormatting.GRAY));
+            }
             case "wear" -> {
                 int serial = a.get("serial").getAsInt();
                 for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
@@ -596,7 +640,10 @@ public final class Identity {
                         .executes(c -> cmd(c, () -> present(c.getSource().getPlayerOrException(), null, false, "alias", StringArgumentType.getString(c, "nom"))))))
                 .then(Commands.literal("tous").executes(c -> cmd(c, () -> present(c.getSource().getPlayerOrException(), null, true, "chip", null))))
                 .then(Commands.literal("reveler").executes(c -> cmd(c, () -> present(c.getSource().getPlayerOrException(), null, false, "real", null))))
-                .then(Commands.literal("accepter").executes(c -> accept(c.getSource().getPlayerOrException()))));
+                .then(Commands.literal("accepter").executes(c -> accept(c.getSource().getPlayerOrException())))
+                .then(Commands.literal("repondre").then(Commands.argument("uuid", StringArgumentType.word())
+                        .executes(c -> cmd(c, () -> present(c.getSource().getPlayerOrException(), UUID.fromString(StringArgumentType.getString(c, "uuid")), false,
+                                worn(c.getSource().getPlayerOrException()) != null ? "chip" : "real", null))))));
         e.getDispatcher().register(Commands.literal("aide").then(Commands.argument("message", StringArgumentType.greedyString())
                 .executes(c -> cmd(c, () -> help(c.getSource().getPlayerOrException(), "question", StringArgumentType.getString(c, "message"), false)))));
         e.getDispatcher().register(Commands.literal("rebirth").requires(s -> s.hasPermission(2))
