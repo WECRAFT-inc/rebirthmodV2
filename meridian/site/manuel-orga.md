@@ -94,7 +94,7 @@ Tout l'air est produit et recyclé dans la salle des machines, puis distribué p
 | Pression totale | 101 kPa | < 50 lenteur, < 20 décompression |
 | CO₂ | 0,04 kPa | > 2 faiblesse, > 5 intoxication |
 
-« Pressuriser » (console) double le débit de l'électrolyseur relié à la pièce pendant 10 min. Une pièce vidée a perdu son azote : sans N₂ dans les gaines, elle remonte en O₂ seul et la pression reste basse.
+« Pressuriser » (console) met les bouches de la pièce en remplissage rapide depuis les réserves centrales ; « Vider » les met en vidage (l'air repart en réserve), ou vide d'un coup une pièce sans bouche. « Arrêter » les remet en normal. Une pièce se remplit en O₂ jusqu'à 21,2 kPa, puis en N₂ jusqu'à 101,3 kPa : si la réserve d'azote est vide, la pression reste basse.
 
 ## Eau, azote et carburant
 
@@ -366,6 +366,10 @@ La gravité du vaisseau s'applique à toutes les entités, pas seulement aux jou
 ## Console Meridian
 
 La console est l'interface d'A.T.L.A.S. : on y lit l'état du vaisseau et on y donne les ordres, selon le niveau de sa puce et le poste utilisé. À gauche, les pages sont rangées par poste : « Mon poste » en premier, puis « Pour tous », puis les autres postes, repliés. La case Rechercher (touche /) trouve une page, une action, une pièce, une personne ou un article du manuel, parmi ce que la puce peut voir et faire ; Entrée ouvre le premier résultat.
+
+- **Accueil** (première page) : état du vaisseau, « À faire maintenant » en mots simples, tuiles par domaine. Chaque tâche liée à une pièce porte un numéro, repris sur le plan de l'accueil ; un clic sur la tâche ou sur le numéro ouvre la pièce.
+- **Survie et électricité** en tête de la page Énergie : réacteur, systèmes, réserves, pièces ventilées. Modes des bouches dans la fiche de chaque pièce.
+- **Ordinateurs en jeu** : le bureau Mindows reprend « à faire maintenant » et les tuiles.
 
 | Page | Pour les ingénieurs |
 | --- | --- |

@@ -1244,7 +1244,7 @@ export function apply(state, actor, a, ctx = {}) {
         v.open = !!a.open; cmds.push({ type: "valve.set", valve: v.id, open: v.open });
         L(`${v.open ? "ouvre" : "ferme"} la vanne ${v.name} (${state.rooms[v.room].name}).`, "atmos"); break;
       }
-      case "room.pressurize": { need("room.pressurize"); const r = room(a.room); r.mode = "pressurize"; r.modeForce = !!actor.admin; cmds.push({ type: "room.pressurize", room: r.id, force: !!actor.admin }); L(actor.admin ? `remplit d’air ${r.name}.` : `lance la pressurisation de ${r.name} (production d’O₂ accrue).`, "atmos"); break; }
+      case "room.pressurize": { need("room.pressurize"); const r = room(a.room); r.mode = "pressurize"; r.modeForce = !!actor.admin; cmds.push({ type: "room.pressurize", room: r.id, force: !!actor.admin }); L(actor.admin ? `remplit d’air ${r.name}.` : `lance le remplissage rapide de ${r.name} depuis les réserves.`, "atmos"); break; }
       case "room.vent": { need("room.vent"); const r = room(a.room); r.mode = "vent"; cmds.push({ type: "room.vent", room: r.id }); L(`lance le vidage de l’air de ${r.name}.`, "crit"); break; }
       case "room.suppress": { need("room.suppress"); const r = room(a.room); r.suppressUntil = now + 60000; cmds.push({ type: "room.suppress", room: r.id }); L(`déclenche l’extinction à l’azote de ${r.name}.`, "atmos"); break; }
       case "room.stop": { const r = room(a.room); need(r.mode === "vent" ? "room.vent" : "room.pressurize"); r.mode = null; cmds.push({ type: "room.stop", room: r.id }); L(`arrête le cycle d’air de ${r.name}.`, "atmos"); break; }
