@@ -181,9 +181,52 @@ public class WikiScreen extends Screen {
         }
 
         // Texte
+        int stepNo = 0;
         for (String raw : current.text()) {
             if (raw.isEmpty()) {
                 y += 5;
+                continue;
+            }
+            // « = » : encadré « En bref », à lire en premier
+            if (raw.startsWith("= ")) {
+                List<FormattedCharSequence> lines = font.split(FormattedText.of(raw.substring(2)), w - 16);
+                int h = 16 + lines.size() * 10;
+                g.fill(x, y, x + w, y + h, 0x3324C8D8);
+                g.fill(x, y, x + 2, y + h, ACCENT);
+                g.drawString(font, "EN BREF", x + 8, y + 4, ACCENT, false);
+                int ly = y + 14;
+                for (FormattedCharSequence line : lines) { g.drawString(font, line, x + 8, ly, 0xFFFFFFFF, false); ly += 10; }
+                y += h + 6;
+                continue;
+            }
+            // « @ objet[+objet] | texte » : étape illustrée, numérotée, avec l'objet en grand
+            if (raw.startsWith("@ ") && raw.contains("|")) {
+                stepNo++;
+                String[] parts = raw.substring(2).split("\\|", 2);
+                List<ItemStack> stacks = new ArrayList<>();
+                for (String id : parts[0].trim().split("\\+")) {
+                    ResourceLocation rl = ResourceLocation.tryParse(id.trim());
+                    if (rl != null && BuiltInRegistries.ITEM.containsKey(rl)) stacks.add(new ItemStack(BuiltInRegistries.ITEM.get(rl)));
+                }
+                int iw = Math.max(1, stacks.size()) * 34;
+                List<FormattedCharSequence> lines = font.split(FormattedText.of(parts[1].trim()), w - iw - 22);
+                int h = Math.max(38, 8 + lines.size() * 10);
+                g.fill(x, y, x + w, y + h, 0x22FFFFFF);
+                g.fill(x, y, x + 14, y + h, 0x6624C8D8);
+                g.drawCenteredString(font, String.valueOf(stepNo), x + 7, y + h / 2 - 4, 0xFFFFFFFF);
+                int ix = x + 18;
+                for (ItemStack st : stacks) {
+                    g.pose().pushPose();
+                    g.pose().translate(ix, y + (h - 32) / 2f, 0);
+                    g.pose().scale(2, 2, 1);
+                    g.renderItem(st, 0, 0);
+                    g.pose().popPose();
+                    if (over(mx, my, ix, y + (h - 32) / 2, 32, clipTop, clipBottom)) g.renderTooltip(font, st, mx, my);
+                    ix += 34;
+                }
+                int ly = y + (h - lines.size() * 10) / 2 + 1;
+                for (FormattedCharSequence line : lines) { g.drawString(font, line, x + 18 + iw + 4, ly, 0xFFE8F0D0, false); ly += 10; }
+                y += h + 4;
                 continue;
             }
             int color = 0xFFD8DEE4, indent = 0;
