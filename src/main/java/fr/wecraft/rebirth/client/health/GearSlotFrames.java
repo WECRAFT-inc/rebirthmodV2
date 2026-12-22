@@ -17,6 +17,7 @@ public final class GearSlotFrames {
         NeoForge.EVENT_BUS.addListener((ContainerScreenEvent.Render.Background e) -> {
             var screen = e.getContainerScreen();
             if (!(screen instanceof InventoryScreen) && !(screen instanceof CreativeModeInventoryScreen)) return;
+            if (screen instanceof InventoryScreen && fr.wecraft.rebirth.client.ContainerStyle.enabledPublic()) return;
             GuiGraphics g = e.getGuiGraphics();
             for (Slot s : screen.getMenu().slots) {
                 Slot t = s instanceof CreativeSlotWrapperAccessor w ? w.rebirth$target() : s;

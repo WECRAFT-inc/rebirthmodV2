@@ -24,6 +24,7 @@ public final class ContainerStyle {
     static final int PLATE = 0xFF7E8995, PLATE_HI = 0xFFB9C3CE, PLATE_LO = 0xFF46505C, EDGE = 0xFF2FA9B8,
             WELL = 0xFF1A2129, WELL_HI = 0xFF5E6A77, WELL_LO = 0xFF0D1217, BOLT = 0xFF5A6471;
 
+    public static boolean enabledPublic() { return enabled(); }
     static boolean enabled() { return !RebirthClientConfig.SPEC.isLoaded() || RebirthClientConfig.REBIRTH_INVENTORIES.get(); }
 
     static boolean styled(AbstractContainerScreen<?> s) {
@@ -31,53 +32,110 @@ public final class ContainerStyle {
                 || s instanceof DispenserScreen || s instanceof HopperScreen;
     }
 
+    static final int BG = 0xF4060E14, CY = 0xFF62E6F2, CY_SOFT = 0x6062E6F2, CELL = 0xB00A141B, LABEL = 0xFF62E6F2;
+
+    /** Cache les titres d'origine (on dessine les nôtres, en capitales cyan). */
+    public static void onInit(net.neoforged.neoforge.client.event.ScreenEvent.Init.Post e) {
+        if (!enabled() || !(e.getScreen() instanceof AbstractContainerScreen<?> s) || !styled(s)) return;
+        try {
+            for (String f : new String[]{"titleLabelY", "inventoryLabelY"}) {
+                var fld = AbstractContainerScreen.class.getDeclaredField(f);
+                fld.setAccessible(true);
+                LABEL_Y.put(s.getClass().getName() + f, fld.getInt(s));
+                fld.setInt(s, -10000);
+            }
+        } catch (ReflectiveOperationException ignored) {}
+    }
+    private static final java.util.Map<String, Integer> LABEL_Y = new java.util.HashMap<>();
+
     public static void onBackground(ContainerScreenEvent.Render.Background e) {
         AbstractContainerScreen<?> s = e.getContainerScreen();
         if (!enabled() || !styled(s)) return;
         GuiGraphics g = e.getGuiGraphics();
+        var font = Minecraft.getInstance().font;
         int x = s.getGuiLeft(), y = s.getGuiTop(), w = s.getXSize(), h = s.getYSize();
-        plate(g, x, y, w, h);
-        for (Slot sl : s.getMenu().slots) if (sl.isActive()) well(g, x + sl.x - 1, y + sl.y - 1, sl.index == 0 && (s instanceof InventoryScreen || s instanceof CraftingScreen));
+        panel(g, x, y, w, h);
+        // en-tête : titre et remplissage du sac
+        int used = 0, total = 0;
+        for (Slot sl : s.getMenu().slots) if (sl.container instanceof net.minecraft.world.entity.player.Inventory && sl.getContainerSlot() < 36) { total++; if (sl.hasItem()) used++; }
+        String head = s instanceof InventoryScreen ? "INVENTAIRE" : s.getTitle().getString().toUpperCase(java.util.Locale.ROOT);
+        spaced(g, font, head, x + 2, y - 12, LABEL);
+        if (total > 0) { String c = used + " / " + total; g.drawString(font, c, x + w - 2 - font.width(c), y - 12, 0xFFA8BCC6, false); }
+        g.fill(x, y - 2, x + w, y - 1, CY_SOFT);
+        // emplacements
+        Slot hot = null, main = null;
+        for (Slot sl : s.getMenu().slots) {
+            if (!sl.isActive()) continue;
+            boolean big = sl.index == 0 && (s instanceof InventoryScreen || s instanceof CraftingScreen);
+            cell(g, x + sl.x - 1, y + sl.y - 1, big);
+            if (sl.container instanceof net.minecraft.world.entity.player.Inventory) {
+                int k = sl.getContainerSlot();
+                if (k < 9 && hot == null) hot = sl;
+                if (k >= 9 && k < 36 && main == null) main = sl;
+            }
+        }
+        // étiquettes de sections
+        if (main != null) spaced(g, font, "SAC", x + main.x - 1, y + main.y - 11, LABEL);
+        if (hot != null && main != null) {
+            int ly = y + hot.y - 3;
+            g.fill(x + hot.x - 1, ly, x + hot.x + 161, ly + 1, CY_SOFT);
+            g.pose().pushPose(); g.pose().translate(x + hot.x + 163, ly - 2, 0); g.pose().scale(0.6f, 0.6f, 1);
+            g.drawString(font, "CEINTURE", 0, 0, LABEL, false);
+            g.pose().popPose();
+        }
         if (s instanceof InventoryScreen || s instanceof CraftingScreen) {
             Slot result = s.getMenu().slots.get(0);
             arrow(g, x + result.x - 26, y + result.y + 4);
+            Slot first = s.getMenu().slots.get(1);
+            spaced(g, font, "FABRICATION", x + first.x - 1, y + first.y - 11, LABEL);
+        } else if (!(s instanceof InventoryScreen)) {
+            Slot c0 = s.getMenu().slots.isEmpty() ? null : s.getMenu().slots.get(0);
+            if (c0 != null && !(c0.container instanceof net.minecraft.world.entity.player.Inventory)) spaced(g, font, "CONTENU", x + c0.x - 1, y + c0.y - 11, LABEL);
         }
         if (s instanceof InventoryScreen && Minecraft.getInstance().player != null) {
             int x0 = x + 26, y0 = y + 8, x1 = x + 75, y1 = y + 78;
-            g.fill(x0 - 1, y0 - 1, x1 + 1, y1 + 1, EDGE);
-            g.fill(x0, y0, x1, y1, 0xFF0A1218);
-            for (int yy = y0 + 2; yy < y1; yy += 3) g.fill(x0, yy, x1, yy + 1, 0x1A62E6F2);
+            g.fill(x0, y0, x1, y1, 0xC0050B10);
+            for (int yy = y0 + 2; yy < y1; yy += 3) g.fill(x0, yy, x1, yy + 1, 0x1262E6F2);
+            brackets(g, x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2, 5, CY_SOFT);
             InventoryScreen.renderEntityInInventoryFollowsMouse(g, x0, y0, x1, y1, 30, 0.0625f, e.getMouseX(), e.getMouseY(), Minecraft.getInstance().player);
+            // équipement Rebirth : étiquettes
+            for (Slot sl : s.getMenu().slots) {
+                int gi = fr.wecraft.rebirth.health.Gear.gearIndex(sl);
+                if (gi < 0 || !sl.isActive() || sl.x < -100) continue;
+                String t = gi == fr.wecraft.rebirth.health.Gear.CHIP ? "PUCE" : "O₂";
+                g.drawString(font, t, x + sl.x + 8 - font.width(t) / 2, y + sl.y + 18, 0xFFA8BCC6, false);
+            }
         }
     }
 
-    /** Plaque d'acier : biseau, liseré cyan en haut, rivets aux coins. */
-    static void plate(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, PLATE_LO);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, PLATE);
-        g.fill(x + 1, y + 1, x + w - 1, y + 2, PLATE_HI);
-        g.fill(x + 1, y + 1, x + 2, y + h - 1, PLATE_HI);
-        g.fill(x + 3, y + 3, x + w - 3, y + 4, EDGE);
-        // brossage horizontal discret
-        for (int yy = y + 6; yy < y + h - 2; yy += 2) g.fill(x + 2, yy, x + w - 2, yy + 1, 0x08FFFFFF);
-        for (int[] c : new int[][]{{x + 3, y + 6}, {x + w - 6, y + 6}, {x + 3, y + h - 6}, {x + w - 6, y + h - 6}}) {
-            g.fill(c[0], c[1], c[0] + 3, c[1] + 3, BOLT);
-            g.fill(c[0], c[1], c[0] + 2, c[1] + 1, PLATE_HI);
-        }
+    /** Fond nuit translucide à crochets cyan aux coins (style des écrans de bord). */
+    public static void panel(GuiGraphics g, int x, int y, int w, int h) {
+        g.fill(x - 4, y - 16, x + w + 4, y + h + 4, BG);
+        brackets(g, x - 4, y - 16, w + 8, h + 20, 9, CY);
     }
 
-    static void well(GuiGraphics g, int x, int y, boolean big) {
+    static void brackets(GuiGraphics g, int x, int y, int w, int h, int l, int c) {
+        g.fill(x, y, x + l, y + 1, c); g.fill(x, y, x + 1, y + l, c);
+        g.fill(x + w - l, y, x + w, y + 1, c); g.fill(x + w - 1, y, x + w, y + l, c);
+        g.fill(x, y + h - 1, x + l, y + h, c); g.fill(x, y + h - l, x + 1, y + h, c);
+        g.fill(x + w - l, y + h - 1, x + w, y + h, c); g.fill(x + w - 1, y + h - l, x + w, y + h, c);
+    }
+
+    static void spaced(GuiGraphics g, net.minecraft.client.gui.Font f, String s, int x, int y, int c) {
+        int cx = x;
+        for (char ch : s.toCharArray()) { String t = String.valueOf(ch); g.drawString(f, t, cx, y, c, false); cx += f.width(t) + 1; }
+    }
+
+    static void cell(GuiGraphics g, int x, int y, boolean big) {
         int s = 18;
         if (big) { x -= 4; y -= 4; s = 26; }
-        g.fill(x, y, x + s, y + s, WELL_LO);
-        g.fill(x + 1, y + 1, x + s, y + s, WELL_HI);
-        g.fill(x + 1, y + 1, x + s - 1, y + s - 1, WELL);
-        if (big) g.renderOutline(x - 1, y - 1, s + 2, s + 2, EDGE);
+        g.fill(x, y, x + s, y + s, CELL);
+        g.renderOutline(x, y, s, s, big ? CY : 0x5062E6F2);
     }
 
     static void arrow(GuiGraphics g, int x, int y) {
-        g.fill(x, y + 3, x + 12, y + 5, EDGE);
-        for (int i = 0; i < 5; i++) g.fill(x + 12 + i, y + i - 1, x + 13 + i, y + 9 - i, EDGE);
+        g.fill(x, y + 3, x + 12, y + 5, CY_SOFT);
+        for (int i = 0; i < 5; i++) g.fill(x + 12 + i, y + i - 1, x + 13 + i, y + 9 - i, CY_SOFT);
     }
 
     /** Infobulles : fond nuit, bordure cyan. */
