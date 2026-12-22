@@ -150,6 +150,8 @@ public class RebirthClient {
         NeoForge.EVENT_BUS.addListener(RebirthVisuals::onRender);
         NeoForge.EVENT_BUS.addListener(RebirthHud::onLayerPre);
         NeoForge.EVENT_BUS.addListener(ContainerStyle::onBackground);
+        NeoForge.EVENT_BUS.addListener(ContainerStyle::onInit);
+        NeoForge.EVENT_BUS.addListener(ContainerStyle::onForeground);
         NeoForge.EVENT_BUS.addListener(ContainerStyle::onTooltip);
         NeoForge.EVENT_BUS.addListener(RebirthHud::onLayerPost);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent e) -> RebirthHud.wake());
@@ -184,6 +186,8 @@ public class RebirthClient {
 
     private static void registerLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(RebirthMod.id("environment_hud"), new EnvironmentHud());
+        event.registerAboveAll(RebirthMod.id("hotbar"), new fr.wecraft.rebirth.client.hud.HotbarHud());
+        event.registerAboveAll(RebirthMod.id("vitals"), new fr.wecraft.rebirth.client.hud.VitalsHud());
         event.registerAboveAll(RebirthMod.id("gauges"), new RebirthHud());
         event.registerAboveAll(RebirthMod.id("atmo_entry"), new EntryCinematic());
         event.registerAboveAll(RebirthMod.id("hyperspace_timer"), new HyperspaceHud());
