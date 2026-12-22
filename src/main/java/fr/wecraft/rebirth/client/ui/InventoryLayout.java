@@ -108,7 +108,7 @@ public final class InventoryLayout {
         g.fill(x0, y0, x1, y1, 0xA0030709);
         for (int yy = y0 + 2; yy < y1; yy += 3) g.fill(x0 + 1, yy, x1 - 1, yy + 1, 0x0E5FD6E6);
         Hud.brackets(g, x0, y0, x1 - x0, y1 - y0, 6, Hud.CY_SOFT);
-        if (pl != null) InventoryScreen.renderEntityInInventoryFollowsMouse(g, x0, y0, x1, y1, 32, 0.0625f, e.getMouseX(), e.getMouseY(), pl);
+        if (pl != null) InventoryScreen.renderEntityInInventoryFollowsMouse(g, x0, y0 + 4, x1, y1, 27, 0.0625f, e.getMouseX(), e.getMouseY(), pl);
         // sections
         Hud.title(g, f, "SAC", x + 130, y + 21 - 1, Hud.CY);
         Hud.title(g, f, "CEINTURE", x + 130, y + 103 - 1, Hud.CY);
