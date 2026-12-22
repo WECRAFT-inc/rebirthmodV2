@@ -151,6 +151,7 @@ public class RebirthClient {
         NeoForge.EVENT_BUS.addListener(RebirthHud::onLayerPre);
         NeoForge.EVENT_BUS.addListener(ContainerStyle::onBackground);
         NeoForge.EVENT_BUS.addListener(ContainerStyle::onInit);
+        NeoForge.EVENT_BUS.addListener(ContainerStyle::onForeground);
         NeoForge.EVENT_BUS.addListener(ContainerStyle::onTooltip);
         NeoForge.EVENT_BUS.addListener(RebirthHud::onLayerPost);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent e) -> RebirthHud.wake());

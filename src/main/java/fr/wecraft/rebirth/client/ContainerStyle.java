@@ -56,12 +56,8 @@ public final class ContainerStyle {
         int x = s.getGuiLeft(), y = s.getGuiTop(), w = s.getXSize(), h = s.getYSize();
         panel(g, x, y, w, h);
         // en-tête : titre et remplissage du sac
-        int used = 0, total = 0;
-        var pl = Minecraft.getInstance().player;
-        if (pl != null) for (var st : pl.getInventory().items) { total++; if (!st.isEmpty()) used++; }
         String head = s instanceof InventoryScreen ? "INVENTAIRE" : s.getTitle().getString().toUpperCase(java.util.Locale.ROOT);
         spaced(g, font, head, x + 2, y - 12, LABEL);
-        if (total > 0) { String c = used + " / " + total; g.drawString(font, c, x + w - 2 - font.width(c), y - 12, 0xFFA8BCC6, false); }
         g.fill(x, y - 2, x + w, y - 1, CY_SOFT);
         // emplacements
         Slot hot = null, main = null;
@@ -108,6 +104,18 @@ public final class ContainerStyle {
                 g.pose().popPose();
             }
         }
+    }
+
+    /** Remplissage du sac, dessiné au premier plan (rien ne passe par-dessus). */
+    public static void onForeground(ContainerScreenEvent.Render.Foreground e) {
+        AbstractContainerScreen<?> s = e.getContainerScreen();
+        var pl = Minecraft.getInstance().player;
+        if (!enabled() || !styled(s) || pl == null) return;
+        int used = 0;
+        for (var st : pl.getInventory().items) if (!st.isEmpty()) used++;
+        String c = used + " / " + pl.getInventory().items.size();
+        var font = Minecraft.getInstance().font;
+        e.getGuiGraphics().drawString(font, c, s.getXSize() - 2 - font.width(c), -12, 0xFFA8BCC6, false);
     }
 
     /** Fond nuit translucide à crochets cyan aux coins (style des écrans de bord). */
