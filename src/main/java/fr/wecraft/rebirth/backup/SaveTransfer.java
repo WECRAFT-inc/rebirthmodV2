@@ -78,7 +78,7 @@ public final class SaveTransfer {
             t.put("data", savedData(srv, name -> !PLAYER_DATA.contains(name), n));
             int blocks = blocks(srv, t);
             NbtIo.writeCompressed(t, out.resolve("config.dat"));
-            sum.append("config.dat : ").append(n[0]).append(" fichier(s) de données, ").append(blocks).append(" bloc(s) Rebirth réglé(s).\n");
+            sum.append("config.dat : ").append(n[0]).append(" fichier(s) de données, ").append(blocks).append(" bloc(s) Rebirth réglé(s), ").append(t.getList("entities", Tag.TAG_COMPOUND).size()).append(" entité(s).\n");
             if (blocks < 0) sum.append("  Vaisseau non calé : réglages des blocs non exportés (faites /rebirth vaisseau caler).\n");
         }
         if (players) {
@@ -158,6 +158,23 @@ public final class SaveTransfer {
                 }
         }
         t.put("blocks", list);
+        // Entités Rebirth du vaisseau (corps, housses, etc.) : recréées à l'import si elles n'existent pas
+        ListTag ents = new ListTag();
+        for (ServerLevel l : srv.getAllLevels())
+            for (net.minecraft.world.entity.Entity en : l.getEntities((net.minecraft.world.entity.Entity) null, box, x -> {
+                ResourceLocation k = BuiltInRegistries.ENTITY_TYPE.getKey(x.getType());
+                return k != null && "rebirth".equals(k.getNamespace()) && !(x instanceof net.minecraft.world.entity.player.Player);
+            })) {
+                CompoundTag n = new CompoundTag();
+                if (!en.save(n)) continue;
+                CompoundTag e = new CompoundTag();
+                e.putString("dim", l.dimension().location().toString());
+                e.putLong("pos", en.blockPosition().asLong());
+                e.putString("entity", "");
+                e.put("nbt", n);
+                ents.add(e);
+            }
+        t.put("entities", ents);
         return list.size();
     }
 
@@ -193,7 +210,9 @@ public final class SaveTransfer {
                 if (t.contains("blocks")) {
                     Files.createDirectories(pend);
                     CompoundTag b = new CompoundTag();
-                    b.put("blocks", t.getList("blocks", Tag.TAG_COMPOUND));
+                    ListTag all = t.getList("blocks", Tag.TAG_COMPOUND).copy();
+                    all.addAll(t.getList("entities", Tag.TAG_COMPOUND));
+                    b.put("blocks", all);
                     NbtIo.writeCompressed(b, pend.resolve(BLOCKS));
                 }
                 Path done = root(srv).resolve("appliques");
@@ -264,6 +283,13 @@ public final class SaveTransfer {
             if (!l.isLoaded(pos)) continue;
             budget--;
             it.remove();
+            if (e.contains("entity")) {
+                CompoundTag n = e.getCompound("nbt");
+                if (n.hasUUID("UUID") && l.getEntity(n.getUUID("UUID")) != null) { skipped++; continue; }
+                net.minecraft.world.entity.Entity en = net.minecraft.world.entity.EntityType.loadEntityRecursive(n, l, x -> x);
+                if (en != null && l.addFreshEntity(en)) applied++; else skipped++;
+                continue;
+            }
             String block = BuiltInRegistries.BLOCK.getKey(l.getBlockState(pos).getBlock()).toString();
             BlockEntity be = l.getBlockEntity(pos);
             if (be == null || !block.equals(e.getString("block"))) { skipped++; continue; }
