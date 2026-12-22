@@ -31,7 +31,25 @@ public final class AirControl {
         return n == 0 ? "Aucune grille d'aération dans cette pièce." : null;
     }
 
-    /** { room: {vents, closed, locked} } pour la page Réseau. */
+    /** Met toutes les bouches de la pièce dans un mode (normal, pause, vidage, remplissage). */
+    public static String setMode(MinecraftServer server, String room, String mode) {
+        VentBlockEntity.Mode m;
+        try { m = VentBlockEntity.Mode.valueOf(mode.toUpperCase(java.util.Locale.ROOT)); } catch (IllegalArgumentException e) { return "Mode inconnu : " + mode; }
+        int n = 0;
+        for (ServerLevel level : server.getAllLevels()) {
+            for (Compartment c : CompartmentManager.get(level).all()) {
+                for (long v : c.vents().toLongArray()) {
+                    BlockPos p = BlockPos.of(v);
+                    if (!level.isLoaded(p) || !(level.getBlockEntity(p) instanceof VentBlockEntity be) || be.isGrille()) continue;
+                    if (!room.equals(roomOf(level, p))) continue;
+                    be.setMode(m); n++;
+                }
+            }
+        }
+        return n == 0 ? "Aucune bouche dans cette pièce." : null;
+    }
+
+    /** { room: {vents, closed, locked, mode} } pour la page Réseau. */
     public static JsonObject telemetry(MinecraftServer server) {
         JsonObject out = new JsonObject();
         for (ServerLevel level : server.getAllLevels()) {
@@ -44,6 +62,7 @@ public final class AirControl {
                     r.addProperty("vents", (r.has("vents") ? r.get("vents").getAsInt() : 0) + 1);
                     if (be.isManuallyClosed()) r.addProperty("closed", (r.has("closed") ? r.get("closed").getAsInt() : 0) + 1);
                     if (be.isLocked()) r.addProperty("locked", (r.has("locked") ? r.get("locked").getAsInt() : 0) + 1);
+                    r.addProperty("mode", be.mode().name().toLowerCase(java.util.Locale.ROOT));
                     out.add(room, r);
                 }
             }

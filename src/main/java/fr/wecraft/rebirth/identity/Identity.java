@@ -457,6 +457,18 @@ public final class Identity {
         JsonObject o = new JsonObject();
         Chip w = worn(p);
         o.addProperty("rp", MeridianService.displayName(p));
+        // État personnel : poste, grade, niveau d'accès, santé
+        UUID sid = shipIdentity(p);
+        if (sid != null) {
+            JsonObject me = fr.wecraft.rebirth.chip.ChipData.person(sid.toString());
+            for (String k : new String[]{"job", "role", "rank", "group"}) {
+                String v = fr.wecraft.rebirth.chip.ChipData.str(me, k, "");
+                if (!v.isBlank()) o.addProperty(k, v);
+            }
+            if (me != null && me.has("level") && me.get("level").isJsonPrimitive()) o.addProperty("level", me.get("level").getAsInt());
+        }
+        o.addProperty("hp", p.getHealth()); o.addProperty("maxHp", p.getMaxHealth());
+        o.addProperty("cuffed", fr.wecraft.rebirth.restraint.Restraint.cuffed(p));
         if (w != null) {
             JsonObject c = new JsonObject();
             c.addProperty("name", w.name()); c.addProperty("serial", w.serial());

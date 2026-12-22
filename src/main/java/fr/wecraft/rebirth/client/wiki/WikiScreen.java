@@ -54,6 +54,9 @@ public class WikiScreen extends Screen {
         this.current = e;
     }
 
+    /** Recherche à préremplir à la prochaine ouverture (menu N → Manuel). */
+    public static String pendingQuery;
+
     public static void open(@Nullable String id) {
         Minecraft.getInstance().setScreen(new WikiScreen(id));
     }
@@ -67,6 +70,7 @@ public class WikiScreen extends Screen {
         search = new EditBox(font, PAD, PAD + 12, LIST_W - 4, 14, Component.translatable("wiki.rebirth.search"));
         search.setHint(Component.translatable("wiki.rebirth.search").withStyle(ChatFormatting.DARK_GRAY));
         search.setResponder(s -> rebuildRows());
+        if (pendingQuery != null) { search.setValue(pendingQuery); pendingQuery = null; }
         addRenderableWidget(search);
         rebuildRows();
     }
@@ -86,7 +90,7 @@ public class WikiScreen extends Screen {
         listScroll = 0;
     }
 
-    private static boolean matches(WikiData.Entry e, String q) {
+    public static boolean matches(WikiData.Entry e, String q) {
         if (e.title().toLowerCase(Locale.ROOT).contains(q)) return true;
         for (String l : e.text()) if (l.toLowerCase(Locale.ROOT).contains(q)) return true;
         return false;

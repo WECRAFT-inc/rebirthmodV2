@@ -49,7 +49,7 @@ export const TEAMS = ["jour", "nuit", "aucune"];
 
 /* Pages de la console. Un terminal (bloc en jeu) n'ouvre que ses pages. */
 export const PAGES = {
-  overview: "Vue d’ensemble", alerts: "Alertes", plan: "Plan du vaisseau", atmos: "Atmosphère et vannes",
+  home: "Accueil", overview: "Vue d’ensemble", alerts: "Alertes", plan: "Plan du vaisseau", atmos: "Atmosphère et vannes",
   doors: "Portes et accès", crew: "Équipage", procs: "Procédures", starmap: "Carte stellaire",
   galaxy: "Carte interstellaire", vue3d: "Vue 3D", chat: "Discussion", log: "Journal", structure: "Structure", screens: "Écrans", pa: "Diffusion", craft: "Fabrication", branding: "Identité visuelle", admin: "Ordinateur de bord",
   energy: "Énergie", networks: "Réseaux", medical: "Médical", diseases: "Maladies", bord: "Vie de bord", stocks: "Réserves et soute", cameras: "Caméras", avaries: "Avaries", orga: "Ressources orga"
@@ -85,6 +85,9 @@ export const ACTIONS = {
   "power.device":   ["Éteindre ou rallumer un appareil à distance", 4, "energy"],
   "power.room":     ["Couper le courant d’une pièce entière", 4, "networks"],
   "air.vent":       ["Fermer les grilles d’aération d’une pièce (couper l’air)", 4, "networks"],
+  "air.mode":       ["Régler les bouches d’une pièce (normal, pause, vidage, remplissage)", 4, "atmos"],
+  "power.reactor":  ["Régler la puissance du réacteur", 5, "energy"],
+  "power.system":   ["Couper ou rétablir un système électrique (priorités)", 4, "energy"],
   "thermal.set":    ["Régler la consigne de température d’une pièce", 3, "atmos"],
   "airlock.cycle":  ["Faire cycler un sas à distance", 3, "doors"],
   "airlock.lock":   ["Verrouiller un sas ou le réserver aux autorisés", 4, "doors"],
@@ -158,7 +161,7 @@ export const WS_PRESETS = {
 };
 /* Postes du bord : une section de la console par poste, avec les pages qui lui servent. « commun » = tout le monde. */
 export const POSTES = [
-  ["commun", "Pour tous", ["overview", "alerts", "plan", "chat", "procs", "bord", "log"]],
+  ["commun", "Pour tous", ["home", "overview", "alerts", "plan", "chat", "procs", "bord", "log"]],
   ["commandement", "Commandement", ["crew", "pa", "avaries", "stocks", "doors", "galaxy", "energy", "structure"]],
   ["ingenieur", "Ingénierie", ["energy", "networks", "atmos", "avaries", "vue3d", "stocks"]],
   ["medecin", "Médical", ["medical", "crew", "atmos"]],
@@ -1140,6 +1143,7 @@ export function applyTelemetry(state, m, now = Date.now()) {
   }
   if (m.networks) state.networks = m.networks;
   if (m.air && typeof m.air === "object") state.airVents = m.air;
+  if (m.life && typeof m.life === "object") state.life = m.life;
   if (typeof m.scorch === "number") state.scorch = m.scorch;
   if (m.comms && typeof m.comms === "object") state.comms = m.comms;
   if (m.airlocks) state.airlocks.list = m.airlocks;
@@ -1333,6 +1337,26 @@ export function apply(state, actor, a, ctx = {}) {
         state.power.roomsOff = state.power.roomsOff.filter(x => x !== r.id); if (off) state.power.roomsOff.push(r.id);
         cmds.push({ type: "power.room", room: r.id, off });
         L(`${off ? "coupe" : "rétablit"} le courant de ${r.name}.`, off ? "crit" : "power"); break;
+      }
+      case "air.mode": {
+        need("air.mode"); const r = room(a.room); const mode = String(a.mode || "");
+        if (!["normal", "pause", "drain", "fill"].includes(mode)) throw new Error("Mode de bouche inconnu.");
+        if (mode === "drain" && !can(state, actor, "room.vent", term)) throw new Error("Vider une pièce demande l’autorisation « Vider l’air d’une pièce ».");
+        cmds.push({ type: "air.mode", room: r.id, mode });
+        L(`met les bouches de ${r.name} en mode ${{ normal: "normal", pause: "pause", drain: "vidage", fill: "remplissage rapide" }[mode]}.`, mode === "drain" ? "crit" : "atmos"); break;
+      }
+      case "power.reactor": {
+        need("power.reactor"); const v = Math.max(0, Math.min(1.2, +a.value || 0));
+        cmds.push({ type: "power.reactor", value: v });
+        if (state.life) state.life.reactor = v;
+        L(`règle le réacteur à ${Math.round(v * 100)} %.`, v > 1 ? "crit" : "power"); break;
+      }
+      case "power.system": {
+        need("power.system"); const id = String(a.system || ""); const on = !!a.on;
+        if (id === "SURVIE" && !on) throw new Error("La survie ne se coupe pas.");
+        cmds.push({ type: "power.system", system: id, on });
+        if (state.life) for (const x of state.life.systems || []) if (x.id === id) x.off = !on;
+        L(`${on ? "rétablit" : "coupe"} le système ${id.toLowerCase()}.`, "power"); break;
       }
       case "air.room": {
         need("air.vent"); const r = room(a.room); const closed = !!a.closed;
@@ -1880,6 +1904,7 @@ export function viewFor(state, actor, term) {
   if (!adm && !perms["med.view"]) pages = pages.filter(p => p !== "medical");
   if (!adm && !perms["power.breaker"] && !perms["power.device"]) pages = pages.filter(p => p !== "energy");
   if (actor && !pages.includes("chat")) pages.push("chat");
+  if (actor) { pages = pages.filter(p => p !== "home"); pages.unshift("home"); }
   if (!adm && !perms["structure.edit"] && !perms["perms.edit"]) pages = pages.filter(p => p !== "structure");
   if (!adm && !perms["alarm.general"] && !perms["pa.play"]) pages = pages.filter(p => p !== "pa");
   v.alerts = computeAlerts(state, adm);
@@ -2137,6 +2162,8 @@ export function seedDemo(now = Date.now()) {
   s.airVents = air;
   s.scorch = 14;
   s.power.telem = { mode: "normal", prod: prodW, demand: dem, vital: Math.round(dem * .7), delivered: dem, battery: Math.max(0, prodW - dem) * .5, batteryJ: 5.3e8, batteryCapJ: 7.2e8, lights: 412, breakers: brk, devices, roomsOff: s.power.roomsOff, events: [] };
+  s.life = { reactor: 1, reactors: 1, systems: [["SURVIE", "Survie", .7], ["PORTES", "Portes et sécurité", .08], ["ECLAIRAGE", "Éclairage", .06], ["MACHINES", "Machines", .1], ["CONFORT", "Confort", .06]].map(([id, label, f]) => ({ id, label, w: Math.round(dem * f), off: false, shed: false })),
+    air: { O2: { mol: 31200, cap: 60000 }, N2: { mol: 142000, cap: 200000 }, H2: { mol: 16800, cap: 40000 }, CO2: { mol: 2300, cap: 20000 }, water: 168000000, waterCap: 256000000, rooms: 52, starved: 0, supplied: 0.4 } };
   s.power.events = [{ t: now - 240000, text: "Plomb du compteur sauté sans surcharge : à réarmer." }, { t: now - 3600000, text: "Réacteur à fusion : montée en puissance terminée (2,5 MW)." }];
   s.networks = net;
   s.airlocks.list = [{ id: "SAS-1A2B3", phase: "idle", side: "in", kpa: 101.2, locked: false, restricted: true, doors: 2, vents: 2, deck: "P5", x: 520, z: 150 },
