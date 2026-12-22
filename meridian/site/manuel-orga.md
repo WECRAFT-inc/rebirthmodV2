@@ -382,6 +382,23 @@ Page **Construction** (espace Vaisseau). Tant que la protection est coupée, tou
 - Opérateurs et admins : jamais bloqués. Hors du vaisseau : aucune limite. Console hors ligne : aucune limite.
 - Permissions : classer une pièce niveau 5 (sécurisée : niveau 5 obligatoire), donner un droit niveau 4, listes et activation niveau 6.
 
+## Sauvegarde hors du monde
+
+Tout ce qu'il faut pour repartir d'un monde neuf, rangé dans `rebirth-sauvegardes/` à côté du serveur (pas dans `world/`). Opérateurs niveau 3.
+
+| Commande | Effet |
+| --- | --- |
+| `/rebirth sauvegarde exporter` | Écrit `config.dat` et `joueurs.dat` dans un dossier daté |
+| `/rebirth sauvegarde exporter config` | Seulement la config |
+| `/rebirth sauvegarde exporter joueurs` | Seulement les joueurs |
+| `/rebirth sauvegarde importer config\|joueurs\|tout <dossier>` | Prépare l'import ; appliqué au **prochain démarrage**, avant le chargement du monde |
+| `/rebirth sauvegarde annuler` | Annule un import préparé |
+
+- **config.dat** : toutes les données Rebirth du monde (pièces nommées et leurs blocs, compartiments, sections, ponts, calage du vaisseau, enveloppe, réserves de survie, réseau électrique et priorités, portes et lecteurs connus, pièces éjectables, avaries, navigation, écrans, diffusion, gravité, éclairage, règles de fabrication…), les réglages de chaque bloc Rebirth du vaisseau (portes, lecteurs, bouches, panneaux, machines, citernes…) et les entités Rebirth (corps…).
+- **joueurs.dat** : chaque joueur tel quel (inventaire, coffre de l'Ender, position, santé localisée, équipement Rebirth, menottes portées et usure déjà faite, identité, fiche, écusson, uniforme, SAFELINE…), plus les identités connues et les comptes des ordinateurs.
+- **Monde neuf** : supprimez `world/`, recollez le vaisseau **aux mêmes coordonnées**, posez `config.dat` et `joueurs.dat` dans `rebirth-sauvegardes/a-appliquer/`, démarrez. Les fichiers appliqués partent dans `rebirth-sauvegardes/appliques/`. Les réglages des blocs s'appliquent dès que leur tronçon est chargé, si le bloc est bien là (sinon ignorés, voir le journal du serveur).
+- Hors des deux fichiers, déjà à l'abri : la console Meridian (personnes, métiers, groupes, règles d'accès, zones de construction…) vit sur le Worker, et les réglages du mod dans `config/`.
+
 ## Console Meridian
 
 La console est l'interface d'A.T.L.A.S. : on y lit l'état du vaisseau et on y donne les ordres, selon le niveau de sa puce et le poste utilisé. À gauche, sept **espaces** : Accueil, Vaisseau (plan, portes, vue 3D, structure), Survie (air, électricité, pannes, réserves, réseaux), Équipage (personnel, médical, vie de bord, caméras), Navigation (cartes, saut), Communications (messages, alertes, diffusion, procédures, journal) et Administration (poste admin). Les pages d'un espace sont des onglets en haut. Le bouton **« Que voulez-vous faire ? »** liste toutes les actions permises à la puce, en mots simples, et mène à l'endroit où elles se font. La **fiche d'une pièce** (clic sur une pièce, au Plan ou dans Air) regroupe tout : pressuriser, vider, extinction, modes des bouches, courant, grilles, température, alarme, sceller les portes. La case Rechercher (touche /) trouve une page, une action, une pièce, une personne ou un article du manuel, parmi ce que la puce peut voir et faire ; Entrée ouvre le premier résultat.
