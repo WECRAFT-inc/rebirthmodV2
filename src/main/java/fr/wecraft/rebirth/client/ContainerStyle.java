@@ -57,7 +57,8 @@ public final class ContainerStyle {
         panel(g, x, y, w, h);
         // en-tête : titre et remplissage du sac
         int used = 0, total = 0;
-        for (Slot sl : s.getMenu().slots) if (sl.container instanceof net.minecraft.world.entity.player.Inventory && sl.getContainerSlot() < 36) { total++; if (sl.hasItem()) used++; }
+        var pl = Minecraft.getInstance().player;
+        if (pl != null) for (var st : pl.getInventory().items) { total++; if (!st.isEmpty()) used++; }
         String head = s instanceof InventoryScreen ? "INVENTAIRE" : s.getTitle().getString().toUpperCase(java.util.Locale.ROOT);
         spaced(g, font, head, x + 2, y - 12, LABEL);
         if (total > 0) { String c = used + " / " + total; g.drawString(font, c, x + w - 2 - font.width(c), y - 12, 0xFFA8BCC6, false); }
@@ -75,13 +76,11 @@ public final class ContainerStyle {
             }
         }
         // étiquettes de sections
-        if (main != null) spaced(g, font, "SAC", x + main.x - 1, y + main.y - 11, LABEL);
+        if (main != null) small(g, font, "SAC", x + main.x + 163, y + main.y + 1);
         if (hot != null && main != null) {
             int ly = y + hot.y - 3;
             g.fill(x + hot.x - 1, ly, x + hot.x + 161, ly + 1, CY_SOFT);
-            g.pose().pushPose(); g.pose().translate(x + hot.x + 163, ly - 2, 0); g.pose().scale(0.6f, 0.6f, 1);
-            g.drawString(font, "CEINTURE", 0, 0, LABEL, false);
-            g.pose().popPose();
+            small(g, font, "CEINTURE", x + hot.x + 163, y + hot.y + 1);
         }
         if (s instanceof InventoryScreen || s instanceof CraftingScreen) {
             Slot result = s.getMenu().slots.get(0);
@@ -102,8 +101,11 @@ public final class ContainerStyle {
             for (Slot sl : s.getMenu().slots) {
                 int gi = fr.wecraft.rebirth.health.Gear.gearIndex(sl);
                 if (gi < 0 || !sl.isActive() || sl.x < -100) continue;
+                if (sl.hasItem()) continue;
                 String t = gi == fr.wecraft.rebirth.health.Gear.CHIP ? "PUCE" : "O₂";
-                g.drawString(font, t, x + sl.x + 8 - font.width(t) / 2, y + sl.y + 18, 0xFFA8BCC6, false);
+                g.pose().pushPose(); g.pose().translate(x + sl.x + 8 - font.width(t) * 0.3f, y + sl.y + 5.5f, 0); g.pose().scale(0.6f, 0.6f, 1);
+                g.drawString(font, t, 0, 0, 0xFF6F8794, false);
+                g.pose().popPose();
             }
         }
     }
@@ -119,6 +121,12 @@ public final class ContainerStyle {
         g.fill(x + w - l, y, x + w, y + 1, c); g.fill(x + w - 1, y, x + w, y + l, c);
         g.fill(x, y + h - 1, x + l, y + h, c); g.fill(x, y + h - l, x + 1, y + h, c);
         g.fill(x + w - l, y + h - 1, x + w, y + h, c); g.fill(x + w - 1, y + h - l, x + w, y + h, c);
+    }
+
+    static void small(GuiGraphics g, net.minecraft.client.gui.Font f, String s, int x, int y) {
+        g.pose().pushPose(); g.pose().translate(x, y, 0); g.pose().scale(0.6f, 0.6f, 1);
+        g.drawString(f, s, 0, 0, LABEL, false);
+        g.pose().popPose();
     }
 
     static void spaced(GuiGraphics g, net.minecraft.client.gui.Font f, String s, int x, int y, int c) {

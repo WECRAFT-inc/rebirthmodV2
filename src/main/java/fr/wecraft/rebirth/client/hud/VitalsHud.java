@@ -97,6 +97,9 @@ public final class VitalsHud implements LayeredDraw.Layer {
     }
 
     static void quad(GuiGraphics g, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, int argb) {
+        // sens de rotation constant (l'aile droite est en miroir : sinon elle serait éliminée comme face arrière)
+        float area = (x2 - x1) * (y3 - y1) - (x3 - x1) * (y2 - y1);
+        if (area > 0) { float tx = x2, ty = y2; x2 = x4; y2 = y4; x4 = tx; y4 = ty; }
         Matrix4f m = g.pose().last().pose();
         VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
         vc.addVertex(m, x1, y1, 0).setColor(argb);
@@ -150,9 +153,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
         Player p = mc.player;
         if (!enabled() || p == null || mc.options.hideGui || mc.player.isSpectator() || mc.getDebugOverlay().showDebugScreen()) return;
         int sw = g.guiWidth(), sh = g.guiHeight(), cx = sw / 2;
-        float off = fr.wecraft.rebirth.client.RebirthHud.hotbarOffsetPublic(delta.getGameTimeDeltaPartialTick(false));
         g.pose().pushPose();
-        g.pose().translate(0, off, 0);
         Font font = mc.font;
         boolean survival = mc.gameMode != null && mc.gameMode.canHurtPlayer();
         int tick = p.tickCount;
@@ -172,7 +173,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
             g.flush();
             int hp = (int) Math.round(hf * p.getMaxHealth());
             label(g, font, "VIE", Integer.toString(hp), (int) L[0][0], sh - 11, 0xFFF07A7E, false);
-            if (p.getArmorValue() > 0) label(g, font, "ARMURE", Integer.toString(p.getArmorValue()), (int) L[2][0] + 6, sh - 54, ARMOR, false);
+            if (p.getArmorValue() > 0) label(g, font, "ARMURE", Integer.toString(p.getArmorValue()), (int) L[3][0] - 70, sh - 55, ARMOR, false);
             // silhouette des blessures au bout de l'aile
             if (parts != null) {
                 int u = 1, bx = (int) L[0][0] - 14, by = sh - 38;
@@ -196,7 +197,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
             g.flush();
             String ov = water ? Math.round(of * 100) + " %" : !o.tank() ? "EXT" : o.consuming() ? String.format(Locale.ROOT, "%02d:%02d", (int) (o.seconds() / 60), (int) (o.seconds() % 60)) : Integer.toString((int) Math.round(of * 20));
             label(g, font, water ? "SOUFFLE" : "O²", ov, (int) R[0][0], sh - 11, 0xFF8CC8F0, true);
-            label(g, font, "FAIM", Integer.toString(food), (int) R[2][0] - 6, sh - 54, FOOD, true);
+            label(g, font, "FAIM", Integer.toString(food), (int) R[3][0] + 70, sh - 55, FOOD, true);
         }
         // --- température de la pièce
         var env = ClientEnvironment.current();
