@@ -37,6 +37,7 @@
       "title": "Menu de bord (touche N)",
       "text": [
         "La touche N ouvre votre menu de bord. En haut, votre carte : visage, nom à bord, puce portée et son état.",
+        "• Accroupi + clic droit, main vide, sur quelqu'un : menu d'identité — se présenter (puce, pseudonyme, vraie identité), lui demander son identité, le fouiller (seulement s'il est menotté ou au sol), voir son pseudo Minecraft.",
         "• Mon état : poste, grade, groupe, niveau d'accès, santé, menottes. En dessous, les puces que vous avez sur vous : cliquez sur l'une d'elles pour la porter.",
         "• Présenter : dire son nom à la personne en face ou à tout le monde, donner un pseudonyme, révéler sa vraie identité, accepter une présentation reçue.",
         "• Guide : huit étapes illustrées pour débuter (puce, portes, air, sortie dans le vide, incendie, soins, ordinateurs, aide). Chaque étape ouvre la fiche complète du manuel.",
