@@ -51,6 +51,7 @@ public final class ContainerStyle {
     public static void onBackground(ContainerScreenEvent.Render.Background e) {
         AbstractContainerScreen<?> s = e.getContainerScreen();
         if (!enabled() || !styled(s)) return;
+        if (fr.wecraft.rebirth.client.ui.InventoryLayout.background(e)) return;
         GuiGraphics g = e.getGuiGraphics();
         var font = Minecraft.getInstance().font;
         int x = s.getGuiLeft(), y = s.getGuiTop(), w = s.getXSize(), h = s.getYSize();
@@ -110,7 +111,7 @@ public final class ContainerStyle {
     public static void onForeground(ContainerScreenEvent.Render.Foreground e) {
         AbstractContainerScreen<?> s = e.getContainerScreen();
         var pl = Minecraft.getInstance().player;
-        if (!enabled() || !styled(s) || pl == null) return;
+        if (!enabled() || !styled(s) || pl == null || s instanceof InventoryScreen) return;
         int used = 0;
         for (var st : pl.getInventory().items) if (!st.isEmpty()) used++;
         String c = used + " / " + pl.getInventory().items.size();

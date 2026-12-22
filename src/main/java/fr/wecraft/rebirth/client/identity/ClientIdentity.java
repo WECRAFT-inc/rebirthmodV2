@@ -19,6 +19,8 @@ public final class ClientIdentity {
 
     private static final Map<UUID, String> NAMES = new HashMap<>();
 
+    public static String nameOf(java.util.UUID id) { return NAMES.get(id); }
+
     public static void onNames(String json) {
         NAMES.clear();
         try {

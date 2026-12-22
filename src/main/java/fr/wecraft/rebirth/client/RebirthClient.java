@@ -93,6 +93,14 @@ public class RebirthClient {
             e.register(SALUTE_KEY); e.register(ATTENTION_KEY); e.register(MARCH_KEY);
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderNameTagEvent e) -> fr.wecraft.rebirth.client.identity.ClientIdentity.onNameTag(e));
+        // Accroupi + clic droit main vide sur quelqu'un : menu d'identité (se présenter, demander, fouiller…)
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
+            if (!e.getLevel().isClientSide() || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+            if (!(e.getTarget() instanceof net.minecraft.world.entity.player.Player t) || !e.getEntity().isShiftKeyDown() || !e.getEntity().getMainHandItem().isEmpty()) return;
+            net.minecraft.client.Minecraft.getInstance().setScreen(new fr.wecraft.rebirth.client.identity.FaceScreen(t));
+            e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            e.setCanceled(true);
+        });
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.SCREEN.get(), fr.wecraft.rebirth.client.screen.ScreenRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) -> {
@@ -152,6 +160,9 @@ public class RebirthClient {
         NeoForge.EVENT_BUS.addListener(ContainerStyle::onBackground);
         NeoForge.EVENT_BUS.addListener(ContainerStyle::onInit);
         NeoForge.EVENT_BUS.addListener(ContainerStyle::onForeground);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.ui.InventoryLayout::onInitPre);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.ui.InventoryLayout::onInitPost);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.ui.InventoryLayout::onRenderPre);
         NeoForge.EVENT_BUS.addListener(ContainerStyle::onTooltip);
         NeoForge.EVENT_BUS.addListener(RebirthHud::onLayerPost);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent e) -> RebirthHud.wake());
