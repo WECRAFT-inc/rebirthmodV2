@@ -366,6 +366,22 @@ La gravité du vaisseau s'applique à toutes les entités, pas seulement aux jou
 - Relier à la trousse : clic sur l'interrupteur, puis sur chaque lumière ou rideau (re-clic = retirer) ; 48 liaisons, 32 blocs au plus.
 - **Rideau extérieur à lamelles** : posé dehors, contre la vitre. Les rideaux voisins se raccordent en un seul tablier (caisson en haut, glissières sur les côtés) qui s'enroule vers son caisson ou redescend (posé contre une vitre verticale, une verrière ou un hublot de sol : le caisson se place du côté vers lequel on regarde) en un peu plus d'une seconde par rangée : interrupteur, bouton ou levier contre l'un d'eux, ou clic droit (un second clic pendant le mouvement l'inverse).
 
+### Construction à bord (zones et permissions)
+
+Page **Construction** (espace Vaisseau). Tant que la protection est coupée, tout le monde construit ; une fois activée, casser ou poser un bloc dans le vaisseau demande un droit :
+
+| Zone | Qui construit |
+| --- | --- |
+| Publique (par défaut) | Personnes « autorisées en zone publique », ingénieurs du bâtiment, personnes autorisées dans la pièce |
+| Privée | Personnes autorisées dans la pièce (occupants), ingénieurs du bâtiment |
+| Sécurisée | Personnes autorisées dans la pièce par un niveau 5 ou plus ; portes indémontables |
+
+- Droits permanents ou temporaires (1 h, 3 h, 24 h), donnés pièce par pièce ou pour toute la zone publique.
+- **Ingénieur du bâtiment** : métier (réglable) qui construit dans les zones publiques et privées.
+- **Blocs libres** (tout le monde, sauf zone sécurisée) et **blocs protégés** (admin seulement) : listes dans la page.
+- Opérateurs et admins : jamais bloqués. Hors du vaisseau : aucune limite. Console hors ligne : aucune limite.
+- Permissions : classer une pièce niveau 5 (sécurisée : niveau 5 obligatoire), donner un droit niveau 4, listes et activation niveau 6.
+
 ## Console Meridian
 
 La console est l'interface d'A.T.L.A.S. : on y lit l'état du vaisseau et on y donne les ordres, selon le niveau de sa puce et le poste utilisé. À gauche, sept **espaces** : Accueil, Vaisseau (plan, portes, vue 3D, structure), Survie (air, électricité, pannes, réserves, réseaux), Équipage (personnel, médical, vie de bord, caméras), Navigation (cartes, saut), Communications (messages, alertes, diffusion, procédures, journal) et Administration (poste admin). Les pages d'un espace sont des onglets en haut. Le bouton **« Que voulez-vous faire ? »** liste toutes les actions permises à la puce, en mots simples, et mène à l'endroit où elles se font. La **fiche d'une pièce** (clic sur une pièce, au Plan ou dans Air) regroupe tout : pressuriser, vider, extinction, modes des bouches, courant, grilles, température, alarme, sceller les portes. La case Rechercher (touche /) trouve une page, une action, une pièce, une personne ou un article du manuel, parmi ce que la puce peut voir et faire ; Entrée ouvre le premier résultat.

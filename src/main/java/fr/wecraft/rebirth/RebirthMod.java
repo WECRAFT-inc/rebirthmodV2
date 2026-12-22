@@ -70,6 +70,8 @@ public class RebirthMod {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.BreakEvent ev) -> {
             if (ev.getLevel() instanceof net.minecraft.server.level.ServerLevel sl) fr.wecraft.rebirth.damage.Scorch.get(sl.getServer()).forget(sl, ev.getPos());
         });
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, fr.wecraft.rebirth.zone.BuildRules::onBreak);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, fr.wecraft.rebirth.zone.BuildRules::onPlace);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.damage.Damage::onExplosion);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, fr.wecraft.rebirth.coroner.Coroner::onDrops);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.chip.ShipLights::onTick);

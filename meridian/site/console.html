@@ -384,6 +384,10 @@ nav a.esp .bad.amb{background:var(--amb)}
 .domenu .dm-g{display:flex;flex-direction:column}
 .domenu a{display:flex;flex-direction:column;padding:7px 8px;cursor:pointer;color:var(--tx);text-decoration:none;border-left:2px solid transparent}
 .domenu a:hover{background:rgba(98,230,242,.06);border-left-color:var(--cy)}.domenu a small{color:var(--mu);font-size:11.5px}
+.ph .code{display:none}
+.dgrp td{background:rgba(98,230,242,.05);color:var(--cy);font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;padding:10px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.g-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 </style>
 
 <div id="app"></div>
@@ -571,12 +575,13 @@ function vitalState(p) {
 /* =====================================================================
    Rendu
    ===================================================================== */
-const NAV = [["home", "00"], ["overview", "01"], ["alerts", "02"], ["plan", "03"], ["vue3d", "04"], ["atmos", "05"], ["energy", "06"], ["networks", "07"], ["doors", "08"], ["cameras", "23"], ["avaries", "24"], ["crew", "09"], ["medical", "10"], ["procs", "11"], ["pa", "12"], ["chat", "13"], ["starmap", "14"], ["galaxy", "15"], ["log", "16"], ["structure", "17"], ["screens", "18"], ["craft", "19"], ["branding", "20"], ["diseases", "21"], ["admin", "22"], ["bord", "25"], ["stocks", "26"], ["orga", "27"]];
+const NAV = [["home", "00"], ["overview", "01"], ["alerts", "02"], ["plan", "03"], ["vue3d", "04"], ["atmos", "05"], ["energy", "06"], ["networks", "07"], ["doors", "08"], ["cameras", "23"], ["avaries", "24"], ["crew", "09"], ["medical", "10"], ["procs", "11"], ["pa", "12"], ["chat", "13"], ["starmap", "14"], ["galaxy", "15"], ["log", "16"], ["structure", "17"], ["screens", "18"], ["craft", "19"], ["branding", "20"], ["diseases", "21"], ["admin", "22"], ["bord", "25"], ["stocks", "26"], ["orga", "27"], ["build", "28"]];
 
 /* ---------------------------------------------------------------- Navigation par poste et recherche */
 const NAVN = Object.fromEntries(NAV);
 /* Mots que les gens tapent pour trouver chaque page (sans accents, en minuscules). */
 const PAGE_WORDS = {
+  build: "construction construire casser poser bloc zone privee publique securisee permission droit ingenieur batiment",
   home: "accueil debut tuiles a faire urgence resume", overview: "resume etat general tableau de bord alerte generale", alerts: "alarme alerte urgence probleme", plan: "plan carte ponts pieces salles ou",
   vue3d: "3d maquette vaisseau", atmos: "air oxygene pression co2 pressuriser vider extinction azote vanne temperature",
   energy: "electricite courant plomb compteur delestage batterie reacteur production watt eteindre appareil rearmer",
@@ -598,14 +603,14 @@ function navLink(k, alerts, label) {
 /* Espaces : sept grandes familles au lieu d'une longue liste de pages ; leurs pages deviennent des onglets en haut. */
 const ESPACES = [
   ["accueil", "Accueil", "Ce qu’il faut faire maintenant", ["home"], "M3 11l9-7 9 7v9h-6v-6H9v6H3z"],
-  ["vaisseau", "Vaisseau", "Plan, portes, structure", ["plan", "doors", "vue3d", "overview", "structure"], "M12 2l4 6v10l-4 4-4-4V8zM8 12l-5 4v3l5-2M16 12l5 4v3l-5-2"],
+  ["vaisseau", "Vaisseau", "Plan, portes, construction", ["plan", "doors", "build", "vue3d", "overview", "structure"], "M12 2l4 6v10l-4 4-4-4V8zM8 12l-5 4v3l5-2M16 12l5 4v3l-5-2"],
   ["survie", "Survie", "Air, électricité, pannes, réserves", ["atmos", "energy", "avaries", "stocks", "networks"], "M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z"],
   ["equipage", "Équipage", "Personnel, santé, vie à bord", ["crew", "medical", "bord", "cameras", "diseases"], "M9 11a3 3 0 100-6 3 3 0 000 6zM17 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"],
   ["navigation", "Navigation", "Cartes et saut", ["galaxy", "starmap"], "M12 2a10 10 0 100 20 10 10 0 000-20zM16 8l-2 6-6 2 2-6z"],
   ["comms", "Communications", "Messages, alertes, procédures", ["chat", "alerts", "pa", "procs", "log"], "M4 5h16v10H9l-5 4z"],
   ["admin", "Administration", "Réglages de l’orga", ["admin", "screens", "craft", "branding", "orga"], "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"],
 ];
-const SUBNAME = { overview: "Vue d’ensemble", atmos: "Air", energy: "Électricité", networks: "Réseaux (plans)", avaries: "Pannes", stocks: "Réserves", galaxy: "Carte interstellaire", starmap: "Carte stellaire", chat: "Messages", pa: "Diffusion", procs: "Procédures et manuel", log: "Journal", crew: "Équipage", medical: "Médical", bord: "Vie de bord", cameras: "Caméras", diseases: "Maladies", plan: "Plan", doors: "Portes et accès", vue3d: "Vue 3D", structure: "Structure", admin: "Ordinateur de bord", screens: "Écrans", craft: "Fabrication", branding: "Identité visuelle", orga: "Ressources orga" };
+const SUBNAME = { build: "Construction", overview: "Vue d’ensemble", atmos: "Air", energy: "Électricité", networks: "Réseaux (plans)", avaries: "Pannes", stocks: "Réserves", galaxy: "Carte interstellaire", starmap: "Carte stellaire", chat: "Messages", pa: "Diffusion", procs: "Procédures et manuel", log: "Journal", crew: "Équipage", medical: "Médical", bord: "Vie de bord", cameras: "Caméras", diseases: "Maladies", plan: "Plan", doors: "Portes et accès", vue3d: "Vue 3D", structure: "Structure", admin: "Ordinateur de bord", screens: "Écrans", craft: "Fabrication", branding: "Identité visuelle", orga: "Ressources orga" };
 function espaceOf(page) { return ESPACES.find(e => e[3].includes(page)) || ESPACES[0]; }
 function espaceBadge(id) {
   if (id === "accueil") { const n = todoList().length; return n ? `<span class="bad${todoList().some(t => t.lvl === 2) ? "" : " amb"}">${n}</span>` : ""; }
@@ -1046,6 +1051,7 @@ const PAGE = {};
    Chaque page commence par une ligne « à quoi elle sert » et un « comment faire » dépliable.
    ===================================================================== */
 const PAGE_HELP = {
+  build: ["Qui peut casser et poser des blocs dans le vaisseau.", "Classez chaque pièce : publique, privée (ses occupants) ou sécurisée (gérée à partir du niveau 5). Cliquez une pièce pour y autoriser quelqu’un, pour toujours ou quelques heures. Tant que la protection est coupée, tout le monde construit."],
   home: ["Tout le vaisseau d’un coup d’œil.", "Commencez par « À faire maintenant » : chaque ligne dit quoi faire et mène à la bonne page. Les tuiles résument chaque domaine ; cliquez un pont sur le plan pour l’ouvrir."],
   overview: ["État général, alarmes et procédures en cours.", "Les boutons d’alerte générale annoncent un niveau d’alerte sur tout le vaisseau. Acquittez une alarme une fois traitée."],
   alerts: ["Toutes les alarmes actives, de la plus grave à la moins grave.", "Cliquez une alarme pour aller à la pièce concernée. « Acquitter » la retire de la liste (le problème doit être réglé sur place)."],
@@ -1232,10 +1238,37 @@ PAGE.atmos = () => {
   return `<div class="grid g-2">${panel("Air par pièce", "ENV.TBL", filt + deckBar + `<div class="tbl"><table><thead><tr><th>Pièce</th><th>État</th><th class="r">kPa</th><th class="r">O₂ %</th><th class="r">°C</th><th class="r">g</th><th>Bouches</th></tr></thead><tbody>${rows}</tbody></table></div>` + help)}${ui.room && V.rooms[ui.room] ? roomPanel(ui.room) : panel("Pièce", "—", `<p class="empty">Cliquez une pièce du tableau pour toutes ses commandes.</p>`)}</div>`;
 };
 
+
+/* ---------------------------- Construction ---------------------------- */
+function buildState() { return V.build || { enabled: false, zones: {}, builders: {}, grants: {}, allow: [], deny: [], engineerJobs: [] }; }
+function untilTxt(t) { if (!t) return "permanent"; const m = Math.round((t - now()) / 60000); return m <= 0 ? "expiré" : m < 90 ? "encore " + m + " min" : "encore " + Math.round(m / 60) + " h"; }
+PAGE.build = () => {
+  const B = buildState(), ZN = MC.ZONES, zoneOf = (rid) => B.zones[rid] || "public";
+  const rooms = Object.values(V.rooms).filter(r => r.kind !== "corridor" && rs(r) !== "gone" && (ui.bF === undefined || ui.bF === "all" || (ui.bF === "private" || ui.bF === "secure" ? zoneOf(r.id) === ui.bF : r.deck === ui.bF)));
+  const canZone = perm("build.zone"), lvl5 = V.me.admin || V.me.level >= 5;
+  const head = `<div class="hm-head ${B.enabled ? "ok" : "amb"}"><b>${B.enabled ? "Protection active" : "Protection coupée : tout le monde peut construire à bord"}</b><span class="mu">${B.enabled ? "Casser ou poser un bloc dans le vaisseau demande un droit, selon la zone de la pièce." : "Activez-la quand les zones et les droits sont prêts."}</span>${perm("build.lists") ? btn(B.enabled ? "Couper la protection" : "Activer la protection", { type: "build.enable", on: !B.enabled }, { cls: B.enabled ? "ghost sm" : "sm", confirm: B.enabled ? "Couper la protection ? Tout le monde pourra casser et poser des blocs dans le vaisseau." : null }) : ""}</div>`;
+  const rules = `<div class="grid g-3" style="margin:12px 0"><div class="pn"><div class="pi"><b>Publique</b><p class="mu" style="margin:6px 0 0">Les personnes autorisées à construire (liste ci-dessous) et les ingénieurs du bâtiment.</p></div></div><div class="pn"><div class="pi"><b>Privée</b><p class="mu" style="margin:6px 0 0">Seulement les personnes autorisées dans cette pièce (ses occupants) et les ingénieurs du bâtiment.</p></div></div><div class="pn"><div class="pi"><b class="red">Sécurisée</b><p class="mu" style="margin:6px 0 0">Seulement les personnes autorisées par un niveau 5 ou plus. Ses portes ne se démontent pas (sauf admin).</p></div></div></div>`;
+  const filt = `<div class="toolbar"><label class="mu" for="b-f">Afficher</label><select id="b-f" data-fn="bF"><option value="all">Toutes les pièces</option><option value="private"${ui.bF === "private" ? " selected" : ""}>Privées</option><option value="secure"${ui.bF === "secure" ? " selected" : ""}>Sécurisées</option>${V.decks.map(d => `<option value="${esc(d.id)}"${ui.bF === d.id ? " selected" : ""}>Pont ${esc(d.id)} · ${esc(d.name)}</option>`).join("")}</select></div>`;
+  const zoneCell = (r) => { const z = zoneOf(r.id); if (!canZone || (z === "secure" && !lvl5)) return `<span class="pill ${z === "secure" ? "red" : z === "private" ? "amb" : ""}">${ZN[z]}</span>`;
+    return `<select data-fn="bZone" data-room="${esc(r.id)}" aria-label="Zone de ${esc(r.name)}">${Object.entries(ZN).filter(([k]) => k !== "secure" || lvl5).map(([k, l]) => `<option value="${k}"${k === z ? " selected" : ""}>${l}</option>`).join("")}</select>`; };
+  const rows = rooms.map(r => `<tr data-fn="bRoom" data-arg="${esc(r.id)}" class="${ui.bRoom === r.id ? "sel" : ""}"><td>${esc(r.name)}<div class="dim m" style="font-size:11px">${esc(r.deck)}</div></td><td>${zoneCell(r)}</td><td class="m r">${Object.keys(B.grants[r.id] || {}).length || "—"}</td></tr>`).join("");
+  const table = panel("Zones des pièces", "BLD", filt + `<div class="tbl"><table><thead><tr><th>Pièce</th><th>Zone</th><th class="r">Autorisés</th></tr></thead><tbody>${rows}</tbody></table></div>`);
+  const ppl = people().filter(p => !p.admin).sort((a, b) => a.name.localeCompare(b.name));
+  const who = (m, room) => { const ids = Object.keys(m || {}); return ids.length ? ids.map(id => `<div class="vrow"><span>${esc(V.people[id]?.name || id)} <span class="mu" style="font-size:12px">${untilTxt(m[id])}</span></span>${perm("build.grant") ? btn("Retirer", { type: "build.grant", person: id, room, on: false }, { cls: "ghost sm" }) : ""}</div>`).join("") : `<p class="empty">Personne.</p>`; };
+  const adder = (room) => perm("build.grant") ? `<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><select id="b-p-${room || "all"}" aria-label="Personne">${ppl.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${p.job ? " · " + esc(p.job) : ""}</option>`).join("")}</select><select id="b-h-${room || "all"}" aria-label="Durée"><option value="0">permanent</option><option value="1">1 h</option><option value="3">3 h</option><option value="24">24 h</option></select>${btn("Autoriser", null, { fn: "bGrant", arg: room || "", cls: "sm" })}</div>` : "";
+  const sel = ui.bRoom && V.rooms[ui.bRoom];
+  const side = (sel ? panel("Construire dans « " + sel.name + " »", "BLD.ROOM", `<p class="mu" style="margin-top:0">Zone : <b>${ZN[zoneOf(sel.id)]}</b>${zoneOf(sel.id) === "secure" && !lvl5 ? " · seul un niveau 5 ou plus gère cette pièce" : ""}</p>${who(B.grants[sel.id], sel.id)}${zoneOf(sel.id) === "secure" && !lvl5 ? "" : adder(sel.id)}`) : panel("Pièce", "—", `<p class="empty">Cliquez une pièce pour voir et donner le droit d’y construire (occupants d’une cabine, équipe d’un atelier…).</p>`))
+    + panel("Autorisés en zone publique", "BLD.ALL", `<p class="mu" style="margin-top:0">Ces personnes construisent dans toutes les pièces publiques.</p>${who(B.builders, null)}${adder(null)}`)
+    + panel("Ingénieurs du bâtiment", "BLD.ENG", `<p class="mu" style="margin-top:0">Métier(s) qui construisent dans les zones publiques et privées : <b>${esc((B.engineerJobs || []).join(", ") || "aucun")}</b>.</p>${(() => { const jobs = (B.engineerJobs || []).map(j => j.toLowerCase()); const e = people().filter(p => p.job && jobs.includes(p.job.toLowerCase())); return e.length ? e.map(p => `<span class="pill cy">${esc(p.name)}</span>`).join(" ") : `<p class="empty">Personne n’a ce métier.</p>`; })()}`)
+    + (perm("build.lists") ? panel("Listes de blocs", "BLD.LIST", `<label class="f">Blocs libres (tout le monde les pose et les casse, sauf en zone sécurisée)<textarea id="b-allow" rows="3" placeholder="minecraft:torch, minecraft:candle">${esc((B.allow || []).join(", "))}</textarea></label><label class="f">Blocs protégés (seul l’admin les casse ou les pose)<textarea id="b-deny" rows="3" placeholder="rebirth:pressure_door, rebirth:fusion_reactor">${esc((B.deny || []).join(", "))}</textarea></label><label class="f">Métiers « ingénieur du bâtiment »<input id="b-eng" value="${esc((B.engineerJobs || []).join(", "))}"></label><div class="btns">${btn("Enregistrer", null, { fn: "bLists", cls: "sm" })}</div>`) : "");
+  return head + rules + `<div class="grid g-2"><div class="stack">${table}</div><div class="stack">${side}</div></div>`;
+};
+
 /* ---------------------------- Portes ---------------------------- */
 function doorPanel(did) {
   const d = V.doors[did];
-  if (!d) return panel("Porte", "—", `<p class="empty">Sélectionnez une porte.</p>`);
+  if (!d) { const all = Object.values(V.doors), lk = all.filter(x => x.state && x.state.lockdown).length, lc = all.filter(x => x.state && x.state.locked && !x.state.lockdown).length;
+    return panel("Portes · mode d’emploi", "—", `<div class="gauge"><div><span>Portes</span><b>${all.length}</b></div><div><span>Verrouillées</span><b class="${lc ? "amb" : ""}">${lc}</b></div><div><span>Scellées</span><b class="${lk ? "red" : ""}">${lk}</b></div></div><p>Cliquez une porte dans la liste pour :</p><ul class="mu" style="margin:0;padding-left:18px;line-height:1.7"><li>l’ouvrir ou la fermer à distance ;</li><li>la verrouiller (plus d’ouverture à la main) ou la sceller (confinement) ;</li><li>voir et changer qui peut l’ouvrir.</li></ul><p class="note">« Fermées à ma puce » : les portes que votre puce n’ouvre pas. Un groupe d’autorisation applique une même règle à plusieurs portes.</p>`); }
   const mine = V.me.doors.includes(d.id), manager = V.me.manages.includes(d.id);
   const rule = MC.effectiveRule(V, d), group = d.group && V.accessGroups[d.group];
   const who = people().filter(p => MC.canOpenDoor(V, p, d).ok);
@@ -1255,14 +1288,23 @@ function doorPanel(did) {
 PAGE.doors = () => {
   const q = (ui.q.doors || "").toLowerCase().trim();
   const nums = q.split(/[ ,;]+/).filter(x => /^\d+$/.test(x));
-  const list = Object.values(V.doors).filter(d => !q || (nums.length ? nums.includes(d.id) : (d.id + " " + d.name + " " + d.rooms.map(roomName).join(" ")).toLowerCase().includes(q)));
-  const rows = list.slice(0, 200).map(d => `<tr data-door="${esc(d.id)}" class="${ui.door === d.id ? "sel" : ""}"><td class="m cy">${esc(d.id)}</td><td>${esc(d.name)}<div class="dim" style="font-size:11.5px">${esc(deckName(d.deck))}</div></td><td>${doorState(d)}</td><td style="font-size:12.5px">${esc(MC.ruleText(V, MC.effectiveRule(V, d)))}</td><td class="m ${V.me.doors.includes(d.id) ? "okc" : "red"}">${V.me.doors.includes(d.id) ? "OK" : "NON"}</td></tr>`).join("");
+  const df = ui.doorF || "all";
+  const all = Object.values(V.doors);
+  const isLocked = (d) => d.state && (d.state.locked || d.state.lockdown);
+  const list = all.filter(d => !q || (nums.length ? nums.includes(d.id) : (d.id + " " + d.name + " " + d.rooms.map(roomName).join(" ")).toLowerCase().includes(q)))
+    .filter(d => df === "all" || (df === "locked" ? isLocked(d) : df === "denied" ? !V.me.doors.includes(d.id) : df === "open" ? d.state && d.state.open : true));
+  const chip = (k, l, n) => `<button class="b sm ${df === k ? "" : "ghost"}" data-fn="doorF" data-arg="${k}">${l} · ${n}</button>`;
+  const chips = `<div class="chips">${chip("all", "Toutes", all.length)}${chip("open", "Ouvertes", all.filter(d => d.state && d.state.open).length)}${chip("locked", "Verrouillées ou scellées", all.filter(isLocked).length)}${chip("denied", "Fermées à ma puce", all.filter(d => !V.me.doors.includes(d.id)).length)}</div>`;
+  const byDeck = new Map();
+  for (const d of list.slice(0, 200)) { const k = deckName(d.deck) || "Autres"; if (!byDeck.has(k)) byDeck.set(k, []); byDeck.get(k).push(d); }
+  const rowOf = (d) => `<tr data-door="${esc(d.id)}" class="${ui.door === d.id ? "sel" : ""}"><td class="m cy">${esc(d.id)}</td><td>${esc(d.name)}</td><td>${doorState(d)}</td><td style="font-size:12.5px">${esc(MC.ruleText(V, MC.effectiveRule(V, d)))}</td><td class="m ${V.me.doors.includes(d.id) ? "okc" : "red"}">${V.me.doors.includes(d.id) ? "OK" : "NON"}</td></tr>`;
+  const rows = [...byDeck.entries()].map(([k, ds]) => `<tr class="dgrp"><td colspan="5">${esc(k)} · ${ds.length}</td></tr>` + ds.map(rowOf).join("")).join("") || `<tr><td colspan="5" class="empty">Aucune porte ne correspond.</td></tr>`;
   const mine = V.me.manages.map(id => V.doors[id]).filter(Boolean);
   const groups = Object.values(V.accessGroups);
   const gBody = (groups.length ? groups.map(g => { const ds = Object.values(V.doors).filter(d => d.group === g.id); return `<div class="vrow"><div style="min-width:0"><b>${esc(g.name)}</b><div class="mu" style="font-size:12px">${esc(MC.ruleText(V, g.rule))}</div><div class="m dim" style="font-size:11.5px">portes ${ds.map(d => d.id).join(", ") || "—"}</div></div>${perm("access.edit") ? `<span class="row" style="gap:6px;flex:none">${btn("Modifier", null, { fn: "editGroup", arg: g.id, cls: "sm ghost" })}</span>` : ""}</div>`; }).join("") : `<p class="empty">Aucun groupe.</p>`) + (perm("access.edit") ? `<div class="btns" style="margin-top:10px">${btn("Nouveau groupe", null, { fn: "editGroup", arg: "", cls: "sm" })}</div>` : "");
   return `<div class="grid g-2"><div class="stack">
 ${mine.length ? panel("Portes dont vous êtes gestionnaire", "MY.DOORS", mine.map(d => `<div class="vrow" data-door="${esc(d.id)}" style="cursor:pointer"><span><span class="m cy">${esc(d.id)}</span> ${esc(d.name)}</span>${doorState(d)}</div>`).join("")) : ""}
-${panel("Portes du vaisseau", "DOOR." + Object.keys(V.doors).length, `<div class="toolbar"><input type="search" id="q-doors" data-fn="q" data-arg="doors" placeholder="Rechercher un nom, une pièce ou des numéros : 9, 7, 121" aria-label="Rechercher une porte"></div><div class="tbl"><table><thead><tr><th>N°</th><th>Porte</th><th>État</th><th>Qui peut ouvrir</th><th>Ma puce</th></tr></thead><tbody>${rows}</tbody></table></div>${list.length > 200 ? `<p class="note">200 premières sur ${list.length}. Affinez la recherche.</p>` : ""}`)}
+${panel("Portes du vaisseau", "DOOR." + Object.keys(V.doors).length, `${chips}<div class="toolbar"><input type="search" id="q-doors" data-fn="q" data-arg="doors" placeholder="Rechercher un nom, une pièce ou des numéros : 9, 7, 121" aria-label="Rechercher une porte"></div><div class="tbl"><table><thead><tr><th>N°</th><th>Porte</th><th>État</th><th>Qui peut ouvrir</th><th>Ma puce</th></tr></thead><tbody>${rows}</tbody></table></div>${list.length > 200 ? `<p class="note">200 premières sur ${list.length}. Affinez la recherche.</p>` : ""}`)}
 ${panel("Groupes d’autorisation", "ACL.GRP", gBody + `<p class="note">Un groupe applique une même règle à plusieurs portes. Une règle posée sur une porte remplace celle de son groupe.</p>`)}
 ${airlockPanel()}
 </div>${doorPanel(ui.door)}</div>`;
@@ -1320,7 +1362,8 @@ function gradesPanel() {
 
 function personPanel(pid) {
   const p = V.people[pid];
-  if (!p || p.admin) return panel("Fiche", "—", `<p class="empty">Sélectionnez une personne.</p>`);
+  if (!p || p.admin) { const ppl = people(), un = ppl.filter(x => !x.level).length;
+    return panel("Équipage · mode d’emploi", "—", `<p>Cliquez une personne pour sa fiche : santé, position, grade, métier, niveau d’accès.</p>${un && perm("crew.assign") ? `<p class="amb">${un} personne(s) « à affecter » : donnez-leur un grade, un métier et un niveau depuis leur fiche.</p>` : ""}<p class="note">Les filtres au-dessus du tableau isolent les blessés, les signaux perdus ou les personnes non assignées. L’onglet « Grades et uniformes » règle la hiérarchie.</p>`); }
   const v = p.vitals, vit = perm("crew.vitals") || p.id === V.me.id;
   let b = `<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="big" style="font-size:22px">${esc(p.name)}</span><span class="lvl">${p.level}</span></div>`;
   const pg = (V.grades || []).find(g => g.id === p.grade), outfit = p.outfit || (pg && pg.template);
@@ -1585,6 +1628,12 @@ const FN = {
   demoWho(el) { DEMO.actor = el.value; update(DEMO.view(), Date.now()); },
   soloAs(el) { T.as(el.value); },
   demoTerm(el) { DEMO.term = el.value; update(DEMO.view(), Date.now()); },
+  doorF(el) { ui.doorF = el.dataset.arg; render(); },
+  bF(el) { ui.bF = el.value; render(); },
+  bRoom(el) { ui.bRoom = el.dataset.arg; render(); },
+  bZone(el) { const a = { type: "build.zone", room: el.dataset.room, zone: el.value }; if (el.value === "secure") return confirmModal("Classer « " + roomName(el.dataset.room) + " » en zone sécurisée ? Seuls les niveaux 5 et plus pourront y donner le droit de construire.", () => act(a, "Zone enregistrée.")); act(a, "Zone enregistrée."); },
+  bGrant(el) { const k = el.dataset.arg || "all"; act({ type: "build.grant", room: el.dataset.arg || null, person: val("b-p-" + k), hours: +val("b-h-" + k), on: true }, "Droit donné."); },
+  bLists() { act({ type: "build.lists", allow: val("b-allow"), deny: val("b-deny"), engineerJobs: val("b-eng") }, "Listes enregistrées."); },
   atF(el) { ui.atF = el.value; render(); },
   ventMode(el) {
     const a = { type: "air.mode", room: el.dataset.room, mode: el.value };
@@ -2489,7 +2538,7 @@ FN.brkSel = (el) => { ui.brk = el.dataset.arg; render(); };
 /* =====================================================================
    Réseaux : câbles, gaz, eau, chaleur, respirabilité, sur le plan des ponts
    ===================================================================== */
-const LAYERS = [["cables", "Électricité"], ["air", "Aération"], ["gas", "Conduites de gaz"], ["heat", "Chaleur"], ["breath", "Respirabilité"]];
+const LAYERS = [["cables", "Électricité"], ["air", "Aération"], ["heat", "Chaleur"], ["breath", "Respirabilité"], ["gas", "Tuyaux (déco)"]];
 /* État des grilles d’aération d’une pièce : 0 ouvertes, 1 fermées depuis la console, 2 verrouillées (dépressurisation), -1 aucune. */
 function airState(rid) { const a = (V.airVents || {})[rid]; if (!a || !a.vents) return -1; return a.locked ? 2 : a.closed || (V.airClosed || {})[rid] ? 1 : 0; }
 const AIR = [["#43d9a8", "Grilles ouvertes"], ["#f5a83a", "Fermées (console)"], ["#ff5266", "Verrouillées (dépressurisation)"]];
@@ -2577,7 +2626,7 @@ function netLegend(layer) {
 PAGE.networks = () => {
   if (!V.decks.length) return panel("Réseaux", "NET", `<p class="empty">Aucune structure reçue du mod.</p>`);
   if (!ui.deck || !V.decks.find(d => d.id === ui.deck)) ui.deck = V.decks[0].id;
-  const layer = ui.layer || "gas";
+  const layer = ui.layer || "cables";
   const tabs = `<div class="row" style="gap:6px;flex-wrap:wrap">${LAYERS.map(([k, l]) => `<button class="b sm ${layer === k ? "solid" : "ghost"}" data-fn="layer" data-arg="${k}">${esc(l)}</button>`).join("")}<select id="net-deck" data-fn="netDeck" aria-label="Pont" style="margin-left:auto;width:auto;max-width:260px">${V.decks.map(d => `<option value="${esc(d.id)}"${ui.deck === d.id ? " selected" : ""}>${esc(d.id)} · ${esc(d.name)}</option>`).join("")}</select></div>`;
   const N = (V.networks && V.networks.decks && V.networks.decks[ui.deck]) || null;
   const all = N ? (N.gas || []).map(p => ["gas", p]) : [];

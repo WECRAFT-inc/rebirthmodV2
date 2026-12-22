@@ -723,6 +723,25 @@
       ]
     },
     {
+      "id": "build_rules",
+      "category": "Équipage",
+      "title": "Construire à bord",
+      "item": "minecraft:bricks",
+      "text": [
+        "= Dans le vaisseau, casser ou poser un bloc demande un droit, selon la zone de la pièce. Hors du vaisseau, aucune limite.",
+        "# Les trois zones",
+        "- Publique : les personnes autorisées à construire et les ingénieurs du bâtiment.",
+        "- Privée : seulement les personnes autorisées dans cette pièce (ses occupants) et les ingénieurs du bâtiment.",
+        "- Sécurisée : seulement les personnes autorisées par un niveau 5 ou plus. Ses portes ne se démontent pas.",
+        "",
+        "# Obtenir le droit",
+        "- Demandez à un responsable : il vous autorise dans la console (page Construction), pour toujours ou quelques heures.",
+        "- Le métier « Ingénieur du bâtiment » construit dans les zones publiques et privées.",
+        "- Certains blocs sont libres (tout le monde les pose), d'autres protégés (seul l'admin y touche).",
+        "> Un refus s'affiche au-dessus de la barre d'outils avec sa raison."
+      ]
+    },
+    {
       "id": "pressure_door_3x3",
       "category": "Portes",
       "title": "Portes pressurisées",
