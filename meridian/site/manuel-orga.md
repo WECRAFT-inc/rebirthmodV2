@@ -367,6 +367,10 @@ La gravité du vaisseau s'applique à toutes les entités, pas seulement aux jou
 
 La console est l'interface d'A.T.L.A.S. : on y lit l'état du vaisseau et on y donne les ordres, selon le niveau de sa puce et le poste utilisé. À gauche, les pages sont rangées par poste : « Mon poste » en premier, puis « Pour tous », puis les autres postes, repliés. La case Rechercher (touche /) trouve une page, une action, une pièce, une personne ou un article du manuel, parmi ce que la puce peut voir et faire ; Entrée ouvre le premier résultat.
 
+- **Accueil** (première page) : état du vaisseau, « À faire maintenant » en mots simples, tuiles par domaine. Chaque tâche liée à une pièce porte un numéro, repris sur le plan de l'accueil ; un clic sur la tâche ou sur le numéro ouvre la pièce.
+- **Survie et électricité** en tête de la page Énergie : réacteur, systèmes, réserves, pièces ventilées. Modes des bouches dans la fiche de chaque pièce.
+- **Ordinateurs en jeu** : le bureau Mindows reprend « à faire maintenant » et les tuiles.
+
 | Page | Pour les ingénieurs |
 | --- | --- |
 | Énergie | Production, demande, batteries ; schéma du réseau (salle des machines → compteurs de pont → compteurs de pièce) ; réarmer ou ouvrir un plomb ; éteindre un appareil à distance ; machines en panne |

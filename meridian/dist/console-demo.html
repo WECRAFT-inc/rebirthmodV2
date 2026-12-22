@@ -367,6 +367,8 @@ button.mn{background:#2c3a44;box-shadow:inset 2px 2px 0 #46606e,inset -2px -2px 
 .mw-board .hm-tile{min-height:72px;padding:10px 10px 10px 26px}.mw-board .hm-dot{left:10px;top:15px}
 .mw-bl{margin:12px 0 6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
 @media (max-width:900px){.mw-board{position:static;width:auto;margin:180px 14px 60px}}
+.todo .tn{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 'IBM Plex Mono',monospace;font-style:normal;background:var(--amb);color:var(--bg)}
+.todo.l2 .tn{background:var(--red)}
 </style>
 
 <div id="app"></div>
@@ -4119,6 +4121,7 @@ const hullDecks = () => V.decks.filter(d => d.kind !== "ring" && d.y0 != null &&
 
 /* Vue d'ensemble : dessus + profil découpé en ponts. */
 function hullSchematic() {
+  const PINS = todoPins();
   const H = HULL, B = hullBox(), W = B.u1 - B.u0, top = B.v1 - B.v0, Hy = (H.y1 - H.y0 + 1), gap = Math.max(W * 0.05, 12);
   const fs = Math.max(4, W / 48), lab = fs * 6, sideV = B.v1 + gap * 1.4, L = H.axis === "x" ? H.w : H.d;
   let g = `<defs><pattern id="hgrid" width="${fs * 4}" height="${fs * 4}" patternUnits="userSpaceOnUse"><path d="M${fs * 4} 0H0V${fs * 4}" fill="none" stroke="var(--ln)" stroke-width="${fs * .05}"/></pattern></defs>`;
@@ -4130,6 +4133,8 @@ function hullSchematic() {
     const d = V.decks.find(x => x.id === r.deck); if (!d || d.kind === "ring" || String(d.id).includes("/") || !r.rects || !r.rects.length) continue;
     const big = r.rects.reduce((m, q) => (Math.abs(q[2] - q[0]) * Math.abs(q[3] - q[1]) > Math.abs(m[2] - m[0]) * Math.abs(m[3] - m[1]) ? q : m), r.rects[0]);
     const [u, v] = hullP((big[0] + big[2]) / 2, (big[1] + big[3]) / 2), s = rs(r);
+    const pin = PINS.get(r.id);
+    if (pin) { g += pinSvg(u, v, fs * .9, pin, r.id, d.id); continue; }
     if (s === "ok" && ui.room !== r.id) continue;
     g += `<circle class="hit" data-room="${esc(r.id)}" data-deck="${esc(d.id)}" cx="${u}" cy="${v}" r="${fs * .55}" fill="${COL[s]}" stroke="${ui.room === r.id ? "#fff" : "var(--bg)"}" stroke-width="${fs * .15}"><title>${esc(r.name)} · ${ST[s]}</title></circle>`;
   }
@@ -4185,6 +4190,7 @@ function arcPath(cx, cy, r1, r2, a0, a1) {
 }
 function schematic() {
   if (HULL) return hullSchematic();
+  const PINS = todoPins();
   const C = 300, rings = V.decks.filter(d => d.kind === "ring"), hulls = V.decks.filter(d => d.kind !== "ring");
   let g = "";
   // décor : graduations
@@ -4194,11 +4200,14 @@ function schematic() {
   g += `<line x1="${C}" y1="6" x2="${C}" y2="594" stroke="var(--ln)" stroke-dasharray="3 6"/><line x1="6" y1="${C}" x2="594" y2="${C}" stroke="var(--ln)" stroke-dasharray="3 6"/>`;
   ["000", "090", "180", "270"].forEach((t, i) => { const a = -Math.PI / 2 + i * Math.PI / 2; g += `<text x="${C + 296 * Math.cos(a) + (i === 1 ? -4 : i === 3 ? 4 : 0)}" y="${C + 296 * Math.sin(a) + (i === 0 ? 10 : i === 2 ? -3 : 3)}" fill="var(--dim)" font-family="IBM Plex Mono,monospace" font-size="9" text-anchor="${i === 1 ? "end" : i === 3 ? "start" : "middle"}">${t}</text>`; });
   // anneaux
+  const ringPins = [];
   rings.forEach((d, i) => {
     const r1 = 150 + i * 40, r2 = r1 + 28, list = roomsOf(d.id), n = list.length || 1, gap = 0.035;
     g += `<circle cx="${C}" cy="${C}" r="${r2 + 5}" fill="none" stroke="var(--ln)" stroke-width="1"/>`;
     list.forEach((r, k) => {
       const a0 = -Math.PI / 2 + k * 2 * Math.PI / n + gap, a1 = -Math.PI / 2 + (k + 1) * 2 * Math.PI / n - gap, s = rs(r), sel = ui.room === r.id;
+      const pin = PINS.get(r.id), am = (a0 + a1) / 2, rm = (r1 + r2) / 2;
+      ringPins.push(pin ? pinSvg(C + rm * Math.cos(am), C + rm * Math.sin(am), 10, pin, r.id, d.id) : "");
       g += `<path class="hit" data-room="${esc(r.id)}" data-deck="${esc(d.id)}" d="${arcPath(C, C, r1, r2, a0, a1)}" fill="${COL[s]}" fill-opacity="${s === "gone" ? .15 : s === "ok" ? .38 : .75}" stroke="${sel ? "#fff" : COL[s]}" stroke-width="${sel ? 2 : 1}"><title>${esc(r.name)} · ${ST[s]}</title></path>`;
     });
   });
@@ -4213,6 +4222,12 @@ function schematic() {
     g += `<text x="${C - 100}" y="${y + bh / 2 + 4}" fill="var(--tx)" font-size="11" font-weight="600" pointer-events="none" font-family="IBM Plex Mono,monospace">${esc(d.id)}</text><text x="${C - 72}" y="${y + bh / 2 + 4}" fill="var(--tx)" font-size="11" pointer-events="none">${esc(d.name.length > 26 ? d.name.slice(0, 25) + "…" : d.name)}</text>`;
   });
   g += `</g>`;
+  g += ringPins.join("");
+  // Tâches des ponts du cœur : pastilles numérotées au bout de la ligne du pont
+  hulls.forEach((d, k) => {
+    const ps = [...PINS.entries()].filter(([rid]) => V.rooms[rid].deck === d.id);
+    ps.forEach(([rid, p], j) => { g += pinSvg(C + 96 - j * 18, y0 + k * bh + bh / 2, Math.min(9, bh / 2 - 1), p, rid, d.id); });
+  });
   if (!V.decks.length) g += `<text x="${C}" y="${C}" fill="var(--mu)" text-anchor="middle" font-size="13">Aucune structure reçue</text>`;
   return `<svg viewBox="0 0 600 600" role="img" aria-label="Schéma du vaisseau : ponts au centre, anneaux autour">${g}</svg>`;
 }
@@ -4333,6 +4348,19 @@ function helpBar(k) {
 }
 
 /* Liste « à faire maintenant », dans l'ordre de gravité, avec la page qui permet d'agir. */
+/* Repères du plan : le numéro de chaque tâche « à faire » qui concerne une pièce (page Accueil seulement). */
+function todoPins() {
+  const pins = new Map();
+  if (ui.page !== "home") return pins;
+  let n = 0;
+  for (const t of todoList().slice(0, 10)) { n++; if (t.room && V.rooms[t.room] && !pins.has(t.room)) pins.set(t.room, { n, lvl: t.lvl }); }
+  return pins;
+}
+function pinSvg(x, y, r, p, room, deck) {
+  const c = p.lvl === 2 ? "var(--red)" : "var(--amb)";
+  return `<g class="hit" data-room="${esc(room)}" data-deck="${esc(deck)}"><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="var(--bg)" stroke-width="${r * .18}"/><text x="${x}" y="${y + r * .38}" text-anchor="middle" font-size="${r * 1.1}" font-weight="700" fill="var(--bg)" font-family="IBM Plex Mono,monospace" pointer-events="none">${p.n}</text></g>`;
+}
+
 function todoList() {
   const out = [];
   const add = (lvl, text, what, page, room) => out.push({ lvl, text, what, page, room });
@@ -4394,9 +4422,9 @@ PAGE.home = () => {
   const todo = todoList();
   const lvl = V.ship.alert;
   const head = `<div class="hm-head ${lvl >= "3" || todo.some(t => t.lvl === 2) ? "red" : todo.length || lvl ? "amb" : "ok"}"><b>${lvl ? "Alerte niveau " + esc(lvl) : todo.some(t => t.lvl === 2) ? "Il y a des urgences" : todo.length ? "Quelques points à surveiller" : "Tout va bien à bord"}</b><span>${todo.length ? todo.length + " point(s) ci-dessous" : "Rien à faire pour l’instant."}</span></div>`;
-  const list = todo.length ? todo.slice(0, 10).map(t => `<a class="todo l${t.lvl}" data-go="${t.page}"${t.room ? ` data-room="${esc(t.room)}"` : ""} tabindex="0"><span class="dot"></span><div><b>${esc(t.text)}</b><small>${esc(t.what)}</small></div><i>›</i></a>`).join("")
+  const list = todo.length ? todo.slice(0, 10).map((t, i) => `<a class="todo l${t.lvl}" data-go="${t.page}"${t.room ? ` data-room="${esc(t.room)}"` : ""} tabindex="0">${t.room && V.rooms[t.room] ? `<em class="tn">${i + 1}</em>` : `<span class="dot"></span>`}<div><b>${esc(t.text)}</b><small>${esc(t.what)}</small></div><i>›</i></a>`).join("")
     : `<p class="empty">Aucune alarme, aucune panne, réserves correctes.</p>`;
-  const plan = V.me.pages.includes("plan") ? panel("Plan · cliquez un pont", "MAP", `<div class="svgw">${schematic()}</div>`) : "";
+  const plan = V.me.pages.includes("plan") ? panel("Plan · les numéros sont les tâches", "MAP", `<div class="svgw">${schematic()}</div>`) : "";
   return `<div class="hm">${head}<div class="grid g-2"><div class="stack">${panel("À faire maintenant", "TODO." + todo.length, list)}${plan}</div><div class="stack">${homeTiles()}</div></div></div>`;
 };
 
