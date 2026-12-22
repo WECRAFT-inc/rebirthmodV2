@@ -120,37 +120,38 @@ ingenieur: [
 ["Trousse à outils", `La trousse diagnostique et répare ; elle ne sert plus à brancher.
 - Clic sur un compteur : son état. Accroupi + clic : réparer et réarmer.
 - Machine en panne, fissure, panneau extérieur, bloc noirci par le feu, trou de coque : accroupi + clic, avec des pièces de rechange.
-- Diffuseur anti-incendie : clic sur le diffuseur, puis sur un tuyau de gaz proche.
-- Sas : panneau, porte intérieure, porte extérieure, puis les grilles de la chambre.`],
+- Sas : panneau, porte intérieure, porte extérieure, puis les bouches de la chambre.`],
 ["Machines centrales", `Quelques grosses machines font tourner le vaisseau. Au départ, la salle des machines est réglée pour que tout fonctionne.
-- Réacteur à fusion : 2,5 MW à l’hydrogène ; piles à combustible (250 kW) et batteries en secours.
-- Électrolyseur industriel : 1 mol/s d’eau → O₂ + H₂, de quoi faire respirer ~35 personnes (≈ 290 kW).
-- Recycleur atmosphérique : capte le CO₂ des pièces reliées (cartouche filtrante à changer) ; avec l’H₂, Sabatier → méthane et eau.
-- Climatisation centrale : tient la consigne de température des pièces reliées.
+- Réacteur à fusion : 2,5 MW au deutérium (H₂ des réserves), réglable de 0 à 120 % ; piles à combustible (250 kW) et batteries en secours.
+- Électrolyseur industriel : 1 mol/s d’eau des citernes → O₂ + H₂ dans les réserves centrales, de quoi faire respirer ~35 personnes (≈ 290 kW).
+- Recycleur atmosphérique : capte le CO₂ des pièces ventilées (cartouche filtrante à changer) ; avec l’H₂, Sabatier → méthane (réserves) et eau (citernes).
+- Climatisation centrale : tient la consigne de température des pièces ventilées.
 - Générateur de gravité central : toute la coque, 50 kW + 250 kW par g. Il n’agit qu’à l’intérieur.
-- Réservoir d’eau : 256 000 mB. La réserve d’eau compte tous les réservoirs et l’eau des conduites.
+- Réservoir d’eau : 256 000 mB. La réserve d’eau compte tous les réservoirs.
 - Moteur de saut : se charge sur le réseau ; matière noire produite à partir d’exotite (Io-2b, HD 188753 Ab, Néo-Titan).`],
 ["Le circuit de l’air", `L’air n’est pas fabriqué à partir de rien : chaque atome passe par une machine, et chaque transformation coûte de l’énergie.
 [[schema:chaine-gaz]]
-- Électrolyseur industriel : l’eau devient O₂ (vers les gaines) et H₂ (réacteur, pile, recycleur).
-- Recycleur : capte le CO₂ des gaines de reprise. Sa cartouche s’encrasse : clic droit avec une cartouche propre pour la changer ; la centrifugeuse régénère les encrassées.
-- Chaîne de l’azote : compacteur → cuve à biomasse → craqueur à ammoniac → N₂ pour repressuriser.
-! Ne reliez jamais le réseau d’O₂ et celui d’H₂.`],
-["Aération : gaines et grilles", `Tout l’air passe par les grilles d’aération. Rien n’est produit dans les pièces.
+- Tout passe par les réserves centrales (O₂, N₂, H₂, CO₂, CH₄, NH₃) et l’eau des citernes : aucun tuyau à poser.
+- Électrolyseur industriel : l’eau devient O₂ et H₂, versés dans les réserves.
+- Recycleur : capte le CO₂ rendu par les bouches. Sa cartouche s’encrasse : clic droit avec une cartouche propre pour la changer ; la centrifugeuse régénère les encrassées.
+- Chaîne de l’azote : compacteur → cuve à biomasse → craqueur à ammoniac → N₂ et H₂ dans les réserves.
+> Suivre les réserves : panneau « Survie et électricité » (page Énergie), tableau des systèmes en jeu, ou /rebirth survie.`],
+["Aération : les bouches", `Chaque pièce échange son air avec les réserves centrales par ses bouches d’aération, tant qu’elles ont du courant.
 [[schema:distribution]]
-- Deux grandes gaines traversent chaque pièce de chaque pont : soufflage et reprise. Une grille sur chacune.
-- Grille (accroupi + clic droit) : LIBRE, SOUFFLAGE (entre jusqu’à 101,3 kPa et 21,2 kPa d’O₂) ou REPRISE (l’air vicié repart).
-- Pièce percée ou qui se vide vite : ses grilles se verrouillent seules (volets rouges) et se rouvrent 10 s après le colmatage.
-- La console peut fermer les grilles d’une pièce : c’est « couper l’air ».
+- Quatre modes : NORMAL (renouvelle l’air : O₂ jusqu’à 21,2 kPa, puis N₂ jusqu’à 101,3 kPa), PAUSE, REMPLIR VITE, VIDER (l’air repart en réserve).
+- Changer le mode : accroupi + clic sur la bouche, fiche de la pièce, ou page Air (une pièce ou tout un pont).
+- Pièce percée ou qui se vide vite : ses bouches se verrouillent seules (volets rouges) et se rouvrent 10 s après le colmatage.
+- « Couper l’air » d’une pièce : mode PAUSE, ou fermer ses grilles (page Réseaux).
 - Température d’une pièce en particulier : chauffage ou refroidisseur de pièce (électriques).`],
-["Tuyaux, ports et cuves", `- Tuyau : passif. Les pressions s’égalisent (400 mol/s au plus), les compositions se mélangent.
+["Tuyaux et cuves (déco)", `> Plus nécessaires à l’air du vaisseau : ils ne servent qu’à relier des cuves posées à la main.
+- Tuyau : passif. Les pressions s’égalisent (400 mol/s au plus), les compositions se mélangent.
 - Tuyau directionnel : clapet anti-retour sans énergie, pompe jusqu’à 40 mol/s avec du FE.
 - Ports des machines : entrée à l’arrière (bleu), sortie au-dessus (orange), sortie secondaire sur le côté. Chaque port contient 1 m³ et s’arrête à 1 000 kPa.
 - Cuve de gaz : 2 m³, six faces, vanne au-dessus (accroupi + clic droit).
 - Compresseur : jusqu’à 20 MPa, au prix du travail de compression réel.
 > Clic droit sur un tuyau : tous les volumes reliés, avec leur pression et leur composition.`],
-["Pressuriser une pièce", `Depuis la console, « Pressuriser » ne crée pas d’air : l’électrolyseur relié à la pièce double son débit pendant 10 minutes (et sa consommation d’eau et d’énergie).
-- Une pièce vidée a perdu son azote : sans azote dans les gaines de soufflage, elle ne remonte qu’en O₂ et la pression totale reste basse.
+["Pressuriser ou vider une pièce", `« Pressuriser » ne crée pas d’air : les bouches de la pièce passent en REMPLIR VITE et puisent dans les réserves centrales. « Vider » les passe en VIDER (l’air repart en réserve) ; une pièce sans bouche est vidée d’un coup. « Arrêter » les remet en NORMAL.
+- Si la réserve d’azote est vide, la pièce ne remonte qu’en O₂ et la pression totale reste basse.
 > Seul le poste admin remplit une pièce instantanément.`],
 ["Énergie", `- Tout se compte en watts. Une lumière : 12 W ; une porte qui bouge : 1,5 kW ; l’électrolyseur : ≈ 290 kW ; la gravité à 1 g : 300 kW.
 - L’énergie suit la chimie réelle : décomposer l’eau ou le CO₂ coûte cher. Prévoyez la production avant d’ajouter des machines.
@@ -164,13 +165,13 @@ ingenieur: [
 - Elle ne se referme pas sur quelqu’un, sauf scellé d’urgence.`],
 ["Sécurité incendie", `[[schema:incendie]]
 - Détecteur incendie : au plafond, rayon de 10 blocs. Il bipe, donne un signal redstone et prévient l’ordinateur de bord, qui déclenche l’alarme de la section.
-- Diffuseur anti-incendie : au plafond, raccordé par l’arrière à un réseau d’azote. Il s’ouvre sur redstone ou sur ordre de la console (60 s).
+- Diffuseur anti-incendie : au plafond, il puise l’azote dans les réserves centrales. Il s’ouvre sur redstone ou sur ordre de la console (60 s).
 - Le feu meurt sous 10 kPa d’O₂ ou 15 % d’O₂ dans l’air.
 ! Le détecteur ne déclenche pas l’extinction : il prévient. Câblez-le vous-même au diffuseur si vous voulez une extinction automatique.`],
 ["Réparer une brèche", `1. Pièce isolée : fermez et faites sceller les portes voisines.
 2. Équipe en lifepack, attachée par SAFELINE.
 3. Rebouchez le trou : la pièce redevient étanche… mais vide.
-4. Repressurisez : azote depuis la cuve de N₂, O₂ depuis le soufflage, ou ordre « Pressuriser ».
+4. Repressurisez : bouches en REMPLIR VITE, ou ordre « Pressuriser » de la console.
 > Un bloc de coque remplacé repart à froid : il ne garde pas la fatigue due au feu.`],
 ["Dépannage rapide", `- Appareil muet : pont délesté, plomb ouvert, courant coupé depuis la console, ou appareil éteint (bandeau ⏻).
 - Machine à l’arrêt : sortie pleine (1 000 kPa) ou entrée vide ; machine en panne (trousse + pièces).
@@ -250,7 +251,7 @@ explorateur: [
 ! L’espace profond est le vide : combinaison EVA complète ou navette pressurisée obligatoires.`],
 ["Sortie dans le vide (EVA)", `1. Entrez dans le sas, fermez la porte intérieure.
 2. Attachez-vous à une poignée SAFELINE, lifepack chargé.
-3. Videz le sas (dépressuriseur), puis ouvrez la porte extérieure.
+3. Videz le sas (panneau de sas, ou bouches en VIDER), puis ouvrez la porte extérieure.
 4. Au retour : porte extérieure fermée, sas repressurisé, puis porte intérieure.`],
 ["Liaison com", `Posée sur une navette, la balise affiche sa position en direct sur la carte stellaire, même sur une planète. Nommez-la sur une enclume avant de la poser.`],
 ],

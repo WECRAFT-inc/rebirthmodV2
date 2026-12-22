@@ -26,7 +26,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 
 /* ---------- Coque de l'application ---------- */
-#app{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:200px 1fr}
+#app{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:236px 1fr}
 .top{grid-column:1/-1;min-width:0}
 header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-block:10px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--ln);background:linear-gradient(180deg,rgba(8,23,32,.95),rgba(6,18,26,.85))}
 .brand{font-weight:700;font-size:26px;letter-spacing:.24em;line-height:1;color:var(--tx);text-shadow:0 0 18px rgba(98,230,242,.25)}
@@ -369,6 +369,21 @@ button.mn{background:#2c3a44;box-shadow:inset 2px 2px 0 #46606e,inset -2px -2px 
 @media (max-width:900px){.mw-board{position:static;width:auto;margin:180px 14px 60px}}
 .todo .tn{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 'IBM Plex Mono',monospace;font-style:normal;background:var(--amb);color:var(--bg)}
 .todo.l2 .tn{background:var(--red)}
+
+nav .navdo{padding:0 14px 12px}nav .navdo .b{width:100%;justify-content:center;padding:10px 8px;font-weight:600;letter-spacing:.03em;text-transform:none;font-size:13.5px}
+nav .esps{display:flex;flex-direction:column;gap:2px}
+nav a.esp{gap:12px;padding:11px 14px 11px 16px;align-items:center}
+nav a.esp svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+nav a.esp .et{display:flex;flex-direction:column;min-width:0}nav a.esp .et b{font-size:14.5px;font-weight:600;color:inherit}
+nav a.esp .et small{font-size:11px;color:var(--dim);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav a.esp .bad.amb{background:var(--amb)}
+.subtabs{display:flex;flex-wrap:wrap;gap:4px;margin:-4px 0 14px;border-bottom:1px solid var(--ln)}
+.subtabs a{padding:9px 14px;color:var(--mu);text-decoration:none;cursor:pointer;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.subtabs a:hover{color:var(--tx)}.subtabs a[aria-selected=true]{color:var(--cy);border-bottom-color:var(--cy)}
+.domenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 18px;max-height:62vh;overflow:auto}
+.domenu .dm-g{display:flex;flex-direction:column}
+.domenu a{display:flex;flex-direction:column;padding:7px 8px;cursor:pointer;color:var(--tx);text-decoration:none;border-left:2px solid transparent}
+.domenu a:hover{background:rgba(98,230,242,.06);border-left-color:var(--cy)}.domenu a small{color:var(--mu);font-size:11.5px}
 </style>
 
 <div id="app"></div>
@@ -580,26 +595,65 @@ function navLink(k, alerts, label) {
   const badge = k === "log" && alerts.length ? `<span class="bad">${alerts.length}</span>` : k === "chat" && V.me.admin && Object.values(V.chatUnread || {}).some(Boolean) ? `<span class="bad">${Object.values(V.chatUnread).filter(Boolean).length}</span>` : k === "crew" && perm("crew.assign") && people().some(p => !p.level) ? `<span class="bad">${people().filter(p => !p.level).length}</span>` : "";
   return `<a data-go="${k}" ${ui.page === k ? 'aria-current="page"' : ""} tabindex="0"><span class="n">${NAVN[k] || "··"}</span>${esc(label || MC.PAGES[k])}${badge}</a>`;
 }
-/* Sections : mon poste d'abord (ouvert), « Pour tous », puis les autres postes repliés. Une page peut servir à plusieurs postes. */
+/* Espaces : sept grandes familles au lieu d'une longue liste de pages ; leurs pages deviennent des onglets en haut. */
+const ESPACES = [
+  ["accueil", "Accueil", "Ce qu’il faut faire maintenant", ["home"], "M3 11l9-7 9 7v9h-6v-6H9v6H3z"],
+  ["vaisseau", "Vaisseau", "Plan, portes, structure", ["plan", "doors", "vue3d", "overview", "structure"], "M12 2l4 6v10l-4 4-4-4V8zM8 12l-5 4v3l5-2M16 12l5 4v3l-5-2"],
+  ["survie", "Survie", "Air, électricité, pannes, réserves", ["atmos", "energy", "avaries", "stocks", "networks"], "M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z"],
+  ["equipage", "Équipage", "Personnel, santé, vie à bord", ["crew", "medical", "bord", "cameras", "diseases"], "M9 11a3 3 0 100-6 3 3 0 000 6zM17 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"],
+  ["navigation", "Navigation", "Cartes et saut", ["galaxy", "starmap"], "M12 2a10 10 0 100 20 10 10 0 000-20zM16 8l-2 6-6 2 2-6z"],
+  ["comms", "Communications", "Messages, alertes, procédures", ["chat", "alerts", "pa", "procs", "log"], "M4 5h16v10H9l-5 4z"],
+  ["admin", "Administration", "Réglages de l’orga", ["admin", "screens", "craft", "branding", "orga"], "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"],
+];
+const SUBNAME = { overview: "Vue d’ensemble", atmos: "Air", energy: "Électricité", networks: "Réseaux (plans)", avaries: "Pannes", stocks: "Réserves", galaxy: "Carte interstellaire", starmap: "Carte stellaire", chat: "Messages", pa: "Diffusion", procs: "Procédures et manuel", log: "Journal", crew: "Équipage", medical: "Médical", bord: "Vie de bord", cameras: "Caméras", diseases: "Maladies", plan: "Plan", doors: "Portes et accès", vue3d: "Vue 3D", structure: "Structure", admin: "Ordinateur de bord", screens: "Écrans", craft: "Fabrication", branding: "Identité visuelle", orga: "Ressources orga" };
+function espaceOf(page) { return ESPACES.find(e => e[3].includes(page)) || ESPACES[0]; }
+function espaceBadge(id) {
+  if (id === "accueil") { const n = todoList().length; return n ? `<span class="bad${todoList().some(t => t.lvl === 2) ? "" : " amb"}">${n}</span>` : ""; }
+  if (id === "comms") { const n = V.alerts.filter(a => !a.ack).length + (V.me.admin ? Object.values(V.chatUnread || {}).filter(Boolean).length : 0); return n ? `<span class="bad">${n}</span>` : ""; }
+  if (id === "equipage" && perm("crew.assign")) { const n = people().filter(p => !p.level).length; return n ? `<span class="bad amb">${n}</span>` : ""; }
+  if (id === "survie") { const n = (V.damage || []).length; return n ? `<span class="bad amb">${n}</span>` : ""; }
+  return "";
+}
 function navHtml(alerts) {
   const vis = new Set(V.me.pages);
-  const mine = V.me.admin ? "admin" : MC.posteOf(Object.assign({}, V.people[V.me.id] || {}, { ws: V.me.ws, level: V.me.level, job: V.me.job, role: V.me.role, group: V.me.group }));
-  const order = MC.POSTES.slice().sort((a, b) => (b[0] === mine) - (a[0] === mine) || (b[0] === "commun") - (a[0] === "commun"));
-  if (!ui.navOpen) ui.navOpen = { [mine]: true, commun: true, orga: !!V.me.admin };
   const search = `<div class="navq"><input id="navq" type="search" data-fn="navQ" placeholder="Rechercher…  ( / )" value="${esc(ui.navQ || "")}" aria-label="Rechercher dans la console" autocomplete="off"></div>`;
+  const todo = `<div class="navdo"><button class="b" data-fn="doMenu">Que voulez-vous faire ?</button></div>`;
   if (ui.navQ && ui.navQ.trim()) return search + navResults();
-  let h = vis.has("home") ? `<div class="nsec home">${navLink("home", alerts, "Accueil")}</div>` : "", shown = new Set(["home"]);
-  for (const [id, name, pages] of order) {
-    const list = pages.filter(k => vis.has(k) && k !== "home");
-    if (!list.length) continue;
-    list.forEach(k => shown.add(k));
-    const open = !!ui.navOpen[id] || ui.navOpen[id] === undefined && id === mine;
-    h += `<div class="nsec${id === mine ? " mine" : ""}"><button class="nsec-h" data-fn="navSec" data-arg="${id}" aria-expanded="${open}"><span>${esc(id === mine && id !== "commun" ? "Mon poste · " + name : name)}</span><i>${open ? "−" : "+"}</i></button>${open ? list.map(k => navLink(k, alerts)).join("") : ""}</div>`;
-  }
-  const rest = V.me.pages.filter(k => !shown.has(k) && MC.PAGES[k]);
-  if (rest.length) h += `<div class="nsec"><button class="nsec-h" data-fn="navSec" data-arg="autres" aria-expanded="${!!ui.navOpen.autres}"><span>Autres pages</span><i>${ui.navOpen.autres ? "−" : "+"}</i></button>${ui.navOpen.autres ? rest.map(k => navLink(k, alerts)).join("") : ""}</div>`;
-  return search + h;
+  const cur = espaceOf(ui.page)[0];
+  const items = ESPACES.filter(e => e[3].some(k => vis.has(k))).map(([id, name, sub, pages, icon]) => {
+    const first = pages.find(k => vis.has(k));
+    return `<a class="esp" data-go="${first}" ${cur === id ? 'aria-current="page"' : ""} tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg><span class="et"><b>${esc(name)}</b><small>${esc(sub)}</small></span>${espaceBadge(id)}</a>`;
+  }).join("");
+  return search + todo + `<div class="esps">${items}</div>`;
 }
+/* Onglets de l'espace courant, en haut de la page. */
+function subTabs() {
+  const vis = new Set(V.me.pages), [, name, , pages] = espaceOf(ui.page);
+  const list = pages.filter(k => vis.has(k));
+  if (list.length < 2) return "";
+  return `<div class="subtabs" role="tablist" aria-label="${esc(name)}">${list.map(k => `<a data-go="${k}" role="tab" tabindex="0" ${ui.page === k ? 'aria-selected="true"' : ""}>${esc(SUBNAME[k] || MC.PAGES[k])}</a>`).join("")}</div>`;
+}
+/* « Que voulez-vous faire ? » : toutes les actions permises, par espace, en mots simples. */
+function doMenuOpen() {
+  const vis = new Set(V.me.pages);
+  openModal(() => {
+    let h = `<h3>Que voulez-vous faire ?</h3><p class="mu" style="margin-top:-4px">Seules les actions permises à votre puce sont listées. Cliquez pour aller à l’endroit où elle se fait.</p><div class="domenu">`;
+    for (const [id, name, , pages] of ESPACES) {
+      const acts = Object.entries(MC.ACTIONS).filter(([k, [, , page]]) => pages.includes(page) && vis.has(page) && perm(k) && (k !== "valve.set" || Object.keys(V.valves || {}).length));
+      if (!acts.length) continue;
+      h += `<div class="dm-g"><div class="lbl">${esc(name)}</div>${acts.map(([k, [label, , page]]) => `<a data-go="${page}" data-fn="closeDo" tabindex="0"><b>${esc(label)}</b><small>${esc(DO_WHERE[k] || ("Page " + (SUBNAME[page] || MC.PAGES[page])))}</small></a>`).join("")}</div>`;
+    }
+    return h + `</div><div class="mfoot"><button class="b ghost" data-fn="closeDo">Fermer</button></div>`;
+  });
+}
+/* Où se fait chaque action, en une ligne. */
+const DO_WHERE = {
+  "door.remote": "Portes et accès › cliquez une porte", "door.lock": "Portes et accès › cliquez une porte", "door.lockdown": "Portes et accès, ou fiche d’une pièce", "access.edit": "Portes et accès › une porte › Modifier la règle",
+  "room.pressurize": "Fiche d’une pièce (Plan ou Air)", "room.vent": "Fiche d’une pièce (Plan ou Air)", "room.suppress": "Fiche d’une pièce (Plan ou Air)", "air.mode": "Air › colonne Bouches, ou fiche d’une pièce",
+  "room.alarm": "Fiche d’une pièce", "deck.act": "Plan › cliquez un pont", "thermal.set": "Fiche d’une pièce › Température", "power.room": "Fiche d’une pièce › Alimentation", "air.vent": "Fiche d’une pièce › Alimentation et air",
+  "power.reactor": "Électricité › Survie et électricité", "power.system": "Électricité › Survie et électricité", "power.breaker": "Électricité › plombs", "power.device": "Électricité › appareils",
+  "alarm.general": "Vue d’ensemble", "announce": "Vue d’ensemble ou Diffusion", "nav.jump": "Carte interstellaire › un système en surbrillance",
+};
 /* Recherche : pages visibles, actions permises, articles du manuel, pièces, personnes (selon les droits). */
 function navIndex() {
   const out = [], vis = new Set(V.me.pages);
@@ -662,7 +716,7 @@ function render() {
 </header>
 ${demoBar}${soloBar}${banners}</div>
 <nav aria-label="Pages">${navItems}</nav>
-<main id="main">${V.me && V.me.intrus ? `<div class="intrus-b">SESSION NON AUTORISÉE · ACCÈS INCONNU · niv. ${V.me.level}</div>` : ""}${PAGE[ui.page] ? helpBar(ui.page) + PAGE[ui.page]() : ""}</main>
+<main id="main">${V.me && V.me.intrus ? `<div class="intrus-b">SESSION NON AUTORISÉE · ACCÈS INCONNU · niv. ${V.me.level}</div>` : ""}${PAGE[ui.page] ? subTabs() + helpBar(ui.page) + PAGE[ui.page]() : ""}</main>
 <footer><span class="tl">JOURNAL &gt;&gt;</span><div class="tk"><div>${tick}${tick}</div></div></footer>`);
   restoreForm(snap);
   camSync();
@@ -966,8 +1020,10 @@ function roomPanel(rid) {
   b += `<div class="gauge"><div><span>Pression</span><b class="${envCls("p", e.p)}">${n1(e.p)}</b> <small class="mu">kPa</small></div><div><span>Oxygène</span><b class="${envCls("o2", e.o2)}">${n1(e.o2)}</b> <small class="mu">%</small></div><div><span>CO₂</span><b class="${envCls("co2", e.co2)}">${(+e.co2 || 0).toFixed(2).replace(".", ",")}</b> <small class="mu">%</small></div><div><span>Temp.</span><b class="${envCls("t", e.t)}">${n0(e.t)}</b> <small class="mu">°C</small></div><div><span>Gravité</span><b class="${envCls("g", e.g)}">${n1(e.g)}</b> <small class="mu">g</small></div><div><span>Énergie</span><b class="${e.power === false ? "crit" : ""}">${e.power === false ? "COUPÉE" : "OK"}</b></div></div>`;
   b += `<div class="btns">${btn("Pressuriser", { type: "room.pressurize", room: r.id }, { perm: "room.pressurize" })}${btn("Vider l’air", { type: "room.vent", room: r.id }, { perm: "room.vent", cls: "red", confirm: `Vider l’air de ${r.name} ? ${occ.length ? occ.length + " personne(s) présente(s)." : ""}` })}${btn("Extinction à l’azote", { type: "room.suppress", room: r.id }, { perm: "room.suppress", cls: r.flags && r.flags.fire ? "red" : "ghost", confirm: `Noyer ${r.name} à l’azote pendant 60 s ? L’oxygène de la pièce va chuter.` })}${r.mode ? btn("Arrêter le cycle", { type: "room.stop", room: r.id }, { perm: r.mode === "vent" ? "room.vent" : "room.pressurize", cls: "ghost" }) : ""}</div>`;
   b += ventModes(r);
+  b += roomControls(r);
+  if (perm("thermal.set")) { const sp = V.thermal && V.thermal[r.id]; b += `<div class="lbl">Température · ${n1(e.t)} °C</div><div class="row"><label class="mu" for="th-v">Consigne</label><input type="number" id="th-v" min="5" max="35" step="0.5" value="${sp ?? 21}" style="width:80px"> <span class="mu">°C</span>${btn("Appliquer", null, { fn: "thermal", arg: r.id, cls: "sm" })}</div>`; }
   b += `<div class="btns" style="margin-top:8px">${btn(r.alarm ? "Couper l’alarme" : "Alarme de pièce", { type: "room.alarm", room: r.id, on: !r.alarm }, { perm: "room.alarm", cls: "amb" })}${btn("Sceller les portes", { type: "door.lockdown", room: r.id, on: true }, { perm: "door.lockdown", cls: "red", confirm: `Sceller toutes les portes de ${r.name} ?` })}${doors.some(d => d.state.lockdown) ? btn("Lever le scellé", { type: "door.lockdown", room: r.id, on: false }, { perm: "door.lockdown", cls: "ghost" }) : ""}</div>`;
-  b += `<div class="lbl">Vannes</div>` + (valves.length ? valves.map(v => `<div class="vrow"><span>${esc(v.name)} <span class="dim m" style="font-size:11px">${esc(v.kind)}</span></span>${sw(v.open, { type: "valve.set", valve: v.id, open: !v.open }, "valve.set")}</div>`).join("") : `<p class="empty">Aucune vanne reliée.</p>`);
+  if (valves.length) b += `<div class="lbl">Vannes</div>` + (valves.length ? valves.map(v => `<div class="vrow"><span>${esc(v.name)} <span class="dim m" style="font-size:11px">${esc(v.kind)}</span></span>${sw(v.open, { type: "valve.set", valve: v.id, open: !v.open }, "valve.set")}</div>`).join("") : `<p class="empty">Aucune vanne reliée.</p>`);
   b += `<div class="lbl">Portes</div>` + doors.map(d => `<div class="vrow"><a data-door="${esc(d.id)}" data-go="doors" style="cursor:pointer"><span class="m cy">${esc(d.id)}</span> ${esc(d.name)}</a><span class="row" style="gap:6px">${doorState(d)}</span></div>`).join("");
   if (perm("crew.vitals")) b += `<div class="lbl">Présents · ${occ.length}</div>` + (occ.length ? occ.map(p => `<div class="vrow" data-person="${esc(p.id)}" data-go="crew" style="cursor:pointer"><span>${esc(p.name)} <span class="mu" style="font-size:12px">${esc(p.job || p.role || "")}</span></span>${vitalState(p)}</div>`).join("") : `<p class="empty">Personne.</p>`);
   if (V.me.admin) b += `<div class="lbl">Poste admin</div><div class="btns">${btn("Incendie", { type: "admin.fault", key: "fire", target: { kind: "room", id: r.id } }, { cls: "red sm" })}${btn("Brèche", { type: "admin.fault", key: "hull.breach", target: { kind: "room", id: r.id } }, { cls: "red sm" })}${btn("Coupure", { type: "admin.fault", key: "power.surge", target: { kind: "room", id: r.id } }, { cls: "amb sm" })}${btn("Gravité 0 g", { type: "admin.env", room: r.id, env: { g: 0 } }, { cls: "amb sm" })}${btn("Rétablir", { type: "admin.env", room: r.id, env: { p: 101.3, o2: 20.9, co2: .04, t: 21, g: 1, power: true } }, { cls: "ghost sm" })}</div>`;
@@ -1158,9 +1214,22 @@ function procMini(p) {
 
 PAGE.atmos = () => {
   const list = Object.values(V.rooms).filter(r => r.kind !== "corridor" && (ui.atF === "all" || (ui.atF === "bad" ? rs(r) !== "ok" : r.deck === ui.atF)));
-  const filt = `<div class="toolbar"><label class="mu" for="at-f">Afficher</label><select id="at-f" data-fn="atF"><option value="all">Toutes les pièces</option><option value="bad"${ui.atF === "bad" ? " selected" : ""}>Hors norme seulement</option>${V.decks.map(d => `<option value="${esc(d.id)}"${ui.atF === d.id ? " selected" : ""}>${esc(d.id)} · ${esc(d.name)}</option>`).join("")}</select><span class="mu m" style="font-size:12px">${list.length} pièce(s)</span></div>`;
-  const rows = list.map(r => { const e = r.env, s = rs(r); return `<tr data-room="${esc(r.id)}" class="${ui.room === r.id ? "sel" : ""}"><td>${esc(r.name)}<div class="dim m" style="font-size:11px">${esc(r.deck)}</div></td><td><span class="st ${s}">${ST[s]}</span></td><td class="m r ${envCls("p", e.p)}">${s === "gone" ? "—" : n1(e.p)}</td><td class="m r ${envCls("o2", e.o2)}">${s === "gone" ? "—" : n1(e.o2)}</td><td class="m r ${envCls("t", e.t)}">${s === "gone" ? "—" : n0(e.t)}</td><td class="m r">${s === "gone" ? "—" : n1(e.g)}</td></tr>`; }).join("");
-  return `<div class="grid g-2">${panel("Atmosphère par pièce", "ENV.TBL", filt + `<div class="tbl"><table><thead><tr><th>Pièce</th><th>État</th><th class="r">kPa</th><th class="r">O₂ %</th><th class="r">°C</th><th class="r">g</th></tr></thead><tbody>${rows}</tbody></table></div>`)}${roomPanel(ui.room)}</div>`;
+  const filt = `<div class="toolbar"><label class="mu" for="at-f">Afficher</label><select id="at-f" data-fn="atF"><option value="all">Toutes les pièces</option><option value="bad"${ui.atF === "bad" ? " selected" : ""}>Hors norme seulement</option>${V.decks.map(d => `<option value="${esc(d.id)}"${ui.atF === d.id ? " selected" : ""}>Pont ${esc(d.id)} · ${esc(d.name)}</option>`).join("")}</select></div>`;
+  const ML = { normal: "Normal", pause: "Pause", fill: "Remplir vite", drain: "Vider" };
+  const canMode = perm("air.mode");
+  const modeCell = (r) => {
+    const a = (V.airVents || {})[r.id];
+    if (!a || !a.vents) return `<td class="dim">aucune</td>`;
+    if (a.locked) return `<td><span class="pill red">verrouillées</span></td>`;
+    const cur = a.mode || "normal";
+    if (!canMode) return `<td>${ML[cur]}</td>`;
+    return `<td><select data-fn="ventMode" data-room="${esc(r.id)}" aria-label="Bouches de ${esc(r.name)}">${Object.entries(ML).filter(([k]) => k !== "drain" || perm("room.vent") || cur === "drain").map(([k, l]) => `<option value="${k}"${k === cur ? " selected" : ""}>${l}</option>`).join("")}</select></td>`;
+  };
+  const rows = list.map(r => { const e = r.env, s = rs(r); return `<tr data-room="${esc(r.id)}" class="${ui.room === r.id ? "sel" : ""}"><td>${esc(r.name)}<div class="dim m" style="font-size:11px">${esc(r.deck)}</div></td><td><span class="st ${s}">${ST[s]}</span></td><td class="m r ${envCls("p", e.p)}">${s === "gone" ? "—" : n1(e.p)}</td><td class="m r ${envCls("o2", e.o2)}">${s === "gone" ? "—" : n1(e.o2)}</td><td class="m r ${envCls("t", e.t)}">${s === "gone" ? "—" : n0(e.t)}</td><td class="m r">${s === "gone" ? "—" : n1(e.g)}</td>${modeCell(r)}</tr>`; }).join("");
+  const deckId = V.decks.find(d => d.id === ui.atF) ? ui.atF : null;
+  const deckBar = deckId && canMode && perm("deck.act") ? `<div class="lbl">Toutes les bouches du pont ${esc(deckId)}</div><div class="btns">${btn("Normal", { type: "air.modeDeck", deck: deckId, mode: "normal" }, { cls: "sm" })}${btn("Pause", { type: "air.modeDeck", deck: deckId, mode: "pause" }, { cls: "sm ghost" })}${btn("Remplir vite", { type: "air.modeDeck", deck: deckId, mode: "fill" }, { cls: "sm" })}</div>` : (canMode && perm("deck.act") ? `<p class="note">Choisissez un pont dans « Afficher » pour régler toutes ses bouches d’un coup.</p>` : "");
+  const help = `<p class="note">Bouches : <b>Normal</b> renouvelle l’air, <b>Pause</b> n’échange plus, <b>Remplir vite</b> remet la pièce en air depuis les réserves, <b>Vider</b> renvoie l’air en réserve (pièce vide de monde !).</p>`;
+  return `<div class="grid g-2">${panel("Air par pièce", "ENV.TBL", filt + deckBar + `<div class="tbl"><table><thead><tr><th>Pièce</th><th>État</th><th class="r">kPa</th><th class="r">O₂ %</th><th class="r">°C</th><th class="r">g</th><th>Bouches</th></tr></thead><tbody>${rows}</tbody></table></div>` + help)}${ui.room && V.rooms[ui.room] ? roomPanel(ui.room) : panel("Pièce", "—", `<p class="empty">Cliquez une pièce du tableau pour toutes ses commandes.</p>`)}</div>`;
 };
 
 /* ---------------------------- Portes ---------------------------- */
@@ -1517,6 +1586,11 @@ const FN = {
   soloAs(el) { T.as(el.value); },
   demoTerm(el) { DEMO.term = el.value; update(DEMO.view(), Date.now()); },
   atF(el) { ui.atF = el.value; render(); },
+  ventMode(el) {
+    const a = { type: "air.mode", room: el.dataset.room, mode: el.value };
+    if (el.value === "drain") return confirmModal("Vider l’air de « " + roomName(el.dataset.room) + " » ? Toute personne sans lifepack dedans va suffoquer.", () => act(a, "Ordre transmis."));
+    act(a);
+  },
   logF(el) { ui.logF = el.value; render(); },
   crewF(el) { ui.crewF = el.dataset.arg; render(); },
   q(el) { ui.q[el.dataset.arg] = el.value; render(); },
@@ -2406,6 +2480,8 @@ FN.ejConfirm = (el) => { act({ type: "proc.confirm", id: el.dataset.arg, code: (
 FN.ejCancel = (el) => { act({ type: "proc.cancel", id: el.dataset.arg, code: (document.getElementById("ejc-" + el.dataset.arg) || {}).value || "" }, "Éjection annulée."); };
 FN.ejShow = () => { ui.showCode = !ui.showCode; render(); };
 FN.navQ = (el) => { ui.navQ = el.value; render(); };
+FN.doMenu = () => doMenuOpen();
+FN.closeDo = (el) => { closeModal(); if (el.dataset.go) { ui.page = el.dataset.go; render(); document.getElementById("main")?.scrollTo(0, 0); } };
 FN.navSec = (el) => { const k = el.dataset.arg; ui.navOpen[k] = !ui.navOpen[k]; render(); };
 FN.manGo = (el) => { const [r, i] = el.dataset.arg.split("|"); ui.manRole = r; ui.manArt = +i; ui.procTab = "manuel"; ui.page = "procs"; ui.navQ = ""; render(); };
 FN.brkSel = (el) => { ui.brk = el.dataset.arg; render(); };

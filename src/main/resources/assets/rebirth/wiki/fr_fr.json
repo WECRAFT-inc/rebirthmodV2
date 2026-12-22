@@ -13,7 +13,7 @@
         "@ rebirth:vent | Chaque pièce a son air. Une alarme ou une jauge d'O₂ qui baisse : fermez les portes, rejoignez une pièce saine.",
         "@ rebirth:manual | Touche N : votre état, un guide en 8 étapes, la recherche dans ce manuel. Touche J : ce manuel.",
         "",
-        "Ce manuel décrit tous les systèmes du vaisseau ajoutés par Rebirth : air, pression, gaz, gravité, énergie.",
+        "Ce manuel décrit tous les systèmes du vaisseau ajoutés par Rebirth : air, pression, gravité, énergie, portes, équipage.",
         "",
         "# Ouvrir le manuel",
         "- Clic droit avec le Manuel de bord (donné au premier passage à bord, ou : livre + pépite de fer).",
@@ -23,7 +23,6 @@
         "# Lire les machines",
         "- Clic droit main vide sur une machine : état, énergie, consommation, contenu de chaque port.",
         "- Accroupi + clic droit main vide : action secondaire (récupérer le contenu, changer un réglage).",
-        "- Clic droit sur un tuyau : tous les volumes reliés et leurs pressions.",
         "- Clic droit sur une bouche : composition complète de la pièce.",
         "",
         "# Par où commencer ?",
@@ -108,6 +107,51 @@
         "",
         "# L'air de la pièce",
         "La bouche puise dans les réserves centrales du vaisseau (voir « Survie centrale »). Accroupi + clic droit : normal, pause, vidage, remplissage rapide."
+      ]
+    },
+    {
+      "id": "central_air",
+      "category": "Atmosphère",
+      "title": "Survie centrale : l'air de tout le vaisseau",
+      "item": "rebirth:air_duct",
+      "text": [
+        "= Tout l'air du vaisseau est dans des réserves centrales. Les bouches de chaque pièce y puisent et y renvoient l'air.",
+        "# Pas à pas",
+        "@ rebirth:industrial_electrolyzer | L'électrolyseur fait de l'O₂ et de l'H₂ avec l'eau des citernes et du courant.",
+        "@ rebirth:water_tank | Les citernes d'eau doivent rester pleines : sans eau, plus d'oxygène.",
+        "@ rebirth:atmo_recycler | Le recycleur capte le CO₂ des pièces et en refait de l'eau (cartouche filtrante à changer).",
+        "@ rebirth:vent | Bouches : Normal, Pause, Remplir vite, Vider (accroupi + clic, ou console). Il leur faut du courant.",
+        "",
+        "L'air de tout le vaisseau vient des réserves centrales. Plus aucun tuyau à poser : chaque pièce équipée d'une bouche est servie.",
+        "",
+        "# Le circuit",
+        "1. Citernes d'eau → électrolyseur industriel : l'eau donne l'oxygène (O₂) et le deutérium (H₂).",
+        "2. O₂, azote (N₂) et H₂ vont dans les réserves centrales.",
+        "3. Les bouches de chaque pièce y puisent pour tenir 101,3 kPa, dont 21,2 kPa d'O₂.",
+        "4. Le recycleur atmosphérique capte le CO₂ de toutes les pièces ventilées (cartouche filtrante à changer).",
+        "5. Le réacteur à fusion brûle le deutérium ; la climatisation tient la température de toutes les pièces ventilées.",
+        "",
+        "# Les bouches (accroupi + clic droit pour changer)",
+        "- NORMAL : renouvelle l'air vicié de la pièce.",
+        "- PAUSE : la pièce garde son air tel quel, sans échange.",
+        "- VIDAGE : l'air de la pièce repart en réserve (rien n'est perdu).",
+        "- REMPLISSAGE RAPIDE : remet la pièce en air en quelques secondes.",
+        "- Une bouche ne marche que si son pont (et sa pièce) est sous tension.",
+        "",
+        "# Chaque pièce garde son air",
+        "! Pièce percée : elle se vide dans l'espace, ses grilles se verrouillent (on ne vide pas la réserve dans le vide) et les portes d'urgence se ferment pour protéger le reste du vaisseau.",
+        "- Une fois la brèche réparée, les grilles se rouvrent et la pièce se remplit depuis la réserve.",
+        "",
+        "# Ce qu'il faut surveiller (tableau des systèmes)",
+        "- Réserves d'O₂ et d'azote : l'azote ne se perd qu'en vidant ou en perçant des pièces.",
+        "- Eau des citernes : sans eau, plus d'oxygène ni de carburant. À remplir au seau, ou par tuyaux d'eau.",
+        "- Cartouche du recycleur : encrassée, le CO₂ monte partout.",
+        "- Pannes : machines centrales, plombs de pont.",
+        "",
+        "# Bon à savoir",
+        "- Les anciennes machines à gaz (compresseur, condenseur, embouteilleur, dépressuriseur, tuyau directionnel) sont devenues de la déco (onglet « anciennes machines »). Tuyaux, gaines et cuves restent en déco.",
+        "- La station LIFEPACK, le catalyseur à ergol et le diffuseur anti-incendie puisent directement dans les réserves.",
+        "- « Pressuriser » sur le Meridian pousse l'électrolyseur (débit ×2 pendant 10 min)."
       ]
     },
     {
@@ -226,99 +270,6 @@
       ]
     },
     {
-      "id": "pipes",
-      "category": "Réseau de gaz",
-      "title": "Tuyaux de gaz",
-      "item": "rebirth:gas_pipe",
-      "text": [
-        "Les tuyaux de gaz ne servent plus à l'air du vaisseau : les machines centrales et les bouches passent par les réserves centrales. Ils restent pour la déco, et relient encore entre elles des cuves posées à la main.",
-        "",
-        "# Fonctionnement passif",
-        "- Toutes les 0,25 s, les pressions s'égalisent partiellement entre les volumes reliés.",
-        "- Les compositions se mélangent aussi (ventilation).",
-        "- Le gaz va toujours de la haute vers la basse pression : un tuyau seul ne pompe jamais.",
-        "- Rien ne se perd, sauf vers le vide spatial (bouche donnant dehors, dépressuriseur actif).",
-        "- Débit maximal : 400 mol/s (≈ 10 m³ d'air par seconde).",
-        "",
-        "# Conseils",
-        "- Faites un réseau par gaz : O₂, H₂, CO₂, CH₄… Un tuyau relié à deux sorties différentes les mélange.",
-        "- Les tuyaux sont étanches : ils peuvent traverser une paroi sans créer de brèche.",
-        "- Clic droit sur un tuyau : liste des volumes du réseau, pression et composition de chacun."
-      ]
-    },
-    {
-      "id": "directional_pipe",
-      "category": "Réseau de gaz",
-      "title": "Tuyau directionnel",
-      "item": "rebirth:directional_pipe",
-      "text": [
-        "Relie deux réseaux dans un seul sens. La flèche verte indique le sens : de l'extrémité bleue (entrée) vers l'orange (sortie).",
-        "",
-        "- Posé en regardant dans le sens voulu : la flèche part de vous.",
-        "- Clic droit : A → B, B → A, fermé (barre rouge). Accroupi + clic droit : état.",
-        "",
-        "# Avec ou sans énergie",
-        "- Sans FE : clapet anti-retour. Le gaz ne passe que s'il va naturellement dans le bon sens.",
-        "- Avec FE : pompe jusqu'à 40 mol/s, même contre la pression (jusqu'à 1 000 kPa côté sortie). Coût = travail de compression réel.",
-        "> Utile pour vider une pièce dans une cuve, ou pour empêcher un réseau de refluer."
-      ]
-    },
-    {
-      "id": "depressurizer",
-      "category": "Réseau de gaz",
-      "title": "Dépressuriseur",
-      "item": "rebirth:depressurizer",
-      "text": [
-        "! Devenu déco (onglet « anciennes machines ») : pour vider une pièce, mettez ses bouches en VIDAGE.",
-        "Clapet vers l'espace. Se place à l'extérieur, relié par tuyau à la bouche d'une pièce (ou à une cuve).",
-        "",
-        "- Alimenté en redstone (levier, bouton, circuit) : il ouvre le réseau sur le vide et vide tout ce qui est relié.",
-        "- Non alimenté : fermé, il ne laisse rien passer.",
-        "- Face rouge vif = ouvert.",
-        "! Une pièce vidée tue ses occupants sans lifepack. Prévoyez un sas."
-      ]
-    },
-    {
-      "id": "gas_tank",
-      "category": "Réseau de gaz",
-      "title": "Cuve de gaz",
-      "item": "rebirth:gas_tank",
-      "text": [
-        "Réservoir de 2 m³, raccordable aux tuyaux sur ses six faces, sans limite de pression.",
-        "",
-        "- Clic droit : pression, quantité (mol), composition.",
-        "- Accroupi + clic droit : ouvre/ferme la vanne (dessus vert = ouverte, rouge = fermée). Fermée, la cuve est isolée du réseau.",
-        "- Clic droit avec une bouteille de gaz : la cuve et la bouteille s'équilibrent (on vide ou on remplit la bouteille selon les pressions).",
-        "",
-        "# Purger en 1 clic",
-        "Reliez la cuve à une bouche extérieure ou à un dépressuriseur, puis ouvrez la vanne : son contenu part dans l'espace.",
-        "",
-        "# Remplir haute pression",
-        "Un tuyau passif ne remplit la cuve qu'à la pression du réseau. Pour stocker davantage, mettez un Compresseur entre les deux.",
-        "! Casser une cuve libère son contenu dans la pièce voisine."
-      ]
-    },
-    {
-      "id": "machine_ports",
-      "category": "Réseau de gaz",
-      "title": "Ports des machines",
-      "text": [
-        "! Les machines centrales n'ont plus de ports de gaz : elles passent par les réserves centrales. Ce qui suit ne concerne plus que les cuves posées à la main.",
-        "Toutes les machines du circuit des gaz suivent la même convention.",
-        "",
-        "- Face avant (écran) : tournée vers vous à la pose.",
-        "- Rond BLEU à l'arrière : entrée de gaz.",
-        "- Rond ORANGE dessus : sortie principale.",
-        "- Rond ORANGE sur le côté (à droite vu de face) : sortie secondaire (électrolyseur industriel : H₂).",
-        "",
-        "# Volumes tampons",
-        "Chaque port contient 1 m³ de gaz. La machine remplit ses sorties jusqu'à 1 000 kPa, puis s'arrête tant que rien ne les vide : pensez à raccorder toutes les sorties.",
-        "",
-        "# Sans tuyau à l'entrée",
-        "Le compresseur LIFEPACK aspire directement la pièce voisine si son entrée n'est pas raccordée."
-      ]
-    },
-    {
       "id": "cartridges",
       "category": "Production",
       "title": "Cartouches et centrifugeuse",
@@ -335,69 +286,6 @@
         "- Clic droit avec des cartouches encrassées (ou entonnoir) : nettoyées une par une, 10 s chacune, 3 kW.",
         "- Rend une cartouche propre et le carbone qu'elle retenait (Poudre de carbone), poussé vers un coffre voisin.",
         "- La cartouche propre attend d'être récupérée (accroupi + clic droit, ou entonnoir)."
-      ]
-    },
-    {
-      "id": "compressor",
-      "category": "Production",
-      "title": "Compresseur",
-      "item": "rebirth:compressor",
-      "text": [
-        "Aspire n'importe quel gaz à l'arrière et le refoule par le dessus jusqu'à 20 MPa.",
-        "",
-        "- Débit : 0,5 mol/s.",
-        "- Coût = travail de compression isotherme réel : n·R·T·ln(p sortie / p entrée). Plus la cuve est pleine, plus ça coûte.",
-        "- Usage typique : réseau basse pression → compresseur → cuve de gaz."
-      ]
-    },
-    {
-      "id": "condenser",
-      "category": "Production",
-      "title": "Condenseur et liquides",
-      "item": "rebirth:condenser",
-      "text": [
-        "! Devenu déco (onglet « anciennes machines ») : les réserves centrales remplacent le circuit des gaz.",
-        "Liquéfie une espèce choisie dans le gaz reçu à l'arrière : O₂, N₂, CH₄ ou H₂ (35 kJ/mol).",
-        "",
-        "- Accroupi + clic droit : change l'espèce (réservoir vide uniquement).",
-        "- Les autres gaz restent dans le port d'entrée : alimentez-le avec un gaz assez pur.",
-        "- Le liquide (réservoir de 16 000 mB) est poussé automatiquement vers les blocs voisins : cuve cryogénique, embouteilleur, catalyseur à ergol, tuyaux à fluides d'autres mods.",
-        "",
-        "# Densités réelles",
-        "- 1 mB d'O₂ liquide = 0,036 mol.",
-        "- 1 mB de CH₄ liquide = 0,026 mol.",
-        "- 1 mB de N₂ liquide = 0,029 mol.",
-        "- 1 mB d'H₂ liquide = 0,035 mol."
-      ]
-    },
-    {
-      "id": "cryo_tank",
-      "category": "Production",
-      "title": "Cuve cryogénique",
-      "item": "rebirth:cryo_tank",
-      "text": [
-        "Stocke 64 000 mB d'un liquide du mod (O₂, N₂, H₂, CH₄ liquides ou ergol).",
-        "- Remplissage : condenseur collé, tuyaux à fluides, ou clic droit avec une bouteille cryogénique pleine.",
-        "- Vidange : tuyaux à fluides, ou clic droit avec une bouteille cryogénique vide."
-      ]
-    },
-    {
-      "id": "bottler",
-      "category": "Production",
-      "title": "Embouteilleur et bouteilles",
-      "item": "rebirth:bottler",
-      "text": [
-        "! Devenu déco (onglet « anciennes machines »).",
-        "Remplit le récipient posé dedans (clic droit avec la bouteille ; accroupi + clic droit pour la reprendre).",
-        "",
-        "# Bouteille de gaz",
-        "- Gaz pris à l'arrière, comprimé jusqu'à 20 MPa (0,05 m³ ≈ 410 mol).",
-        "- Énergie de compression réelle.",
-        "- Clic droit sur une cuve de gaz avec la bouteille : équilibrage.",
-        "",
-        "# Bouteille cryogénique",
-        "- Remplie avec le liquide du réservoir de l'embouteilleur (16 000 mB, alimenté par un condenseur ou des tuyaux).",
-        "- 4 000 mB par bouteille ; compatible avec les tuyaux à fluides."
       ]
     },
     {
@@ -421,12 +309,13 @@
       "title": "Compresseur LIFEPACK",
       "item": "rebirth:lifepack_compressor",
       "text": [
-        "Recharge les lifepacks. Sa membrane ne prélève que l'oxygène, comprimé à l'état gazeux à 20 MPa.",
+        "Recharge les lifepacks en oxygène, pris dans la réserve centrale d'O₂ du vaisseau, comprimé à 20 MPa.",
         "",
         "- Clic droit avec un lifepack : le pose. Accroupi + clic droit : le reprend.",
-        "- Arrière raccordé : prélève l'O₂ du réseau (ex : sortie O₂ de l'électrolyseur industriel ou une cuve).",
-        "- Arrière libre : prélève l'O₂ de la pièce voisine, sans jamais la faire descendre sous 18 kPa.",
-        "- Débit : 0,1 mol/s → un lifepack vide est plein en 2 minutes."
+        "- Plus de tuyau à raccorder : l'O₂ vient directement des réserves centrales.",
+        "- Débit : 0,1 mol/s → un lifepack vide est plein en 2 minutes.",
+        "- Un torse de combinaison posé dessus recharge aussi sa batterie.",
+        "! Si la réserve d'O₂ est vide, plus rien ne se recharge : surveillez l'électrolyseur."
       ]
     },
     {
@@ -441,18 +330,20 @@
         "@ rebirth:vent | Bouches : l'air va dans les pièces, le vicié revient.",
         "@ rebirth:atmo_recycler | Recycleur : CO₂ + H₂ → eau (citernes) + méthane.",
         "",
-        "Tout l'air du vaisseau est produit et recyclé dans la salle des machines, puis distribué par les gaines d'aération.",
+        "Tout l'air du vaisseau passe par les réserves centrales : les machines y versent l'O₂ et l'H₂, les bouches des pièces y puisent l'air frais et y renvoient l'air vicié. Aucun tuyau à poser.",
         "",
         "# Schéma",
-        "- Réservoir d'eau → Électrolyseur industriel → O₂ (dessus) → gaines de soufflage → grilles des pièces.",
-        "- Électrolyseur (flanc droit) → H₂ → Réacteur à fusion / Pile à combustible / Recycleur.",
-        "- Grilles des pièces → gaines → Recycleur atmosphérique : capte le CO₂ (cartouche), Sabatier avec l'H₂ → eau récupérée.",
-        "- Climatisation centrale sur les mêmes gaines : consigne de température de toutes les pièces reliées.",
+        "- Citernes d'eau → Électrolyseur industriel → O₂ et H₂ dans les réserves.",
+        "- Réserves → bouches des pièces (O₂ jusqu'à 21,2 kPa, puis N₂ jusqu'à 101,3 kPa).",
+        "- Pièces → Recycleur atmosphérique : capte le CO₂ (cartouche), Sabatier avec l'H₂ → eau rendue aux citernes, méthane en réserve.",
+        "- H₂ des réserves → Réacteur à fusion (deutérium) et pile à combustible de secours.",
+        "- Climatisation centrale : consigne de température de toutes les pièces ventilées.",
         "",
         "# Dimensionnement de départ",
         "- 1 électrolyseur industriel ≈ 35 personnes.",
         "- 1 recycleur ≈ tout l'équipage tant que sa cartouche tient.",
-        "! Ne reliez jamais le réseau O₂ et le réseau H₂ : les gaz se mélangeraient."
+        "- Suivre les réserves : /rebirth survie, tableau des systèmes (poste Machines) ou console, page Énergie.",
+        "! Sans courant, les bouches s'arrêtent : la survie passe en premier dans les priorités électriques."
       ]
     },
     {
@@ -468,19 +359,20 @@
         "@ rebirth:airlock_panel | Pour rentrer : clic sur le panneau, la chambre se remplit puis la porte intérieure s'ouvre.",
         "",
         "# Faire un sas",
-        "1. Petite pièce entre deux portes (fermées = étanches), avec sa propre bouche.",
-        "2. Tuyau de la bouche du sas → dépressuriseur posé dehors, commandé par un levier.",
-        "3. Sur le même réseau : un tuyau directionnel (sens vers le sas, laissé FERMÉ) relié à une cuve ou un réseau d'air, pour re-pressuriser.",
+        "1. Petite pièce entre deux portes pressurisées (fermées = étanches), avec au moins une bouche d'aération.",
+        "2. Un panneau de sas relié (à la trousse) à la porte intérieure, à la porte extérieure et aux bouches de la chambre.",
+        "> Variante sans panneau : mettez les bouches de la chambre en VIDER pour sortir, en REMPLIR VITE pour rentrer (accroupi + clic, ou console).",
         "",
         "# Sortir",
         "1. Entrer, fermer la porte intérieure.",
-        "2. S'attacher à une poignée SAFELINE, puis activer le dépressuriseur (lifepack obligatoire !).",
-        "3. Ouvrir la porte extérieure.",
+        "2. S'attacher à une poignée SAFELINE (lifepack obligatoire !).",
+        "3. Clic sur le panneau : la chambre se vide (l'air repart en réserve), puis la porte extérieure s'ouvre.",
         "",
         "# Rentrer",
-        "1. Fermer la porte extérieure, couper le dépressuriseur.",
-        "2. Mettre le tuyau directionnel dans le sens « vers le sas » (alimenté en FE pour pomper) jusqu'à ≈ 100 kPa, puis le refermer.",
-        "3. Ouvrir la porte intérieure."
+        "1. Fermer la porte extérieure (clic sur le panneau).",
+        "2. La chambre se remplit jusqu'à ≈ 100 kPa depuis les réserves.",
+        "3. La porte intérieure s'ouvre.",
+        "> Un sas préfabriqué (kit) monte tout cela en une fois : voir « Sas préfabriqué »."
       ]
     },
     {
@@ -494,21 +386,20 @@
         "@ rebirth:water_tank | Ressources : eau dans les citernes, réserves d'O₂/H₂ (`/rebirth survie`), cartouche du recycleur.",
         "@ rebirth:toolkit | Panne : trousse à outils et pièces de rechange (page Avaries de la console).",
         "",
-        "Clic droit sur la machine : « À l'arrêt » + l'état des ports donne presque toujours la cause.",
+        "Clic droit sur la machine : « À l'arrêt » et sa raison donnent presque toujours la cause.",
         "",
         "# Causes fréquentes",
-        "- Pas de courant : pont délesté, plomb ouvert, ou appareil éteint (bandeau ⏻ dans son interface).",
-        "- Sortie pleine (≈ 1 000 kPa sur un port orange) : raccordez-la ou videz-la.",
-        "- Électrolyseur industriel : plus d'eau, H₂ non évacué.",
-        "- Recycleur : pas de cartouche ou cartouche encrassée.",
-        "- Condenseur : mauvaise espèce choisie, ou réservoir plein faute de bloc voisin pour recevoir le liquide.",
+        "- Pas de courant : système coupé ou délesté (priorités), plomb de pont ouvert, ou appareil éteint (bandeau ⏻ dans son interface).",
+        "- Électrolyseur industriel : citernes d'eau vides, ou réserve d'O₂/H₂ pleine.",
+        "- Recycleur : pas de cartouche ou cartouche encrassée ; pas d'H₂ en réserve pour le Sabatier.",
+        "- Réacteur : plus de deutérium (H₂) en réserve, ou perte de confinement (avarie).",
         "- Machine en panne (avarie) : trousse à outils + pièces de remplacement.",
         "",
-        "# Le réseau ne fait rien ?",
-        "- Clic droit sur un tuyau : s'il n'y a qu'un volume, rien n'est raccordé de l'autre côté.",
-        "- Une grille d'aération verrouillée (pièce en dépressurisation) ne laisse plus rien passer.",
-        "- Une pièce « Analyse en cours » n'échange pas encore : attendez quelques secondes.",
-        "- La vanne d'une cuve est peut-être fermée (dessus rouge)."
+        "# Une pièce ne se remplit pas ?",
+        "- Ses bouches sont-elles alimentées et en mode NORMAL ou REMPLIR VITE (pas PAUSE) ?",
+        "- Bouches verrouillées (volets rouges) : la pièce est percée, rebouchez d'abord.",
+        "- Réserve d'O₂ ou de N₂ vide : /rebirth survie.",
+        "- Une pièce « Analyse en cours » n'échange pas encore : attendez quelques secondes."
       ]
     },
     {
@@ -1027,7 +918,7 @@
         "# Comment l'éteindre",
         "- Extincteur à CO₂ : maintenir clic droit vers les flammes (5 blocs de portée).",
         "- Diffuseur anti-incendie : noie la pièce à l'azote jusqu'à étouffer le feu.",
-        "- Vider l'air de la pièce (dépressuriseur, ordre du Meridian) : sans oxygène, plus de feu.",
+        "- Vider l'air de la pièce (bouches en VIDER, ou « Vider » depuis la console) : sans oxygène, plus de feu.",
         "! Le feu meurt sous 10 kPa d'O₂ ou sous 15 % d'O₂ dans l'air. Ces deux méthodes rendent aussi la pièce dangereuse pour l'équipage.",
         "",
         "# Le Meridian",
@@ -1101,51 +992,6 @@
       ]
     },
     {
-      "id": "central_air",
-      "category": "Réseau de gaz",
-      "title": "Survie centrale : l'air de tout le vaisseau",
-      "item": "rebirth:air_duct",
-      "text": [
-        "= Tout l'air du vaisseau est dans des réserves centrales. Les bouches de chaque pièce y puisent et y renvoient l'air.",
-        "# Pas à pas",
-        "@ rebirth:industrial_electrolyzer | L'électrolyseur fait de l'O₂ et de l'H₂ avec l'eau des citernes et du courant.",
-        "@ rebirth:water_tank | Les citernes d'eau doivent rester pleines : sans eau, plus d'oxygène.",
-        "@ rebirth:atmo_recycler | Le recycleur capte le CO₂ des pièces et en refait de l'eau (cartouche filtrante à changer).",
-        "@ rebirth:vent | Bouches : Normal, Pause, Remplir vite, Vider (accroupi + clic, ou console). Il leur faut du courant.",
-        "",
-        "L'air de tout le vaisseau vient des réserves centrales. Plus aucun tuyau à poser : chaque pièce équipée d'une bouche est servie.",
-        "",
-        "# Le circuit",
-        "1. Citernes d'eau → électrolyseur industriel : l'eau donne l'oxygène (O₂) et le deutérium (H₂).",
-        "2. O₂, azote (N₂) et H₂ vont dans les réserves centrales.",
-        "3. Les bouches de chaque pièce y puisent pour tenir 101,3 kPa, dont 21,2 kPa d'O₂.",
-        "4. Le recycleur atmosphérique capte le CO₂ de toutes les pièces ventilées (cartouche filtrante à changer).",
-        "5. Le réacteur à fusion brûle le deutérium ; la climatisation tient la température de toutes les pièces ventilées.",
-        "",
-        "# Les bouches (accroupi + clic droit pour changer)",
-        "- NORMAL : renouvelle l'air vicié de la pièce.",
-        "- PAUSE : la pièce garde son air tel quel, sans échange.",
-        "- VIDAGE : l'air de la pièce repart en réserve (rien n'est perdu).",
-        "- REMPLISSAGE RAPIDE : remet la pièce en air en quelques secondes.",
-        "- Une bouche ne marche que si son pont (et sa pièce) est sous tension.",
-        "",
-        "# Chaque pièce garde son air",
-        "! Pièce percée : elle se vide dans l'espace, ses grilles se verrouillent (on ne vide pas la réserve dans le vide) et les portes d'urgence se ferment pour protéger le reste du vaisseau.",
-        "- Une fois la brèche réparée, les grilles se rouvrent et la pièce se remplit depuis la réserve.",
-        "",
-        "# Ce qu'il faut surveiller (tableau des systèmes)",
-        "- Réserves d'O₂ et d'azote : l'azote ne se perd qu'en vidant ou en perçant des pièces.",
-        "- Eau des citernes : sans eau, plus d'oxygène ni de carburant. À remplir au seau, ou par tuyaux d'eau.",
-        "- Cartouche du recycleur : encrassée, le CO₂ monte partout.",
-        "- Pannes : machines centrales, plombs de pont.",
-        "",
-        "# Bon à savoir",
-        "- Les anciennes machines à gaz (compresseur, condenseur, embouteilleur, dépressuriseur, tuyau directionnel) sont devenues de la déco (onglet « anciennes machines »). Tuyaux, gaines et cuves restent en déco.",
-        "- La station LIFEPACK, le catalyseur à ergol et le diffuseur anti-incendie puisent directement dans les réserves.",
-        "- « Pressuriser » sur le Meridian pousse l'électrolyseur (débit ×2 pendant 10 min)."
-      ]
-    },
-    {
       "id": "power_grid",
       "category": "Énergie",
       "title": "Réseau électrique du vaisseau",
@@ -1196,7 +1042,6 @@
         "- Réparations (machines en panne, fissures, panneaux EVA, blocs brûlés, colmatage) : consomment des pièces de remplacement.",
         "",
         "# Autres liaisons",
-        "- Diffuseur anti-incendie : clic sur le diffuseur, puis sur un tuyau de gaz proche (16 blocs).",
         "- Panneau de sas : clic sur le panneau, puis porte intérieure, porte extérieure, et les bouches de la chambre."
       ]
     },
@@ -1467,7 +1312,7 @@
         "- Trou : accroupi + clic droit à la trousse sur le bord du trou soude une plaque de colmatage.",
         "",
         "# Conduites",
-        "- Fuite : un tuyau de gaz percé vide son réseau dans la pièce (ou dans le vide). Attention à l'hydrogène, au méthane et à l'ammoniac.",
+        "- Fuite : un tuyau de gaz percé (cuves posées à la main seulement) vide son réseau dans la pièce. Attention à l'hydrogène, au méthane et à l'ammoniac.",
         "",
         "# Extérieur (EVA)",
         "- Anneau : la gravité des pièces voisines vacille.",
@@ -2003,6 +1848,165 @@
         "- Clic droit : lancer. Accroupi : le poser devant soi.",
         "- Il rebondit puis se pose ; il éclaire aussi sous l'eau. Sa lumière baisse la dernière demi-minute.",
         "- Six couleurs : vert, bleu, orange, rouge, violet, blanc."
+      ]
+    },
+    {
+      "id": "pipes",
+      "category": "Anciennes machines (déco)",
+      "title": "Tuyaux de gaz",
+      "item": "rebirth:gas_pipe",
+      "text": [
+        "Les tuyaux de gaz ne servent plus à l'air du vaisseau : les machines centrales et les bouches passent par les réserves centrales. Ils restent pour la déco, et relient encore entre elles des cuves posées à la main.",
+        "",
+        "# Fonctionnement passif",
+        "- Toutes les 0,25 s, les pressions s'égalisent partiellement entre les volumes reliés.",
+        "- Les compositions se mélangent aussi (ventilation).",
+        "- Le gaz va toujours de la haute vers la basse pression : un tuyau seul ne pompe jamais.",
+        "- Rien ne se perd, sauf vers le vide spatial (bouche donnant dehors, dépressuriseur actif).",
+        "- Débit maximal : 400 mol/s (≈ 10 m³ d'air par seconde).",
+        "",
+        "# Conseils",
+        "- Faites un réseau par gaz : O₂, H₂, CO₂, CH₄… Un tuyau relié à deux sorties différentes les mélange.",
+        "- Les tuyaux sont étanches : ils peuvent traverser une paroi sans créer de brèche.",
+        "- Clic droit sur un tuyau : liste des volumes du réseau, pression et composition de chacun."
+      ]
+    },
+    {
+      "id": "directional_pipe",
+      "category": "Anciennes machines (déco)",
+      "title": "Tuyau directionnel",
+      "item": "rebirth:directional_pipe",
+      "text": [
+        "Relie deux réseaux dans un seul sens. La flèche verte indique le sens : de l'extrémité bleue (entrée) vers l'orange (sortie).",
+        "",
+        "- Posé en regardant dans le sens voulu : la flèche part de vous.",
+        "- Clic droit : A → B, B → A, fermé (barre rouge). Accroupi + clic droit : état.",
+        "",
+        "# Avec ou sans énergie",
+        "- Sans FE : clapet anti-retour. Le gaz ne passe que s'il va naturellement dans le bon sens.",
+        "- Avec FE : pompe jusqu'à 40 mol/s, même contre la pression (jusqu'à 1 000 kPa côté sortie). Coût = travail de compression réel.",
+        "> Utile pour vider une pièce dans une cuve, ou pour empêcher un réseau de refluer."
+      ]
+    },
+    {
+      "id": "depressurizer",
+      "category": "Anciennes machines (déco)",
+      "title": "Dépressuriseur",
+      "item": "rebirth:depressurizer",
+      "text": [
+        "! Devenu déco (onglet « anciennes machines ») : pour vider une pièce, mettez ses bouches en VIDAGE.",
+        "Clapet vers l'espace. Se place à l'extérieur, relié par tuyau à la bouche d'une pièce (ou à une cuve).",
+        "",
+        "- Alimenté en redstone (levier, bouton, circuit) : il ouvre le réseau sur le vide et vide tout ce qui est relié.",
+        "- Non alimenté : fermé, il ne laisse rien passer.",
+        "- Face rouge vif = ouvert.",
+        "! Une pièce vidée tue ses occupants sans lifepack. Prévoyez un sas."
+      ]
+    },
+    {
+      "id": "gas_tank",
+      "category": "Anciennes machines (déco)",
+      "title": "Cuve de gaz",
+      "item": "rebirth:gas_tank",
+      "text": [
+        "! Ancienne machine : plus nécessaire à l'air du vaisseau (réserves centrales). Utile seulement pour des cuves posées à la main.",
+        "Réservoir de 2 m³, raccordable aux tuyaux sur ses six faces, sans limite de pression.",
+        "",
+        "- Clic droit : pression, quantité (mol), composition.",
+        "- Accroupi + clic droit : ouvre/ferme la vanne (dessus vert = ouverte, rouge = fermée). Fermée, la cuve est isolée du réseau.",
+        "- Clic droit avec une bouteille de gaz : la cuve et la bouteille s'équilibrent (on vide ou on remplit la bouteille selon les pressions).",
+        "",
+        "# Purger en 1 clic",
+        "Reliez la cuve à une bouche extérieure ou à un dépressuriseur, puis ouvrez la vanne : son contenu part dans l'espace.",
+        "",
+        "# Remplir haute pression",
+        "Un tuyau passif ne remplit la cuve qu'à la pression du réseau. Pour stocker davantage, mettez un Compresseur entre les deux.",
+        "! Casser une cuve libère son contenu dans la pièce voisine."
+      ]
+    },
+    {
+      "id": "machine_ports",
+      "category": "Anciennes machines (déco)",
+      "title": "Ports des machines",
+      "text": [
+        "! Les machines centrales n'ont plus de ports de gaz : elles passent par les réserves centrales. Ce qui suit ne concerne que les cuves et anciennes machines posées à la main.",
+        "Toutes les machines du circuit des gaz suivent la même convention.",
+        "",
+        "- Face avant (écran) : tournée vers vous à la pose.",
+        "- Rond BLEU à l'arrière : entrée de gaz.",
+        "- Rond ORANGE dessus : sortie principale.",
+        "- Rond ORANGE sur le côté (à droite vu de face) : sortie secondaire (électrolyseur industriel : H₂).",
+        "",
+        "# Volumes tampons",
+        "Chaque port contient 1 m³ de gaz. La machine remplit ses sorties jusqu'à 1 000 kPa, puis s'arrête tant que rien ne les vide : pensez à raccorder toutes les sorties.",
+        "",
+        "# Sans tuyau à l'entrée",
+        "Le compresseur LIFEPACK aspire directement la pièce voisine si son entrée n'est pas raccordée."
+      ]
+    },
+    {
+      "id": "compressor",
+      "category": "Anciennes machines (déco)",
+      "title": "Compresseur",
+      "item": "rebirth:compressor",
+      "text": [
+        "! Ancienne machine : plus nécessaire à l'air du vaisseau (réserves centrales). Utile seulement pour des cuves posées à la main.",
+        "Aspire n'importe quel gaz à l'arrière et le refoule par le dessus jusqu'à 20 MPa.",
+        "",
+        "- Débit : 0,5 mol/s.",
+        "- Coût = travail de compression isotherme réel : n·R·T·ln(p sortie / p entrée). Plus la cuve est pleine, plus ça coûte.",
+        "- Usage typique : réseau basse pression → compresseur → cuve de gaz."
+      ]
+    },
+    {
+      "id": "condenser",
+      "category": "Anciennes machines (déco)",
+      "title": "Condenseur et liquides",
+      "item": "rebirth:condenser",
+      "text": [
+        "! Devenu déco (onglet « anciennes machines ») : les réserves centrales remplacent le circuit des gaz.",
+        "Liquéfie une espèce choisie dans le gaz reçu à l'arrière : O₂, N₂, CH₄ ou H₂ (35 kJ/mol).",
+        "",
+        "- Accroupi + clic droit : change l'espèce (réservoir vide uniquement).",
+        "- Les autres gaz restent dans le port d'entrée : alimentez-le avec un gaz assez pur.",
+        "- Le liquide (réservoir de 16 000 mB) est poussé automatiquement vers les blocs voisins : cuve cryogénique, embouteilleur, catalyseur à ergol, tuyaux à fluides d'autres mods.",
+        "",
+        "# Densités réelles",
+        "- 1 mB d'O₂ liquide = 0,036 mol.",
+        "- 1 mB de CH₄ liquide = 0,026 mol.",
+        "- 1 mB de N₂ liquide = 0,029 mol.",
+        "- 1 mB d'H₂ liquide = 0,035 mol."
+      ]
+    },
+    {
+      "id": "cryo_tank",
+      "category": "Anciennes machines (déco)",
+      "title": "Cuve cryogénique",
+      "item": "rebirth:cryo_tank",
+      "text": [
+        "! Ancienne machine : plus nécessaire à l'air du vaisseau (réserves centrales). Utile seulement pour des cuves posées à la main.",
+        "Stocke 64 000 mB d'un liquide du mod (O₂, N₂, H₂, CH₄ liquides ou ergol).",
+        "- Remplissage : condenseur collé, tuyaux à fluides, ou clic droit avec une bouteille cryogénique pleine.",
+        "- Vidange : tuyaux à fluides, ou clic droit avec une bouteille cryogénique vide."
+      ]
+    },
+    {
+      "id": "bottler",
+      "category": "Anciennes machines (déco)",
+      "title": "Embouteilleur et bouteilles",
+      "item": "rebirth:bottler",
+      "text": [
+        "! Devenu déco (onglet « anciennes machines »).",
+        "Remplit le récipient posé dedans (clic droit avec la bouteille ; accroupi + clic droit pour la reprendre).",
+        "",
+        "# Bouteille de gaz",
+        "- Gaz pris à l'arrière, comprimé jusqu'à 20 MPa (0,05 m³ ≈ 410 mol).",
+        "- Énergie de compression réelle.",
+        "- Clic droit sur une cuve de gaz avec la bouteille : équilibrage.",
+        "",
+        "# Bouteille cryogénique",
+        "- Remplie avec le liquide du réservoir de l'embouteilleur (16 000 mB, alimenté par un condenseur ou des tuyaux).",
+        "- 4 000 mB par bouteille ; compatible avec les tuyaux à fluides."
       ]
     }
   ]
