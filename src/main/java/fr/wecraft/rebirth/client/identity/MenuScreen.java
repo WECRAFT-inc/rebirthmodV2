@@ -142,20 +142,20 @@ public class MenuScreen extends MeridianPanel {
             }
             case SETTINGS -> {
                 int cy = y, hw = (w - 4) / 2;
-                toggle("Jauges Rebirth", RebirthClientConfig.HUD_REBIRTH, x, cy, hw);
-                toggle("Inventaires du vaisseau", RebirthClientConfig.REBIRTH_INVENTORIES, x + hw + 4, cy, w - hw - 4);
-                toggle("Barre d'outils qui se cache", RebirthClientConfig.HOTBAR_AUTOHIDE, x, cy + 22, hw);
-                button("Écran de puce : " + (fr.wecraft.rebirth.client.chip.ClientChip.overlay() ? "affiché" : "masqué"), x + hw + 4, cy + 22, w - hw - 4, Style.GHOST, () -> {
+                toggle("Jauges", RebirthClientConfig.HUD_REBIRTH, x, cy, hw);
+                toggle("Inventaires", RebirthClientConfig.REBIRTH_INVENTORIES, x + hw + 4, cy, w - hw - 4);
+                toggle("Barre auto-cachée", RebirthClientConfig.HOTBAR_AUTOHIDE, x, cy + 22, hw);
+                button("Écran puce : " + (fr.wecraft.rebirth.client.chip.ClientChip.overlay() ? "oui" : "non"), x + hw + 4, cy + 22, w - hw - 4, Style.GHOST, () -> {
                     fr.wecraft.rebirth.client.chip.ClientChip.toggleOverlay(); rebuildWidgets(); });
                 String[] fx = {"aucun", "légers", "complets"};
-                button("Effets visuels : " + fx[RebirthClientConfig.VISUALS.get()], x, cy + 44, hw, Style.GHOST, () -> cycle(RebirthClientConfig.VISUALS));
+                button("Effets : " + fx[RebirthClientConfig.VISUALS.get()], x, cy + 44, hw, Style.GHOST, () -> cycle(RebirthClientConfig.VISUALS));
                 String[] q = {"basse", "normale", "haute"};
-                button("Planètes : qualité " + q[RebirthClientConfig.PLANET_QUALITY.get()], x + hw + 4, cy + 44, w - hw - 4, Style.GHOST, () -> cycle(RebirthClientConfig.PLANET_QUALITY));
+                button("Planètes : " + q[RebirthClientConfig.PLANET_QUALITY.get()], x + hw + 4, cy + 44, w - hw - 4, Style.GHOST, () -> cycle(RebirthClientConfig.PLANET_QUALITY));
                 String[] a = {"aucun", "peu", "beaucoup"};
                 button("Astéroïdes : " + a[RebirthClientConfig.ASTEROIDS.get()], x, cy + 66, hw, Style.GHOST, () -> cycle(RebirthClientConfig.ASTEROIDS));
-                button("Placer les jauges…", x + hw + 4, cy + 66, w - hw - 4, Style.GHOST, () -> minecraft.setScreen(new fr.wecraft.rebirth.client.HudLayoutScreen()));
-                button("Volume des alarmes…", x, cy + 92, hw, Style.GHOST, () -> minecraft.setScreen(new fr.wecraft.rebirth.client.sound.AlarmVolumeScreen(this)));
-                button("Touches du clavier…", x + hw + 4, cy + 92, w - hw - 4, Style.GHOST,
+                button("Placer jauges…", x + hw + 4, cy + 66, w - hw - 4, Style.GHOST, () -> minecraft.setScreen(new fr.wecraft.rebirth.client.HudLayoutScreen()));
+                button("Alarmes…", x, cy + 92, hw, Style.GHOST, () -> minecraft.setScreen(new fr.wecraft.rebirth.client.sound.AlarmVolumeScreen(this)));
+                button("Touches…", x + hw + 4, cy + 92, w - hw - 4, Style.GHOST,
                         () -> minecraft.setScreen(new net.minecraft.client.gui.screens.options.controls.KeyBindsScreen(this, minecraft.options)));
             }
             case GESTURES -> {

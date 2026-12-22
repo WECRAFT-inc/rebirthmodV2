@@ -227,14 +227,16 @@ public final class ClientWorldTest {
             case 862 -> mc.setScreen(new fr.wecraft.rebirth.client.security.HackScreen(net.minecraft.core.BlockPos.ZERO, com.google.gson.JsonParser.parseString(
                     "{\"seconds\":30,\"level\":2,\"seed\":7,\"title\":\"Coffre-fort\"}").getAsJsonObject()));
             case 865 -> { capture(mc, "27_hack"); mc.setScreen(null); }
-            case 866 -> mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 0, 0));
-            case 869 -> capture(mc, "28_menu_status");
+            case 866 -> mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 6, 0));
+            case 869 -> capture(mc, "28_menu_help");
             case 870 -> mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 2, 2));
             case 873 -> capture(mc, "29_menu_guide");
             case 874 -> mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 5, 0));
             case 877 -> capture(mc, "30_menu_settings");
-            case 878 -> mc.setScreen(null);
-            case 880 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
+            case 878 -> mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 0, 0));
+            case 881 -> capture(mc, "31_menu_status");
+            case 882 -> mc.setScreen(null);
+            case 884 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
             case 960 -> capture(mc, "19_airlock_late");
             case 970 -> server.execute(() -> buildLightScene(server));
             case 1100 -> capture(mc, "20_rt_scene");
