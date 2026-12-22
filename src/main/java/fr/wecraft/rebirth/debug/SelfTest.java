@@ -126,6 +126,22 @@ public final class SelfTest {
     private GasSelfTest gasTest;
     private DecompressionSelfTest decompressionTest;
     private NavSelfTest navTest;
+
+    /** Sauvegarde hors monde : config.dat et joueurs.dat écrits et relisibles, avec des données Rebirth. */
+    private static void checkBackup(net.minecraft.server.MinecraftServer srv) {
+        try {
+            String sum = fr.wecraft.rebirth.backup.SaveTransfer.export(srv, true, true);
+            java.nio.file.Path root = srv.getServerDirectory().resolve(fr.wecraft.rebirth.backup.SaveTransfer.DIR);
+            java.nio.file.Path last;
+            try (var s = java.nio.file.Files.list(root)) { last = s.filter(java.nio.file.Files::isDirectory).max(java.util.Comparator.naturalOrder()).orElse(null); }
+            net.minecraft.nbt.CompoundTag c = net.minecraft.nbt.NbtIo.readCompressed(last.resolve("config.dat"), net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+            if (c.getCompound("data").isEmpty()) RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL backup config vide : {}", sum);
+            else if (!java.nio.file.Files.isRegularFile(last.resolve("joueurs.dat"))) RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL backup joueurs.dat absent");
+            else RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK backup {} dims {}", sum.replace('\n', ' '), c.getCompound("data").getAllKeys());
+        } catch (Exception e) {
+            RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL backup {}", e.toString());
+        }
+    }
     private ScreenSelfTest screenTest;
     private DamageSelfTest damageTest;
     private EjectSelfTest ejectTest;
@@ -164,6 +180,7 @@ public final class SelfTest {
         if (navTest != null) {
             if (navTest.tick()) {
                 navTest = null;
+                checkBackup(event.getServer());
                 screenTest = new ScreenSelfTest(event.getServer().overworld());
             }
             return;

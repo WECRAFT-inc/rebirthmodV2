@@ -72,6 +72,9 @@ public class RebirthMod {
         });
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, fr.wecraft.rebirth.zone.BuildRules::onBreak);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, fr.wecraft.rebirth.zone.BuildRules::onPlace);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, fr.wecraft.rebirth.backup.SaveTransfer::onAboutToStart);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.backup.SaveTransfer::onTick);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.backup.SaveTransfer::onStopping);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.damage.Damage::onExplosion);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, fr.wecraft.rebirth.coroner.Coroner::onDrops);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.chip.ShipLights::onTick);
