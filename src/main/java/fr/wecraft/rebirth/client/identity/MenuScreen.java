@@ -236,10 +236,9 @@ public class MenuScreen extends MeridianPanel {
             }
             case STATUS -> {
                 int col = x + w / 2;
-                row(g, "Poste", first("role", "job"), x, ty);
-                row(g, "Grade", first("rank"), col, ty);
-                row(g, "Groupe", first("group"), x, ty + 14);
-                row(g, "Accès", data.has("level") ? "niveau " + data.get("level").getAsInt() : "—", col, ty + 14);
+                row(g, "Poste", first("role", "job") + (data.has("group") ? " · " + data.get("group").getAsString() : ""), x, ty, w - 44);
+                row(g, "Grade", first("rank"), x, ty + 14, w / 2 - 50);
+                row(g, "Accès", data.has("level") ? "niveau " + data.get("level").getAsInt() : "—", col, ty + 14, w / 2 - 44);
                 float hp = data.has("hp") ? data.get("hp").getAsFloat() : 0, max = data.has("maxHp") ? data.get("maxHp").getAsFloat() : 20;
                 g.drawString(font, "Santé", x, ty + 28, MU, false);
                 int bx = x + 44, bw = w - 44 - (data.has("cuffed") && data.get("cuffed").getAsBoolean() ? 80 : 0);
@@ -354,9 +353,9 @@ public class MenuScreen extends MeridianPanel {
         return "—";
     }
 
-    private void row(GuiGraphics g, String k, String v, int x, int y) {
+    private void row(GuiGraphics g, String k, String v, int x, int y, int vw) {
         g.drawString(font, k, x, y, MU, false);
-        g.drawString(font, fit(v, cw() / 2 - 60), x + 44, y, TX, false);
+        g.drawString(font, fit(v, vw), x + 44, y, TX, false);
     }
 
     /** Touche du clavier dessinée en relief. */
