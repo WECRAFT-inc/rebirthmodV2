@@ -184,6 +184,8 @@ public class RebirthClient {
 
     private static void registerLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(RebirthMod.id("environment_hud"), new EnvironmentHud());
+        event.registerAboveAll(RebirthMod.id("hotbar"), new fr.wecraft.rebirth.client.hud.HotbarHud());
+        event.registerAboveAll(RebirthMod.id("vitals"), new fr.wecraft.rebirth.client.hud.VitalsHud());
         event.registerAboveAll(RebirthMod.id("gauges"), new RebirthHud());
         event.registerAboveAll(RebirthMod.id("atmo_entry"), new EntryCinematic());
         event.registerAboveAll(RebirthMod.id("hyperspace_timer"), new HyperspaceHud());

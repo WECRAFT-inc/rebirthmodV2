@@ -13,7 +13,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Serveur → client : conditions ambiantes autour du joueur, pour le HUD. */
 public record EnvironmentPayload(boolean managed, boolean inCompartment, int status, int volume,
-                                 float o2KPa, float n2KPa, float co2KPa, float gravity, String gravityDirection) implements CustomPacketPayload {
+                                 float o2KPa, float n2KPa, float co2KPa, float gravity, String gravityDirection, float tempC) implements CustomPacketPayload {
 
     public static final Type<EnvironmentPayload> TYPE = new Type<>(RebirthMod.id("environment"));
 
@@ -28,7 +28,7 @@ public record EnvironmentPayload(boolean managed, boolean inCompartment, int sta
         String dir = gravity == null || gravity.lengthSqr() < 1e-9 ? "" : GravityZone.label(gravity.normalize());
         return new EnvironmentPayload(managed, c != null,
                 c != null ? c.status().ordinal() : -1, c != null ? c.volume() : 0,
-                (float) env.o2KPa(), (float) env.n2KPa(), (float) env.co2KPa(), g, dir);
+                (float) env.o2KPa(), (float) env.n2KPa(), (float) env.co2KPa(), g, dir, c != null ? (float) c.temperature() : Float.NaN);
     }
 
     public float pressureKPa() {
@@ -45,11 +45,12 @@ public record EnvironmentPayload(boolean managed, boolean inCompartment, int sta
         buf.writeFloat(co2KPa);
         buf.writeFloat(gravity);
         buf.writeUtf(gravityDirection, 64);
+        buf.writeFloat(tempC);
     }
 
     private static EnvironmentPayload read(FriendlyByteBuf buf) {
         return new EnvironmentPayload(buf.readBoolean(), buf.readBoolean(), buf.readVarInt() - 1, buf.readVarInt(),
-                buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readUtf(64));
+                buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readUtf(64), buf.readFloat());
     }
 
     @Override

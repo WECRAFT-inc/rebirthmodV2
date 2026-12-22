@@ -63,6 +63,8 @@ public final class RebirthHud implements LayeredDraw.Layer {
     static boolean rebirthGauges() { return !RebirthClientConfig.SPEC.isLoaded() || RebirthClientConfig.HUD_REBIRTH.get(); }
 
     /** Décalage vertical de la barre d'outils (px). */
+    public static float hotbarOffsetPublic(float partial) { return hotbarOffset(partial); }
+
     static float hotbarOffset(float partial) {
         float h = prevHide + (hide - prevHide) * partial;
         h = h * h * (3 - 2 * h);
@@ -74,7 +76,7 @@ public final class RebirthHud implements LayeredDraw.Layer {
     public static void onLayerPre(RenderGuiLayerEvent.Pre e) {
         ResourceLocation n = e.getName();
         if (n.equals(VanillaGuiLayers.EXPERIENCE_BAR) || n.equals(VanillaGuiLayers.EXPERIENCE_LEVEL)) { e.setCanceled(true); return; }
-        if (rebirthGauges() && (n.equals(VanillaGuiLayers.FOOD_LEVEL) || n.equals(VanillaGuiLayers.ARMOR_LEVEL) || n.equals(VanillaGuiLayers.AIR_LEVEL))) {
+        if (rebirthGauges() && (n.equals(VanillaGuiLayers.FOOD_LEVEL) || n.equals(VanillaGuiLayers.ARMOR_LEVEL) || n.equals(VanillaGuiLayers.AIR_LEVEL) || n.equals(VanillaGuiLayers.HOTBAR) || n.equals(BODY))) {
             e.setCanceled(true);
             return;
         }
@@ -100,26 +102,27 @@ public final class RebirthHud implements LayeredDraw.Layer {
     static List<Gauge> gauges(Player p) {
         List<Gauge> l = new ArrayList<>();
         boolean survival = Minecraft.getInstance().gameMode != null && Minecraft.getInstance().gameMode.canHurtPlayer();
-        if (survival && p.getFoodData().getFoodLevel() < 20) l.add(new Gauge("FAIM", p.getFoodData().getFoodLevel() / 20.0, 0xFFE0A030, Integer.toString(p.getFoodData().getFoodLevel())));
+        boolean vit = fr.wecraft.rebirth.client.hud.VitalsHud.enabled();
+        if (!vit && survival && p.getFoodData().getFoodLevel() < 20) l.add(new Gauge("FAIM", p.getFoodData().getFoodLevel() / 20.0, 0xFFE0A030, Integer.toString(p.getFoodData().getFoodLevel())));
         ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
         boolean suit = EvaSuitItem.fullSuit(p);
         if (EvaSuitItem.isTank(chest)) {
             double o = LifepackItem.oxygen(chest) / EvaSuitItem.capacity();
-            l.add(new Gauge("O₂ COMBI", o, o < 0.2 ? 0xFFFF5050 : 0xFF50C8FF, Math.round(o * 100) + " %"));
+            if (!vit) l.add(new Gauge("O₂ COMBI", o, o < 0.2 ? 0xFFFF5050 : 0xFF50C8FF, Math.round(o * 100) + " %"));
             double pw = Suit.power(chest);
             l.add(new Gauge("BATTERIE", pw, pw < 0.15 ? 0xFFFF5050 : 0xFF7CF07C, Math.round(pw * 100) + " %" + (suit ? "" : " ·")));
         }
         ItemStack back = fr.wecraft.rebirth.health.Gear.lifepack(p);
-        if (back.getItem() instanceof LifepackItem) {
+        if (!vit && back.getItem() instanceof LifepackItem) {
             double o = LifepackItem.oxygen(back) / LifepackItem.capacity();
             l.add(new Gauge("LIFEPACK", o, 0xFF50C8FF, Math.round(o * 100) + " %"));
         }
         ItemStack jp = Jetpack.stack(p);
-        if (!jp.isEmpty()) {
+        if (!vit && !jp.isEmpty()) {
             double f = JetpackItem.fuel(jp) / JetpackItem.CAPACITY;
             l.add(new Gauge("ERGOL", f, 0xFFFF9A30, Math.round(f * 100) + " %"));
         }
-        if (p.isUnderWater() || p.getAirSupply() < p.getMaxAirSupply())
+        if (!vit && (p.isUnderWater() || p.getAirSupply() < p.getMaxAirSupply()))
             l.add(new Gauge("SOUFFLE", Math.max(0, p.getAirSupply()) / (double) p.getMaxAirSupply(), 0xFFA0E0FF, ""));
         int armor = p.getArmorValue();
         // L'armure reste sur le HUD vanilla de l'inventaire : elle ne change pas en jeu et encombrait le panneau.
@@ -154,7 +157,7 @@ public final class RebirthHud implements LayeredDraw.Layer {
 
     static int[] pos(int sw, int sh, int w, int h) {
         double gx = RebirthClientConfig.SPEC.isLoaded() ? RebirthClientConfig.GAUGES_X.get() : -1, gy = RebirthClientConfig.SPEC.isLoaded() ? RebirthClientConfig.GAUGES_Y.get() : -1;
-        if (gx < 0 || gy < 0) return new int[]{Math.min(sw - w - 4, sw / 2 + 96), sh - h - 3};
+        if (gx < 0 || gy < 0) return fr.wecraft.rebirth.client.hud.VitalsHud.enabled() ? new int[]{Math.min(sw - w - 4, sw / 2 + 100), sh - h - 66} : new int[]{Math.min(sw - w - 4, sw / 2 + 96), sh - h - 3};
         return new int[]{(int) Math.round(gx * (sw - w)), (int) Math.round(gy * (sh - h))};
     }
 
