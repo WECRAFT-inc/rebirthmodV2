@@ -235,8 +235,10 @@ public final class ClientWorldTest {
             case 877 -> capture(mc, "30_menu_settings");
             case 878 -> mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 0, 0));
             case 881 -> capture(mc, "31_menu_status");
-            case 882 -> mc.setScreen(null);
-            case 884 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
+            case 882 -> mc.setScreen(new fr.wecraft.rebirth.client.identity.FaceScreen(mc.player));
+            case 885 -> capture(mc, "32_face");
+            case 886 -> mc.setScreen(null);
+            case 890 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
             case 960 -> capture(mc, "19_airlock_late");
             case 970 -> server.execute(() -> buildLightScene(server));
             case 1100 -> capture(mc, "20_rt_scene");
