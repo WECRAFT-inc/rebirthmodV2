@@ -78,7 +78,7 @@ public final class SaveTransfer {
             t.put("data", savedData(srv, name -> !PLAYER_DATA.contains(name), n));
             int blocks = blocks(srv, t);
             NbtIo.writeCompressed(t, out.resolve("config.dat"));
-            sum.append("config.dat : ").append(n[0]).append(" fichier(s) de données, ").append(blocks).append(" bloc(s) Rebirth réglé(s), ").append(t.getList("entities", Tag.TAG_COMPOUND).size()).append(" entité(s).\n");
+            sum.append("config.dat : ").append(n[0]).append(" fichier(s) de données, ").append(blocks < 0 ? "aucun" : String.valueOf(blocks)).append(" bloc(s) Rebirth réglé(s), ").append(t.getList("entities", Tag.TAG_COMPOUND).size()).append(" entité(s).\n");
             if (blocks < 0) sum.append("  Vaisseau non calé : réglages des blocs non exportés (faites /rebirth vaisseau caler).\n");
         }
         if (players) {
