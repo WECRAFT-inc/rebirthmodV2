@@ -195,18 +195,15 @@ public final class MeridianService {
                 broadcast("Pressurisation : " + roomId + ".", ChatFormatting.AQUA);
                 return null;
             }
-            // Pas de création d'air : les électrolyseurs qui desservent la pièce passent en débit accru.
-            long now = server.overworld().getGameTime();
-            net.minecraft.server.level.ServerLevel lvl = levelOf(c);
-            int central = lvl == null ? 0 : fr.wecraft.rebirth.atmosphere.O2Boost.boostSuppliers(lvl, c, now);
-            boolean local = fr.wecraft.rebirth.atmosphere.O2Boost.hasSupply(c, now);
-            if (!local && central == 0)
-                return "Aucun électrolyseur ne dessert cette pièce (ni collé à elle, ni relié à ses bouches par les tuyaux).";
-            if (local) fr.wecraft.rebirth.atmosphere.O2Boost.start(c, now);
+            // Pas de création d'air : les bouches de la pièce passent en remplissage rapide depuis les réserves centrales.
+            String err = fr.wecraft.rebirth.netview.AirControl.setMode(server, roomId, "fill");
+            if (err != null) return "Aucune bouche dans cette pièce : impossible de la remplir depuis les réserves.";
+            broadcast("Remplissage rapide : " + roomId + ".", ChatFormatting.AQUA);
             return null;
         }
         @Override public String vent(String roomId) {
-            room(roomId).setPartialPressures(0, 0, 0);
+            // Les bouches aspirent l'air vers les réserves ; sans bouche, vidage brutal (ouverture sur le vide).
+            if (fr.wecraft.rebirth.netview.AirControl.setMode(server, roomId, "drain") != null) room(roomId).setPartialPressures(0, 0, 0);
             broadcast("Vidage de l'air : " + roomId + " !", ChatFormatting.RED);
             return null;
         }
@@ -226,6 +223,7 @@ public final class MeridianService {
         @Override public String stopCycle(String roomId) {
             Compartment c = snapshot.room(roomId);
             if (c != null) fr.wecraft.rebirth.atmosphere.O2Boost.stop(c);
+            fr.wecraft.rebirth.netview.AirControl.setMode(server, roomId, "normal");
             return null;
         }
         @Override public String setAlarm(String roomId, boolean on, String level) {

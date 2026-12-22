@@ -94,7 +94,7 @@ Tout l'air est produit et recyclé dans la salle des machines, puis distribué p
 | Pression totale | 101 kPa | < 50 lenteur, < 20 décompression |
 | CO₂ | 0,04 kPa | > 2 faiblesse, > 5 intoxication |
 
-« Pressuriser » (console) double le débit de l'électrolyseur relié à la pièce pendant 10 min. Une pièce vidée a perdu son azote : sans N₂ dans les gaines, elle remonte en O₂ seul et la pression reste basse.
+« Pressuriser » (console) met les bouches de la pièce en remplissage rapide depuis les réserves centrales ; « Vider » les met en vidage (l'air repart en réserve), ou vide d'un coup une pièce sans bouche. « Arrêter » les remet en normal. Une pièce se remplit en O₂ jusqu'à 21,2 kPa, puis en N₂ jusqu'à 101,3 kPa : si la réserve d'azote est vide, la pression reste basse.
 
 ## Eau, azote et carburant
 
