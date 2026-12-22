@@ -49,10 +49,10 @@ export const TEAMS = ["jour", "nuit", "aucune"];
 
 /* Pages de la console. Un terminal (bloc en jeu) n'ouvre que ses pages. */
 export const PAGES = {
-  home: "Accueil", overview: "Vue d’ensemble", alerts: "Alertes", plan: "Plan du vaisseau", atmos: "Atmosphère et vannes",
+  home: "Accueil", overview: "Vue d’ensemble", alerts: "Alertes", plan: "Plan du vaisseau", atmos: "Air",
   doors: "Portes et accès", crew: "Équipage", procs: "Procédures", starmap: "Carte stellaire",
   galaxy: "Carte interstellaire", vue3d: "Vue 3D", chat: "Discussion", log: "Journal", structure: "Structure", screens: "Écrans", pa: "Diffusion", craft: "Fabrication", branding: "Identité visuelle", admin: "Ordinateur de bord",
-  energy: "Énergie", networks: "Réseaux", medical: "Médical", diseases: "Maladies", bord: "Vie de bord", stocks: "Réserves et soute", cameras: "Caméras", avaries: "Avaries", orga: "Ressources orga"
+  energy: "Électricité", networks: "Réseaux", medical: "Médical", diseases: "Maladies", bord: "Vie de bord", stocks: "Réserves et soute", cameras: "Caméras", avaries: "Avaries", orga: "Ressources orga"
 };
 /* Pages réservées au poste admin. */
 export const ADMIN_PAGES = ["admin", "screens", "craft", "branding", "diseases", "orga"];
@@ -1338,11 +1338,20 @@ export function apply(state, actor, a, ctx = {}) {
         cmds.push({ type: "power.room", room: r.id, off });
         L(`${off ? "coupe" : "rétablit"} le courant de ${r.name}.`, off ? "crit" : "power"); break;
       }
+      case "air.modeDeck": {
+        need("air.mode"); need("deck.act"); const mode = String(a.mode || "");
+        if (!["normal", "pause", "fill"].includes(mode)) throw new Error("Mode de bouche inconnu pour un pont entier (vider un pont entier est interdit).");
+        const list = Object.values(state.rooms).filter(r => r.deck === a.deck && state.airVents && state.airVents[r.id]);
+        if (!list.length) throw new Error("Aucune bouche connue sur ce pont.");
+        for (const r of list) { cmds.push({ type: "air.mode", room: r.id, mode }); state.airVents[r.id].mode = mode; }
+        L(`met les bouches de ${list.length} pièce(s) du pont ${a.deck} en mode ${{ normal: "normal", pause: "pause", fill: "remplissage rapide" }[mode]}.`, "atmos"); break;
+      }
       case "air.mode": {
         need("air.mode"); const r = room(a.room); const mode = String(a.mode || "");
         if (!["normal", "pause", "drain", "fill"].includes(mode)) throw new Error("Mode de bouche inconnu.");
         if (mode === "drain" && !can(state, actor, "room.vent", term)) throw new Error("Vider une pièce demande l’autorisation « Vider l’air d’une pièce ».");
         cmds.push({ type: "air.mode", room: r.id, mode });
+        if (state.airVents && state.airVents[r.id]) state.airVents[r.id].mode = mode;
         L(`met les bouches de ${r.name} en mode ${{ normal: "normal", pause: "pause", drain: "vidage", fill: "remplissage rapide" }[mode]}.`, mode === "drain" ? "crit" : "atmos"); break;
       }
       case "power.reactor": {

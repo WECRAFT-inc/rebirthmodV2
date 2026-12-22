@@ -63,7 +63,7 @@ Les deux premières se déclenchent aussi à la main depuis le poste admin (cata
 
 ## Air et climat
 
-Tout l'air est produit et recyclé dans la salle des machines, puis distribué par deux grandes gaines d'aération qui traversent chaque pièce de chaque pont ; rien n'est produit dans les pièces.
+Tout l'air est produit et recyclé dans la salle des machines et rangé dans des **réserves centrales** (O₂, N₂, H₂, CO₂, CH₄, NH₃), avec l'eau des citernes. Les bouches de chaque pièce y puisent et y renvoient l'air : plus aucun tuyau pour l'air. Suivi : `/rebirth survie`, tableau des systèmes (poste Machines), console (page Énergie).
 
 [[schema:chaine-gaz]]
 
@@ -71,19 +71,19 @@ Tout l'air est produit et recyclé dans la salle des machines, puis distribué p
 
 | Machine | Taille | Ce qu'elle fait | À surveiller |
 | --- | --- | --- | --- |
-| Électrolyseur industriel | 3×4×3 | 1 mol/s d'eau → O₂ (dessus) + H₂ (flanc droit), ~35 personnes, ≈ 290 kW | Eau du réservoir, H₂ évacué |
-| Recycleur atmosphérique | 3×3×3 | Capte le CO₂ des pièces reliées ; avec de l'H₂, Sabatier → méthane + eau | Cartouche filtrante (clic avec une cartouche propre ; main vide pour retirer l'encrassée) |
-| Climatisation centrale | 3×3×2 | 300 kW thermiques, consigne des pièces reliées (21 °C par défaut) | Consigne réglable par pièce depuis la console |
+| Électrolyseur industriel | 3×4×3 | 1 mol/s d'eau → O₂ et H₂ dans les réserves, ~35 personnes, ≈ 290 kW | Eau des citernes |
+| Recycleur atmosphérique | 3×3×3 | Capte le CO₂ des pièces ventilées ; avec l'H₂ des réserves, Sabatier → méthane (réserves) + eau (citernes) | Cartouche filtrante (clic avec une cartouche propre ; main vide pour retirer l'encrassée) |
+| Climatisation centrale | 3×3×2 | 300 kW thermiques, consigne des pièces ventilées (21 °C par défaut) | Consigne réglable par pièce depuis la console |
 | Chauffage / refroidisseur de pièce | 1 bloc mural | 4 kW de chaleur ; le refroidisseur retire 4 kW pour 1,6 kW | Thermostat : clic +1 °C, accroupi −1 °C |
 
-### Gaines et grilles
+### Bouches et grilles
 
 [[schema:distribution]]
 
-- **Gaine d'aération** : gros conduit (12×12), même réseau que les tuyaux de gaz ; un tuyau se raccorde à une gaine.
-- **Grille d'aération** (bouche) : se raccorde à la gaine par l'arrière. Accroupi + clic : LIBRE, SOUFFLAGE (entre jusqu'à 101,3 kPa et 21,2 kPa d'O₂) ou REPRISE (l'air vicié repart).
-- **Verrouillage automatique** : pièce percée ou pression qui chute de plus de 1,5 kPa/s → ses grilles se ferment (volets rouges) pour que le réseau ne se vide pas. Elles se rouvrent 10 s après que la pièce est de nouveau étanche. Les grilles d'un sas en sont exemptées.
-- **Couper l'air** d'une pièce : la console ferme ses grilles (page Réseaux). Une grille fermée ne compte plus pour le recycleur ni la climatisation.
+- **Bouche d'aération** : sous tension, elle relie sa pièce aux réserves centrales. Quatre modes (accroupi + clic, fiche de la pièce, ou page Air de la console pour une pièce ou un pont entier) : NORMAL (O₂ jusqu'à 21,2 kPa puis N₂ jusqu'à 101,3 kPa, 3 mol/s), PAUSE, REMPLIR VITE (30 mol/s), VIDER (l'air repart en réserve, 30 mol/s).
+- **Verrouillage automatique** : pièce percée ou pression qui chute de plus de 1,5 kPa/s → ses bouches se ferment (volets rouges) pour que les réserves ne se vident pas. Elles se rouvrent 10 s après que la pièce est de nouveau étanche. Les bouches d'un sas en sont exemptées.
+- **Couper l'air** d'une pièce : mode PAUSE, ou fermer ses grilles depuis la console (page Réseaux). Une bouche fermée ne compte plus pour le recycleur ni la climatisation.
+- **Gaine d'aération** : décorative (elle ne transporte plus l'air).
 - **Grille de transfert** : passe l'air à travers une paroi entre deux pièces, jusqu'à égaliser ; se ferme si un côté est percé.
 
 ### Respirer
@@ -115,7 +115,10 @@ L'eau sert d'abord à produire l'oxygène ; l'azote vient des déchets de l'équ
 
 L'azote repressurise les pièces vidées et alimente les diffuseurs anti-incendie ; l'hydrogène repart vers la fusion ou le recycleur.
 
-### Gaz et liquides
+### Gaz et liquides (anciennes machines, déco)
+
+Plus nécessaires à l'air du vaisseau : rangés dans l'onglet créatif « anciennes machines », sans recette. Ils ne servent plus qu'à des cuves posées à la main.
+
 
 | Bloc | Rôle |
 | --- | --- |
@@ -197,7 +200,7 @@ Toutes les réparations se font à la trousse à outils, accroupi + clic, et con
 | Fuite de coque (aléatoire ou déclenchée) | Trou sombre dans la paroi, sifflement, filet de gaz | Fuite d'air vers l'espace, qui s'élargit ; le bloc reste en place | Colmater, 1 lot |
 | Brèche (déclenchée par l'admin sur une pièce) | Paroi arrachée, décompression | L'épaisseur du mur donnant sur le vide disparaît, pièce vidée | Reboucher avec des blocs, ou accroupi + clic sur le bord : plaque de colmatage, 1 lot |
 | Fuite de carburant | Léger sifflement près d'une cuve de matière noire | La cuve perd 0,5 % par minute | Accroupi + clic sur la cuve, 1 lot |
-| Fuite de conduite | Gaz qui s'échappe d'un tuyau | Le réseau se vide dans la pièce (H₂, CH₄, NH₃ : danger) | Accroupi + clic, 1 lot |
+| Fuite de conduite | Gaz qui s'échappe d'un tuyau (cuves posées à la main) | Le réseau se vide dans la pièce (H₂, CH₄, NH₃ : danger) | Accroupi + clic, 1 lot |
 | Panneau extérieur : anneau | Avarie EVA | La gravité des pièces voisines vacille | EVA : clic ouvre le panneau, accroupi + clic répare, 2 lots |
 | Panneau extérieur : moteur | Avarie EVA | Saut impossible | Idem, 2 lots |
 | Panneau extérieur : structure | Avarie EVA | Nouvelles fissures autour toutes les quelques minutes | Idem, 2 lots |
@@ -365,7 +368,7 @@ La gravité du vaisseau s'applique à toutes les entités, pas seulement aux jou
 
 ## Console Meridian
 
-La console est l'interface d'A.T.L.A.S. : on y lit l'état du vaisseau et on y donne les ordres, selon le niveau de sa puce et le poste utilisé. À gauche, les pages sont rangées par poste : « Mon poste » en premier, puis « Pour tous », puis les autres postes, repliés. La case Rechercher (touche /) trouve une page, une action, une pièce, une personne ou un article du manuel, parmi ce que la puce peut voir et faire ; Entrée ouvre le premier résultat.
+La console est l'interface d'A.T.L.A.S. : on y lit l'état du vaisseau et on y donne les ordres, selon le niveau de sa puce et le poste utilisé. À gauche, sept **espaces** : Accueil, Vaisseau (plan, portes, vue 3D, structure), Survie (air, électricité, pannes, réserves, réseaux), Équipage (personnel, médical, vie de bord, caméras), Navigation (cartes, saut), Communications (messages, alertes, diffusion, procédures, journal) et Administration (poste admin). Les pages d'un espace sont des onglets en haut. Le bouton **« Que voulez-vous faire ? »** liste toutes les actions permises à la puce, en mots simples, et mène à l'endroit où elles se font. La **fiche d'une pièce** (clic sur une pièce, au Plan ou dans Air) regroupe tout : pressuriser, vider, extinction, modes des bouches, courant, grilles, température, alarme, sceller les portes. La case Rechercher (touche /) trouve une page, une action, une pièce, une personne ou un article du manuel, parmi ce que la puce peut voir et faire ; Entrée ouvre le premier résultat.
 
 - **Accueil** (première page) : état du vaisseau, « À faire maintenant » en mots simples, tuiles par domaine. Chaque tâche liée à une pièce porte un numéro, repris sur le plan de l'accueil ; un clic sur la tâche ou sur le numéro ouvre la pièce.
 - **Survie et électricité** en tête de la page Énergie : réacteur, systèmes, réserves, pièces ventilées. Modes des bouches dans la fiche de chaque pièce.
@@ -410,7 +413,7 @@ Chaque personne consomme 0,015 mol/s d'O₂, soit 0,54 mB/s d'eau. Le recycleur 
 | 20 personnes | ≈ 26 m³/h | ≈ 10 h | 4 |
 | 30 personnes | ≈ 36 m³/h | ≈ 7 h | 5 |
 
-Estimation à vérifier en session de test (fuites et repressurisations non comptées). Le recycleur stocke l'eau récupérée dans son propre réservoir (32 000 mB) : reliez-le au réservoir par une conduite d'eau.
+Estimation à vérifier en session de test (fuites et repressurisations non comptées). Le recycleur rend l'eau récupérée directement aux citernes.
 
 ### Cartouches et pièces
 
@@ -420,10 +423,10 @@ Estimation à vérifier en session de test (fuites et repressurisations non comp
 ### Liste de contrôle avant la première session
 
 - [ ] Un compteur de pont sur chaque pont ; compteurs de pièce là où l'on veut isoler une pièce.
-- [ ] Deux gaines par pont, une grille de soufflage et une de reprise dans chaque pièce.
-- [ ] Électrolyseur (dessus) et cuve d'azote raccordés aux gaines de soufflage ; recycleur (dessus) aux gaines de reprise ; climatisation sur les mêmes gaines.
-- [ ] H₂ de l'électrolyseur vers le réacteur et le recycleur.
-- [ ] Réservoirs d'eau en nombre (tableau ci-dessus), recycleur relié par une conduite d'eau.
+- [ ] Au moins une bouche d'aération dans chaque pièce habitée, en mode NORMAL, sur un pont alimenté.
+- [ ] Électrolyseur, recycleur et climatisation posés dans la salle des machines (aucun raccordement).
+- [ ] Réserves remplies : `/rebirth survie` (O₂, N₂, H₂) ; `/rebirth reserve` pour ajuster.
+- [ ] Réservoirs d'eau en nombre (tableau ci-dessus) et pleins.
 - [ ] Générateur de gravité à 1 g, cuves de matière noire remplies.
 - [ ] Page Énergie : mode « Réseau normal », aucun plomb sauté.
 - [ ] Pièces éjectables déclarées (/ejectable), terminaux de la passerelle cochés dans Structure, officiers de niveau 6 au moins prévenus de leur code.
@@ -436,8 +439,8 @@ Le mod ajoute 91 blocs et une soixantaine d'objets, regroupés ici par système.
 | --- | --- |
 | Machines centrales | Réacteur à fusion, Pile à combustible de secours, Banc de batteries, Électrolyseur industriel, Recycleur atmosphérique, Centrale de climatisation, Réservoir d'eau, Générateur de gravité central, Moteur de saut, Condenseur de matière noire |
 | Électricité | Compteur de pont, Compteur de pièce, Convertisseur FE, Trousse à outils |
-| Aération et climat | Gaine d'aération, Bouche (grille) d'aération, Grille de transfert d'air, Chauffage électrique, Refroidisseur électrique |
-| Gaz et liquides | Tuyau de gaz, Tuyau directionnel, Cuve de gaz, Compresseur, Condenseur, Cuve cryogénique, Embouteilleur, Catalyseur à ergol, Dépressuriseur, Conduite d'eau ; objets : Bouteille de gaz, Bouteille cryogénique |
+| Aération et climat | Bouche (grille) d'aération, Gaine d'aération (déco), Grille de transfert d'air, Chauffage électrique, Refroidisseur électrique |
+| Gaz et liquides (déco, sauf catalyseur à ergol) | Tuyau de gaz, Tuyau directionnel, Cuve de gaz, Compresseur, Condenseur, Cuve cryogénique, Embouteilleur, Catalyseur à ergol, Dépressuriseur, Conduite d'eau ; objets : Bouteille de gaz, Bouteille cryogénique |
 | Filtration | Centrifugeuse à particules ; objets : Cartouche filtrante, Cartouche encrassée, Poudre de carbone |
 | Azote | Compacteur de déchets, Cuve à biomasse, Craqueur d'ammoniac, Déchets biologiques compactés ; objet : Engrais azoté |
 | Carburant et saut | Cuve de matière noire pressurisée, Minerai d'exotite ; objets : Capsule de matière noire, Cristal d'exotite |
