@@ -495,16 +495,16 @@ public final class VitalsHud implements LayeredDraw.Layer {
         }
         // --- indicateurs dans les creux triangulaires au bout de la barre d'outils
         {
-            float k = 0.52f, kv = 0.62f;
+            float k = 0.46f, kv = 0.56f;
             // droite : quart en cours (jour / nuit / relève… / hors jeu) et heure de session
             Object[] ph = fr.wecraft.rebirth.client.chip.ClientChip.hudPhase();
             String pn = (String) ph[0], pt = (String) ph[1];
             int pc = (int) ph[2];
             float rx = cx + 93;
-            g.pose().pushPose(); g.pose().translate(rx, sh - 21.5f, 0); g.pose().scale(k, k, 1);
+            g.pose().pushPose(); g.pose().translate(rx, sh - 16.2f, 0); g.pose().scale(k, k, 1);
             Gfx.spaced(g, font, pn, 0, 0, pc, 0.7f, true);
             g.pose().popPose();
-            g.pose().pushPose(); g.pose().translate(rx, sh - 16.6f, 0); g.pose().scale(kv, kv, 1);
+            g.pose().pushPose(); g.pose().translate(rx, sh - 11.8f, 0); g.pose().scale(kv, kv, 1);
             Gfx.text(g, font, pt, 0, 0, 0xFFE8EEF2, true);
             g.pose().popPose();
             // gauche : air de la pièce (pression, couleur selon la qualité de l'air)
@@ -514,14 +514,14 @@ public final class VitalsHud implements LayeredDraw.Layer {
             else {
                 int q = fr.wecraft.rebirth.client.EnvironmentHud.alert();
                 acol = q >= 2 ? 0xFFFF5A5A : q == 1 ? 0xFFF5B83A : 0xFF6FE0A0;
-                an = q >= 2 ? "AIR DANGER" : q == 1 ? "AIR MOYEN" : "AIR OK";
+                an = "AIR";
                 av = Math.round(envNow.pressureKPa()) + " kPa";
             }
             float lx = cx - 93;
-            g.pose().pushPose(); g.pose().translate(lx - Gfx.spacedWidth(font, an, 0.7f, true) * k, sh - 21.5f, 0); g.pose().scale(k, k, 1);
+            g.pose().pushPose(); g.pose().translate(lx - Gfx.spacedWidth(font, an, 0.7f, true) * k, sh - 16.2f, 0); g.pose().scale(k, k, 1);
             Gfx.spaced(g, font, an, 0, 0, acol, 0.7f, true);
             g.pose().popPose();
-            g.pose().pushPose(); g.pose().translate(lx - Gfx.width(font, av, true) * kv, sh - 16.6f, 0); g.pose().scale(kv, kv, 1);
+            g.pose().pushPose(); g.pose().translate(lx - Gfx.width(font, av, true) * kv, sh - 11.8f, 0); g.pose().scale(kv, kv, 1);
             Gfx.text(g, font, av, 0, 0, 0xFFE8EEF2, true);
             g.pose().popPose();
         }
