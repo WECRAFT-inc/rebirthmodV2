@@ -174,7 +174,7 @@ public final class ClientWorldTest {
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
             }
             case 484 -> fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = new Object[]{0.62f, "gravite", 0.45f, "jour"};
-            case 487 -> { capture(mc, "17b_hollows"); fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = null; }
+            case 489 -> capture(mc, "17b_hollows");
             case 492 -> {
                 capture(mc, "17_suit_hud");
                 var look = ClientSuit.look(mc.player);
@@ -182,6 +182,7 @@ public final class ClientWorldTest {
                 else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL suit jetpack={} lamp={}", look.jetpack(), look.lamp());
                 mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
             }
+            case 493 -> fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = null;
             case 494 -> server.execute(() -> {
                 // Ceinture principale du Système solaire : r ≈ 72 000 × 2,7^0,6 blocs de l'étoile
                 ServerPlayer pl = server.getPlayerList().getPlayers().get(0);
