@@ -67,7 +67,7 @@ public final class HotbarHud implements LayeredDraw.Layer {
         int sel = p.getInventory().selected;
         for (int i = 0; i < 9; i++) cell(g, cx - 90 + i * SLOT + 1, y + 1, i == sel, i);
         ItemStack off2 = p.getOffhandItem();
-        int ox = p.getMainArm() == HumanoidArm.RIGHT ? cx - 90 - SLOT - 6 : cx + 90 + 6;
+        int ox = p.getMainArm() == HumanoidArm.RIGHT ? cx - 156 - SLOT : cx + 156;   // au-delà de l'aile : ne couvre ni le creux ni les libellés
         if (!off2.isEmpty()) cell(g, ox + 1, y + 1, false, ox < cx ? 0 : 8);
         for (int i = 0; i < 9; i++) {
             ItemStack s = p.getInventory().items.get(i);

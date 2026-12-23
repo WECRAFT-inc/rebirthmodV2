@@ -417,66 +417,137 @@ public final class VitalsHud implements LayeredDraw.Layer {
         g.pose().popPose();
     }
 
+    /** Forme d'un creux (px) : pour chaque colonne, l'abscisse et le haut ; bas commun. */
+    record Hollow(float[] xs, float[] top, float bottom) {}
+
     /**
-     * Petit cadran : anneau sombre, arc de couleur (frac, depuis le haut, sens horaire), icône au centre.
-     * icon : jour (soleil), nuit (lune), hors (pause), air (vagues), autre (point).
+     * Creux au bout de la barre d'outils : côté droit contre la dernière case, dessus parallèle au dessous de l'aile (la
+     * courbe elle-même, décalée de d), pointe vers l'extérieur dans la pente commune. inset : marge intérieure.
      */
-    static void dial(GuiGraphics g, float x, float y, float r, float frac, int col, String icon, int tick) {
+    static Hollow hollow(Path p, float cx, float sh, float s, int side, float inset) {
+        float xa = 91f + inset, xk = 109.2f - inset * 0.4f, d = (2.3f + 1.2f + 1.5f + inset) * s, yb = (sh - 8 - inset) * s;
+        // dessous de l'aile, de l'intérieur vers l'extérieur : distance au centre -> hauteur
+        List<float[]> c = new ArrayList<>();
+        for (float sv = p.len(); sv >= 0; sv -= 0.6f * s) { float[] o = p.off(sv, d); c.add(new float[]{Math.abs(o[0] - cx * s), o[1]}); }
+        float yk = topAt(c, xk * s), xt = xk * s + (yb - yk) * SLOPE;
+        int n = 48;
+        float[] xs = new float[n + 1], top = new float[n + 1];
+        for (int i = 0; i <= n; i++) {
+            float x = xa * s + (xt - xa * s) * i / n;
+            float y = x <= xk * s ? topAt(c, x) : yk + (x - xk * s) / SLOPE;
+            xs[i] = cx * s + side * x;
+            top[i] = Math.min(yb, y);
+        }
+        return new Hollow(xs, top, yb);
+    }
+
+    private static float topAt(List<float[]> c, float x) {
+        for (int i = 1; i < c.size(); i++) {
+            float[] a = c.get(i - 1), b = c.get(i);
+            if (b[0] >= x) { float t = b[0] - a[0] < 1e-4f ? 0 : Math.max(0, (x - a[0]) / (b[0] - a[0])); return a[1] + (b[1] - a[1]) * t; }
+        }
+        return c.get(c.size() - 1)[1];
+    }
+
+    /** Remplit un creux entre son bas et la hauteur « level » (px ; plus petit que le haut = tout), dégradé vertical. */
+    static void fillHollow(GuiGraphics g, Hollow h, float level, int top, int bottom) {
+        float y0 = h.bottom();
+        for (float t : h.top()) y0 = Math.min(y0, t);
+        float span = Math.max(1, h.bottom() - y0);
+        for (int i = 0; i < h.xs().length - 1; i++) {
+            float a = Math.max(h.top()[i], level), b = Math.max(h.top()[i + 1], level);
+            if (a >= h.bottom() && b >= h.bottom()) continue;
+            Gfx.quad(g, h.xs()[i], a, h.xs()[i + 1], b, h.xs()[i + 1], h.bottom(), h.xs()[i], h.bottom(),
+                    Gfx.mix(top, bottom, (a - y0) / span), Gfx.mix(top, bottom, (b - y0) / span), bottom, bottom);
+        }
+    }
+
+    static void strokeHollow(GuiGraphics g, Hollow h, float w, int col) {
+        int n = h.xs().length;
+        float[] x = new float[n + 1], y = new float[n + 1];
+        System.arraycopy(h.xs(), 0, x, 0, n);
+        System.arraycopy(h.top(), 0, y, 0, n);
+        x[n] = h.xs()[0]; y[n] = h.bottom();
+        Gfx.strokePx(g, x, y, true, w, col, col);
+    }
+
+    /**
+     * Indicateur moulé dans le creux : plaque sombre, niveau de couleur qui monte (frac 0 à 1) en épousant la courbe,
+     * et icône dans la partie large, contre la barre d'outils.
+     */
+    static void hollowGauge(GuiGraphics g, Path p, float cx, float sh, int side, float frac, int col, String icon) {
         float S = Gfx.begin(g);
-        float X = x * S, Y = y * S, R = r * S, w = Math.max(1.5f, 1.3f * S);
-        int n = 40;
-        float[] xs = new float[n + 1], ys = new float[n + 1];
-        for (int i = 0; i <= n; i++) { double a = -Math.PI / 2 + 2 * Math.PI * i / n; xs[i] = X + (float) Math.cos(a) * R; ys[i] = Y + (float) Math.sin(a) * R; }
-        // disque sombre + anneau de fond
-        float[] dx = new float[n], dy = new float[n];
-        int[] dc = new int[n];
-        for (int i = 0; i < n; i++) { dx[i] = X + (xs[i] - X) * 1.25f; dy[i] = Y + (ys[i] - Y) * 1.25f; dc[i] = 0xC00A1016; }
-        Gfx.poly(g, dx, dy, dc);
-        Gfx.strokePx(g, xs, ys, false, w, 0x30FFFFFF, 0x30FFFFFF);
-        int m = Math.max(0, Math.min(n, Math.round(n * Math.min(1, frac))));
-        if (m >= 1) {
-            float[] ax = java.util.Arrays.copyOf(xs, m + 1), ay = java.util.Arrays.copyOf(ys, m + 1);
-            Gfx.strokePx(g, ax, ay, false, w, col, col);
-        }
-        // icône
-        float ir = R * 0.42f, lw = Math.max(1f, 0.55f * S);
-        switch (icon) {
-            case "jour" -> {
-                float[] cxs = new float[12], cys = new float[12];
-                int[] cc = new int[12];
-                for (int i = 0; i < 12; i++) { double a = 2 * Math.PI * i / 12; cxs[i] = X + (float) Math.cos(a) * ir * 0.62f; cys[i] = Y + (float) Math.sin(a) * ir * 0.62f; cc[i] = col; }
-                Gfx.poly(g, cxs, cys, cc);
-                for (int i = 0; i < 8; i++) { double a = 2 * Math.PI * i / 8; float c = (float) Math.cos(a), s2 = (float) Math.sin(a);
-                    Gfx.strokePx(g, new float[]{X + c * ir * 0.9f, X + c * ir * 1.25f}, new float[]{Y + s2 * ir * 0.9f, Y + s2 * ir * 1.25f}, false, lw, col, col); }
-            }
-            case "nuit" -> {   // croissant : arc extérieur + arc intérieur décalé
-                int k = 14;
-                float[] mx = new float[2 * k], my = new float[2 * k];
-                for (int i = 0; i < k; i++) { double a = Math.PI * 0.35 + Math.PI * 1.3 * i / (k - 1); mx[i] = X + (float) Math.cos(a) * ir; my[i] = Y + (float) Math.sin(a) * ir; }
-                for (int i = 0; i < k; i++) { double a = Math.PI * 1.65 - Math.PI * 1.3 * i / (k - 1); mx[k + i] = X + ir * 0.45f + (float) Math.cos(a) * ir * 0.78f; my[k + i] = Y - ir * 0.1f + (float) Math.sin(a) * ir * 0.78f; }
-                Gfx.strokePx(g, mx, my, true, lw, col, col);
-            }
-            case "hors" -> {
-                Gfx.strokePx(g, new float[]{X - ir * 0.4f, X - ir * 0.4f}, new float[]{Y - ir * 0.7f, Y + ir * 0.7f}, false, lw * 1.4f, col, col);
-                Gfx.strokePx(g, new float[]{X + ir * 0.4f, X + ir * 0.4f}, new float[]{Y - ir * 0.7f, Y + ir * 0.7f}, false, lw * 1.4f, col, col);
-            }
-            case "air" -> {
-                for (int row = -1; row <= 1; row++) {
-                    int k = 10;
-                    float[] wx = new float[k], wy = new float[k];
-                    for (int i = 0; i < k; i++) { float t = i / (k - 1f); wx[i] = X - ir + 2 * ir * t; wy[i] = Y + row * ir * 0.62f + (float) Math.sin(t * Math.PI * 2 + tick * 0.15f) * ir * 0.16f; }
-                    Gfx.strokePx(g, wx, wy, false, lw, col, col);
-                }
-            }
-            default -> {
-                float[] cxs = new float[10], cys = new float[10];
-                int[] cc = new int[10];
-                for (int i = 0; i < 10; i++) { double a = 2 * Math.PI * i / 10; cxs[i] = X + (float) Math.cos(a) * ir * 0.5f; cys[i] = Y + (float) Math.sin(a) * ir * 0.5f; cc[i] = col; }
-                Gfx.poly(g, cxs, cys, cc);
+        Hollow out = hollow(p, cx, sh, S, side, 0), in = hollow(p, cx, sh, S, side, 1.1f);
+        fillHollow(g, out, -1e6f, PLATE, PLATE);
+        strokeHollow(g, out, Math.max(1f, 0.4f * S), 0x40FFFFFF);
+        fillHollow(g, in, -1e6f, 0x26FFFFFF, 0x12FFFFFF);
+        float f = Math.max(0, Math.min(1, frac)), y0 = in.bottom();
+        for (float t : in.top()) y0 = Math.min(y0, t);
+        if (f > 0.01f) {
+            float level = in.bottom() - (in.bottom() - y0) * f;
+            fillHollow(g, in, level, Gfx.mix(col, 0xFFFFFFFF, 0.2f), shade(col, 0.72f));
+            if (f < 0.99f) {   // surface du niveau : trait clair, arrêté là où la courbe le coupe
+                int e = 0;
+                while (e < in.xs().length - 1 && in.top()[e + 1] <= level) e++;
+                if (e > 0) Gfx.strokePx(g, new float[]{in.xs()[0], in.xs()[e]}, new float[]{level, level}, false, Math.max(1f, 0.5f * S), 0xD0FFFFFF, 0xD0FFFFFF);
             }
         }
+        float ix = (cx + side * 97.2f) * S, iy = (sh - 14.2f) * S, r = 3.7f * S;
+        icon(g, ix + 0.5f * S, iy + 0.5f * S, r, S, 0xB0000000, icon);
+        icon(g, ix, iy, r, S, 0xFFFFFFFF, icon);
         Gfx.end(g);
     }
+
+    private static void disc(GuiGraphics g, float x, float y, float r, int col) {
+        int n = 16;
+        float[] xs = new float[n], ys = new float[n];
+        int[] c = new int[n];
+        for (int i = 0; i < n; i++) { double a = 2 * Math.PI * i / n; xs[i] = x + (float) Math.cos(a) * r; ys[i] = y + (float) Math.sin(a) * r; c[i] = col; }
+        Gfx.poly(g, xs, ys, c);
+    }
+
+    /** Icônes (px, rayon r) : jour, nuit, hors (pause), batterie (éclair), gravite (flèche vers un sol), autre (point). */
+    static void icon(GuiGraphics g, float x, float y, float r, float S, int col, String icon) {
+        float lw = Math.max(1f, 0.75f * S);
+        switch (icon) {
+            case "jour" -> {
+                disc(g, x, y, r * 0.5f, col);
+                for (int i = 0; i < 8; i++) {
+                    float c = (float) Math.cos(Math.PI * i / 4), n = (float) Math.sin(Math.PI * i / 4);
+                    Gfx.strokePx(g, new float[]{x + c * r * 0.75f, x + c * r * 1.08f}, new float[]{y + n * r * 0.75f, y + n * r * 1.08f}, false, lw, col, col);
+                }
+            }
+            case "nuit" -> {   // croissant plein : arc extérieur et arc intérieur aplati, mêmes pointes
+                int k = 18;
+                float[] ox = new float[k], oy = new float[k], nx = new float[k];
+                float tip = (float) Math.cos(Math.PI * 0.3);
+                for (int i = 0; i < k; i++) {
+                    double a = Math.PI * 0.3 + Math.PI * 1.4 * i / (k - 1);
+                    ox[i] = x + (float) Math.cos(a) * r - r * 0.05f; oy[i] = y + (float) Math.sin(a) * r;
+                    nx[i] = x + (tip - (tip - (float) Math.cos(a)) * 0.42f) * r - r * 0.05f;
+                }
+                for (int i = 0; i < k - 1; i++) Gfx.quad(g, ox[i], oy[i], ox[i + 1], oy[i + 1], nx[i + 1], oy[i + 1], nx[i], oy[i], col, col, col, col);
+                Gfx.strokePx(g, ox, oy, false, Math.max(1f, 0.3f * S), col, col);
+            }
+            case "hors" -> {
+                for (int d = -1; d <= 1; d += 2)
+                    Gfx.strokePx(g, new float[]{x + d * r * 0.4f, x + d * r * 0.4f}, new float[]{y - r * 0.75f, y + r * 0.75f}, false, lw * 1.6f, col, col);
+            }
+            case "batterie" -> {
+                Gfx.poly(g, new float[]{x + r * 0.35f, x + r * 0.1f, x - r * 0.62f}, new float[]{y - r * 1.1f, y + r * 0.2f, y + r * 0.2f}, new int[]{col, col, col});
+                Gfx.poly(g, new float[]{x - r * 0.35f, x - r * 0.1f, x + r * 0.62f}, new float[]{y + r * 1.1f, y - r * 0.2f, y - r * 0.2f}, new int[]{col, col, col});
+            }
+            case "gravite" -> {
+                Gfx.strokePx(g, new float[]{x, x}, new float[]{y - r, y + r * 0.5f}, false, lw, col, col);
+                Gfx.strokePx(g, new float[]{x - r * 0.55f, x, x + r * 0.55f}, new float[]{y - r * 0.05f, y + r * 0.5f, y - r * 0.05f}, false, lw, col, col);
+                Gfx.strokePx(g, new float[]{x - r * 0.85f, x + r * 0.85f}, new float[]{y + r, y + r}, false, lw, col, col);
+            }
+            default -> disc(g, x, y, r * 0.5f, col);
+        }
+    }
+
+    /** Auto-test : force les indicateurs des creux {fraction gauche, icône gauche, fraction droite, icône droite}. */
+    public static Object[] testHollows;
 
     @Override
     public void render(GuiGraphics g, DeltaTracker delta) {
@@ -565,21 +636,27 @@ public final class VitalsHud implements LayeredDraw.Layer {
             Gfx.spaced(g, font, al, 0, 0, red && (tick / 10) % 2 == 0 ? 0xFFFFFFFF : ac, 0.3f, true);
             g.pose().popPose();
         }
-        // --- creux triangulaires au bout de la barre d'outils : deux cadrans
+        // --- creux au bout de la barre d'outils : deux indicateurs moulés dans la forme
         {
-            // droite : quart en cours — anneau = avancement de la session (3 h 30), icône du quart
+            // droite : quart en cours ; niveau = avancement de la session (3 h 30), vide hors session
             Object[] ph = fr.wecraft.rebirth.client.chip.ClientChip.hudPhase();
-            int pc = (int) ph[2];
-            dial(g, cx + 100, sh - 12f, 5f, (float) ph[3] / 210f, pc, (String) ph[4], tick);
-            // gauche : air de la pièce — anneau = pression / 101 kPa, couleur selon la qualité de l'air
-            float frac = 0;
-            int acol = MUTED;
-            if (envNow != null && envNow.managed()) {
-                int q = fr.wecraft.rebirth.client.EnvironmentHud.alert();
-                acol = q >= 2 ? 0xFFFF5A5A : q == 1 ? 0xFFF5B83A : 0xFF43D9A8;
-                frac = (float) Math.min(1.2, envNow.pressureKPa() / 101.3);
+            String ri = (String) ph[4];
+            // couleurs assez soutenues pour que l'icône blanche reste lisible
+            int rc = switch (ri) { case "jour" -> 0xFFE8A32E; case "nuit" -> 0xFF5A7BE0; default -> shade((int) ph[2], 0.7f); };
+            float rf = ri.equals("hors") ? 0 : (float) ph[3] / 210f;
+            // gauche : batterie de la combinaison portée ; sans combinaison, gravité ressentie (plein = 1 g)
+            double pw = fr.wecraft.rebirth.suit.Suit.power(p);
+            String li = pw >= 0 ? "batterie" : "gravite";
+            float lf = pw >= 0 ? (float) pw : envNow == null ? 1 : envNow.gravity();
+            int lc = pw < 0 ? 0xFF8E7BFF : pw < 0.15 ? 0xFFE5484D : pw < 0.35 ? 0xFFF5A83A : 0xFF43C98A;
+            if (testHollows != null) {
+                lf = (float) testHollows[0]; li = (String) testHollows[1]; rf = (float) testHollows[2]; ri = (String) testHollows[3];
+                if (li.equals("gravite")) lc = 0xFF8E7BFF;
+                rc = ri.equals("nuit") ? 0xFF5A7BE0 : 0xFFF5B83A;
             }
-            dial(g, cx - 100, sh - 12f, 5f, frac, acol, "air", tick);
+            if (li.equals("batterie") && lf < 0.15f && (tick / 8) % 2 == 0) lc = 0xFFFFFFFF;
+            hollowGauge(g, L, cx, sh, -1, lf, lc, li);
+            hollowGauge(g, R, cx, sh, 1, rf, rc, ri);
         }
         // --- textes le long des ailes (police vectorielle)
         g.pose().pushPose();

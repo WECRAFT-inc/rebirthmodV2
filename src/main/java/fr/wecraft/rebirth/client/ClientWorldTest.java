@@ -173,6 +173,8 @@ public final class ClientWorldTest {
                 fr.wecraft.rebirth.space.ClientHyperspace.clear();
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
             }
+            case 484 -> fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = new Object[]{0.62f, "gravite", 0.45f, "jour"};
+            case 487 -> { capture(mc, "17b_hollows"); fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = null; }
             case 492 -> {
                 capture(mc, "17_suit_hud");
                 var look = ClientSuit.look(mc.player);
@@ -200,6 +202,8 @@ public final class ClientWorldTest {
                 server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 910.5, 119, 695.5, 135.0F, 18.0F));
             }
             case 588 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.SURVIVAL));
+            case 589 -> fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = new Object[]{0.3f, "batterie", 0.8f, "nuit"};
+            case 591 -> { capture(mc, "17c_hollows"); fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = null; }
             case 592 -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
             case 597 -> capture(mc, "21_inventory");
             case 599 -> mc.setScreen(null);
@@ -472,7 +476,7 @@ public final class ClientWorldTest {
             }
             double luminance = count == 0 ? 0 : sum / (double) count;
             boolean mustBeLit = !name.startsWith("2_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
-                    && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack") && !name.contains("visuals_off") && !name.contains("work");
+                    && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack") && !name.contains("visuals_off") && !name.contains("work") && !name.contains("hollows");
             if (mustBeLit && luminance < 25) {
                 lit = false;
                 if (soft) RebirthMod.LOGGER.warn("REBIRTH_VIEW {} encore sombre (luminosité {}), nouvel essai plus tard", name, Math.round(luminance));
