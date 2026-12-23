@@ -114,17 +114,27 @@ public final class Gfx {
         end(g);
     }
 
-    /** Contour d'un rectangle aux deux coins droits coupés en diagonale (haut-droit, bas-droit), en px. */
+    /**
+     * Contour d'un rectangle à deux coins opposés coupés, en px. mode 0 : haut-gauche et bas-droit ; 1 : haut-droit et
+     * bas-gauche (miroir) ; 2 : aucun coin coupé.
+     */
+    static int CUT_MODE = 0;
+
     static float[][] cut(float x, float y, float w, float h, float c) {
-        return new float[][]{{x, x + w - c, x + w, x + w, x + w - c, x}, {y, y, y + c, y + h - c, y + h, y + h}};
+        if (CUT_MODE == 2) return new float[][]{{x, x + w, x + w, x}, {y, y, y + h, y + h}};
+        if (CUT_MODE == 1) return new float[][]{{x, x + w - c, x + w, x + w, x + c, x}, {y, y, y + c, y + h, y + h, y + h - c}};
+        return new float[][]{{x + c, x + w, x + w, x + w - c, x, x}, {y, y, y + h - c, y + h, y + h, y + c}};
     }
+
+    /** Choisit les coins coupés des prochains cutRect / cutStroke (voir cut). */
+    public static void cutMode(int m) { CUT_MODE = m; }
 
     /** Rectangle biseauté (coins haut-droit et bas-gauche coupés), dégradé vertical, unités d'interface. */
     public static void cutRect(GuiGraphics g, float x, float y, float w, float h, float c, int top, int bottom) {
         float s = begin(g);
         float[][] p = cut(x * s, y * s, w * s, h * s, c * s);
-        int[] cols = new int[6];
-        for (int i = 0; i < 6; i++) cols[i] = mix(top, bottom, (p[1][i] - y * s) / Math.max(1, h * s));
+        int[] cols = new int[p[0].length];
+        for (int i = 0; i < cols.length; i++) cols[i] = mix(top, bottom, (p[1][i] - y * s) / Math.max(1, h * s));
         poly(g, p[0], p[1], cols);
         end(g);
     }

@@ -113,7 +113,7 @@ public final class ClientChip {
         int m = (int) Math.floor(ph.minute());
         String n = ph.name();
         String shortName = n.startsWith("Quart de jour") ? "JOUR" : n.startsWith("Quart de nuit") ? "NUIT" : n.startsWith("Hors") ? "HORS JEU" : n.toUpperCase(java.util.Locale.ROOT);
-        return new Object[]{shortName, String.format("%02d:%02d", m / 60, m % 60), 0xFF000000 | ph.color()};
+        return new Object[]{shortName, String.format("%02d:%02d", m / 60, m % 60), 0xFF000000 | ph.color(), (float) ph.minute(), ph.key()};
     }
 
     static String fmt(int min) { return min >= 60 ? (min / 60) + " h " + String.format("%02d", min % 60) : min + " min"; }

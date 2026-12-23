@@ -17,15 +17,24 @@ import net.minecraft.world.item.ItemStack;
 public final class HotbarHud implements LayeredDraw.Layer {
     public static final int SLOT = 20;
 
-    static void cell(GuiGraphics g, float x, float y, boolean sel) {
-        float w = SLOT - 2, px = Math.max(1f, Gfx.scale() * 0.4f), c = 3.5f;
+    /** Hauteur de la case centrale (plus courte : l'onglet d'alerte loge dessous). */
+    public static final float CENTER_H = 13.5f;
+
+    /**
+     * Case de la barre d'outils, symétrique autour du centre : à gauche coins haut-gauche et bas-droit coupés, à droite
+     * le miroir, au centre une case droite et plus courte.
+     */
+    static void cell(GuiGraphics g, float x, float y, boolean sel, int idx) {
+        float w = SLOT - 2, h = idx == 4 ? CENTER_H : w, px = Math.max(1f, Gfx.scale() * 0.4f), c = 3.5f;
+        Gfx.cutMode(idx < 4 ? 0 : idx > 4 ? 1 : 2);
         if (sel) {
-            Gfx.cutRect(g, x, y, w, w, c, 0xC0153A46, 0xC00B2128);
-            Gfx.cutStroke(g, x, y, w, w, c, px * 1.4f, VitalsHud.CY);
+            Gfx.cutRect(g, x, y, w, h, c, 0xC0153A46, 0xC00B2128);
+            Gfx.cutStroke(g, x, y, w, h, c, px * 1.4f, VitalsHud.CY);
         } else {
-            Gfx.cutRect(g, x, y, w, w, c, 0xA00E161C, 0xB00A1016);
-            Gfx.cutStroke(g, x, y, w, w, c, px, 0x40FFFFFF);
+            Gfx.cutRect(g, x, y, w, h, c, 0xA00E161C, 0xB00A1016);
+            Gfx.cutStroke(g, x, y, w, h, c, px, 0x40FFFFFF);
         }
+        Gfx.cutMode(0);
     }
 
     /** Nombre d'objets et usure en pointillés (à la place de la barre d'usure d'origine). */
@@ -56,14 +65,23 @@ public final class HotbarHud implements LayeredDraw.Layer {
         g.pose().pushPose();
         g.pose().translate(0, off, 0);
         int sel = p.getInventory().selected;
-        for (int i = 0; i < 9; i++) cell(g, cx - 90 + i * SLOT + 1, y + 1, i == sel);
+        for (int i = 0; i < 9; i++) cell(g, cx - 90 + i * SLOT + 1, y + 1, i == sel, i);
         ItemStack off2 = p.getOffhandItem();
         int ox = p.getMainArm() == HumanoidArm.RIGHT ? cx - 90 - SLOT - 6 : cx + 90 + 6;
-        if (!off2.isEmpty()) cell(g, ox + 1, y + 1, false);
+        if (!off2.isEmpty()) cell(g, ox + 1, y + 1, false, ox < cx ? 0 : 8);
         for (int i = 0; i < 9; i++) {
             ItemStack s = p.getInventory().items.get(i);
             if (s.isEmpty()) continue;
             int x = cx - 90 + i * SLOT + 2;
+            if (i == 4) {   // case centrale plus courte : objet un peu réduit
+                g.pose().pushPose();
+                g.pose().translate(x + 8, y + 1 + CENTER_H / 2f, 0);
+                g.pose().scale(0.78f, 0.78f, 1);
+                g.renderItem(p, s, -8, -8, i + 1);
+                decorations(g, mc.font, s, -8, -8);
+                g.pose().popPose();
+                continue;
+            }
             g.renderItem(p, s, x, y + 2, i + 1);
             decorations(g, mc.font, s, x, y + 2);
         }
