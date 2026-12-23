@@ -234,10 +234,10 @@ public final class VitalsHud implements LayeredDraw.Layer {
                 Gfx.strokePx(g, new float[]{u0[0], u1[0]}, new float[]{u0[1] + px * 0.9f, u1[1] + px * 0.9f}, false, px, Gfx.mix(base, 0xFFFFFFFF, 0.6f), Gfx.mix(base, 0xFFFFFFFF, 0.6f));
             }
         }
-        // filet blanc fin le long du bord extérieur bas, qui naît après les libellés
-        float yb = h + 2.4f * s, q0 = L * 0.34f, q = L * 0.55f;
-        rampLine(g, p, q0, q, yb, px, 0x00F2F6F8, 0xB0F2F6F8);
-        ribbon(g, p, q, L - 1.5f * s, yb, px, 0xB0F2F6F8, 0xB0F2F6F8);
+        // filet blanc fin au-dessus du palier bas, qui s'éteint dans la montée (le palier haut touche la barre d'outils)
+        float yb = -h - 1.6f * s;
+        ribbon(g, p, 1.5f * s, L * 0.22f, yb, px, 0x90F2F6F8, 0x90F2F6F8);
+        rampLine(g, p, L * 0.22f, L * 0.42f, yb, px, 0x90F2F6F8, 0x00F2F6F8);
     }
 
     /** Filet dont la couleur passe de c0 à c1 le long du chemin. */
@@ -255,10 +255,10 @@ public final class VitalsHud implements LayeredDraw.Layer {
      * extérieure) ou vides (verre sombre + filet, visibles sur tout fond).
      */
     static void diamonds(GuiGraphics g, Path p, float s, int v, int color, int outerSide) {
-        float L = p.len(), k = 6f * s * 0.42f, cell = (L - 2 * k) / CELLS, r = 1.75f * s, px = Math.max(1f, s * 0.4f);
+        float L = p.len(), k = 6f * s * 0.42f, cell = (L - 2 * k) / CELLS, r = 2.4f * s, px = Math.max(1f, s * 0.4f);
         for (int i = 0; i < CELLS; i++) {
             float sv = k + i * cell + cell / 2;
-            float[] c = p.off(sv, -3f * s - 4.6f * s), n = p.normal(sv);
+            float[] c = p.off(sv, -3f * s - 5.4f * s), n = p.normal(sv);
             float tx = -n[1], ty = n[0];
             float[] xs = new float[4], ys = new float[4];
             float[][] sg = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
@@ -399,7 +399,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
         g.pose().pushPose();
         g.pose().scale(1 / s, 1 / s, 1);
         if (survival) {
-            float low = 24 * s, top = L.len() * 0.42f, dn = 3f * s + 6.6f * s, up = -3f * s - 12.4f * s;
+            float low = 24 * s, top = L.len() * 0.42f, dn = 3f * s + 6.6f * s, up = -3f * s - 13.6f * s;
             curved(g, font, "VIE", 0xFFFF8A92, hpTxt, L, low, dn, 1, s);
             if (armor > 0) curved(g, font, "ARMURE", 0xFF8CC8FF, Integer.toString(armor), L, top, up, 1, s);
             curved(g, font, o2Key, 0xFF8CC8FF, o2Txt, R, low, dn, -1, s);
