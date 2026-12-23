@@ -38,9 +38,24 @@ public final class ClientChip {
 
     static JsonObject data = new JsonObject();
     static int version;
+    private static boolean dndSent;
     static boolean overlay;
     static float[] path = new float[0];
     static String gpsTarget = "", gpsStatus = "";
+    /** Données des applis (dernier envoi du serveur) et message bref à l'écran. */
+    static final java.util.Map<String, JsonObject> apps = new java.util.HashMap<>();
+    static String toast = ""; static boolean toastOk; static long toastAt;
+
+    public static void onApp(String app, String json) {
+        try {
+            JsonObject o = JsonParser.parseString(json).getAsJsonObject();
+            if (app.equals("toast")) toast(ChipData.str(o, "x", ""), ChipData.bool(o, "ok")); else apps.put(app, o);
+        } catch (Exception ignored) { }
+    }
+
+    static void toast(String s, boolean ok) { toast = s; toastOk = ok; toastAt = System.currentTimeMillis(); }
+    static JsonObject app(String k) { return apps.getOrDefault(k, new JsonObject()); }
+    static void sendDnd() { JsonObject a = new JsonObject(); a.addProperty("op", "dnd"); a.addProperty("on", ChipPrefs.dnd); send(a); }
 
     public static void init(IEventBus modBus) {
         modBus.addListener((RegisterKeyMappingsEvent e) -> { e.register(OVERLAY_KEY); e.register(MENU_KEY); });
@@ -50,16 +65,20 @@ public final class ClientChip {
         modBus.addListener((RegisterColorHandlersEvent.Item e) -> e.register((stack, tint) -> tint == 0 ? 0xFFF2F6FF : -1, fr.wecraft.rebirth.registry.ModItems.SHIP_LIGHT.get()));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
+            ChipPrefs.load();
+            ChipMusic.tick();
+            if (ChipPhotos.shooting && (mc.player == null || mc.screen != null)) ChipPhotos.stop(false);
             while (OVERLAY_KEY.consumeClick()) if (mc.screen == null) overlay = !overlay;
-            while (MENU_KEY.consumeClick()) if (mc.screen == null && mc.player != null) { overlay = true; mc.setScreen(new ChipScreen()); }
+            while (MENU_KEY.consumeClick()) if (ChipPhotos.shooting) ChipPhotos.stop(true); else if (mc.screen == null && mc.player != null) { overlay = true; mc.setScreen(new ChipScreen()); }
             if (!(mc.screen instanceof ChipScreen) && mc.player != null) ChipCams.tick(false);
         });
+        ChipPhotos.init();
         NeoForge.EVENT_BUS.addListener(ClientChip::onRender);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { data = new JsonObject(); path = new float[0]; gpsTarget = ""; gpsStatus = ""; Ship3D.load("{}"); });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { data = new JsonObject(); apps.clear(); dndSent = false; ChipMusic.stop(); ChipPhotos.stop(false); path = new float[0]; gpsTarget = ""; gpsStatus = ""; Ship3D.load("{}"); });
     }
 
     public static void onSync(String json) {
-        try { data = JsonParser.parseString(json).getAsJsonObject(); version++; } catch (Exception ignored) { }
+        try { data = JsonParser.parseString(json).getAsJsonObject(); version++; if (!dndSent && ChipData.bool(data, "chip")) { dndSent = true; if (ChipPrefs.dnd) sendDnd(); } } catch (Exception ignored) { }
     }
 
     public static void onModel(String json) { Ship3D.load(json); version++; }

@@ -46,7 +46,7 @@ public class ChipHud implements LayeredDraw.Layer {
         dot(g, x + 7, y + 27, c.color());
         caps(g, c.phase(), x + 14, y + 26, c.color());
         if (chip) {
-            small(g, trim(c.shift() + (c.cycle().isEmpty() ? "" : " · " + c.cycle()), Math.round((W - 12) / 0.75f)), x + 6, y + 36, MUTED);
+            small(g, trim(c.shift() + (c.cycle().isEmpty() ? "" : " · " + c.cycle()), Math.round((W - 12) / 0.8f)), x + 6, y + 36, MUTED);
             bar(g, x + 6, y + 44, W - 12, 3, c.onDuty() ? 1 - c.frac() : 0, c.onDuty() ? (c.frac() > 0.9f ? AMB : CY) : FAINT);
         }
         y += h + 5;
@@ -98,7 +98,7 @@ public class ChipHud implements LayeredDraw.Layer {
             icon(g, Icon.PIN, x + 6, y + 5, CY);
             caps(g, "GPS", x + 18, y + 6, CY);
             text(g, trim(ClientChip.gpsTarget, W - 50), x + 38, y + 4, TXT);
-            if (!ClientChip.gpsStatus.isEmpty()) small(g, trim(ClientChip.gpsStatus, Math.round((W - 12) / 0.75f)), x + 6, y + 15, AMB);
+            if (!ClientChip.gpsStatus.isEmpty()) small(g, trim(ClientChip.gpsStatus, Math.round((W - 12) / 0.8f)), x + 6, y + 15, AMB);
             Ship3D.render(g, x + 3, y + 23, W - 6, vh, mc.player.getYRot(), 52, 1f,
                     mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), ClientChip.path, time);
             y += vh + 31;

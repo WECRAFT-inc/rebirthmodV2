@@ -252,7 +252,16 @@ public final class ClientWorldTest {
             case 901 -> capture(mc, "36_work_offers_player");
             case 902 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc, false), 2));
             case 905 -> capture(mc, "37_work_groups");
-            case 906 -> { mc.setScreen(null); if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
+            case 906 -> chipShot(mc, "HOME"); case 909 -> capture(mc, "40_chip_home");
+            case 910 -> chipShot(mc, "MSG"); case 913 -> capture(mc, "41_chip_msg");
+            case 914 -> chipShot(mc, "BANK"); case 917 -> capture(mc, "42_chip_bank");
+            case 918 -> chipShot(mc, "STORE"); case 921 -> capture(mc, "43_chip_store");
+            case 922 -> chipShot(mc, "FEED"); case 925 -> capture(mc, "44_chip_feed");
+            case 926 -> chipShot(mc, "SETTINGS"); case 929 -> capture(mc, "45_chip_settings");
+            case 930 -> chipShot(mc, "CALC"); case 933 -> capture(mc, "46_chip_calc");
+            case 934 -> chipShot(mc, "MUSIC"); case 937 -> capture(mc, "47_chip_music");
+            case 938 -> chipShot(mc, "CHANNELS"); case 941 -> capture(mc, "48_chip_channels");
+            case 946 -> { mc.setScreen(null); if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
             case 960 -> capture(mc, "19_airlock_late");
             case 970 -> server.execute(() -> buildLightScene(server));
             case 1100 -> capture(mc, "20_rt_scene");
@@ -519,6 +528,29 @@ public final class ClientWorldTest {
         }, "rebirth-hang-watch");
         t.setDaemon(true);
         t.start();
+    }
+
+    /** Écran de puce avec des données de démonstration. */
+    private static void chipShot(Minecraft mc, String app) {
+        long t = System.currentTimeMillis();
+        String state = "{'chip':true,'sched':{},'services':{'med':'Médical','sec':'Sécurité','tech':'Technique'},'me':{'id':'me','n':'Victor Mare','job':'Chef de soute','team':'jour','only':'','grp':'Équipage','crew':true,'op':false,'duty':false,'vol':false},"
+                + "'general':[{'from':'Passerelle','text':'Escale prévue dans deux heures, préparez les listes de chargement.'},{'from':'Santé','text':'Dépistage ouvert au pont 3 jusqu’à la relève.'}],"
+                + "'crew':[{'from':'Capitaine','text':'Exercice d’évacuation à la fin du quart. Présence obligatoire.'},{'from':'Soute','text':'Il manque deux palettes de rations.'}],'mob':[],'calls':[],'board':[],"
+                + "'contacts':[{'id':'a','n':'Lina Okafor','on':true},{'id':'b','n':'Tom Varga','on':false},{'id':'c','n':'Noé Brun','on':true}],'bal':3480,'sym':'cr','bills':1,'unread':2,"
+                + "'lastMsg':{'n':'Lina Okafor','x':'Les rations sont arrivées.','t':" + (t - 240000) + "},'lastPost':{'n':'Noé Brun','x':'Concert ce soir au mess !','t':" + (t - 3600000) + "}}";
+        String key = null, data = "{}";
+        switch (app) {
+            case "MSG" -> { key = "msg"; data = "{'with':'a','list':[{'id':'a','n':'Lina Okafor','on':true,'last':'Les rations sont arrivées.','t':" + (t - 240000) + ",'new':0},{'id':'c','n':'Noé Brun','on':true,'last':'Tu viens ce soir ?','t':" + (t - 5000000) + ",'new':2},{'id':'b','n':'Tom Varga','on':false}],"
+                    + "'conv':[{'f':'me','x':'Tu as des nouvelles de la livraison ?','t':" + (t - 900000) + "},{'f':'a','x':'Oui, la navette est au quai depuis dix minutes. Je fais l’inventaire avec Tom et je te dis.','t':" + (t - 700000) + "},{'f':'me','x':'Parfait, merci.','t':" + (t - 600000) + "},{'f':'a','x':'Les rations sont arrivées.','t':" + (t - 240000) + "}]}"; }
+            case "BANK" -> { key = "bank"; data = "{'bal':3480,'sym':'cr','cur':'crédits','tier':'Aisé','tierCol':6994080,'near':[{'id':'c','n':'Noé Brun'}],'bills':[{'id':'F1','n':'Lina Okafor','a':120,'x':'Repas du mess'}],"
+                    + "'groups':[{'id':'G1','n':'Coopérative de la Soute','sigle':'COOP','color':6481650,'caisse':1200,'out':true}],"
+                    + "'log':[{'a':3000,'x':'Ouverture du compte','t':" + (t - 90000000) + "},{'a':-48,'x':'Magasin de bord · 4 × Pain','t':" + (t - 9000000) + "},{'a':600,'x':'Prime de quart','t':" + (t - 4000000) + "},{'a':-72,'x':'Virement à Noé Brun · Billet','t':" + (t - 800000) + "}]}"; }
+            case "STORE" -> { key = "store"; data = "{'bal':3480,'sym':'cr','shops':[{'n':'Magasin de bord','items':[{'k':'0:0','item':'minecraft:bread','count':4,'price':12,'left':-1},{'k':'0:1','item':'minecraft:baked_potato','count':4,'price':10,'left':6},{'k':'0:2','item':'minecraft:cooked_chicken','count':2,'price':18,'left':-1},{'k':'0:3','item':'minecraft:honey_bottle','count':1,'price':9,'left':0},{'k':'0:4','item':'minecraft:cookie','count':8,'price':8,'left':-1}]},{'n':'Papeterie et loisirs','items':[]}],'ads':[],'groups':[]}"; }
+            case "FEED" -> { key = "feed"; data = "{'posts':[{'id':'M2','n':'Noé Brun','job':'Musicien de bord','dept':19,'x':'Concert ce soir au mess, à la relève. Venez nombreux, il reste des places au premier rang et la cuisine prépare quelque chose.','t':" + (t - 3600000) + ",'nl':7,'liked':true,'own':false},{'id':'M1','n':'Victor Mare','job':'Chef de soute','dept':7,'x':'Inventaire terminé. Merci à toute l’équipe de nuit.','t':" + (t - 9000000) + ",'nl':3,'liked':false,'own':true}]}"; }
+            default -> {}
+        }
+        mc.setScreen(fr.wecraft.rebirth.client.chip.ChipScreen.forTest(fr.wecraft.rebirth.client.chip.ChipScreen.App.valueOf(app),
+                com.google.gson.JsonParser.parseString(state.replace('\'', '"')).getAsJsonObject(), key, com.google.gson.JsonParser.parseString(data.replace('\'', '"')).getAsJsonObject(), "a"));
     }
 
     /** Données de démonstration de l'écran Travail (rh : vue des RH avec candidatures). */

@@ -119,6 +119,9 @@ public final class Identity {
         return c != null && valid(p.server, c) ? c.owner() : null;
     }
 
+    /** Une puce d'identité ne passe pas par le Store (elle ouvre portes et comptes). */
+    public static boolean sellable(ItemStack s) { return !s.is(fr.wecraft.rebirth.registry.ModItems.CHIP.get()); }
+
     /** Nom vu par le vaisseau : celui de la puce portée. */
     public static String shipName(ServerPlayer p) {
         Chip c = worn(p);

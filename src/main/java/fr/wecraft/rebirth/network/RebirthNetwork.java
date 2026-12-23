@@ -22,6 +22,10 @@ public final class RebirthNetwork {
         registrar.playToClient(fr.wecraft.rebirth.chip.ChipPayloads.Sync.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.Sync.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.chipSync(p)));
         registrar.playToClient(fr.wecraft.rebirth.chip.ChipPayloads.Model.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.Model.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.chipModel(p)));
         registrar.playToClient(fr.wecraft.rebirth.chip.ChipPayloads.Path.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.Path.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.chipPath(p)));
+        registrar.playToClient(fr.wecraft.rebirth.chip.ChipPayloads.App.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.App.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.chipApp(p)));
+        registrar.playToClient(fr.wecraft.rebirth.chip.ChipPayloads.Photo.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.Photo.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.chipPhoto(p)));
+        registrar.playToServer(fr.wecraft.rebirth.chip.ChipPayloads.PhotoUp.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.PhotoUp.CODEC,
+                (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.chip.ChipApps.onPhoto(sp, p); }));
         registrar.playToServer(fr.wecraft.rebirth.chip.ChipPayloads.Action.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.Action.CODEC,
                 (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.chip.ChipService.onAction(sp, p.json()); }));
         registrar.playToClient(fr.wecraft.rebirth.restraint.RestraintPayloads.State.TYPE, fr.wecraft.rebirth.restraint.RestraintPayloads.State.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.restraint(p)));
@@ -153,6 +157,8 @@ public final class RebirthNetwork {
         static void chipSync(fr.wecraft.rebirth.chip.ChipPayloads.Sync p) { fr.wecraft.rebirth.client.chip.ClientChip.onSync(p.json()); }
         static void chipModel(fr.wecraft.rebirth.chip.ChipPayloads.Model p) { fr.wecraft.rebirth.client.chip.ClientChip.onModel(p.json()); }
         static void chipPath(fr.wecraft.rebirth.chip.ChipPayloads.Path p) { fr.wecraft.rebirth.client.chip.ClientChip.onPath(p); }
+        static void chipApp(fr.wecraft.rebirth.chip.ChipPayloads.App p) { fr.wecraft.rebirth.client.chip.ClientChip.onApp(p.app(), p.json()); }
+        static void chipPhoto(fr.wecraft.rebirth.chip.ChipPayloads.Photo p) { fr.wecraft.rebirth.client.chip.ChipPhotos.onRemote(p.id(), p.jpeg()); }
         static void updOffer(fr.wecraft.rebirth.update.UpdatePayloads.Offer p) { fr.wecraft.rebirth.client.update.ClientUpdater.onOffer(p); }
         static void updChunk(fr.wecraft.rebirth.update.UpdatePayloads.Chunk p) { fr.wecraft.rebirth.client.update.ClientUpdater.onChunk(p); }
         static void relay(fr.wecraft.rebirth.screen.ScreenPayloads.OpenRelay p) { net.minecraft.client.Minecraft.getInstance().setScreen(new fr.wecraft.rebirth.client.identity.RelayScreen(p)); }

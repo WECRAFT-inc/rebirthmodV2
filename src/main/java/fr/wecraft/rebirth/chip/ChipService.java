@@ -63,9 +63,9 @@ public final class ChipService {
     /** Interlocuteur d'un appel actif (null sinon). */
     public static UUID peerOf(UUID player) { return PEERS.get(player); }
 
-    private static String pid(ServerPlayer p) { UUID u = Identity.shipIdentity(p); return u == null ? null : u.toString(); }
+    static String pid(ServerPlayer p) { UUID u = Identity.shipIdentity(p); return u == null ? null : u.toString(); }
 
-    private static ServerPlayer byPerson(MinecraftServer s, String personId) {
+    static ServerPlayer byPerson(MinecraftServer s, String personId) {
         if (personId == null) return null;
         for (ServerPlayer p : s.getPlayerList().getPlayers()) if (personId.equals(pid(p))) return p;
         return null;
@@ -94,7 +94,7 @@ public final class ChipService {
             if (a == null || ("active".equals(c.state) && b == null)) { end(s, c, "Communication coupée."); it.remove(); continue; }
             if ("ring".equals(c.state)) {
                 if (b == null || now - c.t > 40_000) { note(a, "Pas de réponse."); end(s, c, null); it.remove(); continue; }
-                b.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.8f, 1.4f);
+                if (!ChipApps.dnd(b)) b.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.8f, 1.4f);
                 b.displayClientMessage(Component.literal("Appel de " + Identity.shipName(a) + " · ouvrez la puce pour répondre").withStyle(ChatFormatting.AQUA), true);
             } else if ("queue".equals(c.state)) {
                 if (now - c.t > 45_000) { note(a, "Le standard ne répond pas."); end(s, c, null); it.remove(); continue; }
@@ -112,6 +112,7 @@ public final class ChipService {
             if (ticks % 60 == 0) gpsTick(p, st, now);
             String json = build(s, p, st).toString();
             if (!json.equals(st.last)) { st.last = json; PacketDistributor.sendToPlayer(p, new ChipPayloads.Sync(json)); }
+            ChipApps.push(p, pid(p));
         }
         ST.keySet().removeIf(u -> s.getPlayerList().getPlayer(u) == null);
     }
@@ -240,6 +241,7 @@ public final class ChipService {
         }
         o.add("calls", calls);
         o.add("board", board);
+        ChipApps.summary(p, id, o);
         if (st.gpsKind != null) {
             JsonObject g = new JsonObject();
             g.addProperty("label", st.gpsLabel == null ? "" : st.gpsLabel);
@@ -257,6 +259,7 @@ public final class ChipService {
         PS st = ps(p);
         String op = ChipData.str(a, "op", ""), id = pid(p);
         if (id == null && !op.equals("gps.stop")) { note(p, "Aucune puce valide sur vous."); return; }
+        if (id != null && ChipApps.onAction(p, id, op, a, null)) { st.last = ""; return; }
         switch (op) {
             case "call" -> {
                 {
@@ -429,6 +432,7 @@ public final class ChipService {
 
     public static void onLogout(ServerPlayer p) {
         PS st = ST.remove(p.getUUID());
+        ChipApps.forget(p.getUUID());
         for (Iterator<Call> it = CALLS.values().iterator(); it.hasNext(); ) {
             Call c = it.next();
             if (p.getUUID().equals(c.a) || p.getUUID().equals(c.b)) { end(p.server, c, "Communication coupée."); it.remove(); }
