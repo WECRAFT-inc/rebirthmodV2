@@ -105,7 +105,7 @@ public class WorkScreen extends MeridianPanel {
                     button("Annuler", x + w / 2 + 2, y + 40, w / 2 - 2, Style.GHOST, () -> { mode = ""; rebuildWidgets(); });
                     return;
                 }
-                if (rh()) small("+ Publier", x + w - 60, top() + 4, 60, Style.SOLID, () -> { mode = "publish"; rebuildWidgets(); });
+                if (rh()) small("+ Publier", x + w - 66, top() + 4, 66, Style.SOLID, () -> { mode = "publish"; rebuildWidgets(); });
                 int cy = y + 2;
                 for (JsonElement e : arr("offers")) {
                     JsonObject of = e.getAsJsonObject();
@@ -117,8 +117,8 @@ public class WorkScreen extends MeridianPanel {
                         if (of.has("cands")) for (JsonElement c : of.getAsJsonArray("cands")) {
                             String cid = s(c.getAsJsonObject(), "id");
                             boolean mis = s(of, "kind").equals("mission");
-                            small(mis ? "Retenir" : "Embaucher", x + w - 124, ly, 66, Style.SOLID, () -> { JsonObject o = a("work.app"); o.addProperty("id", cid); o.addProperty("ok", true); act(o); });
-                            small("Refuser", x + w - 54, ly, 54, Style.GHOST, () -> { JsonObject o = a("work.app"); o.addProperty("id", cid); o.addProperty("ok", false); act(o); });
+                            small(mis ? "Retenir" : "Embaucher", x + w - 136, ly, 74, Style.SOLID, () -> { JsonObject o = a("work.app"); o.addProperty("id", cid); o.addProperty("ok", true); act(o); });
+                            small("Refuser", x + w - 60, ly, 60, Style.GHOST, () -> { JsonObject o = a("work.app"); o.addProperty("id", cid); o.addProperty("ok", false); act(o); });
                             ly += 15;
                         }
                     } else if (b(of, "applied")) small("Envoyée", x + w - 76, cy + 2, 76, Style.TAB, () -> {}).active = false;
@@ -200,8 +200,8 @@ public class WorkScreen extends MeridianPanel {
         if (rank.equals("chef")) small("Dissoudre", x + 64, bottom - 22, 70, Style.DANGER, () -> { JsonObject o = a("grp.disband"); o.addProperty("id", id); act(o); });
         // discussion (colonne droite)
         int rx = x + w / 2 + 4, rw = w / 2 - 4;
-        box = field(rx, bottom - 22, rw - 58, "Message…", 200);
-        small("Envoyer", rx + rw - 54, bottom - 19, 54, Style.SOLID, this::sendChat);
+        box = field(rx, bottom - 22, rw - 64, "Message…", 200);
+        small("Envoyer", rx + rw - 60, bottom - 19, 60, Style.SOLID, this::sendChat);
     }
 
     private void sendChat() {
@@ -298,7 +298,7 @@ public class WorkScreen extends MeridianPanel {
                 if (of.getAsJsonArray("cands").isEmpty()) g.drawString(font, "", x, ly, DIM, false);
                 for (JsonElement c : of.getAsJsonArray("cands")) {
                     JsonObject ap = c.getAsJsonObject();
-                    g.drawString(font, fit("▸ " + s(ap, "name") + (s(ap, "text").isEmpty() ? "" : " — « " + s(ap, "text") + " »"), w - 136), x + 10, ly + 3, TX, false);
+                    g.drawString(font, fit("▸ " + s(ap, "name") + (s(ap, "text").isEmpty() ? "" : " — « " + s(ap, "text") + " »"), w - 150), x + 10, ly + 3, TX, false);
                     ly += 15;
                 }
             }
