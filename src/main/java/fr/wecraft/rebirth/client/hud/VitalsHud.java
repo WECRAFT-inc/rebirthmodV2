@@ -641,7 +641,8 @@ public final class VitalsHud implements LayeredDraw.Layer {
             // droite : quart en cours ; niveau = avancement de la session (3 h 30), vide hors session
             Object[] ph = fr.wecraft.rebirth.client.chip.ClientChip.hudPhase();
             String ri = (String) ph[4];
-            int rc = (int) ph[2];
+            // couleurs assez soutenues pour que l'icône blanche reste lisible
+            int rc = switch (ri) { case "jour" -> 0xFFE8A32E; case "nuit" -> 0xFF5A7BE0; default -> shade((int) ph[2], 0.7f); };
             float rf = ri.equals("hors") ? 0 : (float) ph[3] / 210f;
             // gauche : batterie de la combinaison portée ; sans combinaison, gravité ressentie (plein = 1 g)
             double pw = fr.wecraft.rebirth.suit.Suit.power(p);
