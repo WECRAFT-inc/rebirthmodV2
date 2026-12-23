@@ -94,35 +94,37 @@ public final class Hud {
         }
     }
 
-    /** Fenêtre : verre sombre, filet discret, crochets cyan. */
+    /** Fenêtre : verre sombre arrondi, lueur cyan, filet fin, crochets. */
     public static void window(GuiGraphics g, float x, float y, float w, float h) {
-        plate(g, x, y, w, h, 4, 0xE00A1319, 0xE8050A0E);
-        frame(g, x, y, w, h, 4, 0x305FD6E6);
+        Gfx.glow(g, x, y, w, h, 7, 0x285FD6E6, 7);
+        Gfx.roundRect(g, x, y, w, h, 7, 0xE40D1820, 0xEC060B0F);
+        Gfx.roundStroke(g, x, y, w, h, 7, Math.max(1f, Gfx.scale() * 0.4f), 0x805FD6E6);
+        Gfx.line(g, x + 12, y + 1.2f, x + w - 12, y + 1.2f, Math.max(1f, Gfx.scale() * 0.4f), 0x00FFFFFF, 0x40FFFFFF);
         brackets(g, x - 3, y - 3, w + 6, h + 6, 10, CY);
     }
 
-    /** Petit titre en capitales, lettres espacées. */
-    public static void title(GuiGraphics g, Font f, String s, int x, int y, int c) {
-        int cx = x;
-        for (char ch : s.toCharArray()) { String t = String.valueOf(ch); g.drawString(f, t, cx, y, c, false); cx += f.width(t) + 1; }
-    }
+    /** Petit titre en capitales (police vectorielle grasse, lettres espacées). */
+    public static void title(GuiGraphics g, Font f, String s, int x, int y, int c) { Gfx.spaced(g, f, s, x, y, c, 1.2f, true); }
 
-    public static int titleWidth(Font f, String s) { int w = 0; for (char ch : s.toCharArray()) w += f.width(String.valueOf(ch)) + 1; return w - 1; }
+    public static int titleWidth(Font f, String s) { return Math.round(Gfx.spacedWidth(f, s, 1.2f, true)); }
 
-    /** Bouton de verre : coins coupés, filet fin, lueur cyan au survol. */
+    /** Bouton de verre arrondi, filet fin, lueur cyan au survol. */
     public static void button(GuiGraphics g, Font f, int x, int y, int w, int h, String label, boolean hover, boolean active, boolean centered) {
         boolean on = hover && active;
-        plate(g, x, y, w, h, 3, on ? 0xC0163640 : 0x90101A21, on ? 0xC00D252D : 0x900A1218);
-        frame(g, x, y, w, h, 3, !active ? LINE_DIM : on ? CY : LINE);
-        if (on) { frame(g, x - 1, y - 1, w + 2, h + 2, 3.5f, 0x305FD6E6); fillF(g, x + 3, y + h - 1.4f, x + w - 3, y + h - 0.6f, 0x705FD6E6); }
+        float px = Math.max(1f, Gfx.scale() * 0.4f);
+        if (on) Gfx.glow(g, x, y, w, h, 4, 0x405FD6E6, 4);
+        Gfx.roundRect(g, x, y, w, h, 4, on ? 0xD0173A45 : 0xA0141F27, on ? 0xD00C252D : 0xA00A1218);
+        Gfx.roundStroke(g, x, y, w, h, 4, px, !active ? LINE_DIM : on ? CY : LINE);
         int col = !active ? 0xFF5E707A : on ? 0xFFFFFFFF : TXT;
-        int tx = centered ? x + (w - f.width(label)) / 2 : x + 7;
-        g.drawString(f, label, tx, y + (h - 8) / 2, col, false);
+        float tw = Gfx.width(f, label, false);
+        Gfx.text(g, f, label, centered ? x + (w - tw) / 2f : x + 8, y + (h - 9) / 2f + 0.5f, col, false);
     }
 
-    /** Case d'inventaire : verre, coins coupés, filet fin. */
+    /** Case d'inventaire : verre arrondi, filet fin. */
     public static void cell(GuiGraphics g, float x, float y, float sz, boolean strong) {
-        plate(g, x, y, sz, sz, 2, 0x70142029, 0x700A1218);
-        frame(g, x, y, sz, sz, 2, strong ? CY : 0x60B6CCD6);
+        float px = Math.max(1f, Gfx.scale() * 0.4f);
+        if (strong) Gfx.glow(g, x, y, sz, sz, 3, 0x305FD6E6, 3);
+        Gfx.roundRect(g, x, y, sz, sz, 3, 0x70182630, 0x800A1218);
+        Gfx.roundStroke(g, x, y, sz, sz, 3, px, strong ? CY : 0x609FC0CC);
     }
 }

@@ -1,18 +1,6 @@
 {
   "providers": [
-    {
-      "type": "ttf",
-      "file": "rebirth:barlow_medium.ttf",
-      "size": 8.0,
-      "oversample": 8.0,
-      "shift": [
-        0,
-        0.5
-      ]
-    },
-    {
-      "type": "reference",
-      "id": "minecraft:default"
-    }
+    { "type": "ttf", "file": "rebirth:rajdhani-semibold.ttf", "shift": [0, 0.5], "size": 11.0, "oversample": 6.0 },
+    { "type": "reference", "id": "minecraft:default" }
   ]
 }

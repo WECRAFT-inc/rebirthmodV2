@@ -95,18 +95,19 @@ public class FaceScreen extends Screen {
         renderBackground(g, mx, my, pt);
         Hud.window(g, px, py, W, ph);
         Hud.title(g, font, "IDENTITÉ", px + 14, py + 11, Hud.CY);
-        Hud.rule(g, px + 14, px + W - 14, py + 22, 0x905FD6E6);
+        fr.wecraft.rebirth.client.ui.Gfx.line(g, px + 14, py + 22, px + W / 2f, py + 22, Math.max(1f, fr.wecraft.rebirth.client.ui.Gfx.scale() * 0.4f), 0x005FD6E6, 0xA05FD6E6);
+        fr.wecraft.rebirth.client.ui.Gfx.line(g, px + W / 2f, py + 22, px + W - 14, py + 22, Math.max(1f, fr.wecraft.rebirth.client.ui.Gfx.scale() * 0.4f), 0xA05FD6E6, 0x005FD6E6);
         // personne en face
         int ix = px + 14, iy = py + 28;
-        Hud.plate(g, ix, iy, 18, 18, 2, 0xC0123540, 0xC00A2229);
-        Hud.frame(g, ix, iy, 18, 18, 2, Hud.CY_SOFT);
-        Hud.fillF(g, ix + 6.5f, iy + 3.5f, ix + 11.5f, iy + 8.5f, Hud.CY);
-        Hud.fillF(g, ix + 3.5f, iy + 10.5f, ix + 14.5f, iy + 15f, Hud.CY);
-        g.drawString(font, "PERSONNE EN FACE", ix + 25, iy + 1, Hud.CY, false);
-        g.drawString(font, targetName, ix + 25, iy + 10, Hud.TXT, false);
+        fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, ix, iy, 18, 18, 4, 0xC0153C47, 0xC00A2229);
+        fr.wecraft.rebirth.client.ui.Gfx.roundStroke(g, ix, iy, 18, 18, 4, Math.max(1f, fr.wecraft.rebirth.client.ui.Gfx.scale() * 0.4f), Hud.CY_SOFT);
+        fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, ix + 6.2f, iy + 3.2f, 5.6f, 5.6f, 2.8f, Hud.CY, Hud.CY);
+        fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, ix + 3.5f, iy + 10f, 11f, 5.5f, 2.5f, Hud.CY, 0xFF3FA8B8);
+        fr.wecraft.rebirth.client.ui.Gfx.spaced(g, font, "PERSONNE EN FACE", ix + 25, iy, Hud.CY, 0.8f, true);
+        fr.wecraft.rebirth.client.ui.Gfx.text(g, font, targetName, ix + 25, iy + 9.5f, Hud.TXT, false);
         if (!mode.isEmpty()) {
-            Hud.plate(g, px + 14, py + 54, W - 28, 18, 3, 0xA0050A0E, 0xA0050A0E);
-            Hud.frame(g, px + 14, py + 54, W - 28, 18, 3, Hud.CY);
+            fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, px + 14, py + 54, W - 28, 18, 4, 0xC0050A0E, 0xC0050A0E);
+            fr.wecraft.rebirth.client.ui.Gfx.roundStroke(g, px + 14, py + 54, W - 28, 18, 4, Math.max(1f, fr.wecraft.rebirth.client.ui.Gfx.scale() * 0.4f), Hud.CY);
         }
         super.render(g, mx, my, pt);
     }
