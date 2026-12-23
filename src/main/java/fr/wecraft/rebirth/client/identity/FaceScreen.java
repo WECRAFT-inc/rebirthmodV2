@@ -62,7 +62,7 @@ public class FaceScreen extends Screen {
     protected void init() {
         int bh = 18, gap = 5, x0 = 14, w = W - 28;
         int rows = mode.isEmpty() ? 1 + (introduced ? 0 : 2) + (aliased ? 1 : 0) : 2;
-        ph = 58 + rows * (bh + gap) + 26;
+        ph = 58 + rows * (bh + gap) + (mode.isEmpty() ? 6 : 26);   // plus de « Fermer » : Échap ou clic à côté
         px = (width - W) / 2; py = (height - ph) / 2;
         int x = px + x0, y = py + 54;
         if (!mode.isEmpty()) {
@@ -86,8 +86,15 @@ public class FaceScreen extends Screen {
             y += bh + gap;
             if (aliased) addRenderableWidget(new Btn(x, y, w, bh, "Révéler ma véritable identité", false, () -> act("present", "real", null)));
         }
-        addRenderableWidget(new Btn(px + W - 14 - 64, py + ph - 26, 64, 15, mode.isEmpty() ? "FERMER" : "RETOUR", true,
-                () -> { if (!mode.isEmpty()) { mode = ""; rebuildWidgets(); } else onClose(); }));
+        if (!mode.isEmpty())
+            addRenderableWidget(new Btn(px + W - 14 - 64, py + ph - 26, 64, 15, "RETOUR", true, () -> { mode = ""; rebuildWidgets(); }));
+    }
+
+    /** Un clic en dehors du panneau ferme le menu. */
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (mx < px - 4 || mx > px + W + 4 || my < py - 4 || my > py + ph + 4) { onClose(); return true; }
+        return super.mouseClicked(mx, my, button);
     }
 
     @Override
