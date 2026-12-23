@@ -136,6 +136,25 @@ public final class Gfx {
         end(g);
     }
 
+    /**
+     * Parallélogramme (unités d'interface) : bord haut décalé de sk vers la droite (sk > 0 → « / », sk < 0 → « \ »).
+     * Tous les biseaux d'un même côté de l'écran utilisent le même sk/h : les diagonales restent parallèles.
+     */
+    public static void para(GuiGraphics g, float x, float y, float w, float h, float sk, int top, int bottom) {
+        if (w <= 0) return;
+        float s = begin(g);
+        float[] xs = {(x + sk) * s, (x + w + sk) * s, (x + w) * s, x * s}, ys = {y * s, y * s, (y + h) * s, (y + h) * s};
+        poly(g, xs, ys, new int[]{top, top, bottom, bottom});
+        end(g);
+    }
+
+    public static void paraStroke(GuiGraphics g, float x, float y, float w, float h, float sk, float px, int col) {
+        float s = begin(g);
+        float[] xs = {(x + sk) * s, (x + w + sk) * s, (x + w) * s, x * s}, ys = {y * s, y * s, (y + h) * s, (y + h) * s};
+        strokePx(g, xs, ys, true, px, col, col);
+        end(g);
+    }
+
     /** Contour arrondi d'épaisseur px (en pixels réels), bords adoucis des deux côtés. */
     public static void roundStroke(GuiGraphics g, float x, float y, float w, float h, float r, float px, int col) {
         float s = begin(g);
