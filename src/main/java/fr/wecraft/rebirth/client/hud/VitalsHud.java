@@ -390,6 +390,20 @@ public final class VitalsHud implements LayeredDraw.Layer {
         }
     }
 
+    /** Libellé + valeur, ancré contre x (side -1 : texte à gauche de x ; +1 : à droite). */
+    static void label(GuiGraphics g, Font f, String key, int kc, String val, float x, float y, int side) {
+        float k = 0.78f, kw = Gfx.spacedWidth(f, key, 0.8f, true) * k, vw = Gfx.width(f, val, true) * k, w = kw + 3.5f + vw;
+        float x0 = side < 0 ? x - w : x;
+        g.pose().pushPose(); g.pose().translate(x0, y, 0); g.pose().scale(k, k, 1);
+        Gfx.spaced(g, f, key, 0.6f, 0.6f, 0x90000000, 0.8f, true);
+        Gfx.spaced(g, f, key, 0, 0, kc, 0.8f, true);
+        g.pose().popPose();
+        g.pose().pushPose(); g.pose().translate(x0 + kw + 3.5f, y, 0); g.pose().scale(k, k, 1);
+        Gfx.text(g, f, val, 0.6f, 0.6f, 0x90000000, true);
+        Gfx.text(g, f, val, 0, 0, 0xFFFFFFFF, true);
+        g.pose().popPose();
+    }
+
     @Override
     public void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
@@ -465,13 +479,16 @@ public final class VitalsHud implements LayeredDraw.Layer {
         // --- textes le long des ailes (police vectorielle)
         g.pose().pushPose();
         g.pose().scale(1 / s, 1 / s, 1);
+        g.pose().popPose();
         if (survival) {
-            float low = 19 * s, top = 19 * s, dn = 4.6f * s / 2 + 1.2f * s + 5.6f * s, up = -4.6f * s / 2 - 1.2f * s - 1.6f * s - 2.4f * s - 6.6f * s;
-            curved(g, font, "VIE", 0xFFFF8A92, hpTxt, L, low, dn, 1, s * 0.85f);
-            curved(g, font, "ARMURE", 0xFFB9D8FF, Integer.toString(armor), L, top, up, 1, s * 0.85f);
-            curved(g, font, o2Key, 0xFF9BE3F5, o2Txt, R, low, dn, -1, s * 0.85f);
-            curved(g, font, "FAIM", 0xFFF0C470, Integer.toString(food), R, top, up, -1, s * 0.85f);
+            // libellés droits sur le palier bas (plat), calés contre le début de la montée : jamais sur les barres
+            float xr = 114, yUp = sh - 14.5f - 2.3f - 1.2f - 1.6f - 2.4f - 1.6f - 6.2f, yDn = sh - 14.5f + 2.3f + 1.2f + 1.4f;
+            label(g, font, "VIE", 0xFFFF8A92, hpTxt, cx - xr, yDn, -1);
+            label(g, font, "ARMURE", 0xFFB9D8FF, Integer.toString(armor), cx - xr, yUp, -1);
+            label(g, font, o2Key, 0xFF9BE3F5, o2Txt, cx + xr, yDn, 1);
+            label(g, font, "FAIM", 0xFFF0C470, Integer.toString(food), cx + xr, yUp, 1);
         }
+        g.pose().pushPose();
         g.pose().popPose();
         String ts = Math.round(t) + "°";
         Gfx.text(g, font, ts, cx - Gfx.width(font, ts, true) / 2f, sh - 37.2f, 0xFFFFFFFF, true);
