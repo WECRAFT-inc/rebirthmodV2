@@ -241,6 +241,15 @@ public final class Gfx {
         for (int i = 0; i < BODY.length; i++) { SIZED[0][i] = RebirthMod.id("hud/r" + BODY[i]); SIZED[1][i] = RebirthMod.id("hud/b" + BODY[i]); }
     }
 
+    /** Largeur réelle d'un texte dessiné par {@link #text} à l'échelle k (1 = taille normale). */
+    public static float measure(Font f, String s, boolean b, float k) {
+        float want = 10 * k * scale();
+        int n = 0;
+        for (int i = 1; i < BODY.length; i++) if (Math.abs(BODY[i] - want) < Math.abs(BODY[n] - want)) n = i;
+        ResourceLocation id = SIZED[b ? 1 : 0][n];
+        return f.getSplitter().stringWidth(Component.literal(s).withStyle(st -> st.withFont(id))) * BODY[n] / Math.max(0.01f, 10 * scale());
+    }
+
     public static void text(GuiGraphics g, Font f, String s, float x, float y, int col, boolean b) {
         Matrix4f m = g.pose().last().pose();
         float S = scale(), eff = (float) Math.hypot(m.m00(), m.m01()) * S, want = 10 * eff;

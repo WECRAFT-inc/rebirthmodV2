@@ -55,17 +55,21 @@ public final class ChipUi {
         return capsWidth(s);
     }
 
-    public static int capsWidth(String s) { return Math.round(Gfx.width(Minecraft.getInstance().font, s.toUpperCase(java.util.Locale.ROOT), true) * 0.72f); }
+    public static int capsWidth(String s) { return Math.round(Gfx.measure(Minecraft.getInstance().font, s.toUpperCase(java.util.Locale.ROOT), true, 0.72f)); }
 
     public static void text(GuiGraphics g, String s, int x, int y, int color) { Gfx.text(g, Minecraft.getInstance().font, s, x, y, color, false); }
     static void bold(GuiGraphics g, String s, float x, float y, float k, int color) { scaled(g, s, x, y, k, color, true); }
-    static float boldWidth(String s, float k) { return Gfx.width(Minecraft.getInstance().font, s, true) * k; }
+    static float boldWidth(String s, float k) { return Gfx.measure(Minecraft.getInstance().font, s, true, k); }
 
     public static void small(GuiGraphics g, String s, int x, int y, int color) { scaled(g, s, x, y - 0.5f, 0.8f, color, false); }
 
-    public static int smallWidth(String s) { return Math.round(font().width(s) * 0.8f); }
+    public static int smallWidth(String s) { return (int) Math.ceil(Gfx.measure(Minecraft.getInstance().font, s, false, 0.8f)); }
     /** Coupe un texte destiné à {@link #small}. */
-    static String trimSmall(String s, int w) { return trim(s, Math.round(w / 0.8f)); }
+    static String trimSmall(String s, int w) {
+        if (smallWidth(s) <= w) return s;
+        while (s.length() > 1 && smallWidth(s + "…") > w) s = s.substring(0, s.length() - 1);
+        return s + "…";
+    }
 
     public static String trim(String s, int w) {
         Font f = font();

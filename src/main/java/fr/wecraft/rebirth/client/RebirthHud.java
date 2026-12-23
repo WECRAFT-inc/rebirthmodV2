@@ -89,6 +89,8 @@ public final class RebirthHud implements LayeredDraw.Layer {
             e.setCanceled(true);
             return;
         }
+        if (n.equals(VanillaGuiLayers.OVERLAY_MESSAGE) && fr.wecraft.rebirth.client.ui.ChatPanel.on()
+                && fr.wecraft.rebirth.client.ui.ChatPanel.actionBar(e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false))) { e.setCanceled(true); return; }
         if (n.equals(VanillaGuiLayers.CHAT) && fr.wecraft.rebirth.client.ui.ChatPanel.on()) {
             fr.wecraft.rebirth.client.ui.ChatPanel.widget(e.getGuiGraphics());
             e.setCanceled(true);

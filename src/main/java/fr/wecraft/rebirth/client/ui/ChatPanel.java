@@ -78,6 +78,32 @@ public final class ChatPanel {
         }
     }
 
+    private static Field barText, barTime;
+
+    /** Message bref au-dessus de la barre d'outils (« action bar »), dans une pastille de verre. */
+    public static boolean actionBar(GuiGraphics g, float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        Component c; int time;
+        try {
+            if (barText == null) {
+                barText = net.minecraft.client.gui.Gui.class.getDeclaredField("overlayMessageString"); barText.setAccessible(true);
+                barTime = net.minecraft.client.gui.Gui.class.getDeclaredField("overlayMessageTime"); barTime.setAccessible(true);
+            }
+            c = (Component) barText.get(mc.gui); time = barTime.getInt(mc.gui);
+        } catch (ReflectiveOperationException | RuntimeException e) { return false; }
+        if (c == null || time <= 0) return true;
+        float a = Math.min(1, (time - partial) / 12f);
+        if (a <= 0.04f) return true;
+        var ls = UiFont.get().split(c, Math.min(320, g.guiWidth() - 40));
+        int w = 0; for (var l : ls) w = Math.max(w, UiFont.get().width(l));
+        int h = ls.size() * LINE + 5, x = (g.guiWidth() - w) / 2, y = g.guiHeight() - 64 - h;
+        Gfx.roundRect(g, x - 9, y, w + 18, h, 6, Gfx.a(0x900D1820, a), Gfx.a(0xA8070D12, a));
+        Gfx.roundStroke(g, x - 9, y, w + 18, h, 6, Math.max(1f, Gfx.scale() * 0.4f), Gfx.a(0x605FD6E6, a));
+        int al = Math.max(5, Math.round(a * 255)) << 24;
+        for (int i = 0; i < ls.size(); i++) g.drawString(UiFont.get(), ls.get(i), (g.guiWidth() - UiFont.get().width(ls.get(i))) / 2, y + 3 + i * LINE, al | 0xFFFFFF, false);
+        return true;
+    }
+
     public static void onOpen(ScreenEvent.Opening e) {
         if (!on() || e.getNewScreen() == null || e.getNewScreen().getClass() != ChatScreen.class) return;
         String init = "";

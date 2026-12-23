@@ -184,11 +184,11 @@ public abstract class MeridianPanel extends Screen {
             if (edge != 0) Gfx.roundStroke(g, x, y, w, h, r, px, edge);
             String s = getMessage().getString();
             int room = w - 6 - Math.max(0, indent);
-            if (Gfx.width(font, s, solid) > room) {
-                while (s.length() > 1 && Gfx.width(font, s + "…", solid) > room) s = s.substring(0, s.length() - 1);
+            if (Gfx.measure(font, s, solid, 1) > room) {
+                while (s.length() > 1 && Gfx.measure(font, s + "…", solid, 1) > room) s = s.substring(0, s.length() - 1);
                 s += "…";
             }
-            Gfx.text(g, font, s, indent >= 0 ? x + indent : x + (w - Gfx.width(font, s, solid)) / 2f, y + (h - 8) / 2f, text, solid);
+            Gfx.text(g, font, s, indent >= 0 ? x + indent : x + (w - Gfx.measure(font, s, solid, 1)) / 2f, y + (h - 8) / 2f, text, solid);
         }
 
         @Override
