@@ -388,19 +388,18 @@ public final class VitalsHud implements LayeredDraw.Layer {
 
     /** Rangée de 10 segments (armure, faim) au-dessus de la jauge, coupes parallèles ; v sur 20, demi-segment possible. */
     static void pips(GuiGraphics g, Path p, float s, int v, int col, int side) {
-        // segments seulement sur les paliers plats (3 en bas, 7 en haut) : aucun dans la montée, où ils se tordaient
-        float T = 2.4f * s, off = -4.6f * s / 2 - 1.2f * s - 1.6f * s - T / 2, L = p.len(), m = 4.6f * s + 2 * s, gap = 1.5f * s;
-        float lowEnd = (WING_XO - WING_X1) * s - 1.5f * s, highStart = L - (WING_X2 - WING_XI) * s + 2.5f * s;
-        int hi = Gfx.mix(col, 0xFFFFFFFF, 0.2f), lo = shade(col, 0.85f), nLow = 3, nHigh = 7;
-        float cLow = (lowEnd - m - gap * (nLow - 1)) / nLow, cHigh = (L - m - highStart - gap * (nHigh - 1)) / nHigh;
+        // 10 segments tout le long de l'aile, montée comprise : le biseau suit la barre (comme la tête des jauges),
+        // donc les segments s'inclinent avec la courbe au lieu de se tordre ; sur les paliers il reste dans la pente commune
+        float T = 2.4f * s, off = -4.6f * s / 2 - 1.2f * s - 1.6f * s - T / 2, L = p.len(), m = 4.6f * s + 2 * s, gap = 1.7f * s;
+        float k = T / 2 * SLOPE, cell = (L - 2 * m - gap * 9) / 10, px = Math.max(1f, s * 0.35f);
+        int hi = Gfx.mix(col, 0xFFFFFFFF, 0.2f), lo = shade(col, 0.85f);
         for (int i = 0; i < 10; i++) {
-            float a = i < nLow ? m + i * (cLow + gap) : highStart + (i - nLow) * (cHigh + gap);
-            float b = a + (i < nLow ? cLow : cHigh);
+            float a = m + i * (cell + gap), b = a + cell;
             int u = Math.max(0, Math.min(2, v - i * 2));
-            cut(g, p, a, b, off, T, side, PLATE, PLATE);
-            if (u == 2) cut(g, p, a, b, off, T, side, hi, lo);
-            else if (u == 1) cut(g, p, a, (a + b) / 2, off, T, side, hi, lo);
-            else cut(g, p, a + Math.max(1f, s * 0.35f), b - Math.max(1f, s * 0.35f), off, T - 2 * Math.max(1f, s * 0.35f), side, 0x1CFFFFFF, 0x1CFFFFFF);
+            slant(g, p, a, b, off, T, k, k, PLATE, PLATE);
+            if (u == 2) slant(g, p, a, b, off, T, k, k, hi, lo);
+            else if (u == 1) slant(g, p, a, (a + b) / 2, off, T, k, k, hi, lo);
+            else slant(g, p, a + px, b - px, off, T - 2 * px, k * (T - 2 * px) / T, k * (T - 2 * px) / T, 0x1CFFFFFF, 0x1CFFFFFF);
         }
     }
 
@@ -416,6 +415,67 @@ public final class VitalsHud implements LayeredDraw.Layer {
         Gfx.text(g, f, val, 0.6f, 0.6f, 0x90000000, true);
         Gfx.text(g, f, val, 0, 0, 0xFFFFFFFF, true);
         g.pose().popPose();
+    }
+
+    /**
+     * Petit cadran : anneau sombre, arc de couleur (frac, depuis le haut, sens horaire), icône au centre.
+     * icon : jour (soleil), nuit (lune), hors (pause), air (vagues), autre (point).
+     */
+    static void dial(GuiGraphics g, float x, float y, float r, float frac, int col, String icon, int tick) {
+        float S = Gfx.begin(g);
+        float X = x * S, Y = y * S, R = r * S, w = Math.max(1.5f, 1.3f * S);
+        int n = 40;
+        float[] xs = new float[n + 1], ys = new float[n + 1];
+        for (int i = 0; i <= n; i++) { double a = -Math.PI / 2 + 2 * Math.PI * i / n; xs[i] = X + (float) Math.cos(a) * R; ys[i] = Y + (float) Math.sin(a) * R; }
+        // disque sombre + anneau de fond
+        float[] dx = new float[n], dy = new float[n];
+        int[] dc = new int[n];
+        for (int i = 0; i < n; i++) { dx[i] = X + (xs[i] - X) * 1.25f; dy[i] = Y + (ys[i] - Y) * 1.25f; dc[i] = 0xC00A1016; }
+        Gfx.poly(g, dx, dy, dc);
+        Gfx.strokePx(g, xs, ys, false, w, 0x30FFFFFF, 0x30FFFFFF);
+        int m = Math.max(0, Math.min(n, Math.round(n * Math.min(1, frac))));
+        if (m >= 1) {
+            float[] ax = java.util.Arrays.copyOf(xs, m + 1), ay = java.util.Arrays.copyOf(ys, m + 1);
+            Gfx.strokePx(g, ax, ay, false, w, col, col);
+        }
+        // icône
+        float ir = R * 0.42f, lw = Math.max(1f, 0.55f * S);
+        switch (icon) {
+            case "jour" -> {
+                float[] cxs = new float[12], cys = new float[12];
+                int[] cc = new int[12];
+                for (int i = 0; i < 12; i++) { double a = 2 * Math.PI * i / 12; cxs[i] = X + (float) Math.cos(a) * ir * 0.62f; cys[i] = Y + (float) Math.sin(a) * ir * 0.62f; cc[i] = col; }
+                Gfx.poly(g, cxs, cys, cc);
+                for (int i = 0; i < 8; i++) { double a = 2 * Math.PI * i / 8; float c = (float) Math.cos(a), s2 = (float) Math.sin(a);
+                    Gfx.strokePx(g, new float[]{X + c * ir * 0.9f, X + c * ir * 1.25f}, new float[]{Y + s2 * ir * 0.9f, Y + s2 * ir * 1.25f}, false, lw, col, col); }
+            }
+            case "nuit" -> {   // croissant : arc extérieur + arc intérieur décalé
+                int k = 14;
+                float[] mx = new float[2 * k], my = new float[2 * k];
+                for (int i = 0; i < k; i++) { double a = Math.PI * 0.35 + Math.PI * 1.3 * i / (k - 1); mx[i] = X + (float) Math.cos(a) * ir; my[i] = Y + (float) Math.sin(a) * ir; }
+                for (int i = 0; i < k; i++) { double a = Math.PI * 1.65 - Math.PI * 1.3 * i / (k - 1); mx[k + i] = X + ir * 0.45f + (float) Math.cos(a) * ir * 0.78f; my[k + i] = Y - ir * 0.1f + (float) Math.sin(a) * ir * 0.78f; }
+                Gfx.strokePx(g, mx, my, true, lw, col, col);
+            }
+            case "hors" -> {
+                Gfx.strokePx(g, new float[]{X - ir * 0.4f, X - ir * 0.4f}, new float[]{Y - ir * 0.7f, Y + ir * 0.7f}, false, lw * 1.4f, col, col);
+                Gfx.strokePx(g, new float[]{X + ir * 0.4f, X + ir * 0.4f}, new float[]{Y - ir * 0.7f, Y + ir * 0.7f}, false, lw * 1.4f, col, col);
+            }
+            case "air" -> {
+                for (int row = -1; row <= 1; row++) {
+                    int k = 10;
+                    float[] wx = new float[k], wy = new float[k];
+                    for (int i = 0; i < k; i++) { float t = i / (k - 1f); wx[i] = X - ir + 2 * ir * t; wy[i] = Y + row * ir * 0.62f + (float) Math.sin(t * Math.PI * 2 + tick * 0.15f) * ir * 0.16f; }
+                    Gfx.strokePx(g, wx, wy, false, lw, col, col);
+                }
+            }
+            default -> {
+                float[] cxs = new float[10], cys = new float[10];
+                int[] cc = new int[10];
+                for (int i = 0; i < 10; i++) { double a = 2 * Math.PI * i / 10; cxs[i] = X + (float) Math.cos(a) * ir * 0.5f; cys[i] = Y + (float) Math.sin(a) * ir * 0.5f; cc[i] = col; }
+                Gfx.poly(g, cxs, cys, cc);
+            }
+        }
+        Gfx.end(g);
     }
 
     @Override
@@ -486,44 +546,40 @@ public final class VitalsHud implements LayeredDraw.Layer {
             Gfx.text(g, font, fs, 0, 0, 0xFFFFFFFF, true);
             g.pose().popPose();
         }
-        // --- niveau d'alerte du vaisseau : liseré de couleur dans l'interstice sous la case centrale
+        // --- niveau d'alerte du vaisseau : onglet sous la case centrale (plus courte), entre les coins coupés voisins
         var envNow = fr.wecraft.rebirth.network.ClientEnvironment.current();
         if (envNow != null && envNow.managed()) {
             int ac = fr.wecraft.rebirth.client.ClientBridge.alertColor();
             boolean red = fr.wecraft.rebirth.client.ClientBridge.alert.equals("rouge");
-            if (!red || (tick / 10) % 2 == 0) Gfx.para(g, cx - 7, sh - 7.75f, 14, 1.1f, 1.1f * SLOPE, ac, ac);
+            float ty0 = sh - 27 + 1 + HotbarHud.CENTER_H + 0.8f, ty1 = fy0 - 0.6f, tw0 = 9, tw1 = 9 + 3.2f;
+            float S = Gfx.begin(g);
+            int bg = red && (tick / 10) % 2 == 0 ? Gfx.a(ac, 0.6f) : 0xE00A1016;
+            Gfx.poly(g, new float[]{(cx - tw0) * S, (cx + tw0) * S, (cx + tw1) * S, (cx - tw1) * S}, new float[]{ty0 * S, ty0 * S, ty1 * S, ty1 * S}, new int[]{bg, bg, bg, bg});
+            Gfx.strokePx(g, new float[]{(cx - tw0) * S, (cx + tw0) * S, (cx + tw1) * S, (cx - tw1) * S}, new float[]{ty0 * S, ty0 * S, ty1 * S, ty1 * S}, true, Math.max(1f, 0.5f * S), ac, ac);
+            Gfx.end(g);
+            String al = "ALERTE " + fr.wecraft.rebirth.client.ClientBridge.alert.toUpperCase(Locale.ROOT);
+            float k = Math.min(0.4f, (tw1 * 2 - 3) / Math.max(1, Gfx.spacedWidth(font, al, 0.3f, true)));
+            g.pose().pushPose();
+            g.pose().translate(cx - Gfx.spacedWidth(font, al, 0.3f, true) * k / 2f, (ty0 + ty1) / 2f - 4.2f * k, 0);
+            g.pose().scale(k, k, 1);
+            Gfx.spaced(g, font, al, 0, 0, red && (tick / 10) % 2 == 0 ? 0xFFFFFFFF : ac, 0.3f, true);
+            g.pose().popPose();
         }
-        // --- indicateurs dans les creux triangulaires au bout de la barre d'outils
+        // --- creux triangulaires au bout de la barre d'outils : deux cadrans
         {
-            float k = 0.46f, kv = 0.56f;
-            // droite : quart en cours (jour / nuit / relève… / hors jeu) et heure de session
+            // droite : quart en cours — anneau = avancement de la session (3 h 30), icône du quart
             Object[] ph = fr.wecraft.rebirth.client.chip.ClientChip.hudPhase();
-            String pn = (String) ph[0], pt = (String) ph[1];
             int pc = (int) ph[2];
-            float rx = cx + 93;
-            g.pose().pushPose(); g.pose().translate(rx, sh - 16.2f, 0); g.pose().scale(k, k, 1);
-            Gfx.spaced(g, font, pn, 0, 0, pc, 0.7f, true);
-            g.pose().popPose();
-            g.pose().pushPose(); g.pose().translate(rx, sh - 11.8f, 0); g.pose().scale(kv, kv, 1);
-            Gfx.text(g, font, pt, 0, 0, 0xFFE8EEF2, true);
-            g.pose().popPose();
-            // gauche : air de la pièce (pression, couleur selon la qualité de l'air)
-            String an, av;
-            int acol;
-            if (envNow == null || !envNow.managed()) { an = "AIR"; av = "—"; acol = MUTED; }
-            else {
+            dial(g, cx + 100, sh - 12f, 5f, (float) ph[3] / 210f, pc, (String) ph[4], tick);
+            // gauche : air de la pièce — anneau = pression / 101 kPa, couleur selon la qualité de l'air
+            float frac = 0;
+            int acol = MUTED;
+            if (envNow != null && envNow.managed()) {
                 int q = fr.wecraft.rebirth.client.EnvironmentHud.alert();
-                acol = q >= 2 ? 0xFFFF5A5A : q == 1 ? 0xFFF5B83A : 0xFF6FE0A0;
-                an = "AIR";
-                av = Math.round(envNow.pressureKPa()) + " kPa";
+                acol = q >= 2 ? 0xFFFF5A5A : q == 1 ? 0xFFF5B83A : 0xFF43D9A8;
+                frac = (float) Math.min(1.2, envNow.pressureKPa() / 101.3);
             }
-            float lx = cx - 93;
-            g.pose().pushPose(); g.pose().translate(lx - Gfx.spacedWidth(font, an, 0.7f, true) * k, sh - 16.2f, 0); g.pose().scale(k, k, 1);
-            Gfx.spaced(g, font, an, 0, 0, acol, 0.7f, true);
-            g.pose().popPose();
-            g.pose().pushPose(); g.pose().translate(lx - Gfx.width(font, av, true) * kv, sh - 11.8f, 0); g.pose().scale(kv, kv, 1);
-            Gfx.text(g, font, av, 0, 0, 0xFFE8EEF2, true);
-            g.pose().popPose();
+            dial(g, cx - 100, sh - 12f, 5f, frac, acol, "air", tick);
         }
         // --- textes le long des ailes (police vectorielle)
         g.pose().pushPose();
