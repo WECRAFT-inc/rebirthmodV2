@@ -91,46 +91,49 @@ public final class InventoryLayout {
         GuiGraphics g = e.getGuiGraphics();
         Font f = Minecraft.getInstance().font;
         int x = s.getGuiLeft(), y = s.getGuiTop();
-        g.fill(x, y, x + W, y + H, 0xFF060C11);
-        Hud.brackets(g, x - 3, y - 3, W + 6, H + 6, 11, Hud.CY);
+        // verre sombre, filet discret, crochets
+        Hud.plate(g, x, y, W, H, 5, 0xB00B141A, 0xC0050A0E);
+        Hud.frame(g, x, y, W, H, 5, 0x285FD6E6);
+        Hud.brackets(g, x - 3, y - 3, W + 6, H + 6, 12, Hud.CY);
         // en-tête
-        Hud.title(g, f, "INVENTAIRE", x + 8, y + 6, Hud.CY);
+        Hud.title(g, f, "INVENTAIRE", x + 9, y + 6, Hud.CY);
         var pl = Minecraft.getInstance().player;
         if (pl != null) {
             int used = 0;
             for (var st : pl.getInventory().items) if (!st.isEmpty()) used++;
             String c = used + " / " + pl.getInventory().items.size();
-            g.drawString(f, c, x + W - 8 - 58 - 8 - f.width(c), y + 6, 0xFFB4C6CF, false);
+            g.drawString(f, c, x + W - 9 - 58 - 8 - f.width(c), y + 6, 0xFFB4C6CF, false);
         }
-        g.fill(x + 8, y + 18, x + W - 8, y + 19, 0x505FD6E6);
-        // équipier
+        Hud.rule(g, x + 6, x + W - 6, y + 18, 0xB05FD6E6);
+        // équipier dans son cadre
         int x0 = x + 30, y0 = y + 23, x1 = x + 92, y1 = y + 103;
-        g.fill(x0, y0, x1, y1, 0xA0030709);
-        for (int yy = y0 + 2; yy < y1; yy += 3) g.fill(x0 + 1, yy, x1 - 1, yy + 1, 0x0E5FD6E6);
+        Hud.plate(g, x0, y0, x1 - x0, y1 - y0, 3, 0x6012303A, 0x40050A0E);
+        for (int yy = y0 + 3; yy < y1 - 2; yy += 3) Hud.fillF(g, x0 + 2, yy, x1 - 2, yy + 0.34f, 0x105FD6E6);
         Hud.brackets(g, x0, y0, x1 - x0, y1 - y0, 6, Hud.CY_SOFT);
+        Hud.fillF(g, x0 + 10, y1 - 9, x1 - 10, y1 - 8.6f, 0x405FD6E6);
         if (pl != null) InventoryScreen.renderEntityInInventoryFollowsMouse(g, x0, y0 + 4, x1, y1, 27, 0.0625f, e.getMouseX(), e.getMouseY(), pl);
-        // sections
-        Hud.title(g, f, "SAC", x + 130, y + 21 - 1, Hud.CY);
-        Hud.title(g, f, "CEINTURE", x + 130, y + 103 - 1, Hud.CY);
-        Hud.title(g, f, "FABRICATION", x + 8, y + 111, Hud.CY);
+        // sections : titre + filet
+        section(g, f, "SAC", x + 130, y + 21, x + W - 9);
+        section(g, f, "CEINTURE", x + 130, y + 103, x + W - 9);
+        section(g, f, "FABRICATION", x + 8, y + 111, x + 112);
         // cases
         for (Slot sl : s.getMenu().slots) {
             if (!sl.isActive() || sl.x < -100) continue;
             boolean big = sl.index == 0;
-            int cxp = x + sl.x - 1, cyp = y + sl.y - 1, sz = 18;
+            float cxp = x + sl.x - 1, cyp = y + sl.y - 1, sz = 18;
             if (big) { cxp -= 3; cyp -= 3; sz = 24; }
-            g.fill(cxp, cyp, cxp + sz, cyp + sz, 0xB0091117);
-            Hud.outline(g, cxp, cyp, sz, sz, big ? Hud.CY : 0x709FB4BE);
-            int gi = Gear.gearIndex(sl);
-            if (gi >= 0) {
-                String t = gi == Gear.CHIP ? "PUCE" : "O₂";
-                g.drawString(f, t, x + sl.x + 8 - f.width(t) / 2, y + sl.y + 19, 0xFFB4C6CF, false);
-            }
+            Hud.cell(g, cxp, cyp, sz, big);
         }
         // flèche de fabrication
         int ax = x + 50, ay = y + 137;
-        g.fill(ax, ay + 3, ax + 10, ay + 4, Hud.CY_SOFT);
-        for (int i = 0; i < 4; i++) g.fill(ax + 10 + i, ay + i, ax + 11 + i, ay + 7 - i, Hud.CY_SOFT);
+        Hud.fillF(g, ax, ay + 3.3f, ax + 10, ay + 3.9f, Hud.CY_SOFT);
+        for (int i = 0; i < 4; i++) Hud.fillF(g, ax + 10 + i * 0.8f, ay + i * 0.9f, ax + 10.8f + i * 0.8f, ay + 7.2f - i * 0.9f, Hud.CY_SOFT);
         return true;
+    }
+
+    static void section(GuiGraphics g, Font f, String t, int x, int y, int x1) {
+        Hud.title(g, f, t, x, y, 0xFF8FD9E6);
+        int tw = Hud.titleWidth(f, t);
+        Hud.fillF(g, x + tw + 6, y + 3.6f, x1, y + 4f, 0x305FD6E6);
     }
 }

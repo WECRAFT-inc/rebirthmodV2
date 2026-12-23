@@ -97,14 +97,14 @@ public final class VitalsHud implements LayeredDraw.Layer {
     /** Aile (bord haut) : départ bas à l'extérieur, montée en S, palier au-dessus de la barre d'outils. dir = -1 gauche, +1 droite. */
     static Path wing(float cx, float sh, float s, int dir) {
         Path p = new Path();
-        float[][] c = {{-176, -17}, {-146, -17}, {-134, -38}, {-104, -38}};
+        float[][] c = {{-160, -20}, {-136, -20}, {-123, -35}, {-101, -35}};
         for (int i = 0; i <= 40; i++) {
             float t = i / 40f, u = 1 - t;
             float x = u * u * u * c[0][0] + 3 * u * u * t * c[1][0] + 3 * u * t * t * c[2][0] + t * t * t * c[3][0];
             float y = u * u * u * c[0][1] + 3 * u * u * t * c[1][1] + 3 * u * t * t * c[2][1] + t * t * t * c[3][1];
             p.add((cx + dir * -x) * s, (sh + y) * s);
         }
-        p.add((cx + dir * 26) * s, (sh - 38) * s);
+        p.add((cx + dir * 29) * s, (sh - 35) * s);
         p.done();
         return p;
     }
@@ -143,7 +143,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
 
     /** Barre segmentée : 10 cellules biaisées, remplies depuis l'extérieur ; filet clair dessous. */
     static void bar(GuiGraphics g, Path p, float s, double f, int lo, int hi, boolean blink) {
-        float T = 7 * s, gap = 2 * s, slant = 2.6f * s, px = 1;
+        float T = 8 * s, gap = 1.8f * s, slant = 3f * s, px = Math.max(1, Math.round(s / 2.5f));
         float L = p.len(), cell = (L - gap * (CELLS - 1)) / CELLS;
         double filled = f * CELLS;
         for (int i = 0; i < CELLS; i++) {
@@ -154,12 +154,14 @@ public final class VitalsHud implements LayeredDraw.Layer {
             band(g, p, s0 + px * 1.4f, s1 - px * 1.4f, px, T - px, slant, 0xC00A1218, 0xC00A1218);
             if (fill > 0) {
                 float e = s0 + (s1 - s0) * (float) fill;
+                int glow = (lo & 0x00FFFFFF) | 0x28000000;
+                band(g, p, s0, e, -1.6f * s, T + 1.6f * s, slant, glow, glow);
                 band(g, p, s0, e, 0, T, slant, blink ? 0xFFFFFFFF : hi, blink ? 0xFFFFFFFF : lo);
                 band(g, p, s0, e, 0, T * 0.22f, slant * 0.22f, 0x40FFFFFF, 0x10FFFFFF);
             }
         }
         // filet fin sous l'aile
-        band(g, p, 0, L, T + 2.5f * s, T + 2.5f * s + px, 0, 0x99E8F0F4, 0x99E8F0F4);
+        band(g, p, cell * 0.3f, L - cell * 0.15f, T + 2.6f * s, T + 2.6f * s + px, 0, 0x88E8F0F4, 0x88E8F0F4);
     }
 
     /** Losange (centre x,y ; demi-diagonale r) plein, à moitié (côté extérieur) ou vide. */
@@ -196,6 +198,25 @@ public final class VitalsHud implements LayeredDraw.Layer {
         g.pose().scale(s, s, 1);
         g.drawString(f, a, 0, 0, kc, true);
         g.drawString(f, v, f.width(a), 0, TXT, true);
+        g.pose().popPose();
+    }
+
+    /** Libellé couché le long de l'aile (centré sur le point, lisible de gauche à droite). */
+    static void along(GuiGraphics g, Font f, String k, int kc, String v, Path p, float at, float dist, float s) {
+        float[] c = p.off(at, dist);
+        float[] a = p.at(Math.max(0, at - 6 * s)), b = p.at(Math.min(p.len(), at + 6 * s));
+        float dx = b[0] - a[0], dy = b[1] - a[1];
+        if (dx < 0) { dx = -dx; dy = -dy; }
+        float ang = (float) Math.atan2(dy, dx);
+        String key = k + " ";
+        float w = (f.width(key) + f.width(v)) * s;
+        g.pose().pushPose();
+        g.pose().translate(c[0], c[1], 0);
+        g.pose().mulPose(new org.joml.Quaternionf().rotateZ(ang));
+        g.pose().translate(-w / 2f, -4 * s, 0);
+        g.pose().scale(s, s, 1);
+        g.drawString(f, key, 0, 0, kc, true);
+        g.drawString(f, v, f.width(key), 0, TXT, true);
         g.pose().popPose();
     }
 
@@ -252,10 +273,10 @@ public final class VitalsHud implements LayeredDraw.Layer {
         float t = temperature(mc, p);
         int tc = t < 5 ? 0xFF6FB8FF : t > 30 ? 0xFFFF5A4A : t > 25 ? 0xFFF5A83A : 0xFFB8343C;
         {
-            float y0 = (sh - 40) * s, y1 = (sh - 28.5f) * s, wt = 23 * s, wb = 16 * s, X = cx * s;
+            float y0 = (sh - 39) * s, y1 = (sh - 27.5f) * s, wt = 16 * s, wb = 23 * s, X = cx * s;
             quad(g, new float[]{X - wt, y0}, new float[]{X - wb, y1}, new float[]{X + wb, y1}, new float[]{X + wt, y0}, shade(tc, 1.05f));
             float k = 1.3f;
-            quad(g, new float[]{X - wt + k * 2.2f, y0 + k}, new float[]{X - wb + k, y1 - k}, new float[]{X + wb - k, y1 - k}, new float[]{X + wt - k * 2.2f, y0 + k},
+            quad(g, new float[]{X - wt + k, y0 + k}, new float[]{X - wb + k * 2.2f, y1 - k}, new float[]{X + wb - k * 2.2f, y1 - k}, new float[]{X + wt - k, y0 + k},
                     (shade(tc, 0.45f) & 0x00FFFFFF) | 0xE0000000, (shade(tc, 0.3f) & 0x00FFFFFF) | 0xE0000000, (shade(tc, 0.3f) & 0x00FFFFFF) | 0xE0000000, (shade(tc, 0.45f) & 0x00FFFFFF) | 0xE0000000);
         }
         // --- carburant sous la barre d'outils
@@ -271,16 +292,17 @@ public final class VitalsHud implements LayeredDraw.Layer {
         g.flush();
         // --- textes
         if (survival) {
-            text(g, font, "VIE", 0xFFFF7A82, hpTxt, L.pts.get(0)[0], (sh - 8.5f) * s, s, false);
-            if (armor > 0) text(g, font, "ARMURE", 0xFF8CC8FF, Integer.toString(armor), (cx - 84) * s, (sh - 58) * s, s, false);
-            text(g, font, o2Key, 0xFF8CC8FF, o2Txt, R.pts.get(0)[0], (sh - 8.5f) * s, s, true);
-            text(g, font, "FAIM", 0xFFD8A040, Integer.toString(food), (cx + 84) * s, (sh - 58) * s, s, true);
+            float ramp = L.cum[17];
+            along(g, font, "VIE", 0xFFFF7A82, hpTxt, L, ramp, 8 * s + 3.5f * s, s);
+            if (armor > 0) along(g, font, "ARMURE", 0xFF8CC8FF, Integer.toString(armor), L, L.cum[30], -6.2f * s - 12.5f * s, s);
+            along(g, font, o2Key, 0xFF8CC8FF, o2Txt, R, ramp, 8 * s + 3.5f * s, s);
+            along(g, font, "FAIM", 0xFFD8A040, Integer.toString(food), R, R.cum[30], -6.2f * s - 12.5f * s, s);
             // silhouette des blessures, sang, symptômes
             JsonArray parts = d == null ? null : d.getAsJsonArray("parts");
             if (parts != null) {
                 g.pose().pushPose();
                 g.pose().scale(s, s, 1);
-                int bx = (int) (cx - 196), by = (int) (sh - 40);
+                int bx = (int) (cx - 174), by = (int) (sh - 42);
                 ClientHealth.drawBody(g, bx, by, 1, parts, -1, tick);
                 double blood = d.get("blood").getAsDouble() / 5000.0;
                 if (blood < 0.95) { g.fill(bx - 1, by + 18, bx + 9, by + 19, 0xAA0A1418); g.fill(bx - 1, by + 18, bx - 1 + (int) (10 * blood), by + 19, blood > 0.7 ? 0xFFB01E30 : (tick / 6) % 2 == 0 ? 0xFFFF3040 : 0xFF701020); }
@@ -293,7 +315,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
         }
         String ts = Math.round(t) + "°";
         g.pose().pushPose();
-        g.pose().translate(cx * s - font.width(ts) * s / 2f, (sh - 37.6f) * s, 0);
+        g.pose().translate(cx * s - font.width(ts) * s / 2f, (sh - 36.6f) * s, 0);
         g.pose().scale(s, s, 1);
         g.drawString(font, ts, 0, 0, 0xFFFFFFFF, true);
         g.pose().popPose();

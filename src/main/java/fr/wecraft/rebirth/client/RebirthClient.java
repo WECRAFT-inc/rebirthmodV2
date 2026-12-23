@@ -97,7 +97,7 @@ public class RebirthClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract e) -> {
             if (!e.getLevel().isClientSide() || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
             if (!(e.getTarget() instanceof net.minecraft.world.entity.player.Player t) || !e.getEntity().isShiftKeyDown() || !e.getEntity().getMainHandItem().isEmpty()) return;
-            net.minecraft.client.Minecraft.getInstance().setScreen(new fr.wecraft.rebirth.client.identity.FaceScreen(t));
+            fr.wecraft.rebirth.client.identity.FaceScreen.request(t.getUUID());
             e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
             e.setCanceled(true);
         });

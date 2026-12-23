@@ -41,6 +41,7 @@ public final class ClientIdentity {
         try { o = JsonParser.parseString(json).getAsJsonObject(); } catch (Exception e) { return; }
         switch (kind) {
             case "menu" -> mc.setScreen(new MenuScreen(o));
+            case "face" -> mc.setScreen(new FaceScreen(o));
             case "alarms" -> mc.setScreen(new fr.wecraft.rebirth.client.sound.AlarmVolumeScreen(null));
             case "idsheet" -> mc.setScreen(new IdentitySheetScreen(o));
             case "menu-refresh" -> { if (mc.screen instanceof MenuScreen m) m.refresh(o); }
