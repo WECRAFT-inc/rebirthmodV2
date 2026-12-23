@@ -517,7 +517,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
         if (fr.wecraft.rebirth.network.ClientEnvironment.current() != null && fr.wecraft.rebirth.network.ClientEnvironment.current().managed()) {
             String al = "ALERTE " + fr.wecraft.rebirth.client.ClientBridge.alert.toUpperCase(Locale.ROOT);
             float k = 0.5f, ay = sh - 31.5f - 2.3f - 1.2f - 1.6f - 2.4f - 6.4f - 1.6f;
-            g.pose().pushPose(); g.pose().translate(cx - Gfx.spacedWidth(font, al, 0.6f, true) * k / 2f + 2, ay + 1.3f, 0); g.pose().scale(k, k, 1);
+            g.pose().pushPose(); g.pose().translate(cx - Gfx.spacedWidth(font, al, 0.6f, true) * k / 2f + 4, ay + 1.3f, 0); g.pose().scale(k, k, 1);
             Gfx.spaced(g, font, al, 0, 0, 0xFFE8EEF2, 0.6f, true);
             g.pose().popPose();
         }
