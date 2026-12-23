@@ -99,9 +99,11 @@ public final class VitalsHud implements LayeredDraw.Layer {
      * Ligne médiane d'une aile (px) : long palier bas à l'extérieur, montée douce (cosinus), palier haut au-dessus de
      * la barre d'outils — la forme du schéma 2. dir = -1 gauche, +1 droite ; le chemin va de l'extérieur vers l'intérieur.
      */
+    static final float WING_XO = 150, WING_X1 = 113, WING_X2 = 92, WING_XI = 18.5f;
+
     static Path wing(float cx, float sh, float s, int dir) {
         Path p = new Path();
-        float xo = 150, x1 = 113, x2 = 92, xi = 18.5f, yLow = 17f, yHigh = 31.5f;
+        float xo = WING_XO, x1 = WING_X1, x2 = WING_X2, xi = WING_XI, yLow = 17f, yHigh = 31.5f;
         for (float x = xo; x > x1; x -= 2) p.add((cx + dir * x) * s, (sh - yLow) * s);
         for (int i = 0; i <= 24; i++) {
             float t = i / 24f, e = (1 - (float) Math.cos(Math.PI * t)) / 2;
@@ -386,16 +388,19 @@ public final class VitalsHud implements LayeredDraw.Layer {
 
     /** Rangée de 10 segments (armure, faim) au-dessus de la jauge, coupes parallèles ; v sur 20, demi-segment possible. */
     static void pips(GuiGraphics g, Path p, float s, int v, int col, int side) {
+        // segments seulement sur les paliers plats (3 en bas, 7 en haut) : aucun dans la montée, où ils se tordaient
         float T = 2.4f * s, off = -4.6f * s / 2 - 1.2f * s - 1.6f * s - T / 2, L = p.len(), m = 4.6f * s + 2 * s, gap = 1.5f * s;
-        float cell = (L - 2 * m - gap * 9) / 10, px = Math.max(1f, s * 0.35f);
-        int hi = Gfx.mix(col, 0xFFFFFFFF, 0.2f), lo = shade(col, 0.85f);
+        float lowEnd = (WING_XO - WING_X1) * s - 1.5f * s, highStart = L - (WING_X2 - WING_XI) * s + 2.5f * s;
+        int hi = Gfx.mix(col, 0xFFFFFFFF, 0.2f), lo = shade(col, 0.85f), nLow = 3, nHigh = 7;
+        float cLow = (lowEnd - m - gap * (nLow - 1)) / nLow, cHigh = (L - m - highStart - gap * (nHigh - 1)) / nHigh;
         for (int i = 0; i < 10; i++) {
-            float a = m + i * (cell + gap), b = a + cell;
+            float a = i < nLow ? m + i * (cLow + gap) : highStart + (i - nLow) * (cHigh + gap);
+            float b = a + (i < nLow ? cLow : cHigh);
             int u = Math.max(0, Math.min(2, v - i * 2));
             cut(g, p, a, b, off, T, side, PLATE, PLATE);
             if (u == 2) cut(g, p, a, b, off, T, side, hi, lo);
-            else if (u == 1) cut(g, p, a, a + cell / 2, off, T, side, hi, lo);
-            else cut(g, p, a + px, b - px, off, T - 2 * px, side, 0x1CFFFFFF, 0x1CFFFFFF);
+            else if (u == 1) cut(g, p, a, (a + b) / 2, off, T, side, hi, lo);
+            else cut(g, p, a + Math.max(1f, s * 0.35f), b - Math.max(1f, s * 0.35f), off, T - 2 * Math.max(1f, s * 0.35f), side, 0x1CFFFFFF, 0x1CFFFFFF);
         }
     }
 
@@ -461,41 +466,63 @@ public final class VitalsHud implements LayeredDraw.Layer {
             Gfx.poly(g, new float[]{X - wt, X + wt, X + wb, X - wb}, new float[]{y0, y0, y1, y1}, new int[]{PLATE, PLATE, PLATE, PLATE});
             Gfx.strokePx(g, new float[]{X - wb + 2.5f * s, X + wb - 2.5f * s}, new float[]{y1 - 0.9f * s, y1 - 0.9f * s}, false, Math.max(1f, 0.9f * s), tc, tc);
         }
-        // --- niveau d'alerte du vaisseau : petit onglet au-dessus du cadre de température
-        if (fr.wecraft.rebirth.network.ClientEnvironment.current() != null && fr.wecraft.rebirth.network.ClientEnvironment.current().managed()) {
-            int ac = fr.wecraft.rebirth.client.ClientBridge.alertColor();
-            boolean red = fr.wecraft.rebirth.client.ClientBridge.alert.equals("rouge");
-            float ah = 6.4f, aw = 34, ay = tTop - ah - 1.6f, X = cx * s;
-            int bg = red && (tick / 10) % 2 == 0 ? Gfx.a(ac, 0.55f) : PLATE;
-            float a0 = ay * s, a1 = (ay + ah) * s, w0 = (aw / 2) * s, w1 = (aw / 2 + ah * SLOPE) * s;
-            Gfx.poly(g, new float[]{X - w0, X + w0, X + w1, X - w1}, new float[]{a0, a0, a1, a1}, new int[]{bg, bg, bg, bg});
-            Gfx.poly(g, new float[]{X - w0 + 2.5f * s, X - w0 + 4.5f * s, X - w0 + 3.5f * s + ah * SLOPE * s, X - w0 + 1.5f * s + ah * SLOPE * s},
-                    new float[]{a0 + 1.2f * s, a0 + 1.2f * s, a1 - 1.2f * s, a1 - 1.2f * s}, new int[]{ac, ac, ac, ac});
-        }
         g.pose().popPose();
-        // --- carburant : bandeau trapézoïdal (grande base en haut) sous la barre d'outils, texte dedans
+        // --- carburant : parallélogramme « / » de la largeur de la barre d'outils, tête de remplissage dans la même pente
         ItemStack jp = Jetpack.stack(p);
         double ff = jp.isEmpty() ? -1 : JetpackItem.fuel(jp) / JetpackItem.CAPACITY;
+        float fy0 = sh - 6.2f, fh = 5.2f, fk = fh * SLOPE;
         if (ff >= 0) {
-            float y0 = sh - 6.6f, h = 5.4f, x0 = cx - 90, x1 = cx + 90, k = h * SLOPE;
-            float S = Gfx.begin(g);
-            float[] ys = {y0 * S, y0 * S, (y0 + h) * S, (y0 + h) * S};
-            Gfx.poly(g, new float[]{x0 * S, x1 * S, (x1 - k) * S, (x0 + k) * S}, ys, new int[]{0xD0262E35, 0xD0262E35, 0xD01A2026, 0xD01A2026});
-            double fr = Math.max(0, Math.min(1, ff));
-            if (fr > 0) {
-                float xe = x0 + (x1 - x0) * (float) fr;
-                float xeb = Math.min(xe, x1 - k);   // bas : ne déborde pas du flanc droit
-                int fc = ff < 0.15 && (tick / 8) % 2 == 0 ? 0xFFFFFFFF : FUEL;
-                Gfx.poly(g, new float[]{x0 * S, xe * S, Math.max(x0 + k, xeb) * S, (x0 + k) * S}, ys, new int[]{Gfx.mix(fc, 0xFFFFFFFF, 0.15f), Gfx.mix(fc, 0xFFFFFFFF, 0.15f), shade(fc, 0.85f), shade(fc, 0.85f)});
-            }
-            Gfx.end(g);
+            float x0 = cx - 90 - fk / 2, w = 180;
+            Gfx.para(g, x0, fy0, w, fh, fk, 0xD0262E35, 0xD01A2026);
+            int fc = ff < 0.15 && (tick / 8) % 2 == 0 ? 0xFFFFFFFF : FUEL;
+            float fw = (float) (w * Math.max(0, Math.min(1, ff)));
+            if (fw > 0.5f) Gfx.para(g, x0, fy0, fw, fh, fk, Gfx.mix(fc, 0xFFFFFFFF, 0.15f), shade(fc, 0.85f));
             String fs = "carburant : " + Math.round(ff * 100) + "%";
-            float kk = 0.52f;
+            float kk = 0.5f;
             g.pose().pushPose();
-            g.pose().translate(cx - Gfx.width(font, fs, true) * kk / 2f, y0 + 0.5f, 0);
+            g.pose().translate(cx + fk / 2 - Gfx.width(font, fs, true) * kk / 2f, fy0 + 0.5f, 0);
             g.pose().scale(kk, kk, 1);
             Gfx.text(g, font, fs, 0.8f, 0.8f, 0x90000000, true);
             Gfx.text(g, font, fs, 0, 0, 0xFFFFFFFF, true);
+            g.pose().popPose();
+        }
+        // --- niveau d'alerte du vaisseau : liseré de couleur dans l'interstice sous la case centrale
+        var envNow = fr.wecraft.rebirth.network.ClientEnvironment.current();
+        if (envNow != null && envNow.managed()) {
+            int ac = fr.wecraft.rebirth.client.ClientBridge.alertColor();
+            boolean red = fr.wecraft.rebirth.client.ClientBridge.alert.equals("rouge");
+            if (!red || (tick / 10) % 2 == 0) Gfx.para(g, cx - 7, sh - 7.75f, 14, 1.1f, 1.1f * SLOPE, ac, ac);
+        }
+        // --- indicateurs dans les creux triangulaires au bout de la barre d'outils
+        {
+            float k = 0.52f, kv = 0.62f;
+            // droite : quart en cours (jour / nuit / relève… / hors jeu) et heure de session
+            Object[] ph = fr.wecraft.rebirth.client.chip.ClientChip.hudPhase();
+            String pn = (String) ph[0], pt = (String) ph[1];
+            int pc = (int) ph[2];
+            float rx = cx + 93;
+            g.pose().pushPose(); g.pose().translate(rx, sh - 21.5f, 0); g.pose().scale(k, k, 1);
+            Gfx.spaced(g, font, pn, 0, 0, pc, 0.7f, true);
+            g.pose().popPose();
+            g.pose().pushPose(); g.pose().translate(rx, sh - 16.6f, 0); g.pose().scale(kv, kv, 1);
+            Gfx.text(g, font, pt, 0, 0, 0xFFE8EEF2, true);
+            g.pose().popPose();
+            // gauche : air de la pièce (pression, couleur selon la qualité de l'air)
+            String an, av;
+            int acol;
+            if (envNow == null || !envNow.managed()) { an = "AIR"; av = "—"; acol = MUTED; }
+            else {
+                int q = fr.wecraft.rebirth.client.EnvironmentHud.alert();
+                acol = q >= 2 ? 0xFFFF5A5A : q == 1 ? 0xFFF5B83A : 0xFF6FE0A0;
+                an = q >= 2 ? "AIR DANGER" : q == 1 ? "AIR MOYEN" : "AIR OK";
+                av = Math.round(envNow.pressureKPa()) + " kPa";
+            }
+            float lx = cx - 93;
+            g.pose().pushPose(); g.pose().translate(lx - Gfx.spacedWidth(font, an, 0.7f, true) * k, sh - 21.5f, 0); g.pose().scale(k, k, 1);
+            Gfx.spaced(g, font, an, 0, 0, acol, 0.7f, true);
+            g.pose().popPose();
+            g.pose().pushPose(); g.pose().translate(lx - Gfx.width(font, av, true) * kv, sh - 16.6f, 0); g.pose().scale(kv, kv, 1);
+            Gfx.text(g, font, av, 0, 0, 0xFFE8EEF2, true);
             g.pose().popPose();
         }
         // --- textes le long des ailes (police vectorielle)
@@ -514,13 +541,6 @@ public final class VitalsHud implements LayeredDraw.Layer {
         g.pose().popPose();
         String ts = Math.round(t) + "°";
         Gfx.text(g, font, ts, cx - Gfx.width(font, ts, true) / 2f, sh - 38.6f, 0xFFFFFFFF, true);
-        if (fr.wecraft.rebirth.network.ClientEnvironment.current() != null && fr.wecraft.rebirth.network.ClientEnvironment.current().managed()) {
-            String al = "ALERTE " + fr.wecraft.rebirth.client.ClientBridge.alert.toUpperCase(Locale.ROOT);
-            float k = 0.5f, ay = sh - 31.5f - 2.3f - 1.2f - 1.6f - 2.4f - 6.4f - 1.6f;
-            g.pose().pushPose(); g.pose().translate(cx - Gfx.spacedWidth(font, al, 0.6f, true) * k / 2f + 4, ay + 1.3f, 0); g.pose().scale(k, k, 1);
-            Gfx.spaced(g, font, al, 0, 0, 0xFFE8EEF2, 0.6f, true);
-            g.pose().popPose();
-        }
         // --- sang et symptômes (texte seul, au-dessus de l'aile gauche ; la silhouette a été retirée)
         JsonArray parts = d == null ? null : d.getAsJsonArray("parts");
         if (survival && parts != null) {

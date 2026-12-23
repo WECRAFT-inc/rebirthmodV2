@@ -114,9 +114,9 @@ public final class Gfx {
         end(g);
     }
 
-    /** Contour d'un rectangle à deux coins coupés en diagonale (haut-droit, bas-gauche), en px. */
+    /** Contour d'un rectangle aux deux coins droits coupés en diagonale (haut-droit, bas-droit), en px. */
     static float[][] cut(float x, float y, float w, float h, float c) {
-        return new float[][]{{x, x + w - c, x + w, x + w, x + c, x}, {y, y, y + c, y + h, y + h, y + h - c}};
+        return new float[][]{{x, x + w - c, x + w, x + w, x + w - c, x}, {y, y, y + c, y + h - c, y + h, y + h}};
     }
 
     /** Rectangle biseauté (coins haut-droit et bas-gauche coupés), dégradé vertical, unités d'interface. */

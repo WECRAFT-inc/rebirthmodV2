@@ -107,6 +107,15 @@ public final class ClientChip {
         return new Clock(time, ph.name() + (ph.forced() ? " (imposé)" : ""), 0xFF000000 | ph.color(), shift, cycle, frac, duty);
     }
 
+    /** Pour le HUD : {phase courte, heure de session, couleur}. */
+    public static Object[] hudPhase() {
+        ChipData.Phase ph = ChipData.phase(ChipData.obj(data, "sched"), System.currentTimeMillis());
+        int m = (int) Math.floor(ph.minute());
+        String n = ph.name();
+        String shortName = n.startsWith("Quart de jour") ? "JOUR" : n.startsWith("Quart de nuit") ? "NUIT" : n.startsWith("Hors") ? "HORS JEU" : n.toUpperCase(java.util.Locale.ROOT);
+        return new Object[]{shortName, String.format("%02d:%02d", m / 60, m % 60), 0xFF000000 | ph.color()};
+    }
+
     static String fmt(int min) { return min >= 60 ? (min / 60) + " h " + String.format("%02d", min % 60) : min + " min"; }
 
     /* ------------------------------------------------------------ bande lumineuse au sol */
