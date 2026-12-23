@@ -227,11 +227,11 @@ public final class ClientWorldTest {
             case 862 -> mc.setScreen(new fr.wecraft.rebirth.client.security.HackScreen(net.minecraft.core.BlockPos.ZERO, com.google.gson.JsonParser.parseString(
                     "{\"seconds\":30,\"level\":2,\"seed\":7,\"title\":\"Coffre-fort\"}").getAsJsonObject()));
             case 865 -> { capture(mc, "27_hack"); mc.setScreen(null); }
-            case 866 -> mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 6, 0));
+            case 866 -> mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 7, 0));
             case 869 -> capture(mc, "28_menu_help");
-            case 870 -> mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 2, 2));
+            case 870 -> mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 3, 2));
             case 873 -> capture(mc, "29_menu_guide");
-            case 874 -> mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 5, 0));
+            case 874 -> mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 6, 0));
             case 877 -> capture(mc, "30_menu_settings");
             case 878 -> mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 0, 0));
             case 881 -> capture(mc, "31_menu_status");
@@ -239,7 +239,15 @@ public final class ClientWorldTest {
             case 885 -> capture(mc, "32_face");
             case 886 -> mc.setScreen(new fr.wecraft.rebirth.client.identity.FaceScreen(com.google.gson.JsonParser.parseString("{\"target\":\"" + mc.player.getUUID() + "\",\"name\":\"Victor Mare\",\"alias\":true,\"introduced\":true}").getAsJsonObject()));
             case 889 -> capture(mc, "32b_face_alias");
-            case 890 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
+            case 890 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc), 0));
+            case 893 -> capture(mc, "34_work_job");
+            case 894 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc), 1));
+            case 897 -> capture(mc, "35_work_offers");
+            case 898 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc), 2));
+            case 901 -> capture(mc, "36_work_service");
+            case 902 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc), 3));
+            case 905 -> capture(mc, "37_work_groups");
+            case 906 -> { mc.setScreen(null); if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
             case 960 -> capture(mc, "19_airlock_late");
             case 970 -> server.execute(() -> buildLightScene(server));
             case 1100 -> capture(mc, "20_rt_scene");
@@ -464,7 +472,7 @@ public final class ClientWorldTest {
             }
             double luminance = count == 0 ? 0 : sum / (double) count;
             boolean mustBeLit = !name.startsWith("2_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
-                    && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack") && !name.contains("visuals_off");
+                    && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack") && !name.contains("visuals_off") && !name.contains("work");
             if (mustBeLit && luminance < 25) {
                 lit = false;
                 if (soft) RebirthMod.LOGGER.warn("REBIRTH_VIEW {} encore sombre (luminosité {}), nouvel essai plus tard", name, Math.round(luminance));
@@ -506,5 +514,23 @@ public final class ClientWorldTest {
         }, "rebirth-hang-watch");
         t.setDaemon(true);
         t.start();
+    }
+
+    /** Données de démonstration de l'écran Travail (chef de soute avec une offre, une candidature et un groupe). */
+    static com.google.gson.JsonObject WORK_DEMO(Minecraft mc) {
+        String me = mc.player == null ? "00000000-0000-0000-0000-000000000001" : mc.player.getUUID().toString();
+        return com.google.gson.JsonParser.parseString(("{'chip':true,'staff':false,'link':true,"
+                + "'me':{'job':'Chef de soute','team':'jour','service':'Soute','category':'Équipage','level':5,'chief':true,'shift':'jour',"
+                + "'desc':'Organise la soute, tient l’inventaire et répartit les livraisons.','tags':['soute'],'hires':['Soute']},"
+                + "'chiefs':[],'mates':[{'n':'Lina Okafor','job':'Magasinier','on':true},{'n':'Tom Varga','job':'Magasinier','on':false}],"
+                + "'offers':[{'id':'O1','job':'Magasinier','service':'Soute','text':'Inventaire du quart de nuit, port de charges.','places':2,'byName':'Victor Mare','manage':true,'applied':false},"
+                + "{'id':'O2','job':'Cuisinier','service':'Agriculture et cuisine','text':'Service du mess, deux repas par session.','places':1,'byName':'Ada Lenz','manage':false,'applied':false}],"
+                + "'apps':[{'id':'C3','offer':'O1','job':'Magasinier','who':'x','name':'Noé Brun','text':'J’ai tenu un entrepôt sur Callisto.','status':'wait'}],"
+                + "'myApps':[],'jobs':['Chef de soute','Magasinier'],"
+                + "'staffList':[{'id':'a','n':'Lina Okafor','job':'Magasinier','service':'Soute','on':true},{'id':'b','n':'Tom Varga','job':'Magasinier','service':'Soute','on':false}],"
+                + "'groups':[{'id':'G1','name':'Coopérative de la Soute','sigle':'COOP','kind':'entreprise','color':6481650,'rank':'chef','caisse':120,"
+                + "'members':[{'uuid':'" + me + "','n':'Victor Mare','rank':'chef','on':true},{'uuid':'a','n':'Lina Okafor','rank':'adjoint','on':true},{'uuid':'b','n':'Tom Varga','rank':'membre','on':false}],"
+                + "'chat':[{'n':'','x':'Lina Okafor rejoint le groupe.'},{'n':'Lina Okafor','x':'Livraison de rations prévue au pont 3.'},{'n':'Victor Mare','x':'Parfait, je préviens le mess.'}]}],"
+                + "'invites':[{'id':'G2','name':'Club astronomie','sigle':'ASTRO'}],'near':[{'uuid':'c','name':'Noé Brun'}]}").replace('\'', '"')).getAsJsonObject();
     }
 }

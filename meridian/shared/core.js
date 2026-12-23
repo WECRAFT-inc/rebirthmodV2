@@ -1090,6 +1090,26 @@ export function mergeStructure(state, s, now = Date.now()) {
 
 /* Un joueur a saisi son nom à la connexion. */
 /* name : nom à bord choisi par le joueur. mcName : pseudo Minecraft, utilisé tant qu'aucun nom n'est choisi. */
+/* Changement de poste décidé en jeu (offre acceptée, mutation, renvoi, démission) d'après le fichier des métiers
+   du serveur : métier, niveau, étiquettes du métier, équipe de quart. */
+export function applyJobSet(state, m, now = Date.now()) {
+  const p = state.people[m.uuid];
+  if (!p) return { ok: false, error: "Personne inconnue de l'ordinateur de bord." };
+  const job = clean(m.job || "", 40), before = p.job || "";
+  p.job = job;
+  if (!p.admin) p.level = Math.max(0, Math.min(6, (m.level | 0) || (job ? 1 : 1)));
+  const tags = new Set(p.tags || []);
+  for (const t of (Array.isArray(m.untag) ? m.untag : [])) tags.delete(String(t).slice(0, 30));
+  for (const t of (Array.isArray(m.tags) ? m.tags : [])) tags.add(String(t).slice(0, 30));
+  p.tags = [...tags].slice(0, 30);
+  if (m.team === "jour" || m.team === "nuit") p.team = m.team;
+  else if (!job) p.team = "aucune";
+  if (!job && (p.role === before || !p.role)) p.role = "Non assigné";
+  else if (job && (!p.role || p.role === "Non assigné" || p.role === before)) p.role = job;
+  log(state, clean(m.by || "SYSTÈME", 40), job ? (before ? `mute ${p.name} : ${before} → ${job}.` : `embauche ${p.name} : ${job}.`) : `retire ${p.name} de son poste (${before || "aucun"}).`, "crew", now);
+  return { ok: true };
+}
+
 export function registerPlayer(state, { uuid, name, mcName }, now = Date.now()) {
   if (!uuid) return null;
   let p = state.people[uuid];

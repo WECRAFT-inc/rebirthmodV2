@@ -504,3 +504,12 @@ Le mod ajoute 91 blocs et une soixantaine d'objets, regroupés ici par système.
 - **Pièces éjectables** : /ejectable (pièce) ou /ejectable section (section d'anneau), double code d'officier, dérive puis destruction à 25 min.
 - **Caméra portative** : code à 5 caractères, flux sur la console (page Caméras) ou dans Mindows › Surveillance ; caméras fixes réservées à l'accréditation et aux postes Sécurité et Commandement.
 - **Console Meridian** et **A.T.L.A.S.** (journal, discussion, alertes).
+
+## Travail et groupes (en jeu)
+
+Fichier des métiers du serveur : `config/rebirth/metiers.json`, créé au premier démarrage à partir de la liste des postes (60 métiers). Pour chaque métier : catégorie, service, places, quart, description et permissions — `niveau` (niveau d'accès donné à l'embauche, 0 à 7), `etiquettes` (étiquettes de porte données), `chef` (dirige son service), `embauche` (services où ce chef embauche : `*` = tous, vide = le sien). Après une modification : `/rebirth metiers recharger`. Par défaut : capitaine, second et responsable RH embauchent partout, le commandant dans l'Armée, les « chefs » (et le médecin de bord, le RSG) dans leur service.
+
+Menu N › Travail (ou `/travail`) : mon métier, offres d'emploi (publiées par les chefs, candidature avec un mot), mon service (chefs : embaucher, muter, renvoyer). L'embauche est envoyée à l'ordinateur de bord (message `job.set`) qui change métier, niveau, étiquettes et équipe, et le note au journal de l'équipage ; il reste la seule source des postes. Liaison coupée : rien ne change.
+
+Groupes et entreprises : créés par n'importe quel joueur (5 maximum par personne), rangs chef / adjoint / membre, invitations aux personnes proches, discussion (`/groupe SIGLE message`), caisse commune. Tant que la monnaie n'existe pas, le staff alimente la caisse : `/rebirth groupe caisse SIGLE montant` (négatif pour retirer). Offres, candidatures et groupes sont sauvegardés avec le monde et dans l'export `config.dat`.
+
