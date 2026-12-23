@@ -544,7 +544,8 @@ public final class VitalsHud implements LayeredDraw.Layer {
                     nx[i] = x + (tip - (tip - (float) Math.cos(a)) * 0.42f) * r - r * 0.05f;
                 }
                 for (int i = 0; i < k - 1; i++) Gfx.quad(g, ox[i], oy[i], ox[i + 1], oy[i + 1], nx[i + 1], oy[i + 1], nx[i], oy[i], col, col, col, col);
-                Gfx.strokePx(g, ox, oy, false, Math.max(1f, 0.3f * S), col, col);
+                Gfx.strokePx(g, ox, oy, false, 0.6f, col, col);
+                Gfx.strokePx(g, nx, oy, false, 0.6f, col, col);   // bord intérieur adouci aussi
             }
             case "hors" -> {
                 for (int d = -1; d <= 1; d += 2)
