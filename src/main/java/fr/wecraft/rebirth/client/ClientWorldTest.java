@@ -464,7 +464,7 @@ public final class ClientWorldTest {
             }
             double luminance = count == 0 ? 0 : sum / (double) count;
             boolean mustBeLit = !name.startsWith("2_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
-                    && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack");
+                    && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack") && !name.contains("visuals_off");
             if (mustBeLit && luminance < 25) {
                 lit = false;
                 if (soft) RebirthMod.LOGGER.warn("REBIRTH_VIEW {} encore sombre (luminosité {}), nouvel essai plus tard", name, Math.round(luminance));

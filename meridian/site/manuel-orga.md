@@ -296,7 +296,7 @@ Le mod installe un pack de shaders **Rebirth** dans `shaderpacks/` : il se chois
 
 ### Interface
 
-Jauges Rebirth à droite de la barre d'outils (faim, O₂ de combinaison, batterie, lifepack, ergol, souffle, armure), barre d'expérience retirée, barre d'outils qui se cache seule. `/interface` : déplacer jauges et panneau d'environnement, revenir aux jauges classiques, garder les inventaires classiques. Inventaire, établi, coffres et infobulles sont aux couleurs du vaisseau. Dans le vide, les sons deviennent sourds et ne portent plus : on n'entend que ce qu'on touche.
+Jauges Rebirth à droite de la barre d'outils (faim, O₂ de combinaison, batterie, lifepack, ergol, souffle, armure), barre d'expérience retirée, barre d'outils toujours visible, chat remonté au-dessus du HUD. `/interface` : déplacer jauges et panneau d'environnement, revenir aux jauges classiques, garder les inventaires classiques. Inventaire, établi, coffres et infobulles sont aux couleurs du vaisseau. Dans le vide, les sons deviennent sourds et ne portent plus : on n'entend que ce qu'on touche.
 
 ### Systèmes de sécurité
 

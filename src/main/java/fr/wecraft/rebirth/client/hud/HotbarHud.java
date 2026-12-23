@@ -51,7 +51,7 @@ public final class HotbarHud implements LayeredDraw.Layer {
         Minecraft mc = Minecraft.getInstance();
         Player p = mc.player;
         if (!VitalsHud.enabled() || p == null || mc.options.hideGui || p.isSpectator()) return;
-        int sw = g.guiWidth(), sh = g.guiHeight(), cx = sw / 2, y = sh - 26;
+        int sw = g.guiWidth(), sh = g.guiHeight(), cx = sw / 2, y = sh - 27;   // cases de sh-26 à sh-8 : le carburant passe dessous
         float off = fr.wecraft.rebirth.client.RebirthHud.hotbarOffsetPublic(delta.getGameTimeDeltaPartialTick(false));
         g.pose().pushPose();
         g.pose().translate(0, off, 0);
