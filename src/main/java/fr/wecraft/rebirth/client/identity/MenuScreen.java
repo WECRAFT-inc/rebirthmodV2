@@ -23,7 +23,7 @@ import java.util.Locale;
  * et fiches), gestes, réglages, aide. La mise en page suit la hauteur réelle de l'écran.
  */
 public class MenuScreen extends MeridianPanel {
-    private enum Tab { STATUS("Mon état", ChipUi.Icon.CHIP), PRESENT("Présenter", ChipUi.Icon.USER), GUIDE("Guide", ChipUi.Icon.PIN),
+    private enum Tab { STATUS("Mon état", ChipUi.Icon.CHIP), PRESENT("Présenter", ChipUi.Icon.USER), WORK("Travail", ChipUi.Icon.PHONE), GUIDE("Guide", ChipUi.Icon.PIN),
         MANUAL("Manuel", ChipUi.Icon.CHAT), GESTURES("Gestes", ChipUi.Icon.USER), SETTINGS("Réglages", ChipUi.Icon.CLOCK), HELP("Aide", ChipUi.Icon.ALERT);
         final String label; final ChipUi.Icon icon;
         Tab(String l, ChipUi.Icon i) { label = l; icon = i; } }
@@ -78,7 +78,9 @@ public class MenuScreen extends MeridianPanel {
         // Rail des onglets
         int ry = top();
         for (Tab t : Tab.values()) {
-            addRenderableWidget(new MButton(px + 14, ry, RAIL, Math.min(20, rs() - 2), t.label, Style.TAB, () -> { tab = t; aliasMode = false; rebuildWidgets(); })).selected(tab == t);
+            addRenderableWidget(new MButton(px + 14, ry, RAIL, Math.min(20, rs() - 2), t.label, Style.TAB, () -> {
+                if (t == Tab.WORK) { ClientIdentity.send(ClientIdentity.act("work")); return; }   // écran Travail à part
+                tab = t; aliasMode = false; rebuildWidgets(); })).selected(tab == t);
             ry += rs();
         }
         int x = cx() + 8, w = cw() - 16, y = top() + 20;
@@ -218,7 +220,7 @@ public class MenuScreen extends MeridianPanel {
         identity(g);
         int x = cx() + 8, w = cw() - 16, y = top();
         card(g, cx(), y, cw(), contentH(), switch (tab) {
-            case STATUS -> "Mon état";
+            case STATUS, WORK -> "Mon état";
             case PRESENT -> aliasMode ? "Pseudonyme" : "Se présenter";
             case GUIDE -> "Guide · étape " + (step + 1) + " sur " + GUIDE.length;
             case MANUAL -> "Manuel";

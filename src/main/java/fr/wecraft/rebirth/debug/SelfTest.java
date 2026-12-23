@@ -127,6 +127,16 @@ public final class SelfTest {
     private DecompressionSelfTest decompressionTest;
     private NavSelfTest navTest;
 
+    /** Fichier des métiers : créé au démarrage depuis la liste des postes, chefs et niveaux présents. */
+    private static void checkJobs() {
+        var all = fr.wecraft.rebirth.work.Jobs.all();
+        var cap = fr.wecraft.rebirth.work.Jobs.byName("Capitaine");
+        var mag = fr.wecraft.rebirth.work.Jobs.byName("Magasinier");
+        if (all.size() < 50 || cap == null || !cap.chief() || cap.level() != 7 || mag == null || !fr.wecraft.rebirth.work.Jobs.byName("Chef de soute").canHire(mag.service()))
+            RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL metiers : {} métier(s), capitaine {}", all.size(), cap);
+        else RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK metiers {} ({})", all.size(), fr.wecraft.rebirth.work.Jobs.file());
+    }
+
     /** Sauvegarde hors monde : config.dat et joueurs.dat écrits et relisibles, avec des données Rebirth. */
     private static void checkBackup(net.minecraft.server.MinecraftServer srv) {
         try {
@@ -181,6 +191,7 @@ public final class SelfTest {
             if (navTest.tick()) {
                 navTest = null;
                 checkBackup(event.getServer());
+                checkJobs();
                 screenTest = new ScreenSelfTest(event.getServer().overworld());
             }
             return;

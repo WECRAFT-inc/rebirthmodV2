@@ -582,6 +582,7 @@ public final class Identity {
         JsonObject a;
         try { a = JsonParser.parseString(json).getAsJsonObject(); } catch (Exception e) { return; }
         String op = str(a, "a");
+        if (op.startsWith("work") || op.startsWith("grp.")) { fr.wecraft.rebirth.work.Work.onAction(p, a); return; }
         boolean staff = p.hasPermissions(2);
         String err = null;
         switch (op) {

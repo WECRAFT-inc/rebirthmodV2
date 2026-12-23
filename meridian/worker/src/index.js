@@ -284,6 +284,7 @@ export class Ship extends DurableObject {
       case "structure": C.mergeStructure(s, m, now); await this.changed({ access: true }); return { ok: true };
       case "telemetry": { const cmds = C.applyTelemetry(s, m, now); if (cmds && cmds.length) this.dispatch(cmds); await this.changed({ important: !!(cmds && cmds.length) }); return { ok: true }; }
       case "player.reset": { C.resetPerson(s, m.uuid, now); await this.changed({ access: true }); return { ok: true }; }
+      case "job.set": { const r = C.applyJobSet(s, m, now); if (r.ok) await this.changed({ access: true }); return r; }
       case "player.register": { const p = C.registerPlayer(s, m, now); await this.changed({ access: true }); return { ok: true, person: p && { id: p.id, level: p.level, role: p.role } }; }
       case "ack": this.outbox = this.outbox.filter(c => c.id !== m.id); if (m.ok === false) C.log(s, "SYSTÈME", `Le mod a refusé une commande : ${m.msg || "sans motif"}.`, "sys", now); this.saveSoon(); return { ok: true };
       case "door.check": { const d = s.doors[m.door], p = s.people[m.uuid]; const r = C.canOpenDoor(s, p, d); if (m.log !== false && d) C.log(s, p ? p.name : "Inconnu", `${r.ok ? "ouvre" : "se voit refuser"} ${d.name} (${r.why}).`, "badge", now); this.broadcast(); return { type: "door.decision", reqId: m.reqId, allow: r.ok, why: r.why }; }
