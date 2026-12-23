@@ -612,6 +612,15 @@ public final class Identity {
                     }
                 }
                 o.addProperty("alias", aliased);
+                // déjà présenté à cette personne (sous un nom ou un autre, accepté ou en attente) : plus de « Me présenter »
+                boolean intro = aliased;
+                if (!intro) {
+                    Map<String, String> tk = IdentityData.get(p.server).known.getOrDefault(t.getUUID(), Map.of());
+                    Chip mine = worn(p);
+                    intro = tk.containsKey("face:" + p.getUUID()) || (mine != null && tk.containsKey("id:" + mine.owner()));
+                }
+                if (!intro) for (Offer of : OFFERS.getOrDefault(t.getUUID(), List.of())) if (of.from().equals(p.getUUID())) { intro = true; break; }
+                o.addProperty("introduced", intro);
                 PacketDistributor.sendToPlayer(p, new IdPayloads.Panel("face", o.toString()));
                 return;
             }

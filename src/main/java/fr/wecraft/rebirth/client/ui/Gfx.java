@@ -114,6 +114,28 @@ public final class Gfx {
         end(g);
     }
 
+    /** Contour d'un rectangle à deux coins coupés en diagonale (haut-droit, bas-gauche), en px. */
+    static float[][] cut(float x, float y, float w, float h, float c) {
+        return new float[][]{{x, x + w - c, x + w, x + w, x + c, x}, {y, y, y + c, y + h, y + h, y + h - c}};
+    }
+
+    /** Rectangle biseauté (coins haut-droit et bas-gauche coupés), dégradé vertical, unités d'interface. */
+    public static void cutRect(GuiGraphics g, float x, float y, float w, float h, float c, int top, int bottom) {
+        float s = begin(g);
+        float[][] p = cut(x * s, y * s, w * s, h * s, c * s);
+        int[] cols = new int[6];
+        for (int i = 0; i < 6; i++) cols[i] = mix(top, bottom, (p[1][i] - y * s) / Math.max(1, h * s));
+        poly(g, p[0], p[1], cols);
+        end(g);
+    }
+
+    public static void cutStroke(GuiGraphics g, float x, float y, float w, float h, float c, float px, int col) {
+        float s = begin(g);
+        float[][] p = cut(x * s, y * s, w * s, h * s, c * s);
+        strokePx(g, p[0], p[1], true, px, col, col);
+        end(g);
+    }
+
     /** Contour arrondi d'épaisseur px (en pixels réels), bords adoucis des deux côtés. */
     public static void roundStroke(GuiGraphics g, float x, float y, float w, float h, float r, float px, int col) {
         float s = begin(g);

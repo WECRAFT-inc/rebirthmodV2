@@ -59,7 +59,7 @@ public final class ContainerStyle {
         // en-tête : titre et remplissage du sac
         String head = s instanceof InventoryScreen ? "INVENTAIRE" : s.getTitle().getString().toUpperCase(java.util.Locale.ROOT);
         spaced(g, font, head, x + 2, y - 12, LABEL);
-        g.fill(x, y - 2, x + w, y - 1, CY_SOFT);
+        fr.wecraft.rebirth.client.ui.Gfx.line(g, x, y - 2, x + w, y - 2, Math.max(1f, fr.wecraft.rebirth.client.ui.Gfx.scale() * 0.4f), 0xB05FD6E6, 0x005FD6E6);
         // emplacements
         Slot hot = null, main = null;
         for (Slot sl : s.getMenu().slots) {
@@ -111,6 +111,7 @@ public final class ContainerStyle {
     public static void onForeground(ContainerScreenEvent.Render.Foreground e) {
         AbstractContainerScreen<?> s = e.getContainerScreen();
         var pl = Minecraft.getInstance().player;
+        if (true) return;   // compteur « x / 36 » retiré (demande de l'utilisateur)
         if (!enabled() || !styled(s) || pl == null || s instanceof InventoryScreen) return;
         int used = 0;
         for (var st : pl.getInventory().items) if (!st.isEmpty()) used++;
@@ -121,8 +122,11 @@ public final class ContainerStyle {
 
     /** Fond nuit translucide à crochets cyan aux coins (style des écrans de bord). */
     public static void panel(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x - 4, y - 16, x + w + 4, y + h + 4, BG);
-        brackets(g, x - 4, y - 16, w + 8, h + 20, 9, CY);
+        float px = Math.max(1f, fr.wecraft.rebirth.client.ui.Gfx.scale() * 0.4f);
+        fr.wecraft.rebirth.client.ui.Gfx.glow(g, x - 5, y - 17, w + 10, h + 22, 7, 0x205FD6E6, 7);
+        fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, x - 5, y - 17, w + 10, h + 22, 7, 0x880C1720, 0xA0050A0E);
+        fr.wecraft.rebirth.client.ui.Gfx.roundStroke(g, x - 5, y - 17, w + 10, h + 22, 7, px, 0x605FD6E6);
+        fr.wecraft.rebirth.client.ui.Hud.brackets(g, x - 8, y - 20, w + 16, h + 28, 11, CY);
     }
 
     static void brackets(GuiGraphics g, int x, int y, int w, int h, int l, int c) {
@@ -134,20 +138,19 @@ public final class ContainerStyle {
 
     static void small(GuiGraphics g, net.minecraft.client.gui.Font f, String s, int x, int y) {
         g.pose().pushPose(); g.pose().translate(x, y, 0); g.pose().scale(0.6f, 0.6f, 1);
-        g.drawString(f, s, 0, 0, LABEL, false);
+        fr.wecraft.rebirth.client.ui.Gfx.text(g, f, s, 0, 0, LABEL, true);
         g.pose().popPose();
     }
 
     static void spaced(GuiGraphics g, net.minecraft.client.gui.Font f, String s, int x, int y, int c) {
         int cx = x;
-        for (char ch : s.toCharArray()) { String t = String.valueOf(ch); g.drawString(f, t, cx, y, c, false); cx += f.width(t) + 1; }
+        fr.wecraft.rebirth.client.ui.Hud.title(g, f, s, x, y, c);
     }
 
     static void cell(GuiGraphics g, int x, int y, boolean big) {
         int s = 18;
-        if (big) { x -= 4; y -= 4; s = 26; }
-        g.fill(x, y, x + s, y + s, CELL);
-        g.renderOutline(x, y, s, s, big ? CY : 0x5062E6F2);
+        if (big) { x -= 3; y -= 3; s = 24; }
+        fr.wecraft.rebirth.client.ui.Hud.cell(g, x, y, s, big);
     }
 
     static void arrow(GuiGraphics g, int x, int y) {
