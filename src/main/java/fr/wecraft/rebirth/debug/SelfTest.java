@@ -132,7 +132,7 @@ public final class SelfTest {
         var all = fr.wecraft.rebirth.work.Jobs.all();
         var cap = fr.wecraft.rebirth.work.Jobs.byName("Capitaine");
         var mag = fr.wecraft.rebirth.work.Jobs.byName("Magasinier");
-        if (all.size() < 50 || cap == null || !cap.chief() || cap.level() != 7 || mag == null || !fr.wecraft.rebirth.work.Jobs.byName("Chef de soute").canHire(mag.service()))
+        if (all.size() < 50 || cap == null || !cap.chief() || cap.level() != 7 || mag == null || mag.rh() || !fr.wecraft.rebirth.work.Jobs.byName("Responsable RH et accès").rh())
             RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL metiers : {} métier(s), capitaine {}", all.size(), cap);
         else RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK metiers {} ({})", all.size(), fr.wecraft.rebirth.work.Jobs.file());
     }

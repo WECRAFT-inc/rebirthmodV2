@@ -26,15 +26,15 @@ import java.util.*;
  * <ul>
  *   <li>{@code niveau} : niveau d'accès donné à l'embauche (0 à 7, comme dans la console) ;</li>
  *   <li>{@code etiquettes} : étiquettes données à l'embauche (les règles de porte « étiquette » s'en servent) ;</li>
- *   <li>{@code chef} : la personne dirige son service (offres d'emploi, embauche, mutation, renvoi) ;</li>
- *   <li>{@code embauche} : services où ce chef peut embaucher (« * » = tous, vide = le sien).</li>
+ *   <li>{@code chef} : la personne dirige son service (affiché dans « Mon métier ») ;</li>
+ *   <li>{@code rh} : ressources humaines du vaisseau : publie les offres (postes et missions) et embauche.</li>
  * </ul>
  */
 public final class Jobs {
     private Jobs() {}
 
     public record Job(String name, String category, String service, int places, String shift, String description,
-                      int level, List<String> tags, boolean chief, List<String> hires) {
+                      int level, List<String> tags, boolean chief, List<String> hires, boolean rh) {
         /** Ce chef peut-il embaucher dans ce service ? */
         public boolean canHire(String svc) {
             if (!chief) return false;
@@ -110,7 +110,8 @@ public final class Jobs {
         JsonObject perm = o.has("permissions") ? o.getAsJsonObject("permissions") : new JsonObject();
         return new Job(str(o, "nom"), str(o, "categorie"), str(o, "service"), o.has("places") ? o.get("places").getAsInt() : 1,
                 str(o, "quart"), str(o, "description"), perm.has("niveau") ? Math.max(0, Math.min(7, perm.get("niveau").getAsInt())) : 1,
-                list(perm, "etiquettes"), perm.has("chef") && perm.get("chef").getAsBoolean(), list(perm, "embauche"));
+                list(perm, "etiquettes"), perm.has("chef") && perm.get("chef").getAsBoolean(), list(perm, "embauche"),
+                perm.has("rh") ? perm.get("rh").getAsBoolean() : list(perm, "embauche").contains("*"));
     }
 
     private static String str(JsonObject o, String k) { return o.has(k) && !o.get(k).isJsonNull() ? o.get(k).getAsString() : ""; }
@@ -148,9 +149,7 @@ public final class Jobs {
                 perm.addProperty("niveau", level);
                 perm.add("etiquettes", tags(n));
                 perm.addProperty("chef", chief);
-                JsonArray h = new JsonArray();
-                hires.forEach(h::add);
-                perm.add("embauche", h);
+                perm.addProperty("rh", hires.contains("*"));
                 JsonObject o = new JsonObject();
                 o.addProperty("nom", name); o.addProperty("categorie", cat); o.addProperty("service", svc);
                 o.addProperty("places", places); o.addProperty("quart", shift); o.addProperty("description", desc);
@@ -162,7 +161,7 @@ public final class Jobs {
         }
         JsonObject root = new JsonObject();
         root.addProperty("_aide", "Métiers du serveur. permissions.niveau = niveau d'accès donné à l'embauche (0-7) ; etiquettes = étiquettes de porte données ; "
-                + "chef = dirige son service (offres, embauche, mutation, renvoi) ; embauche = services où il peut embaucher (\"*\" = tous, vide = le sien). "
+                + "chef = dirige son service (affiché aux collègues) ; rh = ressources humaines : publie les offres (postes et missions) et embauche. "
                 + "Après modification : /rebirth metiers recharger.");
         root.add("metiers", metiers);
         return root;

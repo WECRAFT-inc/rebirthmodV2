@@ -239,13 +239,13 @@ public final class ClientWorldTest {
             case 885 -> capture(mc, "32_face");
             case 886 -> mc.setScreen(new fr.wecraft.rebirth.client.identity.FaceScreen(com.google.gson.JsonParser.parseString("{\"target\":\"" + mc.player.getUUID() + "\",\"name\":\"Victor Mare\",\"alias\":true,\"introduced\":true}").getAsJsonObject()));
             case 889 -> capture(mc, "32b_face_alias");
-            case 890 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc), 0));
+            case 890 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc, false), 0));
             case 893 -> capture(mc, "34_work_job");
-            case 894 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc), 1));
+            case 894 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc, true), 1));
             case 897 -> capture(mc, "35_work_offers");
-            case 898 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc), 2));
-            case 901 -> capture(mc, "36_work_service");
-            case 902 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc), 3));
+            case 898 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc, false), 1));
+            case 901 -> capture(mc, "36_work_offers_player");
+            case 902 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc, false), 2));
             case 905 -> capture(mc, "37_work_groups");
             case 906 -> { mc.setScreen(null); if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
             case 960 -> capture(mc, "19_airlock_late");
@@ -516,21 +516,23 @@ public final class ClientWorldTest {
         t.start();
     }
 
-    /** Données de démonstration de l'écran Travail (chef de soute avec une offre, une candidature et un groupe). */
-    static com.google.gson.JsonObject WORK_DEMO(Minecraft mc) {
+    /** Données de démonstration de l'écran Travail (rh : vue des RH avec candidatures). */
+    static com.google.gson.JsonObject WORK_DEMO(Minecraft mc, boolean rh) {
         String me = mc.player == null ? "00000000-0000-0000-0000-000000000001" : mc.player.getUUID().toString();
-        return com.google.gson.JsonParser.parseString(("{'chip':true,'staff':false,'link':true,"
-                + "'me':{'job':'Chef de soute','team':'jour','service':'Soute','category':'Équipage','level':5,'chief':true,'shift':'jour',"
-                + "'desc':'Organise la soute, tient l’inventaire et répartit les livraisons.','tags':['soute'],'hires':['Soute']},"
+        String cands = rh ? ",'cands':[{'id':'C3','offer':'O1','job':'Magasinier','who':'x','name':'Noé Brun','text':'J’ai tenu un entrepôt sur Callisto.','status':'wait'}]" : "";
+        String cands2 = rh ? ",'cands':[]" : "";
+        return com.google.gson.JsonParser.parseString(("{'chip':true,'staff':false,'link':true,'rh':" + rh + ","
+                + "'me':{'job':'Chef de soute','team':'jour','service':'Soute','category':'Équipage','level':5,'chief':true,'rh':false,'shift':'jour',"
+                + "'desc':'Organise la soute, tient l’inventaire et répartit les livraisons.','tags':['soute']},"
                 + "'chiefs':[],'mates':[{'n':'Lina Okafor','job':'Magasinier','on':true},{'n':'Tom Varga','job':'Magasinier','on':false}],"
-                + "'offers':[{'id':'O1','job':'Magasinier','service':'Soute','text':'Inventaire du quart de nuit, port de charges.','places':2,'byName':'Victor Mare','manage':true,'applied':false},"
-                + "{'id':'O2','job':'Cuisinier','service':'Agriculture et cuisine','text':'Service du mess, deux repas par session.','places':1,'byName':'Ada Lenz','manage':false,'applied':false}],"
-                + "'apps':[{'id':'C3','offer':'O1','job':'Magasinier','who':'x','name':'Noé Brun','text':'J’ai tenu un entrepôt sur Callisto.','status':'wait'}],"
-                + "'myApps':[],'jobs':['Chef de soute','Magasinier'],"
-                + "'staffList':[{'id':'a','n':'Lina Okafor','job':'Magasinier','service':'Soute','on':true},{'id':'b','n':'Tom Varga','job':'Magasinier','service':'Soute','on':false}],"
+                + "'offers':[{'id':'O1','kind':'poste','job':'Magasinier','service':'Soute','text':'Inventaire du quart de nuit, port de charges.','places':2,'applied':" + !rh + cands + "},"
+                + "{'id':'O2','kind':'mission','job':'Réparer l’antenne du pont 4','service':'Mission','text':'Sortie EVA à deux, combinaison fournie.','places':2,'applied':false" + cands2 + "},"
+                + "{'id':'O3','kind':'poste','job':'Cuisinier','service':'Agriculture et cuisine','text':'Service du mess, deux repas par session.','places':1,'applied':false" + cands2 + "}],"
+                + "'myApps':" + (rh ? "[]" : "[{'id':'C3','job':'Magasinier','status':'wait'}]") + (rh ? ",'jobs':['Capitaine','Magasinier','Cuisinier']" : "") + ","
                 + "'groups':[{'id':'G1','name':'Coopérative de la Soute','sigle':'COOP','kind':'entreprise','color':6481650,'rank':'chef','caisse':120,"
                 + "'members':[{'uuid':'" + me + "','n':'Victor Mare','rank':'chef','on':true},{'uuid':'a','n':'Lina Okafor','rank':'adjoint','on':true},{'uuid':'b','n':'Tom Varga','rank':'membre','on':false}],"
-                + "'chat':[{'n':'','x':'Lina Okafor rejoint le groupe.'},{'n':'Lina Okafor','x':'Livraison de rations prévue au pont 3.'},{'n':'Victor Mare','x':'Parfait, je préviens le mess.'}]}],"
-                + "'invites':[{'id':'G2','name':'Club astronomie','sigle':'ASTRO'}],'near':[{'uuid':'c','name':'Noé Brun'}]}").replace('\'', '"')).getAsJsonObject();
+                + "'chat':[{'n':'','x':'Lina Okafor rejoint le groupe.'},{'n':'Lina Okafor','x':'Livraison de rations prévue au pont 3.'},{'n':'Victor Mare','x':'Parfait, je préviens le mess.'}]},"
+                + "{'id':'G3','name':'Club astronomie','sigle':'ASTRO','kind':'groupe','color':11046399,'rank':'membre','caisse':0,'members':[{'uuid':'" + me + "','n':'Victor Mare','rank':'membre','on':true}],'chat':[]}],"
+                + "'invites':[{'id':'G2','name':'Chorale du Meridian','sigle':'CHOR'}],'near':[{'uuid':'c','name':'Noé Brun'}]}").replace('\'', '"')).getAsJsonObject();
     }
 }
