@@ -101,7 +101,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
      */
     static Path wing(float cx, float sh, float s, int dir) {
         Path p = new Path();
-        float xo = 158, x1 = 120, x2 = 97, xi = 30, yLow = 14.5f, yHigh = 29.5f;
+        float xo = 150, x1 = 113, x2 = 92, xi = 18.5f, yLow = 14.5f, yHigh = 29.5f;
         for (float x = xo; x > x1; x -= 2) p.add((cx + dir * x) * s, (sh - yLow) * s);
         for (int i = 0; i <= 24; i++) {
             float t = i / 24f, e = (1 - (float) Math.cos(Math.PI * t)) / 2;
@@ -390,6 +390,20 @@ public final class VitalsHud implements LayeredDraw.Layer {
         }
     }
 
+    /** Libellé + valeur, ancré contre x (side -1 : texte à gauche de x ; +1 : à droite). */
+    static void label(GuiGraphics g, Font f, String key, int kc, String val, float x, float y, int side) {
+        float k = 0.78f, kw = Gfx.spacedWidth(f, key, 0.8f, true) * k, vw = Gfx.width(f, val, true) * k, w = kw + 3.5f + vw;
+        float x0 = side < 0 ? x - w : x;
+        g.pose().pushPose(); g.pose().translate(x0, y, 0); g.pose().scale(k, k, 1);
+        Gfx.spaced(g, f, key, 0.6f, 0.6f, 0x90000000, 0.8f, true);
+        Gfx.spaced(g, f, key, 0, 0, kc, 0.8f, true);
+        g.pose().popPose();
+        g.pose().pushPose(); g.pose().translate(x0 + kw + 3.5f, y, 0); g.pose().scale(k, k, 1);
+        Gfx.text(g, f, val, 0.6f, 0.6f, 0x90000000, true);
+        Gfx.text(g, f, val, 0, 0, 0xFFFFFFFF, true);
+        g.pose().popPose();
+    }
+
     @Override
     public void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
@@ -437,37 +451,51 @@ public final class VitalsHud implements LayeredDraw.Layer {
             Gfx.strokePx(g, new float[]{X - wb + 2.5f * s, X + wb - 2.5f * s}, new float[]{y1 - 0.9f * s, y1 - 0.9f * s}, false, Math.max(1f, 0.9f * s), tc, tc);
         }
         g.pose().popPose();
-        // --- carburant : fil fin sous la barre d'outils (sous les cases), valeur au bout
+        // --- carburant : bandeau trapézoïdal (grande base en haut) sous la barre d'outils, texte dedans
         ItemStack jp = Jetpack.stack(p);
         double ff = jp.isEmpty() ? -1 : JetpackItem.fuel(jp) / JetpackItem.CAPACITY;
         if (ff >= 0) {
-            float x0 = cx - 91, w = 150, y0 = sh - 2.8f, h = 1.6f;
-            Gfx.para(g, x0, y0, w, h, 0, 0x90050A0E, 0x90050A0E);
-            int fc = ff < 0.15 && (tick / 8) % 2 == 0 ? 0xFFFFFFFF : FUEL;
-            Gfx.para(g, x0, y0, (float) (w * Math.max(0, Math.min(1, ff))), h, 0, fc, shade(fc, 0.85f));
-            String fs = Math.round(ff * 100) + "%";
-            float k = 0.55f;
-            g.pose().pushPose(); g.pose().translate(x0 + w + 3, sh - 4.2f, 0); g.pose().scale(k, k, 1);
-            Gfx.text(g, font, "CARB. " + fs, 0, 0, 0xFFF4C79A, true);
+            float y0 = sh - 6.2f, h = 5.4f, x0 = cx - 90, x1 = cx + 90, k = h * SLOPE;
+            float S = Gfx.begin(g);
+            float[] ys = {y0 * S, y0 * S, (y0 + h) * S, (y0 + h) * S};
+            Gfx.poly(g, new float[]{x0 * S, x1 * S, (x1 - k) * S, (x0 + k) * S}, ys, new int[]{0xD0262E35, 0xD0262E35, 0xD01A2026, 0xD01A2026});
+            double fr = Math.max(0, Math.min(1, ff));
+            if (fr > 0) {
+                float xe = x0 + (x1 - x0) * (float) fr;
+                float xeb = Math.min(xe, x1 - k);   // bas : ne déborde pas du flanc droit
+                int fc = ff < 0.15 && (tick / 8) % 2 == 0 ? 0xFFFFFFFF : FUEL;
+                Gfx.poly(g, new float[]{x0 * S, xe * S, Math.max(x0 + k, xeb) * S, (x0 + k) * S}, ys, new int[]{Gfx.mix(fc, 0xFFFFFFFF, 0.15f), Gfx.mix(fc, 0xFFFFFFFF, 0.15f), shade(fc, 0.85f), shade(fc, 0.85f)});
+            }
+            Gfx.end(g);
+            String fs = "carburant : " + Math.round(ff * 100) + "%";
+            float kk = 0.52f;
+            g.pose().pushPose();
+            g.pose().translate(cx - Gfx.width(font, fs, true) * kk / 2f, y0 + 0.5f, 0);
+            g.pose().scale(kk, kk, 1);
+            Gfx.text(g, font, fs, 0.8f, 0.8f, 0x90000000, true);
+            Gfx.text(g, font, fs, 0, 0, 0xFFFFFFFF, true);
             g.pose().popPose();
         }
         // --- textes le long des ailes (police vectorielle)
         g.pose().pushPose();
         g.pose().scale(1 / s, 1 / s, 1);
+        g.pose().popPose();
         if (survival) {
-            float low = 17 * s, top = L.len() * 0.44f, dn = 4.6f * s / 2 + 1.2f * s + 4.6f * s, up = -4.6f * s / 2 - 1.2f * s - 1.6f * s - 2.4f * s - 5.4f * s;
-            curved(g, font, "VIE", 0xFFFF8A92, hpTxt, L, low, dn, 1, s);
-            curved(g, font, "ARMURE", 0xFFB9D8FF, Integer.toString(armor), L, top, up, 1, s);
-            curved(g, font, o2Key, 0xFF9BE3F5, o2Txt, R, low, dn, -1, s);
-            curved(g, font, "FAIM", 0xFFF0C470, Integer.toString(food), R, top, up, -1, s);
+            // libellés droits sur le palier bas (plat), calés contre le début de la montée : jamais sur les barres
+            float xr = 114, yUp = sh - 14.5f - 2.3f - 1.2f - 1.6f - 2.4f - 1.6f - 6.2f, yDn = sh - 14.5f + 2.3f + 1.2f + 1.4f;
+            label(g, font, "VIE", 0xFFFF8A92, hpTxt, cx - xr, yDn, -1);
+            label(g, font, "ARMURE", 0xFFB9D8FF, Integer.toString(armor), cx - xr, yUp, -1);
+            label(g, font, o2Key, 0xFF9BE3F5, o2Txt, cx + xr, yDn, 1);
+            label(g, font, "FAIM", 0xFFF0C470, Integer.toString(food), cx + xr, yUp, 1);
         }
+        g.pose().pushPose();
         g.pose().popPose();
         String ts = Math.round(t) + "°";
         Gfx.text(g, font, ts, cx - Gfx.width(font, ts, true) / 2f, sh - 37.2f, 0xFFFFFFFF, true);
         // --- silhouette des blessures, sang, symptômes
         JsonArray parts = d == null ? null : d.getAsJsonArray("parts");
         if (survival && parts != null) {
-            int bx = (int) (cx - 172), by = (int) (sh - 34);
+            int bx = (int) (cx - 164), by = (int) (sh - 40);
             ClientHealth.drawBody(g, bx, by, 1, parts, -1, tick);
             double blood = d.get("blood").getAsDouble() / 5000.0;
             if (blood < 0.95) { g.fill(bx - 1, by + 18, bx + 9, by + 19, 0xAA0A1418); g.fill(bx - 1, by + 18, bx - 1 + (int) (10 * blood), by + 19, blood > 0.7 ? 0xFFB01E30 : (tick / 6) % 2 == 0 ? 0xFFFF3040 : 0xFF701020); }
