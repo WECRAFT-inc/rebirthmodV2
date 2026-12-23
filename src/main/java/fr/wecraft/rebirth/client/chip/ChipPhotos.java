@@ -211,6 +211,7 @@ public final class ChipPhotos {
             zoom = Math.max(1, Math.min(6, zoom * (e.getScrollDeltaY() > 0 ? 1.15f : 1 / 1.15f)));
             e.setCanceled(true);
         });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderHandEvent e) -> { if (shooting) e.setCanceled(true); });
         NeoForge.EVENT_BUS.addListener((ViewportEvent.ComputeFov e) -> { if (shooting && e.usedConfiguredFov()) e.setFOV(e.getFOV() / zoom); });
         // La photo est prise juste après le rendu du monde : ni main, ni interface dessus.
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent e) -> {

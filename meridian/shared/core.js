@@ -119,6 +119,9 @@ export const PC_APPS = {
   demineur: { name: "Démineur spatial", desc: "Déminez la ceinture d’astéroïdes." },
   serpent: { name: "Serpent orbital", desc: "Le classique, en apesanteur." },
   cameras: { name: "Surveillance", desc: "Caméras du bord (accréditation et poste requis) et caméras portatives avec leur code." },
+  horloge: { name: "Horloge et quarts", desc: "L’heure de bord, la phase en cours, les suivantes et votre quart." },
+  annuaire: { name: "Annuaire", desc: "Qui fait quoi à bord : recherche par nom, métier ou service (accès à la page Équipage requis)." },
+  calculette: { name: "Calculette", desc: "Quatre opérations, pourcentages, et le ticket de vos calculs." },
   blochub: { name: "BlocHub", desc: "", hidden: true }
 };
 export const KB_CATS = { note: "Note", recherche: "Recherche", pathologie: "Pathologie", procedure: "Procédure technique", rapport: "Rapport" };

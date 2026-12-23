@@ -273,17 +273,17 @@ public final class ClientWorldTest {
             case 960 -> { mc.setScreen(null); fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(0); }
             case 962 -> { fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(1); }
             case 964 -> { capture(mc, "54_viewfinder"); fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(2); }
-            case 965 -> chipShot(mc, "GALLERY");
-            case 970 -> {
+            case 967 -> chipShot(mc, "GALLERY");
+            case 984 -> {
                 capture(mc, "55_gallery");
                 int n = fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(3);
                 if (n > 0) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK photo {}", n); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL photo non prise");
                 fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(4); mc.setScreen(null);
             }
-            case 973 -> { capture(mc, "56_overlay"); fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(5); }
-            case 975 -> { mc.setScreen(null); if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
-            case 978 -> capture(mc, "19_airlock_late");
-            case 980 -> server.execute(() -> buildLightScene(server));
+            case 996 -> { capture(mc, "56_overlay"); fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(5); }
+            case 998 -> { mc.setScreen(null); if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
+            case 1001 -> capture(mc, "19_airlock_late");
+            case 1003 -> server.execute(() -> buildLightScene(server));
             case 1100 -> capture(mc, "20_rt_scene");
             case 1110 -> { hangWatch(); mc.stop(); }
             default -> {}

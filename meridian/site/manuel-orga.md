@@ -201,6 +201,8 @@ Toutes les réparations se font à la trousse à outils, accroupi + clic, et con
 | Brèche (déclenchée par l'admin sur une pièce) | Paroi arrachée, décompression | L'épaisseur du mur donnant sur le vide disparaît, pièce vidée | Reboucher avec des blocs, ou accroupi + clic sur le bord : plaque de colmatage, 1 lot |
 | Fuite de carburant | Léger sifflement près d'une cuve de matière noire | La cuve perd 0,5 % par minute | Accroupi + clic sur la cuve, 1 lot |
 | Fuite de conduite | Gaz qui s'échappe d'un tuyau (cuves posées à la main) | Le réseau se vide dans la pièce (H₂, CH₄, NH₃ : danger) | Accroupi + clic, 1 lot |
+| Ventilation en panne (une pièce) | Bouche qui fume et claque | Toutes les bouches de la pièce restent fermées, le CO₂ des occupants monte | Accroupi + clic sur la bouche, 1 lot |
+| Ventilation encrassée (une pièce) | Bouche qui souffle un air gris | L'O₂ devient peu à peu du CO₂ : gênant en 2 min, dangereux en 5 | Accroupi + clic sur la bouche, 1 lot |
 | Panneau extérieur : anneau | Avarie EVA | La gravité des pièces voisines vacille | EVA : clic ouvre le panneau, accroupi + clic répare, 2 lots |
 | Panneau extérieur : moteur | Avarie EVA | Saut impossible | Idem, 2 lots |
 | Panneau extérieur : structure | Avarie EVA | Nouvelles fissures autour toutes les quelques minutes | Idem, 2 lots |
@@ -266,7 +268,7 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 - **Puce d'identité** : portée dans son emplacement dédié (à côté du personnage), elle passe avant celles du sac. Une puce ramassée donne l'identité de son propriétaire aux yeux du vaisseau.
 - **Se présenter** : personne ne connaît votre nom tant que vous ne vous êtes pas présenté (accroupi + clic droit main vide sur la personne : menu d'identité, ou menu N). Le même menu permet de demander son identité et de lui donner un surnom ; « révéler ma véritable identité » n'apparaît qu'après une présentation sous pseudonyme. Au-dessus des têtes : le nom connu, sinon « Inconnu ».
 - **Menu N (refonte du 22/12)** : onglets Mon état (poste, grade, accès, santé, puces à porter), Présenter, Guide (8 étapes illustrées pour débuter, chacune liée à sa fiche), Manuel (recherche dans les fiches), Gestes, Réglages (jauges, inventaires, écran de puce, effets visuels, planètes, astéroïdes, volume des alarmes, touches) et Aide (écrire au staff).
-- **Interface de puce** : P = surimpression (horloge, quart, appels, GPS), O = commandes (appels, contacts, GPS, canaux, caméras détournées).
+- **Puce** : P = surimpression (horloge, quart, air, appels, GPS, canaux), O = accueil à widgets et applis : Appels, Messages, Contacts, GPS, Canaux, Alertes, Fil, Photo, Galerie, Musique, Banque, Store, Calculette, Caméras (si un flux est détourné), Réglages. Voir « Puce et applis ».
 - **Menu N** : carte d'identité (visage, puce portée et son état), puis quatre onglets : se présenter (à la personne visée, à tous, sous pseudonyme, vraie identité), puces sur soi, gestes, aide (demande au staff).
 
 ### Uniformes, grades et gestes
@@ -296,7 +298,7 @@ Le mod installe un pack de shaders **Rebirth** dans `shaderpacks/` : il se chois
 
 ### Interface
 
-Jauges Rebirth à droite de la barre d'outils (faim, O₂ de combinaison, batterie, lifepack, ergol, souffle, armure), barre d'expérience retirée, barre d'outils toujours visible, chat remonté au-dessus du HUD. `/interface` : déplacer jauges et panneau d'environnement, revenir aux jauges classiques, garder les inventaires classiques. Inventaire, établi, coffres et infobulles sont aux couleurs du vaisseau. Dans le vide, les sons deviennent sourds et ne portent plus : on n'entend que ce qu'on touche.
+Jauges Rebirth à droite de la barre d'outils (faim, O₂ de combinaison, batterie, lifepack, ergol, souffle, armure), barre d'expérience retirée, barre d'outils toujours visible, messages en widget à gauche du HUD (T : historique et saisie ; / : invite de commande séparé, Maj + Entrée pour le garder ouvert). `/interface` : déplacer jauges et panneau d'environnement, revenir aux jauges classiques, garder les inventaires classiques. Inventaire, établi, coffres et infobulles sont aux couleurs du vaisseau. Dans le vide, les sons deviennent sourds et ne portent plus : on n'entend que ce qu'on touche.
 
 ### Systèmes de sécurité
 
@@ -511,4 +513,38 @@ Fichier des métiers du serveur : `config/rebirth/metiers.json`, créé au premi
 
 Menu N › Travail (ou `/travail`) : mon métier ; offres — postes (un métier du fichier) et missions (une tâche ponctuelle) publiés par les RH, auxquels on candidate avec un mot ; les RH voient les candidatures sous chaque offre et embauchent (poste) ou retiennent (mission). L'embauche est envoyée à l'ordinateur de bord (message `job.set`) qui change métier, niveau, étiquettes et équipe, et le note au journal de l'équipage ; il reste la seule source des postes (les mutations et renvois se font dans la console). Liaison coupée : rien ne change.
 
-Groupes et entreprises : créés par n'importe quel joueur, sans limite de nombre (on peut appartenir à autant de groupes qu'on veut), rangs chef / adjoint / membre, invitations aux personnes proches, discussion (`/groupe SIGLE message`), caisse commune. Tant que la monnaie n'existe pas, le staff alimente la caisse : `/rebirth groupe caisse SIGLE montant` (négatif pour retirer). Offres, candidatures et groupes sont sauvegardés avec le monde et dans l'export `config.dat`.
+Groupes et entreprises : créés par n'importe quel joueur, sans limite de nombre (on peut appartenir à autant de groupes qu'on veut), rangs chef / adjoint / membre, invitations aux personnes proches, discussion (`/groupe SIGLE message`), caisse commune. Les membres déposent dans la caisse, le chef et les adjoints en retirent, depuis la Banque de la puce ; le staff peut aussi l'ajuster : `/rebirth groupe caisse SIGLE montant` (négatif pour retirer). Quand un groupe ferme, le reste va au compte de celui qui le ferme. Offres, candidatures et groupes sont sauvegardés avec le monde et dans l'export `config.dat`.
+
+## Argent et boutiques
+
+Un compte par identité de puce, ouvert à la première connexion avec la somme de base. Réglages : `config/rebirth/economie.json`, créé au premier démarrage : nom et symbole de la monnaie (crédits, cr), somme de base (1 000), six niveaux de vie et boutiques de bord (objet, nombre, prix, stock ; `-1` = illimité).
+
+| Niveau | Clé | Somme de départ |
+| --- | --- | --- |
+| Démuni | `demuni` | 0 |
+| Précaire | `precaire` | 200 |
+| Modeste | `modeste` | 500 |
+| (de base) | `base` | 1 000 |
+| Aisé | `aise` | 3 000 |
+| Riche | `riche` | 8 000 |
+| Magnat | `magnat` | 25 000 |
+
+| Commande (niveau 2) | Effet |
+| --- | --- |
+| `/rebirth argent voir <joueurs>` | Solde et niveau de vie |
+| `/rebirth argent niveau <joueurs> <clé>` | Donne un niveau de vie : la différence entre les deux sommes de départ est versée ou retirée |
+| `/rebirth argent prime <joueurs> <montant> [motif]` | Verse une prime (le motif s'affiche dans leur banque) |
+| `/rebirth argent retirer <joueurs> <montant>` | Prélève, sans descendre sous zéro |
+| `/rebirth argent fixer <joueurs> <montant>` | Fixe le solde |
+| `/rebirth argent recharger` | Relit le fichier de réglages |
+| `/rebirth argent reappro` | Remet à neuf le stock des boutiques de bord |
+
+Les joueurs doivent être connectés et porter une puce valide. Entre eux : virements, demandes de paiement, petites annonces (l'objet est gardé par le serveur jusqu'à la vente ou au retrait ; 12 annonces par personne). Une puce ne peut pas être mise en vente. Qui porte la puce d'un autre utilise son compte.
+
+## Puce et applis
+
+- **Messages** : privés, entre personnes qui se sont présentées, gardés sur le serveur (100 par conversation). **Fil** : public, signé du nom de la puce, 120 publications ; un opérateur peut supprimer n'importe laquelle.
+- **Photos** : prises en jeu sans interface, gardées sur l'ordinateur du joueur (`rebirth-photos/`). Une photo partagée est réduite (30 Ko au plus) et stockée par le serveur (300 au total, les plus anciennes partent d'abord). Une photo envoyée en privé n'est lisible que des deux personnes.
+- **Pannes** : panne réseau, liaison navette perdue ou combinaison à plat bloquent messages, fil et photos ; le brouillage abîme les textes.
+- Comptes, annonces, messages, fil et photos sont dans l'export `joueurs.dat`.
+- **Mindows** : trois applis de plus à prendre dans le BlocStore : Horloge et quarts, Annuaire (accès à la page Équipage requis), Calculette.
