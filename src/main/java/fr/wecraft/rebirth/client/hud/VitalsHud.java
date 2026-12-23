@@ -455,7 +455,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
         g.pose().pushPose();
         g.pose().scale(1 / s, 1 / s, 1);
         if (survival) {
-            float low = 22 * s, top = L.len() * 0.44f, dn = 4.6f * s / 2 + 1.2f * s + 4.6f * s, up = -4.6f * s / 2 - 1.2f * s - 1.6f * s - 2.4f * s - 5.4f * s;
+            float low = 17 * s, top = L.len() * 0.44f, dn = 4.6f * s / 2 + 1.2f * s + 4.6f * s, up = -4.6f * s / 2 - 1.2f * s - 1.6f * s - 2.4f * s - 5.4f * s;
             curved(g, font, "VIE", 0xFFFF8A92, hpTxt, L, low, dn, 1, s);
             curved(g, font, "ARMURE", 0xFFB9D8FF, Integer.toString(armor), L, top, up, 1, s);
             curved(g, font, o2Key, 0xFF9BE3F5, o2Txt, R, low, dn, -1, s);
