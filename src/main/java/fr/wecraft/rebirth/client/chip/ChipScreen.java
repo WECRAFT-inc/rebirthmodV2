@@ -349,14 +349,16 @@ public class ChipScreen extends Screen {
     private void widget(GuiGraphics g, int k, int x, int y, int w, int h) {
         App a = switch (k) { case 1 -> App.BANK; case 2 -> App.MSG; case 3 -> App.GPS; case 4 -> App.ALERTS; case 5 -> App.FEED; default -> App.MUSIC; };
         box(g, x, y, w, h, a);
-        int c = Gfx.mix(0xFF000000 | a.color, 0xFFFFFFFF, 0.35f), ix = x + 8, iw = w - 16, ty = y + 19;
+        boolean two = h >= 44;   // seconde ligne seulement si la case est assez haute
+        int c = Gfx.mix(0xFF000000 | a.color, 0xFFFFFFFF, 0.35f), ix = x + 8, iw = w - 16, ty = h >= 44 ? y + 19 : y + 17;
         icon(g, a.icon, ix - 1f, y + 5f, 10, c);
         caps(g, a.label, ix + 12, y + 7, c);
         switch (k) {
             case 1 -> {
                 String v = money(lng(ClientChip.data, "bal"));
-                bold(g, v, ix, ty + 1, 1.5f, TXT);
-                small(g, sym(), Math.round(ix + boldWidth(v, 1.5f)) + 4, ty + 6, MUTED);
+                float vs = two ? 1.5f : 1.15f;
+                bold(g, v, ix, ty + 1, vs, TXT);
+                small(g, sym(), Math.round(ix + boldWidth(v, vs)) + 4, ty + (two ? 6 : 3), MUTED);
                 int n = badgeOf(App.BANK);
                 if (h >= 48) small(g, trimSmall(n > 0 ? n + " paiement" + (n > 1 ? "s" : "") + " demandé" + (n > 1 ? "s" : "") : "Rien à régler", iw), ix, ty + 20, n > 0 ? AMB : FAINT);
             }
@@ -364,24 +366,24 @@ public class ChipScreen extends Screen {
                 JsonObject m = ChipData.obj(ClientChip.data, k == 2 ? "lastMsg" : "lastPost");
                 if (m == null) { small(g, trimSmall(k == 2 ? "Aucun message" : "Aucune publication", iw), ix, ty + 2, FAINT); break; }
                 text(g, trim(str(m, "n"), iw), ix, ty, TXT);
-                small(g, trimSmall((ChipData.bool(m, "me") ? "Vous : " : "") + str(m, "x"), iw), ix, ty + 12, MUTED);
+                if (two) small(g, trimSmall((ChipData.bool(m, "me") ? "Vous : " : "") + str(m, "x"), iw), ix, ty + 12, MUTED);
                 if (h >= 52) small(g, ago(lng(m, "t")), ix, ty + 23, FAINT);
             }
             case 3 -> {
                 boolean on = ClientChip.gpsActive();
                 text(g, trim(on ? ClientChip.gpsTarget : "Aucun trajet", iw), ix, ty, on ? TXT : MUTED);
-                small(g, trimSmall(on ? ClientChip.gpsStatus : "Choisir une pièce", iw), ix, ty + 12, FAINT);
+                if (two) small(g, trimSmall(on ? ClientChip.gpsStatus : "Choisir une pièce", iw), ix, ty + 12, FAINT);
             }
             case 4 -> {
                 int n = badgeOf(App.ALERTS), all = ClientChip.arr("mob").size();
                 text(g, trim(n > 0 ? "Mobilisation" : all > 0 ? "Réponse envoyée" : "Rien à signaler", iw), ix, ty, n > 0 ? RED : all > 0 ? AMB : TXT);
-                small(g, trimSmall(all > 0 ? str(ClientChip.arr("mob").get(0).getAsJsonObject(), "text") : "Pas de mobilisation", iw), ix, ty + 12, FAINT);
+                if (two) small(g, trimSmall(all > 0 ? str(ClientChip.arr("mob").get(0).getAsJsonObject(), "text") : "Pas de mobilisation", iw), ix, ty + 12, FAINT);
             }
             default -> {
                 var l = ChipMusic.songs();
                 boolean on = ChipMusic.on() && ChipMusic.current < l.size();
                 text(g, trim(on ? ChipMusic.title(l.get(ChipMusic.current)) : "En pause", iw), ix, ty, on ? TXT : MUTED);
-                bar(g, ix, ty + 15, iw, 2, on ? ChipMusic.elapsed() / l.get(ChipMusic.current).lengthInSeconds() : 0, CY);
+                if (two) bar(g, ix, ty + 15, iw, 2, on ? ChipMusic.elapsed() / l.get(ChipMusic.current).lengthInSeconds() : 0, CY);
             }
         }
     }
@@ -849,15 +851,57 @@ public class ChipScreen extends Screen {
             JsonObject b = e.getAsJsonObject();
             String id = str(b, "id");
             row(g, x, yy, lw, 26, AMB, false);
-            text(g, trim(str(b, "n") + " demande " + money(lng(b, "a")) + " " + sym(), lw - 128), x + 9, yy + 4, TXT);
-            small(g, trimSmall(str(b, "x"), lw - 128), x + 9, yy + 15, MUTED);
+            text(g, trim(str(b, "n"), lw - 128), x + 9, yy + 4, TXT);
+            small(g, trimSmall(money(lng(b, "a")) + " " + sym() + (str(b, "x").isEmpty() ? "" : " · " + str(b, "x")), lw - 128), x + 9, yy + 15, AMB);
             btn(g, x + lw - 114, yy + 6, 54, "Payer", GREEN, () -> { JsonObject a = act("bank.bill"); a.addProperty("id", id); a.addProperty("ok", true); ClientChip.send(a); });
             btn(g, x + lw - 57, yy + 6, 52, "Refuser", MUTED, () -> { JsonObject a = act("bank.bill"); a.addProperty("id", id); a.addProperty("ok", false); ClientChip.send(a); });
             yy += 30;
         }
-        // virement
-        caps(g, "Envoyer ou demander", x, yy + 1, CY);
-        yy += 12;
+        // onglets : virement, puis une pastille par caisse de groupe
+        JsonArray gs = ChipData.arr(d, "groups");
+        boolean found = false;
+        for (JsonElement e : gs) if (str(e.getAsJsonObject(), "id").equals(treasury)) found = true;
+        if (!found) treasury = "";
+        int bx = tabPill(g, x, yy, "Envoyer ou demander", treasury.isEmpty(), CY, () -> { treasury = ""; confirm = ""; });
+        for (JsonElement e : gs) {
+            JsonObject o = e.getAsJsonObject();
+            if (bx + 40 > x + lw) break;
+            bx = tabPill(g, bx, yy, str(o, "sigle"), str(o, "id").equals(treasury), 0xFF000000 | (int) lng(o, "color"), () -> { treasury = str(o, "id"); confirm = ""; });
+        }
+        yy += 19;
+        if (treasury.isEmpty()) payForm(g, x, yy, lw, d); else groupForm(g, x, yy, lw, gs);
+        // opérations
+        caps(g, "Opérations", rx, y + 1, CY);
+        JsonArray log = ChipData.arr(d, "log");
+        int top = y + 13, bh = h - 13;
+        beginClip(g, rx, top, rw, bh);
+        float ly = top - pixels;
+        for (int i = log.size() - 1; i >= 0; i--) {
+            JsonObject o = log.get(i).getAsJsonObject();
+            long a = lng(o, "a");
+            int Y = Math.round(ly);
+            if (Y + 24 > top && Y < top + bh) {
+                String t = (a >= 0 ? "+" : "−") + money(Math.abs(a));
+                row(g, rx, Y, rw, 22, 0, false);
+                small(g, trimSmall(str(o, "x"), rw - 22 - font.width(t)), rx + 7, Y + 5, TXT);
+                small(g, ago(lng(o, "t")), rx + 7, Y + 14, FAINT);
+                text(g, t, rx + rw - 7 - font.width(t), Y + 7, a >= 0 ? GREEN : TXT);
+            }
+            ly += 25;
+        }
+        endClip(g, rx, top, rw, bh, log.size() * 25);
+    }
+
+    private int tabPill(GuiGraphics g, int x, int y, String label, boolean sel, int col, Runnable r) {
+        int w = smallWidth(label) + 14;
+        boolean hot = over(x, y, w, 14);
+        Gfx.roundRect(g, x, y, w, 14, 7, sel ? al(col, 0x88) : hot ? 0x48BFE4EC : 0x20BFE4EC, sel ? al(col, 0x60) : hot ? 0x38BFE4EC : 0x18BFE4EC);
+        small(g, label, x + 7, y + 4, sel ? 0xFFFFFFFF : MUTED);
+        hits.add(new Hit(x, y, w, 14, r));
+        return x + w + 4;
+    }
+
+    private void payForm(GuiGraphics g, int x, int yy, int lw, JsonObject d) {
         List<String[]> who = new ArrayList<>();
         for (JsonElement e : ChipData.arr(d, "near")) who.add(new String[]{str(e.getAsJsonObject(), "id"), str(e.getAsJsonObject(), "n"), "1"});
         for (JsonElement e : ClientChip.arr("contacts")) { String id = str(e.getAsJsonObject(), "id"); if (who.stream().noneMatch(q -> q[0].equals(id))) who.add(new String[]{id, str(e.getAsJsonObject(), "n"), ""}); }
@@ -887,50 +931,28 @@ public class ChipScreen extends Screen {
         btn(g, x + lw / 2 + 2, yy, lw - lw / 2 - 2, "Demander", ready ? AMB : FAINT, () -> {
             if (!ready) { ClientChip.toast("Choisissez une personne et un montant.", false); return; }
             JsonObject a = act("bank.ask"); a.addProperty("to", payee); a.addProperty("a", val("amount")); a.addProperty("x", val("why")); ClientChip.send(a); set("amount", ""); set("why", ""); });
-        yy += 20;
-        // caisses de groupe
-        JsonArray gs = ChipData.arr(d, "groups");
-        if (!gs.isEmpty() && yy < y + h - 34) {
-            caps(g, "Caisses de groupe", x, yy + 1, CY);
-            yy += 11;
-            JsonObject sel = gs.get(0).getAsJsonObject();
-            for (JsonElement e : gs) if (str(e.getAsJsonObject(), "id").equals(treasury)) sel = e.getAsJsonObject();
-            final JsonObject s = sel;
-            int col = 0xFF000000 | (int) lng(s, "color");
-            row(g, x, yy, lw, 20, col, false);
-            text(g, trim(str(s, "n"), lw - 230), x + 9, yy + 6, TXT);
-            String cv = money(lng(s, "caisse")) + " " + sym();
-            small(g, cv, x + lw - 212 - smallWidth(cv) + 40, yy + 7, MUTED);
-            int bx = x + lw - 166;
-            if (gs.size() > 1) btn(g, bx, yy + 3, 34, "Autre", MUTED, () -> { int i = 0; for (int k = 0; k < gs.size(); k++) if (str(gs.get(k).getAsJsonObject(), "id").equals(str(s, "id"))) i = k; treasury = str(gs.get((i + 1) % gs.size()).getAsJsonObject(), "id"); });
-            for (int k = 0; k < 2; k++) {
-                boolean out = k == 1;
-                if (out && !ChipData.bool(s, "out")) continue;
-                btn(g, bx + 38 + k * 64, yy + 3, 60, out ? "Retirer" : "Déposer", out ? AMB : GREEN, () -> {
-                    if (typed("amount") <= 0) { ClientChip.toast("Écrivez d'abord le montant au-dessus.", false); return; }
-                    JsonObject a = act("bank.group"); a.addProperty("id", str(s, "id")); a.addProperty("a", val("amount")); a.addProperty("out", out); ClientChip.send(a); set("amount", ""); });
             }
+
+    private void groupForm(GuiGraphics g, int x, int yy, int lw, JsonArray gs) {
+        JsonObject sel = gs.get(0).getAsJsonObject();
+        for (JsonElement e : gs) if (str(e.getAsJsonObject(), "id").equals(treasury)) sel = e.getAsJsonObject();
+        final JsonObject s = sel;
+        boolean can = ChipData.bool(s, "out");
+        row(g, x, yy, lw, 26, 0xFF000000 | (int) lng(s, "color"), false);
+        String cv = money(lng(s, "caisse")) + " " + sym();
+        text(g, trim(str(s, "n"), lw - 24 - font.width(cv)), x + 9, yy + 4, TXT);
+        small(g, can ? "Caisse du groupe · dépôt et retrait" : "Caisse du groupe · dépôt seulement", x + 9, yy + 15, MUTED);
+        text(g, cv, x + lw - 8 - font.width(cv), yy + 8, GREEN);
+        yy += 31;
+        input(g, "amount", x, yy, lw, "Montant", 10, null);
+        yy += 18;
+        for (int k = 0; k < (can ? 2 : 1); k++) {
+            boolean out = k == 1;
+            int bw = can ? lw / 2 - 2 : lw;
+            btn(g, x + k * (lw / 2 + 2), yy, bw, out ? "Retirer vers mon compte" : "Déposer dans la caisse", typed("amount") <= 0 ? FAINT : out ? AMB : GREEN, () -> {
+                if (typed("amount") <= 0) { ClientChip.toast("Indiquez un montant.", false); return; }
+                JsonObject a = act("bank.group"); a.addProperty("id", str(s, "id")); a.addProperty("a", val("amount")); a.addProperty("out", out); ClientChip.send(a); set("amount", ""); });
         }
-        // opérations
-        caps(g, "Opérations", rx, y + 1, CY);
-        JsonArray log = ChipData.arr(d, "log");
-        int top = y + 13, bh = h - 13;
-        beginClip(g, rx, top, rw, bh);
-        float ly = top - pixels;
-        for (int i = log.size() - 1; i >= 0; i--) {
-            JsonObject o = log.get(i).getAsJsonObject();
-            long a = lng(o, "a");
-            int Y = Math.round(ly);
-            if (Y + 24 > top && Y < top + bh) {
-                String t = (a >= 0 ? "+" : "−") + money(Math.abs(a));
-                row(g, rx, Y, rw, 22, 0, false);
-                small(g, trimSmall(str(o, "x"), rw - 22 - font.width(t)), rx + 7, Y + 5, TXT);
-                small(g, ago(lng(o, "t")), rx + 7, Y + 14, FAINT);
-                text(g, t, rx + rw - 7 - font.width(t), Y + 7, a >= 0 ? GREEN : TXT);
-            }
-            ly += 25;
-        }
-        endClip(g, rx, top, rw, bh, log.size() * 25);
     }
 
     /* ============================================================ store */

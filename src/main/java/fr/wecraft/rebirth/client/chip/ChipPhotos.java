@@ -14,7 +14,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -50,6 +49,7 @@ public final class ChipPhotos {
 
     static final int W = 960, H = 540, SW = 480, SH = 270, MAX = 29_000;
     static boolean shooting;
+    public static boolean shooting() { return shooting; }
     private static boolean snap;
     private static float zoom = 1;
     private static long flash;
@@ -211,11 +211,6 @@ public final class ChipPhotos {
             e.setCanceled(true);
         });
         NeoForge.EVENT_BUS.addListener((ViewportEvent.ComputeFov e) -> { if (shooting && e.usedConfiguredFov()) e.setFOV(e.getFOV() / zoom); });
-        NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Pre e) -> {
-            if (!shooting) return;
-            if (e.getName().equals(RebirthMod.id("chip"))) finder(e.getGuiGraphics());
-            e.setCanceled(true);
-        });
         // La photo est prise juste après le rendu du monde : ni main, ni interface dessus.
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent e) -> {
             if (snap && e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) { snap = false; if (shooting) take(); }
@@ -241,7 +236,7 @@ public final class ChipPhotos {
     }
 
     /** Viseur : cadre 16/9, tiers, zoom et commandes. */
-    static void finder(GuiGraphics g) {
+    public static void finder(GuiGraphics g) {
         float W0 = g.guiWidth(), H0 = g.guiHeight(), w = Math.min(W0, H0 * 16 / 9), h = Math.min(H0, w * 9 / 16), x = (W0 - w) / 2, y = (H0 - h) / 2, m = 14, px = ChipUi.hair();
         if (y > 0.5f) { g.fill(0, 0, (int) W0, Math.round(y), 0xB0000000); g.fill(0, Math.round(y + h), (int) W0, (int) H0, 0xB0000000); }
         for (int i = 1; i < 3; i++) {

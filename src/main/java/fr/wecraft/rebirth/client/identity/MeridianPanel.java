@@ -153,6 +153,10 @@ public abstract class MeridianPanel extends Screen {
             this.press = press;
         }
 
+        private int indent = -1;
+        /** Libellé aligné à gauche, à cette distance du bord (rail d'onglets avec pictogramme). */
+        public MButton left(int px) { indent = px; return this; }
+
         public MButton selected(boolean s) { selected = s; return this; }
 
         @Override
@@ -179,11 +183,12 @@ public abstract class MeridianPanel extends Screen {
             if (top != 0) Gfx.roundRect(g, x, y, w, h, r, top, bottom);
             if (edge != 0) Gfx.roundStroke(g, x, y, w, h, r, px, edge);
             String s = getMessage().getString();
-            if (Gfx.width(font, s, solid) > w - 6) {
-                while (s.length() > 1 && Gfx.width(font, s + "…", solid) > w - 6) s = s.substring(0, s.length() - 1);
+            int room = w - 6 - Math.max(0, indent);
+            if (Gfx.width(font, s, solid) > room) {
+                while (s.length() > 1 && Gfx.width(font, s + "…", solid) > room) s = s.substring(0, s.length() - 1);
                 s += "…";
             }
-            Gfx.text(g, font, s, x + (w - Gfx.width(font, s, solid)) / 2f, y + (h - 8) / 2f, text, solid);
+            Gfx.text(g, font, s, indent >= 0 ? x + indent : x + (w - Gfx.width(font, s, solid)) / 2f, y + (h - 8) / 2f, text, solid);
         }
 
         @Override

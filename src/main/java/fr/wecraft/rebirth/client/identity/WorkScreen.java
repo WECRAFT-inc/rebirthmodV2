@@ -15,7 +15,7 @@ import java.util.List;
  * Tout vient du serveur (panneau « work ») ; chaque action renvoie l'écran à jour (« work-refresh »).
  */
 public class WorkScreen extends MeridianPanel {
-    enum Tab { JOB("Métier", ChipUi.Icon.USER), OFFERS("Offres", ChipUi.Icon.ALERT), GROUPS("Groupes", ChipUi.Icon.CHAT);
+    enum Tab { JOB("Métier", ChipUi.Icon.USER), OFFERS("Offres", ChipUi.Icon.BELL), GROUPS("Groupes", ChipUi.Icon.GROUP);
         final String label; final ChipUi.Icon icon;
         Tab(String l, ChipUi.Icon i) { label = l; icon = i; } }
 
@@ -60,7 +60,7 @@ public class WorkScreen extends MeridianPanel {
         super.init();
         int ry = top();
         for (Tab t : Tab.values()) {
-            addRenderableWidget(new MButton(px + 14, ry, RAIL, 20, t.label, Style.TAB, () -> { tab = t; mode = ""; rebuildWidgets(); })).selected(tab == t);
+            addRenderableWidget(new MButton(px + 14, ry, RAIL, 20, t.label, Style.TAB, () -> { tab = t; mode = ""; rebuildWidgets(); })).left(23).selected(tab == t);
             ry += 23;
         }
         addRenderableWidget(new MButton(px + 14, py + ph - 34, RAIL, 20, "‹ Menu", Style.GHOST, () -> ClientIdentity.send(ClientIdentity.act("menu"))));

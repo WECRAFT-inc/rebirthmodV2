@@ -76,15 +76,21 @@ public final class RebirthHud implements LayeredDraw.Layer {
 
     public static void onLayerPre(RenderGuiLayerEvent.Pre e) {
         ResourceLocation n = e.getName();
+        var scr = Minecraft.getInstance().screen;
+        if (fr.wecraft.rebirth.client.chip.ChipPhotos.shooting()) {
+            if (n.equals(RebirthMod.id("chip"))) fr.wecraft.rebirth.client.chip.ChipPhotos.finder(e.getGuiGraphics());
+            e.setCanceled(true); return;
+        }
+        // écrans de verre : les jauges et bandeaux du jeu ne transparaissent plus derrière
+        if (scr instanceof fr.wecraft.rebirth.client.chip.ChipScreen || scr instanceof fr.wecraft.rebirth.client.identity.MeridianPanel) { e.setCanceled(true); return; }
         if (n.equals(VanillaGuiLayers.EXPERIENCE_BAR) || n.equals(VanillaGuiLayers.EXPERIENCE_LEVEL)) { e.setCanceled(true); return; }
         if (rebirthGauges() && (n.equals(VanillaGuiLayers.FOOD_LEVEL) || n.equals(VanillaGuiLayers.ARMOR_LEVEL) || n.equals(VanillaGuiLayers.AIR_LEVEL) || n.equals(VanillaGuiLayers.HOTBAR) || n.equals(BODY))) {
             e.setCanceled(true);
             return;
         }
-        if (n.equals(VanillaGuiLayers.CHAT) && fr.wecraft.rebirth.client.hud.VitalsHud.enabled()) {
-            // le chat remonte au-dessus des ailes du HUD au lieu de les recouvrir
-            e.getGuiGraphics().pose().pushPose();
-            e.getGuiGraphics().pose().translate(0, -CHAT_LIFT, 0);
+        if (n.equals(VanillaGuiLayers.CHAT) && fr.wecraft.rebirth.client.ui.ChatPanel.on()) {
+            fr.wecraft.rebirth.client.ui.ChatPanel.widget(e.getGuiGraphics());
+            e.setCanceled(true);
             return;
         }
         if (slides(n)) {
@@ -93,10 +99,7 @@ public final class RebirthHud implements LayeredDraw.Layer {
         }
     }
 
-    public static final int CHAT_LIFT = 36;
-
     public static void onLayerPost(RenderGuiLayerEvent.Post e) {
-        if (e.getName().equals(VanillaGuiLayers.CHAT) && fr.wecraft.rebirth.client.hud.VitalsHud.enabled()) { e.getGuiGraphics().pose().popPose(); return; }
         if (slides(e.getName())) e.getGuiGraphics().pose().popPose();
     }
 

@@ -261,8 +261,17 @@ public final class ClientWorldTest {
             case 930 -> chipShot(mc, "CALC"); case 933 -> capture(mc, "46_chip_calc");
             case 934 -> chipShot(mc, "MUSIC"); case 937 -> capture(mc, "47_chip_music");
             case 938 -> chipShot(mc, "CHANNELS"); case 941 -> capture(mc, "48_chip_channels");
-            case 946 -> { mc.setScreen(null); if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
-            case 960 -> capture(mc, "19_airlock_late");
+            case 942 -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.threeRows(1, mc.player.getInventory(), new net.minecraft.world.SimpleContainer(27)), mc.player.getInventory(), net.minecraft.network.chat.Component.literal("Caisse de soute")));
+            case 945 -> capture(mc, "49_chest");
+            case 946 -> { for (String t : new String[]{"<Lina Okafor> La navette est au quai 2.", "<Noé Brun> J'arrive avec les palettes, comptez dix minutes le temps de passer le sas.", "Relève dans dix minutes."}) mc.gui.getChat().addMessage(net.minecraft.network.chat.Component.literal(t)); mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen("")); }
+            case 949 -> { capture(mc, "50_chat"); mc.setScreen(null); }
+            case 951 -> capture(mc, "51_chat_widget");
+            case 952 -> mc.setScreen(new fr.wecraft.rebirth.client.BridgeScreen(net.minecraft.core.BlockPos.ZERO, fr.wecraft.rebirth.bridge.BridgeStation.SENSORS));
+            case 955 -> capture(mc, "52_bridge");
+            case 956 -> fr.wecraft.rebirth.client.wiki.WikiScreen.open("breathing");
+            case 959 -> capture(mc, "53_wiki");
+            case 961 -> { mc.setScreen(null); if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
+            case 968 -> capture(mc, "19_airlock_late");
             case 970 -> server.execute(() -> buildLightScene(server));
             case 1100 -> capture(mc, "20_rt_scene");
             case 1110 -> { hangWatch(); mc.stop(); }
@@ -549,6 +558,7 @@ public final class ClientWorldTest {
             case "FEED" -> { key = "feed"; data = "{'posts':[{'id':'M2','n':'Noé Brun','job':'Musicien de bord','dept':19,'x':'Concert ce soir au mess, à la relève. Venez nombreux, il reste des places au premier rang et la cuisine prépare quelque chose.','t':" + (t - 3600000) + ",'nl':7,'liked':true,'own':false},{'id':'M1','n':'Victor Mare','job':'Chef de soute','dept':7,'x':'Inventaire terminé. Merci à toute l’équipe de nuit.','t':" + (t - 9000000) + ",'nl':3,'liked':false,'own':true}]}"; }
             default -> {}
         }
+        mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
         mc.setScreen(fr.wecraft.rebirth.client.chip.ChipScreen.forTest(fr.wecraft.rebirth.client.chip.ChipScreen.App.valueOf(app),
                 com.google.gson.JsonParser.parseString(state.replace('\'', '"')).getAsJsonObject(), key, com.google.gson.JsonParser.parseString(data.replace('\'', '"')).getAsJsonObject(), "a"));
     }

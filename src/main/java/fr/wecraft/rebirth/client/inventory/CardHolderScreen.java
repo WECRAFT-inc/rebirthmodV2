@@ -9,7 +9,7 @@ import net.minecraft.world.inventory.Slot;
 
 /** Porte-carte ouvert : une rangée de 8 cases sombres au-dessus de l'inventaire. */
 public class CardHolderScreen extends AbstractContainerScreen<CardHolderMenu> {
-    private static final int BG = 0xF00B141B, EDGE = 0xFF62E6F2, CELL = 0xFF16222C, CELL_EDGE = 0xFF2D4352, MUTED = 0xFF8FA3B0;
+    private static final int EDGE = 0xFF5FD6E6, MUTED = 0xFF8FA3B0;
 
     public CardHolderScreen(CardHolderMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -21,22 +21,13 @@ public class CardHolderScreen extends AbstractContainerScreen<CardHolderMenu> {
 
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
-        int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, BG);
-        g.fill(x, y, x + imageWidth, y + 1, EDGE);
-        g.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF2D4352);
-        g.fill(x, y, x + 1, y + imageHeight, 0xFF2D4352);
-        g.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF2D4352);
-        for (Slot s : menu.slots) {
-            int sx = x + s.x - 1, sy = y + s.y - 1;
-            boolean card = s.index < fr.wecraft.rebirth.door.reader.CardHolderItem.CAPACITY;
-            g.fill(sx, sy, sx + 18, sy + 18, card ? 0xFF2A4A5A : CELL_EDGE);
-            g.fill(sx + 1, sy + 1, sx + 17, sy + 17, CELL);
-        }
+        fr.wecraft.rebirth.client.ui.Hud.window(g, leftPos - 4, topPos - 4, imageWidth + 8, imageHeight + 8);
+        for (Slot s : menu.slots) fr.wecraft.rebirth.client.ui.Hud.cell(g, leftPos + s.x - 1, topPos + s.y - 1, 18, s.index < fr.wecraft.rebirth.door.reader.CardHolderItem.CAPACITY);
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
+        var font = fr.wecraft.rebirth.client.ui.UiFont.get();
         g.drawString(font, title, titleLabelX, titleLabelY, EDGE, false);
         g.drawString(font, "Cartes, carte d'identité, puce", titleLabelX + font.width(title) + 6, titleLabelY, MUTED, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, MUTED, false);

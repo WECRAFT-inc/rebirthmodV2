@@ -51,7 +51,7 @@ public final class ContainerStyle {
     public static void onBackground(ContainerScreenEvent.Render.Background e) {
         AbstractContainerScreen<?> s = e.getContainerScreen();
         if (!enabled() || !styled(s)) return;
-        if (fr.wecraft.rebirth.client.ui.InventoryLayout.background(e)) return;
+        if (fr.wecraft.rebirth.client.ui.InventoryLayout.background(e) || fr.wecraft.rebirth.client.ui.ContainerLayout.background(e)) return;
         GuiGraphics g = e.getGuiGraphics();
         var font = Minecraft.getInstance().font;
         int x = s.getGuiLeft(), y = s.getGuiTop(), w = s.getXSize(), h = s.getYSize();

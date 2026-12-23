@@ -23,8 +23,8 @@ import java.util.Locale;
  * et fiches), gestes, réglages, aide. La mise en page suit la hauteur réelle de l'écran.
  */
 public class MenuScreen extends MeridianPanel {
-    private enum Tab { STATUS("Mon état", ChipUi.Icon.CHIP), PRESENT("Présenter", ChipUi.Icon.USER), WORK("Travail", ChipUi.Icon.PHONE), GUIDE("Guide", ChipUi.Icon.PIN),
-        MANUAL("Manuel", ChipUi.Icon.CHAT), GESTURES("Gestes", ChipUi.Icon.USER), SETTINGS("Réglages", ChipUi.Icon.CLOCK), HELP("Aide", ChipUi.Icon.ALERT);
+    private enum Tab { STATUS("Mon état", ChipUi.Icon.CHIP), PRESENT("Présenter", ChipUi.Icon.USER), WORK("Travail", ChipUi.Icon.GROUP), GUIDE("Guide", ChipUi.Icon.PIN),
+        MANUAL("Manuel", ChipUi.Icon.CHAT), GESTURES("Gestes", ChipUi.Icon.USER), SETTINGS("Réglages", ChipUi.Icon.GEAR), HELP("Aide", ChipUi.Icon.BELL);
         final String label; final ChipUi.Icon icon;
         Tab(String l, ChipUi.Icon i) { label = l; icon = i; } }
 
@@ -80,7 +80,7 @@ public class MenuScreen extends MeridianPanel {
         for (Tab t : Tab.values()) {
             addRenderableWidget(new MButton(px + 14, ry, RAIL, Math.min(20, rs() - 2), t.label, Style.TAB, () -> {
                 if (t == Tab.WORK) { ClientIdentity.send(ClientIdentity.act("work")); return; }   // écran Travail à part
-                tab = t; aliasMode = false; rebuildWidgets(); })).selected(tab == t);
+                tab = t; aliasMode = false; rebuildWidgets(); })).left(23).selected(tab == t);
             ry += rs();
         }
         int x = cx() + 8, w = cw() - 16, y = top() + 20;
@@ -244,8 +244,7 @@ public class MenuScreen extends MeridianPanel {
                 g.drawString(font, "Santé", x, ty + 28, MU, false);
                 int bx = x + 44, bw = w - 44 - (data.has("cuffed") && data.get("cuffed").getAsBoolean() ? 80 : 0);
                 float f = Math.max(0, Math.min(1, hp / Math.max(1, max)));
-                g.fill(bx, ty + 29, bx + bw, ty + 36, 0xFF030A0E);
-                g.fill(bx, ty + 29, bx + (int) (bw * f), ty + 36, f > .6f ? OK : f > .3f ? AMB : RED);
+                ChipUi.bar(g, bx, ty + 29, bw, 6, f, f > .6f ? OK : f > .3f ? AMB : RED);
                 if (data.has("cuffed") && data.get("cuffed").getAsBoolean()) pill(g, "Menotté", x + w - 70, ty + 27, AMB);
                 g.fill(x, ty + 47, x + w, ty + 48, 0x5522505E);
                 g.drawString(font, "Puces sur vous — cliquez pour porter", x, ty + 51, DIM, false);
@@ -256,8 +255,7 @@ public class MenuScreen extends MeridianPanel {
                 Step st = GUIDE[step];
                 // Illustration : l'objet de la fiche en grand, sinon le pictogramme
                 int ix = x, iy = ty + 2, is = 56;
-                g.fill(ix, iy, ix + is, iy + is, 0xFF030A0E);
-                border(g, ix, iy, is, is, LINE2);
+                fr.wecraft.rebirth.client.ui.Hud.cell(g, ix, iy, is, true);
                 WikiData.Entry e = st.wiki() == null ? null : WikiData.byId(st.wiki());
                 ItemStack stack = e != null && e.item() != null ? new ItemStack(BuiltInRegistries.ITEM.get(e.item())) : ItemStack.EMPTY;
                 g.pose().pushPose();
@@ -362,8 +360,7 @@ public class MenuScreen extends MeridianPanel {
     /** Touche du clavier dessinée en relief. */
     private void keycap(GuiGraphics g, String k, int right, int y) {
         int kw = Math.max(14, font.width(k) + 8), x = right - kw;
-        g.fill(x, y + 2, x + kw, y + 14, 0xFF030A0E);
-        g.fill(x, y, x + kw, y + 12, BG2);
+        fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, x, y, kw, 13, 3, 0x70BFE4EC, 0x38BFE4EC);
         border(g, x, y, kw, 12, LINE2);
         g.drawString(font, k, x + (kw - font.width(k)) / 2, y + 2, CY, false);
     }

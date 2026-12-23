@@ -259,6 +259,8 @@ export const FAULTS = [
     ["airlock.open", "Sas mal verrouillé", "door", "Alarme automatique, risque de décompression"]]],
   ["Support vie", [
     ["o2.drop", "Chute d’oxygène", "room", "CO₂ qui monte, cuves à réparer"],
+    ["vent.fail", "Ventilation en panne", "room", "Les bouches de la pièce restent fermées : l’air ne se renouvelle plus, le CO₂ monte. Bouche qui fume à réparer à la trousse (1 lot de pièces)"],
+    ["vent.foul", "Ventilation encrassée", "room", "La bouche rejette de l’air vicié : l’O₂ baisse, le CO₂ monte en quelques minutes. Filtre à changer à la trousse (1 lot de pièces)"],
     ["pipe.leak", "Fuite de conduite", "room", "Un tuyau de gaz qui longe la pièce se vide dedans (ou dans le vide)"],
     ["fire", "Incendie", "room", "Allume 3 foyers : extincteur, diffuseur à l’azote ou vider l’air"],
     ["gravity.fault", "Gravité déréglée", "room", "Varie au hasard entre 0 et 3 g, avec des pics très brefs à 4 g"],

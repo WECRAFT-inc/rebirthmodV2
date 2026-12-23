@@ -30,16 +30,17 @@ public class HelmScreen extends Screen {
 
     @Override
     protected void init() {
+        font = fr.wecraft.rebirth.client.ui.UiFont.get();
         x0 = (width - W) / 2;
         y0 = (height - H) / 2;
         int bw = 88, gap = 6, bx = x0 + (W - bw * 3 - gap * 2) / 2;
         int ty = y0 + 104, ry = y0 + 150;
-        addRenderableWidget(Button.builder(Component.literal("− 10 %"), b -> send(throttle - 0.1, turn)).bounds(bx, ty, bw, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Arrêt").withStyle(ChatFormatting.RED), b -> send(0, 0)).bounds(bx + bw + gap, ty, bw, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("+ 10 %"), b -> send(throttle + 0.1, turn)).bounds(bx + 2 * (bw + gap), ty, bw, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("◀ Bâbord"), b -> send(throttle, Math.max(-1, turn - 0.5))).bounds(bx, ry, bw, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Cap fixe"), b -> send(throttle, 0)).bounds(bx + bw + gap, ry, bw, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Tribord ▶"), b -> send(throttle, Math.min(1, turn + 0.5))).bounds(bx + 2 * (bw + gap), ry, bw, 20).build());
+        addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("− 10 %"), b -> send(throttle - 0.1, turn)).bounds(bx, ty, bw, 20).build());
+        addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("Arrêt").withStyle(ChatFormatting.RED), b -> send(0, 0)).bounds(bx + bw + gap, ty, bw, 20).build());
+        addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("+ 10 %"), b -> send(throttle + 0.1, turn)).bounds(bx + 2 * (bw + gap), ty, bw, 20).build());
+        addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("‹ Bâbord"), b -> send(throttle, Math.max(-1, turn - 0.5))).bounds(bx, ry, bw, 20).build());
+        addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("Cap fixe"), b -> send(throttle, 0)).bounds(bx + bw + gap, ry, bw, 20).build());
+        addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("Tribord ›"), b -> send(throttle, Math.min(1, turn + 0.5))).bounds(bx + 2 * (bw + gap), ry, bw, 20).build());
     }
 
     private void send(double t, double r) {
@@ -50,15 +51,15 @@ public class HelmScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
-        g.fill(x0 - 2, y0 - 2, x0 + W + 2, y0 + H + 2, 0xFF2A5560);
-        g.fill(x0, y0, x0 + W, y0 + H, 0xF0030810);
+        g.fillGradient(0, 0, width, height, 0x20000000, 0x50000000);
+        fr.wecraft.rebirth.client.ui.Hud.window(g, x0, y0, W, H);
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
         int tx = x0 + 12, y = y0 + 10;
-        g.drawString(font, Component.literal("MERIDIAN · COMMANDE DE VOL").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), tx, y, 0xFFFFFF);
+        fr.wecraft.rebirth.client.ui.Hud.title(g, minecraft.font, "COMMANDE DE VOL", tx, y, fr.wecraft.rebirth.client.ui.Hud.CY);
         y += 16;
         double v = ClientShipPose.speed(), cruise = ClientShipPose.cruise();
         double heading = Math.floorMod(Math.round(Math.toDegrees(ClientShipPose.yaw(pt))), 360);
@@ -69,10 +70,10 @@ public class HelmScreen extends Screen {
         g.drawString(font, nearest(pt), tx, y, 0xFFD24A);
         // jauge de poussée
         int gx = x0 + 12, gy = y0 + 88, gw = W - 24;
-        g.fill(gx, gy, gx + gw, gy + 8, 0xFF16303A);
+        fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, gx, gy, gw, 8, 4, 0x90060B0F, 0x90060B0F);
         int zero = gx + (int) (gw * 0.2);
         int cur = gx + (int) (gw * (0.2 + 0.8 * Math.max(-0.25, Math.min(1, v / Math.max(1, cruise))) ));
-        g.fill(Math.min(zero, cur), gy + 1, Math.max(zero, cur), gy + 7, v >= 0 ? 0xFF62E6F2 : 0xFFFFA020);
+        if (Math.abs(cur - zero) > 1) fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, Math.min(zero, cur), gy + 1.5f, Math.abs(cur - zero), 5, 2.5f, v >= 0 ? 0xFF8AF0FA : 0xFFFFC060, v >= 0 ? 0xFF3FB0C0 : 0xFFD98020);
         g.fill(zero, gy - 2, zero + 1, gy + 10, 0xFFFFFFFF);
         g.drawString(font, "Poussée", x0 + 12, y0 + 128, 0x8FA8B0);
         g.drawString(font, "Virage", x0 + 12, y0 + 174, 0x8FA8B0);

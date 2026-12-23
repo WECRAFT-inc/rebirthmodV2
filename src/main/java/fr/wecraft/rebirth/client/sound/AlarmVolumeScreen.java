@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import fr.wecraft.rebirth.client.sound.AlarmVolume.Mix;
 import fr.wecraft.rebirth.registry.ModSounds;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -27,33 +26,34 @@ public class AlarmVolumeScreen extends Screen {
 
     @Override
     protected void init() {
+        font = fr.wecraft.rebirth.client.ui.UiFont.get();
         int w = 260, x = width / 2 - w / 2, y = top() + 30;
         for (Mix m : Mix.values()) {
             final int yy = y;
             if (m == Mix.PORTES) {
-                addRenderableWidget(Button.builder(Component.literal(AlarmVolume.doorsLinked() ? "Comme alarmes" : "À part"), b -> {
+                addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal(AlarmVolume.doorsLinked() ? "Comme alarmes" : "À part"), b -> {
                     AlarmVolume.setDoors(AlarmVolume.doorsLinked() ? AlarmVolume.get() : -1f);
                     rebuildWidgets();
                 }).bounds(x, yy, 84, 20).build());
-                AbstractSliderButton s = new AbstractSliderButton(x + 88, yy, w - 88 - 24, 20, label(m, AlarmVolume.of(m)), AlarmVolume.of(m)) {
+                fr.wecraft.rebirth.client.ui.UiSlider s = new fr.wecraft.rebirth.client.ui.UiSlider(x + 88, yy, w - 88 - 24, 20, label(m, AlarmVolume.of(m)), AlarmVolume.of(m)) {
                     @Override protected void updateMessage() { setMessage(label(m, value)); }
                     @Override protected void applyValue() { AlarmVolume.set(m, (float) value); }
                 };
                 s.active = !AlarmVolume.doorsLinked();
                 addRenderableWidget(s);
             } else {
-                addRenderableWidget(new AbstractSliderButton(x, yy, w - 24, 20, label(m, AlarmVolume.of(m)), AlarmVolume.of(m)) {
+                addRenderableWidget(new fr.wecraft.rebirth.client.ui.UiSlider(x, yy, w - 24, 20, label(m, AlarmVolume.of(m)), AlarmVolume.of(m)) {
                     @Override protected void updateMessage() { setMessage(label(m, value)); }
                     @Override protected void applyValue() { AlarmVolume.set(m, (float) value); }
                 });
             }
             SoundEvent sample = sample(m);
-            if (sample != null) addRenderableWidget(Button.builder(Component.literal("♪"), b -> {
+            if (sample != null) addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("♪"), b -> {
                 if (minecraft != null) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sample, 1f, 1f));
             }).bounds(x + w - 20, yy, 20, 20).build());
             y += ROW;
         }
-        addRenderableWidget(Button.builder(Component.literal("Terminé"), b -> onClose()).bounds(width / 2 - 60, y + 6, 120, 20).build());
+        addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("Terminé"), b -> onClose()).bounds(width / 2 - 60, y + 6, 120, 20).build());
     }
 
     @Nullable
@@ -72,9 +72,9 @@ public class AlarmVolumeScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
-        super.renderBackground(g, mx, my, pt);
+        g.fillGradient(0, 0, width, height, 0x20000000, 0x50000000);
         int h = Mix.values().length * ROW + 66;
-        fr.wecraft.rebirth.client.RebirthHud.panel(g, width / 2 - 150, top() - 6, 300, h);
+        fr.wecraft.rebirth.client.ui.Hud.window(g, width / 2 - 150, top() - 8, 300, h + 2);
     }
 
     @Override

@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
@@ -62,7 +63,8 @@ public final class Damage extends SavedData {
     public enum Kind {
         SHORT("short", "Court-circuit"), BURNT("burnt", "Grillé (surcharge)"), WORN("worn", "Panne d'usure"), IMPACT("impact", "Endommagé par un choc"),
         CRACK("crack", "Fuite de coque"), LEAK("leak", "Fuite de conduite"), FUEL("fuel", "Fuite de matière noire"),
-        RING("ring", "Fixation d'anneau endommagée"), ENGINE("engine", "Moteur endommagé"), STRUCT("struct", "Structure endommagée");
+        RING("ring", "Fixation d'anneau endommagée"), ENGINE("engine", "Moteur endommagé"), STRUCT("struct", "Structure endommagée"),
+        VENT("vent", "Ventilation en panne"), FOUL("foul", "Ventilation encrassée");
         public final String id, label;
         Kind(String id, String label) { this.id = id; this.label = label; }
         static Kind of(String s) { for (Kind k : values()) if (k.id.equals(s)) return k; return WORN; }
@@ -147,6 +149,7 @@ public final class Damage extends SavedData {
             case FUEL -> "Cuve de matière noire";
             case ENGINE -> "Panneau moteur";
             case STRUCT -> "Panneau de structure";
+            case VENT, FOUL -> "Bouche d'aération";
             default -> be instanceof PowerNode n ? n.powerLabel() : st.getBlock().getName().getString();
         };
         BlockPos inside = kind == Kind.CRACK && face >= 0 ? pos.relative(Direction.from3DDataValue(face)) : pos;
@@ -429,6 +432,7 @@ public final class Damage extends SavedData {
                 case CRACK -> crackTick(lv, d, f, pos, rnd);
                 case LEAK -> leakTick(lv, f, pos, rnd);
                 case RING, ENGINE, STRUCT -> panelTick(lv, d, f, pos, rnd);
+                case VENT, FOUL -> ventTick(lv, f, pos, rnd);
                 case FUEL -> {
                     // La cuve perd 0,5 % de son contenu par minute ; seul un léger sifflement la trahit de près.
                     fr.wecraft.rebirth.nav.Navigation.drainTank(lv, pos, 0.005 / 60);
@@ -437,6 +441,48 @@ public final class Damage extends SavedData {
             }
         }
         for (String k : gone) d.clear(k);
+    }
+
+    /**
+     * Ventilation : en panne, toutes les bouches de la pièce restent fermées (voir {@link #ventStopped}) et le CO₂ des
+     * occupants s'accumule ; encrassée, la bouche rejette de l'air vicié (l'O₂ de la pièce devient peu à peu du CO₂).
+     */
+    private static void ventTick(ServerLevel lv, Fault f, BlockPos pos, RandomSource rnd) {
+        double x = pos.getX() + .5, y = pos.getY() + .5, z = pos.getZ() + .5;
+        if (f.kind == Kind.VENT) {
+            if (rnd.nextInt(3) == 0) lv.sendParticles(ParticleTypes.SMOKE, x, y, z, 3, .3, .3, .3, .01);
+            if (rnd.nextInt(5) == 0) lv.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, .35f, .5f + rnd.nextFloat() * .2f);
+            return;
+        }
+        lv.sendParticles(ParticleTypes.WHITE_ASH, x, y, z, 6, .4, .4, .4, .02);
+        if (rnd.nextInt(4) == 0) lv.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, .15f, .6f);
+        Compartment c = CompartmentManager.get(lv).byVent(pos);
+        if (c == null || c.status() != Compartment.Status.SEALED || c.co2KPa() >= 4 || c.o2KPa() <= 14) return;
+        double step = 0.012;   // ≈ 0,7 kPa par minute : gênant en deux minutes, dangereux en cinq
+        c.setPartialPressures(c.o2KPa() - step, c.n2KPa(), c.co2KPa() + step);
+    }
+
+    /** La pièce de cette bouche a-t-elle sa ventilation en panne ? */
+    public static boolean ventStopped(ServerLevel lv, Compartment c) {
+        Damage d = get(lv.getServer());
+        String dim = null;
+        for (Fault f : d.faults.values()) if (f.kind == Kind.VENT) {
+            if (dim == null) dim = lv.dimension().location().toString();
+            if (f.dim().equals(dim) && CompartmentManager.get(lv).byVent(f.pos()) == c) return true;
+        }
+        return false;
+    }
+
+    /** Met en panne (VENT) ou encrasse (FOUL) la ventilation d'une pièce, sur une de ses bouches. */
+    public boolean vent(ServerLevel lv, Compartment c, Kind kind, String cause) {
+        List<BlockPos> l = new ArrayList<>();
+        for (long v : c.vents().toLongArray()) {
+            BlockPos p = BlockPos.of(v);
+            if (lv.isLoaded(p) && lv.getBlockEntity(p) instanceof fr.wecraft.rebirth.blockentity.VentBlockEntity be && !be.isGrille() && !broken(lv, p)) l.add(p);
+        }
+        if (l.isEmpty()) return false;
+        inflict(lv, l.get(lv.random.nextInt(l.size())), kind, cause);
+        return true;
     }
 
     /** Fissure : l'air de la pièce fuit vers l'espace par un petit orifice. */
@@ -542,8 +588,8 @@ public final class Damage extends SavedData {
 
     /** Avaries spontanées (fissures, fuites, panneaux) dans les dimensions du vaisseau. */
     private static void randomFaults(MinecraftServer server, Damage d) {
-        double crackH = RebirthConfig.HULL_CRACKS_PER_HOUR.get(), leakH = RebirthConfig.PIPE_LEAKS_PER_HOUR.get(), extH = RebirthConfig.EXTERIOR_FAULTS_PER_HOUR.get();
-        if (crackH + leakH + extH <= 0) return;
+        double crackH = RebirthConfig.HULL_CRACKS_PER_HOUR.get(), leakH = RebirthConfig.PIPE_LEAKS_PER_HOUR.get(), extH = RebirthConfig.EXTERIOR_FAULTS_PER_HOUR.get(), ventH = RebirthConfig.VENT_FAULTS_PER_HOUR.get();
+        if (crackH + leakH + extH + ventH <= 0) return;
         for (ServerLevel lv : server.getAllLevels()) {
             if (!CompartmentManager.isVacuumDimension(lv) || lv.players().isEmpty()) continue;
             List<Compartment> rooms = new ArrayList<>();
@@ -552,6 +598,7 @@ public final class Damage extends SavedData {
             RandomSource rnd = lv.random;
             if (rnd.nextDouble() < crackH / 3600.0) d.crack(lv, rooms.get(rnd.nextInt(rooms.size())), "micro-météorite");
             if (rnd.nextDouble() < leakH / 3600.0) d.leak(lv, rooms.get(rnd.nextInt(rooms.size())), "joint usé");
+            if (rnd.nextDouble() < ventH / 3600.0) { boolean foul = rnd.nextBoolean(); d.vent(lv, rooms.get(rnd.nextInt(rooms.size())), foul ? Kind.FOUL : Kind.VENT, foul ? "filtre saturé" : "moteur de ventilation grippé"); }
             if (rnd.nextDouble() < extH / 3600.0) {
                 Kind k = switch (rnd.nextInt(3)) { case 0 -> Kind.RING; case 1 -> Kind.ENGINE; default -> Kind.STRUCT; };
                 d.exterior(lv, k == Kind.ENGINE ? null : centerOf(rooms.get(rnd.nextInt(rooms.size()))), k,
@@ -577,12 +624,16 @@ public final class Damage extends SavedData {
             case "ring.crack", "struct.beam" -> Kind.STRUCT;
             case "ring.mount" -> Kind.RING;
             case "engine.damage" -> Kind.ENGINE;
+            case "vent.fail" -> Kind.VENT;
+            case "vent.foul" -> Kind.FOUL;
             default -> null;
         };
         if (kind == null) return SKIP;
         Damage d = get(server);
         if (!on) {
-            for (Fault f : new ArrayList<>(d.faults.values())) if (f.kind == kind) d.clear(f.key);
+            Set<String> only = null;   // ventilation : seulement la pièce visée
+            if ((kind == Kind.VENT || kind == Kind.FOUL) && room != null) { only = new java.util.HashSet<>(); for (long v : room.vents().toLongArray()) only.add(BlockPos.of(v).toShortString()); }
+            for (Fault f : new ArrayList<>(d.faults.values())) if (f.kind == kind && (only == null || only.contains(f.pos().toShortString()))) d.clear(f.key);
             return null;
         }
         ServerLevel lv = server.overworld();
@@ -590,11 +641,13 @@ public final class Damage extends SavedData {
         boolean ok = switch (kind) {
             case CRACK -> room != null && d.crack(lv, room, "avarie déclenchée");
             case LEAK -> room != null && d.leak(lv, room, "avarie déclenchée");
+            case VENT, FOUL -> room != null && d.vent(lv, room, kind, "avarie déclenchée");
             default -> d.exterior(lv, room == null ? null : centerOf(room), kind, "avarie déclenchée");
         };
         if (ok) return null;
         return switch (kind) {
             case CRACK -> room == null ? "Choisissez une pièce." : "Aucune paroi de cette pièce ne donne sur l'espace.";
+            case VENT, FOUL -> room == null ? "Choisissez une pièce." : "Aucune bouche d'aération en état dans cette pièce.";
             case LEAK -> room == null ? "Choisissez une pièce." : "Aucun tuyau de gaz ne longe cette pièce.";
             default -> "Coque extérieure introuvable autour de ce point.";
         };

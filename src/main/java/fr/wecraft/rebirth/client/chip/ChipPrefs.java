@@ -19,7 +19,7 @@ final class ChipPrefs {
     static final int[] ACCENTS = {0x5FD6E6, 0x7FB2FF, 0x9C8CFF, 0xF08AB4, 0xF2B33D, 0x6FE0A0, 0xE6EDF2};
     static final String[] WALL_NAMES = {"Verre", "Nébuleuse", "Aurore", "Braise", "Abysse"};
     /** Couleurs haut et bas de chaque fond (translucides). */
-    static final int[][] WALLS = {{0xA00D1820, 0xB4070D12}, {0xC0241A3E, 0xC80A0E22}, {0xC00E3036, 0xC80A1420}, {0xC03A1C18, 0xC8120A10}, {0xC00A2440, 0xC8050A16}};
+    static final int[][] WALLS = {{0xC00D1820, 0xD0070D12}, {0xC0241A3E, 0xC80A0E22}, {0xC00E3036, 0xC80A1420}, {0xC03A1C18, 0xC8120A10}, {0xC00A2440, 0xC8050A16}};
     static final String[] WIDGETS = {"clock", "bank", "msg", "gps", "alert", "feed", "music"};
     static final String[] WIDGET_NAMES = {"Horloge et quart", "Solde", "Messages", "GPS", "Alertes", "Fil", "Musique"};
 

@@ -24,13 +24,14 @@ public class HudLayoutScreen extends Screen {
 
     @Override
     protected void init() {
+        font = fr.wecraft.rebirth.client.ui.UiFont.get();
         int cx = width / 2, y = height / 2 - 30;
-        addRenderableWidget(Button.builder(label("Jauges", rebirth ? "Rebirth" : "classiques"), b -> { rebirth = !rebirth; b.setMessage(label("Jauges", rebirth ? "Rebirth" : "classiques")); })
+        addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(label("Jauges", rebirth ? "Rebirth" : "classiques"), b -> { rebirth = !rebirth; b.setMessage(label("Jauges", rebirth ? "Rebirth" : "classiques")); })
                 .bounds(cx - 100, y, 200, 20).build());
-        addRenderableWidget(Button.builder(label("Inventaires", inv ? "style Rebirth" : "classiques"), b -> { inv = !inv; b.setMessage(label("Inventaires", inv ? "style Rebirth" : "classiques")); })
+        addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(label("Inventaires", inv ? "style Rebirth" : "classiques"), b -> { inv = !inv; b.setMessage(label("Inventaires", inv ? "style Rebirth" : "classiques")); })
                 .bounds(cx - 100, y + 48, 200, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Positions par défaut"), b -> { gx = gy = -1; ax = ay = 0; }).bounds(cx - 100, y + 72, 200, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Terminé").withStyle(ChatFormatting.AQUA), b -> onClose()).bounds(cx - 100, y + 100, 200, 20).build());
+        addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("Positions par défaut"), b -> { gx = gy = -1; ax = ay = 0; }).bounds(cx - 100, y + 72, 200, 20).build());
+        addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("Terminé").withStyle(ChatFormatting.AQUA), b -> onClose()).bounds(cx - 100, y + 100, 200, 20).build());
     }
 
     private static Component label(String what, String v) { return Component.literal(what + " : " + v); }

@@ -120,6 +120,7 @@ public class VentBlock extends BaseEntityBlock {
             if (level.getBlockEntity(pos) instanceof fr.wecraft.rebirth.blockentity.VentBlockEntity be)
             {
                 player.sendSystemMessage(Component.translatable("info.rebirth.vent.mode." + be.mode().name().toLowerCase(java.util.Locale.ROOT)));
+                if (be.isFailed()) player.sendSystemMessage(Component.literal("§c⚠ Ventilation de la pièce en panne : trousse à outils sur la bouche qui fume (accroupi + clic droit, 1 lot de pièces)."));
                 if (be.isLocked()) player.sendSystemMessage(Component.literal("§c⚠ Grille verrouillée : la pièce se dépressurise. Elle se rouvrira une fois la pièce étanche."));
                 else if (be.isManuallyClosed()) player.sendSystemMessage(Component.literal("§6Grille fermée depuis la console d'administration."));
             }
