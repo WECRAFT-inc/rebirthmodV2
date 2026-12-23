@@ -22,7 +22,6 @@ public final class HotbarHud implements LayeredDraw.Layer {
         if (sel) {
             Gfx.cutRect(g, x, y, w, w, c, 0xC0153A46, 0xC00B2128);
             Gfx.cutStroke(g, x, y, w, w, c, px * 1.4f, VitalsHud.CY);
-            Gfx.para(g, x + 3, y + w + 1.4f, w - 6, 1.3f, 0, VitalsHud.CY, VitalsHud.CY);
         } else {
             Gfx.cutRect(g, x, y, w, w, c, 0xA00E161C, 0xB00A1016);
             Gfx.cutStroke(g, x, y, w, w, c, px, 0x40FFFFFF);
