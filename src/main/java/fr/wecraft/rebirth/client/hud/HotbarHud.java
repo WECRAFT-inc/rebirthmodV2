@@ -18,18 +18,19 @@ public final class HotbarHud implements LayeredDraw.Layer {
     public static final int SLOT = 20;
 
     static void cell(GuiGraphics g, float x, float y, boolean sel) {
-        float w = SLOT - 2, px = Math.max(1f, Gfx.scale() * 0.4f), c = 4f;
+        float w = SLOT - 2, px = Math.max(1f, Gfx.scale() * 0.4f), c = 4.5f;
         if (sel) {
-            Gfx.cutRect(g, x, y, w, w, c, 0x80101A20, 0x80101A20);
-            Gfx.cutStroke(g, x, y, w, w, c, px * 1.6f, 0xFFF2F6F8);
-            // petit coin plein, en haut à gauche
-            float s = Gfx.begin(g);
-            Gfx.poly(g, new float[]{(x + 1.2f) * s, (x + 5) * s, (x + 1.2f) * s}, new float[]{(y + 1.2f) * s, (y + 1.2f) * s, (y + 5) * s}, new int[]{0xFFF2F6F8, 0xFFF2F6F8, 0xFFF2F6F8});
-            Gfx.end(g);
+            Gfx.glow(g, x, y, w, w, 3, 0x505FD6E6, 4);
+            Gfx.cutRect(g, x, y, w, w, c, 0xB01D4652, 0xB00B2128);
+            Gfx.cutStroke(g, x, y, w, w, c, px * 1.3f, VitalsHud.CY);
+            Gfx.line(g, x + 4, y + w + 1.6f, x + w - 2, y + w + 1.6f, px * 1.4f, VitalsHud.CY, VitalsHud.CY);
         } else {
-            Gfx.cutRect(g, x, y, w, w, c, 0x60050A0E, 0x60050A0E);
-            Gfx.cutStroke(g, x, y, w, w, c, px, VitalsHud.HAIR);
+            Gfx.cutRect(g, x, y, w, w, c, 0x7017222B, 0x800A1117);
+            Gfx.cutStroke(g, x, y, w, w, c, px, 0x709FC0CC);
         }
+        // reflet en diagonale
+        Gfx.line(g, x + w - c - 3.5f, y + 1.4f, x + 1.4f, y + w - c + 0.5f, px, sel ? 0x305FD6E6 : 0x14FFFFFF, 0x00FFFFFF);
+        Gfx.line(g, x + w - 1.6f, y + c + 1.6f, x + c + 1.6f, y + w - 1.6f, px, 0x00FFFFFF, sel ? 0x205FD6E6 : 0x10FFFFFF);
     }
 
     /** Nombre d'objets et usure en pointillés (à la place de la barre d'usure d'origine). */
