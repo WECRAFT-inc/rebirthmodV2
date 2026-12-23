@@ -135,8 +135,8 @@ public class WorkScreen extends MeridianPanel {
                         small("›", x + w - 78, sy, 14, Style.GHOST, () -> { staffJobPick++; rebuildWidgets(); });
                         small("Valider", x + w - 62, sy, 62, Style.SOLID, () -> { JsonObject o = a("work.set"); o.addProperty("person", pid); o.addProperty("job", jobs.get(staffJobPick).getAsString()); act(o); });
                     } else {
-                        small("Muter", x + w - 108, sy, 46, Style.GHOST, () -> { staffPick = idx; staffJobPick = 0; rebuildWidgets(); });
-                        small("Renvoyer", x + w - 58, sy, 58, Style.WARN, () -> { JsonObject o = a("work.set"); o.addProperty("person", pid); o.addProperty("job", ""); act(o); });
+                        small("Muter", x + w - 108, sy, 42, Style.GHOST, () -> { staffPick = idx; staffJobPick = 0; rebuildWidgets(); });
+                        small("Renvoyer", x + w - 64, sy, 64, Style.WARN, () -> { JsonObject o = a("work.set"); o.addProperty("person", pid); o.addProperty("job", ""); act(o); });
                     }
                     sy += 17;
                 }
@@ -215,8 +215,8 @@ public class WorkScreen extends MeridianPanel {
         if (rank.equals("chef")) small("Dissoudre", x + 64, bottom - 22, 70, Style.DANGER, () -> { JsonObject o = a("grp.disband"); o.addProperty("id", id); act(o); });
         // discussion (colonne droite)
         int rx = x + w / 2 + 4, rw = w / 2 - 4;
-        box = field(rx, bottom - 22, rw - 52, "Message…", 200);
-        small("Envoyer", rx + rw - 48, bottom - 19, 48, Style.SOLID, this::sendChat);
+        box = field(rx, bottom - 22, rw - 58, "Message…", 200);
+        small("Envoyer", rx + rw - 54, bottom - 19, 54, Style.SOLID, this::sendChat);
     }
 
     private void sendChat() {
