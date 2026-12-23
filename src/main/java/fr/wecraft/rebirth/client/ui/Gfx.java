@@ -92,7 +92,7 @@ public final class Gfx {
     /** Contour d'un rectangle arrondi (px), sens horaire, ~6 points par coin. */
     static float[][] rrect(float x, float y, float w, float h, float r) {
         r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
-        int k = r < 1 ? 1 : 6;
+        int k = r < 1 ? 1 : Math.min(18, 6 + (int) (r / 12));
         float[] xs = new float[4 * k], ys = new float[4 * k];
         float[][] c = {{x + w - r, y + r, -90}, {x + w - r, y + h - r, 0}, {x + r, y + h - r, 90}, {x + r, y + r, 180}};
         int i = 0;

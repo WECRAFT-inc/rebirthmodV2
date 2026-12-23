@@ -49,6 +49,7 @@ public final class ChipPhotos {
 
     static final int W = 960, H = 540, SW = 480, SH = 270, MAX = 29_000;
     static boolean shooting;
+    static void snapNow() { snap = true; }
     public static boolean shooting() { return shooting; }
     private static boolean snap;
     private static float zoom = 1;

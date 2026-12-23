@@ -111,7 +111,7 @@ public class WikiScreen extends Screen {
         g.fillGradient(0, 0, width, height, 0x90060B10, 0xB0040709);
         hovered = ItemStack.EMPTY;
         // Titre
-        fr.wecraft.rebirth.client.ui.Hud.title(g, minecraft.font, title.getString().toUpperCase(Locale.ROOT), PAD, PAD, ACCENT);
+        fr.wecraft.rebirth.client.ui.Hud.title(g, minecraft.font, title.getString().split(" [—–-] ")[0].toUpperCase(Locale.ROOT), PAD, PAD, ACCENT);
         fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, PAD - 2, PAD + 12, LIST_W + 2, 15, 4, 0x90060B0F, 0x90060B0F);
         fr.wecraft.rebirth.client.ui.Gfx.roundStroke(g, PAD - 2, PAD + 12, LIST_W + 2, 15, 4, Math.max(1f, fr.wecraft.rebirth.client.ui.Gfx.scale() * 0.4f), search.isFocused() ? ACCENT : BORDER);
         // Sommaire
@@ -127,7 +127,7 @@ public class WikiScreen extends Screen {
                 boolean sel = e == current;
                 boolean over = mx >= lx0 && mx < lx1 && my >= y && my < y + ROW_H && my >= ly0 && my < ly1;
                 if (sel || over) fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, lx0 + 2, y, lx1 - lx0 - 4, ROW_H, 3, sel ? 0x805FD6E6 : 0x30BFE4EC, sel ? 0x505FD6E6 : 0x20BFE4EC);
-                String t = font.plainSubstrByWidth(e.title(), LIST_W - 12);
+                String t = font.width(e.title()) <= LIST_W - 14 ? e.title() : font.plainSubstrByWidth(e.title(), LIST_W - 20).trim() + "…";
                 g.drawString(font, t, PAD + 6, y + 2, sel ? 0xFFFFFFFF : 0xFFC8D0D8, false);
             }
             y += ROW_H;

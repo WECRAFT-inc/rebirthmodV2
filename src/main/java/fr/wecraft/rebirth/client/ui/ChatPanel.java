@@ -148,7 +148,7 @@ public final class ChatPanel {
             Gfx.roundStroke(g, 6, height - 19, width - 12, 16, 5, px, (col & 0xFFFFFF) | 0xC0000000);
             Gfx.text(g, f, cmd ? "›_" : "›", cmd ? 11 : 14, height - 15, col, true);
             input.render(g, mx, my, pt);
-            if (input.getValue().isEmpty()) Gfx.text(g, f, "Écrire à l'équipage…   « / » : commande", 28, height - 15, 0xFF6E858F, false);
+            if (input.getValue().isEmpty()) Gfx.text(g, f, "Écrire à l'équipage…   « / » : commande", 33, height - 15, 0xFF6E858F, false);
             if (cmd) { String s = "Maj + Entrée : garder ouvert"; Gfx.text(g, f, s, width - 14 - Gfx.width(f, s, false), height - 31, 0x90BFD0D8, false); }
             CommandSuggestions cs = sug();
             if (cs != null) cs.render(g, mx, my);

@@ -67,6 +67,12 @@ public class ChipScreen extends Screen {
         return s;
     }
 
+    /** Auto-test : 0 ouvre le viseur, 1 prend la photo, 2 le ferme, 3 compte la galerie, 4 et 5 montrent et cachent la surimpression. */
+    public static int testPhoto(int k) {
+        switch (k) { case 0 -> ChipPhotos.start(); case 1 -> ChipPhotos.snapNow(); case 2 -> ChipPhotos.stop(false); case 4 -> ClientChip.overlay = true; case 5 -> ClientChip.overlay = false; default -> {} }
+        return ChipPhotos.gallery().size();
+    }
+
     @Override public boolean isPauseScreen() { return false; }
 
     @Override
