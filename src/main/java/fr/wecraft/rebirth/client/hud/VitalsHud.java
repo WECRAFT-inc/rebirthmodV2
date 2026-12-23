@@ -293,9 +293,9 @@ public final class VitalsHud implements LayeredDraw.Layer {
         // --- textes
         if (survival) {
             float ramp = L.cum[17];
-            along(g, font, "VIE", 0xFFFF7A82, hpTxt, L, ramp, 8 * s + 3.5f * s, s);
+            along(g, font, "VIE", 0xFFFF7A82, hpTxt, L, ramp, 8 * s + 8.5f * s, s);
             if (armor > 0) along(g, font, "ARMURE", 0xFF8CC8FF, Integer.toString(armor), L, L.cum[30], -6.2f * s - 12.5f * s, s);
-            along(g, font, o2Key, 0xFF8CC8FF, o2Txt, R, ramp, 8 * s + 3.5f * s, s);
+            along(g, font, o2Key, 0xFF8CC8FF, o2Txt, R, ramp, 8 * s + 8.5f * s, s);
             along(g, font, "FAIM", 0xFFD8A040, Integer.toString(food), R, R.cum[30], -6.2f * s - 12.5f * s, s);
             // silhouette des blessures, sang, symptômes
             JsonArray parts = d == null ? null : d.getAsJsonArray("parts");

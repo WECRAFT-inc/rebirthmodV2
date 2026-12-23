@@ -96,7 +96,7 @@ public final class Hud {
 
     /** Fenêtre : verre sombre, filet discret, crochets cyan. */
     public static void window(GuiGraphics g, float x, float y, float w, float h) {
-        plate(g, x, y, w, h, 4, 0xC00A1319, 0xC8050A0E);
+        plate(g, x, y, w, h, 4, 0xE00A1319, 0xE8050A0E);
         frame(g, x, y, w, h, 4, 0x305FD6E6);
         brackets(g, x - 3, y - 3, w + 6, h + 6, 10, CY);
     }
