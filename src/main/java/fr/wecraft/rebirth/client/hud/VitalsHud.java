@@ -225,6 +225,15 @@ public final class VitalsHud implements LayeredDraw.Layer {
         float step = 1.5f * s;
         for (float sv = 0; sv <= p.len(); sv += step) { float[] c = p.off(sv, off); q.add(c[0], c[1]); }
         float[] last = p.off(p.len(), off); q.add(last[0], last[1]);
+        // lissage (moyenne glissante) : la courbe décalée ne se plie pas dans les virages serrés
+        int n = q.pts.size(), w = 9;
+        List<float[]> sm = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            float sx = 0, sy = 0; int c = 0;
+            for (int j = Math.max(0, i - w); j <= Math.min(n - 1, i + w); j++) { sx += q.pts.get(j)[0]; sy += q.pts.get(j)[1]; c++; }
+            sm.add(new float[]{sx / c, sy / c});
+        }
+        q.pts.clear(); q.pts.addAll(sm);
         q.done();
         float k = q.len() / Math.max(1e-3f, p.len());
         String all = key + "  " + val;
@@ -329,7 +338,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
         g.pose().pushPose();
         g.pose().scale(1 / s, 1 / s, 1);
         if (survival) {
-            float low = 24 * s, top = L.len() * 0.42f, dn = 5.2f * s / 2 + 6.4f * s, up = -5.2f * s / 2 - 13.6f * s;
+            float low = 24 * s, top = L.len() * 0.42f, dn = 5.2f * s / 2 + 6.4f * s, up = -5.2f * s / 2 - 15f * s;
             curved(g, font, "VIE", 0xFFFF8A92, hpTxt, L, low, dn, 1, s);
             if (armor > 0) curved(g, font, "ARMURE", 0xFF8CC8FF, Integer.toString(armor), L, top, up, 1, s);
             curved(g, font, o2Key, 0xFF8CC8FF, o2Txt, R, low, dn, -1, s);
