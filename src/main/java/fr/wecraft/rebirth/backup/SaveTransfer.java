@@ -52,7 +52,7 @@ public final class SaveTransfer {
     private static final Logger LOG = LogUtils.getLogger();
     public static final String DIR = "rebirth-sauvegardes", PENDING = "a-appliquer";
     /** Données liées aux joueurs (le reste va dans la config). */
-    private static final Set<String> PLAYER_DATA = Set.of("rebirth_identity", "rebirth_computer_accounts");
+    private static final Set<String> PLAYER_DATA = Set.of("rebirth_identity", "rebirth_computer_accounts", "rebirth_eco", "rebirth_social");
     private static final int VERSION = 1;
 
     private SaveTransfer() {}

@@ -3,6 +3,7 @@ package fr.wecraft.rebirth.client.identity;
 import java.util.ArrayList;
 import java.util.List;
 
+import fr.wecraft.rebirth.client.ui.Gfx;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,8 +19,8 @@ import net.minecraft.util.FormattedCharSequence;
  * boutons plats à bordure colorée, champs de saisie encadrés, étiquettes espacées en capitales.
  */
 public abstract class MeridianPanel extends Screen {
-    public static final int BG = 0xF2071319, BG2 = 0xFF0B1E27, CARD = 0x8C030A0E, LINE = 0xFF22505E, LINE2 = 0xFF2E6A7A,
-            CY = 0xFF62E6F2, CY2 = 0xFF2FB3C2, TX = 0xFFD3EBEF, MU = 0xFF7F9FA9, DIM = 0xFF4F6B74,
+    public static final int BG = 0xB4070D12, BG2 = 0x600B1E27, CARD = 0x20BFE4EC, LINE = 0x5088B4C0, LINE2 = 0x90A8CCD6,
+            CY = 0xFF5FD6E6, CY2 = 0xFF3FB0C0, TX = 0xFFEAF4F7, MU = 0xFF9DB4BD, DIM = 0xFF6E858F,
             AMB = 0xFFF5A83A, RED = 0xFFFF5266, OK = 0xFF43D9A8, VIO = 0xFFA88DFF;
     protected int pw = 360, ph = 240, px, py;
     /** Sous-titre affiché à droite du bandeau. */
@@ -31,6 +32,7 @@ public abstract class MeridianPanel extends Screen {
 
     @Override
     protected void init() {
+        font = fr.wecraft.rebirth.client.ui.UiFont.get();
         frames.clear();
         fields.clear();
         pw = Math.min(pw, width - 12); ph = Math.min(ph, height - 12);
@@ -41,53 +43,41 @@ public abstract class MeridianPanel extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
-        g.fillGradient(0, 0, width, height, 0xB0020A10, 0xE0010407);
-        // Ombre portée
-        g.fill(px + 4, py + 4, px + pw + 4, py + ph + 4, 0x66000000);
-        g.fill(px, py, px + pw, py + ph, BG);
-        // Lignes de balayage discrètes
-        for (int y = py + 24; y < py + ph; y += 3) g.fill(px + 1, y, px + pw - 1, y + 1, 0x0A62E6F2);
-        // Bandeau
-        g.fill(px, py, px + pw, py + 22, BG2);
-        g.fill(px, py + 22, px + pw, py + 23, LINE);
-        border(g, px, py, pw, ph, LINE);
-        // Coins
-        g.fill(px - 1, py - 1, px + 16, py + 1, CY); g.fill(px - 1, py - 1, px + 1, py + 16, CY);
-        g.fill(px + pw - 16, py + ph - 1, px + pw + 1, py + ph + 1, CY); g.fill(px + pw - 1, py + ph - 16, px + pw + 1, py + ph + 1, CY);
-        g.fill(px + 8, py + 9, px + 12, py + 13, CY);
-        spaced(g, "MERIDIAN", px + 18, py + 8, CY, 1);
+        g.fillGradient(0, 0, width, height, 0x30000000, 0x70000000);
+        fr.wecraft.rebirth.client.ui.Hud.window(g, px, py, pw, ph);
+        Font f = Minecraft.getInstance().font;
         String t = getTitle().getString().toUpperCase();
-        int tx = px + 18 + spacedWidth("MERIDIAN", 1) + 10;
-        g.fill(tx - 6, py + 7, tx - 5, py + 16, LINE2);
-        spaced(g, t, tx, py + 8, TX, 1);
-        if (!tag.isEmpty()) spaced(g, tag.toUpperCase(), px + pw - 10 - spacedWidth(tag.toUpperCase(), 1), py + 8, MU, 1);
+        Gfx.roundRect(g, px + 9, py + 8, 2, 8, 1, CY, CY);
+        Gfx.spaced(g, f, t, px + 16, py + 8, TX, 1.1f, true);
+        if (!tag.isEmpty()) Gfx.text(g, f, tag, px + pw - 12 - Gfx.width(f, tag, false), py + 8, MU, false);
+        float hx = Math.max(1f, Gfx.scale() * 0.4f);
+        Gfx.line(g, px + 10, py + 22, px + pw / 2f, py + 22, hx, 0xA05FD6E6, 0x505FD6E6);
+        Gfx.line(g, px + pw / 2f, py + 22, px + pw - 10, py + 22, hx, 0x505FD6E6, 0x005FD6E6);
         // Cadres des champs de saisie
         for (int i = 0; i < fields.size(); i++) {
-            int[] f = frames.get(i);
+            int[] fr = frames.get(i);
             EditBox e = fields.get(i);
-            g.fill(f[0], f[1], f[0] + f[2], f[1] + f[3], 0xFF030A0E);
-            border(g, f[0], f[1], f[2], f[3], e.isFocused() ? CY : LINE);
+            Gfx.roundRect(g, fr[0], fr[1], fr[2], fr[3], 4, 0x90030A0E, 0x90030A0E);
+            Gfx.roundStroke(g, fr[0], fr[1], fr[2], fr[3], 4, hx, e.isFocused() ? CY : LINE2);
         }
     }
 
     /* ------------------------------------------------------------------ dessin */
 
     public static void border(GuiGraphics g, int x, int y, int w, int h, int c) {
-        g.fill(x, y, x + w, y + 1, c); g.fill(x, y + h - 1, x + w, y + h, c);
-        g.fill(x, y, x + 1, y + h, c); g.fill(x + w - 1, y, x + w, y + h, c);
+        Gfx.roundStroke(g, x, y, w, h, Math.min(4, Math.min(w, h) / 3f), Math.max(1f, Gfx.scale() * 0.4f), c);
     }
 
     /** Carte : fond sombre et liseré, avec étiquette facultative. */
     protected void card(GuiGraphics g, int x, int y, int w, int h, String label) {
-        g.fill(x, y, x + w, y + h, CARD);
-        border(g, x, y, w, h, LINE);
+        Gfx.roundRect(g, x, y, w, h, 5, 0x20BFE4EC, 0x12BFE4EC);
+        Gfx.roundStroke(g, x, y, w, h, 5, Math.max(1f, Gfx.scale() * 0.4f), LINE);
         if (label != null && !label.isEmpty()) label(g, label, x + 8, y + 6);
     }
 
     /** Étiquette de section : petites capitales espacées, avec un trait cyan. */
     protected void label(GuiGraphics g, String s, int x, int y) {
-        g.fill(x, y + 2, x + 2, y + 7, CY2);
-        spaced(g, s.toUpperCase(), x + 6, y, MU, 1);
+        Gfx.spaced(g, Minecraft.getInstance().font, s.toUpperCase(), x, y, CY, 0.6f, true);
     }
 
     protected void spaced(GuiGraphics g, String s, int x, int y, int color, int gap) {
@@ -98,6 +88,7 @@ public abstract class MeridianPanel extends Screen {
         }
     }
 
+
     protected int spacedWidth(String s, int gap) {
         int w = 0;
         for (int i = 0; i < s.length(); i++) w += font.width(String.valueOf(s.charAt(i))) + gap;
@@ -106,11 +97,10 @@ public abstract class MeridianPanel extends Screen {
 
     /** Pastille d'état : texte encadré de sa couleur. */
     protected int pill(GuiGraphics g, String s, int x, int y, int color) {
-        String t = s.toUpperCase();
-        int w = spacedWidth(t, 1) + 9;
-        g.fill(x, y, x + w, y + 12, (color & 0x00FFFFFF) | 0x22000000);
-        border(g, x, y, w, 12, color);
-        spaced(g, t, x + 5, y + 2, color, 1);
+        int w = font.width(s) + 12;
+        Gfx.roundRect(g, x, y, w, 12, 6, (color & 0x00FFFFFF) | 0x40000000, (color & 0x00FFFFFF) | 0x28000000);
+        Gfx.roundStroke(g, x, y, w, 12, 6, Math.max(1f, Gfx.scale() * 0.4f), (color & 0x00FFFFFF) | 0xA0000000);
+        Gfx.text(g, Minecraft.getInstance().font, s, x + 6, y + 1.5f, color, false);
         return w;
     }
 
@@ -163,6 +153,10 @@ public abstract class MeridianPanel extends Screen {
             this.press = press;
         }
 
+        private int indent = -1;
+        /** Libellé aligné à gauche, à cette distance du bord (rail d'onglets avec pictogramme). */
+        public MButton left(int px) { indent = px; return this; }
+
         public MButton selected(boolean s) { selected = s; return this; }
 
         @Override
@@ -172,45 +166,29 @@ public abstract class MeridianPanel extends Screen {
         protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
             Font font = Minecraft.getInstance().font;
             int c = switch (style) {
-                case GHOST -> LINE2;
                 case WARN -> AMB;
                 case DANGER -> RED;
-                case TAB -> selected ? CY : LINE2;
+                case GHOST -> 0xFFA8CCD6;
                 default -> CY;
             };
-            int text = switch (style) {
-                case GHOST, TAB -> selected ? CY : TX;
-                case SOLID -> 0xFF04141A;
-                default -> c;
-            };
             int x = getX(), y = getY(), w = getWidth(), h = getHeight();
-            boolean hot = active && isHoveredOrFocused();
-            if (!active) { c = 0xFF1B3540; text = DIM; }
-            int fill = style == Style.SOLID && active ? (hot ? 0xFF8CF0F8 : CY)
-                    : selected ? (c & 0x00FFFFFF) | 0x33000000
-                    : hot ? (c & 0x00FFFFFF) | 0x26000000 : 0x55030A0E;
-            g.fill(x, y, x + w, y + h, fill);
-            border(g, x, y, w, h, c);
-            if (style == Style.TAB && selected) g.fill(x, y + h - 2, x + w, y + h, CY);
-            // Encoche en bas à droite, comme les boutons de la console
-            g.fill(x + w - 5, y + h - 1, x + w, y + h, hot || selected ? c : 0xFF071319);
-            String s = getMessage().getString().toUpperCase();
-            int sw = 0;
-            for (int i = 0; i < s.length(); i++) sw += font.width(String.valueOf(s.charAt(i))) + 1;
-            if (sw > w - 6) {
-                // trop long : sans espacement
-                String t = s;
-                while (t.length() > 1 && font.width(t + "…") > w - 6) t = t.substring(0, t.length() - 1);
-                if (!t.equals(s)) t += "…";
-                g.drawString(font, t, x + (w - font.width(t)) / 2, y + (h - 8) / 2, text, false);
-            } else {
-                int tx = x + (w - sw) / 2 + 1;
-                for (int i = 0; i < s.length(); i++) {
-                    String ch = String.valueOf(s.charAt(i));
-                    g.drawString(font, ch, tx, y + (h - 8) / 2, text, false);
-                    tx += font.width(ch) + 1;
-                }
+            boolean hot = active && isHoveredOrFocused(), solid = style == Style.SOLID;
+            float r = Math.min(5, h / 3.2f), px = Math.max(1f, Gfx.scale() * 0.4f);
+            int rgb = c & 0x00FFFFFF, text, top, bottom, edge;
+            if (!active) { text = DIM; top = bottom = 0x18BFE4EC; edge = 0x3088B4C0; }
+            else if (solid) { text = 0xFF06181D; top = hot ? 0xFF9BEDF7 : 0xE66FDDEB; bottom = hot ? 0xFF6FDDEB : 0xE64ABFCF; edge = 0xFFB8F2F9; }
+            else if (style == Style.TAB) { text = selected ? 0xFFFFFFFF : hot ? TX : MU; top = selected ? 0x705FD6E6 : hot ? 0x30BFE4EC : 0; bottom = selected ? 0x405FD6E6 : hot ? 0x20BFE4EC : 0; edge = selected ? CY : 0; }
+            else { text = style == Style.GHOST ? TX : Gfx.mix(c, 0xFFFFFFFF, hot ? 0.6f : 0.25f); top = rgb | (hot || selected ? 0x60000000 : 0x26000000); bottom = rgb | (hot || selected ? 0x40000000 : 0x14000000); edge = rgb | (hot || selected ? 0xFF000000 : 0x80000000); }
+            if (hot && style != Style.TAB) Gfx.glow(g, x, y, w, h, r, rgb | 0x38000000, 4);
+            if (top != 0) Gfx.roundRect(g, x, y, w, h, r, top, bottom);
+            if (edge != 0) Gfx.roundStroke(g, x, y, w, h, r, px, edge);
+            String s = getMessage().getString();
+            int room = w - 6 - Math.max(0, indent);
+            if (Gfx.measure(font, s, solid, 1) > room) {
+                while (s.length() > 1 && Gfx.measure(font, s + "…", solid, 1) > room) s = s.substring(0, s.length() - 1);
+                s += "…";
             }
+            Gfx.text(g, font, s, indent >= 0 ? x + indent : x + (w - Gfx.measure(font, s, solid, 1)) / 2f, y + (h - 8) / 2f, text, solid);
         }
 
         @Override

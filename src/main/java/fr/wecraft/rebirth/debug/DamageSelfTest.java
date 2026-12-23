@@ -33,7 +33,7 @@ final class DamageSelfTest {
                 case 1 -> build();
                 case 40 -> crack();
                 case 140 -> { checkLeak(); exterior(); }
-                case 145 -> { scorch(); breachForVent(); }
+                case 145 -> { scorch(); ventFault(); breachForVent(); }
                 case 200 -> checkVentLock();
                 case 210 -> { finish(); return true; }
                 default -> {}
@@ -88,6 +88,17 @@ final class DamageSelfTest {
         report.append("panneau=").append(pos.toShortString()).append(' ');
         if (d.openPanel(level, pos, Direction.UP) == null || !d.at(level, pos).open) fail("panneau impossible à ouvrir");
         d.clear(key);
+    }
+
+    /** Ventilation : la panne ferme la bouche de la pièce visée, la réparation la rend. */
+    private void ventFault() {
+        Damage d = Damage.get(level.getServer());
+        if (room() == null) return;
+        String err = Damage.fault(level.getServer(), "vent.fail", null, true, room());
+        if (err != null || !Damage.ventStopped(level, room())) { fail("ventilation non mise en panne : " + err); return; }
+        Damage.fault(level.getServer(), "vent.fail", null, false, room());
+        if (Damage.ventStopped(level, room())) fail("ventilation non rétablie"); else report.append("ventilation=ok ");
+        d.setDirty();
     }
 
     private void scorch() {

@@ -34,7 +34,7 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
  */
 public class WikiScreen extends Screen {
     private static final int LIST_W = 140, ROW_H = 11, PAD = 8;
-    private static final int BG = 0xE0101418, PANEL = 0xC0182028, BORDER = 0xFF3A6EA5, ACCENT = 0xFF7FC8FF;
+    private static final int BORDER = 0x705FD6E6, ACCENT = 0xFF5FD6E6;
     private static String lastId;
 
     private final List<WikiData.Entry> all;
@@ -67,8 +67,10 @@ public class WikiScreen extends Screen {
 
     @Override
     protected void init() {
-        search = new EditBox(font, PAD, PAD + 12, LIST_W - 4, 14, Component.translatable("wiki.rebirth.search"));
+        font = fr.wecraft.rebirth.client.ui.UiFont.get();
+        search = new EditBox(font, PAD + 5, PAD + 16, LIST_W - 14, 10, Component.translatable("wiki.rebirth.search"));
         search.setHint(Component.translatable("wiki.rebirth.search").withStyle(ChatFormatting.DARK_GRAY));
+        search.setBordered(false); search.setTextColor(0xFFEAF4F7);
         search.setResponder(s -> rebuildRows());
         if (pendingQuery != null) { search.setValue(pendingQuery); pendingQuery = null; }
         addRenderableWidget(search);
@@ -106,14 +108,16 @@ public class WikiScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
-        g.fill(0, 0, width, height, BG);
+        g.fillGradient(0, 0, width, height, 0x90060B10, 0xB0040709);
         hovered = ItemStack.EMPTY;
         // Titre
-        g.drawString(font, title.copy().withStyle(ChatFormatting.BOLD), PAD, PAD, ACCENT, false);
+        fr.wecraft.rebirth.client.ui.Hud.title(g, minecraft.font, title.getString().split(" [—–-] ")[0].toUpperCase(Locale.ROOT), PAD, PAD, ACCENT);
+        fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, PAD - 2, PAD + 12, LIST_W + 2, 15, 4, 0x90060B0F, 0x90060B0F);
+        fr.wecraft.rebirth.client.ui.Gfx.roundStroke(g, PAD - 2, PAD + 12, LIST_W + 2, 15, 4, Math.max(1f, fr.wecraft.rebirth.client.ui.Gfx.scale() * 0.4f), search.isFocused() ? ACCENT : BORDER);
         // Sommaire
         int lx0 = PAD - 2, ly0 = listTop() - 2, lx1 = PAD + LIST_W, ly1 = height - PAD;
-        g.fill(lx0, ly0, lx1, ly1, PANEL);
-        g.renderOutline(lx0, ly0, lx1 - lx0, ly1 - ly0, BORDER);
+        plate(g, lx0, ly0, lx1 - lx0, ly1 - ly0);
+        g.flush();
         g.enableScissor(lx0 + 1, ly0 + 1, lx1 - 1, ly1 - 1);
         int y = listTop() - (int) listScroll;
         for (Object row : rows) {
@@ -122,22 +126,23 @@ public class WikiScreen extends Screen {
             } else if (row instanceof WikiData.Entry e) {
                 boolean sel = e == current;
                 boolean over = mx >= lx0 && mx < lx1 && my >= y && my < y + ROW_H && my >= ly0 && my < ly1;
-                if (sel) g.fill(lx0 + 1, y, lx1 - 1, y + ROW_H, 0x803A6EA5);
-                else if (over) g.fill(lx0 + 1, y, lx1 - 1, y + ROW_H, 0x40FFFFFF);
-                String t = font.plainSubstrByWidth(e.title(), LIST_W - 12);
+                if (sel || over) fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, lx0 + 2, y, lx1 - lx0 - 4, ROW_H, 3, sel ? 0x805FD6E6 : 0x30BFE4EC, sel ? 0x505FD6E6 : 0x20BFE4EC);
+                String t = font.width(e.title()) <= LIST_W - 14 ? e.title() : font.plainSubstrByWidth(e.title(), LIST_W - 20).trim() + "…";
                 g.drawString(font, t, PAD + 6, y + 2, sel ? 0xFFFFFFFF : 0xFFC8D0D8, false);
             }
             y += ROW_H;
         }
+        g.flush();
         g.disableScissor();
 
         // Page
         int px0 = pageLeft() - 2, py0 = PAD - 2, px1 = width - PAD, py1 = height - PAD;
-        g.fill(px0, py0, px1, py1, PANEL);
-        g.renderOutline(px0, py0, px1 - px0, py1 - py0, BORDER);
+        plate(g, px0, py0, px1 - px0, py1 - py0);
         if (current != null) {
+            g.flush();
             g.enableScissor(px0 + 1, py0 + 1, px1 - 1, py1 - 1);
             pageHeight = renderPage(g, pageLeft() + 4, PAD + 4 - (int) pageScroll, px1 - pageLeft() - 12, mx, my, py0, py1);
+            g.flush();
             g.disableScissor();
         } else {
             g.drawString(font, Component.translatable("wiki.rebirth.empty"), pageLeft() + 4, PAD + 4, 0xFFFF6060, false);
@@ -149,6 +154,11 @@ public class WikiScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
         // Fond dessiné dans render()
+    }
+
+    private static void plate(GuiGraphics g, int x, int y, int w, int h) {
+        fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, x, y, w, h, 6, 0x900D1820, 0xA8070D12);
+        fr.wecraft.rebirth.client.ui.Gfx.roundStroke(g, x, y, w, h, 6, Math.max(1f, fr.wecraft.rebirth.client.ui.Gfx.scale() * 0.4f), BORDER);
     }
 
     /** Dessine la page ; renvoie sa hauteur totale. */
@@ -191,9 +201,8 @@ public class WikiScreen extends Screen {
             if (raw.startsWith("= ")) {
                 List<FormattedCharSequence> lines = font.split(FormattedText.of(raw.substring(2)), w - 16);
                 int h = 16 + lines.size() * 10;
-                g.fill(x, y, x + w, y + h, 0x3324C8D8);
-                g.fill(x, y, x + 2, y + h, ACCENT);
-                g.drawString(font, "EN BREF", x + 8, y + 4, ACCENT, false);
+                fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, x, y, w, h, 5, 0x485FD6E6, 0x285FD6E6);
+                fr.wecraft.rebirth.client.ui.Hud.title(g, minecraft.font, "EN BREF", x + 8, y + 4, ACCENT);
                 int ly = y + 14;
                 for (FormattedCharSequence line : lines) { g.drawString(font, line, x + 8, ly, 0xFFFFFFFF, false); ly += 10; }
                 y += h + 6;
@@ -211,8 +220,8 @@ public class WikiScreen extends Screen {
                 int iw = Math.max(1, stacks.size()) * 34;
                 List<FormattedCharSequence> lines = font.split(FormattedText.of(parts[1].trim()), w - iw - 22);
                 int h = Math.max(38, 8 + lines.size() * 10);
-                g.fill(x, y, x + w, y + h, 0x22FFFFFF);
-                g.fill(x, y, x + 14, y + h, 0x6624C8D8);
+                fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, x, y, w, h, 5, 0x28BFE4EC, 0x16BFE4EC);
+                fr.wecraft.rebirth.client.ui.Gfx.roundRect(g, x + 1.5f, y + h / 2f - 6, 12, 12, 6, 0xA05FD6E6, 0x705FD6E6);
                 g.drawCenteredString(font, String.valueOf(stepNo), x + 7, y + h / 2 - 4, 0xFFFFFFFF);
                 int ix = x + 18;
                 for (ItemStack st : stacks) {
@@ -273,8 +282,7 @@ public class WikiScreen extends Screen {
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < cols; c++) {
                 int sx = x + c * 18, sy = y + r * 18;
-                g.fill(sx, sy, sx + 17, sy + 17, 0xFF2A323A);
-                g.renderOutline(sx, sy, 17, 17, 0xFF4A5560);
+                fr.wecraft.rebirth.client.ui.Hud.cell(g, sx, sy, 17, false);
                 int idx = r * rw + c;
                 if (c >= rw || idx >= ing.size()) continue;
                 ItemStack[] options = ing.get(idx).getItems();
@@ -288,8 +296,7 @@ public class WikiScreen extends Screen {
         g.drawString(font, "→", ax, y + 22, 0xFFFFFFFF, false);
         ItemStack out = recipe.getResultItem(Minecraft.getInstance().level.registryAccess());
         int ox = ax + 14, oy = y + 18;
-        g.fill(ox - 2, oy - 2, ox + 19, oy + 19, 0xFF2A323A);
-        g.renderOutline(ox - 2, oy - 2, 21, 21, ACCENT);
+        fr.wecraft.rebirth.client.ui.Hud.cell(g, ox - 2, oy - 2, 21, true);
         g.renderItem(out, ox + 1, oy + 1);
         g.renderItemDecorations(font, out, ox + 1, oy + 1);
         if (over(mx, my, ox, oy, 18, clipTop, clipBottom)) hovered = out;

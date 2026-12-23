@@ -119,6 +119,9 @@ export const PC_APPS = {
   demineur: { name: "Démineur spatial", desc: "Déminez la ceinture d’astéroïdes." },
   serpent: { name: "Serpent orbital", desc: "Le classique, en apesanteur." },
   cameras: { name: "Surveillance", desc: "Caméras du bord (accréditation et poste requis) et caméras portatives avec leur code." },
+  horloge: { name: "Horloge et quarts", desc: "L’heure de bord, la phase en cours, les suivantes et votre quart." },
+  annuaire: { name: "Annuaire", desc: "Qui fait quoi à bord : recherche par nom, métier ou service (accès à la page Équipage requis)." },
+  calculette: { name: "Calculette", desc: "Quatre opérations, pourcentages, et le ticket de vos calculs." },
   blochub: { name: "BlocHub", desc: "", hidden: true }
 };
 export const KB_CATS = { note: "Note", recherche: "Recherche", pathologie: "Pathologie", procedure: "Procédure technique", rapport: "Rapport" };
@@ -259,6 +262,8 @@ export const FAULTS = [
     ["airlock.open", "Sas mal verrouillé", "door", "Alarme automatique, risque de décompression"]]],
   ["Support vie", [
     ["o2.drop", "Chute d’oxygène", "room", "CO₂ qui monte, cuves à réparer"],
+    ["vent.fail", "Ventilation en panne", "room", "Les bouches de la pièce restent fermées : l’air ne se renouvelle plus, le CO₂ monte. Bouche qui fume à réparer à la trousse (1 lot de pièces)"],
+    ["vent.foul", "Ventilation encrassée", "room", "La bouche rejette de l’air vicié : l’O₂ baisse, le CO₂ monte en quelques minutes. Filtre à changer à la trousse (1 lot de pièces)"],
     ["pipe.leak", "Fuite de conduite", "room", "Un tuyau de gaz qui longe la pièce se vide dedans (ou dans le vide)"],
     ["fire", "Incendie", "room", "Allume 3 foyers : extincteur, diffuseur à l’azote ou vider l’air"],
     ["gravity.fault", "Gravité déréglée", "room", "Varie au hasard entre 0 et 3 g, avec des pics très brefs à 4 g"],

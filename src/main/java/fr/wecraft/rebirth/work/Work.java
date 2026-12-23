@@ -31,7 +31,7 @@ import java.util.*;
  *   <li><b>Offres</b> : postes et missions qui cherchent quelqu'un, publiés par les RH du vaisseau ; on candidate
  *       avec un mot ; les RH embauchent (poste) ou retiennent (mission) depuis l'offre.</li>
  *   <li><b>Groupes</b> : tout joueur crée un groupe ou une entreprise ; chef, adjoints, membres ; invitations aux
- *       personnes proches ; discussion du groupe ; caisse commune (alimentée par le staff tant que la monnaie n'existe pas).</li>
+ *       personnes proches ; discussion du groupe ; caisse commune (dépôts par tous, retraits par le chef et les adjoints, depuis la banque de la puce).</li>
  * </ul>
  * L'embauche passe par l'ordinateur de bord (message {@code job.set}) : il reste la seule source des postes, niveaux et
  * étiquettes, et pousse ensuite les nouveaux droits (portes, consoles) au mod.
@@ -459,8 +459,9 @@ public final class Work {
         String r = rankOf(g, p.getUUID());
         if (r == null) return "Vous n'êtes pas membre.";
         JsonObject m = g.getAsJsonObject("members");
+        if (m.size() == 1 && g.get("caisse").getAsLong() > 0 && ident(p) == null) return "Portez votre puce : le reste de la caisse va sur votre compte.";
         m.remove(p.getUUID().toString());
-        if (m.size() == 0) { WorkData.get(p.server).groups().remove(id); WorkData.get(p.server).setDirty(); return null; }
+        if (m.size() == 0) { refund(p, g); WorkData.get(p.server).groups().remove(id); WorkData.get(p.server).setDirty(); return null; }
         if (r.equals("chef")) {   // le plus haut rang restant reprend le groupe
             String best = null;
             for (Map.Entry<String, JsonElement> e : m.entrySet()) if (best == null || rankIdx(e.getValue().getAsString()) > rankIdx(m.get(best).getAsString())) best = e.getKey();
@@ -471,10 +472,60 @@ public final class Work {
         return null;
     }
 
+    /* ----- caisse (appli Banque de la puce) */
+
+    public static String groupName(MinecraftServer srv, String id) { JsonObject g = group(srv, id); return g == null ? null : s(g, "name"); }
+
+    public static String rankIn(ServerPlayer p, String id) { JsonObject g = group(p.server, id); return g == null ? null : rankOf(g, p.getUUID()); }
+
+    /** Groupes du joueur avec leur caisse. */
+    public static JsonArray treasuries(ServerPlayer p) {
+        JsonArray out = new JsonArray();
+        for (Map.Entry<String, JsonElement> e : WorkData.get(p.server).groups().entrySet()) {
+            JsonObject g = e.getValue().getAsJsonObject();
+            String r = rankOf(g, p.getUUID());
+            if (r == null) continue;
+            JsonObject o = new JsonObject();
+            o.addProperty("id", e.getKey()); o.addProperty("n", s(g, "name")); o.addProperty("sigle", s(g, "sigle")); o.addProperty("color", g.get("color").getAsInt());
+            o.addProperty("caisse", g.get("caisse").getAsLong()); o.addProperty("out", rankIdx(r) >= 1);
+            out.add(o);
+        }
+        return out;
+    }
+
+    /** Dépôt (positif) ou retrait (négatif, chef et adjoints) par un membre ; null si fait. */
+    public static String treasury(ServerPlayer p, String id, long amount) {
+        String r = rankIn(p, id);
+        if (r == null) return "Vous n'êtes pas membre de ce groupe.";
+        if (amount < 0 && rankIdx(r) < 1) return "Seuls le chef et les adjoints retirent de la caisse.";
+        return treasuryAdd(p.server, id, amount, (amount < 0 ? "Retrait par " : "Dépôt de ") + Identity.rpName(p.server, p.getUUID()));
+    }
+
+    public static String treasuryAdd(MinecraftServer srv, String id, long amount, String why) {
+        JsonObject g = group(srv, id);
+        if (g == null) return "Groupe introuvable.";
+        long v = g.get("caisse").getAsLong() + amount;
+        if (v < 0) return "La caisse ne contient pas assez.";
+        if (v > fr.wecraft.rebirth.eco.Eco.MAX) return "Plafond de la caisse atteint.";
+        g.addProperty("caisse", v);
+        post(srv, g, null, why + " : " + (amount >= 0 ? "+" : "−") + fr.wecraft.rebirth.eco.Eco.fmt(Math.abs(amount)) + " (caisse " + fr.wecraft.rebirth.eco.Eco.fmt(v) + ")");
+        WorkData.get(srv).setDirty();
+        return null;
+    }
+
+    /** Groupe qui disparaît : ce qui reste en caisse va au compte de celui qui le ferme. */
+    private static void refund(ServerPlayer p, JsonObject g) {
+        long v = g.get("caisse").getAsLong();
+        UUID me = ident(p);
+        if (v > 0 && me != null && fr.wecraft.rebirth.eco.Eco.add(p.server, me.toString(), v, "Fermeture de la caisse " + s(g, "name"))) g.addProperty("caisse", 0L);
+    }
+
     static String disband(ServerPlayer p, String id) {
         JsonObject g = group(p.server, id);
         if (g == null) return "Groupe introuvable.";
         if (!"chef".equals(rankOf(g, p.getUUID())) && !staff(p)) return "Seul le chef dissout le groupe.";
+        if (g.get("caisse").getAsLong() > 0 && ident(p) == null) return "Portez votre puce : le reste de la caisse va sur votre compte.";
+        refund(p, g);
         post(p.server, g, null, "Le groupe est dissous.");
         WorkData.get(p.server).groups().remove(id);
         WorkData.get(p.server).setDirty();

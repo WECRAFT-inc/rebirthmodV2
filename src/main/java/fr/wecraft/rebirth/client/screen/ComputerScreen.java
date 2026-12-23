@@ -63,6 +63,7 @@ public class ComputerScreen extends Screen {
 
     @Override
     protected void init() {
+        font = fr.wecraft.rebirth.client.ui.UiFont.get();
         modeButtons.clear();
         sessionButtonsPending = true;
         ww = Math.max(360, (int) (width * 0.84));
@@ -83,14 +84,14 @@ public class ComputerScreen extends Screen {
             int bx = bx0() + 10, by = by0() + 58, col = Math.max(120, (browserW() - 30) / 2);
             for (int i = 0; i < PAGES.length; i++) {
                 final String key = PAGES[i][0];
-                Button b = addRenderableWidget(Button.builder(Component.literal(PAGES[i][1]), btn -> {
+                var b = addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal(PAGES[i][1]), btn -> {
                     page = key;
                     if (view == null) ConfirmLinkScreen.confirmLinkNow(this, data.url() + "#" + key);
                 }).bounds(bx + (i % 2) * (col + 10), by + (i / 2) * 22, col, 20).build());
                 b.active = !data.url().isEmpty();
             }
             if (!data.url().isEmpty()) {
-                addRenderableWidget(Button.builder(Component.translatable("screen.rebirth.computer.open_link"),
+                addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.translatable("screen.rebirth.computer.open_link"),
                         b -> ConfirmLinkScreen.confirmLinkNow(this, data.url())).bounds(bx, by + 5 * 22 + 8, col * 2 + 10, 20).build());
             }
         }
@@ -99,12 +100,12 @@ public class ComputerScreen extends Screen {
     /** Applications de session : fermer la session ; annuaire réseau pour les techniciens. */
     private void sessionButtons() {
         int y = Math.max(2, wy - 20), x = wx + ww - 120;
-        addRenderableWidget(Button.builder(Component.literal("Fermer la session"), b -> {
+        addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("Fermer la session"), b -> {
             fr.wecraft.rebirth.client.security.ClientSecurity.send(data.pos(), "session.logout");
             onClose();
         }).bounds(x, y, 120, 16).build());
         if (fr.wecraft.rebirth.client.security.ClientSecurity.networkTech)
-            addRenderableWidget(Button.builder(Component.literal("Annuaire réseau"), b ->
+            addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("Annuaire réseau"), b ->
                     fr.wecraft.rebirth.client.security.ClientSecurity.send(data.pos(), "session.netdir")).bounds(x - 106, y, 102, 16).build());
     }
 

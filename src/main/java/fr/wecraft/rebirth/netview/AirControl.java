@@ -61,6 +61,7 @@ public final class AirControl {
                     JsonObject r = out.has(room) ? out.getAsJsonObject(room) : new JsonObject();
                     r.addProperty("vents", (r.has("vents") ? r.get("vents").getAsInt() : 0) + 1);
                     if (be.isManuallyClosed()) r.addProperty("closed", (r.has("closed") ? r.get("closed").getAsInt() : 0) + 1);
+                    if (be.isFailed()) r.addProperty("failed", true);
                     if (be.isLocked()) r.addProperty("locked", (r.has("locked") ? r.get("locked").getAsInt() : 0) + 1);
                     r.addProperty("mode", be.mode().name().toLowerCase(java.util.Locale.ROOT));
                     out.add(room, r);

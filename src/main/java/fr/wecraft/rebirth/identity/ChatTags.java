@@ -80,6 +80,13 @@ public final class ChatTags {
 
     private static Style font(int rgb) { return Style.EMPTY.withFont(FONT).withColor(TextColor.fromRgb(rgb)); }
 
+    /** Écusson seul d'un service (listes et canaux de la puce). */
+    public static MutableComponent badge(int d) {
+        return Component.literal("\ue100").withStyle(font(COLORS[Math.max(0, Math.min(COLORS.length - 1, d))]))
+                .append(Component.literal(NEG).withStyle(font(0xFFFFFF)))
+                .append(Component.literal(String.valueOf((char) (0xE110 + d))).withStyle(font(0xFFFFFF)));
+    }
+
     public static String job(ServerPlayer p) {
         UUID id = Identity.shipIdentity(p);
         if (id == null) return "";

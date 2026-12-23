@@ -92,7 +92,7 @@ public final class Gfx {
     /** Contour d'un rectangle arrondi (px), sens horaire, ~6 points par coin. */
     static float[][] rrect(float x, float y, float w, float h, float r) {
         r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
-        int k = r < 1 ? 1 : 6;
+        int k = r < 1 ? 1 : Math.min(18, 6 + (int) (r / 12));
         float[] xs = new float[4 * k], ys = new float[4 * k];
         float[][] c = {{x + w - r, y + r, -90}, {x + w - r, y + h - r, 0}, {x + r, y + h - r, 90}, {x + r, y + r, 180}};
         int i = 0;
@@ -239,6 +239,15 @@ public final class Gfx {
     private static final ResourceLocation[][] SIZED = new ResourceLocation[2][BODY.length];
     static {
         for (int i = 0; i < BODY.length; i++) { SIZED[0][i] = RebirthMod.id("hud/r" + BODY[i]); SIZED[1][i] = RebirthMod.id("hud/b" + BODY[i]); }
+    }
+
+    /** Largeur réelle d'un texte dessiné par {@link #text} à l'échelle k (1 = taille normale). */
+    public static float measure(Font f, String s, boolean b, float k) {
+        float want = 10 * k * scale();
+        int n = 0;
+        for (int i = 1; i < BODY.length; i++) if (Math.abs(BODY[i] - want) < Math.abs(BODY[n] - want)) n = i;
+        ResourceLocation id = SIZED[b ? 1 : 0][n];
+        return f.getSplitter().stringWidth(Component.literal(s).withStyle(st -> st.withFont(id))) * BODY[n] / Math.max(0.01f, 10 * scale());
     }
 
     public static void text(GuiGraphics g, Font f, String s, float x, float y, int col, boolean b) {

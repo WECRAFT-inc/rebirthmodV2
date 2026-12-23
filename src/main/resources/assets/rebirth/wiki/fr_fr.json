@@ -36,6 +36,7 @@
       "category": "Démarrer",
       "title": "Menu de bord (touche N)",
       "text": [
+        "= Touche N : tout ce qui vous concerne. Votre état, se présenter, votre travail, le guide, le manuel, les réglages et l'aide.",
         "La touche N ouvre votre menu de bord. En haut, votre carte : visage, nom à bord, puce portée et son état.",
         "• Accroupi + clic droit, main vide, sur quelqu'un : menu d'identité — me présenter, me présenter sous un pseudonyme, demander son identité, lui donner un surnom (le nom sous lequel vous le voyez) ; « révéler ma véritable identité » apparaît si vous vous êtes présenté à lui sous pseudonyme.",
         "• Mon état : poste, grade, groupe, niveau d'accès, santé, menottes. En dessous, les puces que vous avez sur vous : cliquez sur l'une d'elles pour la porter.",
@@ -52,6 +53,7 @@
       "category": "Démarrer",
       "title": "Le monde spatial",
       "text": [
+        "= Dehors, c'est le vide : pas d'air, pas de gravité. Restez dans le vaisseau, ou sortez avec une combinaison et un lifepack plein.",
         "Tout nouveau monde est vide : pas de terrain, apparition à Y = 100 dans un petit sas pressurisé.",
         "",
         "# Ce qui vous attend dehors",
@@ -70,6 +72,7 @@
       "category": "Démarrer",
       "title": "Énergie (FE, W, J)",
       "text": [
+        "= Les machines centrales produisent, tout le reste consomme. Une lumière : 12 W ; la gravité du vaisseau : 300 kW.",
         "L'énergie se compte en watts : chaque appareil a une puissance, le réseau fait la somme.",
         "- Les machines centrales (réacteur, pile, batteries) produisent ; tout le reste consomme.",
         "- Pour relier un mod à énergie FE : convertisseur FE (1 FE/t = 50 W), dans les deux sens.",
@@ -253,6 +256,7 @@
       "title": "SAFELINE",
       "item": "rebirth:safeline_anchor",
       "text": [
+        "= Posez une poignée, clic droit dessus avec le câble : vous êtes attaché et le vide ne peut plus vous emporter.",
         "Le câble de sécurité qui empêche d'être aspiré dans l'espace.",
         "",
         "# Mise en place",
@@ -276,6 +280,7 @@
       "title": "Cartouches et centrifugeuse",
       "item": "rebirth:centrifuge",
       "text": [
+        "= Une cartouche filtrante capte le CO₂, s'encrasse, puis se régénère en centrifugeuse.",
         "La cartouche filtrante (papier + charbon + pépites) retient le CO₂ dans le recycleur atmosphérique. Elle s'encrasse et devient une Cartouche encrassée.",
         "",
         "# Changer la cartouche du recycleur",
@@ -295,6 +300,7 @@
       "title": "Catalyseur à ergol",
       "item": "rebirth:ergol_catalyst",
       "text": [
+        "= Méthane liquide + oxygène liquide = ergol, le carburant du jetpack.",
         "! Le catalyseur puise lui-même méthane et oxygène dans les réserves centrales (il ne prend l'oxygène que si la réserve dépasse 2 000 mol, pour ne pas priver l'équipage).",
         "Mélange méthane liquide et oxygène liquide en proportion stœchiométrique (1 mol de CH₄ pour 2 mol d'O₂) : le carburant Ergol.",
         "",
@@ -310,6 +316,7 @@
       "title": "Compresseur LIFEPACK",
       "item": "rebirth:lifepack_compressor",
       "text": [
+        "= Posez un lifepack dessus d'un clic droit : il est plein en 2 minutes si la réserve d'O₂ du vaisseau n'est pas vide.",
         "Recharge les lifepacks en oxygène, pris dans la réserve centrale d'O₂ du vaisseau, comprimé à 20 MPa.",
         "",
         "- Clic droit avec un lifepack : le pose. Accroupi + clic droit : le reprend.",
@@ -409,6 +416,7 @@
       "title": "Générateur de gravité central",
       "item": "rebirth:gravity_core",
       "text": [
+        "= Un seul générateur crée la gravité de tout le vaisseau. Sans courant, elle baisse ; dehors, il n'y en a pas.",
         "Un seul grand générateur (3×3×3), installé dans sa propre salle des machines, crée la gravité de tout le vaisseau.",
         "",
         "- Il n'agit que sur ce qui se trouve à l'intérieur de la coque (les compartiments). Dehors, en EVA : 0 g.",
@@ -429,6 +437,7 @@
       "category": "Gravité",
       "title": "Zones de gravité orientée",
       "text": [
+        "= Réservé au staff : une zone où le « bas » change, pour marcher sur un mur ou au plafond.",
         "Fait marcher sur les murs ou au plafond : la caméra, la hitbox et les déplacements suivent le nouveau « bas ».",
         "",
         "# Commandes (op)",
@@ -450,6 +459,7 @@
       "category": "Gravité",
       "title": "Sections pivotées",
       "text": [
+        "= Réservé au staff : construisez une salle à l'endroit, elle apparaît pivotée dans le vaisseau.",
         "Pour construire une salle entière « sur un mur » avec n'importe quels blocs (coffres, escaliers, redstone, machines).",
         "",
         "1. Sélectionnez le volume : /rebirth gravzone pos1 / pos2.",
@@ -466,6 +476,7 @@
       "category": "Gravité",
       "title": "Saut hyperespace",
       "text": [
+        "= Pendant un saut, un compte à rebours s'affiche en haut de l'écran. Il n'y a rien à faire d'autre qu'attendre la sortie.",
         "- /rebirth hyperspace <secondes> [direction] : lance le saut pour tous les joueurs.",
         "- /rebirth hyperspace stop : l'interrompt.",
         "Vidéo de départ, tunnel en boucle, compte à rebours en haut de l'écran, puis sortie d'hyperespace."
@@ -476,6 +487,7 @@
       "category": "Gravité",
       "title": "Commandes utiles",
       "text": [
+        "= Commandes du staff pour l'air, la gravité et les pièces (niveau op 2).",
         "- /rebirth info : état du compartiment où vous êtes.",
         "- /rebirth list : tous les compartiments de la dimension.",
         "- /rebirth rescan : force la ré-analyse des pièces.",
@@ -490,6 +502,7 @@
       "title": "Objets du circuit",
       "item": "rebirth:carbon",
       "text": [
+        "= Les consommables du bord : cartouches, bouteilles et pièces de remplacement, utilisées par toutes les réparations.",
         "- Poudre de carbone : 1 mol de C, rendue par la centrifugeuse.",
         "- Cartouche filtrante : consommable du recycleur atmosphérique (papier + charbon + pépites de fer).",
         "- Cartouche encrassée : à jeter ou à régénérer en centrifugeuse.",
@@ -504,6 +517,7 @@
       "category": "Navigation",
       "title": "Navigation interstellaire",
       "text": [
+        "= Un saut va à 12 années-lumière au plus et coûte 0,5 g de matière noire par année-lumière.",
         "Le vaisseau saute d'un système planétaire à l'autre par l'hyperespace. Il ne se déplace jamais physiquement : pendant le saut, les planètes du système de départ disparaissent et celles du système d'arrivée apparaissent à la sortie d'hyperespace.",
         "",
         "# Portée et carburant",
@@ -526,6 +540,7 @@
       "category": "Navigation",
       "title": "Étoiles",
       "text": [
+        "= Une étoile tue : dès l'alerte de proximité, faites demi-tour. À 1,6 rayon, il reste 5 secondes.",
         "Chaque système a son ou ses soleils, immenses et lumineux. Le vaisseau n'est jamais au centre du système : il est arrivé quelque part sur son orbite, souvent loin de l'étoile.",
         "",
         "# Danger",
@@ -540,6 +555,7 @@
       "category": "Navigation",
       "title": "Planètes et portails",
       "text": [
+        "= Traversez l'atmosphère d'une planète pour y descendre. Remontez tout en haut pour repartir.",
         "Chaque planète du système actuel flotte dans l'espace, en orbite autour de son étoile : un cube géant (plusieurs centaines de blocs) entourée de couches d'atmosphère. Les planètes sont loin les unes des autres ; la planète de mission est en général la plus proche du vaisseau.",
         "",
         "# Atterrir",
@@ -571,6 +587,7 @@
       "category": "Navigation",
       "title": "Rethium",
       "text": [
+        "= Planète au Rethium : vous avez 15 secondes pour repartir avant que la coque explose.",
         "Beaucoup de planètes non habitables ont une atmosphère chargée de Rethium, un gaz qui ronge les coques.",
         "",
         "- Toutes les planètes à Rethium mènent à la même dimension.",
@@ -586,6 +603,7 @@
       "title": "Cuve de matière noire pressurisée",
       "item": "rebirth:antimatter_tank",
       "text": [
+        "= Les cuves de matière noire sont le réservoir des sauts : 10 g chacune, additionnées.",
         "Réserve de carburant des sauts.",
         "",
         "- Capacité : 10 g. La somme de toutes les cuves donne le carburant du vaisseau.",
@@ -602,6 +620,7 @@
       "title": "Liaison com",
       "item": "rebirth:comlink",
       "text": [
+        "= Posez-la sur une navette : sa position apparaît en direct sur la carte du Meridian.",
         "Balise de suivi, sans alimentation. Posez-la sur une navette : sa position apparaît en direct sur la carte stellaire du Meridian, même quand la navette est sur une planète.",
         "",
         "- Nommez l'objet sur une enclume avant de le poser pour donner un nom à la navette.",
@@ -614,6 +633,7 @@
       "category": "Navigation",
       "title": "Commandes de navigation",
       "text": [
+        "= Commandes du staff pour les systèmes, les sauts et le carburant.",
         "- /rebirth nav : système actuel, carburant, saut en cours.",
         "- /rebirth nav systems : tous les systèmes, distance, coût, atteignable ou non.",
         "- /rebirth nav jump <système> : saut normal.",
@@ -642,6 +662,7 @@
       "title": "Écrans",
       "item": "rebirth:screen",
       "text": [
+        "= Des écrans posés côte à côte n'en font qu'un seul grand. Leur contenu se règle sur la console, page Écrans.",
         "Trois écrans affichent le Meridian dans le vaisseau : l'écran (bloc plein), l'écran plat (2 pixels) et l'écran transparent (sans fond, pour les hublots et les vitres).",
         "",
         "- Plusieurs écrans identiques, côte à côte et tournés du même côté, forment un seul grand écran s'ils dessinent un rectangle plein (16 × 12 au maximum).",
@@ -656,6 +677,7 @@
       "title": "Relais écran",
       "item": "rebirth:screen_relay",
       "text": [
+        "= Le relais donne à un ordinateur la main sur un groupe d'écrans (64 au plus).",
         "Relie des écrans à un ordinateur de bord, qui peut alors reprendre la main sur ce qu'ils affichent.",
         "",
         "- Prenez le configurateur d'écrans, clic droit sur le relais pour le sélectionner.",
@@ -671,6 +693,7 @@
       "title": "Ordinateur de bord",
       "item": "rebirth:meridian_computer",
       "text": [
+        "= Clic droit : la console Meridian s'ouvre avec vos droits. Sa page d'accueil dit quoi faire maintenant.",
         "Ouvre votre console Meridian personnelle (avec vos droits d'accès) et commande les relais qui lui sont reliés.",
         "",
         "- Recopie d'écran : les écrans suivent la page que vous ouvrez dans la console.",
@@ -686,6 +709,7 @@
       "title": "Haut-parleur",
       "item": "rebirth:speaker",
       "text": [
+        "= Il diffuse les alarmes et les annonces. On l'active et on le range par groupe depuis la console, page Diffusion.",
         "Diffuse les alarmes, les signaux de passerelle et la voix des micros. Se fixe sur un mur, le sol ou le plafond.",
         "",
         "- Chaque haut-parleur a un identifiant (SPK-XXXX) et connaît la pièce où il se trouve.",
@@ -702,6 +726,7 @@
       "title": "Micro de bord",
       "item": "rebirth:microphone",
       "text": [
+        "= Clic droit : vous parlez dans les haut-parleurs. Re-clic : fin de l'annonce.",
         "Clic droit pour passer à l'antenne : bip de début, puis votre voix (Simple Voice Chat) sort de tous les haut-parleurs ciblés avec un effet intercom. Re-clic : bip de fin.",
         "",
         "- Un seul joueur à la fois par micro ; l'antenne se coupe si vous vous éloignez de plus de 8 blocs.",
@@ -713,6 +738,7 @@
       "category": "Équipage",
       "title": "Fabrication réglementée",
       "text": [
+        "= Si une recette ne donne rien, elle est réservée à certains métiers ou interdite à bord. Demandez à votre responsable.",
         "L'ordinateur de bord décide qui peut fabriquer quoi (page « Fabrication » du Meridian, poste admin).",
         "",
         "- Libre : tout le monde utilise la recette normale.",
@@ -748,6 +774,7 @@
       "title": "Portes pressurisées",
       "item": "rebirth:pressure_door_3x3",
       "text": [
+        "= Une porte se pose d'un seul clic, à sa vraie taille. Fermée, elle retient l'air.",
         "22 tailles, de la trappe 1×1 au joint de transition 26×24. Un seul objet à poser : la porte occupe toute sa taille. L'icône de l'objet montre la vraie porte, en 3D.",
         "",
         "# Styles",
@@ -777,6 +804,7 @@
       "title": "Volumes des sons",
       "item": "rebirth:chip",
       "text": [
+        "= Alarmes trop fortes ? /alarmes, ou menu N › Réglages › Alarmes.",
         "Les sons du mod se règlent par famille, sous un volume général : Options › Musique et sons › bouton Rebirth, menu N › Aide, ou /alarmes.",
         "- Général : tous les sons du mod.",
         "- Alarmes : alarmes, klaxons, sirènes, relève.",
@@ -830,6 +858,7 @@
       "title": "Panneaux, plaques de porte, plaques mémorielles",
       "item": "rebirth:ship_sign",
       "text": [
+        "= Posez un panneau, l'écran s'ouvre : choisissez le texte, le pictogramme et la couleur.",
         "Signalétique de bord, à personnaliser : texte, pictogramme, flèche, couleurs.",
         "",
         "# Panneau de bord",
@@ -850,6 +879,7 @@
       "title": "Taser et menottes",
       "item": "rebirth:handcuffs",
       "text": [
+        "= Le taser fait tomber 6 secondes ; les menottes se posent sur quelqu'un à terre ou qui se rend.",
         "Neutraliser sans tuer, puis maîtriser.",
         "",
         "# Taser T-4 « Torpeur »",
@@ -873,6 +903,7 @@
       "title": "Chat : service, unité, grade",
       "item": "rebirth:id_card",
       "text": [
+        "= Devant chaque nom : l'écusson du service, celui de l'unité, le grade et le métier. Survolez pour le détail.",
         "Devant chaque message du chat :",
         "- l'écusson du service (pastille colorée et symbole), d'après le métier donné par la console ;",
         "- l'écusson d'unité porté sur l'uniforme ;",
@@ -886,6 +917,7 @@
       "title": "Éjection d'une pièce",
       "item": "rebirth:pressure_door",
       "text": [
+        "= Larguer une pièce demande les codes de deux officiers, depuis un terminal de la passerelle.",
         "Dernier recours : larguer une pièce entière dans le vide. Seules les pièces déclarées éjectables par l'organisation peuvent l'être ; elles ont toutes un mur sur l'extérieur.",
         "",
         "# Lancer l'éjection",
@@ -952,6 +984,7 @@
       "title": "Pannes de communication",
       "item": "rebirth:intrusion_kit",
       "text": [
+        "= Appel haché, coupé ou mauvais correspondant : le réseau est en panne ou brouillé. Prévenez les communications.",
         "# Brouillage",
         "- Appels hachés et coupés, un appel sur deux n'aboutit pas, texte brouillé.",
         "- Un boîtier d'intrusion utilisé accroupi, en l'air, brouille le réseau 3 minutes. A.T.L.A.S. localise la source au bout d'une minute.",
@@ -973,6 +1006,7 @@
       "title": "Détecteur incendie",
       "item": "rebirth:fire_detector",
       "text": [
+        "= Il voit le feu et sonne, mais n'éteint rien : c'est à vous d'agir.",
         "Se fixe sur une paroi, de préférence au plafond, face vers la pièce.",
         "",
         "- Voit les foyers de sa pièce dans un rayon de 10 blocs (et le feu classique à 6 blocs).",
@@ -987,6 +1021,7 @@
       "title": "Diffuseur anti-incendie",
       "item": "rebirth:fire_suppressor",
       "text": [
+        "= Il noie la pièce d'azote : le feu s'éteint, mais on n'y respire plus. Sortez avant.",
         "! Le diffuseur puise l'azote dans la réserve centrale : plus de tuyau à raccorder.",
         "Se fixe au plafond, face vers la pièce. Il se raccorde par l'ARRIÈRE à un tuyau relié à une cuve d'azote (N₂).",
         "",
@@ -1006,6 +1041,7 @@
       "title": "Extincteur à CO₂",
       "item": "rebirth:extinguisher",
       "text": [
+        "= Visez la base des flammes. Une charge dure 8 secondes et remplit la pièce de CO₂ : n'y restez pas.",
         "- Maintenir clic droit vers les flammes : jet de 5 blocs qui éteint les foyers et les personnes en feu.",
         "- Une charge dure 8 s de jet. Le CO₂ part dans la pièce : attention dans un petit local.",
         "- Recharge : accroupi + clic droit sur une cuve de gaz contenant du CO₂ (environ 12 mol pour une charge complète)."
@@ -1055,6 +1091,7 @@
       "title": "Trousse à outils",
       "item": "rebirth:toolkit",
       "text": [
+        "= Accroupi + clic droit sur ce qui est en panne : la trousse répare, avec des pièces de remplacement.",
         "La trousse répare et diagnostique ; elle ne sert plus à brancher (tout est automatique).",
         "",
         "- Clic sur un compteur : état. Accroupi + clic : réparer et réarmer.",
@@ -1071,6 +1108,7 @@
       "title": "Appareils ordinaires",
       "item": "minecraft:furnace",
       "text": [
+        "= Un appareil sans courant ne s'ouvre pas. Le bandeau en haut de l'écran dit pourquoi.",
         "Four, fumoir, haut fourneau, alambic, établis, enclume de forge, table d'enchantement… consomment du courant.",
         "- Un four alimenté n'a plus besoin de combustible (1,8 kW en cuisson).",
         "- Éteint ou hors tension : l'interface refuse de s'ouvrir, un bandeau en haut de l'écran dit pourquoi et propose de le rallumer.",
@@ -1083,6 +1121,7 @@
       "title": "Machines centrales",
       "item": "rebirth:fusion_reactor",
       "text": [
+        "= Quelques grosses machines font vivre tout le vaisseau : énergie, air, eau, gravité. Elles sont déjà réglées au départ.",
         "Quelques grosses installations font tourner tout le vaisseau. Au départ, la salle des machines est réglée pour que tout fonctionne.",
         "",
         "# Production",
@@ -1106,6 +1145,7 @@
       "title": "Moteur de saut",
       "item": "rebirth:jump_drive",
       "text": [
+        "= Sans moteur de saut chargé et sans matière noire, pas de saut.",
         "Indispensable pour sauter : 7×7×12 blocs, matière noire et électricité.",
         "- Il se charge sur le réseau (800 kW) jusqu'à 150 MJ ; le saut part quand le moteur est chargé et alimenté.",
         "- En marche, ses anneaux tournent et s'illuminent ; il gronde, puis bourdonne doucement au repos.",
@@ -1121,6 +1161,7 @@
       "title": "Panneau de sas",
       "item": "rebirth:airlock_panel",
       "text": [
+        "= Un clic fait passer le sas de l'autre côté : il ferme, pompe l'air, puis ouvre. Jamais les deux portes à la fois.",
         "Gère deux portes et les bouches d'une chambre comme un vrai sas : jamais les deux portes ouvertes.",
         "1. Trousse : panneau → porte intérieure → porte extérieure → bouches.",
         "2. Clic sur le panneau : cycle vers l'autre côté (fermeture, pompage, ouverture).",
@@ -1134,6 +1175,7 @@
       "title": "Postes de travail",
       "item": "rebirth:workstation_ingenieur",
       "text": [
+        "= Le poste de votre métier ouvre la console directement sur vos pages. Il faut porter sa puce.",
         "Un poste par métier ouvre la console directement sur les pages de ce métier (ingénierie : énergie et réseaux ; médical : fiches médicales…).",
         "- Consomme du courant : rattaché automatiquement au compteur de sa pièce (ou de son pont).",
         "- Il faut porter une puce valide."
@@ -1174,6 +1216,7 @@
       "title": "Maladies et laboratoire",
       "item": "rebirth:blood_analyzer",
       "text": [
+        "= Un malade se diagnostique en quatre gestes : seringue, microscope, analyseur, synthétiseur.",
         "Certaines planètes portent des maladies : morsure ou griffure d'une bête, piqûre d'une plante, air respiré sans casque, contact avec un malade.",
         "",
         "# Diagnostic",
@@ -1221,6 +1264,7 @@
       "title": "Puce et LIFEPACK portés",
       "item": "rebirth:lifepack",
       "text": [
+        "= Rangez votre puce et votre lifepack dans leurs deux emplacements de l'inventaire : ils passent en premier.",
         "L'inventaire de survie a deux emplacements à côté du personnage : la puce d'identité et un LIFEPACK.",
         "- La puce portée là passe avant toutes celles du sac.",
         "- Le LIFEPACK porté est utilisé en premier dans le vide.",
@@ -1230,30 +1274,31 @@
     {
       "id": "puce_interface",
       "category": "Équipage",
-      "title": "Interface de puce",
+      "title": "Votre puce : écran et applis",
       "item": "rebirth:chip",
       "text": [
-        "= Votre puce affiche l'heure, l'air de la pièce, vos messages et le GPS du vaisseau.",
+        "= Votre puce est votre téléphone de bord. Touche O : l'accueil et ses applis. Touche P : l'essentiel affiché pendant le jeu.",
         "# Pas à pas",
-        "@ rebirth:chip | Portez la puce : son interface s'affiche dans un coin de l'écran.",
-        "@ rebirth:chip | Touche de la puce : afficher ou masquer l'interface (aussi dans N › Réglages).",
-        "",
-        "La puce s’affiche par-dessus le jeu.",
-        "",
-        "- P : surimpression (horloge, quart, atmosphère, mobilisations, appels, GPS, canaux).",
-        "- O : écran de commande : appels, contacts, GPS, canaux, mobilisation.",
-        "",
-        "# GPS",
-        "- Choisissez une pièce ou un contact : l’itinéraire suit couloirs, escaliers et échelles, et ne passe que par les portes que votre puce ouvre.",
-        "- Une bande lumineuse au sol, visible de vous seul (surimpression active), montre le chemin.",
-        "",
-        "# Appels",
-        "- Contacts : les personnes qui se sont présentées à vous. Services : via le standard, qui transfère.",
-        "> Avec Simple Voice Chat, la voix passe filtrée façon téléphone ; sinon, messages.",
-        "",
-        "# Atmosphère",
-        "- Les infos d'air (état du compartiment, pression, O₂, CO₂, gravité) sont un widget de la puce : elles ne s'affichent plus seules à l'écran.",
-        "- Surimpression masquée : un petit voyant en haut à droite dit l'état de la puce, signale un air dangereux ou un appel, et rappelle la touche pour l'afficher."
+        "@ rebirth:chip | Portez votre puce, puis appuyez sur O : l'accueil s'ouvre avec vos widgets à gauche et vos applis à droite.",
+        "@ minecraft:writable_book | Cliquez sur une appli. Échap ou la barre blanche du bas revient à l'accueil ; O ferme la puce.",
+        "@ rebirth:chip | Appuyez sur P en jeu : l'heure, l'air de la pièce, les alertes, les appels et le GPS restent à l'écran.",
+        "# Communiquer",
+        "- Contacts : les personnes qui se sont présentées à vous. De là, message, appel ou GPS vers elles.",
+        "- Messages : conversations privées, gardées même déconnecté. Le bouton image joint une photo de votre galerie.",
+        "- Appels : un contact, ou un service par le standard, qui transfère. Avec Simple Voice Chat, la voix passe comme au téléphone.",
+        "- Fil : ce que l'équipage publie, avec photos et mentions « j'aime ». Tout le monde le lit.",
+        "- Canaux : les annonces de la passerelle, avec l'écusson du service. Alertes : les mobilisations.",
+        "# Se déplacer",
+        "- GPS : choisissez une pièce ou un contact. Une bande lumineuse au sol, visible de vous seul, montre le chemin, par les portes que votre puce ouvre.",
+        "# Photo et galerie",
+        "- Clic gauche : photo. Molette : zoom. Clic molette : selfie. Clic droit : fermer.",
+        "- Vos photos restent sur votre ordinateur (dossier rebirth-photos) tant que vous ne les partagez pas.",
+        "# Le reste",
+        "- Banque et Store : voir la fiche « Argent, banque et Store ».",
+        "- Musique : les disques du jeu, que vous seul entendez. Calculette. Caméras, si vous en avez détourné une.",
+        "- Réglages : couleur, fond, widgets affichés, « Ne pas déranger » (messages et appels sans sonnerie).",
+        "! Réseau en panne, liaison coupée ou combinaison sans batterie : messages, appels et fil ne passent plus.",
+        "- Surimpression masquée : un petit voyant en haut à droite signale un air dangereux ou un appel."
       ]
     },
     {
@@ -1262,6 +1307,7 @@
       "title": "Rations et cuisine",
       "item": "minecraft:crafting_table",
       "text": [
+        "= Ration chaude : nourrit plus et réchauffe. Ration froide : nourrit moins et rafraîchit.",
         "Toute la nourriture est en rations lyophilisées.",
         "",
         "- Chaude (aliment cuit) : nourrit plus, réchauffe 5 min.",
@@ -1275,6 +1321,7 @@
       "title": "Éclairage de bord",
       "item": "rebirth:ship_light",
       "text": [
+        "= La couleur des lumières dit le moment : blanc le jour, ambre à la relève, bleu la nuit, rouge en alerte.",
         "Les panneaux suivent la session : chaud au briefing, blanc le jour, ambre à la relève, bleu tamisé la nuit.",
         "- Alarme d’une pièce : rouge dans la pièce.",
         "- Alerte générale : jaune (1-2), orange (3), rouge (4-5) partout.",
@@ -1288,6 +1335,7 @@
       "title": "Interrupteur",
       "item": "rebirth:light_switch",
       "text": [
+        "= À la trousse : clic sur l'interrupteur, puis sur chaque lampe ou rideau qu'il doit commander.",
         "Un interrupteur mural qui allume ou éteint des éclairages de bord, et ouvre ou ferme des rideaux extérieurs.",
         "",
         "# Relier",
@@ -1306,6 +1354,7 @@
       "title": "Rideaux extérieurs",
       "item": "rebirth:exterior_shutter",
       "text": [
+        "= Des stores posés contre la vitre, dehors. Côte à côte, ils bougent ensemble.",
         "Des stores à lamelles posés dehors, contre les fenêtres, pour occulter la vue sur l'espace.",
         "",
         "- Posez-les sur la face extérieure de la vitre : le tablier se plaque contre elle.",
@@ -1320,6 +1369,7 @@
       "title": "Avaries des machines",
       "item": "rebirth:repair_parts",
       "text": [
+        "= Quelque chose fume, siffle ou fait des étincelles ? Accroupi + clic droit à la trousse, avec des pièces de rechange.",
         "Une avarie laisse le bloc en place mais hors service. A.T.L.A.S. les signale toutes au journal et sur la page Avaries de la console Meridian, avec leurs coordonnées.",
         "",
         "# Machines",
@@ -1330,6 +1380,11 @@
         "# Coque",
         "- Fissure : petite fuite d'air vers l'espace. On la repère au sifflement, au filet de gaz et aux craquelures du bloc. Elle s'élargit si on la laisse.",
         "- Trou : accroupi + clic droit à la trousse sur le bord du trou soude une plaque de colmatage.",
+        "",
+        "# Ventilation",
+        "- En panne : la bouche fume et claque, toutes les bouches de la pièce restent fermées. Le CO₂ des occupants monte.",
+        "- Encrassée : la bouche souffle un air vicié ; l'O₂ baisse et le CO₂ monte, gênant en deux minutes, dangereux en cinq.",
+        "- Une seule pièce est touchée : sortez, fermez la porte, puis accroupi + clic droit à la trousse sur la bouche (1 lot de pièces).",
         "",
         "# Conduites",
         "- Fuite : un tuyau de gaz percé (cuves posées à la main seulement) vide son réseau dans la pièce. Attention à l'hydrogène, au méthane et à l'ammoniac.",
@@ -1357,6 +1412,7 @@
       "title": "Caméras de surveillance",
       "item": "rebirth:camera",
       "text": [
+        "= La caméra filme pour la console, page Caméras. Clic droit pour la tourner, accroupi pour l'incliner.",
         "La caméra filme en basse définition ce qu'elle voit et l'envoie à Meridian.",
         "",
         "# Régler",
@@ -1375,6 +1431,7 @@
       "title": "Grilles de transfert",
       "item": "rebirth:transfer_grille",
       "text": [
+        "= Une grille dans un mur laisse passer l'air entre deux pièces, et se ferme seule en cas de fuite.",
         "Une grille de transfert relie deux pièces voisines à travers un mur : l'air circule doucement de l'une à l'autre (une cabine ventilée par son couloir, par exemple).",
         "",
         "- Posez-la dans le mur, face vers la pièce à ventiler : la grille échange avec la pièce derrière elle.",
@@ -1391,6 +1448,7 @@
       "title": "Morts, housses et morgue",
       "item": "rebirth:body_bag",
       "text": [
+        "= À la mort, le corps garde l'inventaire du défunt. Une housse permet de le transporter jusqu'à la morgue.",
         "À la mort, le corps reste sur place avec tout l'inventaire du défunt.",
         "",
         "- Clic droit sur le corps : fouiller. Avec une housse mortuaire vide : y placer le corps.",
@@ -1405,6 +1463,7 @@
       "title": "Propulsion à l'extincteur",
       "item": "rebirth:extinguisher",
       "text": [
+        "= En apesanteur, l'extincteur vous pousse à l'opposé de là où vous visez.",
         "En l'air, et surtout en apesanteur, le jet de l'extincteur vous pousse dans la direction opposée au regard.",
         "",
         "- Visez derrière vous et maintenez clic droit pour avancer.",
@@ -1417,6 +1476,7 @@
       "title": "Chaîne de l'azote",
       "item": "rebirth:biomass_tank",
       "text": [
+        "= Les déchets du bord deviennent de la biomasse, puis de l'azote, qui sert à éteindre les feux et à tenir la pression.",
         "Les habitants du vaisseau produisent des déchets organiques. Le compacteur central les reçoit par les évacuations et les presse en blocs.",
         "",
         "# Compacteur de déchets (3×3×2)",
@@ -1441,6 +1501,7 @@
       "title": "Chauffages et refroidisseurs",
       "item": "rebirth:heater",
       "text": [
+        "= Un chauffage ou un refroidisseur au mur règle la température d'une pièce : clic droit +1 °C, accroupi −1 °C.",
         "Deux appareils muraux électriques pour régler une pièce sans attendre la climatisation centrale.",
         "",
         "- Chauffage : 4 kW, toute l'électricité devient chaleur.",
@@ -1456,6 +1517,7 @@
       "title": "Détourner une caméra",
       "item": "rebirth:intrusion_kit",
       "text": [
+        "= Boîtier d'intrusion sur une caméra, 12 secondes à côté : son image arrive dans votre puce.",
         "Avec un boîtier d'intrusion, on peut détourner le flux d'une caméra vers sa propre puce.",
         "",
         "- Clic droit sur la caméra avec le boîtier, puis restez à côté (12 s).",
@@ -1469,6 +1531,7 @@
       "title": "Caméra portative",
       "item": "rebirth:portable_camera",
       "text": [
+        "= Clic droit : elle filme ce que vous voyez. Son code à 5 caractères ouvre l'image sur la console.",
         "Une caméra qui filme ce que voit son porteur, où qu'elle soit dans l'inventaire.",
         "",
         "# Utiliser",
@@ -1490,6 +1553,7 @@
       "title": "Autopsie",
       "item": "rebirth:autopsy_table",
       "text": [
+        "= Housse pleine sur la table, 45 secondes : le rapport donne l'identité, l'heure et la cause du décès.",
         "La table d'autopsie (deux blocs de long, comme un lit) établit un rapport complet à partir d'une housse mortuaire pleine.",
         "",
         "- Clic droit avec la housse : le corps est posé sur la table.",
@@ -1504,6 +1568,7 @@
       "title": "A.T.L.A.S.",
       "item": "rebirth:meridian_computer",
       "text": [
+        "= L'ordinateur de bord. Il surveille, prévient et répond aux questions sur la page Discussion.",
         "A.T.L.A.S. (Alterra Tactical Life-support & Adaptive System) est l'ordinateur de bord du Meridian.",
         "",
         "- Il surveille l'air, l'énergie, la coque et l'équipage, signe le journal et répond sur la page Discussion.",
@@ -1516,6 +1581,7 @@
       "title": "Maquette du Meridian",
       "item": "rebirth:meridian_model",
       "text": [
+        "= Un objet de décoration à poser sur un bureau.",
         "Le Meridian en modèle réduit, sur un socle d'acier et de laiton : un objet de déco à poser sur un bureau, orientable comme un meuble.",
         "",
         "# Fabrication",
@@ -1528,6 +1594,7 @@
       "title": "Poste de pilotage",
       "item": "rebirth:helm",
       "text": [
+        "= Clic droit pour piloter : poussée par crans de 10 %, virage à bâbord ou à tribord.",
         "Le Meridian se pilote depuis un poste de pilotage. Clic droit : commande de vol.",
         "",
         "# Comment ça bouge",
@@ -1549,6 +1616,7 @@
       "title": "Postes de passerelle",
       "item": "rebirth:bridge_navigation",
       "text": [
+        "= Chaque poste de la passerelle a un rôle : astrogation, machines, capteurs, communications, tactique.",
         "La passerelle se compose de plusieurs postes, à disposer comme sur un grand navire : fauteuil du commandant au centre, pilotage et astrogation devant, postes latéraux en arc, table holographique au milieu.",
         "",
         "# Les postes",
@@ -1570,6 +1638,7 @@
       "title": "Sas préfabriqué",
       "item": "rebirth:airlock_kit_human",
       "text": [
+        "= Un sas complet en un clic : réglez sa taille, visez une paroi, il se construit derrière.",
         "# Poser un sas",
         "1. Prenez un kit : humain (intérieur 3×3×3), drone (5×4×5) ou vaisseau (13×8×17).",
         "2. Accroupi + clic dans le vide : réglez largeur, hauteur, profondeur et section (rectangulaire, octogonale ou voûtée).",
@@ -1609,6 +1678,7 @@
       "title": "Pack de shaders Rebirth",
       "item": "rebirth:airlock_light",
       "text": [
+        "= Avec Iris : Options › Vidéo › Packs de shaders › Rebirth. Choisissez le profil Bas si le jeu ralentit.",
         "Le mod dépose un pack de shaders « Rebirth » dans le dossier shaderpacks (Iris ou Oculus requis, avec Sodium ou Embeddium).",
         "- Options › Vidéo › Packs de shaders › Rebirth (ou la touche d'Iris).",
         "- Ombres douces et colorées à travers le verre teinté, lampes chaudes, sources qui brillent, eau à reflets et vagues, rayons de lumière, halo, courbe filmique.",
@@ -1624,6 +1694,7 @@
       "title": "Combinaison EVA : batterie et lampe",
       "item": "rebirth:eva_helmet",
       "text": [
+        "= Dehors, la batterie de la combinaison tient environ 25 minutes. À plat : le froid gagne et les appels coupent.",
         "La combinaison complète a une batterie (jauge BATTERIE).",
         "- Dehors (vide ou air irrespirable) : régulation thermique et communications, ≈ 25 min.",
         "- Lampe de casque (touche V) : vraie lumière devant le casque, visible des autres joueurs.",
@@ -1637,6 +1708,7 @@
       "title": "Jetpack Rebirth",
       "item": "rebirth:jetpack",
       "text": [
+        "= Sautez puis maintenez Espace. En apesanteur, Espace pousse vers où vous regardez ; Maj + Espace freine.",
         "Se porte au dos, dans l'emplacement du LIFEPACK (inventaire). L'O₂ vient alors de la combinaison ou des lifepacks du sac.",
         "- Avec gravité : sautez puis maintenez Espace pour monter ; avancez avec les touches de marche.",
         "- En apesanteur : Espace pousse dans la direction du regard, Maj + Espace freine.",
@@ -1670,10 +1742,10 @@
         "- Équipement à gauche autour de votre silhouette, puce, lifepack et main secondaire à côté ; SAC et CEINTURE à droite ; FABRICATION en bas à gauche.",
         "- L'icône livre à côté de « FABRICATION » ouvre ou ferme le livre de recettes.",
         "# Le reste",
-        "- Le chat s'affiche au-dessus des ailes pour ne pas les recouvrir. T ouvre le chat, / ouvre directement la ligne de commande.",
+        "- Les messages s'affichent à gauche, au-dessus du HUD, puis s'effacent. T : l'historique et la saisie. / : l'invite de commande, à part, avec les réponses du jeu (Maj + Entrée le garde ouvert).",
         "- Batterie sous 25 % : le chiffre exact s'affiche aussi dans un petit panneau au-dessus de l'aile droite.",
         "- /interface (ou N › Réglages) : déplacer le petit panneau, revenir au HUD classique.",
-        "- Inventaire, établi, coffres : panneaux de verre transparents, sections SAC / CEINTURE / FABRICATION.",
+        "- Inventaire et coffres : contenu en haut, SAC puis CEINTURE en dessous (côte à côte pour un grand coffre sur un petit écran).",
         "- Dans le vide, les sons ne portent plus et deviennent sourds : on n'entend que ce qu'on touche."
       ]
     },
@@ -1702,8 +1774,30 @@
         "- Tout le monde peut créer autant de groupes ou d'entreprises qu'il veut (nom, sigle de 2 à 5 lettres) et en rejoindre autant.",
         "- Rangs : chef, adjoints, membres. Le chef et les adjoints invitent les personnes proches ; le chef nomme les adjoints, exclut, dissout.",
         "- Discussion du groupe dans l'écran, ou /groupe SIGLE message depuis le chat.",
-        "- Caisse commune : son solde s'affiche ; le staff l'alimente tant que la monnaie n'existe pas.",
+        "- Caisse commune : tout membre y dépose, le chef et les adjoints en retirent (puce › Banque › sigle du groupe). Une vente au Store peut aller directement en caisse.",
         "- Quand le chef part, le plus haut rang restant prend la tête."
+      ]
+    },
+    {
+      "id": "argent",
+      "title": "Argent, banque et Store",
+      "category": "Équipage",
+      "item": "minecraft:gold_ingot",
+      "text": [
+        "= Votre argent est sur votre puce. Appli Banque pour payer ou demander, appli Store pour acheter et vendre.",
+        "# Payer quelqu'un",
+        "@ rebirth:chip | Touche O › Banque. Cliquez sur la personne : les gens tout près d'abord, puis vos contacts.",
+        "@ minecraft:gold_nugget | Écrivez le montant et, si vous voulez, un motif. « Envoyer », puis « Confirmer ».",
+        "- « Demander » envoie une demande de paiement : la personne la paie ou la refuse depuis sa banque.",
+        "- À droite : vos dernières opérations.",
+        "# Acheter",
+        "- Store : les boutiques du bord et les petites annonces des autres. L'objet arrive dans votre inventaire.",
+        "# Vendre",
+        "@ minecraft:chest | Prenez en main ce que vous vendez (toute la pile part), puis Store › Vendre : prix, description, « Publier ».",
+        "- L'argent va sur votre compte, ou dans la caisse d'un de vos groupes. Vous pouvez retirer l'annonce tant que personne n'a acheté.",
+        "# Bon à savoir",
+        "- Le compte est lié à l'identité de la puce que vous portez. Sans puce valide, pas de banque.",
+        "! Une puce volée donne accès au compte de son propriétaire. Faites-la invalider au bureau RH."
       ]
     },
     {
@@ -1712,6 +1806,7 @@
       "title": "Ceintures d'astéroïdes",
       "item": "minecraft:tuff",
       "text": [
+        "= Des rochers défilent quand le vaisseau traverse une ceinture. S'ils ralentissent le jeu : menu N › Réglages.",
         "Ceinture principale et ceinture de Kuiper du Système solaire, disques de débris d'Epsilon Eridani, Tau Ceti, Bêta Pictoris et HR 8799.",
         "Les rochers n'apparaissent qu'autour du vaisseau quand il traverse une ceinture. Réglage client « asteroids » : 0, 1 ou 2."
       ]
@@ -1722,6 +1817,7 @@
       "title": "Générateur de champ de force",
       "item": "rebirth:force_field_generator",
       "text": [
+        "= Clic : le bouclier du vaisseau s'allume ou s'éteint. Il lui faut 220 kW.",
         "Tient un bouclier en alvéoles hexagonales autour de tout le Meridian.",
         "",
         "# Fonctionnement",
@@ -1743,6 +1839,7 @@
       "title": "Systèmes de sécurité — manuel",
       "item": "rebirth:multi_reader",
       "text": [
+        "= Posez le lecteur près d'une porte : elle ne s'ouvre plus qu'avec lui. Accroupi + clic droit pour le régler.",
         "Pavés à code, lecteurs biométriques et lecteurs polyvalents verrouillent une porte comme un lecteur de carte ; les coffres se verrouillent de la même façon.",
         "",
         "# Poser et lier",
@@ -1773,6 +1870,7 @@
       "title": "Forcer un verrou",
       "item": "rebirth:intrusion_kit",
       "text": [
+        "= Trois épreuves à réussir sans s'éloigner. Trois erreurs, et c'est raté.",
         "Le boîtier d'intrusion force les pavés, lecteurs biométriques, lecteurs polyvalents et coffres, en plus des caméras.",
         "",
         "# Déroulé",
@@ -1792,6 +1890,7 @@
       "title": "Coffres-forts",
       "item": "rebirth:safe",
       "text": [
+        "= Un coffre à code ou à empreinte. Vous l'avez posé : vous le réglez, accroupi + clic droit.",
         "Un coffre de 27 emplacements fermé par code (coffre-fort) ou par empreinte (coffre biométrique).",
         "- Le poseur en est propriétaire : accroupi + clic droit pour régler le code ou les empreintes.",
         "- Clic droit : taper le code ou poser la main, puis le coffre s'ouvre.",
@@ -1805,6 +1904,7 @@
       "title": "Charge thermique",
       "item": "rebirth:thermite_charge",
       "text": [
+        "= Collez, reculez : 12 secondes plus tard, la porte ou la serrure a fondu.",
         "Une charge de thermite à coller sur une porte, un coffre ou un lecteur.",
         "- Clic droit avec la charge sur la cible : elle s'amorce et brûle 12 secondes (cœur blanc aveuglant, gerbes d'étincelles, métal fondu, fumée), puis perce dans un éclair.",
         "- Porte : battants arrachés (une petite porte pend de travers, une grande est volatilisée). Elle reste ouverte, n'est plus étanche et ne se ferme plus.",
@@ -1819,6 +1919,7 @@
       "title": "Détecteur de mouvement",
       "item": "rebirth:motion_module",
       "text": [
+        "= Montée sur une porte, elle s'ouvre seule devant les personnes autorisées.",
         "Un module à monter sur une porte pour qu'elle s'ouvre seule devant ceux qui ont le droit de passer.",
         "- Accroupi + clic droit avec le module sur la porte : monté. Même geste : retiré (le module revient).",
         "- La porte s'ouvre quand une personne autorisée approche (carte d'accès sur elle, empreinte ou droits de la console) et se referme une seconde après son passage.",
@@ -1831,6 +1932,7 @@
       "title": "Tournevis de configuration",
       "item": "rebirth:door_tool",
       "text": [
+        "= Clic : couleur de la porte. Accroupi + clic : autre modèle de la même taille.",
         "Chaque modèle de porte a son objet (onglet Déco : un par style et par taille, et les 23 portes animées). Le tournevis sert aux variantes.",
         "- Clic sur une porte : variante de couleur du même modèle (portes animées à plusieurs habillages).",
         "- Accroupi + clic : autre modèle de la même taille.",
@@ -1844,6 +1946,7 @@
       "title": "Fenêtres",
       "item": "rebirth:window_hex_3",
       "text": [
+        "= Vingt-six modèles de fenêtres étanches, posées comme des portes.",
         "26 modèles de fenêtres étanches, chacun avec son objet : hublots (1×1, 2×2), oculus (3×3, 5×5), hexagonales (2×2 à 5×5), octogonales, losange, arches, meurtrières, bandeaux, fenêtres de cabine, panoramiques, baies d'observation (jusqu'à 10×5), verrières.",
         "",
         "# Poser",
@@ -1867,6 +1970,7 @@
       "title": "Sessions informatiques",
       "item": "rebirth:computer_single",
       "text": [
+        "= Votre puce ouvre votre session. Fermez-la en partant : elle reste ouverte 5 minutes.",
         "Les ordinateurs du bord sont des terminaux du serveur du vaisseau : chacun a sa session, ouverte par sa puce d'identité.",
         "",
         "# Postes",
@@ -1888,6 +1992,7 @@
       "title": "Fiche et carte d'identité",
       "item": "rebirth:id_card",
       "text": [
+        "= À la première connexion, remplissez votre fiche. Elle donne votre silhouette et votre carte d'identité.",
         "À la première connexion, chaque joueur remplit sa fiche d'identité avant de choisir son nom RP.",
         "- Prénom, nom, sexe, âge (18 à 80 ans), lieu de naissance, taille (1,50 à 2,00 m) et corpulence (mince, moyenne, forte), avec l'aperçu du personnage à côté d'une toise.",
         "- La taille et la corpulence changent vraiment la silhouette du personnage.",
@@ -1900,6 +2005,7 @@
       "title": "Porte-carte",
       "item": "rebirth:card_holder",
       "text": [
+        "= Il range 8 cartes et ouvre les portes sans avoir à en sortir une.",
         "Range jusqu'à 8 cartes : cartes d'accès, carte d'identité et puce d'identité (rien d'autre).",
         "- Clic droit dans le vide : l'ouvrir et y ranger ou reprendre des cartes.",
         "- Présenté à un lecteur, il ouvre si l'une de ses cartes est liée à la porte, sans sortir la carte.",
@@ -1912,6 +2018,7 @@
       "title": "Bâtons lumineux",
       "item": "rebirth:glowstick_vert",
       "text": [
+        "= Clic droit pour le lancer : il éclaire 5 minutes, même sous l'eau.",
         "Comme dans Subnautica : on le plie, on le lance, il éclaire la zone pendant 5 minutes.",
         "- Clic droit : lancer. Accroupi : le poser devant soi.",
         "- Il rebondit puis se pose ; il éclaire aussi sous l'eau. Sa lumière baisse la dernière demi-minute.",
@@ -1924,6 +2031,7 @@
       "title": "Tuyaux de gaz",
       "item": "rebirth:gas_pipe",
       "text": [
+        "= Décoration : l'air du vaisseau ne passe plus par ces tuyaux.",
         "Les tuyaux de gaz ne servent plus à l'air du vaisseau : les machines centrales et les bouches passent par les réserves centrales. Ils restent pour la déco, et relient encore entre elles des cuves posées à la main.",
         "",
         "# Fonctionnement passif",
@@ -1945,6 +2053,7 @@
       "title": "Tuyau directionnel",
       "item": "rebirth:directional_pipe",
       "text": [
+        "= Décoration : un tuyau qui ne laisse passer le gaz que dans le sens de sa flèche.",
         "Relie deux réseaux dans un seul sens. La flèche verte indique le sens : de l'extrémité bleue (entrée) vers l'orange (sortie).",
         "",
         "- Posé en regardant dans le sens voulu : la flèche part de vous.",
@@ -1962,6 +2071,7 @@
       "title": "Dépressuriseur",
       "item": "rebirth:depressurizer",
       "text": [
+        "= Ancienne machine : elle rejette dans l'espace l'air du réseau auquel elle est reliée.",
         "! Devenu déco (onglet « anciennes machines ») : pour vider une pièce, mettez ses bouches en VIDAGE.",
         "Clapet vers l'espace. Se place à l'extérieur, relié par tuyau à la bouche d'une pièce (ou à une cuve).",
         "",
@@ -1977,6 +2087,7 @@
       "title": "Cuve de gaz",
       "item": "rebirth:gas_tank",
       "text": [
+        "= Ancienne machine : un réservoir de 2 m³ pour les tuyaux posés à la main.",
         "! Ancienne machine : plus nécessaire à l'air du vaisseau (réserves centrales). Utile seulement pour des cuves posées à la main.",
         "Réservoir de 2 m³, raccordable aux tuyaux sur ses six faces, sans limite de pression.",
         "",
@@ -1997,6 +2108,7 @@
       "category": "Anciennes machines (déco)",
       "title": "Ports des machines",
       "text": [
+        "= Anciennes machines : rond bleu à l'arrière, le gaz entre ; rond orange dessus ou sur le côté, il sort.",
         "! Les machines centrales n'ont plus de ports de gaz : elles passent par les réserves centrales. Ce qui suit ne concerne que les cuves et anciennes machines posées à la main.",
         "Toutes les machines du circuit des gaz suivent la même convention.",
         "",
@@ -2018,6 +2130,7 @@
       "title": "Compresseur",
       "item": "rebirth:compressor",
       "text": [
+        "= Ancienne machine : elle aspire un gaz à l'arrière et le comprime vers le dessus.",
         "! Ancienne machine : plus nécessaire à l'air du vaisseau (réserves centrales). Utile seulement pour des cuves posées à la main.",
         "Aspire n'importe quel gaz à l'arrière et le refoule par le dessus jusqu'à 20 MPa.",
         "",
@@ -2032,6 +2145,7 @@
       "title": "Condenseur et liquides",
       "item": "rebirth:condenser",
       "text": [
+        "= Ancienne machine : elle change un gaz en liquide.",
         "! Devenu déco (onglet « anciennes machines ») : les réserves centrales remplacent le circuit des gaz.",
         "Liquéfie une espèce choisie dans le gaz reçu à l'arrière : O₂, N₂, CH₄ ou H₂ (35 kJ/mol).",
         "",
@@ -2052,6 +2166,7 @@
       "title": "Cuve cryogénique",
       "item": "rebirth:cryo_tank",
       "text": [
+        "= Ancienne machine : une cuve pour les liquides très froids.",
         "! Ancienne machine : plus nécessaire à l'air du vaisseau (réserves centrales). Utile seulement pour des cuves posées à la main.",
         "Stocke 64 000 mB d'un liquide du mod (O₂, N₂, H₂, CH₄ liquides ou ergol).",
         "- Remplissage : condenseur collé, tuyaux à fluides, ou clic droit avec une bouteille cryogénique pleine.",
@@ -2064,6 +2179,7 @@
       "title": "Embouteilleur et bouteilles",
       "item": "rebirth:bottler",
       "text": [
+        "= Ancienne machine : posez une bouteille dedans, elle la remplit.",
         "! Devenu déco (onglet « anciennes machines »).",
         "Remplit le récipient posé dedans (clic droit avec la bouteille ; accroupi + clic droit pour la reprendre).",
         "",

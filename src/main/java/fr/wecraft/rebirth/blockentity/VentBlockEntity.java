@@ -65,7 +65,11 @@ public class VentBlockEntity extends BlockEntity implements GasNode {
     public boolean isManuallyClosed() { return closed; }
     public boolean isLocked() { return locked; }
     /** La grille laisse-t-elle passer l'air ? */
-    public boolean isOpen() { return !closed && !locked; }
+    public boolean isOpen() { return !closed && !locked && !failed; }
+
+    /** Ventilation de la pièce en panne (avarie) : la bouche reste fermée jusqu'à la réparation. */
+    private boolean failed;
+    public boolean isFailed() { return failed; }
 
     public void setClosed(boolean c) {
         if (closed == c) return;
@@ -86,6 +90,8 @@ public class VentBlockEntity extends BlockEntity implements GasNode {
         CompartmentManager m = CompartmentManager.get(server);
         Compartment c = m.byVent(worldPosition);
         if (c == null) return;
+        boolean f = !isGrille() && fr.wecraft.rebirth.damage.Damage.ventStopped(server, c);
+        if (f != failed) { failed = f; setChanged(); syncState(); }
         double kPa = c.pressureKPa();
         boolean breached = c.status() == Compartment.Status.BREACHED;
         boolean dropping = !airlock && lastKPa >= 0 && c.status() == Compartment.Status.SEALED && lastKPa - kPa > DROP_KPA_PER_S;

@@ -33,6 +33,27 @@ public final class ChipPayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Données d'une appli ouverte (« toast » : message bref à l'écran). */
+    public record App(String app, String json) implements CustomPacketPayload {
+        public static final Type<App> TYPE = new Type<>(RebirthMod.id("chip_app"));
+        public static final StreamCodec<ByteBuf, App> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(32), App::app, ByteBufCodecs.stringUtf8(1 << 19), App::json, App::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Photo partagée demandée par un client (vide : introuvable ou privée). */
+    public record Photo(String id, byte[] jpeg) implements CustomPacketPayload {
+        public static final Type<Photo> TYPE = new Type<>(RebirthMod.id("chip_photo"));
+        public static final StreamCodec<ByteBuf, Photo> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(32), Photo::id, ByteBufCodecs.byteArray(ChipApps.JPEG), Photo::jpeg, Photo::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Photo prise par un joueur, avec l'action qui l'accompagne (message ou publication). */
+    public record PhotoUp(String json, byte[] jpeg) implements CustomPacketPayload {
+        public static final Type<PhotoUp> TYPE = new Type<>(RebirthMod.id("chip_photo_up"));
+        public static final StreamCodec<ByteBuf, PhotoUp> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(1024), PhotoUp::json, ByteBufCodecs.byteArray(ChipApps.JPEG), PhotoUp::jpeg, PhotoUp::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public record Action(String json) implements CustomPacketPayload {
         public static final Type<Action> TYPE = new Type<>(RebirthMod.id("chip_action"));
         public static final StreamCodec<ByteBuf, Action> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(4096), Action::json, Action::new);

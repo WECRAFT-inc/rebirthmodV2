@@ -161,6 +161,8 @@ public class RebirthClient {
         NeoForge.EVENT_BUS.addListener(ContainerStyle::onInit);
         NeoForge.EVENT_BUS.addListener(ContainerStyle::onForeground);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.ui.InventoryLayout::onInitPre);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.ui.ContainerLayout::onInitPre);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.ui.ChatPanel::onOpen);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.ui.InventoryLayout::onInitPost);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.ui.InventoryLayout::onRenderPre);
         NeoForge.EVENT_BUS.addListener(ContainerStyle::onTooltip);

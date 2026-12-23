@@ -107,7 +107,7 @@ public final class RebirthConfig {
     public static final ModConfigSpec.DoubleValue JUMP_CHARGE_J, JUMP_CHARGE_W, ANTIMATTER_GRAMS_PER_CRYSTAL, ANTIMATTER_SECONDS_PER_CRYSTAL;
     public static final ModConfigSpec.DoubleValue FUSION_OVERDRIVE_FAULTS_PER_HOUR, FUSION_RATED_W, INDUSTRIAL_ELECTROLYZER_MOL_PER_SECOND, RECYCLER_CO2_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue BIOWASTE_BASE_PER_HOUR, BIOWASTE_PER_CREW_PER_HOUR, BIOMASS_SECONDS_PER_BLOCK, BIOMASS_NH3_MOL, BIOMASS_CH4_MOL, CRACKER_NH3_MOL_PER_SECOND;
-    public static final ModConfigSpec.DoubleValue POWER_ROOM_RATING_W, POWER_SECTION_RATING_W, POWER_DECK_RATING_W, POWER_RANDOM_TRIPS_PER_HOUR, POWER_FIRES_PER_HOUR, MACHINE_FAILURES_PER_HOUR, SHORT_FIRE_CHANCE, HULL_CRACKS_PER_HOUR, PIPE_LEAKS_PER_HOUR, EXTERIOR_FAULTS_PER_HOUR, STRUCT_CRACK_INTERVAL_SECONDS;
+    public static final ModConfigSpec.DoubleValue POWER_ROOM_RATING_W, POWER_SECTION_RATING_W, POWER_DECK_RATING_W, POWER_RANDOM_TRIPS_PER_HOUR, POWER_FIRES_PER_HOUR, MACHINE_FAILURES_PER_HOUR, SHORT_FIRE_CHANCE, HULL_CRACKS_PER_HOUR, PIPE_LEAKS_PER_HOUR, EXTERIOR_FAULTS_PER_HOUR, VENT_FAULTS_PER_HOUR, STRUCT_CRACK_INTERVAL_SECONDS;
 
     // --- Affichage ---
     public static final ModConfigSpec.DoubleValue JOULES_PER_FE;
@@ -287,6 +287,7 @@ public final class RebirthConfig {
                 .defineInRange("hullCracksPerHour", 0.15, 0.0, 100.0);
         PIPE_LEAKS_PER_HOUR = B.comment("Fuites spontanées sur les conduites de gaz : probabilité par heure.").defineInRange("pipeLeaksPerHour", 0.1, 0.0, 100.0);
         EXTERIOR_FAULTS_PER_HOUR = B.comment("Avaries extérieures spontanées (anneau, moteur, structure) : probabilité par heure.").defineInRange("exteriorFaultsPerHour", 0.06, 0.0, 100.0);
+        VENT_FAULTS_PER_HOUR = B.comment("Pannes spontanées de ventilation (une pièce à la fois) : probabilité par heure. 0 = jamais.").defineInRange("ventFaultsPerHour", 0.1, 0.0, 100.0);
         STRUCT_CRACK_INTERVAL_SECONDS = B.comment("Structure endommagée : une nouvelle fissure apparaît autour toutes les N secondes tant qu'elle n'est pas réparée.")
                 .defineInRange("structCrackIntervalSeconds", 300.0, 10.0, 100000.0);
         B.pop();

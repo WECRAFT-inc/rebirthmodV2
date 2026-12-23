@@ -103,6 +103,7 @@ public class RebirthMod {
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.screen.BlocHubCommands.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.identity.Identity.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.work.Work.class);
+        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.eco.Eco.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.identity.Emotes.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.identity.Intrusion.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.security.LockHack.class);

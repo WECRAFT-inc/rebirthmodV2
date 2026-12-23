@@ -43,7 +43,7 @@ public class EnvironmentHud implements LayeredDraw.Layer {
         EnvironmentPayload env = ClientEnvironment.current();
         if (env == null || !env.managed()) return 0;
 
-        Font font = mc.font;
+        Font font = fr.wecraft.rebirth.client.ui.UiFont.get();
         int lh = font.lineHeight + 1;
 
         float p = env.pressureKPa();
