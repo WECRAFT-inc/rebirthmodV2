@@ -20,7 +20,7 @@ public class FaceScreen extends Screen {
     private static final int W = 236;
     private final UUID target;
     private final String targetName;
-    private final boolean aliased;
+    private final boolean aliased, introduced;
     private String mode = "";   // "", "alias", "nick"
     private EditBox field;
     private int px, py, ph;
@@ -31,6 +31,7 @@ public class FaceScreen extends Screen {
         String n = o.has("name") ? o.get("name").getAsString() : "";
         this.targetName = n.isBlank() ? "Inconnu" : n;
         this.aliased = o.has("alias") && o.get("alias").getAsBoolean();
+        this.introduced = aliased || (o.has("introduced") && o.get("introduced").getAsBoolean());
     }
 
     /** Demande au serveur ce qu'il faut afficher, puis ouvre le menu. */
@@ -60,7 +61,7 @@ public class FaceScreen extends Screen {
     @Override
     protected void init() {
         int bh = 18, gap = 5, x0 = 14, w = W - 28;
-        int rows = mode.isEmpty() ? (aliased ? 4 : 3) : 2;
+        int rows = mode.isEmpty() ? 1 + (introduced ? 0 : 2) + (aliased ? 1 : 0) : 2;
         ph = 58 + rows * (bh + gap) + 26;
         px = (width - W) / 2; py = (height - ph) / 2;
         int x = px + x0, y = py + 54;
@@ -75,8 +76,10 @@ public class FaceScreen extends Screen {
                 if (mode.equals("nick")) act("nick", null, v); else if (!v.isEmpty()) act("present", "alias", v);
             }));
         } else {
-            addRenderableWidget(new Btn(x, y, w, bh, "Me présenter", false, () -> act("present", "chip", null))); y += bh + gap;
-            addRenderableWidget(new Btn(x, y, w, bh, "Me présenter sous un pseudonyme…", false, () -> { mode = "alias"; rebuildWidgets(); })); y += bh + gap;
+            if (!introduced) {   // une fois présenté (d'une façon ou de l'autre) à cette personne, ces deux choix disparaissent
+                addRenderableWidget(new Btn(x, y, w, bh, "Me présenter", false, () -> act("present", "chip", null))); y += bh + gap;
+                addRenderableWidget(new Btn(x, y, w, bh, "Me présenter sous un pseudonyme…", false, () -> { mode = "alias"; rebuildWidgets(); })); y += bh + gap;
+            }
             int hw = (w - gap) / 2;
             addRenderableWidget(new Btn(x, y, hw, 16, "Demander l'identité", true, () -> act("ask", null, null)));
             addRenderableWidget(new Btn(x + hw + gap, y, w - hw - gap, 16, "Donner un surnom", true, () -> { mode = "nick"; rebuildWidgets(); }));
@@ -88,7 +91,7 @@ public class FaceScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mx, int my, float pt) { g.fillGradient(0, 0, width, height, 0x30000000, 0x60000000); }
+    public void renderBackground(GuiGraphics g, int mx, int my, float pt) { g.fillGradient(0, 0, width, height, 0x10000000, 0x40000000); }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {

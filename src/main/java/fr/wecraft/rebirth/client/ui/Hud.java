@@ -97,7 +97,7 @@ public final class Hud {
     /** Fenêtre : verre sombre arrondi, lueur cyan, filet fin, crochets. */
     public static void window(GuiGraphics g, float x, float y, float w, float h) {
         Gfx.glow(g, x, y, w, h, 7, 0x285FD6E6, 7);
-        Gfx.roundRect(g, x, y, w, h, 7, 0xE40D1820, 0xEC060B0F);
+        Gfx.roundRect(g, x, y, w, h, 7, 0x9C0D1820, 0xB4060B0F);
         Gfx.roundStroke(g, x, y, w, h, 7, Math.max(1f, Gfx.scale() * 0.4f), 0x805FD6E6);
         Gfx.line(g, x + 12, y + 1.2f, x + w - 12, y + 1.2f, Math.max(1f, Gfx.scale() * 0.4f), 0x00FFFFFF, 0x40FFFFFF);
         brackets(g, x - 3, y - 3, w + 6, h + 6, 10, CY);
@@ -113,7 +113,7 @@ public final class Hud {
         boolean on = hover && active;
         float px = Math.max(1f, Gfx.scale() * 0.4f);
         if (on) Gfx.glow(g, x, y, w, h, 4, 0x405FD6E6, 4);
-        Gfx.roundRect(g, x, y, w, h, 4, on ? 0xD0173A45 : 0xA0141F27, on ? 0xD00C252D : 0xA00A1218);
+        Gfx.roundRect(g, x, y, w, h, 4, on ? 0xB0173A45 : 0x70141F27, on ? 0xB00C252D : 0x780A1218);
         Gfx.roundStroke(g, x, y, w, h, 4, px, !active ? LINE_DIM : on ? CY : LINE);
         int col = !active ? 0xFF5E707A : on ? 0xFFFFFFFF : TXT;
         float tw = Gfx.width(f, label, false);
@@ -124,7 +124,7 @@ public final class Hud {
     public static void cell(GuiGraphics g, float x, float y, float sz, boolean strong) {
         float px = Math.max(1f, Gfx.scale() * 0.4f);
         if (strong) Gfx.glow(g, x, y, sz, sz, 3, 0x305FD6E6, 3);
-        Gfx.roundRect(g, x, y, sz, sz, 3, 0x70182630, 0x800A1218);
+        Gfx.roundRect(g, x, y, sz, sz, 3, 0x50182630, 0x600A1218);
         Gfx.roundStroke(g, x, y, sz, sz, 3, px, strong ? CY : 0x609FC0CC);
     }
 }

@@ -108,7 +108,7 @@ public final class InventoryLayout {
         float px = Math.max(1f, Gfx.scale() * 0.4f);
         // verre sombre arrondi, lueur, filet, crochets
         Gfx.glow(g, x, y, W, H, 8, 0x205FD6E6, 8);
-        Gfx.roundRect(g, x, y, W, H, 8, 0xC40C1720, 0xD4050A0E);
+        Gfx.roundRect(g, x, y, W, H, 8, 0x880C1720, 0xA0050A0E);
         Gfx.roundStroke(g, x, y, W, H, 8, px, 0x605FD6E6);
         Gfx.line(g, x + 14, y + 1.2f, x + W - 14, y + 1.2f, px, 0x00FFFFFF, 0x30FFFFFF);
         Hud.brackets(g, x - 3, y - 3, W + 6, H + 6, 12, Hud.CY);
@@ -118,7 +118,7 @@ public final class InventoryLayout {
         Gfx.line(g, x + W / 2f, y + 18, x + W - 8, y + 18, px, 0xB05FD6E6, 0x005FD6E6);
         // équipier dans son cadre
         int x0 = x + 30, y0 = y + 23, x1 = x + 92, y1 = y + 103;
-        Gfx.roundRect(g, x0, y0, x1 - x0, y1 - y0, 4, 0x5014323C, 0x30050A0E);
+        Gfx.roundRect(g, x0, y0, x1 - x0, y1 - y0, 4, 0x3814323C, 0x20050A0E);
         for (int yy = y0 + 3; yy < y1 - 2; yy += 3) Gfx.line(g, x0 + 3, yy, x1 - 3, yy, Math.max(1f, Gfx.scale() * 0.25f), 0x0C5FD6E6, 0x0C5FD6E6);
         Gfx.roundStroke(g, x0, y0, x1 - x0, y1 - y0, 4, px, 0x405FD6E6);
         Gfx.line(g, x0 + 10, y1 - 8.5f, x1 - 10, y1 - 8.5f, px, 0x005FD6E6, 0x605FD6E6);

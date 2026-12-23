@@ -136,6 +136,36 @@ public final class VitalsHud implements LayeredDraw.Layer {
         cap(g, p, s1, off, h, 1, top, bottom);
     }
 
+    /**
+     * Ruban biseauté : même chose que ribbon, mais le bord haut est décalé de +k le long du chemin et le bord bas de -k,
+     * ce qui coupe les deux bouts en diagonale (les encoches et le curseur aussi).
+     */
+    static void slant(GuiGraphics g, Path p, float s0, float s1, float off, float w, float k, int top, int bottom) {
+        if (s1 <= s0) return;
+        int n = Math.max(1, (int) Math.ceil((s1 - s0) / 2.5f));
+        float h = w / 2, aa = 1.1f;
+        float[] pt = null, pb = null, pnt = null, pnb = null;
+        for (int i = 0; i <= n; i++) {
+            float sv = s0 + (s1 - s0) * i / n;
+            float st = Math.max(0, Math.min(p.len(), sv + k)), sb = Math.max(0, Math.min(p.len(), sv - k));
+            float[] t = p.off(st, off - h), b = p.off(sb, off + h), nt = p.normal(st), nb = p.normal(sb);
+            if (pt != null) {
+                Gfx.quad(g, pt[0], pt[1], t[0], t[1], b[0], b[1], pb[0], pb[1], top, top, bottom, bottom);
+                Gfx.quad(g, pt[0], pt[1], t[0], t[1], t[0] - nt[0] * aa, t[1] - nt[1] * aa, pt[0] - pnt[0] * aa, pt[1] - pnt[1] * aa, top, top, Gfx.clear(top), Gfx.clear(top));
+                Gfx.quad(g, pb[0], pb[1], b[0], b[1], b[0] + nb[0] * aa, b[1] + nb[1] * aa, pb[0] + pnb[0] * aa, pb[1] + pnb[1] * aa, bottom, bottom, Gfx.clear(bottom), Gfx.clear(bottom));
+            }
+            if (i == 0 || i == n) {   // bout diagonal adouci
+                float ex = t[0] - b[0], ey = t[1] - b[1], el = (float) Math.max(1e-4, Math.hypot(ex, ey));
+                float fx = -ey / el * aa, fy = ex / el * aa;
+                float[] q = p.at(Math.max(0, Math.min(p.len(), sv + (i == 0 ? 1 : -1))));
+                float[] c = p.at(sv);
+                if ((q[0] - c[0]) * fx + (q[1] - c[1]) * fy > 0) { fx = -fx; fy = -fy; }
+                Gfx.quad(g, t[0], t[1], b[0], b[1], b[0] + fx, b[1] + fy, t[0] + fx, t[1] + fy, top, bottom, Gfx.clear(bottom), Gfx.clear(top));
+            }
+            pt = t; pb = b; pnt = nt; pnb = nb;
+        }
+    }
+
     /** Bout adouci d'un ruban (1 px vers l'extérieur, le long de la tangente). */
     static void cap(GuiGraphics g, Path p, float sv, float off, float h, int dir, int top, int bottom) {
         float[] c = p.off(sv, off), n = p.normal(sv);
@@ -157,26 +187,28 @@ public final class VitalsHud implements LayeredDraw.Layer {
      * dégradé avec halo et reflet, fines encoches tous les 10 %, curseur lumineux en bout de remplissage.
      */
     static void bar(GuiGraphics g, Path p, float s, double f, int lo, int hi, boolean blink) {
-        float T = 5.2f * s, px = Math.max(1f, s * 0.42f);
+        float T = 5.2f * s, px = Math.max(1f, s * 0.42f), k = T * 0.55f;
         float L = p.len(), e = (float) (L * Math.max(0, Math.min(1, f)));
-        // rail
-        ribbon(g, p, 0, L, 0, T + 2 * px, 0x70B8CCD6, 0x70B8CCD6);
-        ribbon(g, p, px, L - px, 0, T, 0xD00A1319, 0xE0060B0F);
-        if (e > 0.5f) {
+        // rail biseauté
+        slant(g, p, k, L - k, 0, T + 2 * px, k, 0x70B8CCD6, 0x70B8CCD6);
+        slant(g, p, k + px, L - k - px, 0, T, k, 0xB00A1319, 0xC0060B0F);
+        if (e > k + 0.5f) {
             int top = blink ? 0xFFFFFFFF : hi, bot = blink ? 0xFFFFFFFF : lo;
-            ribbon(g, p, 0, e, 0, T + 6 * s, Gfx.a(lo, 0.08f), Gfx.a(lo, 0.08f));
-            ribbon(g, p, 0, e, 0, T + 3 * s, Gfx.a(lo, 0.16f), Gfx.a(lo, 0.16f));
-            ribbon(g, p, px, e, 0, T, top, bot);
-            ribbon(g, p, px * 2, e - px, -T / 2 + px * 1.3f, px, 0x80FFFFFF, 0x80FFFFFF);
-            // curseur : trait blanc en travers, au bout du remplissage
-            if (e < L - px) ribbon(g, p, Math.max(0, e - px * 0.8f), e + px * 0.8f, 0, T + 3 * s, 0xF0FFFFFF, 0xF0FFFFFF);
+            ribbon(g, p, k, e, 0, T + 6 * s, Gfx.a(lo, 0.08f), Gfx.a(lo, 0.08f));
+            ribbon(g, p, k, e, 0, T + 3 * s, Gfx.a(lo, 0.16f), Gfx.a(lo, 0.16f));
+            float fe = Math.min(e, L - k - px);
+            slant(g, p, k + px, fe, 0, T, k, top, bot);
+            // hachures diagonales très légères dans le remplissage
+            for (float sv = k + 3 * s; sv < fe - 2 * s; sv += 3.2f * s) slant(g, p, sv, sv + px * 0.8f, 0, T - 2 * px, k, 0x22FFFFFF, 0x10FFFFFF);
+            ribbon(g, p, k + px * 2, fe - k, -T / 2 + px * 1.3f, px, 0x80FFFFFF, 0x80FFFFFF);
+            if (e < L - k - px) slant(g, p, Math.max(k, e - px * 0.8f), e + px * 0.8f, 0, T + 3 * s, k, 0xF0FFFFFF, 0xF0FFFFFF);
         }
-        // encoches
+        // encoches diagonales tous les 10 %
         for (int i = 1; i < CELLS; i++) {
             float sv = L * i / CELLS;
-            ribbon(g, p, sv - px * 0.6f, sv + px * 0.6f, 0, T, sv < e ? 0x70000000 : 0x40B8CCD6, sv < e ? 0x70000000 : 0x40B8CCD6);
+            int c = sv < e ? 0x80000000 : 0x40B8CCD6;
+            slant(g, p, sv - px * 0.6f, sv + px * 0.6f, 0, T, k, c, c);
         }
-        // filet fin sous l'aile, qui s'allume après les libellés
         float yb = T / 2 + 2.6f * s, q0 = L * 0.30f, q = L * 0.50f;
         rampLine(g, p, q0, q, yb, px, 0x00E8F0F4, 0x80E8F0F4);
         ribbon(g, p, q, L - 2 * s, yb, px, 0x80E8F0F4, 0x80E8F0F4);
