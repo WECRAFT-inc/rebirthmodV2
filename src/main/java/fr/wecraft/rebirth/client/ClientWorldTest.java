@@ -235,7 +235,7 @@ public final class ClientWorldTest {
             case 877 -> capture(mc, "30_menu_settings");
             case 878 -> mc.setScreen(fr.wecraft.rebirth.client.identity.MenuScreen.forTest(MENU_DEMO(), 0, 0));
             case 881 -> capture(mc, "31_menu_status");
-            case 882 -> mc.setScreen(new fr.wecraft.rebirth.client.identity.FaceScreen(mc.player));
+            case 882 -> mc.setScreen(new fr.wecraft.rebirth.client.identity.FaceScreen(com.google.gson.JsonParser.parseString("{\"target\":\"" + mc.player.getUUID() + "\",\"name\":\"Victor Mare\",\"alias\":true}").getAsJsonObject()));
             case 885 -> capture(mc, "32_face");
             case 886 -> mc.setScreen(null);
             case 890 -> { if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }

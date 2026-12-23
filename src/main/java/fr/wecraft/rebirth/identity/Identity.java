@@ -202,6 +202,9 @@ public final class Identity {
         return k.values().stream().filter(n -> n != null && !n.isBlank() && !n.equals(UNKNOWN)).distinct().limit(40).toList();
     }
 
+    /** Personnes à qui chacun s'est présenté sous pseudonyme (pour proposer « révéler ma véritable identité »). */
+    static final Map<UUID, Set<UUID>> ALIASED = new HashMap<>();
+
     static String shown(MinecraftServer server, ServerPlayer viewer, ServerPlayer subject) {
         if (viewer == subject) return shipName(subject);
         IdentityData d = IdentityData.get(server);
@@ -211,6 +214,8 @@ public final class Identity {
             return c != null && !c.owner().equals(subject.getUUID()) ? real + " (puce : " + c.name() + ")" : real;
         }
         Map<String, String> k = d.known.getOrDefault(viewer.getUUID(), Map.of());
+        String nick = k.get("nick:" + subject.getUUID());
+        if (nick != null && !nick.isBlank()) return nick;
         String face = k.get("face:" + subject.getUUID());
         if (face != null) return face;
         Chip c = worn(subject);
@@ -274,6 +279,8 @@ public final class Identity {
             List<Offer> l = OFFERS.computeIfAbsent(t.getUUID(), k -> new ArrayList<>());
             l.removeIf(o -> o.from().equals(from.getUUID()) && o.key().equals(key));
             l.add(new Offer(from.getUUID(), key, name, now + OFFER_TICKS));
+            if (kind.equals("alias")) ALIASED.computeIfAbsent(from.getUUID(), k -> new HashSet<>()).add(t.getUUID());
+            else if (kind.equals("real")) { Set<UUID> al = ALIASED.get(from.getUUID()); if (al != null) al.remove(t.getUUID()); }
             MutableComponent m = msg(kind.equals("real") ? "Quelqu'un vous révèle sa véritable identité : « " + name + " ». "
                     : shown(from.server, t, from) + " se présente : « " + name + " ». ", ChatFormatting.AQUA);
             m.append(Component.literal("[Accepter]").withStyle(s -> s.withColor(ChatFormatting.GREEN).withUnderlined(true)
@@ -587,6 +594,41 @@ public final class Identity {
             case "present" -> err = present(p, a.has("target") ? UUID.fromString(str(a, "target")) : null, a.has("all") && a.get("all").getAsBoolean(), str(a, "kind"), str(a, "alias"));
             case "accept" -> { accept(p); return; }
             case "ask" -> err = ask(p, UUID.fromString(str(a, "target")));
+            case "face" -> {
+                // Menu d'identité : nom connu, et « révéler » seulement si on s'est présenté à elle sous pseudonyme
+                ServerPlayer t = p.server.getPlayerList().getPlayer(UUID.fromString(str(a, "target")));
+                if (t == null) return;
+                JsonObject o = new JsonObject();
+                o.addProperty("target", t.getUUID().toString());
+                o.addProperty("name", shown(p.server, p, t));
+                boolean aliased = ALIASED.getOrDefault(p.getUUID(), Set.of()).contains(t.getUUID());
+                if (!aliased) {
+                    Map<String, String> tk = IdentityData.get(p.server).known.getOrDefault(t.getUUID(), Map.of());
+                    Chip mine = worn(p);
+                    String real = MeridianService.displayName(p);
+                    for (String key : new String[]{"face:" + p.getUUID(), mine != null ? "id:" + mine.owner() : null}) {
+                        String v = key == null ? null : tk.get(key);
+                        if (v != null && !v.equals(real) && (mine == null || !v.equals(mine.name()))) aliased = true;
+                    }
+                }
+                o.addProperty("alias", aliased);
+                PacketDistributor.sendToPlayer(p, new IdPayloads.Panel("face", o.toString()));
+                return;
+            }
+            case "nick" -> {
+                ServerPlayer t = p.server.getPlayerList().getPlayer(UUID.fromString(str(a, "target")));
+                String n = str(a, "alias").trim();
+                if (t == null) err = "Cette personne n'est plus à côté de vous.";
+                else if (n.length() > 32) err = "Le surnom fait au plus 32 caractères.";
+                else {
+                    IdentityData d = IdentityData.get(p.server);
+                    if (n.isEmpty()) d.known.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).remove("nick:" + t.getUUID());
+                    else d.known.computeIfAbsent(p.getUUID(), k -> new HashMap<>()).put("nick:" + t.getUUID(), n);
+                    d.setDirty();
+                    sync(p, true);
+                    p.sendSystemMessage(msg(n.isEmpty() ? "Surnom retiré." : "Vous l'appellerez désormais « " + n + " ».", ChatFormatting.AQUA));
+                }
+            }
             case "frisk" -> err = frisk(p, UUID.fromString(str(a, "target")));
             case "mcname" -> {
                 ServerPlayer t = p.server.getPlayerList().getPlayer(UUID.fromString(str(a, "target")));
