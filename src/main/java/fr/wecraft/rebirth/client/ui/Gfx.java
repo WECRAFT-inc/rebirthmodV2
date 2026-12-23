@@ -14,7 +14,7 @@ import org.joml.Matrix4f;
 /**
  * Dessin vectoriel lissé pour les interfaces de bord : formes tracées au pixel réel de l'écran, bords adoucis
  * (dégradé d'un pixel vers le transparent, en guise d'anticrénelage), dégradés, lueurs, coins arrondis, et police
- * vectorielle Rajdhani. Les coordonnées passées sont en unités d'interface, sauf mention « px ».
+ * vectorielle Exo 2. Les coordonnées passées sont en unités d'interface, sauf mention « px ».
  */
 public final class Gfx {
     private Gfx() {}
