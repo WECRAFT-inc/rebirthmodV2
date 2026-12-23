@@ -120,7 +120,8 @@ public final class RebirthHud implements LayeredDraw.Layer {
             double o = LifepackItem.oxygen(chest) / EvaSuitItem.capacity();
             if (!vit) l.add(new Gauge("O₂ COMBI", o, o < 0.2 ? 0xFFFF5050 : 0xFF50C8FF, Math.round(o * 100) + " %"));
             double pw = Suit.power(chest);
-            l.add(new Gauge("BATTERIE", pw, pw < 0.15 ? 0xFFFF5050 : 0xFF7CF07C, Math.round(pw * 100) + " %" + (suit ? "" : " ·")));
+            // HUD à ailes : la batterie est dans le creux gauche ; le panneau ne donne le chiffre que sous 25 %
+            if (!vit || pw < 0.25) l.add(new Gauge("BATTERIE", pw, pw < 0.15 ? 0xFFFF5050 : 0xFF7CF07C, Math.round(pw * 100) + " %" + (suit ? "" : " ·")));
         }
         ItemStack back = fr.wecraft.rebirth.health.Gear.lifepack(p);
         if (!vit && back.getItem() instanceof LifepackItem) {
