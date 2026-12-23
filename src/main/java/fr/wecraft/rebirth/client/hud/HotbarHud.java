@@ -1,6 +1,6 @@
 package fr.wecraft.rebirth.client.hud;
 
-import fr.wecraft.rebirth.client.ui.Hud;
+import fr.wecraft.rebirth.client.ui.Gfx;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -11,22 +11,22 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Barre d'outils de bord : cases de verre à coins coupés et filet fin, case choisie cerclée de cyan avec lueur,
- * usure en pointillés sous l'objet, main secondaire à part.
+ * Barre d'outils de bord : cases de verre arrondies à filet fin ; la case choisie s'éclaire (lueur, filet cyan,
+ * trait dessous) ; usure en pointillés sous l'objet ; nombre en police vectorielle ; main secondaire à part.
  */
 public final class HotbarHud implements LayeredDraw.Layer {
     public static final int SLOT = 20;
 
     static void cell(GuiGraphics g, float x, float y, boolean sel) {
-        float w = SLOT - 2;
+        float w = SLOT - 2, px = Math.max(1f, Gfx.scale() * 0.4f);
         if (sel) {
-            Hud.frame(g, x - 1.5f, y - 1.5f, w + 3, w + 3, 3.5f, 0x205FD6E6);
-            Hud.frame(g, x - 0.8f, y - 0.8f, w + 1.6f, w + 1.6f, 3, 0x405FD6E6);
-            Hud.plate(g, x, y, w, w, 2.5f, 0xB0123A44, 0xB0081D23);
-            Hud.frame(g, x, y, w, w, 2.5f, VitalsHud.CY);
+            Gfx.glow(g, x, y, w, w, 3.5f, 0x505FD6E6, 4);
+            Gfx.roundRect(g, x, y, w, w, 3.5f, 0xC01D4652, 0xC00B2128);
+            Gfx.roundStroke(g, x, y, w, w, 3.5f, px * 1.3f, VitalsHud.CY);
+            Gfx.line(g, x + 5, y + w + 1.6f, x + w - 5, y + w + 1.6f, px * 1.4f, VitalsHud.CY, VitalsHud.CY);
         } else {
-            Hud.plate(g, x, y, w, w, 2.5f, 0x80121C24, 0x900A1117);
-            Hud.frame(g, x, y, w, w, 2.5f, 0x709FB8C4);
+            Gfx.roundRect(g, x, y, w, w, 3.5f, 0x8C17222B, 0x9C0A1117);
+            Gfx.roundStroke(g, x, y, w, w, 3.5f, px, 0x709FC0CC);
         }
     }
 
@@ -35,13 +35,15 @@ public final class HotbarHud implements LayeredDraw.Layer {
         if (s.isBarVisible()) {
             int n = 6, on = Math.round(s.getBarWidth() / 13f * n);
             int col = 0xFF000000 | s.getBarColor();
-            for (int i = 0; i < n; i++) Hud.fillF(g, x + 2.3f + i * 2.25f, y + 14.8f, x + 3.8f + i * 2.25f, y + 16f, i < on ? col : 0x60B6CCD6);
+            for (int i = 0; i < n; i++) Gfx.roundRect(g, x + 2.2f + i * 2.25f, y + 14.9f, 1.5f, 1.2f, 0.5f, i < on ? col : 0x60B6CCD6, i < on ? col : 0x60B6CCD6);
         }
         if (s.getCount() > 1) {
             String c = Integer.toString(s.getCount());
             g.pose().pushPose();
             g.pose().translate(0, 0, 200);
-            g.drawString(f, c, (int) (x + 17 - f.width(c)), (int) (y + 9), 0xFFFFFFFF, true);
+            float w = Gfx.width(f, c, true);
+            Gfx.text(g, f, c, x + 17.4f - w, y + 9.4f, 0xA0000000, true);
+            Gfx.text(g, f, c, x + 17 - w, y + 9, 0xFFFFFFFF, true);
             g.pose().popPose();
         }
     }
