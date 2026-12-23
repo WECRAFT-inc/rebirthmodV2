@@ -101,9 +101,12 @@ public final class VitalsHud implements LayeredDraw.Layer {
      */
     static final float WING_XO = 150, WING_X1 = 113, WING_X2 = 92, WING_XI = 18.5f;
 
-    static Path wing(float cx, float sh, float s, int dir) {
+    static Path wing(float cx, float sh, float s, int dir) { return wing(cx, sh, s, dir, WING_XI); }
+
+    /** xi : distance au centre où l'aile s'arrête, côté intérieur. */
+    static Path wing(float cx, float sh, float s, int dir, float xi) {
         Path p = new Path();
-        float xo = WING_XO, x1 = WING_X1, x2 = WING_X2, xi = WING_XI, yLow = 17f, yHigh = 31.5f;
+        float xo = WING_XO, x1 = WING_X1, x2 = WING_X2, yLow = 17f, yHigh = 31.5f;
         for (float x = xo; x > x1; x -= 2) p.add((cx + dir * x) * s, (sh - yLow) * s);
         for (int i = 0; i <= 24; i++) {
             float t = i / 24f, e = (1 - (float) Math.cos(Math.PI * t)) / 2;
@@ -386,20 +389,51 @@ public final class VitalsHud implements LayeredDraw.Layer {
         }
     }
 
-    /** Rangée de 10 segments (armure, faim) au-dessus de la jauge, coupes parallèles ; v sur 20, demi-segment possible. */
-    static void pips(GuiGraphics g, Path p, float s, int v, int col, int side) {
-        // 10 segments tout le long de l'aile, montée comprise : le biseau suit la barre (comme la tête des jauges),
-        // donc les segments s'inclinent avec la courbe au lieu de se tordre ; sur les paliers il reste dans la pente commune
-        float T = 2.4f * s, off = -4.6f * s / 2 - 1.2f * s - 1.6f * s - T / 2, L = p.len(), m = 4.6f * s + 2 * s, gap = 1.7f * s;
-        float k = T / 2 * SLOPE, cell = (L - 2 * m - gap * 9) / 10, px = Math.max(1f, s * 0.35f);
+    /**
+     * Courbe parallèle à l'aile, d px au-dessus : enveloppe des cercles (elle ne se replie pas dans le creux de la montée,
+     * contrairement à un simple décalage), puis lissée.
+     */
+    static Path above(Path p, float s, float d) {
+        List<float[]> src = new ArrayList<>();
+        for (float sv = 0; sv <= p.len(); sv += 0.75f * s) src.add(p.at(sv));
+        float xa = p.pts.get(0)[0], xb = p.pts.get(p.pts.size() - 1)[0];
+        int n = Math.max(2, (int) (Math.abs(xb - xa) / (0.75f * s)));
+        float[] y = new float[n + 1];
+        for (int i = 0; i <= n; i++) {
+            float x = xa + (xb - xa) * i / n, best = Float.MAX_VALUE;
+            for (float[] q : src) { float dx = x - q[0]; if (Math.abs(dx) < d) best = Math.min(best, q[1] - (float) Math.sqrt(d * d - dx * dx)); }
+            y[i] = best;
+        }
+        Path out = new Path();
+        int r = 3;
+        for (int i = 0; i <= n; i++) {
+            float sum = 0; int c = 0;
+            for (int j = Math.max(0, i - r); j <= Math.min(n, i + r); j++) { sum += y[j]; c++; }
+            out.add(xa + (xb - xa) * i / n, sum / c);
+        }
+        out.done();
+        return out;
+    }
+
+    /**
+     * Rangée de 10 segments (armure, faim) au-dessus de la jauge ; v sur 20, demi-segment possible. Les deux bouts tombent
+     * dans le prolongement des diagonales de la jauge du dessous.
+     */
+    static void pips(GuiGraphics g, Path p, float cx, float sh, float s, int v, int col, int side) {
+        float T = 2.4f * s, d = 4.6f * s / 2 + 1.2f * s + 1.6f * s + T / 2, gap = 1.7f * s, k = T / 2 * SLOPE, px = Math.max(1f, s * 0.35f);
+        Path q = above(wing(cx, sh, s, side, 10f), s, d);
+        // bout de la plaque de la jauge (distance au centre), remonté le long de la pente commune jusqu'aux segments
+        float in = Math.abs(p.pts.get(p.pts.size() - 1)[0] - cx * s) + 3.4f * s - SLOPE * d;
+        float s0 = 3.4f * s + SLOPE * d, s1 = q.len() - (in - Math.abs(q.pts.get(q.pts.size() - 1)[0] - cx * s));
+        float cell = (s1 - s0 - gap * 9) / 10;
         int hi = Gfx.mix(col, 0xFFFFFFFF, 0.2f), lo = shade(col, 0.85f);
         for (int i = 0; i < 10; i++) {
-            float a = m + i * (cell + gap), b = a + cell;
+            float a = s0 + i * (cell + gap), b = a + cell;
             int u = Math.max(0, Math.min(2, v - i * 2));
-            slant(g, p, a, b, off, T, k, k, PLATE, PLATE);
-            if (u == 2) slant(g, p, a, b, off, T, k, k, hi, lo);
-            else if (u == 1) slant(g, p, a, (a + b) / 2, off, T, k, k, hi, lo);
-            else slant(g, p, a + px, b - px, off, T - 2 * px, k * (T - 2 * px) / T, k * (T - 2 * px) / T, 0x1CFFFFFF, 0x1CFFFFFF);
+            slant(g, q, a, b, 0, T, k, k, PLATE, PLATE);
+            if (u == 2) slant(g, q, a, b, 0, T, k, k, hi, lo);
+            else if (u == 1) slant(g, q, a, (a + b) / 2, 0, T, k, k, hi, lo);
+            else slant(g, q, a + px, b - px, 0, T - 2 * px, k * (T - 2 * px) / T, k * (T - 2 * px) / T, 0x1CFFFFFF, 0x1CFFFFFF);
         }
     }
 
@@ -417,82 +451,48 @@ public final class VitalsHud implements LayeredDraw.Layer {
         g.pose().popPose();
     }
 
-    /** Forme d'un creux (px) : pour chaque colonne, l'abscisse et le haut ; bas commun. */
-    record Hollow(float[] xs, float[] top, float bottom) {}
+    /** Triangle d'un creux (px) : côté droit en xa, pointe en xt, haut du côté droit en ya, bas en yb. */
+    record Hollow(float xa, float xt, float ya, float yb) {
+        float xAt(float y) { return xa + (xt - xa) * (y - ya) / (yb - ya); }
+    }
 
     /**
-     * Creux au bout de la barre d'outils : côté droit contre la dernière case, dessus parallèle au dessous de l'aile (la
-     * courbe elle-même, décalée de d), pointe vers l'extérieur dans la pente commune. inset : marge intérieure.
+     * Creux au bout de la barre d'outils : son dessus prolonge exactement le coin coupé de la case voisine (même pente,
+     * même droite) et descend jusqu'au bas des cases. inset : marge intérieure.
      */
-    static Hollow hollow(Path p, float cx, float sh, float s, int side, float inset) {
-        float xa = 91f + inset, xk = 109.2f - inset * 0.4f, d = (2.3f + 1.2f + 1.5f + inset) * s, yb = (sh - 8 - inset) * s;
-        // dessous de l'aile, de l'intérieur vers l'extérieur : distance au centre -> hauteur
-        List<float[]> c = new ArrayList<>();
-        for (float sv = p.len(); sv >= 0; sv -= 0.6f * s) { float[] o = p.off(sv, d); c.add(new float[]{Math.abs(o[0] - cx * s), o[1]}); }
-        float yk = topAt(c, xk * s), xt = xk * s + (yb - yk) * SLOPE;
-        int n = 48;
-        float[] xs = new float[n + 1], top = new float[n + 1];
-        for (int i = 0; i <= n; i++) {
-            float x = xa * s + (xt - xa * s) * i / n;
-            float y = x <= xk * s ? topAt(c, x) : yk + (x - xk * s) / SLOPE;
-            xs[i] = cx * s + side * x;
-            top[i] = Math.min(yb, y);
-        }
-        return new Hollow(xs, top, yb);
+    static Hollow hollow(float cx, float sh, float s, int side, float inset) {
+        float r = Gfx.CHAMFER, n = (float) Math.sqrt(1 + r * r);
+        // droite du coin coupé : passe par le bord de la case (à 89 du centre), HotbarHud.CUT * r sous son haut
+        float xa = 91 + inset, ya = sh - 26 + HotbarHud.CUT * r + (xa - 89) * r + inset * n, yb = sh - 8 - inset, xt = xa + (yb - ya) / r;
+        return new Hollow((cx + side * xa) * s, (cx + side * xt) * s, ya * s, yb * s);
     }
 
-    private static float topAt(List<float[]> c, float x) {
-        for (int i = 1; i < c.size(); i++) {
-            float[] a = c.get(i - 1), b = c.get(i);
-            if (b[0] >= x) { float t = b[0] - a[0] < 1e-4f ? 0 : Math.max(0, (x - a[0]) / (b[0] - a[0])); return a[1] + (b[1] - a[1]) * t; }
-        }
-        return c.get(c.size() - 1)[1];
-    }
-
-    /** Remplit un creux entre son bas et la hauteur « level » (px ; plus petit que le haut = tout), dégradé vertical. */
+    /** Remplit un creux sous la hauteur « level » (px ; au-dessus du haut = tout), dégradé vertical. */
     static void fillHollow(GuiGraphics g, Hollow h, float level, int top, int bottom) {
-        float y0 = h.bottom();
-        for (float t : h.top()) y0 = Math.min(y0, t);
-        float span = Math.max(1, h.bottom() - y0);
-        for (int i = 0; i < h.xs().length - 1; i++) {
-            float a = Math.max(h.top()[i], level), b = Math.max(h.top()[i + 1], level);
-            if (a >= h.bottom() && b >= h.bottom()) continue;
-            Gfx.quad(g, h.xs()[i], a, h.xs()[i + 1], b, h.xs()[i + 1], h.bottom(), h.xs()[i], h.bottom(),
-                    Gfx.mix(top, bottom, (a - y0) / span), Gfx.mix(top, bottom, (b - y0) / span), bottom, bottom);
+        if (level >= h.yb() - 0.5f) return;
+        if (level <= h.ya() + 0.5f) {
+            Gfx.poly(g, new float[]{h.xa(), h.xt(), h.xa()}, new float[]{h.ya(), h.yb(), h.yb()}, new int[]{top, bottom, bottom});
+            return;
         }
+        int c = Gfx.mix(top, bottom, (level - h.ya()) / (h.yb() - h.ya()));
+        Gfx.poly(g, new float[]{h.xa(), h.xAt(level), h.xt(), h.xa()}, new float[]{level, level, h.yb(), h.yb()}, new int[]{c, c, bottom, bottom});
     }
 
-    static void strokeHollow(GuiGraphics g, Hollow h, float w, int col) {
-        int n = h.xs().length;
-        float[] x = new float[n + 1], y = new float[n + 1];
-        System.arraycopy(h.xs(), 0, x, 0, n);
-        System.arraycopy(h.top(), 0, y, 0, n);
-        x[n] = h.xs()[0]; y[n] = h.bottom();
-        Gfx.strokePx(g, x, y, true, w, col, col);
-    }
-
-    /**
-     * Indicateur moulé dans le creux : plaque sombre, niveau de couleur qui monte (frac 0 à 1) en épousant la courbe,
-     * et icône dans la partie large, contre la barre d'outils.
-     */
-    static void hollowGauge(GuiGraphics g, Path p, float cx, float sh, int side, float frac, int col, String icon) {
-        float S = Gfx.begin(g);
-        Hollow out = hollow(p, cx, sh, S, side, 0), in = hollow(p, cx, sh, S, side, 1.1f);
+    /** Indicateur moulé dans le creux : plaque sombre, niveau de couleur qui monte (frac 0 à 1), icône blanche. */
+    static void hollowGauge(GuiGraphics g, float cx, float sh, int side, float frac, int col, String icon) {
+        float S = Gfx.begin(g), px = Math.max(1f, 0.4f * S);
+        Hollow out = hollow(cx, sh, S, side, 0), in = hollow(cx, sh, S, side, 0.9f);
         fillHollow(g, out, -1e6f, PLATE, PLATE);
-        strokeHollow(g, out, Math.max(1f, 0.4f * S), 0x40FFFFFF);
+        Gfx.strokePx(g, new float[]{out.xa(), out.xt(), out.xa()}, new float[]{out.ya(), out.yb(), out.yb()}, true, px, 0x40FFFFFF, 0x40FFFFFF);
         fillHollow(g, in, -1e6f, 0x26FFFFFF, 0x12FFFFFF);
-        float f = Math.max(0, Math.min(1, frac)), y0 = in.bottom();
-        for (float t : in.top()) y0 = Math.min(y0, t);
+        float f = Math.max(0, Math.min(1, frac));
         if (f > 0.01f) {
-            float level = in.bottom() - (in.bottom() - y0) * f;
+            float level = in.yb() - (in.yb() - in.ya()) * f;
             fillHollow(g, in, level, Gfx.mix(col, 0xFFFFFFFF, 0.2f), shade(col, 0.72f));
-            if (f < 0.99f) {   // surface du niveau : trait clair, arrêté là où la courbe le coupe
-                int e = 0;
-                while (e < in.xs().length - 1 && in.top()[e + 1] <= level) e++;
-                if (e > 0) Gfx.strokePx(g, new float[]{in.xs()[0], in.xs()[e]}, new float[]{level, level}, false, Math.max(1f, 0.5f * S), 0xD0FFFFFF, 0xD0FFFFFF);
-            }
+            if (f < 0.97f) Gfx.strokePx(g, new float[]{in.xa(), in.xAt(level)}, new float[]{level, level}, false, Math.max(1f, 0.5f * S), 0xD0FFFFFF, 0xD0FFFFFF);
         }
-        float ix = (cx + side * 97.2f) * S, iy = (sh - 14.2f) * S, r = 3.7f * S;
+        // icône au centre du cercle inscrit
+        float ix = (cx + side * 95.4f) * S, iy = (sh - 12.3f) * S, r = 2.9f * S;
         icon(g, ix + 0.5f * S, iy + 0.5f * S, r, S, 0xB0000000, icon);
         icon(g, ix, iy, r, S, 0xFFFFFFFF, icon);
         Gfx.end(g);
@@ -575,13 +575,13 @@ public final class VitalsHud implements LayeredDraw.Layer {
                 hf = Math.min(hf, tot / Math.max(1, max));
             }
             gauge(g, L, s, hf, RED, -1, hf < 0.25 && (tick / 8) % 2 == 0);
-            pips(g, L, s, armor, ARMOR, -1);
+            pips(g, L, cx, sh, s, armor, ARMOR, -1);
             hpTxt = Integer.toString((int) Math.round(hf * p.getMaxHealth()));
             O2 o = oxygen(p);
             boolean water = !o.tank() && (p.isUnderWater() || p.getAirSupply() < p.getMaxAirSupply());
             double of = water ? Math.max(0, p.getAirSupply()) / (double) p.getMaxAirSupply() : o.tank() ? o.amount() / Math.max(1e-9, o.cap()) : 0;
             gauge(g, R, s, of, of < 0.2 ? 0xFFE5484D : BLUE, 1, of < 0.15 && (o.consuming() || water) && (tick / 8) % 2 == 0);
-            pips(g, R, s, food, FOOD, 1);
+            pips(g, R, cx, sh, s, food, FOOD, 1);
             if (water) { o2Key = "SOUFFLE"; o2Txt = Math.round(of * 100) + " %"; }
             else if (!o.tank()) o2Txt = "EXT";
             else if (o.consuming()) o2Txt = String.format(Locale.ROOT, "%02d:%02d", (int) (o.seconds() / 60), (int) (o.seconds() % 60));
@@ -598,12 +598,12 @@ public final class VitalsHud implements LayeredDraw.Layer {
             Gfx.strokePx(g, new float[]{X - wb + 2.5f * s, X + wb - 2.5f * s}, new float[]{y1 - 0.9f * s, y1 - 0.9f * s}, false, Math.max(1f, 0.9f * s), tc, tc);
         }
         g.pose().popPose();
-        // --- carburant : parallélogramme « / » de la largeur de la barre d'outils, tête de remplissage dans la même pente
+        // --- carburant : parallélogramme « / » étiré jusque sous la pointe des deux indicateurs, tête de remplissage dans la même pente
         ItemStack jp = Jetpack.stack(p);
         double ff = jp.isEmpty() ? -1 : JetpackItem.fuel(jp) / JetpackItem.CAPACITY;
         float fy0 = sh - 6.2f, fh = 5.2f, fk = fh * SLOPE;
         if (ff >= 0) {
-            float x0 = cx - 90 - fk / 2, w = 180;
+            float x0 = cx - 111 - fk / 2, w = 222;
             Gfx.para(g, x0, fy0, w, fh, fk, 0xD0262E35, 0xD01A2026);
             int fc = ff < 0.15 && (tick / 8) % 2 == 0 ? 0xFFFFFFFF : FUEL;
             float fw = (float) (w * Math.max(0, Math.min(1, ff)));
@@ -611,7 +611,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
             String fs = "carburant : " + Math.round(ff * 100) + "%";
             float kk = 0.5f;
             g.pose().pushPose();
-            g.pose().translate(cx + fk / 2 - Gfx.width(font, fs, true) * kk / 2f, fy0 + 0.5f, 0);
+            g.pose().translate(cx - Gfx.width(font, fs, true) * kk / 2f, fy0 + 0.6f, 0);
             g.pose().scale(kk, kk, 1);
             Gfx.text(g, font, fs, 0.8f, 0.8f, 0x90000000, true);
             Gfx.text(g, font, fs, 0, 0, 0xFFFFFFFF, true);
@@ -622,18 +622,19 @@ public final class VitalsHud implements LayeredDraw.Layer {
         if (envNow != null && envNow.managed()) {
             int ac = fr.wecraft.rebirth.client.ClientBridge.alertColor();
             boolean red = fr.wecraft.rebirth.client.ClientBridge.alert.equals("rouge");
-            float ty0 = sh - 27 + 1 + HotbarHud.CENTER_H + 0.8f, ty1 = fy0 - 0.6f, tw0 = 9, tw1 = 9 + 3.2f;
+            float ty0 = sh - 27 + 1 + HotbarHud.CENTER_H + 0.8f, ty1 = fy0 - 0.6f, tw0 = 8.7f, tw1 = tw0 + (ty1 - ty0) / Gfx.CHAMFER;   // flancs parallèles aux coins coupés des cases
             float S = Gfx.begin(g);
-            int bg = red && (tick / 10) % 2 == 0 ? Gfx.a(ac, 0.6f) : 0xE00A1016;
-            Gfx.poly(g, new float[]{(cx - tw0) * S, (cx + tw0) * S, (cx + tw1) * S, (cx - tw1) * S}, new float[]{ty0 * S, ty0 * S, ty1 * S, ty1 * S}, new int[]{bg, bg, bg, bg});
-            Gfx.strokePx(g, new float[]{(cx - tw0) * S, (cx + tw0) * S, (cx + tw1) * S, (cx - tw1) * S}, new float[]{ty0 * S, ty0 * S, ty1 * S, ty1 * S}, true, Math.max(1f, 0.5f * S), ac, ac);
+            // onglet plein de la couleur de l'alerte, lettres sombres : lisible même tout petit
+            boolean dim = red && (tick / 10) % 2 == 0;
+            int hi = dim ? 0xE0301015 : Gfx.mix(ac, 0xFFFFFFFF, 0.15f), lo = dim ? 0xE0301015 : shade(ac, 0.85f);
+            Gfx.poly(g, new float[]{(cx - tw0) * S, (cx + tw0) * S, (cx + tw1) * S, (cx - tw1) * S}, new float[]{ty0 * S, ty0 * S, ty1 * S, ty1 * S}, new int[]{hi, hi, lo, lo});
             Gfx.end(g);
             String al = "ALERTE " + fr.wecraft.rebirth.client.ClientBridge.alert.toUpperCase(Locale.ROOT);
-            float k = Math.min(0.4f, (tw1 * 2 - 3) / Math.max(1, Gfx.spacedWidth(font, al, 0.3f, true)));
+            float k = Math.min(0.46f, (tw0 + tw1 - 2.5f) / Math.max(1, Gfx.spacedWidth(font, al, 0.3f, true)));
             g.pose().pushPose();
-            g.pose().translate(cx - Gfx.spacedWidth(font, al, 0.3f, true) * k / 2f, (ty0 + ty1) / 2f - 4.2f * k, 0);
+            g.pose().translate(cx - Gfx.spacedWidth(font, al, 0.3f, true) * k / 2f, (ty0 + ty1) / 2f - 4f * k, 0);
             g.pose().scale(k, k, 1);
-            Gfx.spaced(g, font, al, 0, 0, red && (tick / 10) % 2 == 0 ? 0xFFFFFFFF : ac, 0.3f, true);
+            Gfx.spaced(g, font, al, 0, 0, dim ? ac : 0xFF06120C, 0.3f, true);
             g.pose().popPose();
         }
         // --- creux au bout de la barre d'outils : deux indicateurs moulés dans la forme
@@ -655,8 +656,8 @@ public final class VitalsHud implements LayeredDraw.Layer {
                 rc = ri.equals("nuit") ? 0xFF5A7BE0 : 0xFFF5B83A;
             }
             if (li.equals("batterie") && lf < 0.15f && (tick / 8) % 2 == 0) lc = 0xFFFFFFFF;
-            hollowGauge(g, L, cx, sh, -1, lf, lc, li);
-            hollowGauge(g, R, cx, sh, 1, rf, rc, ri);
+            hollowGauge(g, cx, sh, -1, lf, lc, li);
+            hollowGauge(g, cx, sh, 1, rf, rc, ri);
         }
         // --- textes le long des ailes (police vectorielle)
         g.pose().pushPose();
