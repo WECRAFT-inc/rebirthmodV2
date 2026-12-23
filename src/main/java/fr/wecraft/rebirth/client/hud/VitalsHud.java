@@ -101,7 +101,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
      */
     static Path wing(float cx, float sh, float s, int dir) {
         Path p = new Path();
-        float xo = 172, x1 = 126, x2 = 98, xi = 29, yLow = 16, yHigh = 30.5f;
+        float xo = 158, x1 = 120, x2 = 97, xi = 30, yLow = 14.5f, yHigh = 29.5f;
         for (float x = xo; x > x1; x -= 2) p.add((cx + dir * x) * s, (sh - yLow) * s);
         for (int i = 0; i <= 24; i++) {
             float t = i / 24f, e = (1 - (float) Math.cos(Math.PI * t)) / 2;
@@ -141,12 +141,33 @@ public final class VitalsHud implements LayeredDraw.Layer {
      * ce qui coupe les deux bouts en diagonale (les encoches et le curseur aussi).
      */
     static void slant(GuiGraphics g, Path p, float s0, float s1, float off, float w, float k, int top, int bottom) {
+        slant(g, p, s0, s1, off, w, k, k, top, bottom);
+    }
+
+    /** Décalage de biseau en (sv) pour qu'une coupe suive la direction écran fixe D (toutes les coupes parallèles). */
+    static float kFix(Path p, float sv, float h, float dx, float dy) {
+        float[] a = p.at(Math.max(0, sv - 0.75f)), b = p.at(Math.min(p.len(), sv + 0.75f)), n = p.normal(sv);
+        float tx = b[0] - a[0], ty = b[1] - a[1], tl = (float) Math.max(1e-4, Math.hypot(tx, ty));
+        tx /= tl; ty /= tl;
+        float nd = n[0] * dx + n[1] * dy;
+        return Math.abs(nd) < 1e-3 ? 0 : -h * (tx * dx + ty * dy) / nd;
+    }
+
+    /** Ruban dont les deux bouts sont coupés selon la pente commune (SLOPE) de l'aile : « / » à gauche, « \\ » à droite. */
+    static void cut(GuiGraphics g, Path p, float s0, float s1, float off, float w, int side, int top, int bottom) {
+        float dx = side < 0 ? SLOPE : -SLOPE, dy = -1, l = (float) Math.hypot(dx, dy);
+        dx /= l; dy /= l;
+        float k0 = kFix(p, s0, w / 2, dx, dy), k1 = kFix(p, s1, w / 2, dx, dy);
+        slant(g, p, s0, s1, off, w, k0, k1, top, bottom);
+    }
+
+    static void slant(GuiGraphics g, Path p, float s0, float s1, float off, float w, float k0, float k1, int top, int bottom) {
         if (s1 <= s0) return;
         int n = Math.max(1, (int) Math.ceil((s1 - s0) / 2.5f));
         float h = w / 2, aa = 1.1f;
         float[] pt = null, pb = null, pnt = null, pnb = null;
         for (int i = 0; i <= n; i++) {
-            float sv = s0 + (s1 - s0) * i / n;
+            float sv = s0 + (s1 - s0) * i / n, k = k0 + (k1 - k0) * i / n;
             float st = Math.max(0, Math.min(p.len(), sv + k)), sb = Math.max(0, Math.min(p.len(), sv - k));
             float[] t = p.off(st, off - h), b = p.off(sb, off + h), nt = p.normal(st), nb = p.normal(sb);
             if (pt != null) {
@@ -336,59 +357,36 @@ public final class VitalsHud implements LayeredDraw.Layer {
 
     /** Pente commune de tous les biseaux (décalage horizontal par unité de hauteur). */
     static final float SLOPE = 0.6f;
-    static final int PLATE = 0xC00A1016, EDGE = 0x55FFFFFF, MUTED = 0xFF8C9BA6, DIM = 0x50FFFFFF;
+    static final int PLATE = 0xC00A1016, MUTED = 0xFF8C9BA6, DIM = 0x50FFFFFF;
 
     /**
-     * Jauge principale : plaque sombre biseautée, remplissage plat (léger dégradé vertical, filet clair en haut, bord
-     * net en bout). side = -1 : aile gauche (« / », se remplit depuis la gauche) ; +1 : aile droite (miroir).
+     * Jauge le long de l'aile (forme du schéma) : plaque sombre, remplissage plat à léger dégradé et reflet fin, bouts
+     * coupés selon la pente commune — toutes les coupes d'une aile sont parallèles à l'écran.
      */
-    static void gauge(GuiGraphics g, float x, float y, float w, float h, double f, int col, int side, boolean blink) {
-        float sk = -side * h * SLOPE, pad = 1.2f;
-        Gfx.para(g, x - pad, y - pad, w + 2 * pad, h + 2 * pad, -side * (h + 2 * pad) * SLOPE, PLATE, PLATE);
-        Gfx.para(g, x, y, w, h, sk, 0x30FFFFFF, 0x18FFFFFF);
-        float fw = (float) (w * Math.max(0, Math.min(1, f)));
-        if (fw > 0.3f) {
+    static void gauge(GuiGraphics g, Path p, float s, double f, int col, int side, boolean blink) {
+        float T = 4.6f * s, pad = 1.2f * s, L = p.len(), m = T;
+        cut(g, p, m - pad, L - m + pad, 0, T + 2 * pad, side, PLATE, PLATE);
+        cut(g, p, m, L - m, 0, T, side, 0x26FFFFFF, 0x12FFFFFF);
+        float e = m + (float) ((L - 2 * m) * Math.max(0, Math.min(1, f)));
+        if (e > m + 0.5f) {
             int c = blink ? 0xFFFFFFFF : col;
-            float fx = side < 0 ? x : x + w - fw;
-            Gfx.para(g, fx, y, fw, h, sk, Gfx.mix(c, 0xFFFFFFFF, 0.22f), shade(c, 0.82f));
-            Gfx.para(g, fx + (side < 0 ? sk * 0.1f : 0), y, fw, Math.max(0.5f, h * 0.18f), sk * 0.18f, Gfx.a(0xFFFFFFFF, 0.35f), Gfx.a(0xFFFFFFFF, 0.1f));
+            cut(g, p, m, e, 0, T, side, Gfx.mix(c, 0xFFFFFFFF, 0.2f), shade(c, 0.8f));
+            ribbon(g, p, m + T, e - T * 0.6f, -T / 2 + T * 0.14f, Math.max(1f, T * 0.16f), Gfx.a(0xFFFFFFFF, 0.38f), Gfx.a(0xFFFFFFFF, 0.38f));
         }
     }
 
-    /** Rangée de petits segments biseautés (armure, faim) : v sur 20, demi-segment possible. */
-    static void pips(GuiGraphics g, float x, float y, float w, float h, int v, int col, int side) {
-        int n = 10;
-        float gap = 1.4f, cw = (w - gap * (n - 1)) / n, sk = -side * h * SLOPE;
-        for (int i = 0; i < n; i++) {
-            int idx = side < 0 ? i : n - 1 - i;   // on remplit toujours depuis l'extérieur
-            float cx = x + i * (cw + gap);
-            int u = Math.max(0, Math.min(2, v - idx * 2));
-            Gfx.para(g, cx, y, cw, h, sk, PLATE, PLATE);
-            if (u == 2) Gfx.para(g, cx, y, cw, h, sk, Gfx.mix(col, 0xFFFFFFFF, 0.2f), shade(col, 0.85f));
-            else if (u == 1) Gfx.para(g, side < 0 ? cx : cx + cw / 2, y, cw / 2, h, sk, Gfx.mix(col, 0xFFFFFFFF, 0.2f), shade(col, 0.85f));
-            else Gfx.paraStroke(g, cx, y, cw, h, sk, Math.max(1f, Gfx.scale() * 0.35f), DIM);
-        }
-    }
-
-    /** Onglet de valeur sous la jauge : libellé discret + grande valeur colorée + « /max » discret. */
-    static void tab(GuiGraphics g, Font f, float x, float y, int side, String key, String val, String max, int col) {
-        float k = 0.62f, kv = 0.9f;
-        float wk = Gfx.spacedWidth(f, key, 1f, true) * k, wv = Gfx.width(f, val, true) * kv, wm = max.isEmpty() ? 0 : Gfx.width(f, max, true) * k;
-        float w = wk + 5 + wv + (max.isEmpty() ? 0 : 1 + wm) + 9, h = 8.4f;
-        float tx = side < 0 ? x : x - w;
-        Gfx.para(g, tx, y, w, h, -side * h * SLOPE, PLATE, PLATE);
-        float cx = tx + 4 + (side < 0 ? 0 : h * SLOPE);
-        g.pose().pushPose(); g.pose().translate(cx, y + 2.6f, 0); g.pose().scale(k, k, 1);
-        Gfx.spaced(g, f, key, 0, 0, MUTED, 1f, true);
-        g.pose().popPose();
-        cx += wk + 5;
-        g.pose().pushPose(); g.pose().translate(cx, y + 0.9f, 0); g.pose().scale(kv, kv, 1);
-        Gfx.text(g, f, val, 0, 0, col, true);
-        g.pose().popPose();
-        if (!max.isEmpty()) {
-            g.pose().pushPose(); g.pose().translate(cx + wv + 1, y + 2.6f, 0); g.pose().scale(k, k, 1);
-            Gfx.text(g, f, max, 0, 0, MUTED, true);
-            g.pose().popPose();
+    /** Rangée de 10 segments (armure, faim) au-dessus de la jauge, coupes parallèles ; v sur 20, demi-segment possible. */
+    static void pips(GuiGraphics g, Path p, float s, int v, int col, int side) {
+        float T = 2.4f * s, off = -4.6f * s / 2 - 1.2f * s - 1.6f * s - T / 2, L = p.len(), m = 4.6f * s + 2 * s, gap = 1.5f * s;
+        float cell = (L - 2 * m - gap * 9) / 10, px = Math.max(1f, s * 0.35f);
+        int hi = Gfx.mix(col, 0xFFFFFFFF, 0.2f), lo = shade(col, 0.85f);
+        for (int i = 0; i < 10; i++) {
+            float a = m + i * (cell + gap), b = a + cell;
+            int u = Math.max(0, Math.min(2, v - i * 2));
+            cut(g, p, a, b, off, T, side, PLATE, PLATE);
+            if (u == 2) cut(g, p, a, b, off, T, side, hi, lo);
+            else if (u == 1) cut(g, p, a, a + cell / 2, off, T, side, hi, lo);
+            else cut(g, p, a + px, b - px, off, T - 2 * px, side, 0x1CFFFFFF, 0x1CFFFFFF);
         }
     }
 
@@ -397,15 +395,19 @@ public final class VitalsHud implements LayeredDraw.Layer {
         Minecraft mc = Minecraft.getInstance();
         Player p = mc.player;
         if (!enabled() || p == null || mc.options.hideGui || p.isSpectator() || mc.getDebugOverlay().showDebugScreen()) return;
+        float s = (float) mc.getWindow().getGuiScale();
         float cx = g.guiWidth() / 2f, sh = g.guiHeight();
         Font font = mc.font;
         int tick = p.tickCount;
         boolean survival = mc.gameMode != null && mc.gameMode.canHurtPlayer();
-        // gabarit : deux blocs compacts de part et d'autre de la barre d'outils (±91), alignés sur elle
-        float gw = 82, gh = 5.2f, inner = 121, yBar = sh - 18.5f, yPip = yBar - 6.2f, yTab = yBar + gh + 2.4f;
+        float px = Math.max(1f, s * 0.42f);
+        g.pose().pushPose();
+        g.pose().scale(1 / s, 1 / s, 1);
+        Path L = wing(cx, sh, s, -1), R = wing(cx, sh, s, 1);
+        String hpTxt = "", o2Txt = "", o2Key = "O²";
+        int food = p.getFoodData().getFoodLevel(), armor = p.getArmorValue();
         JsonObject d = ClientHealth.get(p.getId());
         if (survival) {
-            int food = p.getFoodData().getFoodLevel(), armor = p.getArmorValue();
             double hf = p.getHealth() / Math.max(1, p.getMaxHealth());
             JsonArray parts = d == null ? null : d.getAsJsonArray("parts");
             if (parts != null && !parts.isEmpty()) {
@@ -413,74 +415,66 @@ public final class VitalsHud implements LayeredDraw.Layer {
                 for (var e : parts) { tot += e.getAsJsonObject().get("hp").getAsDouble(); max += e.getAsJsonObject().get("max").getAsDouble(); }
                 hf = Math.min(hf, tot / Math.max(1, max));
             }
-            // gauche : armure au-dessus, vie, onglet
-            float lx = cx - inner - gw;
-            pips(g, lx + gh * SLOPE * 0.4f, yPip, gw * 0.62f, 2.6f, armor, ARMOR, -1);
-            gauge(g, lx, yBar, gw, gh, hf, RED, -1, hf < 0.25 && (tick / 8) % 2 == 0);
-            tab(g, font, lx - 2, yTab, -1, "VIE", Integer.toString((int) Math.round(hf * p.getMaxHealth())), "/" + (int) p.getMaxHealth(), 0xFFFF7A82);
-            if (armor > 0) {
-                String a = Integer.toString(armor);
-                Gfx.text(g, font, a, lx + gw * 0.62f + 4, yPip - 2.6f, 0xFFB9D8FF, true);
-            }
-            // droite : faim au-dessus, oxygène, onglet
-            float rx = cx + inner;
+            gauge(g, L, s, hf, RED, -1, hf < 0.25 && (tick / 8) % 2 == 0);
+            pips(g, L, s, armor, ARMOR, -1);
+            hpTxt = Integer.toString((int) Math.round(hf * p.getMaxHealth()));
             O2 o = oxygen(p);
             boolean water = !o.tank() && (p.isUnderWater() || p.getAirSupply() < p.getMaxAirSupply());
             double of = water ? Math.max(0, p.getAirSupply()) / (double) p.getMaxAirSupply() : o.tank() ? o.amount() / Math.max(1e-9, o.cap()) : 0;
-            pips(g, rx + gw * 0.38f - gh * SLOPE * 0.4f, yPip, gw * 0.62f, 2.6f, food, FOOD, 1);
-            gauge(g, rx, yBar, gw, gh, of, of < 0.2 ? 0xFFE5484D : BLUE, 1, of < 0.15 && (o.consuming() || water) && (tick / 8) % 2 == 0);
-            String key = water ? "SOUFFLE" : "O²", val, max = "";
-            if (water) val = Math.round(of * 100) + "%";
-            else if (!o.tank()) val = "EXT";
-            else if (o.consuming()) val = String.format(Locale.ROOT, "%02d:%02d", (int) (o.seconds() / 60), (int) (o.seconds() % 60));
-            else { val = Integer.toString((int) Math.round(of * 20)); max = "/20"; }
-            tab(g, font, rx + gw + 2, yTab, 1, key, val, max, 0xFF9BE3F5);
-            String fv = Integer.toString(food);
-            Gfx.text(g, font, fv, rx + gw * 0.38f - 4 - Gfx.width(font, fv, true), yPip - 2.6f, 0xFFF0C470, true);
+            gauge(g, R, s, of, of < 0.2 ? 0xFFE5484D : BLUE, 1, of < 0.15 && (o.consuming() || water) && (tick / 8) % 2 == 0);
+            pips(g, R, s, food, FOOD, 1);
+            if (water) { o2Key = "SOUFFLE"; o2Txt = Math.round(of * 100) + " %"; }
+            else if (!o.tank()) o2Txt = "EXT";
+            else if (o.consuming()) o2Txt = String.format(Locale.ROOT, "%02d:%02d", (int) (o.seconds() / 60), (int) (o.seconds() % 60));
+            else o2Txt = Integer.toString((int) Math.round(of * 20));
         }
-        // --- centre, au-dessus de la barre d'outils : température dans un onglet, carburant de part et d'autre
+        // --- température : trapèze inversé (petite base en haut) dont les flancs suivent la pente commune
         float t = temperature(mc, p);
         int tc = t < 5 ? 0xFF6FB8FF : t > 30 ? 0xFFFF6A5A : t > 25 ? 0xFFF5A83A : 0xFF9BE3F5;
-        String ts = Math.round(t) + "°";
-        float tw = Math.max(22, Gfx.width(font, ts, true) + 10), th = 9, ty = sh - 37;
-        Gfx.para(g, cx - tw / 2 - th * SLOPE / 2, ty, tw, th, 0, PLATE, PLATE);
-        float s0 = Gfx.scale();
-        {   // biseaux symétriques de l'onglet central
-            float sx = Gfx.begin(g);
-            float x0 = (cx - tw / 2) * sx, x1 = (cx + tw / 2) * sx, y0 = ty * sx, y1 = (ty + th) * sx, k = th * SLOPE * sx;
-            Gfx.poly(g, new float[]{x0, x1, x1 + k, x0 - k}, new float[]{y0, y0, y1, y1}, new int[]{PLATE, PLATE, PLATE, PLATE});
-            Gfx.strokePx(g, new float[]{x0 - k + 3 * sx, x1 + k - 3 * sx}, new float[]{y1 - 0.6f * sx, y1 - 0.6f * sx}, false, Math.max(1f, sx * 0.7f), tc, tc);
-            Gfx.end(g);
+        {
+            float th = 10, y1 = (sh - 27.5f) * s, y0 = y1 - th * s, wt = 14 * s, wb = wt + th * SLOPE * s, X = cx * s;
+            Gfx.poly(g, new float[]{X - wt, X + wt, X + wb, X - wb}, new float[]{y0, y0, y1, y1}, new int[]{PLATE, PLATE, PLATE, PLATE});
+            Gfx.strokePx(g, new float[]{X - wb + 2.5f * s, X + wb - 2.5f * s}, new float[]{y1 - 0.9f * s, y1 - 0.9f * s}, false, Math.max(1f, 0.9f * s), tc, tc);
         }
-        Gfx.text(g, font, ts, cx - Gfx.width(font, ts, true) / 2f, ty + 0.6f, 0xFFFFFFFF, true);
+        g.pose().popPose();
+        // --- carburant : fil fin sous la barre d'outils (sous les cases), valeur au bout
         ItemStack jp = Jetpack.stack(p);
         double ff = jp.isEmpty() ? -1 : JetpackItem.fuel(jp) / JetpackItem.CAPACITY;
         if (ff >= 0) {
-            float fy = ty + th / 2 - 1.1f, fh = 2.2f, half = 91 - tw / 2 - 8;
-            double lf = Math.min(1, ff * 2), rf = Math.max(0, ff * 2 - 1);
+            float x0 = cx - 91, w = 150, y0 = sh - 2.8f, h = 1.6f;
+            Gfx.para(g, x0, y0, w, h, 0, 0x90050A0E, 0x90050A0E);
             int fc = ff < 0.15 && (tick / 8) % 2 == 0 ? 0xFFFFFFFF : FUEL;
-            // gauche : se remplit vers le centre ; droite : depuis le centre
-            Gfx.para(g, cx - 91, fy, half, fh, 0, 0x90050A0E, 0x90050A0E);
-            Gfx.para(g, cx - 91 + half * (1 - (float) lf), fy, half * (float) lf, fh, 0, fc, shade(fc, 0.85f));
-            Gfx.para(g, cx + 91 - half, fy, half, fh, 0, 0x90050A0E, 0x90050A0E);
-            Gfx.para(g, cx + 91 - half, fy, half * (float) rf, fh, 0, fc, shade(fc, 0.85f));
-            String fs = "CARBURANT " + Math.round(ff * 100) + "%";
+            Gfx.para(g, x0, y0, (float) (w * Math.max(0, Math.min(1, ff))), h, 0, fc, shade(fc, 0.85f));
+            String fs = Math.round(ff * 100) + "%";
             float k = 0.55f;
-            g.pose().pushPose(); g.pose().translate(cx + 91 - Gfx.spacedWidth(font, fs, 0.8f, true) * k, fy - 5.4f, 0); g.pose().scale(k, k, 1);
-            Gfx.spaced(g, font, fs, 0, 0, MUTED, 0.8f, true);
+            g.pose().pushPose(); g.pose().translate(x0 + w + 3, sh - 4.2f, 0); g.pose().scale(k, k, 1);
+            Gfx.text(g, font, "CARB. " + fs, 0, 0, 0xFFF4C79A, true);
             g.pose().popPose();
         }
-        // --- silhouette des blessures, sang, symptômes (au-dessus de l'aile gauche)
+        // --- textes le long des ailes (police vectorielle)
+        g.pose().pushPose();
+        g.pose().scale(1 / s, 1 / s, 1);
+        if (survival) {
+            float low = 22 * s, top = L.len() * 0.44f, dn = 4.6f * s / 2 + 1.2f * s + 4.6f * s, up = -4.6f * s / 2 - 1.2f * s - 1.6f * s - 2.4f * s - 5.4f * s;
+            curved(g, font, "VIE", 0xFFFF8A92, hpTxt, L, low, dn, 1, s);
+            curved(g, font, "ARMURE", 0xFFB9D8FF, Integer.toString(armor), L, top, up, 1, s);
+            curved(g, font, o2Key, 0xFF9BE3F5, o2Txt, R, low, dn, -1, s);
+            curved(g, font, "FAIM", 0xFFF0C470, Integer.toString(food), R, top, up, -1, s);
+        }
+        g.pose().popPose();
+        String ts = Math.round(t) + "°";
+        Gfx.text(g, font, ts, cx - Gfx.width(font, ts, true) / 2f, sh - 37.2f, 0xFFFFFFFF, true);
+        // --- silhouette des blessures, sang, symptômes
         JsonArray parts = d == null ? null : d.getAsJsonArray("parts");
         if (survival && parts != null) {
-            int bx = (int) (cx - inner - gw), by = (int) (sh - 52);
+            int bx = (int) (cx - 172), by = (int) (sh - 34);
             ClientHealth.drawBody(g, bx, by, 1, parts, -1, tick);
             double blood = d.get("blood").getAsDouble() / 5000.0;
             if (blood < 0.95) { g.fill(bx - 1, by + 18, bx + 9, by + 19, 0xAA0A1418); g.fill(bx - 1, by + 18, bx - 1 + (int) (10 * blood), by + 19, blood > 0.7 ? 0xFFB01E30 : (tick / 6) % 2 == 0 ? 0xFFFF3040 : 0xFF701020); }
             JsonArray sym = d.getAsJsonArray("symptoms");
             String line = d.get("morphine").getAsInt() > 0 ? "Sous morphine" : "";
             if (!sym.isEmpty()) { StringBuilder sb = new StringBuilder(); for (var x : sym) { if (sb.length() > 0) sb.append(" · "); sb.append(x.getAsString()); } line = line.isEmpty() ? sb.toString() : line + " · " + sb; }
-            if (!line.isEmpty()) Gfx.text(g, font, line, bx + 14, by + 4, 0xFFF5A83A, true);
+            if (!line.isEmpty()) Gfx.text(g, font, line, cx - 160, sh - 66, 0xFFF5A83A, true);
         }
     }
 }
