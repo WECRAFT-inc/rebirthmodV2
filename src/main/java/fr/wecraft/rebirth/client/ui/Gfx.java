@@ -120,10 +120,14 @@ public final class Gfx {
      */
     static int CUT_MODE = 0;
 
+    /** Pente (hauteur / largeur) des coins coupés ; les indicateurs et l'onglet d'alerte du HUD la reprennent. */
+    public static final float CHAMFER = 0.8375f;
+
     static float[][] cut(float x, float y, float w, float h, float c) {
+        float d = c * CHAMFER;
         if (CUT_MODE == 2) return new float[][]{{x, x + w, x + w, x}, {y, y, y + h, y + h}};
-        if (CUT_MODE == 1) return new float[][]{{x, x + w - c, x + w, x + w, x + c, x}, {y, y, y + c, y + h, y + h, y + h - c}};
-        return new float[][]{{x + c, x + w, x + w, x + w - c, x, x}, {y, y, y + h - c, y + h, y + h, y + c}};
+        if (CUT_MODE == 1) return new float[][]{{x, x + w - c, x + w, x + w, x + c, x}, {y, y, y + d, y + h, y + h, y + h - d}};
+        return new float[][]{{x + c, x + w, x + w, x + w - c, x, x}, {y, y, y + h - d, y + h, y + h, y + d}};
     }
 
     /** Choisit les coins coupés des prochains cutRect / cutStroke (voir cut). */
@@ -227,20 +231,41 @@ public final class Gfx {
 
     public static int width(Font f, String s, boolean b) { return f.width(b ? bold(s) : ui(s)); }
 
+    /**
+     * Corps (px réels) des polices font/hud/r<n> et b<n>. Chaque texte prend la police dont le corps est celui affiché :
+     * un pixel de lettre = un pixel d'écran, donc des lettres nettes au lieu d'une grande police réduite (hachée).
+     */
+    private static final int[] BODY = {6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 36, 40, 44, 48, 56, 64};
+    private static final ResourceLocation[][] SIZED = new ResourceLocation[2][BODY.length];
+    static {
+        for (int i = 0; i < BODY.length; i++) { SIZED[0][i] = RebirthMod.id("hud/r" + BODY[i]); SIZED[1][i] = RebirthMod.id("hud/b" + BODY[i]); }
+    }
+
     public static void text(GuiGraphics g, Font f, String s, float x, float y, int col, boolean b) {
+        Matrix4f m = g.pose().last().pose();
+        float S = scale(), eff = (float) Math.hypot(m.m00(), m.m01()) * S, want = 10 * eff;
+        int k = 0;
+        for (int i = 1; i < BODY.length; i++) if (Math.abs(BODY[i] - want) < Math.abs(BODY[k] - want)) k = i;
+        float fix = BODY[k] / Math.max(0.01f, want), base = y + 7.5f;
+        if (Math.abs(m.m01()) < 1e-4f && m.m00() > 0 && m.m11() > 0) {   // texte droit : calé sur la grille de l'écran
+            x += (Math.round((m.m00() * x + m.m30()) * S) - (m.m00() * x + m.m30()) * S) / (m.m00() * S);
+            base += (Math.round((m.m11() * base + m.m31()) * S) - (m.m11() * base + m.m31()) * S) / (m.m11() * S);
+        }
+        ResourceLocation id = SIZED[b ? 1 : 0][k];
         g.pose().pushPose();
-        g.pose().translate(x, y, 0);
-        g.drawString(f, b ? bold(s) : ui(s), 0, 0, col, false);
+        g.pose().translate(x, base - 7 * fix, 0);
+        g.pose().scale(fix, fix, 1);
+        g.drawString(f, Component.literal(s).withStyle(st -> st.withFont(id)), 0, 0, col, false);
         g.pose().popPose();
     }
 
     /** Texte espacé (titres). */
     public static void spaced(GuiGraphics g, Font f, String s, float x, float y, int col, float track, boolean b) {
         float cx = x;
-        for (char ch : s.toCharArray()) { String t = String.valueOf(ch); text(g, f, t, cx, y, col, b); cx += width(f, t, b) + track; }
+        for (char ch : s.toCharArray()) { String t = String.valueOf(ch); text(g, f, t, cx, y, col, b); cx += f.getSplitter().stringWidth(b ? bold(t) : ui(t)) + track; }
     }
 
     public static float spacedWidth(Font f, String s, float track, boolean b) {
-        float w = 0; for (char ch : s.toCharArray()) w += width(f, String.valueOf(ch), b) + track; return w - track;
+        float w = 0; for (char ch : s.toCharArray()) w += f.getSplitter().stringWidth(b ? bold(String.valueOf(ch)) : ui(String.valueOf(ch))) + track; return w - track;
     }
 }

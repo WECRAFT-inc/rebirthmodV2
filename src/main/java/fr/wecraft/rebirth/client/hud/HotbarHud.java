@@ -17,6 +17,8 @@ import net.minecraft.world.item.ItemStack;
 public final class HotbarHud implements LayeredDraw.Layer {
     public static final int SLOT = 20;
 
+    /** Largeur des coins coupés (la hauteur suit Gfx.CHAMFER). */
+    public static final float CUT = 4f;
     /** Hauteur de la case centrale (plus courte : l'onglet d'alerte loge dessous). */
     public static final float CENTER_H = 13.5f;
 
@@ -25,7 +27,7 @@ public final class HotbarHud implements LayeredDraw.Layer {
      * le miroir, au centre une case droite et plus courte.
      */
     static void cell(GuiGraphics g, float x, float y, boolean sel, int idx) {
-        float w = SLOT - 2, h = idx == 4 ? CENTER_H : w, px = Math.max(1f, Gfx.scale() * 0.4f), c = 3.5f;
+        float w = SLOT - 2, h = idx == 4 ? CENTER_H : w, px = Math.max(1f, Gfx.scale() * 0.4f), c = CUT;
         Gfx.cutMode(idx < 4 ? 0 : idx > 4 ? 1 : 2);
         if (sel) {
             Gfx.cutRect(g, x, y, w, h, c, 0xC0153A46, 0xC00B2128);
