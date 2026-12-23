@@ -28,9 +28,8 @@ import java.util.*;
  * Travail et groupes, côté serveur.
  * <ul>
  *   <li><b>Mon métier</b> : poste (venu de l'ordinateur de bord), service, chefs, collègues, droits du fichier des métiers.</li>
- *   <li><b>Offres d'emploi</b> : un chef ouvre une offre pour un métier qu'il peut pourvoir ; on candidate avec un mot ;
- *       le chef accepte (embauche) ou refuse.</li>
- *   <li><b>Mon service</b> (chefs) : muter un membre vers un autre métier du service, le renvoyer.</li>
+ *   <li><b>Offres</b> : postes et missions qui cherchent quelqu'un, publiés par les RH du vaisseau ; on candidate
+ *       avec un mot ; les RH embauchent (poste) ou retiennent (mission) depuis l'offre.</li>
  *   <li><b>Groupes</b> : tout joueur crée un groupe ou une entreprise ; chef, adjoints, membres ; invitations aux
  *       personnes proches ; discussion du groupe ; caisse commune (alimentée par le staff tant que la monnaie n'existe pas).</li>
  * </ul>
@@ -40,7 +39,7 @@ import java.util.*;
 public final class Work {
     private Work() {}
 
-    static final int GROUP_CHAT = 40, MAX_GROUPS_PER_PLAYER = 5, NEAR = 8;
+    static final int GROUP_CHAT = 40, NEAR = 8;
     static final String[] RANKS = {"membre", "adjoint", "chef"};
 
     /* ============================================================ outils */
@@ -76,17 +75,11 @@ public final class Work {
     /** Métier du fichier pour ce joueur (null : sans métier ou métier inconnu du fichier). */
     static Jobs.Job myJob(ServerPlayer p) { return Jobs.byName(jobOf(ident(p))); }
 
-    static boolean canHire(ServerPlayer p, Jobs.Job target) {
-        if (target == null) return false;
+    /** RH du vaisseau : publient les offres et embauchent (permission « rh » du fichier des métiers, ou staff). */
+    static boolean rh(ServerPlayer p) {
         if (staff(p)) return true;
         Jobs.Job me = myJob(p);
-        return me != null && me.canHire(target.service());
-    }
-
-    static boolean canManageService(ServerPlayer p, String service) {
-        if (staff(p)) return true;
-        Jobs.Job me = myJob(p);
-        return me != null && me.canHire(service);
+        return me != null && me.rh();
     }
 
     static void send(ServerPlayer p) {
@@ -119,9 +112,7 @@ public final class Work {
             me.addProperty("level", job.level()); me.addProperty("chief", job.chief()); me.addProperty("shift", job.shift());
             me.addProperty("desc", job.description());
             JsonArray t = new JsonArray(); job.tags().forEach(t::add); me.add("tags", t);
-            JsonArray h = new JsonArray();
-            for (String sv : Jobs.services()) if (job.canHire(sv)) h.add(sv);
-            me.add("hires", h);
+            me.addProperty("rh", job.rh());
         }
         o.add("me", me);
         // chefs et collègues du service
@@ -136,40 +127,29 @@ public final class Work {
             (qj.chief() ? chiefs : mates).add(m);
         }
         o.add("chiefs", chiefs); o.add("mates", mates);
-        // offres
+        boolean rh = rh(p);
+        o.addProperty("rh", rh);
+        // offres (postes et missions), avec les candidatures pour les RH
         JsonArray offers = new JsonArray();
         for (JsonElement e : d.offers()) {
             JsonObject of = e.getAsJsonObject().deepCopy();
-            Jobs.Job oj = Jobs.byName(s(of, "job"));
-            of.addProperty("manage", canHire(p, oj));
             boolean applied = false;
-            for (JsonElement a : d.apps()) { JsonObject ap = a.getAsJsonObject(); if (s(ap, "offer").equals(s(of, "id")) && s(ap, "who").equals(String.valueOf(id)) && s(ap, "status").equals("wait")) applied = true; }
+            JsonArray cands = new JsonArray();
+            for (JsonElement a : d.apps()) {
+                JsonObject ap = a.getAsJsonObject();
+                if (!s(ap, "offer").equals(s(of, "id")) || !s(ap, "status").equals("wait")) continue;
+                if (s(ap, "who").equals(String.valueOf(id))) applied = true;
+                if (rh) cands.add(ap);
+            }
             of.addProperty("applied", applied);
-            of.addProperty("byName", nameOf(srv, UUID.fromString(s(of, "by"))));
+            if (rh) of.add("cands", cands);
             offers.add(of);
         }
         o.add("offers", offers);
-        // candidatures à traiter (offres que je peux pourvoir) et les miennes
-        JsonArray apps = new JsonArray(), mine = new JsonArray();
-        for (JsonElement e : d.apps()) {
-            JsonObject ap = e.getAsJsonObject();
-            if (s(ap, "who").equals(String.valueOf(id))) mine.add(ap);
-            if (s(ap, "status").equals("wait") && canHire(p, Jobs.byName(s(ap, "job")))) apps.add(ap);
-        }
-        o.add("apps", apps); o.add("myApps", mine);
-        // mon service (chefs) : personnes des services où j'embauche, et métiers que je peux donner
-        JsonArray staffList = new JsonArray(), jobs = new JsonArray();
-        for (Jobs.Job j : Jobs.all()) if (canHire(p, j)) jobs.add(j.name());
-        if (!jobs.isEmpty()) for (Map.Entry<String, JsonElement> e : people().entrySet()) {
-            JsonObject q = e.getValue().getAsJsonObject();
-            Jobs.Job qj = Jobs.byName(ChipData.str(q, "job", ""));
-            if (qj == null || !canManageService(p, qj.service()) || (id != null && e.getKey().equals(id.toString()))) continue;
-            JsonObject m = new JsonObject();
-            m.addProperty("id", e.getKey()); m.addProperty("n", ChipData.str(q, "n", "?")); m.addProperty("job", qj.name());
-            m.addProperty("service", qj.service()); m.addProperty("on", online(srv, UUID.fromString(e.getKey())));
-            staffList.add(m);
-        }
-        o.add("staffList", staffList); o.add("jobs", jobs);
+        JsonArray mine = new JsonArray();
+        for (JsonElement e : d.apps()) { JsonObject ap = e.getAsJsonObject(); if (s(ap, "who").equals(String.valueOf(id))) mine.add(ap); }
+        o.add("myApps", mine);
+        if (rh) { JsonArray jobs = new JsonArray(); for (Jobs.Job j : Jobs.all()) jobs.add(j.name()); o.add("jobs", jobs); }
         // groupes
         JsonArray groups = new JsonArray(), invites = new JsonArray();
         for (Map.Entry<String, JsonElement> e : d.groups().entrySet()) {
@@ -220,11 +200,10 @@ public final class Work {
         try {
             err = switch (op) {
                 case "work" -> { send(p); yield null; }
-                case "work.offer" -> offer(p, s(a, "job"), s(a, "text"), a.has("places") ? a.get("places").getAsInt() : 1);
+                case "work.offer" -> offer(p, s(a, "kind"), s(a, "job"), s(a, "title"), s(a, "text"), a.has("places") ? a.get("places").getAsInt() : 1);
                 case "work.offer.close" -> closeOffer(p, s(a, "id"));
                 case "work.apply" -> apply(p, s(a, "id"), s(a, "text"));
                 case "work.app" -> decide(p, s(a, "id"), a.has("ok") && a.get("ok").getAsBoolean());
-                case "work.set" -> setJob(p, s(a, "person"), s(a, "job"));
                 case "work.quit" -> quit(p);
                 case "grp.create" -> create(p, s(a, "name"), s(a, "sigle"), s(a, "kind"));
                 case "grp.invite" -> invite(p, s(a, "id"), s(a, "target"));
@@ -246,24 +225,29 @@ public final class Work {
 
     /* ----- emploi */
 
-    static String offer(ServerPlayer p, String jobName, String text, int places) {
-        Jobs.Job j = Jobs.byName(jobName);
-        if (j == null) return "Métier inconnu.";
-        if (!canHire(p, j)) return "Vous ne pouvez pas embaucher pour « " + j.name() + " ».";
+    static String offer(ServerPlayer p, String kind, String jobName, String title, String text, int places) {
+        if (!rh(p)) return "Seules les RH du vaisseau publient les offres.";
+        boolean mission = kind.equals("mission");
+        Jobs.Job j = mission ? null : Jobs.byName(jobName);
+        if (!mission && j == null) return "Métier inconnu.";
+        title = title.trim();
+        if (mission && (title.length() < 3 || title.length() > 60)) return "Titre de mission de 3 à 60 caractères.";
         WorkData d = WorkData.get(p.server);
-        if (d.offers().size() >= 60) return "Trop d'offres ouvertes sur le vaisseau.";
+        if (d.offers().size() >= 80) return "Trop d'offres ouvertes sur le vaisseau.";
         JsonObject o = new JsonObject();
         o.addProperty("id", d.nextId("O"));
-        o.addProperty("job", j.name()); o.addProperty("service", j.service());
+        o.addProperty("kind", mission ? "mission" : "poste");
+        o.addProperty("job", mission ? title : j.name());
+        o.addProperty("service", mission ? "Mission" : j.service());
         o.addProperty("text", text.length() > 200 ? text.substring(0, 200) : text);
-        o.addProperty("places", Math.max(1, Math.min(10, places)));
-        o.addProperty("by", (ident(p) != null ? ident(p) : p.getUUID()).toString());
+        o.addProperty("places", Math.max(1, Math.min(20, places)));
         o.addProperty("t", System.currentTimeMillis());
         d.offers().add(o);
         d.setDirty();
-        p.sendSystemMessage(msg("Offre publiée : " + j.name() + ".", ChatFormatting.GREEN));
+        String what = (mission ? "Mission : " : "Poste : ") + s(o, "job");
+        p.sendSystemMessage(msg("Offre publiée. " + what, ChatFormatting.GREEN));
         for (ServerPlayer q : p.server.getPlayerList().getPlayers())
-            if (q != p) q.sendSystemMessage(msg("[Emploi] Offre ouverte : " + j.name() + " (" + j.service() + "). Menu N › Travail.", ChatFormatting.AQUA));
+            if (q != p) q.sendSystemMessage(msg("[RH] " + what + ". Menu N › Travail › Offres.", ChatFormatting.AQUA));
         return null;
     }
 
@@ -280,7 +264,7 @@ public final class Work {
         WorkData d = WorkData.get(p.server);
         JsonObject o = find(d.offers(), id);
         if (o == null) return "Offre introuvable.";
-        if (!canHire(p, Jobs.byName(s(o, "job")))) return "Cette offre n'est pas la vôtre.";
+        if (!rh(p)) return "Seules les RH ferment les offres.";
         remove(d.offers(), id);
         for (JsonElement e : d.apps()) { JsonObject ap = e.getAsJsonObject(); if (s(ap, "offer").equals(id) && s(ap, "status").equals("wait")) ap.addProperty("status", "closed"); }
         d.setDirty();
@@ -303,10 +287,8 @@ public final class Work {
         while (d.apps().size() > 300) d.apps().remove(0);
         d.setDirty();
         p.sendSystemMessage(msg("Candidature envoyée pour « " + s(o, "job") + " ».", ChatFormatting.GREEN));
-        // prévenir les chefs connectés qui peuvent pourvoir ce poste
-        Jobs.Job j = Jobs.byName(s(o, "job"));
         for (ServerPlayer q : p.server.getPlayerList().getPlayers())
-            if (q != p && canHire(q, j) && (!staff(q) || myJob(q) != null)) q.sendSystemMessage(msg("[Emploi] Nouvelle candidature : " + s(ap, "name") + " pour " + s(o, "job") + ".", ChatFormatting.AQUA));
+            if (q != p && rh(q) && (!staff(q) || myJob(q) != null)) q.sendSystemMessage(msg("[RH] Nouvelle candidature : " + s(ap, "name") + " pour " + s(o, "job") + ".", ChatFormatting.AQUA));
         return null;
     }
 
@@ -314,12 +296,16 @@ public final class Work {
         WorkData d = WorkData.get(p.server);
         JsonObject ap = find(d.apps(), id);
         if (ap == null || !s(ap, "status").equals("wait")) return "Candidature introuvable.";
-        Jobs.Job j = Jobs.byName(s(ap, "job"));
-        if (!canHire(p, j)) return "Vous ne pouvez pas pourvoir ce poste.";
+        if (!rh(p)) return "Seules les RH répondent aux candidatures.";
+        JsonObject of = find(d.offers(), s(ap, "offer"));
+        boolean mission = of != null && s(of, "kind").equals("mission");
         if (ok) {
-            String err = hire(p, UUID.fromString(s(ap, "who")), j);
-            if (err != null) return err;
-            JsonObject of = find(d.offers(), s(ap, "offer"));
+            if (!mission) {
+                Jobs.Job j = Jobs.byName(s(ap, "job"));
+                if (j == null) return "Métier inconnu.";
+                String err = hire(p, UUID.fromString(s(ap, "who")), j);
+                if (err != null) return err;
+            }
             if (of != null) {
                 int left = of.get("places").getAsInt() - 1;
                 if (left <= 0) remove(d.offers(), s(of, "id")); else of.addProperty("places", left);
@@ -327,29 +313,12 @@ public final class Work {
         }
         ap.addProperty("status", ok ? "ok" : "no");
         d.setDirty();
-        notifyIdentity(p.server, UUID.fromString(s(ap, "who")), ok ? "Votre candidature pour « " + s(ap, "job") + " » est acceptée. Bienvenue !" : "Votre candidature pour « " + s(ap, "job") + " » n'a pas été retenue.", ok ? ChatFormatting.GREEN : ChatFormatting.GRAY);
+        notifyIdentity(p.server, UUID.fromString(s(ap, "who")), ok ? (mission ? "Vous êtes retenu(e) pour la mission « " + s(ap, "job") + " »." : "Votre candidature pour « " + s(ap, "job") + " » est acceptée. Bienvenue !") : "Votre candidature pour « " + s(ap, "job") + " » n'a pas été retenue.", ok ? ChatFormatting.GREEN : ChatFormatting.GRAY);
         return null;
     }
 
     static void notifyIdentity(MinecraftServer srv, UUID identity, String text, ChatFormatting c) {
-        for (ServerPlayer q : srv.getPlayerList().getPlayers()) if (identity.equals(ident(q))) q.sendSystemMessage(msg("[Emploi] " + text, c));
-    }
-
-    static String setJob(ServerPlayer p, String person, String jobName) {
-        UUID who;
-        try { who = UUID.fromString(person); } catch (Exception e) { return "Personne inconnue."; }
-        Jobs.Job cur = Jobs.byName(jobOf(who));
-        if (cur != null && !canManageService(p, cur.service())) return "Cette personne n'est pas dans votre service.";
-        if (jobName.isBlank()) {
-            String err = send(p.server, who, null, cur, p);
-            if (err == null) notifyIdentity(p.server, who, "Vous avez été retiré(e) de votre poste.", ChatFormatting.GRAY);
-            return err;
-        }
-        Jobs.Job j = Jobs.byName(jobName);
-        if (!canHire(p, j)) return "Vous ne pouvez pas donner ce métier.";
-        String err = hire(p, who, j);
-        if (err == null) notifyIdentity(p.server, who, "Nouveau poste : " + j.name() + ".", ChatFormatting.GREEN);
-        return err;
+        for (ServerPlayer q : srv.getPlayerList().getPlayers()) if (identity.equals(ident(q))) q.sendSystemMessage(msg("[RH] " + text, c));
     }
 
     static String quit(ServerPlayer p) {
@@ -405,14 +374,11 @@ public final class Work {
         if (name.length() < 3 || name.length() > 32) return "Nom de 3 à 32 caractères.";
         if (sigle.length() < 2 || sigle.length() > 5) return "Sigle de 2 à 5 lettres ou chiffres.";
         WorkData d = WorkData.get(p.server);
-        int count = 0;
         for (Map.Entry<String, JsonElement> e : d.groups().entrySet()) {
             JsonObject g = e.getValue().getAsJsonObject();
             if (s(g, "sigle").equals(sigle)) return "Ce sigle est déjà pris.";
             if (Jobs.norm(s(g, "name")).equals(Jobs.norm(name))) return "Ce nom est déjà pris.";
-            if (g.getAsJsonObject("members").has(p.getUUID().toString())) count++;
         }
-        if (count >= MAX_GROUPS_PER_PLAYER) return "Vous êtes déjà dans " + MAX_GROUPS_PER_PLAYER + " groupes.";
         String id = d.nextId("G");
         JsonObject g = new JsonObject();
         g.addProperty("name", name); g.addProperty("sigle", sigle);
