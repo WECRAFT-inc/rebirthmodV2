@@ -1676,6 +1676,33 @@
       ]
     },
     {
+      "id": "travail",
+      "category": "Démarrer",
+      "title": "Travail et groupes",
+      "item": "rebirth:chip",
+      "text": [
+        "= Menu N › Travail (ou /travail) : votre poste, les offres d'emploi, votre service si vous êtes chef, et vos groupes.",
+        "# Mon métier",
+        "- Votre poste, son service, votre quart, votre niveau d'accès et vos droits (étiquettes de porte, embauche pour les chefs).",
+        "- Les chefs de votre service et vos collègues (point vert : à bord en ce moment).",
+        "- « Quitter mon poste » : vous perdez le poste et les droits qui vont avec.",
+        "# Offres d'emploi",
+        "- Un chef de service publie une offre (métier, nombre de places, un mot). Tout le monde est prévenu.",
+        "- « Candidater » : vous écrivez un mot, le chef est prévenu. Vos candidatures et leur réponse restent visibles en bas.",
+        "- Il faut porter votre puce : c'est elle qui reçoit le poste.",
+        "# Mon service (chefs)",
+        "- Candidatures reçues : « Embaucher » donne le poste, son niveau et ses étiquettes ; « Refuser » prévient la personne.",
+        "- Personnel : « Muter » vers un autre métier que vous pouvez donner, « Renvoyer » retire le poste.",
+        "- Les postes passent par l'ordinateur de bord : s'il est hors ligne, rien ne change.",
+        "# Groupes et entreprises",
+        "- Tout le monde peut créer un groupe ou une entreprise (nom, sigle de 2 à 5 lettres). Jusqu'à 5 groupes par personne.",
+        "- Rangs : chef, adjoints, membres. Le chef et les adjoints invitent les personnes proches ; le chef nomme les adjoints, exclut, dissout.",
+        "- Discussion du groupe dans l'écran, ou /groupe SIGLE message depuis le chat.",
+        "- Caisse commune : son solde s'affiche ; le staff l'alimente tant que la monnaie n'existe pas.",
+        "- Quand le chef part, le plus haut rang restant prend la tête."
+      ]
+    },
+    {
       "id": "asteroids",
       "category": "Navigation",
       "title": "Ceintures d'astéroïdes",
