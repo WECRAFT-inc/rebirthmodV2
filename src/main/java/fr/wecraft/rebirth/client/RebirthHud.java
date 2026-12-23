@@ -59,7 +59,8 @@ public final class RebirthHud implements LayeredDraw.Layer {
 
     public static void wake() { if (Minecraft.getInstance().player != null) lastActive = Minecraft.getInstance().player.tickCount; }
 
-    static boolean autohide() { return !RebirthClientConfig.SPEC.isLoaded() || RebirthClientConfig.HOTBAR_AUTOHIDE.get(); }
+    /** La barre d'outils ne se cache plus (retiré à la demande de l'utilisateur, 23/12). */
+    static boolean autohide() { return false; }
     static boolean rebirthGauges() { return !RebirthClientConfig.SPEC.isLoaded() || RebirthClientConfig.HUD_REBIRTH.get(); }
 
     /** Décalage vertical de la barre d'outils (px). */
@@ -80,13 +81,22 @@ public final class RebirthHud implements LayeredDraw.Layer {
             e.setCanceled(true);
             return;
         }
+        if (n.equals(VanillaGuiLayers.CHAT) && fr.wecraft.rebirth.client.hud.VitalsHud.enabled()) {
+            // le chat remonte au-dessus des ailes du HUD au lieu de les recouvrir
+            e.getGuiGraphics().pose().pushPose();
+            e.getGuiGraphics().pose().translate(0, -CHAT_LIFT, 0);
+            return;
+        }
         if (slides(n)) {
             e.getGuiGraphics().pose().pushPose();
             e.getGuiGraphics().pose().translate(0, hotbarOffset(e.getPartialTick().getGameTimeDeltaPartialTick(false)), 0);
         }
     }
 
+    public static final int CHAT_LIFT = 36;
+
     public static void onLayerPost(RenderGuiLayerEvent.Post e) {
+        if (e.getName().equals(VanillaGuiLayers.CHAT) && fr.wecraft.rebirth.client.hud.VitalsHud.enabled()) { e.getGuiGraphics().pose().popPose(); return; }
         if (slides(e.getName())) e.getGuiGraphics().pose().popPose();
     }
 

@@ -101,7 +101,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
      */
     static Path wing(float cx, float sh, float s, int dir) {
         Path p = new Path();
-        float xo = 150, x1 = 113, x2 = 92, xi = 18.5f, yLow = 14.5f, yHigh = 29.5f;
+        float xo = 150, x1 = 113, x2 = 92, xi = 18.5f, yLow = 17f, yHigh = 31.5f;
         for (float x = xo; x > x1; x -= 2) p.add((cx + dir * x) * s, (sh - yLow) * s);
         for (int i = 0; i <= 24; i++) {
             float t = i / 24f, e = (1 - (float) Math.cos(Math.PI * t)) / 2;
@@ -370,8 +370,17 @@ public final class VitalsHud implements LayeredDraw.Layer {
         float e = m + (float) ((L - 2 * m) * Math.max(0, Math.min(1, f)));
         if (e > m + 0.5f) {
             int c = blink ? 0xFFFFFFFF : col;
-            cut(g, p, m, e, 0, T, side, Gfx.mix(c, 0xFFFFFFFF, 0.2f), shade(c, 0.8f));
-            ribbon(g, p, m + T, e - T * 0.6f, -T / 2 + T * 0.14f, Math.max(1f, T * 0.16f), Gfx.a(0xFFFFFFFF, 0.38f), Gfx.a(0xFFFFFFFF, 0.38f));
+            // bout de départ : pente commune ; tête du remplissage : biseau constant par rapport à la barre, qui reste
+            // net même au milieu de la montée
+            float dx = side < 0 ? SLOPE : -SLOPE, dy = -1, l = (float) Math.hypot(dx, dy);
+            float k0 = kFix(p, m, T / 2, dx / l, dy / l), kh = T / 2 * SLOPE;
+            boolean full = e >= L - m - 0.5f;
+            float k1 = full ? kFix(p, L - m, T / 2, dx / l, dy / l) : kh;
+            slant(g, p, m, e, 0, T, k0, k1, Gfx.mix(c, 0xFFFFFFFF, 0.2f), shade(c, 0.8f));
+            // reflet : fin filet sous le bord haut, coupé dans le même biseau que le remplissage
+            float hw = Math.max(1f, T * 0.16f), ho = -T / 2 + T * 0.2f;
+            float kk0 = k0 * (hw / T), kk1 = k1 * (hw / T);
+            slant(g, p, m + T * 0.5f, e - T * 0.25f, ho, hw, kk0, kk1, Gfx.a(0xFFFFFFFF, 0.38f), Gfx.a(0xFFFFFFFF, 0.38f));
         }
     }
 
@@ -442,20 +451,33 @@ public final class VitalsHud implements LayeredDraw.Layer {
             else if (o.consuming()) o2Txt = String.format(Locale.ROOT, "%02d:%02d", (int) (o.seconds() / 60), (int) (o.seconds() % 60));
             else o2Txt = Integer.toString((int) Math.round(of * 20));
         }
-        // --- température : trapèze inversé (petite base en haut) dont les flancs suivent la pente commune
+        // --- température : trapèze inversé ; haut aligné sur le haut des segments armure/faim, bas sur le bas des
+        //     jauges vie/O² (palier haut) ; flancs dans la pente commune
         float t = temperature(mc, p);
         int tc = t < 5 ? 0xFF6FB8FF : t > 30 ? 0xFFFF6A5A : t > 25 ? 0xFFF5A83A : 0xFF9BE3F5;
+        float tTop = sh - 31.5f - 2.3f - 1.2f - 1.6f - 2.4f, tBot = sh - 31.5f + 2.3f + 1.2f;
         {
-            float th = 10, y1 = (sh - 27.5f) * s, y0 = y1 - th * s, wt = 14 * s, wb = wt + th * SLOPE * s, X = cx * s;
+            float y0 = tTop * s, y1 = tBot * s, th = tBot - tTop, wt = 14 * s, wb = wt + th * SLOPE * s, X = cx * s;
             Gfx.poly(g, new float[]{X - wt, X + wt, X + wb, X - wb}, new float[]{y0, y0, y1, y1}, new int[]{PLATE, PLATE, PLATE, PLATE});
             Gfx.strokePx(g, new float[]{X - wb + 2.5f * s, X + wb - 2.5f * s}, new float[]{y1 - 0.9f * s, y1 - 0.9f * s}, false, Math.max(1f, 0.9f * s), tc, tc);
+        }
+        // --- niveau d'alerte du vaisseau : petit onglet au-dessus du cadre de température
+        if (fr.wecraft.rebirth.network.ClientEnvironment.current() != null && fr.wecraft.rebirth.network.ClientEnvironment.current().managed()) {
+            int ac = fr.wecraft.rebirth.client.ClientBridge.alertColor();
+            boolean red = fr.wecraft.rebirth.client.ClientBridge.alert.equals("rouge");
+            float ah = 6.4f, aw = 34, ay = tTop - ah - 1.6f, X = cx * s;
+            int bg = red && (tick / 10) % 2 == 0 ? Gfx.a(ac, 0.55f) : PLATE;
+            float a0 = ay * s, a1 = (ay + ah) * s, w0 = (aw / 2) * s, w1 = (aw / 2 + ah * SLOPE) * s;
+            Gfx.poly(g, new float[]{X - w0, X + w0, X + w1, X - w1}, new float[]{a0, a0, a1, a1}, new int[]{bg, bg, bg, bg});
+            Gfx.poly(g, new float[]{X - w0 + 2.5f * s, X - w0 + 4.5f * s, X - w0 + 3.5f * s + ah * SLOPE * s, X - w0 + 1.5f * s + ah * SLOPE * s},
+                    new float[]{a0 + 1.2f * s, a0 + 1.2f * s, a1 - 1.2f * s, a1 - 1.2f * s}, new int[]{ac, ac, ac, ac});
         }
         g.pose().popPose();
         // --- carburant : bandeau trapézoïdal (grande base en haut) sous la barre d'outils, texte dedans
         ItemStack jp = Jetpack.stack(p);
         double ff = jp.isEmpty() ? -1 : JetpackItem.fuel(jp) / JetpackItem.CAPACITY;
         if (ff >= 0) {
-            float y0 = sh - 6.2f, h = 5.4f, x0 = cx - 90, x1 = cx + 90, k = h * SLOPE;
+            float y0 = sh - 6.6f, h = 5.4f, x0 = cx - 90, x1 = cx + 90, k = h * SLOPE;
             float S = Gfx.begin(g);
             float[] ys = {y0 * S, y0 * S, (y0 + h) * S, (y0 + h) * S};
             Gfx.poly(g, new float[]{x0 * S, x1 * S, (x1 - k) * S, (x0 + k) * S}, ys, new int[]{0xD0262E35, 0xD0262E35, 0xD01A2026, 0xD01A2026});
@@ -482,7 +504,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
         g.pose().popPose();
         if (survival) {
             // libellés droits sur le palier bas (plat), calés contre le début de la montée : jamais sur les barres
-            float xr = 114, yUp = sh - 14.5f - 2.3f - 1.2f - 1.6f - 2.4f - 1.6f - 6.2f, yDn = sh - 14.5f + 2.3f + 1.2f + 1.4f;
+            float xr = 114, yUp = sh - 17f - 2.3f - 1.2f - 1.6f - 2.4f - 1.6f - 6.2f, yDn = sh - 17f + 2.3f + 1.2f + 1.4f;
             label(g, font, "VIE", 0xFFFF8A92, hpTxt, cx - xr, yDn, -1);
             label(g, font, "ARMURE", 0xFFB9D8FF, Integer.toString(armor), cx - xr, yUp, -1);
             label(g, font, o2Key, 0xFF9BE3F5, o2Txt, cx + xr, yDn, 1);
@@ -491,18 +513,31 @@ public final class VitalsHud implements LayeredDraw.Layer {
         g.pose().pushPose();
         g.pose().popPose();
         String ts = Math.round(t) + "°";
-        Gfx.text(g, font, ts, cx - Gfx.width(font, ts, true) / 2f, sh - 37.2f, 0xFFFFFFFF, true);
-        // --- silhouette des blessures, sang, symptômes
+        Gfx.text(g, font, ts, cx - Gfx.width(font, ts, true) / 2f, sh - 38.6f, 0xFFFFFFFF, true);
+        if (fr.wecraft.rebirth.network.ClientEnvironment.current() != null && fr.wecraft.rebirth.network.ClientEnvironment.current().managed()) {
+            String al = "ALERTE " + fr.wecraft.rebirth.client.ClientBridge.alert.toUpperCase(Locale.ROOT);
+            float k = 0.5f, ay = sh - 31.5f - 2.3f - 1.2f - 1.6f - 2.4f - 6.4f - 1.6f;
+            g.pose().pushPose(); g.pose().translate(cx - Gfx.spacedWidth(font, al, 0.6f, true) * k / 2f + 2, ay + 1.3f, 0); g.pose().scale(k, k, 1);
+            Gfx.spaced(g, font, al, 0, 0, 0xFFE8EEF2, 0.6f, true);
+            g.pose().popPose();
+        }
+        // --- sang et symptômes (texte seul, au-dessus de l'aile gauche ; la silhouette a été retirée)
         JsonArray parts = d == null ? null : d.getAsJsonArray("parts");
         if (survival && parts != null) {
-            int bx = (int) (cx - 164), by = (int) (sh - 40);
-            ClientHealth.drawBody(g, bx, by, 1, parts, -1, tick);
             double blood = d.get("blood").getAsDouble() / 5000.0;
-            if (blood < 0.95) { g.fill(bx - 1, by + 18, bx + 9, by + 19, 0xAA0A1418); g.fill(bx - 1, by + 18, bx - 1 + (int) (10 * blood), by + 19, blood > 0.7 ? 0xFFB01E30 : (tick / 6) % 2 == 0 ? 0xFFFF3040 : 0xFF701020); }
             JsonArray sym = d.getAsJsonArray("symptoms");
-            String line = d.get("morphine").getAsInt() > 0 ? "Sous morphine" : "";
-            if (!sym.isEmpty()) { StringBuilder sb = new StringBuilder(); for (var x : sym) { if (sb.length() > 0) sb.append(" · "); sb.append(x.getAsString()); } line = line.isEmpty() ? sb.toString() : line + " · " + sb; }
-            if (!line.isEmpty()) Gfx.text(g, font, line, cx - 160, sh - 66, 0xFFF5A83A, true);
+            List<String> bits = new ArrayList<>();
+            if (d.get("morphine").getAsInt() > 0) bits.add("Sous morphine");
+            if (blood < 0.95) bits.add("Sang " + Math.round(blood * 100) + " %");
+            for (var x : sym) bits.add(x.getAsString());
+            if (!bits.isEmpty()) {
+                String line = String.join(" · ", bits);
+                float k = 0.75f;
+                g.pose().pushPose(); g.pose().translate(cx - 150, sh - 52, 0); g.pose().scale(k, k, 1);
+                Gfx.text(g, font, line, 0.6f, 0.6f, 0x90000000, true);
+                Gfx.text(g, font, line, 0, 0, blood < 0.7 && (tick / 6) % 2 == 0 ? 0xFFFF5060 : 0xFFF5A83A, true);
+                g.pose().popPose();
+            }
         }
     }
 }
