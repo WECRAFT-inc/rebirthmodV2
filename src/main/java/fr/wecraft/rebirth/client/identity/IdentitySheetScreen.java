@@ -133,8 +133,12 @@ public class IdentitySheetScreen extends Screen {
         int ny = Y_PLACE + FIELD_H + 8;
         Ui.rbox(g, L, ny, R1, ny + 22, 7, 0xFF0E192A, 0xFF1E2C42);
         docIcon(g, L + 10, ny + 5);
-        Ui.text(g, problem.isEmpty() ? "Tout figurera sur votre carte d'identité et vos papiers. Une fois enregistré, cela ne se change plus." : problem,
-                L + 26, ny + 7.5f, problem.isEmpty() ? 0xFFB6C2D2 : ERR, Ui.UI);
+        String note = problem.isEmpty() ? "Tout figurera sur votre carte d'identité et vos papiers. Une fois enregistré, cela ne se change plus." : problem;
+        float nk = Math.min(1, (R1 - L - 36) / Ui.width(note, Ui.UI, 0));
+        g.pose().pushPose();
+        g.pose().translate(L + 26, ny + 7.5f + 4 * (1 - nk), 0); g.pose().scale(nk, nk, 1);
+        Ui.text(g, note, 0, 0, problem.isEmpty() ? 0xFFB6C2D2 : ERR, Ui.UI);
+        g.pose().popPose();
         int by0 = H - 36, by1 = H - 12;
         Ui.rrect(g, L, by0 + 2, R1, by1 + 2, 8, 0x40000000);
         Ui.rbox(g, L, by0, R1, by1, 8, hov ? 0xFF3767DA : BLUE, BLUE_HI);

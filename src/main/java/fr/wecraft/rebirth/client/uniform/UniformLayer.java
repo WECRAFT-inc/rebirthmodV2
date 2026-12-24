@@ -87,9 +87,10 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         outer.body.visible = true; outer.rightLeg.visible = true; outer.leftLeg.visible = true;
         draw(pose, buffers, light, outer, right);
         // Pièces en relief
-        var vc = buffers.getBuffer(RenderType.armorCutoutNoCull(ClientUniforms.texture(s, tier, suit, ClientUniforms.Part.PARTS)));
         int ov = OverlayTexture.NO_OVERLAY;
+        // écussons d'abord : ils ouvrent d'autres tampons, qui fermeraient celui des pièces en relief
         patches(pose, buffers, light, p, m, s, t);
+        var vc = buffers.getBuffer(RenderType.armorCutoutNoCull(ClientUniforms.texture(s, tier, suit, ClientUniforms.Part.PARTS)));
         if (eva) {
             helmet.copyFrom(m.head); helmet.render(pose, vc, light, ov);
             plss.copyFrom(m.body); plss.render(pose, vc, light, ov);
