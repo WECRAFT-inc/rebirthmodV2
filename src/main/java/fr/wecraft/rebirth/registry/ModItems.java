@@ -158,14 +158,25 @@ public final class ModItems {
             p -> new fr.wecraft.rebirth.display.HangingDisplayItem(ModBlocks.HANGING_DISPLAY.get(), p));
     public static final DeferredItem<Item> UNIT_PATCH = ITEMS.registerItem("unit_patch", p -> new fr.wecraft.rebirth.identity.UnitPatchItem(p.stacksTo(16)));
 
+    /** Combinaison E.T (Exploration de Terrain). */
+    public static final DeferredItem<fr.wecraft.rebirth.item.EvaSuitItem> ET_HELMET = ITEMS.registerItem("et_helmet",
+            p -> new fr.wecraft.rebirth.item.EvaSuitItem(ModArmorMaterials.EVA, net.minecraft.world.item.ArmorItem.Type.HELMET, fr.wecraft.rebirth.suit.SuitKind.ET, p));
+    public static final DeferredItem<fr.wecraft.rebirth.item.EvaSuitItem> ET_SUIT = ITEMS.registerItem("et_suit",
+            p -> new fr.wecraft.rebirth.item.EvaSuitItem(ModArmorMaterials.EVA, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, fr.wecraft.rebirth.suit.SuitKind.ET, p));
+    public static final DeferredItem<fr.wecraft.rebirth.item.EvaSuitItem> ET_LEGGINGS = ITEMS.registerItem("et_leggings",
+            p -> new fr.wecraft.rebirth.item.EvaSuitItem(ModArmorMaterials.EVA, net.minecraft.world.item.ArmorItem.Type.LEGGINGS, fr.wecraft.rebirth.suit.SuitKind.ET, p));
+    public static final DeferredItem<fr.wecraft.rebirth.item.EvaSuitItem> ET_BOOTS = ITEMS.registerItem("et_boots",
+            p -> new fr.wecraft.rebirth.item.EvaSuitItem(ModArmorMaterials.EVA, net.minecraft.world.item.ArmorItem.Type.BOOTS, fr.wecraft.rebirth.suit.SuitKind.ET, p));
+    public static final DeferredItem<Item> SUIT_PATCH = ITEMS.registerItem("suit_patch", p -> new fr.wecraft.rebirth.suit.SuitPatchItem(p.stacksTo(16)));
+    /** Combinaison EVA (scaphandre de sortie). */
     public static final DeferredItem<fr.wecraft.rebirth.item.EvaSuitItem> EVA_HELMET = ITEMS.registerItem("eva_helmet",
-            p -> new fr.wecraft.rebirth.item.EvaSuitItem(ModArmorMaterials.EVA, net.minecraft.world.item.ArmorItem.Type.HELMET, p.stacksTo(1)));
+            p -> new fr.wecraft.rebirth.item.EvaSuitItem(ModArmorMaterials.EVA, net.minecraft.world.item.ArmorItem.Type.HELMET, fr.wecraft.rebirth.suit.SuitKind.EVA, p));
     public static final DeferredItem<fr.wecraft.rebirth.item.EvaSuitItem> EVA_SUIT = ITEMS.registerItem("eva_suit",
-            p -> new fr.wecraft.rebirth.item.EvaSuitItem(ModArmorMaterials.EVA, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, p.stacksTo(1)));
+            p -> new fr.wecraft.rebirth.item.EvaSuitItem(ModArmorMaterials.EVA, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, fr.wecraft.rebirth.suit.SuitKind.EVA, p));
     public static final DeferredItem<fr.wecraft.rebirth.item.EvaSuitItem> EVA_LEGGINGS = ITEMS.registerItem("eva_leggings",
-            p -> new fr.wecraft.rebirth.item.EvaSuitItem(ModArmorMaterials.EVA, net.minecraft.world.item.ArmorItem.Type.LEGGINGS, p.stacksTo(1)));
+            p -> new fr.wecraft.rebirth.item.EvaSuitItem(ModArmorMaterials.EVA, net.minecraft.world.item.ArmorItem.Type.LEGGINGS, fr.wecraft.rebirth.suit.SuitKind.EVA, p));
     public static final DeferredItem<fr.wecraft.rebirth.item.EvaSuitItem> EVA_BOOTS = ITEMS.registerItem("eva_boots",
-            p -> new fr.wecraft.rebirth.item.EvaSuitItem(ModArmorMaterials.EVA, net.minecraft.world.item.ArmorItem.Type.BOOTS, p.stacksTo(1)));
+            p -> new fr.wecraft.rebirth.item.EvaSuitItem(ModArmorMaterials.EVA, net.minecraft.world.item.ArmorItem.Type.BOOTS, fr.wecraft.rebirth.suit.SuitKind.EVA, p));
 
     /* ================================================================ Grosse mise à jour */
     public static final DeferredItem<fr.wecraft.rebirth.power.ToolkitItem> TOOLKIT = ITEMS.registerItem("toolkit", p -> new fr.wecraft.rebirth.power.ToolkitItem(p.stacksTo(1)));
@@ -206,6 +217,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> AIRLOCK_PANEL = ITEMS.registerSimpleBlockItem("airlock_panel", ModBlocks.AIRLOCK_PANEL);
     public static final DeferredItem<BlockItem> MICROSCOPE = ITEMS.registerSimpleBlockItem("microscope", ModBlocks.MICROSCOPE);
     public static final DeferredItem<BlockItem> BLOOD_ANALYZER = ITEMS.registerSimpleBlockItem("blood_analyzer", ModBlocks.BLOOD_ANALYZER);
+    public static final DeferredItem<BlockItem> INCUBATOR = ITEMS.registerSimpleBlockItem("incubator", ModBlocks.INCUBATOR);
+    public static final DeferredItem<BlockItem> ASSAY_BENCH = ITEMS.registerSimpleBlockItem("assay_bench", ModBlocks.ASSAY_BENCH);
     public static final DeferredItem<BlockItem> PHARMA_SYNTHESIZER = ITEMS.registerSimpleBlockItem("pharma_synthesizer", ModBlocks.PHARMA_SYNTHESIZER);
     public static final DeferredItem<BlockItem> WORKSTATION_INGENIEUR = ITEMS.registerSimpleBlockItem("workstation_ingenieur", ModBlocks.WORKSTATION_INGENIEUR);
     public static final DeferredItem<BlockItem> WORKSTATION_MEDECIN = ITEMS.registerSimpleBlockItem("workstation_medecin", ModBlocks.WORKSTATION_MEDECIN);
@@ -268,12 +281,17 @@ public final class ModItems {
     public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> BLOOD_SAMPLE = ITEMS.registerItem("blood_sample", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(1), fr.wecraft.rebirth.health.MedicalItem.Kind.BLOOD_SAMPLE));
     public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> MEDICINE = ITEMS.registerItem("medicine", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(8), fr.wecraft.rebirth.health.MedicalItem.Kind.MEDICINE));
     public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> ANALYSIS_REPORT = ITEMS.registerItem("analysis_report", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(1), fr.wecraft.rebirth.health.MedicalItem.Kind.REPORT));
+    public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> SWAB = ITEMS.registerItem("swab", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(16), fr.wecraft.rebirth.health.MedicalItem.Kind.SWAB));
+    public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> SWAB_SAMPLE = ITEMS.registerItem("swab_sample", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(1), fr.wecraft.rebirth.health.MedicalItem.Kind.SWAB_SAMPLE));
+    public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> CULTURE = ITEMS.registerItem("culture", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(4), fr.wecraft.rebirth.health.MedicalItem.Kind.CULTURE));
+    public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> REAGENT = ITEMS.registerItem("reagent", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(32), fr.wecraft.rebirth.health.MedicalItem.Kind.REAGENT));
+    public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> VACCINE = ITEMS.registerItem("vaccine", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(8), fr.wecraft.rebirth.health.MedicalItem.Kind.VACCINE));
     public static final DeferredItem<fr.wecraft.rebirth.health.HazmatSuitItem> HAZMAT_HOOD = ITEMS.registerItem("hazmat_hood",
-            p -> new fr.wecraft.rebirth.health.HazmatSuitItem(ModArmorMaterials.HAZMAT, net.minecraft.world.item.ArmorItem.Type.HELMET, p.stacksTo(1)));
+            p -> new fr.wecraft.rebirth.health.HazmatSuitItem(ModArmorMaterials.HAZMAT, net.minecraft.world.item.ArmorItem.Type.HELMET, p));
     public static final DeferredItem<fr.wecraft.rebirth.health.HazmatSuitItem> HAZMAT_SUIT = ITEMS.registerItem("hazmat_suit",
-            p -> new fr.wecraft.rebirth.health.HazmatSuitItem(ModArmorMaterials.HAZMAT, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, p.stacksTo(1)));
+            p -> new fr.wecraft.rebirth.health.HazmatSuitItem(ModArmorMaterials.HAZMAT, net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, p));
     public static final DeferredItem<fr.wecraft.rebirth.health.HazmatSuitItem> HAZMAT_LEGGINGS = ITEMS.registerItem("hazmat_leggings",
-            p -> new fr.wecraft.rebirth.health.HazmatSuitItem(ModArmorMaterials.HAZMAT, net.minecraft.world.item.ArmorItem.Type.LEGGINGS, p.stacksTo(1)));
+            p -> new fr.wecraft.rebirth.health.HazmatSuitItem(ModArmorMaterials.HAZMAT, net.minecraft.world.item.ArmorItem.Type.LEGGINGS, p));
     public static final DeferredItem<fr.wecraft.rebirth.health.HazmatSuitItem> HAZMAT_BOOTS = ITEMS.registerItem("hazmat_boots",
-            p -> new fr.wecraft.rebirth.health.HazmatSuitItem(ModArmorMaterials.HAZMAT, net.minecraft.world.item.ArmorItem.Type.BOOTS, p.stacksTo(1)));
+            p -> new fr.wecraft.rebirth.health.HazmatSuitItem(ModArmorMaterials.HAZMAT, net.minecraft.world.item.ArmorItem.Type.BOOTS, p));
 }

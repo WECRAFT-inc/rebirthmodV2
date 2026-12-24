@@ -62,7 +62,7 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
                 debris(be, pose, buffers, w, h);
             } else fr.wecraft.rebirth.client.ntm.NtmDoorRenderer.render(nd, be.skin(), p, w, pose, buffers, light(be, w / 2, h / 2));
             pose.popPose();
-            plate(be, pose, buffers, r, u, n);
+            plate(be, partial, pose, buffers, r, u, n);
             return;
         }
         Ctx c = new Ctx();
@@ -143,7 +143,7 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         float cx = w / 2f;
         box(c.vc, pose, cx - 0.12f, h - F * 0.75f, FN0 - 0.01f, cx + 0.12f, h - F * 0.25f, FN1 + 0.01f, frame, col, LightTexture.FULL_BRIGHT);
         pose.popPose();
-        plate(be, pose, buffers, r, u, n);
+        plate(be, partial, pose, buffers, r, u, n);
     }
 
     /** Débris calcinés au pied d'une porte détruite (plaques tordues posées au sol, dans le passage). */
@@ -165,8 +165,8 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         }
     }
 
-    /** Plaque de nom / fonction, sur le mur à côté de la porte (ou au-dessus), lisible des deux côtés. */
-    private static void plate(PressureDoorBlockEntity be, PoseStack pose, MultiBufferSource buffers, Direction r, Direction u, Direction n) {
+    /** Plaque de nom / fonction, sur le mur à côté de la porte, au-dessus, ou sur le battant ; lisible des deux côtés. */
+    private static void plate(PressureDoorBlockEntity be, float partial, PoseStack pose, MultiBufferSource buffers, Direction r, Direction u, Direction n) {
         fr.wecraft.rebirth.sign.SignData d = be.plate();
         if (d == null) return;
         int w = be.width(), h = be.height();
@@ -176,6 +176,7 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         pose.mulPose(new Matrix4f(r.getStepX(), r.getStepY(), r.getStepZ(), 0, u.getStepX(), u.getStepY(), u.getStepZ(), 0,
                 n.getStepX(), n.getStepY(), n.getStepZ(), 0, 0, 0, 0, 1));
         pose.translate(-0.5, -0.5, -0.5);
+        if (d.side == 3) { if (!be.breached()) for (int side = 0; side < 2; side++) onLeaf(be, d, side == 1, be.progress(partial), w, h, W, H, pose, buffers); pose.popPose(); return; }
         for (int side = 0; side < 2; side++) {
             pose.pushPose();
             if (side == 1) { pose.translate(w / 2f, 0, 0.5f); pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180)); pose.translate(-w / 2f, 0, -0.5f); }
@@ -184,6 +185,48 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
             fr.wecraft.rebirth.client.sign.SignPainter.draw(pose, buffers, d, W, H, (int) at[3]);
             pose.popPose();
         }
+        pose.popPose();
+    }
+
+    /** Plaque vissée sur le battant : à hauteur des yeux, au milieu (battant de droite s'il y en a deux) ; elle bouge avec lui. */
+    private static void onLeaf(PressureDoorBlockEntity be, fr.wecraft.rebirth.sign.SignData d, boolean back, float p, int w, int h, float W, float H, PoseStack pose, MultiBufferSource buffers) {
+        DoorStyle st = be.style();
+        float y = Math.min(1.5f, h - 0.42f), x, z0, z1, room, dx = 0, dy = 0, tilt = 0;
+        var nd = be.ntm();
+        pose.pushPose();
+        if (nd != null) {
+            var leaf = fr.wecraft.rebirth.client.ntm.NtmDoorRenderer.leaf(nd, w, w / 2f + 0.01f, y);
+            // deux battants : le bord du premier passe au milieu de la porte
+            if (leaf == null || leaf.x1() - leaf.x0() < w * 0.62f) { var r = fr.wecraft.rebirth.client.ntm.NtmDoorRenderer.leaf(nd, w, w * (back ? 0.27f : 0.73f), y); if (r != null) leaf = r; }
+            if (leaf == null) { pose.popPose(); return; }
+            fr.wecraft.rebirth.client.ntm.NtmDoorRenderer.follow(nd, w, leaf.group(), p, pose);
+            x = (leaf.x0() + leaf.x1()) / 2; z0 = leaf.z0(); z1 = leaf.z1(); room = leaf.x1() - leaf.x0();
+        } else {
+            float F = Math.min(st.framepx * PX, Math.min(w, h) * 0.2f);
+            boolean split = st.mode == DoorStyle.Mode.SPLIT && !(w < 2 && st.glass == DoorStyle.Glass.NONE);
+            boolean up = st.mode == DoorStyle.Mode.UP || st.mode == DoorStyle.Mode.SPLIT && !split;
+            z0 = PN0; z1 = PN1;
+            float x0 = split && !back ? w / 2f : F, x1 = split && back ? w / 2f : w - F, y0 = F, y1 = h - F;
+            if (st.mode == DoorStyle.Mode.JAW) { if (y >= h / 2f) y0 = h / 2f; else y1 = h / 2f; dy = (y >= h / 2f ? 1 : -1) * p * (h / 2f - F); }
+            else if (split) dx = (back ? -1 : 1) * p * (w / 2f - F);
+            else if (up) dy = p * (h - 2 * F);
+            else if (st.mode == DoorStyle.Mode.SIDE) dx = p * (w - 2 * F);
+            else tilt = p * 100f;
+            // sous la vitre quand elle est à hauteur des yeux
+            float[] win = window(st, x0, x1, y0, y1, split ? back ? 1 : -1 : st.mode == DoorStyle.Mode.SIDE ? -1 : st.mode == DoorStyle.Mode.JAW ? y0 > F ? -2 : 2 : up ? -2 : 2);
+            if (win != null && win[1] - win[0] > (x1 - x0) * 0.25f && y + H / 2 > win[2] && y - H / 2 < win[3]) y = Math.max(y0 + H, win[2] - H / 2 - 0.08f);
+            x = (x0 + x1) / 2; room = x1 - x0;
+            float hw = Math.min(W, room * 0.86f) / 2;
+            // le battant rentre dans le cadre : la plaque disparaît avec lui
+            if (tilt == 0 && (x + dx + hw > w - F * 0.4f || x + dx - hw < F * 0.4f || y + dy + H / 2 > h - F * 0.4f || y + dy - H / 2 < F * 0.4f)) { pose.popPose(); return; }
+            if (tilt > 0) { pose.translate(0, F, 0.5f); pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(tilt)); pose.translate(0, -F, -0.5f); }
+            pose.translate(dx, dy, 0);
+        }
+        float k = Math.min(1, room * 0.86f / W);
+        if (back) { pose.translate(w / 2f, 0, 0.5f); pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180)); pose.translate(-w / 2f, 0, -0.5f); }
+        pose.translate((back ? w - x : x) - W * k / 2, y - H * k / 2, (back ? 1 - z0 : z1) + 0.012f);
+        pose.scale(k, k, 1);
+        fr.wecraft.rebirth.client.sign.SignPainter.draw(pose, buffers, d, W, H, light(be, (int) Math.floor(Math.max(0, Math.min(w - 0.01f, x))), 1));
         pose.popPose();
     }
 

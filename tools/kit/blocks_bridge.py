@@ -34,6 +34,12 @@ def wallterm(m, job):
 for j in JOBS:
     REG["workstation_" + j] = ((lambda j: lambda m: desk(m, j))(j), {}); REG[f"workstation_{j}_console"] = ((lambda j: lambda m: console_(m, j))(j), {}); REG[f"workstation_{j}_wall"] = ((lambda j: lambda m: wallterm(m, j))(j), dict(floor=False))
 
+def radar(m, x, c):
+    m.cyl(x, 26.4, -5.4, .5, 3.4, "steel", n=8)
+    with m.group("", (x, 28.4, -5.4), "y", .5): m.cbox((x - .9, 27.8, -6.3), (x + .9, 28.8, -4.5), "char", .2); m.cbox((x - 3.2, 28.4, -5.2), (x + 3.2, 30.2, -4.6), "white", .2, axis="z"); m.box((x - 2.8, 29.1, -4.6), (x + 2.8, 29.5, -4.5), c); m.cyl(x, 29.3, -4, .3, 1, "steel", "z", 6)
+def gyro(m, x):
+    m.cyl(x, 25.4, -5.4, 1.3, 2, "glass", n=8, alpha=.3); m.cyl(x, 26.6, -5.4, 1.4, .4, "dark", n=8)
+    with m.group("", (x, 25.4, -5.4), "y", 1.6): m.box((x - 1, 24.7, -5.5), (x + 1, 26.2, -5.3), "led_red", glow=True); m.box((x - .25, 24.7, -5.8), (x + .25, 26.2, -5.0), "led_red", glow=True)
 BR = dict(navigation=("nav", "blue", "blue"), engines=("eng", "orange", "orange"), sensors=("sen", "cyan", "cyan"), comms=("com", "green", "green"), tactical=("tac", "red", "red"))
 def bridge(m, st, wide):
     """Pupitre de passerelle : coque enveloppante, plan de commande en deux pentes, écran haut. Large : deux blocs d'un seul tenant."""
@@ -55,9 +61,9 @@ def bridge(m, st, wide):
     else:
         m.cbox((-6.4, 14.4, -7), (6.4, 23, -4.6), "char", 1, axis="x"); scr(m, 0, 18.4, -4.2, 11.4, 6.4, "ba_" + k_, rx=-4); m.cbox((-6.8, 22.2, -7.2), (6.8, 24, -3.8), "white", .7, .4); dec(m, 0, 23.1, -3.75, 8.4, 1.4, "bl_" + k_)
     xs = (cx,) if not wide else (-3, 19)
-    if st == "sensors": m.cyl(xs[-1], 26.6, -5.4, .5, 4, "steel", n=8); m.dome(xs[-1], 28.4, -5.4, 2, "white", n=10, steps=2, up=False); m.cyl(xs[-1], 28.8, -5.4, 2.1, .5, c, n=10)
+    if st == "sensors": radar(m, xs[-1], c)
     if st == "comms": [m.cyl(xs[0] + o, 26, -5.6, .2, 6 - abs(o), "black", n=6) for o in (-2, 0, 2)]; lamp(m, xs[0], 29, -5.6, "red", .3, "y")
-    if st == "tactical": m.cyl(xs[-1], 25.4, -5.4, 1.2, 2, "led_red", n=8, glow=1); m.cyl(xs[-1], 24.3, -5.4, 1.6, .8, "dark", n=8)
+    if st == "tactical": gyro(m, xs[-1]); m.cyl(xs[-1], 24.3, -5.4, 1.6, .8, "dark", n=8)
 for s_ in BR: REG["bridge_" + s_] = ((lambda s_: lambda m: bridge(m, s_, False))(s_), {}); REG[f"bridge_{s_}_wide"] = ((lambda s_: lambda m: bridge(m, s_, True))(s_), dict(item=True))
 
 @reg()
@@ -86,6 +92,7 @@ def helm(m):
         with m.at(0, 9.6, -1.6, ry=-a):
             with m.at(0, 0, 0, rx=0): m.cbox((-3.2, -1.2, -6.4), (3.2, .3, 0), "white", .8, .4)
             with m.at(0, 2, -5, rx=-24): m.cbox((-2.7, -2, -.8), (2.7, 2.2, .3), "char", .5, axis="z"); m.face(((-2.3, -1.5, .35), (2.3, -1.5, .35), (2.3, 1.7, .35), (-2.3, 1.7, .35)), t, 1, stretch=True)
-    m.cyl(0, 9.4, 2, 1.4, 3, "steel", "z", 10); m.cyl(0, 9.4, 3.8, 1.9, .8, "blue", "z", 10); m.cbox((-3.6, 8.6, 3.2), (3.6, 10.2, 4.8), "char", .5, axis="x")
-    for q in (-1, 1): m.sweep([(q * 3.4, 9.4, 4), (q * 5, 9.8, 4), (q * 5.2, 13, 3.6)], .75, "rubber", 8); m.cyl(q * 5.2, 13.4, 3.6, .9, .8, "char", n=8); m.cyl(q * 5.2, 13.9, 3.6, .4, .4, "red", n=8); m.box((q * 4.9 - .3, 11, 4.2), (q * 4.9 + .3, 12, 4.8), "amber")
+    with m.group("", (0, 9.4, 3.8), "z", 1005):          # le guidon suit de légères corrections de cap
+        m.cyl(0, 9.4, 2, 1.4, 3, "steel", "z", 10); m.cyl(0, 9.4, 3.8, 1.9, .8, "blue", "z", 10); m.cbox((-3.6, 8.6, 3.2), (3.6, 10.2, 4.8), "char", .5, axis="x")
+        for q in (-1, 1): m.sweep([(q * 3.4, 9.4, 4), (q * 5, 9.8, 4), (q * 5.2, 13, 3.6)], .75, "rubber", 8); m.cyl(q * 5.2, 13.4, 3.6, .9, .8, "char", n=8); m.cyl(q * 5.2, 13.9, 3.6, .4, .4, "red", n=8); m.box((q * 4.9 - .3, 11, 4.2), (q * 4.9 + .3, 12, 4.8), "amber")
     m.box((4.6, 9.9, -3), (6.6, 10.4, 1), "iron"); m.sweep([(5.6, 10, -1), (5.6, 12.6, -1.8)], .35, "steel", 6); m.cbox((4.8, 12.2, -2.6), (6.4, 13.4, -1.2), "amber", .3)

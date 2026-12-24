@@ -30,11 +30,11 @@ import net.minecraft.resources.ResourceLocation;
  * Les faces sont rangées de la plus grande à la plus petite : de loin, on ne dessine que celles qui se voient.
  */
 public final class GiantMesh {
-    private static final ResourceLocation MACHINES = RebirthMod.id("textures/giant/kit.png"), SUITS = RebirthMod.id("textures/giant/armure.png");
+    private static final ResourceLocation MACHINES = RebirthMod.id("textures/giant/kit.png"), SUITS = RebirthMod.id("textures/giant/armure.png"), BEASTS = RebirthMod.id("textures/giant/bete.png"), CLOTHES = RebirthMod.id("textures/giant/uniforme.png"), BLOCKS = RebirthMod.id("textures/block/kit.png");
     private static final int V = 9, Q = V * 4 + 3;
 
     private static final class Part {
-        float px, py, pz, speed, bob, pulse; char axis;
+        float px, py, pz, speed, bob, pulse, dx, dy = 1, dz; char axis;
         /** Opaque, lumineux, vitré, vitré lumineux ; puis les mêmes, teintés à la demande (métier, grade). */
         final float[][] quads = new float[KINDS][];
         final float[][] area = new float[KINDS][];
@@ -62,13 +62,15 @@ public final class GiantMesh {
         if (res.isEmpty()) return NONE;
         try (DataInputStream in = new DataInputStream(new GZIPInputStream(res.get().open()))) {
             ByteBuffer b = ByteBuffer.wrap(in.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
-            if (b.getInt() != 0x324D4252) throw new IOException("en-tête inconnu");
+            int tete = b.getInt();
+            if (tete != 0x324D4252 && tete != 0x334D4252) throw new IOException("en-tête inconnu");
             int groups = b.getShort() & 0xFFFF, n = b.getInt();
             Part[] ps = new Part[groups];
             for (int g = 0; g < groups; g++) {
                 Part p = ps[g] = new Part();
                 p.px = b.getFloat(); p.py = b.getFloat(); p.pz = b.getFloat(); p.axis = "xyz".charAt(b.get());
                 p.speed = b.getFloat(); p.bob = b.getFloat(); p.pulse = b.getFloat();
+                if (tete == 0x334D4252) { p.dx = b.getFloat(); p.dy = b.getFloat(); p.dz = b.getFloat(); }
             }
             @SuppressWarnings("unchecked") java.util.List<float[]>[][] lists = new java.util.List[groups][KINDS];
             for (var l : lists) for (int k = 0; k < KINDS; k++) l[k] = new java.util.ArrayList<>();
@@ -95,7 +97,7 @@ public final class GiantMesh {
                 for (int i = 0; i < l.size(); i++) { System.arraycopy(l.get(i), 0, f, i * Q, Q); ar[i] = l.get(i)[Q]; }
                 ps[g].quads[k] = f; ps[g].area[k] = ar;
             }
-            return new GiantMesh(ps, id.startsWith("armure") ? SUITS : MACHINES);
+            return new GiantMesh(ps, id.startsWith("armure") ? SUITS : id.startsWith("bete") ? BEASTS : id.startsWith("uniforme") ? CLOTHES : id.startsWith("anim_") ? BLOCKS : MACHINES);
         } catch (Exception ex) {
             RebirthMod.LOGGER.error("Maillage de machine illisible ({}) : {}", id, ex.toString());
             return NONE;
@@ -121,8 +123,11 @@ public final class GiantMesh {
                 boolean moved = p.speed != 0 || p.bob != 0 || p.pulse != 0;
                 if (moved) {
                     pose.pushPose();
-                    pose.translate(p.px, p.py + (p.bob == 0 ? 0 : p.bob * on * (float) Math.sin(time * 0.055f)), p.pz);
-                    if (p.speed != 0) pose.mulPose((p.axis == 'x' ? Axis.XP : p.axis == 'y' ? Axis.YP : Axis.ZP).rotationDegrees(spin * p.speed % 360f));
+                    float bob = p.bob == 0 ? 0 : p.bob * on * (float) Math.sin(time * 0.055f);
+                    pose.translate(p.px + p.dx * bob, p.py + p.dy * bob, p.pz + p.dz * bob);
+                    // à partir de 1000 : un va-et-vient, dont l'amplitude en degrés est ce qui dépasse
+                    if (p.speed >= 1000) pose.mulPose((p.axis == 'x' ? Axis.XP : p.axis == 'y' ? Axis.YP : Axis.ZP).rotationDegrees((p.speed - 1000) * on * (float) Math.sin(time * 0.022f)));
+                    else if (p.speed != 0) pose.mulPose((p.axis == 'x' ? Axis.XP : p.axis == 'y' ? Axis.YP : Axis.ZP).rotationDegrees(spin * p.speed % 360f));
                     if (p.pulse != 0) { float s = 1 + p.pulse * on * (float) Math.sin(time * 0.21f); pose.scale(s, s, s); }
                     pose.translate(-p.px, -p.py, -p.pz);
                 }
@@ -135,6 +140,28 @@ public final class GiantMesh {
     }
 
     public int groups() { return parts.length; }
+    /** Réglages d'un groupe tels qu'écrits par le kit : pivot, axe (x, y, z), rôle ou vitesse, amplitude, phase. */
+    public float[] pivot(int g) { return new float[]{parts[g].px, parts[g].py, parts[g].pz}; }
+    public char axis(int g) { return parts[g].axis; }
+    public float role(int g) { return parts[g].speed; }
+    public float amplitude(int g) { return parts[g].bob; }
+    public float phase(int g) { return parts[g].pulse; }
+
+    public ResourceLocation texture() { return texture; }
+    /** Un groupe dans un tampon choisi par l'appelant (hologramme) ; lit : lumière de chaque face. */
+    public void raw(PoseStack.Pose pose, VertexConsumer vc, int group, int tint) {
+        if (group < parts.length) for (int k = 0; k < KINDS; k++) if (parts[group].quads[k] != null) draw(vc, pose, parts[group].quads[k], parts[group].area[k].length, LightTexture.FULL_BRIGHT, 1f, tint);
+    }
+
+    /** Un membre d'être vivant, déjà placé par l'appelant ; toute la pièce prend la teinte (rouge quand il est blessé). */
+    public void limb(PoseStack.Pose pose, MultiBufferSource buffers, int light, int group, int tint) {
+        for (int k = 0; k < KINDS; k++) {
+            float[] f = parts[group].quads[k];
+            if (f == null) continue;
+            boolean glow = (k & 1) != 0;
+            draw(buffers.getBuffer((k & 2) == 0 ? RenderType.entityCutout(texture) : RenderType.entityTranslucent(texture)), pose, f, parts[group].area[k].length, glow ? LightTexture.FULL_BRIGHT : light, 1f, tint);
+        }
+    }
 
     /** Dessine un seul groupe, sans animation (pièce de combinaison portée par un membre). tint : couleur des liserés, 0xRRGGBB. */
     public void part(PoseStack.Pose pose, MultiBufferSource buffers, int light, int group, int tint) {

@@ -164,6 +164,8 @@ Les commandes non acquittées sont gardées (500 max) et renvoyées à la reconn
 | `env.set` | `room`, `env` | Force des valeurs d'environnement (poste admin). |
 | `stocks.set` | `stocks` | Ajuste les réserves. |
 
+Les maladies intégrées au mod sont décrites dans `shared/maladies.json`, écrit par `tools/maladies.py` en même temps que `data/rebirth/maladies.json`. Champs propres au jeu : `pathogen` (`virus`, `bactérie`, `champignon`, `parasite`, `prion`, `nanite`), `planets` (dimensions, ou `rethium`), `bord` (source à bord : `promiscuite`, `air`, `eau`, `nourriture`, `serre`, `cryo`, `cadavre`), `wound`, `air`, `contact` (chances) et `stages`.
+
 ### 2.7 Journal (mod → Worker)
 
 ```json
@@ -199,7 +201,7 @@ Worker → mod (commandes `cmd`, acquittées comme les autres) :
 | `nav.call.cancel` | `by` | Annule le départ annoncé. |
 | `nav.set` | `system` | Arrivée immédiate, sans animation. |
 | `nav.fuel` | `mode` (`tanks`\|`manual`), `value` | Antimatière calculée depuis les cuves ou fixée. |
-| `nav.catalog` | `catalog` (objet complet) | Remplace le catalogue. Seul le dernier en attente est conservé. |
+| `nav.catalog` | `catalog` (objet complet) | Remplace le catalogue. Seul le dernier en attente est conservé. `version` : 5 depuis les trente mondes. Un catalogue plus ancien, du côté du mod comme de la console, est complété à la lecture (`navAdopt`) : trente planètes reprennent la fiche d'origine (dimension, air, température, lignes, style) ; les systèmes ajoutés et les règles de saut restent. |
 | `comlink.rename` | `id`, `name` | Renomme une liaison com (le bloc prend le nom). |
 
 Après chaque commande de navigation, le mod renvoie un message `nav` pour que la console se recale sur l'état réel.

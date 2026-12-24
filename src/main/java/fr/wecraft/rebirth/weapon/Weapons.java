@@ -86,6 +86,7 @@ public final class Weapons {
         }
         LAST_SHOT.put(p.getUUID(), now);
         st.set(ModDataComponents.GUN_MAG.get(), mag - 1);
+        fr.wecraft.rebirth.monde.Lois.tir(p);
 
         boolean aiming = p.isShiftKeyDown();
         int pellets = ammo.pellets() > 0 ? ammo.pellets() : g.pellets();

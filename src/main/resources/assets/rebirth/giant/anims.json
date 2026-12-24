@@ -1,0 +1,1856 @@
+{
+"airlock_panel": [
+{
+"si": "facing=north",
+"m": "airlock_panel",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "airlock_panel",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "airlock_panel",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "airlock_panel",
+"x": 0,
+"y": 270
+}
+],
+"antimatter_tank": [
+{
+"si": "",
+"m": "antimatter_tank",
+"x": 0,
+"y": 0
+}
+],
+"assay_bench": [
+{
+"si": "facing=north,lit=false",
+"m": "assay_bench",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,lit=false",
+"m": "assay_bench",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,lit=false",
+"m": "assay_bench",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,lit=false",
+"m": "assay_bench",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=north,lit=true",
+"m": "assay_bench_on",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,lit=true",
+"m": "assay_bench_on",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,lit=true",
+"m": "assay_bench_on",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,lit=true",
+"m": "assay_bench_on",
+"x": 0,
+"y": 270
+}
+],
+"autopsy_table": [
+{
+"si": "facing=north,occupied=false,part=head",
+"m": "autopsy_table_head",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=north,occupied=true,part=head",
+"m": "autopsy_table_head_occupied",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,occupied=false,part=head",
+"m": "autopsy_table_head",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=east,occupied=true,part=head",
+"m": "autopsy_table_head_occupied",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,occupied=false,part=head",
+"m": "autopsy_table_head",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=south,occupied=true,part=head",
+"m": "autopsy_table_head_occupied",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,occupied=false,part=head",
+"m": "autopsy_table_head",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=west,occupied=true,part=head",
+"m": "autopsy_table_head_occupied",
+"x": 0,
+"y": 270
+}
+],
+"blood_analyzer": [
+{
+"si": "facing=north,lit=false",
+"m": "blood_analyzer",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,lit=false",
+"m": "blood_analyzer",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,lit=false",
+"m": "blood_analyzer",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,lit=false",
+"m": "blood_analyzer",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=north,lit=true",
+"m": "blood_analyzer_on",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,lit=true",
+"m": "blood_analyzer_on",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,lit=true",
+"m": "blood_analyzer_on",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,lit=true",
+"m": "blood_analyzer_on",
+"x": 0,
+"y": 270
+}
+],
+"bottler": [
+{
+"si": "facing=north",
+"m": "bottler",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "bottler",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "bottler",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "bottler",
+"x": 0,
+"y": 270
+}
+],
+"bridge_comms": [
+{
+"si": "facing=north,part=single",
+"m": "bridge_comms",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=north,part=main",
+"m": "bridge_comms_wide",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,part=single",
+"m": "bridge_comms",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=east,part=main",
+"m": "bridge_comms_wide",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,part=single",
+"m": "bridge_comms",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=south,part=main",
+"m": "bridge_comms_wide",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,part=single",
+"m": "bridge_comms",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=west,part=main",
+"m": "bridge_comms_wide",
+"x": 0,
+"y": 270
+}
+],
+"bridge_engines": [
+{
+"si": "facing=north,part=single",
+"m": "bridge_engines",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=north,part=main",
+"m": "bridge_engines_wide",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,part=single",
+"m": "bridge_engines",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=east,part=main",
+"m": "bridge_engines_wide",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,part=single",
+"m": "bridge_engines",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=south,part=main",
+"m": "bridge_engines_wide",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,part=single",
+"m": "bridge_engines",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=west,part=main",
+"m": "bridge_engines_wide",
+"x": 0,
+"y": 270
+}
+],
+"bridge_navigation": [
+{
+"si": "facing=north,part=single",
+"m": "bridge_navigation",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=north,part=main",
+"m": "bridge_navigation_wide",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,part=single",
+"m": "bridge_navigation",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=east,part=main",
+"m": "bridge_navigation_wide",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,part=single",
+"m": "bridge_navigation",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=south,part=main",
+"m": "bridge_navigation_wide",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,part=single",
+"m": "bridge_navigation",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=west,part=main",
+"m": "bridge_navigation_wide",
+"x": 0,
+"y": 270
+}
+],
+"bridge_sensors": [
+{
+"si": "facing=north,part=single",
+"m": "bridge_sensors",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=north,part=main",
+"m": "bridge_sensors_wide",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,part=single",
+"m": "bridge_sensors",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=east,part=main",
+"m": "bridge_sensors_wide",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,part=single",
+"m": "bridge_sensors",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=south,part=main",
+"m": "bridge_sensors_wide",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,part=single",
+"m": "bridge_sensors",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=west,part=main",
+"m": "bridge_sensors_wide",
+"x": 0,
+"y": 270
+}
+],
+"bridge_tactical": [
+{
+"si": "facing=north,part=single",
+"m": "bridge_tactical",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=north,part=main",
+"m": "bridge_tactical_wide",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,part=single",
+"m": "bridge_tactical",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=east,part=main",
+"m": "bridge_tactical_wide",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,part=single",
+"m": "bridge_tactical",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=south,part=main",
+"m": "bridge_tactical_wide",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,part=single",
+"m": "bridge_tactical",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=west,part=main",
+"m": "bridge_tactical_wide",
+"x": 0,
+"y": 270
+}
+],
+"camera": [
+{
+"si": "facing=north",
+"m": "camera",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=south",
+"m": "camera",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=east",
+"m": "camera",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=west",
+"m": "camera",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=down",
+"m": "camera",
+"x": 90,
+"y": 0
+},
+{
+"si": "facing=up",
+"m": "camera",
+"x": 270,
+"y": 0
+}
+],
+"centrifuge": [
+{
+"si": "facing=north",
+"m": "centrifuge",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "centrifuge",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "centrifuge",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "centrifuge",
+"x": 0,
+"y": 270
+}
+],
+"comlink": [
+{
+"si": "",
+"m": "comlink",
+"x": 0,
+"y": 0
+}
+],
+"compressor": [
+{
+"si": "facing=north",
+"m": "compressor",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "compressor",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "compressor",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "compressor",
+"x": 0,
+"y": 270
+}
+],
+"condenser": [
+{
+"si": "facing=north",
+"m": "condenser",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "condenser",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "condenser",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "condenser",
+"x": 0,
+"y": 270
+}
+],
+"cooler": [
+{
+"si": "facing=north,lit=false",
+"m": "cooler",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=north,lit=true",
+"m": "cooler_on",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,lit=false",
+"m": "cooler",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=east,lit=true",
+"m": "cooler_on",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,lit=false",
+"m": "cooler",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=south,lit=true",
+"m": "cooler_on",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,lit=false",
+"m": "cooler",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=west,lit=true",
+"m": "cooler_on",
+"x": 0,
+"y": 270
+}
+],
+"cryo_tank": [
+{
+"si": "",
+"m": "cryo_tank",
+"x": 0,
+"y": 0
+}
+],
+"depressurizer": [
+{
+"si": "powered=false",
+"m": "depressurizer_off",
+"x": 0,
+"y": 0
+},
+{
+"si": "powered=true",
+"m": "depressurizer_on",
+"x": 0,
+"y": 0
+}
+],
+"ergol_catalyst": [
+{
+"si": "facing=north",
+"m": "ergol_catalyst",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "ergol_catalyst",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "ergol_catalyst",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "ergol_catalyst",
+"x": 0,
+"y": 270
+}
+],
+"fe_converter": [
+{
+"si": "facing=north",
+"m": "fe_converter",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "fe_converter",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "fe_converter",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "fe_converter",
+"x": 0,
+"y": 270
+}
+],
+"fire_detector": [
+{
+"si": "active=false,facing=north",
+"m": "fire_detector",
+"x": 0,
+"y": 0
+},
+{
+"si": "active=true,facing=north",
+"m": "fire_detector_on",
+"x": 0,
+"y": 0
+},
+{
+"si": "active=false,facing=south",
+"m": "fire_detector",
+"x": 0,
+"y": 180
+},
+{
+"si": "active=true,facing=south",
+"m": "fire_detector_on",
+"x": 0,
+"y": 180
+},
+{
+"si": "active=false,facing=east",
+"m": "fire_detector",
+"x": 0,
+"y": 90
+},
+{
+"si": "active=true,facing=east",
+"m": "fire_detector_on",
+"x": 0,
+"y": 90
+},
+{
+"si": "active=false,facing=west",
+"m": "fire_detector",
+"x": 0,
+"y": 270
+},
+{
+"si": "active=true,facing=west",
+"m": "fire_detector_on",
+"x": 0,
+"y": 270
+},
+{
+"si": "active=false,facing=up",
+"m": "fire_detector",
+"x": 270,
+"y": 0
+},
+{
+"si": "active=true,facing=up",
+"m": "fire_detector_on",
+"x": 270,
+"y": 0
+},
+{
+"si": "active=false,facing=down",
+"m": "fire_detector",
+"x": 90,
+"y": 0
+},
+{
+"si": "active=true,facing=down",
+"m": "fire_detector_on",
+"x": 90,
+"y": 0
+}
+],
+"force_field_generator": [
+{
+"si": "powered=false",
+"m": "force_field_generator",
+"x": 0,
+"y": 0
+},
+{
+"si": "powered=true",
+"m": "force_field_generator_on",
+"x": 0,
+"y": 0
+}
+],
+"gas_tank": [
+{
+"si": "open=true",
+"m": "gas_tank_open",
+"x": 0,
+"y": 0
+},
+{
+"si": "open=false",
+"m": "gas_tank_closed",
+"x": 0,
+"y": 0
+}
+],
+"helm": [
+{
+"si": "facing=north",
+"m": "helm",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "helm",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "helm",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "helm",
+"x": 0,
+"y": 270
+}
+],
+"incubator": [
+{
+"si": "facing=north,lit=false",
+"m": "incubator",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,lit=false",
+"m": "incubator",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,lit=false",
+"m": "incubator",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,lit=false",
+"m": "incubator",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=north,lit=true",
+"m": "incubator_on",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,lit=true",
+"m": "incubator_on",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,lit=true",
+"m": "incubator_on",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,lit=true",
+"m": "incubator_on",
+"x": 0,
+"y": 270
+}
+],
+"lifepack_compressor": [
+{
+"si": "facing=north",
+"m": "lifepack_compressor",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "lifepack_compressor",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "lifepack_compressor",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "lifepack_compressor",
+"x": 0,
+"y": 270
+}
+],
+"microscope": [
+{
+"si": "facing=north,lit=false",
+"m": "microscope",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,lit=false",
+"m": "microscope",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,lit=false",
+"m": "microscope",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,lit=false",
+"m": "microscope",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=north,lit=true",
+"m": "microscope_on",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,lit=true",
+"m": "microscope_on",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,lit=true",
+"m": "microscope_on",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,lit=true",
+"m": "microscope_on",
+"x": 0,
+"y": 270
+}
+],
+"pharma_synthesizer": [
+{
+"si": "facing=north,lit=false",
+"m": "pharma_synthesizer",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,lit=false",
+"m": "pharma_synthesizer",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,lit=false",
+"m": "pharma_synthesizer",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,lit=false",
+"m": "pharma_synthesizer",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=north,lit=true",
+"m": "pharma_synthesizer_on",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,lit=true",
+"m": "pharma_synthesizer_on",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,lit=true",
+"m": "pharma_synthesizer_on",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,lit=true",
+"m": "pharma_synthesizer_on",
+"x": 0,
+"y": 270
+}
+],
+"screen_relay": [
+{
+"si": "facing=north",
+"m": "screen_relay",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "screen_relay",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "screen_relay",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "screen_relay",
+"x": 0,
+"y": 270
+}
+],
+"speaker": [
+{
+"si": "facing=north",
+"m": "speaker",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=south",
+"m": "speaker",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=east",
+"m": "speaker",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=west",
+"m": "speaker",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=up",
+"m": "speaker",
+"x": 270,
+"y": 0
+},
+{
+"si": "facing=down",
+"m": "speaker",
+"x": 90,
+"y": 0
+}
+],
+"transfer_grille": [
+{
+"si": "facing=north,closed=false",
+"m": "transfer_grille",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,closed=false",
+"m": "transfer_grille",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,closed=false",
+"m": "transfer_grille",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,closed=false",
+"m": "transfer_grille",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=up,closed=false",
+"m": "transfer_grille_vertical",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=down,closed=false",
+"m": "transfer_grille_vertical",
+"x": 180,
+"y": 0
+}
+],
+"vent": [
+{
+"si": "facing=north,closed=false",
+"m": "vent",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east,closed=false",
+"m": "vent",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south,closed=false",
+"m": "vent",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west,closed=false",
+"m": "vent",
+"x": 0,
+"y": 270
+},
+{
+"si": "facing=up,closed=false",
+"m": "vent_vertical",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=down,closed=false",
+"m": "vent_vertical",
+"x": 180,
+"y": 0
+}
+],
+"workstation_agronome": [
+{
+"si": "facing=north",
+"m": "workstation_agronome",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_agronome",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_agronome",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_agronome",
+"x": 0,
+"y": 270
+}
+],
+"workstation_agronome_console": [
+{
+"si": "facing=north",
+"m": "workstation_agronome_console",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_agronome_console",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_agronome_console",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_agronome_console",
+"x": 0,
+"y": 270
+}
+],
+"workstation_agronome_wall": [
+{
+"si": "facing=north",
+"m": "workstation_agronome_wall",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_agronome_wall",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_agronome_wall",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_agronome_wall",
+"x": 0,
+"y": 270
+}
+],
+"workstation_chercheur": [
+{
+"si": "facing=north",
+"m": "workstation_chercheur",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_chercheur",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_chercheur",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_chercheur",
+"x": 0,
+"y": 270
+}
+],
+"workstation_chercheur_console": [
+{
+"si": "facing=north",
+"m": "workstation_chercheur_console",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_chercheur_console",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_chercheur_console",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_chercheur_console",
+"x": 0,
+"y": 270
+}
+],
+"workstation_chercheur_wall": [
+{
+"si": "facing=north",
+"m": "workstation_chercheur_wall",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_chercheur_wall",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_chercheur_wall",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_chercheur_wall",
+"x": 0,
+"y": 270
+}
+],
+"workstation_commandement": [
+{
+"si": "facing=north",
+"m": "workstation_commandement",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_commandement",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_commandement",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_commandement",
+"x": 0,
+"y": 270
+}
+],
+"workstation_commandement_console": [
+{
+"si": "facing=north",
+"m": "workstation_commandement_console",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_commandement_console",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_commandement_console",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_commandement_console",
+"x": 0,
+"y": 270
+}
+],
+"workstation_commandement_wall": [
+{
+"si": "facing=north",
+"m": "workstation_commandement_wall",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_commandement_wall",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_commandement_wall",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_commandement_wall",
+"x": 0,
+"y": 270
+}
+],
+"workstation_communications": [
+{
+"si": "facing=north",
+"m": "workstation_communications",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_communications",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_communications",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_communications",
+"x": 0,
+"y": 270
+}
+],
+"workstation_communications_console": [
+{
+"si": "facing=north",
+"m": "workstation_communications_console",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_communications_console",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_communications_console",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_communications_console",
+"x": 0,
+"y": 270
+}
+],
+"workstation_communications_wall": [
+{
+"si": "facing=north",
+"m": "workstation_communications_wall",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_communications_wall",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_communications_wall",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_communications_wall",
+"x": 0,
+"y": 270
+}
+],
+"workstation_ingenieur": [
+{
+"si": "facing=north",
+"m": "workstation_ingenieur",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_ingenieur",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_ingenieur",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_ingenieur",
+"x": 0,
+"y": 270
+}
+],
+"workstation_ingenieur_console": [
+{
+"si": "facing=north",
+"m": "workstation_ingenieur_console",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_ingenieur_console",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_ingenieur_console",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_ingenieur_console",
+"x": 0,
+"y": 270
+}
+],
+"workstation_ingenieur_wall": [
+{
+"si": "facing=north",
+"m": "workstation_ingenieur_wall",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_ingenieur_wall",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_ingenieur_wall",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_ingenieur_wall",
+"x": 0,
+"y": 270
+}
+],
+"workstation_logistique": [
+{
+"si": "facing=north",
+"m": "workstation_logistique",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_logistique",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_logistique",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_logistique",
+"x": 0,
+"y": 270
+}
+],
+"workstation_logistique_console": [
+{
+"si": "facing=north",
+"m": "workstation_logistique_console",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_logistique_console",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_logistique_console",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_logistique_console",
+"x": 0,
+"y": 270
+}
+],
+"workstation_logistique_wall": [
+{
+"si": "facing=north",
+"m": "workstation_logistique_wall",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_logistique_wall",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_logistique_wall",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_logistique_wall",
+"x": 0,
+"y": 270
+}
+],
+"workstation_medecin": [
+{
+"si": "facing=north",
+"m": "workstation_medecin",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_medecin",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_medecin",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_medecin",
+"x": 0,
+"y": 270
+}
+],
+"workstation_medecin_console": [
+{
+"si": "facing=north",
+"m": "workstation_medecin_console",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_medecin_console",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_medecin_console",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_medecin_console",
+"x": 0,
+"y": 270
+}
+],
+"workstation_medecin_wall": [
+{
+"si": "facing=north",
+"m": "workstation_medecin_wall",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_medecin_wall",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_medecin_wall",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_medecin_wall",
+"x": 0,
+"y": 270
+}
+],
+"workstation_pilote": [
+{
+"si": "facing=north",
+"m": "workstation_pilote",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_pilote",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_pilote",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_pilote",
+"x": 0,
+"y": 270
+}
+],
+"workstation_pilote_console": [
+{
+"si": "facing=north",
+"m": "workstation_pilote_console",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_pilote_console",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_pilote_console",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_pilote_console",
+"x": 0,
+"y": 270
+}
+],
+"workstation_pilote_wall": [
+{
+"si": "facing=north",
+"m": "workstation_pilote_wall",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_pilote_wall",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_pilote_wall",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_pilote_wall",
+"x": 0,
+"y": 270
+}
+],
+"workstation_securite": [
+{
+"si": "facing=north",
+"m": "workstation_securite",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_securite",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_securite",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_securite",
+"x": 0,
+"y": 270
+}
+],
+"workstation_securite_console": [
+{
+"si": "facing=north",
+"m": "workstation_securite_console",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_securite_console",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_securite_console",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_securite_console",
+"x": 0,
+"y": 270
+}
+],
+"workstation_securite_wall": [
+{
+"si": "facing=north",
+"m": "workstation_securite_wall",
+"x": 0,
+"y": 0
+},
+{
+"si": "facing=east",
+"m": "workstation_securite_wall",
+"x": 0,
+"y": 90
+},
+{
+"si": "facing=south",
+"m": "workstation_securite_wall",
+"x": 0,
+"y": 180
+},
+{
+"si": "facing=west",
+"m": "workstation_securite_wall",
+"x": 0,
+"y": 270
+}
+]
+}

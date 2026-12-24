@@ -111,11 +111,18 @@ public final class ChipGps {
 
     /** Hauteur du sol (en blocs, absolue) sur la case des pieds. */
     public static float floorY(ServerLevel level, BlockPos p) {
-        VoxelShape own = level.getBlockState(p).getCollisionShape(level, p);
-        if (!own.isEmpty()) return (float) (p.getY() + own.max(Direction.Axis.Y));
-        BlockPos b = p.below();
-        VoxelShape below = level.getBlockState(b).getCollisionShape(level, b);
-        return below.isEmpty() ? p.getY() : (float) (b.getY() + below.max(Direction.Axis.Y));
+        // une porte (fermée, elle remplit la case) n'est pas un sol : on cherche dessous, sinon la bande grimpe au battant
+        for (int k = 0; k < 4; k++) {
+            BlockPos b = p.below(k);
+            BlockState st = level.getBlockState(b);
+            if (st.getBlock() instanceof PressureDoorBlock || st.getBlock() instanceof DoorBlock || st.getBlock() instanceof FenceGateBlock) continue;
+            VoxelShape sh = st.getCollisionShape(level, b);
+            if (sh.isEmpty()) continue;
+            double top = sh.max(Direction.Axis.Y);
+            if (k == 0 && top > 0.75) continue;
+            return (float) (b.getY() + top);
+        }
+        return p.getY();
     }
 
     /** Règles de marche, avec cache des cases et des portes pour une recherche. */

@@ -223,7 +223,11 @@ public final class ClientWorldTest {
             case 641 -> { capture(mc, "22b_shield_inside"); fr.wecraft.rebirth.shield.ForceField.testHold = false; }
             case 642 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 910.5, 119, 695.5, 135.0F, 18.0F));
             case 633 -> RebirthMod.LOGGER.info("REBIRTH_STATE shield up={} {}", ShieldRenderer.up(), ShieldRenderer.debug());
+            case 635 -> ShieldRenderer.testShow(0.5f, 1, false);
             case 636 -> capture(mc, "22_shield");
+            case 640 -> ShieldRenderer.testShow(1, 0, false);
+            case 638 -> ShieldRenderer.testShow(0.62f, 1, true);
+            case 639 -> capture(mc, "22c_shield_off");
             case 644 -> EntryCinematic.start(new fr.wecraft.rebirth.nav.EntryPayload("Mars", 0xd08a5a, false, 140));
             case 724 -> capture(mc, "23_entry_heat");
             case 850 -> capture(mc, "24_entry_open");
@@ -335,6 +339,8 @@ public final class ClientWorldTest {
         LATE.add(new Shot("65_mod_convs", (mc, s) -> mod(mc, "convs"), 5));
         LATE.add(new Shot("66_mod_words", (mc, s) -> mod(mc, "words"), 5));
         LATE.add(new Shot("67_mod_staff", (mc, s) -> mod(mc, "staff"), 5));
+        for (String[] q : new String[][]{{"MICROSCOPE", "legionelle_cuves"}, {"MICROSCOPE", "grippe_quart"}, {"INCUBATOR", "legionelle_cuves"}, {"BENCH", "ver_cultures"}, {"SYNTHESIZER", "grippe_quart"}})
+            LATE.add(new Shot("85_lab_" + q[0].toLowerCase(java.util.Locale.ROOT) + "_" + q[1], (mc, s) -> labShot(mc, q[0], q[1]), 6));
         LATE.add(new Shot("80_planet_sheet", (mc, s) -> { mc.setScreen(null); s.execute(() -> fr.wecraft.rebirth.nav.PlanetSheets.open(s.getPlayerList().getPlayers().get(0), "mars")); }, 12));
         LATE.add(new Shot("81_planet_sheet", (mc, s) -> { for (int i = 0; i < 3; i++) mc.screen.keyPressed(264, 0, 0); }, 6));
         var none = net.minecraft.world.inventory.ContainerLevelAccess.NULL;
@@ -354,7 +360,7 @@ public final class ClientWorldTest {
             int n = k; LATE.add(new Shot("9" + k + "_giants", (mc, s) -> { mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.AiCast.clear(); s.execute(() -> gallery(s, n, java.util.List.of(big[n]), n == 0 ? 9 : n == 3 ? 5 : 7, n == 0 ? 9.5 : 7.5, 4.2, 16)); }, 34));
             LATE.add(new Shot("9" + k + "_giants_on", (mc, s) -> { for (var p : net.minecraft.core.BlockPos.betweenClosed(mc.player.blockPosition().offset(-24, -8, -24), mc.player.blockPosition().offset(24, 8, 4))) if (mc.level.getBlockEntity(p) instanceof fr.wecraft.rebirth.giant.GiantCoreBlockEntity g) g.demo(); }, 40));
         }
-        String[] small = {"compressor condenser bottler ergol_catalyst lifepack_compressor", "centrifuge depressurizer gas_tank cryo_tank antimatter_tank", "microscope blood_analyzer pharma_synthesizer morgue biowaste", "comlink screen_relay toolkit safe safe_biometric force_field_generator",
+        String[] small = {"incubator assay_bench compressor condenser bottler ergol_catalyst lifepack_compressor", "centrifuge depressurizer gas_tank cryo_tank antimatter_tank", "microscope blood_analyzer pharma_synthesizer morgue biowaste", "comlink screen_relay toolkit safe safe_biometric force_field_generator",
                 "bridge_command_chair bridge_navigation bridge_engines bridge_sensors helm", "bridge_comms bridge_tactical bridge_holotable workstation_ingenieur workstation_medecin_console", "camera card_reader_unlinked card_reader_managed light_switch ship_light fire_detector fire_suppressor", "speaker microphone power_panel deck_meter fe_converter workstation_pilote_wall", "heater cooler airlock_panel vent transfer_grille gas_pipe"};
         for (int k = 0; k < small.length; k++) { int n = k; boolean wall = k >= 6; LATE.add(new Shot("95_" + (char) ('a' + k) + "_blocks", (mc, s) -> s.execute(() -> gallery(s, 6 + n, java.util.List.of(small[n].split(" ")), wall ? 1 : 2, wall ? 3.6 : 5.2, wall ? 0.4 : 1.1, wall ? 6 : 20)), 26)); }
         LATE.add(new Shot("99_items", (mc, s) -> { mc.options.hideGui = false;
@@ -368,17 +374,87 @@ public final class ClientWorldTest {
         LATE.add(new Shot("98_suit_eva_dos", (mc, s) -> suitLook(mc, s, "eva", "medecin", "bar", 3, true), 10));
         LATE.add(new Shot("98_suit_hazmat", (mc, s) -> suitLook(mc, s, "hazmat", "securite", "chevron", 2, false), 16));
         LATE.add(new Shot("98_suit_hazmat_dos", (mc, s) -> suitLook(mc, s, "hazmat", "securite", "chevron", 2, true), 10));
-        LATE.add(new Shot("98_suit_sans_uniforme", (mc, s) -> suitLook(mc, s, "eva", null, "none", 0, false), 16));
+        LATE.add(new Shot("98_suit_et", (mc, s) -> suitLook(mc, s, "et", "explorateur", "star", 2, false), 16));
+        LATE.add(new Shot("98_suit_et_dos", (mc, s) -> suitLook(mc, s, "et", "explorateur", "star", 2, true), 10));
+        LATE.add(new Shot("86_zoo_faune", (mc, s) -> { chipShot(mc, "BESTIARY"); fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(0, "mastodonte"); }, 8));
+        LATE.add(new Shot("86_zoo_inconnue", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(0, "crabe_diamant"), 5));
+        LATE.add(new Shot("86_zoo_flore", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(1, "campanule_froide"), 5));
+        LATE.add(new Shot("86_zoo_monde", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(2, "venus"), 5));
+        for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), id.equals("mars") || id.equals("trappist_1b") || id.equals("kepler_22_b") ? 130 : 76));
+        var BETES = new java.util.ArrayList<>(fr.wecraft.rebirth.monde.Mondes.ESPECES.keySet());
+        for (int i = 0; i < BETES.size(); i += 6) { int k = i; LATE.add(new Shot("96_betes_" + i / 6, (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(48); s.execute(() -> betes(s, 31 + k / 6, BETES.subList(k, Math.min(BETES.size(), k + 6)))); }, 34)); }
+        String[] J = {"equipage", "officier", "armee", "armee_officier", "securite", "colon", "ingenieur", "medecin", "pilote", "explorateur", "scientifique", "chercheur", "agronome", "cuisinier", "logistique", "communications", "administration", "accueil", "technicien", "medecin_bord", "infirmier", "pompier", "mineur", "raffineur", "constructeur", "entretien"};
+        for (int i = 0; i < J.length; i += 6) { int k = i; LATE.add(new Shot("97_tenues_" + i / 6, (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), false), 30)); LATE.add(new Shot("97_tenues_" + i / 6 + "_dos", (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), true), 8)); }
+        LATE.add(new Shot("97_manche", (mc, s) -> { mc.options.fov().set(70); for (var m : MANNEQUINS) mc.level.removeEntity(m.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); MANNEQUINS.clear(); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync("{\"" + mc.player.getUUID() + "\":{\"t\":\"officier\",\"k\":\"bar\",\"n\":3,\"c\":\"#e8c04a\",\"nm\":\"\"}}")); s.execute(() -> { var p = s.getPlayerList().getPlayers().get(0); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); }); }, 14));
+        java.util.List<String> AN = java.util.List.of("microscope+", "blood_analyzer+", "incubator+", "assay_bench+", "pharma_synthesizer+", "cooler+", "depressurizer+", "force_field_generator+", "antimatter_tank", "comlink", "helm", "bridge_sensors", "bridge_tactical", "workstation_pilote", "vent");
+        LATE.add(new Shot("99_anim_a", (mc, s) -> {
+            mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.fov().set(44); s.execute(() -> gallery(s, 30, AN.subList(0, 8), 2, 10.5, 1.4, 6f));
+            String err = fr.wecraft.rebirth.client.giant.AnimatedBlocks.selfTest();
+            if (err == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK animations {} états", fr.wecraft.rebirth.client.giant.AnimatedBlocks.size()); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL animations {}", err);
+        }, 60));
+        LATE.add(new Shot("99_anim_b", (mc, s) -> {}, 14));
+        LATE.add(new Shot("99_anim_c", (mc, s) -> s.execute(() -> gallery(s, 40, AN.subList(8, 15), 2, 9.5, 1.6, 4f)), 60));
+        LATE.add(new Shot("99_anim_d", (mc, s) -> {}, 14));
+        LATE.add(new Shot("98_suit_sans_uniforme", (mc, s) -> suitLook(mc, s, "et", null, "none", 0, false), 16));
     }
 
     /** Le joueur en combinaison complète, de face ou de dos ; template null : sans uniforme. */
+    private static final java.util.List<net.minecraft.client.player.RemotePlayer> MANNEQUINS = new java.util.ArrayList<>();
+    /** Six tenues côte à côte, portées par des mannequins. */
+    private static void tenues(Minecraft mc, MinecraftServer server, String[] jobs, boolean back) {
+        mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.fov().set(38);
+        for (var m : MANNEQUINS) mc.level.removeEntity(m.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); MANNEQUINS.clear();
+        String[] kinds = {"bar", "star", "chevron"}; StringBuilder js = new StringBuilder("{");
+        for (int i = 0; i < jobs.length; i++) {
+            var id = java.util.UUID.nameUUIDFromBytes(jobs[i].getBytes()); var m = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(id, "?")) { @Override public boolean shouldShowName() { return false; } };
+            m.setId(-88_000 - i); double x = 1402 + i * 1.7; m.moveTo(x, 116, 1400 + 6 * 60 + 4, back ? 180 : 0, 0); m.yBodyRot = m.yBodyRotO = m.yHeadRot = m.yHeadRotO = back ? 150 : -20; m.setYRot(back ? 150 : -20); m.setOldPosAndRot(); mc.level.addEntity(m); MANNEQUINS.add(m);
+            js.append(i == 0 ? "" : ",").append("\"" + id + "\":{\"t\":\"" + jobs[i] + "\",\"k\":\"" + kinds[i % 3] + "\",\"n\":" + (1 + i % 4) + ",\"c\":\"" + (i % 2 == 0 ? "#e8c04a" : "#d8e0e8") + "\",\"nm\":\"Ada Okafor\"}");
+        }
+        fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync(js + "}"));
+        server.execute(() -> { var p = server.getPlayerList().getPlayers().get(0); p.closeContainer(); p.getAbilities().flying = false; p.onUpdateAbilities(); p.teleportTo(server.overworld(), 1406.2, 116, 1400 + 6 * 60 + 11.4, 180f, 4f); });
+    }
+
+    /** Six bêtes alignées, immobiles, dans une salle claire. */
+    private static void betes(MinecraftServer server, int k, java.util.List<String> ids) {
+        gallery(server, k, java.util.Collections.nCopies(6, "-"), 5, 13.5, 2.2, 6f); var l = server.overworld();
+        for (int i = 0; i < ids.size(); i++) {
+            var b = fr.wecraft.rebirth.registry.ModEntities.BETE.get().create(l); b.espece(ids.get(i)); b.setNoAi(true); b.setNoGravity(true); b.setPersistenceRequired();
+            b.moveTo(1402.5 + i * 5, 116, 1400 + k * 60, i % 2 == 0 ? 35 : -35, 0); b.yBodyRot = b.yHeadRot = b.getYRot(); l.addFreshEntity(b);
+        }
+    }
+
+    /** Un monde : on s'y pose, face à ses habitants. */
+    private static void monde(Minecraft mc, MinecraftServer s, String id) {
+        mc.setScreen(null); mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        fr.wecraft.rebirth.client.monde.MondeClient.muet = !java.util.Set.of("mars", "gliese_581c").contains(id);
+        s.execute(() -> {
+            var l = s.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, RebirthMod.id(id))); if (l == null) { RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL monde absent {}", id); return; }
+            long t0 = System.currentTimeMillis(); var p = s.getPlayerList().getPlayers().get(0); p.closeContainer(); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); p.setGameMode(GameType.CREATIVE);
+            Vec3 at = fr.wecraft.rebirth.monde.Lois.arrivee(l, new Vec3(200, 100, 200)); p.teleportTo(l, at.x, at.y + 1.2, at.z, 30f, 7f); p.getAbilities().flying = true; p.onUpdateAbilities();
+            int n = 0; for (var e : fr.wecraft.rebirth.monde.Mondes.ESPECES.values()) if (e.monde.equals(id)) { var b = fr.wecraft.rebirth.registry.ModEntities.BETE.get().create(l); double a = Math.toRadians(30 + 90 + (n % 2 == 0 ? -13 : 15)), d = 7 + e.taille * 3.4 + n * 2; double x = at.x + Math.cos(a) * d, z = at.z + Math.sin(a) * d; int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, (int) Math.floor(x), (int) Math.floor(z)); b.moveTo(x, e.vole() ? Math.max(y, at.y) + 2.6 : y, z, 240 - n * 60, 0); b.espece(e.id); b.setNoAi(true); l.addFreshEntity(b); n++; }
+            RebirthMod.LOGGER.info("REBIRTH_STATE monde {} en {} ms à {}", id, System.currentTimeMillis() - t0, at);
+        });
+    }
+
+    /** Écran d'un appareil de labo, avec une base médicale d'exemple. */
+    private static void labShot(Minecraft mc, String kind, String target) {
+        String base = "[{'id':'grippe_quart','name':'Grippe de quart','look':'virus','seed':" + "grippe_quart".hashCode() + ",'known':true,'cult':true,'solved':true,'vac':true,'variant':1,'next':'Formule connue : produisez traitements et vaccins au synthétiseur.','by':'Ada Okafor','tries':[],'formula':[0,3,5],'desc':'Court d un quart à l autre dès que l air se renouvelle mal. Bénigne, mais elle vide les postes.','cases':17,'sick':2,'lethal':false,'trans':'très contagieuse d une personne à l autre, naît dans une pièce bondée','sym':['Fièvre','Toux','Fatigue']},"
+                + "{'id':'ver_cultures','name':'Ver des cultures','look':'parasite','seed':" + "ver_cultures".hashCode() + ",'known':true,'cult':true,'solved':false,'vac':false,'variant':0,'next':'Placez une culture au banc d essais et cherchez les trois agents.','by':'Noé Brun','tries':[[0,3,1,1,0],[2,3,4,1,1],[4,3,5,2,0]],'desc':'','cases':3,'sick':1,'lethal':false,'trans':'','sym':[]},"
+                + "{'id':'legionelle_cuves','name':'Agent inconnu PX-03','look':'bactérie','seed':" + "legionelle_cuves".hashCode() + ",'known':false,'cult':false,'solved':false,'vac':false,'variant':0,'next':'Mettez un prélèvement au microscope et reconnaissez sa famille.','by':'','tries':[]}]";
+        String label = switch (kind) { case "MICROSCOPE" -> "Microscope"; case "INCUBATOR" -> "Incubateur"; case "BENCH" -> "Banc d essais"; default -> "Synthétiseur pharmaceutique"; };
+        var sc = fr.wecraft.rebirth.client.chip.LabScreen.forTest(json("{'k':'" + kind + "','label':'" + label + "','link':true,'on':true,'busy':" + kind.equals("INCUBATOR") + ",'p':0.6,'left':14,'note':'','target':'" + target + "','job':'" + (kind.equals("INCUBATOR") ? "1" : "") + "','charges':3,"
+                + (kind.equals("SYNTHESIZER") ? "" : "'in':{'item':'rebirth:" + (kind.equals("BENCH") ? "culture" : "swab_sample") + "','who':'Réserve d eau','inf':['" + target + "']},") + "'inv':[],'reagents':8,'bottles':3,'cultures':1,'base':" + base + "}"));
+        if (kind.equals("BENCH")) sc.testPick(1, 3, -1);
+        mc.setScreen(sc);
+    }
+
     private static void suitLook(Minecraft mc, MinecraftServer server, String suit, String template, String kind, int n, boolean back) {
-        mc.setScreen(null); mc.options.hideGui = true;
+        mc.setScreen(null); mc.options.hideGui = true; mc.options.fov().set(70);
         fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync(template == null ? "{}" : "{\"" + mc.player.getUUID() + "\":{\"t\":\"" + template + "\",\"k\":\"" + kind + "\",\"n\":" + n + ",\"c\":\"#e8c04a\",\"nm\":\"\"}}"));
         mc.options.setCameraType(back ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
         server.execute(() -> {
             ServerPlayer p = server.getPlayerList().getPlayers().get(0); p.closeContainer();   // un conteneur resté ouvert ne transmet pas l'armure
-            String[] ids = suit.equals("eva") ? new String[]{"eva_helmet", "eva_suit", "eva_leggings", "eva_boots"} : new String[]{"hazmat_hood", "hazmat_suit", "hazmat_leggings", "hazmat_boots"};
+            String[] ids = !suit.equals("hazmat") ? new String[]{suit + "_helmet", suit + "_suit", suit + "_leggings", suit + "_boots"} : new String[]{"hazmat_hood", "hazmat_suit", "hazmat_leggings", "hazmat_boots"};
             var slots = new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
             for (int i = 0; i < 4; i++) p.setItemSlot(slots[i], new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(ids[i]))));
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(suit.equals("eva") ? "ar7" : "extinguisher"))));
@@ -393,9 +469,10 @@ public final class ClientWorldTest {
         for (int x = x0 - 3; x <= x0 + W; x++) for (int z = z0 - 12; z <= z0 + 16; z++) for (int yy = y - 1; yy <= y + 9; yy++)
             l.setBlock(new net.minecraft.core.BlockPos(x, yy, z), yy == y - 1 ? floor : yy == y + 9 ? ((x + z) % 4 == 0 ? lit : air) : z == (step < 5 ? z0 - 1 : z0 - 12) ? wall : air, 2);
         for (int i = 0; i < ids.size(); i++) {
-            var b = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(RebirthMod.id(ids.get(i))); if (b == net.minecraft.world.level.block.Blocks.AIR) { RebirthMod.LOGGER.warn("REBIRTH_STATE galerie sans {}", ids.get(i)); continue; }
+            boolean on = ids.get(i).endsWith("+"); var b = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(RebirthMod.id(ids.get(i).replace("+", ""))); if (b == net.minecraft.world.level.block.Blocks.AIR) { RebirthMod.LOGGER.warn("REBIRTH_STATE galerie sans {}", ids.get(i)); continue; }
             var at = new net.minecraft.core.BlockPos(x0 + i * step + step / 2, step == 1 ? y + 1 : y, z0); var st = b.defaultBlockState();
             for (var p : st.getProperties()) if (p.getName().equals("facing") && p instanceof net.minecraft.world.level.block.state.properties.DirectionProperty d && d.getPossibleValues().contains(net.minecraft.core.Direction.SOUTH)) st = st.setValue(d, net.minecraft.core.Direction.SOUTH);
+            if (on) for (var p : st.getProperties()) if (p instanceof net.minecraft.world.level.block.state.properties.BooleanProperty q && java.util.List.of("lit", "powered", "active").contains(p.getName())) st = st.setValue(q, true);
             l.setBlock(at, st, 3); if (b instanceof fr.wecraft.rebirth.giant.GiantCoreBlock) b.setPlacedBy(l, at, st, null, net.minecraft.world.item.ItemStack.EMPTY);
         }
         ServerPlayer p = server.getPlayerList().getPlayers().get(0); p.setGameMode(GameType.CREATIVE); p.getAbilities().flying = true; p.onUpdateAbilities();
@@ -767,6 +844,7 @@ public final class ClientWorldTest {
                         + "'posts':[{'id':'M2','n':'Noé Brun','job':'Musicien de bord','dept':19,'x':'Concert ce soir au mess, à la relève. Il reste des places au premier rang.','t':" + (t - 3600000) + ",'nl':7,'nc':2,'p':'Pdemo','r':80,'s':'minecraft:otherside','liked':true,'own':false,'me':false,'fol':true,'sav':true},"
                         + "{'id':'M1','n':'Victor Mare','job':'Chef de soute','dept':7,'x':'Inventaire terminé. Merci à toute l’équipe de nuit.','t':" + (t - 9000000) + ",'nl':3,'nc':0,'liked':false,'own':true,'me':true,'fol':false,'sav':false}]}";
             }
+            case "BESTIARY" -> { fakePhoto("Pdemo"); key = "bestiaire"; data = "{'especes':{'mastodonte':{'by':'Lina Okafor','t':" + (t - 90000000) + ",'c':3},'traqueur_d_ombre':{'by':'Noé Brun','t':" + (t - 80000000) + ",'c':1,'p':'Pdemo'},'marcheur_sourd':{'by':'Victor Mare','t':" + (t - 70000000) + ",'c':2},'campanule_froide':{'by':'Victor Mare','t':" + (t - 70000000) + ",'c':1}},'mondes':{'mars':{'by':'Lina Okafor','t':" + (t - 99000000) + "},'venus':{'by':'Lina Okafor','t':" + (t - 99000000) + "},'ross_128_b':{'by':'Noé Brun','t':" + (t - 99000000) + "}}}"; }
             case "GROUP" -> { app = "MSG"; with = "#G4"; key = "msg"; data = "{'with':'#G4','who':['Vous','Lina Okafor','Noé Brun'],'list':[{'id':'#G4','n':'Soute de nuit','g':true,'on':false,'last':'Je prends le premier quart.','t':" + (t - 240000) + ",'new':0},{'id':'a','n':'Lina Okafor','on':true,'last':'Les rations sont arrivées.','t':" + (t - 5000000) + ",'new':1}],"
                     + "'conv':[{'f':'','x':'Victor Mare a créé le groupe.','t':" + (t - 900000) + "},{'f':'a','n':'Lina Okafor','x':'Je prends le premier quart.','t':" + (t - 700000) + "},{'f':'c','n':'Noé Brun','x':'Et moi le dernier, je préviens Tom pour les palettes du pont 4.','t':" + (t - 600000) + "},{'f':'me','n':'Victor Mare','x':'Parfait.','t':" + (t - 240000) + "}]}"; }
             default -> {}

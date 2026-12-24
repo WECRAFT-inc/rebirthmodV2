@@ -37,6 +37,7 @@ public final class PlanetTextures {
         if (rl != null) return rl;
         NativeImage img = new NativeImage(RES, RES * 6, false);
         long seed = id.hashCode() * 0x9E3779B97F4A7C15L;
+        var monde = fr.wecraft.rebirth.monde.Mondes.MONDES.get(id);
         for (int f = 0; f < 6; f++) {
             for (int v = 0; v < RES; v++) {
                 for (int u = 0; u < RES; u++) {
@@ -52,7 +53,7 @@ public final class PlanetTextures {
                     }
                     double len = Math.sqrt(x * x + y * y + z * z);
                     x /= len; y /= len; z /= len;
-                    int rgb = color(style, atmosphere, seed, x, y, z);
+                    int rgb = monde != null ? monde(monde, seed, x, y, z) : color(style, atmosphere, seed, x, y, z);
                     img.setPixelRGBA(u, f * RES + v, abgr(rgb));
                 }
             }
@@ -120,6 +121,19 @@ public final class PlanetTextures {
         int r = (int) Mth.clamp(((c >> 16) & 255) * k, 0, 255), g = (int) Mth.clamp(((c >> 8) & 255) * k, 0, 255), b = (int) Mth.clamp((c & 255) * k, 0, 255);
         return (r << 16) | (g << 8) | b;
     }
+
+    /** Un monde à lui : vu de l'espace, il a les couleurs de son sol, de sa roche et de sa mer. */
+    private static int monde(fr.wecraft.rebirth.monde.Mondes.Monde m, long seed, double x, double y, double z) {
+        double n = fbm(seed, x, y, z), n2 = fbm(seed + 77, x * 2.3, y * 2.3, z * 2.3), j = 0.92 + 0.16 * hash(seed + 7, (int) (x * 64), (int) (y * 64), (int) (z * 64));
+        var b = m.blocs;
+        int s1 = hex(b.get(0).c1), s2 = hex(b.get(0).c2), r1 = hex(b.get(1).c1), r2 = hex(b.get(1).c2), t = hex(b.get(Math.min(2, b.size() - 1)).c2), c;
+        if (m.mer > 0 && !m.loi.equals("croute") && n < (m.mer > 82 ? 0.55 : 0.42)) c = mix(0x16324A, m.loi.equals("radiation") ? 0x2A8AFF : 0x3A8098, n * 1.8);
+        else if (n > 0.64) c = mix(r1, r2, (n - 0.64) * 5);
+        else c = mix(s1, s2, (n - 0.3) * 2.2);
+        if (n2 > 0.71) c = mix(c, t, 0.75);
+        return shade(c, j);
+    }
+    private static int hex(String s) { return Integer.parseInt(s.substring(1), 16); }
 
     static int color(String style, int atmo, long seed, double x, double y, double z) {
         double n = fbm(seed, x, y, z);

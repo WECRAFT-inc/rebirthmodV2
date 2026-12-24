@@ -29,7 +29,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * Cuve à matière noire pressurisée : le carburant des sauts. Son contenu est tenu par la navigation
  * (il compte même quand la cuve n'est pas chargée) ; cassée, elle garde sa charge dans l'objet.
  */
-public class AntimatterTankBlock extends Block {
+public class AntimatterTankBlock extends Block implements VivantBlockEntity.Porteur {
     public static final MapCodec<AntimatterTankBlock> CODEC = simpleCodec(AntimatterTankBlock::new);
 
     public AntimatterTankBlock(Properties properties) {

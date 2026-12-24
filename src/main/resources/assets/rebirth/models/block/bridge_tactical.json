@@ -1,13 +1,34 @@
 {
- "loader": "neoforge:obj",
- "model": "rebirth:models/block/kit/bridge_tactical.obj",
- "automatic_culling": false,
- "shade_quads": true,
- "emissive_ambient": true,
+ "loader": "neoforge:composite",
  "ambientocclusion": false,
- "render_type": "minecraft:cutout",
  "textures": {
   "particle": "rebirth:block/kit_particle"
+ },
+ "children": {
+  "corps": {
+   "loader": "neoforge:obj",
+   "model": "rebirth:models/block/kit/bridge_tactical.obj",
+   "automatic_culling": false,
+   "shade_quads": true,
+   "emissive_ambient": true,
+   "ambientocclusion": false,
+   "render_type": "minecraft:cutout",
+   "textures": {
+    "particle": "rebirth:block/kit_particle"
+   }
+  },
+  "vitres": {
+   "loader": "neoforge:obj",
+   "model": "rebirth:models/block/kit/bridge_tactical_glass.obj",
+   "automatic_culling": false,
+   "shade_quads": true,
+   "emissive_ambient": true,
+   "ambientocclusion": false,
+   "render_type": "minecraft:translucent",
+   "textures": {
+    "particle": "rebirth:block/kit_particle"
+   }
+  }
  },
  "display": {
   "gui": {
@@ -17,14 +38,14 @@
     0
    ],
    "translation": [
-    -0.27,
-    -2.518,
+    -0.267,
+    -2.571,
     0.0
    ],
    "scale": [
-    0.528,
-    0.528,
-    0.528
+    0.523,
+    0.523,
+    0.523
    ]
   },
   "fixed": {
@@ -35,13 +56,13 @@
    ],
    "translation": [
     0.0,
-    -2.561,
+    -2.619,
     0.0
    ],
    "scale": [
-    0.492,
-    0.492,
-    0.492
+    0.485,
+    0.485,
+    0.485
    ]
   },
   "ground": {
@@ -51,9 +72,9 @@
     0
    ],
    "scale": [
-    0.265,
-    0.265,
-    0.265
+    0.261,
+    0.261,
+    0.261
    ]
   },
   "thirdperson_righthand": {
@@ -68,9 +89,9 @@
     0
    ],
    "scale": [
-    0.284,
-    0.284,
-    0.284
+    0.28,
+    0.28,
+    0.28
    ]
   },
   "firstperson_righthand": {
@@ -85,9 +106,9 @@
     0
    ],
    "scale": [
-    0.265,
-    0.265,
-    0.265
+    0.261,
+    0.261,
+    0.261
    ]
   },
   "firstperson_lefthand": {
@@ -102,9 +123,9 @@
     0
    ],
    "scale": [
-    0.265,
-    0.265,
-    0.265
+    0.261,
+    0.261,
+    0.261
    ]
   }
  }

@@ -39,7 +39,26 @@
      "gravite_g": 0.37,
      "teq_K": 440,
      "note": "Écarts de 430 °C le jour à −180 °C la nuit.",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Hors de la zone habitable",
+      "jour": "",
+      "g": 0.37,
+      "t": 167,
+      "atm": {},
+      "particularites": [
+       "Quatre cent trente degrés au soleil, moins cent quatre-vingts dans la nuit. La vie tient dans l'ombre portée des rochers."
+      ],
+      "catastrophes": [
+       "Au soleil la combinaison cuit ; la nuit, elle gèle. Le changement prend trois minutes."
+      ],
+      "conseil": "Le jour, d'ombre en ombre. La nuit, restez près d'une pierre encore chaude, au soleil d'hier.",
+      "ressources": [
+       "Roche vitrifiée"
+      ]
+     }
     },
     {
      "id": "venus",
@@ -53,7 +72,30 @@
      "gravite_g": 0.9,
      "teq_K": 737,
      "note": "Effet de serre extrême, 92 bar de CO₂.",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 0.91,
+      "t": 60,
+      "atm": {
+       "CO2": 8800,
+       "N2": 320,
+       "SO2": 14
+      },
+      "particularites": [
+       "En bas, quatre-vingt-dix atmosphères et du plomb qui neige. Cent blocs plus haut, des îles d'écume tièdes."
+      ],
+      "catastrophes": [
+       "Plus vous descendez, plus la combinaison s'écrase ; l'acide fait le reste."
+      ],
+      "conseil": "Vivez sur les îles. Les plongées au sol se comptent en dizaines de secondes.",
+      "ressources": [
+       "Neige de plomb"
+      ]
+     }
     },
     {
      "id": "terre",
@@ -88,24 +130,21 @@
       "t": -63,
       "atm": {
        "CO2": 0.6,
-       "N2": 0.02,
-       "Ar": 0.01
+       "N2": 0.02
       },
       "respirable": "Non",
       "zone_habitable": "Bord externe",
       "jour": "Jour de 24 h 37 min.",
       "particularites": [
-       "Atmosphère de 0,6 kPa : scaphandre complet",
-       "Ruines de la colonie (Silence rouge)"
+       "Ici, les radios ne portent pas. Plus on reste seul, plus on entend ce qui n'existe pas."
       ],
       "catastrophes": [
-       "Tempêtes de poussière planétaires",
-       "Rayonnement (pas de champ magnétique)"
+       "La jauge de silence monte quand personne n'est à moins de vingt blocs. Pleine, elle appelle des voix, puis le noir."
       ],
       "ressources": [
-       "Glace sous-sol et aux pôles",
-       "Fer, perchlorates"
-      ]
+       "Pierre sourde"
+      ],
+      "conseil": "Restez à deux. La pierre sourde coupe le bourdonnement : adossez-vous-y."
      }
     },
     {
@@ -211,18 +250,15 @@
       "zone_habitable": "Oui",
       "jour": "Rotation synchrone probable : face jour permanente, face nuit glacée ; vie possible sur le terminateur.",
       "particularites": [
-       "Éruptions de Proxima : rayonnement UV et X intenses, abris nécessaires",
-       "Vents violents du côté jour vers le côté nuit"
+       "Un côté brûle, l'autre gèle. Entre les deux, une bande de matin perpétuel où l'air se respire, et cette bande se déplace."
       ],
       "catastrophes": [
-       "Super-éruption stellaire (coupure radio, rayonnement)",
-       "Tempêtes de terminateur",
-       "Effondrement de glaciers côté nuit"
+       "Trop à l'est, la chaleur ; trop à l'ouest, le gel. Les éruptions de l'étoile brûlent quiconque voit le ciel."
       ],
       "ressources": [
-       "Eau liquide sur le terminateur",
-       "Fer, silicates"
-      ]
+       "Fleur du matin"
+      ],
+      "conseil": "Suivez la flèche du terminateur. Pendant une éruption, mettez un toit au-dessus de vous."
      }
     },
     {
@@ -481,17 +517,15 @@
       "zone_habitable": "Bord interne (tempérée)",
       "jour": "Rotation synchrone probable.",
       "particularites": [
-       "Étoile très calme : peu d'éruptions",
-       "Proche de la Terre (11 al)"
+       "Le soleil ne se lève jamais. Tout ce qui vit ici fabrique sa lumière, et tout ce qui chasse l'évite."
       ],
       "catastrophes": [
-       "Tempêtes de poussière",
-       "Gel nocturne"
+       "Dans le noir, l'ombre s'épaissit autour de vous et finit par mordre."
       ],
       "ressources": [
-       "Minerais",
-       "Glace aux pôles"
-      ]
+       "Campanule froide"
+      ],
+      "conseil": "Marchez sur la mousse-lueur : elle s'allume sous vos pas. Gardez une lampe."
      }
     }
    ]
@@ -555,7 +589,29 @@
      "gravite_g_estimee": 0.87,
      "teq_K": 240,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 1.5,
+      "t": 52,
+      "atm": {
+       "N2": 60,
+       "CO2": 20
+      },
+      "particularites": [
+       "Chaque pas sur ce sable vous charge un peu plus."
+      ],
+      "catastrophes": [
+       "À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami."
+      ],
+      "conseil": "Touchez un paratonnerre pour vous vider : l'éclair recharge la batterie de la combinaison.",
+      "ressources": [
+       "Paratonnerre naturel"
+      ]
+     }
     },
     {
      "id": "tau_ceti_f",
@@ -569,7 +625,30 @@
      "gravite_g_estimee": 0.87,
      "teq_K": 150,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 1.4,
+      "t": 34,
+      "atm": {
+       "N2": 70,
+       "CO2": 12,
+       "CH4": 6
+      },
+      "particularites": [
+       "Le sol est tiède et il bouge. Vous marchez sur quelqu'un."
+      ],
+      "catastrophes": [
+       "Creuser le blesse. Il se referme, puis il envoie ses anticorps."
+      ],
+      "conseil": "Prenez peu, loin des autres. Une glande donnée au sol le calme.",
+      "ressources": [
+       "Glande"
+      ]
+     }
     }
    ]
   },
@@ -632,7 +711,30 @@
      "gravite_g_estimee": 1.24,
      "teq_K": 220,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 1.1,
+      "t": 14,
+      "atm": {
+       "N2": 72,
+       "CO2": 5,
+       "O2": 7
+      },
+      "particularites": [
+       "Toutes les dix secondes, le monde frappe un coup."
+      ],
+      "catastrophes": [
+       "Au coup, tout ce qui est posé saute. Sur l'os, on tombe ; sur la membrane, on vole."
+      ],
+      "conseil": "Sautez de membrane en membrane, en mesure : c'est le seul chemin vers les plateaux.",
+      "ressources": [
+       "Membrane"
+      ]
+     }
     }
    ]
   },
@@ -744,7 +846,29 @@
      "gravite_g_estimee": 0.9,
      "teq_K": 260,
      "note": "Super-Terre dans la zone habitable.",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 1.35,
+      "t": 12,
+      "atm": {
+       "N2": 88,
+       "CO2": 7
+      },
+      "particularites": [
+       "L'eau brille d'un bleu magnifique. C'est la couleur du rayonnement qui la traverse."
+      ],
+      "catastrophes": [
+       "La dose monte près de l'uranite et ne redescend que lentement."
+      ],
+      "conseil": "Quatre blocs de distance suffisent. Le plomb natif, tenu en main ou posé entre vous et la source, protège.",
+      "ressources": [
+       "Uranite bleue"
+      ]
+     }
     }
    ]
   },
@@ -785,25 +909,23 @@
       "g": 1.01,
       "t": 8,
       "atm": {
-       "N2": 85,
+       "N2": 80,
        "CO2": 4,
        "O2": 6
       },
-      "respirable": "Non (masque enrichi en O₂ suffisant à l'effort léger — hypothèse de jeu)",
+      "respirable": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
       "zone_habitable": "Oui",
       "jour": "Rotation synchrone ; année de 5 jours.",
       "particularites": [
-       "Un des indices de similarité terrestre les plus hauts",
-       "Naine ultra-froide : lumière quasi infrarouge"
+       "Un seul champignon couvre la planète. Il sait où vous marchez, et il peut vous porter."
       ],
       "catastrophes": [
-       "Éruptions de l'étoile",
-       "Gel brutal hors terminateur"
+       "Les vesses-de-loup éclatent au contact et vous lancent dans un nuage de spores."
       ],
       "ressources": [
-       "Eau",
-       "Fer"
-      ]
+       "Nœud mycélien"
+      ],
+      "conseil": "Accroupissez-vous sur un nœud rose : le réseau vous dépose au nœud suivant, dans la direction de votre regard."
      }
     },
     {
@@ -881,7 +1003,30 @@
      "gravite_g_estimee": 0.88,
      "teq_K": 280,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 1.6,
+      "t": 18,
+      "atm": {
+       "N2": 90,
+       "CO2": 5,
+       "O2": 8
+      },
+      "particularites": [
+       "Le vent passe toujours aux mêmes heures. La roche a pris sa forme, l'herbe aussi."
+      ],
+      "catastrophes": [
+       "Une rafale emporte un homme debout par-dessus la corniche."
+      ],
+      "conseil": "Quand les orgues chantent, vous avez quatre secondes : accroupi sur une racine-ancre, ou derrière un mur.",
+      "ressources": [
+       "Orgue de pierre"
+      ]
+     }
     },
     {
      "id": "wolf_1061_d",
@@ -1136,28 +1281,25 @@
      "rethium": false,
      "fiche": {
       "lore": "",
-      "g": 2.15,
-      "t": 60,
+      "g": 1.6,
+      "t": 70,
       "atm": {
-       "N2": 300,
-       "CO2": 120,
-       "H2O": 20
+       "CO2": 40,
+       "N2": 60
       },
       "respirable": "Non",
       "zone_habitable": "Bord chaud",
       "jour": "Rotation synchrone : désert brûlant côté jour, glace côté nuit.",
       "particularites": [
-       "Gravité double : chutes dangereuses, équipements lourds",
-       "Effet de serre marqué"
+       "Une plaine de sel poli. Quand la lumière tombe d'aplomb, chaque pierre devient un four."
       ],
       "catastrophes": [
-       "Tempêtes de vapeur au terminateur",
-       "Glissements de terrain"
+       "Pendant l'éclat, qui voit le ciel sans baisser les yeux est aveuglé, puis brûlé."
       ],
       "ressources": [
-       "Sels minéraux",
-       "Eau sur la face nuit"
-      ]
+       "Miroir de sel"
+      ],
+      "conseil": "Comptez les secondes avant l'éclat ; mettez-vous sous un toit, ou accroupi, le regard au sol."
      }
     }
    ]
@@ -1270,7 +1412,30 @@
      "gravite_g_estimee": 0.88,
      "teq_K": 277,
      "note": "Zone habitable.",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 1.0,
+      "t": 4,
+      "atm": {
+       "N2": 70,
+       "CO2": 6,
+       "O2": 9
+      },
+      "particularites": [
+       "Trois soleils tirent la planète dans tous les sens. Votre poids suit."
+      ],
+      "catastrophes": [
+       "À marée basse on saute par-dessus les arches ; à marée haute, une chute de trois blocs casse une jambe."
+      ],
+      "conseil": "Regardez la jauge avant de sauter. La pierre de lest garde un poids normal à qui s'y tient.",
+      "ressources": [
+       "Pierre de lest"
+      ]
+     }
     }
    ]
   },
@@ -1507,17 +1672,15 @@
       "zone_habitable": "Non (trop chaud)",
       "jour": "Rotation synchrone ; année de 36 heures.",
       "particularites": [
-       "Atmosphère mince ou absente (mesures JWST 2023)",
-       "Face jour brûlante, roches en fusion par endroits"
+       "Une peau de roche d'un bloc d'épaisseur posée sur la lave."
       ],
       "catastrophes": [
-       "Volcanisme de marée",
-       "Rayonnement de l'étoile à courte distance"
+       "La croûte cède une seconde après votre passage."
       ],
       "ressources": [
-       "Métaux lourds en surface",
-       "Soufre"
-      ]
+       "Soufre en fleur"
+      ],
+      "conseil": "Accroupi, vous ne pesez rien : elle tient. Debout, ne vous arrêtez jamais."
      }
     },
     {
@@ -1574,17 +1737,15 @@
       "zone_habitable": "Oui",
       "jour": "Rotation synchrone ; année de 6 jours terrestres.",
       "particularites": [
-       "Océan possible sous une banquise côté nuit",
-       "Lumière rouge sombre : plantes noires ou pourpres"
+       "La cendre tombe sans arrêt. Toutes les douze minutes, pendant une minute et demie, elle fleurit."
       ],
       "catastrophes": [
-       "Éruptions de TRAPPIST-1",
-       "Séismes de marée (planètes voisines très proches)"
+       "Entre deux minuits, les tempêtes de cendre ramènent la vue à quelques pas."
       ],
       "ressources": [
-       "Glace d'eau",
-       "Fer"
-      ]
+       "Rose de verre"
+      ],
+      "conseil": "À minuit, cueillez les roses de verre : au dernier coup, elles se brisent toutes."
      }
     },
     {
@@ -1626,17 +1787,15 @@
       "zone_habitable": "Bord externe",
       "jour": "Rotation synchrone.",
       "particularites": [
-       "Surface glacée, densité faible : jusqu'à 20 % d'eau en masse",
-       "Les autres planètes TRAPPIST visibles plus grosses que la Lune"
+       "L'océan est sous vos pieds, et il respire par des évents."
       ],
       "catastrophes": [
-       "Geysers de glace",
-       "Effondrements de crevasses"
+       "Un geyser vous projette à vingt blocs ; sans combinaison, l'eau gèle sur vous."
       ],
       "ressources": [
-       "Glace en quantité",
-       "Gaz carbonique"
-      ]
+       "Glace ancienne"
+      ],
+      "conseil": "Montez sur un évent quand il siffle : c'est l'ascenseur vers les plateaux."
      }
     },
     {
@@ -1686,7 +1845,29 @@
      "gravite_g": 2.26,
      "teq_K": 2000,
      "note": "Monde de lave, atmosphère secondaire possible.",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Hors de la zone habitable",
+      "jour": "",
+      "g": 2.2,
+      "t": 120,
+      "atm": {
+       "CO": 40,
+       "N2": 20
+      },
+      "particularites": [
+       "Une planète en charbon sous un orage permanent. Vous voyez où cela mène."
+      ],
+      "catastrophes": [
+       "La foudre tombe toutes les trente secondes, sur le point le plus haut."
+      ],
+      "conseil": "Plantez une pointe de graphite et éloignez-vous : là où l'éclair frappe, le charbon devient diamant.",
+      "ressources": [
+       "Fulgurite de diamant"
+      ]
+     }
     },
     {
      "id": "cancri_55_b",
@@ -1980,7 +2161,29 @@
      "gravite_g": 1.09,
      "teq_K": 550,
      "note": "Mini-Neptune à brume épaisse.",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Hors de la zone habitable",
+      "jour": "",
+      "g": 0.9,
+      "t": 90,
+      "atm": {
+       "H2O": 280,
+       "N2": 20
+      },
+      "particularites": [
+       "Une étuve sans horizon : on y voit à dix pas."
+      ],
+      "catastrophes": [
+       "On se perd avant de se fatiguer, et ce qui vit ici vous entend."
+      ],
+      "conseil": "Accroupissez-vous d'un coup : votre sonar dessine ce qui vit alentour. Les pierres d'écho portent quatre fois plus loin.",
+      "ressources": [
+       "Pierre d'écho"
+      ]
+     }
     }
    ]
   },
@@ -2043,17 +2246,15 @@
       "zone_habitable": "Oui",
       "jour": "Rotation synchrone probable : « œil » d'océan liquide sous l'étoile, glace ailleurs.",
       "particularites": [
-       "Monde-océan possible (densité faible, 2024)",
-       "Étoile très calme : rayonnement modéré"
+       "Un océan sans fond autour de quelques bancs de nacre. L'air y est rare, sauf au-dessus des évents."
       ],
       "catastrophes": [
-       "Tempêtes océaniques permanentes au point substellaire",
-       "Banquise instable"
+       "Plus on plonge, plus l'eau serre ; seule la combinaison EVA tient au fond."
       ],
       "ressources": [
-       "Eau liquide abondante",
-       "Sel"
-      ]
+       "Corail-tour"
+      ],
+      "conseil": "Un évent d'oxygène remplit vos réserves : reliez-les comme des pierres de gué."
      }
     }
    ]
@@ -2264,17 +2465,15 @@
       "zone_habitable": "Oui",
       "jour": "Rotation synchrone ; année de 37 jours.",
       "particularites": [
-       "Taille terrestre, étoile calme",
-       "Lumière rouge, ciel sombre en plein jour"
+       "Sous une lumière rouge, les plantes ont appris à manger ce qui bouge."
       ],
       "catastrophes": [
-       "Rares éruptions stellaires",
-       "Tempêtes de terminateur"
+       "Une gueule refermée serre plus fort chaque fois que vous vous débattez."
       ],
       "ressources": [
-       "Eau probable",
-       "Silicates"
-      ]
+       "Gueule végétale"
+      ],
+      "conseil": "Immobile et accroupi, elle vous relâche. Un équipier peut aussi la frapper."
      }
     }
    ]
@@ -2339,18 +2538,15 @@
       "zone_habitable": "Oui",
       "jour": "Rotation synchrone probable.",
       "particularites": [
-       "Monde « hycéen » possible : océan global sous hydrogène",
-       "Pas de sol rocheux accessible en surface (hypothèse de jeu : îles de glace)"
+       "Huit atmosphères d'hydrogène. Il ne manque qu'une étincelle."
       ],
       "catastrophes": [
-       "Houles géantes",
-       "Remontées de gaz"
+       "Un coup de feu, une torche, un joueur en flammes, et l'air s'embrase autour de vous."
       ],
       "ressources": [
-       "Méthane",
-       "Eau",
-       "Hydrogène"
-      ]
+       "Poche d'hydrogène"
+      ],
+      "conseil": "Rangez les torches et les armes. Les poches d'hydrogène se cassent à la main, doucement."
      }
     }
    ]
@@ -2467,7 +2663,7 @@
      "fiche": {
       "lore": "Planète contestée : sur place, une géante chaude bien réelle.",
       "g": 2.4,
-      "t": 1000,
+      "t": 180,
       "atm": {
        "H2": 900,
        "He": 300,
@@ -2477,17 +2673,15 @@
       "zone_habitable": "Non",
       "jour": "Trois soleils : jamais de vraie nuit.",
       "particularites": [
-       "Jupiter chaud : on ne s'y pose pas, on y plonge en sonde",
-       "Ciel à trois soleils"
+       "Trois soleils, pas de sol, et des nuages assez denses pour marcher dessus."
       ],
       "catastrophes": [
-       "Vents supersoniques",
-       "Pluies de silicates"
+       "La pluie de verre traverse les combinaisons de qui reste à découvert."
       ],
       "ressources": [
-       "Hélium-3 (écopage)",
-       "Hydrogène"
-      ]
+       "Éclats plantés"
+      ],
+      "conseil": "Un plafond d'un bloc suffit. Après l'averse, ramassez les éclats plantés."
      }
     }
    ]
@@ -2607,7 +2801,30 @@
      "gravite_g_estimee": 1.07,
      "teq_K": 234,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 1.05,
+      "t": 26,
+      "atm": {
+       "N2": 76,
+       "CO2": 11,
+       "O2": 5
+      },
+      "particularites": [
+       "La planète est creuse, et chaque alvéole est habitée."
+      ],
+      "catastrophes": [
+       "Casser la cire donne l'alarme : l'essaim arrive en dix secondes."
+      ],
+      "conseil": "Frottez-vous à une fleur-phéromone : pendant une minute, vous êtes de la famille.",
+      "ressources": [
+       "Miel noir"
+      ]
+     }
     }
    ]
   },
@@ -2698,7 +2915,30 @@
      "gravite_g_estimee": 1.1,
      "teq_K": 188,
      "note": "Première planète de taille terrestre en zone habitable (2014).",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 1.2,
+      "t": -4,
+      "atm": {
+       "N2": 78,
+       "CO2": 9,
+       "O2": 4
+      },
+      "particularites": [
+       "Quelqu'un a construit ici, il y a très longtemps, et a laissé des questions."
+      ],
+      "catastrophes": [
+       "Une réponse fausse referme la stèle et réveille ses gardiens."
+      ],
+      "conseil": "Regardez la stèle s'allumer, puis touchez ses faces dans le même ordre. Quatre manches ouvrent la cache.",
+      "ressources": [
+       "Monolithe"
+      ]
+     }
     }
    ]
   },
@@ -2733,7 +2973,30 @@
      "gravite_g_estimee": 2.06,
      "teq_K": 262,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 1.5,
+      "t": 38,
+      "atm": {
+       "N2": 80,
+       "CO2": 6,
+       "O2": 10
+      },
+      "particularites": [
+       "Une mer, avec des vagues et des rivages, mais c'est du sable."
+      ],
+      "catastrophes": [
+       "Qui s'arrête s'enfonce."
+      ],
+      "conseil": "Courez d'une roche-île à l'autre. Pris au piège, sautez sans cesse, ou lancez un câble.",
+      "ressources": [
+       "Roche-île"
+      ]
+     }
     }
    ]
   },
@@ -2810,7 +3073,30 @@
      "gravite_g_estimee": 1.74,
      "teq_K": 270,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 1.4,
+      "t": 16,
+      "atm": {
+       "N2": 95,
+       "CO2": 8,
+       "O2": 6
+      },
+      "particularites": [
+       "Rien n'est attaché au fond. Le pays entier dérive."
+      ],
+      "catastrophes": [
+       "Un tapis porte trois secondes, puis coule avec vous."
+      ],
+      "conseil": "Ne vous arrêtez que sur les nénuphars durs et les îles de tourbe.",
+      "ressources": [
+       "Nénuphar dur"
+      ]
+     }
     },
     {
      "id": "kepler_62_f",
@@ -2824,7 +3110,29 @@
      "gravite_g_estimee": 1.41,
      "teq_K": 208,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 1.15,
+      "t": -25,
+      "atm": {
+       "N2": 70,
+       "CO2": 10
+      },
+      "particularites": [
+       "Le temps bégaie. Ce que vous venez de faire risque d'être à refaire."
+      ],
+      "catastrophes": [
+       "Toutes les deux minutes, la boucle vous ramène dix secondes en arrière, où que vous soyez."
+      ],
+      "conseil": "Une ancre chronale vous garde dans le présent. Un cristal chronal, touché, vous rend aussi la santé d'il y a quinze secondes.",
+      "ressources": [
+       "Cristal chronal"
+      ]
+     }
     }
    ]
   },
@@ -2862,28 +3170,26 @@
      "rethium": false,
      "fiche": {
       "lore": "",
-      "g": 1.3,
-      "t": -2,
+      "g": 1.35,
+      "t": 6,
       "atm": {
-       "N2": 110,
-       "O2": 8,
-       "CO2": 1.5
+       "N2": 82,
+       "O2": 14,
+       "CO2": 2
       },
-      "respirable": "Non (O₂ partiel insuffisant)",
+      "respirable": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
       "zone_habitable": "Oui",
       "jour": "Rotation libre probable : jours et nuits.",
       "particularites": [
-       "Super-Terre : gravité forte, endurance réduite",
-       "Lumière orangée d'une naine K"
+       "L'herbe monte plus haut que les mâts du vaisseau, et des bêtes de six tonnes la broutent."
       ],
       "catastrophes": [
-       "Tempêtes de glace",
-       "Coulées de boue au dégel"
+       "Un coup de feu ou une course trop près d'eux, et tout le troupeau charge."
       ],
       "ressources": [
-       "Eau",
-       "Métaux"
-      ]
+       "Tige géante"
+      ],
+      "conseil": "Approchez au pas. À l'arrêt, ils vous oublient, et se laissent photographier."
      }
     }
    ]
@@ -2919,7 +3225,29 @@
      "gravite_g": 1.03,
      "teq_K": 2580,
      "note": "Dévorée par son étoile, en forme d'œuf.",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Hors de la zone habitable",
+      "jour": "",
+      "g": 0.9,
+      "t": 140,
+      "atm": {
+       "H2": 60,
+       "CO": 8
+      },
+      "particularites": [
+       "L'étoile mange la planète. De temps en temps, elle prend une bouchée."
+      ],
+      "catastrophes": [
+       "Pendant l'arrachement, il n'y a plus de poids et tout monte vers le ciel."
+      ],
+      "conseil": "Accrochez-vous à un crampon naturel, ou à un câble SAFELINE, avant la fin du compte à rebours.",
+      "ressources": [
+       "Crampon naturel"
+      ]
+     }
     }
    ]
   },
@@ -2954,7 +3282,30 @@
      "gravite_g_estimee": 1.88,
      "teq_K": 265,
      "note": "Année de 385 jours autour d'une étoile type Soleil.",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 1.6,
+      "t": 9,
+      "atm": {
+       "N2": 80,
+       "CO2": 5,
+       "O2": 12
+      },
+      "particularites": [
+       "Les boussoles tournent, et les collines ont faim de fer."
+      ],
+      "catastrophes": [
+       "Le fer que vous portez vous traîne vers la magnétite, et la carte ne marche plus."
+      ],
+      "conseil": "Laissez armures et outils en fer à la navette. Le cuivre, l'or et les combinaisons ne craignent rien.",
+      "ressources": [
+       "Magnétite"
+      ]
+     }
     }
    ]
   }
@@ -2962,7 +3313,7 @@
  "totaux": {
   "systemes": 45,
   "planetes": 120,
-  "fiches_detaillees": 13,
-  "envahies_rethium": 107
+  "fiches_detaillees": 30,
+  "envahies_rethium": 90
  }
 }

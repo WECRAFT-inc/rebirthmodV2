@@ -6,6 +6,7 @@
    ===================================================================== */
 
 import NAV_JSON from "./nav-default.json";
+import MALADIES_JSON from "./maladies.json";
 
 export const PROTOCOL_VERSION = 1;
 export const EJECT_COUNTDOWN_MS = 15000;
@@ -206,22 +207,12 @@ export function termPages(state, term) {
 
 /* Maladies par défaut (l'admin les modifie dans la page « Maladies »). */
 export const SYMPTOMS = { toux: "Toux", fievre: "Fièvre", fatigue: "Fatigue", faiblesse: "Faiblesse musculaire", nausee: "Nausées", vertiges: "Vertiges",
-  hemorragie: "Hémorragies", douleur: "Douleurs", hallucinations: "Hallucinations", dyspnee: "Essoufflement", eruption: "Éruption cutanée", mort: "Défaillance (mortelle au terme du stade)" };
-export const diseasesDefault = () => ({
-  fievre_kepler: { name: "Fièvre de Kepler", pathogen: "virus", morphology: "Virions icosaédriques de 80 nm, inclusions dans les globules blancs.",
-    description: "Transmise par les morsures et griffures de la faune de Kepler-442b.", planets: ["kepler_442b"], wound: 0.25, air: 0, contact: 0.6, lethal: false, cure: 240,
-    stages: [{ name: "Incubation", duration: 900, symptoms: [], contagion: 0 }, { name: "Phase fébrile", duration: 1200, symptoms: ["fievre", "fatigue"], contagion: 0.04 },
-      { name: "Phase aiguë", duration: 1500, symptoms: ["fievre", "nausee", "vertiges", "faiblesse"], contagion: 0.08 }, { name: "Convalescence", duration: 900, symptoms: ["fatigue"], contagion: 0 }] },
-  toux_grise: { name: "Toux grise de Trappist", pathogen: "champignon", morphology: "Spores grises septées, filaments ramifiés dans les sécrétions bronchiques.",
-    description: "Spores en suspension dans l'air de Trappist-1e : à ne respirer qu'avec un casque.", planets: ["trappist_1e"], wound: 0.05, air: 0.06, contact: 1, lethal: true, cure: 420,
-    stages: [{ name: "Colonisation", duration: 1200, symptoms: [], contagion: 0 }, { name: "Toux sèche", duration: 1800, symptoms: ["toux"], contagion: 0.06 },
-      { name: "Atteinte pulmonaire", duration: 2400, symptoms: ["toux", "dyspnee", "fatigue", "fievre"], contagion: 0.12 },
-      { name: "Détresse respiratoire", duration: 1200, symptoms: ["toux", "dyspnee", "hemorragie", "faiblesse", "vertiges"], contagion: 0.15 },
-      { name: "Défaillance", duration: 300, symptoms: ["dyspnee", "hallucinations", "mort"], contagion: 0.1 }] }
-});
+  hemorragie: "Hémorragies", douleur: "Douleurs", hallucinations: "Hallucinations", dyspnee: "Essoufflement", eruption: "Éruption cutanée",
+  frissons: "Frissons", somnolence: "Somnolence", crampes: "Crampes", acouphenes: "Bourdonnements d’oreille", luminescence: "Peau luminescente", rouille: "Peau qui se métallise", euphorie: "Euphorie", cecite: "Vue voilée", faim: "Faim insatiable", mort: "Défaillance (mortelle au terme du stade)" };
+export const diseasesDefault = () => JSON.parse(JSON.stringify(MALADIES_JSON));
 function cleanDisease(d) {
   const num = (v, a, b, def) => { v = +v; return isNaN(v) ? def : Math.max(a, Math.min(b, v)); };
-  const out = { name: clean(d.name, 60) || "Maladie", pathogen: ["virus", "bactérie", "champignon", "parasite", "prion"].includes(d.pathogen) ? d.pathogen : "virus",
+  const out = { name: clean(d.name, 60) || "Maladie", bord: clean(d.bord || "", 20), pathogen: ["virus", "bactérie", "champignon", "parasite", "prion", "nanite"].includes(d.pathogen) ? d.pathogen : "virus",
     morphology: clean(d.morphology || "", 200), description: clean(d.description || "", 300),
     planets: (Array.isArray(d.planets) ? d.planets : []).map(x => clean(String(x), 40)).filter(Boolean).slice(0, 20),
     wound: num(d.wound, 0, 1, 0.1), air: num(d.air, 0, 1, 0.02), contact: num(d.contact, 0, 2, 1), lethal: !!d.lethal, cure: num(d.cure, 20, 36000, 300) | 0,
@@ -237,6 +228,7 @@ export function netState(state) {
   if (!state.thermal) state.thermal = {};
   if (!state.airlocks) state.airlocks = { cfg: {}, list: [] };
   if (!state.diseases) state.diseases = diseasesDefault();
+  if (!state.dzv) { state.diseases = { ...diseasesDefault(), ...state.diseases }; state.dzv = 2; }   // maladies intégrées ajoutées le 24/12/2026
   return state;
 }
 export const defaultPerms = () => Object.fromEntries(Object.entries(ACTIONS).map(([k, v]) => [k, v[1]]));
@@ -334,6 +326,12 @@ export function navMigrate(state) {
   const J = state.nav && state.nav.catalog && state.nav.catalog.jump;
   if (J && J.baseSeconds === 30 && J.secondsPerLy === 6) Object.assign(J, { baseSeconds: 300, secondsPerLy: 120, maxSeconds: 3600 });
   if (J && !J.maxSeconds) J.maxSeconds = 3600;
+}
+/* Version 5 du catalogue : trente planètes ont leur propre sol. On reprend ces fiches sans toucher aux systèmes ajoutés ni aux règles. */
+export function navAdopt(cat) {
+  const by = {}; for (const s of NAV_JSON.systems) for (const p of s.planets) if (p.env && p.dimension !== RETHIUM_DIM) by[p.id] = p;
+  for (const s of cat.systems || []) for (const p of s.planets || []) { const d = by[p.id]; if (d) for (const k of ["dimension", "rethium", "env", "atmosphere", "style", "info"]) p[k] = clone(d[k]); }
+  cat.version = NAV_JSON.version; return cat;
 }
 export function navSystem(cat, id) { return (cat.systems || []).find(s => s.id === id) || null; }
 export function navDistance(a, b) { return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : Infinity; }

@@ -6,7 +6,9 @@ import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const nav = readFileSync(join(root, "shared/nav-default.json"), "utf8");
+const maladies = readFileSync(join(root, "shared/maladies.json"), "utf8");
 const core = readFileSync(join(root, "shared/core.js"), "utf8")
+  .replace(/^import MALADIES_JSON from "\.\/maladies\.json";$/m, () => "const MALADIES_JSON = " + JSON.stringify(JSON.parse(maladies)) + ";")
   .replace(/^import NAV_JSON from "\.\/nav-default\.json";$/m, () => "const NAV_JSON = " + JSON.stringify(JSON.parse(nav)) + ";");
 const names = [...core.matchAll(/^export\s+(?:const|function|let)\s+(\w+)/gm)].map(m => m[1]);
 const inlined = `const MC = (() => {\n${core.replace(/^export\s+/gm, "")}\nreturn { ${names.join(", ")} };\n})();`;

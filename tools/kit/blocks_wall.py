@@ -13,7 +13,7 @@ def arc_(cx, cy, z, r, a0, a1, n=6): return [(cx + math.cos(math.radians(a0 + (a
 @reg(**W)
 def camera(m):
     plate(m, (-3, 5), (3, 11.4), "char"); m.cyl(0, 8.6, -6.6, 1.5, 1.6, "steel", "z", 10); m.sweep([(0, 8.6, -6), (0, 9, -4), (0, 9.4, -2.6)], .8, "iron", 8); m.ball(0, 9.4, -2.4, 1.25, "steel", 10, 5)
-    with m.at(0, 7.6, 0, rx=7):
+    with m.group("", (0, 9.4, -2.4), "y", 1026), m.at(0, 7.6, 0, rx=7):
         m.cbox((-2.8, -1.9, -3.4), (2.8, 1.9, 3.2), "white", .9, .9, axis="z"); m.cbox((-3.3, 1.7, -3.8), (3.3, 2.5, 5), "white_p", .5, .4); m.box((-2.85, -.4, -2.6), (2.85, .2, 2.4), "teal")
         m.cyl(0, 0, 3.6, 1.75, 1.2, "char", "z", 12); m.cyl(0, 0, 4.5, 1.45, .8, "dark", "z", 12); m.dome(0, 0, 4.6, 1.15, "led_blue", "z", 10, 2, .5, glow=1); m.radial(6, lambda i: None); [m.c(math.cos(t) * 2.0, math.sin(t) * 1.45, 3.35, .5, .5, .4, "led_red", glow=True) for t in (.6, 2.54, 3.74, 5.68)]
         lamp(m, 2, 1.1, 3.3, "red", .3); m.cable([(1, -1.4, -3.4), (1.4, -2.6, -5), (1.2, 0, -7.4)], .3, "char")
@@ -36,9 +36,15 @@ def ship_light(m):
     for y in (4.6, 11.4): m.cbox((-5.2, y - 1.9, -6), (5.2, y + 1.9, -5.5), "dark", .8, axis="z"); m.cyl(0, y, -5.2, 1.35, 9.2, "lamp", "x", 10, glow=1); [m.cbox((x - .35, y - 1.8, -6), (x + .35, y + 1.8, -3.6), "steel", .3) for x in (-4.9, 0, 4.9)]
     m.box((-5.4, 7.7, -5.95), (5.4, 8.3, -5.75), "teal"); [m.cyl(x, y, -5.8, .5, .5, "steel", "z", 6) for x in (-5.4, 5.4) for y in (2.4, 13.6)]
 
+def voyant(m, on):
+    with m.group("", (0, 8, -5.2), "z", 0, 0, .22 if on else .05): m.dome(0, 8, -5.2, 1.6, "led_red" if on else "black", "z", 12, 3, .8, glow=on)
+def membrane_(m):
+    with m.group("", (0, 5.6, -4), "z", 0, 0, .10): m.dome(0, 5.6, -3.9, 1.3, "teal", "z", 10, 3, .6); m.torus(0, 5.6, -3.85, 2, .2, "steel", "z", 14, 5)
+def bobine(m, x, w, bob):
+    with m.group("", (x, 9.4, -3), "y", 0, bob): m.torus(x, 9.4, -3, 2.3, .24, "led_" + w, n=16, m=5, glow=1)
 def fdet(m, on):
     g = "red" if on else "green"; m.cyl(0, 8, -7.6, 4.2, .8, "char", "z", 16); m.cyl(0, 8, -6.9, 3.8, .8, "white", "z", 16)
-    m.cyl(0, 8, -6.2, 3.2, .8, "fins", "z", 16); m.cyl(0, 8, -5.5, 3.0, .7, "white", "z", 16); m.dome(0, 8, -5.2, 1.6, "led_red" if on else "black", "z", 12, 3, .8, glow=on); m.torus(0, 8, -5.15, 1.9, .22, "led_" + g, "z", 16, 5, glow=1)
+    m.cyl(0, 8, -6.2, 3.2, .8, "fins", "z", 16); m.cyl(0, 8, -5.5, 3.0, .7, "white", "z", 16); voyant(m, on); m.torus(0, 8, -5.15, 1.9, .22, "led_" + g, "z", 16, 5, glow=1)
     for i in range(3): t = math.radians(90 + i * 120); m.cbox((math.cos(t) * 2.6 - .4, 8 + math.sin(t) * 2.6 - .4, -6.4), (math.cos(t) * 2.6 + .4, 8 + math.sin(t) * 2.6 + .4, -4.6), "red", .2)
 def fsup(m, on):
     m.cyl(0, 8, -7.6, 4.4, .8, "char", "z", 14); m.cyl(0, 8, -6.8, 3.4, .9, "red", "z", 14); m.cyl(0, 8, -5, 1.6, 3, "steel", "z", 10); m.cyl(0, 8, -4.6, 2.1, .7, "red", "z", 10); m.cyl(0, 8, -3, 1.1, 1.4, "iron", "z", 8)
@@ -49,7 +55,7 @@ for n_, f_ in (("fire_detector", fdet), ("fire_suppressor", fsup)): REG[n_] = ((
 @reg(**W)
 def speaker(m):
     plate(m, (-5.8, 1), (5.8, 15), "char", th=.7); m.cbox((-5.2, 1.6, -7.4), (5.2, 14.4, -4.4), "white_p", 1.3, axis="z"); m.box((-5.25, 9.6, -6.8), (5.25, 10.2, -5.2), "teal")
-    m.cyl(0, 5.6, -4.3, 3.5, .7, "char", "z", 16); m.cyl(0, 5.6, -4.1, 3.0, .5, "mesh", "z", 16, cap="mesh"); m.torus(0, 5.6, -3.95, 3.2, .28, "steel", "z", 18, 6); m.dome(0, 5.6, -3.9, 1.1, "teal", "z", 10, 3, .6)
+    m.cyl(0, 5.6, -4.3, 3.5, .7, "char", "z", 16); m.cyl(0, 5.6, -4.1, 3.0, .5, "mesh", "z", 16, cap="mesh"); m.torus(0, 5.6, -3.95, 3.2, .28, "steel", "z", 18, 6); membrane_(m)
     m.cyl(0, 12, -4.2, 1.7, .6, "char", "z", 12, cap="mesh"); m.torus(0, 12, -3.95, 1.6, .22, "steel", "z", 14, 5); lamp(m, 3.8, 12.8, -4.3, "green", .35); [m.box((-4.6, 11.4 + i * .8, -4.45), (-2.6, 11.8 + i * .8, -4.3), "dark") for i in range(3)]
 
 @reg(**W)
@@ -83,16 +89,18 @@ for n_ in range(3):
 @reg(**W)
 def fe_converter(m):
     plate(m, (-7, 0), (7, 15.6), "char", th=.9); m.cbox((-6.4, .6, -7.3), (6.4, 15, -4), "white_p", 1.3, axis="z")
-    for x, c, w in ((-3.4, "coil", "amber"), (3.4, "coil_b", "cyan")): m.cyl(x, 9.4, -3, 2.1, 5.2, c, n=14); m.cyl(x, 12.4, -3, 2.4, .9, "steel", n=14); m.cyl(x, 6.4, -3, 2.4, .9, "steel", n=14); m.torus(x, 9.4, -3, 2.25, .22, "led_" + w, n=16, m=5, glow=1); m.cyl(x, 13.6, -3, .7, 1.8, "copper", n=8); m.cyl(x, 14.8, -3, 1, .7, "orange" if w == "amber" else "blue", n=8)
+    for x, c, w in ((-3.4, "coil", "amber"), (3.4, "coil_b", "cyan")): m.cyl(x, 9.4, -3, 2.1, 5.2, c, n=14); m.cyl(x, 12.4, -3, 2.4, .9, "steel", n=14); m.cyl(x, 6.4, -3, 2.4, .9, "steel", n=14); bobine(m, x, w, 1.9 if x < 0 else -1.9); m.cyl(x, 13.6, -3, .7, 1.8, "copper", n=8); m.cyl(x, 14.8, -3, 1, .7, "orange" if w == "amber" else "blue", n=8)
     m.sweep(m.path([(-3.4, 15, -3), (-1.6, 16.4, -3), (1.6, 16.4, -3), (3.4, 15, -3)], .9), .4, "copper", 6); m.cbox((-1.1, 6.6, -4.2), (1.1, 12, -2.4), "fins", .2); m.cbox((-5.6, 1.2, -4.4), (5.6, 5.2, -2.8), "char", .7, axis="z"); m.face(((-4.9, 1.8, -2.75), (-.6, 1.8, -2.75), (-.6, 4.6, -2.75), (-4.9, 4.6, -2.75)), "w_feS", 1, stretch=True); dec(m, 2.6, 3.9, -2.74, 4.6, 1, "w_fe"); [lamp(m, 1 + i * 1.5, 2.4, -2.8, g, .35) for i, g in enumerate(("amber", "green", "cyan"))]
     m.sweep([(6.4, 4, -6), (8, 4, -6)], .9, "steel", 8); m.sweep([(-6.4, 4, -6), (-8, 4, -6)], .9, "copper", 8)
 
+def turbine(m, x, on):
+    with m.group("", (x, 6.8, -3.7), "z", 3 if x < 0 else -3): m.cyl(x, 6.8, -3.7, .8, .6, "cyan" if on else "steel", "z", 8); [pale(m, x, 6.8, -3.7, 2.7, a, "steel", "z", .8) for a in range(0, 360, 60)]
 def clim(m, hot, on):
     c, g = ("orange", "orange") if hot else ("cyan", "cyan"); m.cbox((-7.5, 0, -8), (7.5, 1.4, -2.8), "char", .7); m.cbox((-7.3, 1.2, -8), (7.3, 15, -4.4), "white_p", 1.4, axis="z"); m.box((-7.35, 12.6, -7.6), (7.35, 13.2, -5), c)
     if hot:   # radiateur à ailettes et résistances incandescentes
         m.cbox((-6.2, 2, -4.6), (6.2, 11.6, -4), "dark", .6, axis="z"); [m.sweep(m.path([(-5.2, 3.2 + i * 2.5, -3.5), (5.2, 3.2 + i * 2.5, -3.5)], 2.6), .55, "led_orange" if on else "iron", 7, glow=1 if on else 0) for i in range(4)]; [m.cbox((x - .3, 2.2, -4.2), (x + .3, 11.4, -2.4), "steel", .2) for x in (-5.8, -2.9, 0, 2.9, 5.8)]
     else:     # deux turbines derrière une grille
-        for x in (-3.3, 3.3): m.cyl(x, 6.8, -4.2, 3.1, .7, "char", "z", 16); m.cyl(x, 6.8, -3.9, 2.8, .4, "fan_c" if on else "fan_w", "z", 16, cap="fan_c" if on else "fan_w"); m.torus(x, 6.8, -3.6, 2.95, .3, "led_cyan" if on else "steel", "z", 18, 6, glow=on); [m.box((x - 2.8, 6.8 + o - .1, -3.4), (x + 2.8, 6.8 + o + .1, -3.2), "steel") for o in (-1.4, 0, 1.4)]
+        for x in (-3.3, 3.3): m.cyl(x, 6.8, -4.2, 3.1, .7, "char", "z", 16); turbine(m, x, on); m.torus(x, 6.8, -3.6, 2.95, .3, "led_cyan" if on else "steel", "z", 18, 6, glow=on); [m.box((x - 2.8, 6.8 + o - .1, -3.4), (x + 2.8, 6.8 + o + .1, -3.2), "steel") for o in (-1.4, 0, 1.4)]
         m.cbox((-6.2, 1.8, -4.6), (6.2, 3.2, -3.4), "ribs_d", .3)
     dec(m, -2.8, 14, -4.35, 6.4, 1.3, "w_chaud" if hot else "w_froid"); lamp(m, 5.6, 14, -4.4, "green" if on else "red", .4); m.cyl(3.4, 14, -4.2, .8, .7, "char", "z", 10); m.box((3.25, 14, -3.9), (3.55, 14.8, -3.75), "led_" + g if on else "steel", glow=on)
     m.pipe([(6.4, 1, -6), (6.4, 0, -6)], .7, "copper" if hot else "steel")

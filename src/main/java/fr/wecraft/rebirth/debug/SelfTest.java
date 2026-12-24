@@ -196,7 +196,13 @@ public final class SelfTest {
                 checkJobs();
                 String eco = fr.wecraft.rebirth.eco.Eco.selfTest(event.getServer());
                 if (eco == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK economie"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL economie : {}", eco);
-                String zn = fr.wecraft.rebirth.zone.Protected.selfTest(event.getServer().overworld());
+                String sk = fr.wecraft.rebirth.suit.SuitKind.selfTest(event.getServer().overworld());
+                if (sk == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK combinaisons"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL combinaisons {}", sk);
+String mb = fr.wecraft.rebirth.health.MedBase.selfTest(event.getServer());
+                if (mb == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK labo"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL labo {}", mb);
+                String mo = fr.wecraft.rebirth.monde.Lois.selfTest(event.getServer().overworld());
+                if (mo == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK mondes"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL mondes {}", mo);
+                                String zn = fr.wecraft.rebirth.zone.Protected.selfTest(event.getServer().overworld());
                 if (zn == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK zones"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL zones {}", zn);
                 String par = fr.wecraft.rebirth.parcel.Parcels.selfTest(event.getServer());
                 if (par == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK colis"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL colis {}", par);

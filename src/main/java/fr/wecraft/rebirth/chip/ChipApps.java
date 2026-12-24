@@ -132,6 +132,10 @@ public final class ChipApps {
     static void summary(ServerPlayer p, String id, JsonObject o) {
         Eco.summary(p, id, o);
         SocialData d = SocialData.get(p.server);
+        JsonObject fc = new JsonObject();
+        for (Map.Entry<String, String> c : Identity.knownContacts(p).entrySet()) if (d.faces().has(c.getKey())) fc.add(c.getValue(), d.faces().get(c.getKey()));
+        if (d.faces().has(id)) fc.add(Identity.shipName(p), d.faces().get(id));
+        o.add("faces", fc);
         JsonObject last = null;
         int unread = 0;
         for (Map.Entry<String, String> c : talks(p, id).entrySet()) {
@@ -178,6 +182,7 @@ public final class ChipApps {
             case "store" -> Eco.store(p, id);
             case "msg" -> messages(p, id, o.with);
             case "feed" -> feed(p, id, o.with);
+            case "bestiaire" -> fr.wecraft.rebirth.monde.Bestiaire.get(p.server).root;
             default -> null;
         };
         if (d == null) return;
@@ -237,6 +242,7 @@ public final class ChipApps {
         boolean mod = fr.wecraft.rebirth.staff.Staff.can(p, "messages");
         JsonObject follow = d.root.getAsJsonObject("follow").has(id) ? d.follow(id) : new JsonObject(), saved = d.root.getAsJsonObject("saved").has(id) ? d.saved(id) : new JsonObject();
         int recent = 0;
+        JsonObject fc = new JsonObject();
         for (int i = f.size() - 1; i >= 0; i--) {
             JsonObject src = f.get(i).getAsJsonObject();
             String by = str(src, "by"), pid = str(src, "id");
@@ -248,11 +254,13 @@ public final class ChipApps {
             x.addProperty("nc", com.size()); x.addProperty("own", by.equals(id) || mod); x.addProperty("me", by.equals(id));
             x.addProperty("fol", follow.has(by)); x.addProperty("sav", saved.has(pid));
             x.remove("likes"); x.remove("by"); x.remove("c");
+            if (d.faces().has(by)) fc.add(str(x, "n"), d.faces().get(by));
             if (pid.equals(with)) {
                 JsonArray cs = new JsonArray();
                 for (JsonElement e : com) {
                     JsonObject c = e.getAsJsonObject().deepCopy();
                     c.addProperty("own", str(c, "by").equals(id) || by.equals(id) || mod);
+                    if (d.faces().has(str(c, "by"))) fc.add(str(c, "n"), d.faces().get(str(c, "by")));
                     c.remove("by");
                     cs.add(c);
                 }
@@ -261,6 +269,7 @@ public final class ChipApps {
             out.add(x);
         }
         o.add("posts", out);
+        o.add("faces", fc);
         JsonArray fl = new JsonArray();
         for (String k : follow.keySet()) { JsonObject x = new JsonObject(); x.addProperty("n", follow.get(k).getAsString()); fl.add(x); }
         o.add("follow", fl);
@@ -320,6 +329,17 @@ public final class ChipApps {
             case "dnd" -> { if (ChipData.bool(a, "on")) DND.add(p.getUUID()); else DND.remove(p.getUUID()); return true; }
             case "msg.send" -> { err = send(p, id, str(a, "to"), str(a, "x"), photo); if (err == null && photo != null) done = "Photo envoyée."; }
             case "feed.post" -> { err = post(p, id, str(a, "x"), photo, str(a, "s"), a.has("r") ? a.get("r").getAsInt() : 178); if (err == null) done = "Publié sur le fil."; }
+            case "face.set" -> { if (photo == null) return true; SocialData.get(s).face(id, photo); done = "Photo de profil changée."; }
+            case "face.clear" -> {   // la sienne, ou celle de l'auteur d'une publication pour un modérateur
+                SocialData d = SocialData.get(s);
+                String who = id;
+                if (a.has("id")) {
+                    int i = at(d, str(a, "id"));
+                    if (i < 0 || !fr.wecraft.rebirth.staff.Staff.can(p, "messages")) return true;
+                    who = str(d.feed().get(i).getAsJsonObject(), "by");
+                }
+                d.face(who, ""); done = "Photo de profil retirée.";
+            }
             case "parcel.take" -> err = fr.wecraft.rebirth.parcel.Parcels.take(p, id, a);
             case "msg.group", "msg.add", "msg.leave" -> { err = group(p, id, op, a); if (err == null && op.equals("msg.group")) done = "Groupe créé."; }
             case "feed.com" -> err = comment(p, id, str(a, "id"), str(a, "x"));
@@ -348,7 +368,7 @@ public final class ChipApps {
             }
             case "photo.get" -> {
                 SocialData.Photo ph = SocialData.get(s).photos.get(str(a, "id"));
-                boolean ok = ph != null && (ph.scope().equals("feed") || ph.scope().startsWith("#") && id != null && member(p, id, ph.scope()) || id != null && ph.scope().contains(id) || fr.wecraft.rebirth.staff.Staff.can(p, "messages"));
+                boolean ok = ph != null && (ph.scope().equals("feed") || ph.scope().equals("face") || ph.scope().equals("espece") || ph.scope().startsWith("#") && id != null && member(p, id, ph.scope()) || id != null && ph.scope().contains(id) || fr.wecraft.rebirth.staff.Staff.can(p, "messages"));
                 PacketDistributor.sendToPlayer(p, new ChipPayloads.Photo(str(a, "id"), ok ? ph.jpeg() : new byte[0]));
                 return true;
             }
@@ -378,6 +398,16 @@ public final class ChipApps {
         try { a = JsonParser.parseString(up.json()).getAsJsonObject(); } catch (Exception e) { return; }
         String op = str(a, "op"), scope;
         if (op.equals("feed.post")) scope = "feed";
+        else if (op.equals("face.set")) scope = "face";
+        else if (op.equals("espece")) {   // observation : l'appareil enregistre sur place, le réseau n'est pas nécessaire
+            String e = str(a, "id");
+            net.minecraft.core.BlockPos at = a.has("pos") ? net.minecraft.core.BlockPos.of(a.get("pos").getAsLong()) : null;
+            if (!fr.wecraft.rebirth.monde.Bestiaire.verifier(p, e, a.has("e") ? a.get("e").getAsInt() : -1, at)) return;
+            o.shot = now;
+            toast(p, fr.wecraft.rebirth.monde.Bestiaire.get(p.server).photo(p, e, SocialData.get(p.server).addPhoto("espece", b)), true);
+            push(p, id);
+            return;
+        }
         else if (op.equals("msg.send") && talks(p, id).containsKey(str(a, "to"))) scope = key(id, str(a, "to"));
         else return;
         String net = network(p);

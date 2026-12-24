@@ -237,7 +237,7 @@ public final class Health {
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone e) {
         BodyState old = body(e.getOriginal());
-        if (e.isWasDeath()) { BodyState fresh = new BodyState(); fresh.immune.addAll(old.immune); e.getEntity().setData(BODY, fresh); }
+        if (e.isWasDeath()) { BodyState fresh = new BodyState(); fresh.immune.addAll(old.immune); fresh.immuneVar.putAll(old.immuneVar); e.getEntity().setData(BODY, fresh); }
         else e.getEntity().setData(BODY, old);
     }
 

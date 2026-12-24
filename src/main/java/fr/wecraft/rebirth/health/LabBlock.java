@@ -32,12 +32,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Matériel de laboratoire : microscope, analyseur sanguin, synthétiseur pharmaceutique. Branchés au réseau électrique. */
+/** Matériel de laboratoire, branché au réseau électrique. Clic : écran de l'appareil (clic avec un prélèvement : il s'y place). */
 public class LabBlock extends BaseEntityBlock {
     public enum Kind {
         MICROSCOPE("Microscope", 250, 10, Block.box(3, 0, 3, 13, 14, 13)),
         ANALYZER("Analyseur sanguin", 1200, 30, Block.box(1, 0, 2, 15, 12, 14)),
-        SYNTHESIZER("Synthétiseur pharmaceutique", 2500, 60, Block.box(0, 0, 0, 16, 16, 16));
+        SYNTHESIZER("Synthétiseur pharmaceutique", 2500, 60, Block.box(0, 0, 0, 16, 16, 16)),
+        INCUBATOR("Incubateur", 900, 40, Block.box(1, 0, 1, 15, 15, 15)),
+        BENCH("Banc d'essais", 700, 12, Block.box(0, 0, 1, 16, 15, 15));
         public final String label; public final double watts; public final int seconds; final VoxelShape shape;
         Kind(String l, double w, int s, VoxelShape sh) { label = l; watts = w; seconds = s; shape = sh; }
     }
@@ -68,7 +70,7 @@ public class LabBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        if (level.getBlockEntity(pos) instanceof LabBlockEntity be && player instanceof ServerPlayer sp) be.take((ServerLevel) level, sp);
+        if (level.getBlockEntity(pos) instanceof LabBlockEntity be && player instanceof ServerPlayer sp) { if (sp.isShiftKeyDown()) be.eject(sp); else be.open(sp); }
         return InteractionResult.CONSUME;
     }
 

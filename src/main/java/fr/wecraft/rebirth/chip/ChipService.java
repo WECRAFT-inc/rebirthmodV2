@@ -43,7 +43,7 @@ public final class ChipService {
         final Set<String> seenMob = new HashSet<>();
         String gpsKind, gpsTarget, gpsLabel, gpsStatus = "";
         List<BlockPos> path = List.of();
-        long gpsAt, arrivedAt;
+        long gpsAt, arrivedAt, gpsCost;
     }
 
     static final class Call {
@@ -85,8 +85,9 @@ public final class ChipService {
     /* ------------------------------------------------------------ boucle */
     public static void onTick(ServerTickEvent.Post e) {
         MinecraftServer s = e.getServer();
-        if (++ticks % 20 != 0) return;
         long now = System.currentTimeMillis();
+        if (++ticks % 5 == 0) for (ServerPlayer p : s.getPlayerList().getPlayers()) { PS st = ST.get(p.getUUID()); if (st != null) gpsTick(p, st, now); }
+        if (ticks % 20 != 0) return;
         // appels : sonnerie, délais
         for (Iterator<Call> it = CALLS.values().iterator(); it.hasNext(); ) {
             Call c = it.next();
@@ -104,12 +105,11 @@ public final class ChipService {
                 }
             }
         }
-        // mobilisations, GPS, état
+        // mobilisations, état
         for (ServerPlayer p : s.getPlayerList().getPlayers()) {
             PS st = ps(p);
             mobAlerts(p, st);
             if (st.model != ChipData.modelVersion()) { st.model = ChipData.modelVersion(); PacketDistributor.sendToPlayer(p, new ChipPayloads.Model(ChipData.modelJson())); }
-            if (ticks % 60 == 0) gpsTick(p, st, now);
             String json = build(s, p, st).toString();
             if (!json.equals(st.last)) { st.last = json; PacketDistributor.sendToPlayer(p, new ChipPayloads.Sync(json)); }
             ChipApps.push(p, pid(p));
@@ -386,16 +386,18 @@ public final class ChipService {
         if (st.gpsKind == null) return;
         if (st.arrivedAt > 0) { if (now - st.arrivedAt > 6000) stopGps(p, st); return; }
         BlockPos at = p.blockPosition();
-        boolean need = st.path.isEmpty() || "person".equals(st.gpsKind);
-        if (!need) {
+        boolean lost = st.path.isEmpty(), refresh = now - st.gpsAt > ("person".equals(st.gpsKind) ? 2000 : 6000);   // portes ouvertes ou fermées entre-temps, contact qui bouge
+        if (!lost) {
             BlockPos last = st.path.get(st.path.size() - 1);
-            if (at.distManhattan(last) <= 2) { arrived(p, st, now); return; }
+            if (!"person".equals(st.gpsKind) && at.distManhattan(last) <= 2) { arrived(p, st, now); return; }
             double best = Double.MAX_VALUE;
             for (BlockPos b : st.path) best = Math.min(best, b.distSqr(at));
-            need = best > 12;
+            lost = best > 5;   // sorti de la bande de plus de deux blocs : nouvel itinéraire tout de suite
         }
-        if (!need || now - st.gpsAt < 1500) return;
+        // au plus quatre calculs par seconde, et moins si le calcul est long (vaisseau entier)
+        if (!lost && !refresh || now - st.gpsAt < Math.max(st.path.isEmpty() ? 1500 : 250, st.gpsCost * 15)) return;
         st.gpsAt = now;
+        long t0 = System.nanoTime();
         ChipGps.Result r;
         if ("room".equals(st.gpsKind)) r = ChipGps.toRoom(p, st.gpsTarget);
         else if ("relay".equals(st.gpsKind)) {
@@ -409,6 +411,8 @@ public final class ChipService {
             else if (t.level() != p.level()) r = new ChipGps.Result(List.of(), "Le contact n'est pas à bord.");
             else r = ChipGps.toPoint(p, t.blockPosition());
         }
+        st.gpsCost = (System.nanoTime() - t0) / 1_000_000;
+        if (!lost && r.path().isEmpty() && !st.path.isEmpty()) return;   // simple rafraîchissement sans résultat : on garde la bande
         st.path = r.path(); st.gpsStatus = r.status();
         if (r.path().size() <= 1 && r.status().startsWith("Vous")) { arrived(p, st, now); return; }
         PacketDistributor.sendToPlayer(p, new ChipPayloads.Path(st.gpsLabel == null ? "" : st.gpsLabel, st.gpsStatus, encode(p, r.path())));

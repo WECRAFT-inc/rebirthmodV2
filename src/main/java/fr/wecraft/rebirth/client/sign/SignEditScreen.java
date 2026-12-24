@@ -54,7 +54,7 @@ public class SignEditScreen extends MeridianPanel {
         int by = y + 60, bw = (w - 8) / 3;
         if (!door && !memo)
             button("Genre : " + d.kind.label, x, by, bw, Style.GHOST, () -> cycle(() -> d.kind = SignData.Kind.of((d.kind.ordinal() + 1) % 4)));
-        if (door) button("Côté : " + SignData.SIDES[d.side], x, by, bw, Style.GHOST, () -> cycle(() -> d.side = (d.side + 1) % SignData.SIDES.length));
+        if (door) button("Place : " + SignData.SIDES[d.side], x, by, bw, Style.GHOST, () -> cycle(() -> d.side = (d.side + 1) % SignData.SIDES.length));
         if (memo) button("Largeur : " + d.width, x, by, bw, Style.GHOST, () -> cycle(() -> d.width = d.width % 3 + 1));
         button("Pictogramme : " + SignData.ICONS[d.icon], x + bw + 4, by, bw, Style.GHOST, () -> cycle(() -> d.icon = (d.icon + 1) % SignData.ICONS.length));
         button("Couleurs : " + SignData.THEMES[d.theme], x + 2 * (bw + 4), by, bw, Style.GHOST, () -> cycle(() -> d.theme = (d.theme + 1) % SignData.THEMES.length));

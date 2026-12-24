@@ -113,6 +113,27 @@ public final class HoloSkin {
         m.renderToBuffer(pose, new Rays(buf.getBuffer(RenderType.eyes(rays())), inv, 1.1f, 0.27f, t * 0.09f), 15728880, OverlayTexture.NO_OVERLAY, grey(0.45f * flick));
     }
 
+    /** L'uniforme de l'ordinateur de bord, en hologramme lui aussi : bleu translucide, circuits vifs et mêmes rais que le corps. */
+    static void uniform(PoseStack pose, MultiBufferSource buf, PlayerModel<AbstractClientPlayer> m) {
+        fr.wecraft.rebirth.client.giant.GiantMesh u = UniformGear.mesh("ia_bord"); if (u == null) return;
+        Matrix4f inv = new Matrix4f(pose.last().pose()).invert(); float t = (System.currentTimeMillis() % 3_600_000L) / 1000f, flick = 0.9f + 0.1f * (float) Math.sin(t * 21) * (float) Math.sin(t * 5.3f);
+        VertexConsumer body = buf.getBuffer(RenderType.entityTranslucentCull(texture(u.texture())));
+        for (int g = 0; g < 8; g++) part(pose, body, SuitGear.limb(m, g), u, g, 0xFFFFFF);
+        VertexConsumer glow = buf.getBuffer(RenderType.eyes(texture(u.texture())));
+        for (int g = 0; g < 8; g++) part(pose, glow, SuitGear.limb(m, g), u, g, grey(0.30f * flick));
+        VertexConsumer r = new Rays(buf.getBuffer(RenderType.eyes(rays())), inv, 0.55f, 0.42f, -t * 0.16f);
+        for (int g = 0; g < 8; g++) part(pose, r, SuitGear.limb(m, g), u, g, grey(0.85f * flick));
+    }
+    /** Un seul bras (première personne). */
+    static void limb(PoseStack pose, MultiBufferSource buf, net.minecraft.client.model.geom.ModelPart arm, fr.wecraft.rebirth.client.giant.GiantMesh u, int g) {
+        part(pose, buf.getBuffer(RenderType.entityTranslucentCull(texture(u.texture()))), arm, u, g, 0xFFFFFF);
+        part(pose, buf.getBuffer(RenderType.eyes(texture(u.texture()))), arm, u, g, grey(0.35f));
+    }
+    private static void part(PoseStack pose, VertexConsumer vc, net.minecraft.client.model.geom.ModelPart p, fr.wecraft.rebirth.client.giant.GiantMesh u, int g, int tint) {
+        if (!p.visible) return;
+        pose.pushPose(); p.translateAndRotate(pose); pose.scale(1 / 16f, 1 / 16f, 1 / 16f); pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(180)); u.raw(pose.last(), vc, g, tint); pose.popPose();
+    }
+
     private static int grey(float k) { int v = Math.round(255 * Math.max(0, Math.min(1, k))); return 0xFF000000 | v << 16 | v << 8 | v; }
 
     /** Remplace le dépliage du skin par la position sur le corps : hauteur pour le défilement, tour du corps pour la largeur. */

@@ -1,0 +1,869 @@
+{
+ "grippe_quart": {
+  "name": "Grippe de quart",
+  "pathogen": "virus",
+  "morphology": "Virions ronds hérissés de pointes courtes, par paquets.",
+  "description": "Court d'un quart à l'autre dès que l'air se renouvelle mal. Bénigne, mais elle vide les postes.",
+  "planets": [],
+  "bord": "promiscuite",
+  "wound": 0.0,
+  "air": 0.0,
+  "contact": 1.0,
+  "lethal": false,
+  "cure": 180,
+  "stages": [
+   {
+    "name": "Incubation",
+    "duration": 480,
+    "symptoms": [],
+    "contagion": 0.02
+   },
+   {
+    "name": "Fièvre",
+    "duration": 900,
+    "symptoms": [
+     "fievre",
+     "toux",
+     "fatigue"
+    ],
+    "contagion": 0.07
+   },
+   {
+    "name": "Convalescence",
+    "duration": 480,
+    "symptoms": [
+     "fatigue"
+    ],
+    "contagion": 0.01
+   }
+  ]
+ },
+ "legionelle_cuves": {
+  "name": "Légionelle des cuves",
+  "pathogen": "bactérie",
+  "morphology": "Bâtonnets trapus, isolés ou par deux, dans les gouttelettes.",
+  "description": "Prospère dans l'eau tiède des réserves et voyage dans la vapeur. Elle ne passe presque pas d'une personne à l'autre.",
+  "planets": [],
+  "bord": "eau",
+  "wound": 0.0,
+  "air": 0.0,
+  "contact": 1.0,
+  "lethal": true,
+  "cure": 360,
+  "stages": [
+   {
+    "name": "Incubation",
+    "duration": 600,
+    "symptoms": [],
+    "contagion": 0
+   },
+   {
+    "name": "Toux sèche",
+    "duration": 900,
+    "symptoms": [
+     "toux",
+     "fievre"
+    ],
+    "contagion": 0
+   },
+   {
+    "name": "Pneumonie",
+    "duration": 1500,
+    "symptoms": [
+     "toux",
+     "dyspnee",
+     "fievre",
+     "faiblesse"
+    ],
+    "contagion": 0.01
+   },
+   {
+    "name": "Détresse",
+    "duration": 900,
+    "symptoms": [
+     "dyspnee",
+     "hemorragie",
+     "vertiges"
+    ],
+    "contagion": 0.01
+   },
+   {
+    "name": "Défaillance",
+    "duration": 300,
+    "symptoms": [
+     "dyspnee",
+     "mort"
+    ],
+    "contagion": 0
+   }
+  ]
+ },
+ "mycose_conduits": {
+  "name": "Mycose des conduits",
+  "pathogen": "champignon",
+  "morphology": "Filaments ramifiés portant des grappes de spores vertes.",
+  "description": "Pousse dans les gaines d'air négligées et tombe des bouches en poussière verte.",
+  "planets": [],
+  "bord": "air",
+  "wound": 0.0,
+  "air": 0.0,
+  "contact": 1.0,
+  "lethal": false,
+  "cure": 240,
+  "stages": [
+   {
+    "name": "Spores inhalées",
+    "duration": 600,
+    "symptoms": [],
+    "contagion": 0
+   },
+   {
+    "name": "Démangeaisons",
+    "duration": 1200,
+    "symptoms": [
+     "eruption",
+     "toux"
+    ],
+    "contagion": 0.02
+   },
+   {
+    "name": "Plaques",
+    "duration": 1500,
+    "symptoms": [
+     "eruption",
+     "toux",
+     "dyspnee"
+    ],
+    "contagion": 0.03
+   }
+  ]
+ },
+ "gastro_soute": {
+  "name": "Gastro de la soute",
+  "pathogen": "bactérie",
+  "morphology": "Chaînettes de billes serrées, très mobiles.",
+  "description": "Rations mal conservées et mains sales. Courte, violente, très contagieuse.",
+  "planets": [],
+  "bord": "nourriture",
+  "wound": 0.0,
+  "air": 0.0,
+  "contact": 1.0,
+  "lethal": false,
+  "cure": 150,
+  "stages": [
+   {
+    "name": "Incubation",
+    "duration": 240,
+    "symptoms": [],
+    "contagion": 0.02
+   },
+   {
+    "name": "Crise",
+    "duration": 600,
+    "symptoms": [
+     "nausee",
+     "crampes",
+     "fievre"
+    ],
+    "contagion": 0.09
+   },
+   {
+    "name": "Récupération",
+    "duration": 420,
+    "symptoms": [
+     "fatigue"
+    ],
+    "contagion": 0.02
+   }
+  ]
+ },
+ "ver_cultures": {
+  "name": "Ver des cultures",
+  "pathogen": "parasite",
+  "morphology": "Vers annelés à crochets, longs de deux millimètres.",
+  "description": "Pond dans la terre des serres. Il se nourrit de vos repas et vous laisse la faim.",
+  "planets": [],
+  "bord": "serre",
+  "wound": 0.0,
+  "air": 0.0,
+  "contact": 1.0,
+  "lethal": false,
+  "cure": 300,
+  "stages": [
+   {
+    "name": "Installation",
+    "duration": 900,
+    "symptoms": [],
+    "contagion": 0
+   },
+   {
+    "name": "Fringale",
+    "duration": 1800,
+    "symptoms": [
+     "faim",
+     "fatigue"
+    ],
+    "contagion": 0
+   },
+   {
+    "name": "Migration",
+    "duration": 1500,
+    "symptoms": [
+     "faim",
+     "douleur",
+     "crampes"
+    ],
+    "contagion": 0
+   }
+  ]
+ },
+ "somnose_cryo": {
+  "name": "Somnose de cryogénie",
+  "pathogen": "prion",
+  "morphology": "Protéines repliées en feuillets, empilées comme des tuiles.",
+  "description": "Touche ceux qui sortent mal de cryogénie : le cerveau garde l'habitude de dormir.",
+  "planets": [],
+  "bord": "cryo",
+  "wound": 0.0,
+  "air": 0.0,
+  "contact": 0.0,
+  "lethal": false,
+  "cure": 420,
+  "stages": [
+   {
+    "name": "Latence",
+    "duration": 900,
+    "symptoms": [],
+    "contagion": 0
+   },
+   {
+    "name": "Absences",
+    "duration": 1500,
+    "symptoms": [
+     "somnolence",
+     "vertiges"
+    ],
+    "contagion": 0
+   },
+   {
+    "name": "Rêve éveillé",
+    "duration": 1800,
+    "symptoms": [
+     "somnolence",
+     "hallucinations",
+     "fatigue"
+    ],
+    "contagion": 0
+   }
+  ]
+ },
+ "peste_soute": {
+  "name": "Fièvre des morts",
+  "pathogen": "bactérie",
+  "morphology": "Bâtonnets en épingle, entourés d'une capsule claire.",
+  "description": "Se lève des corps qu'on laisse sans sépulture. Une morgue froide l'arrête.",
+  "planets": [],
+  "bord": "cadavre",
+  "wound": 0.0,
+  "air": 0.0,
+  "contact": 1.0,
+  "lethal": true,
+  "cure": 360,
+  "stages": [
+   {
+    "name": "Incubation",
+    "duration": 420,
+    "symptoms": [],
+    "contagion": 0.02
+   },
+   {
+    "name": "Fièvre haute",
+    "duration": 900,
+    "symptoms": [
+     "fievre",
+     "frissons",
+     "faiblesse"
+    ],
+    "contagion": 0.06
+   },
+   {
+    "name": "Hémorragies",
+    "duration": 900,
+    "symptoms": [
+     "fievre",
+     "hemorragie",
+     "vertiges"
+    ],
+    "contagion": 0.08
+   },
+   {
+    "name": "Défaillance",
+    "duration": 240,
+    "symptoms": [
+     "mort"
+    ],
+    "contagion": 0.08
+   }
+  ]
+ },
+ "rouille_rouge": {
+  "name": "Rouille rouge",
+  "pathogen": "nanite",
+  "morphology": "Grains métalliques à six pointes qui s'assemblent en dentelle rouge.",
+  "description": "Poussière de Rethium entrée dans le sang : elle bâtit, cellule après cellule. La seule maladie qui ne soit pas vivante.",
+  "planets": [
+   "rethium",
+   "kepler_452_b"
+  ],
+  "bord": "",
+  "wound": 0.15,
+  "air": 0.04,
+  "contact": 1.0,
+  "lethal": true,
+  "cure": 480,
+  "stages": [
+   {
+    "name": "Poussière",
+    "duration": 900,
+    "symptoms": [],
+    "contagion": 0
+   },
+   {
+    "name": "Picotements",
+    "duration": 1200,
+    "symptoms": [
+     "douleur",
+     "acouphenes"
+    ],
+    "contagion": 0.01
+   },
+   {
+    "name": "Dentelle",
+    "duration": 1500,
+    "symptoms": [
+     "rouille",
+     "douleur",
+     "crampes"
+    ],
+    "contagion": 0.02
+   },
+   {
+    "name": "Statue",
+    "duration": 900,
+    "symptoms": [
+     "rouille",
+     "hallucinations",
+     "dyspnee"
+    ],
+    "contagion": 0.03
+   },
+   {
+    "name": "Défaillance",
+    "duration": 300,
+    "symptoms": [
+     "rouille",
+     "mort"
+    ],
+    "contagion": 0.03
+   }
+  ]
+ },
+ "fievre_kepler": {
+  "name": "Fièvre de Kepler",
+  "pathogen": "virus",
+  "morphology": "Virions icosaédriques, inclusions dans les globules blancs.",
+  "description": "Transmise par les morsures et griffures de la faune de Kepler-442b.",
+  "planets": [
+   "kepler_442b",
+   "kepler_62_e",
+   "kepler_1649_c"
+  ],
+  "bord": "",
+  "wound": 0.25,
+  "air": 0.0,
+  "contact": 0.6,
+  "lethal": false,
+  "cure": 240,
+  "stages": [
+   {
+    "name": "Incubation",
+    "duration": 900,
+    "symptoms": [],
+    "contagion": 0
+   },
+   {
+    "name": "Phase fébrile",
+    "duration": 1200,
+    "symptoms": [
+     "fievre",
+     "fatigue"
+    ],
+    "contagion": 0.04
+   },
+   {
+    "name": "Phase aiguë",
+    "duration": 1500,
+    "symptoms": [
+     "fievre",
+     "nausee",
+     "vertiges",
+     "faiblesse"
+    ],
+    "contagion": 0.08
+   },
+   {
+    "name": "Convalescence",
+    "duration": 900,
+    "symptoms": [
+     "fatigue"
+    ],
+    "contagion": 0
+   }
+  ]
+ },
+ "toux_grise": {
+  "name": "Toux grise de Trappist",
+  "pathogen": "champignon",
+  "morphology": "Spores grises septées, filaments ramifiés.",
+  "description": "Spores en suspension dans l'air de Trappist-1e : à ne respirer qu'avec un casque.",
+  "planets": [
+   "trappist_1e",
+   "cancri_55_e",
+   "gliese_1061_d"
+  ],
+  "bord": "",
+  "wound": 0.05,
+  "air": 0.06,
+  "contact": 1.0,
+  "lethal": true,
+  "cure": 420,
+  "stages": [
+   {
+    "name": "Colonisation",
+    "duration": 1200,
+    "symptoms": [],
+    "contagion": 0
+   },
+   {
+    "name": "Toux sèche",
+    "duration": 1800,
+    "symptoms": [
+     "toux"
+    ],
+    "contagion": 0.06
+   },
+   {
+    "name": "Atteinte pulmonaire",
+    "duration": 2400,
+    "symptoms": [
+     "toux",
+     "dyspnee",
+     "fatigue",
+     "fievre"
+    ],
+    "contagion": 0.12
+   },
+   {
+    "name": "Détresse respiratoire",
+    "duration": 1200,
+    "symptoms": [
+     "toux",
+     "dyspnee",
+     "hemorragie",
+     "faiblesse",
+     "vertiges"
+    ],
+    "contagion": 0.15
+   },
+   {
+    "name": "Défaillance",
+    "duration": 300,
+    "symptoms": [
+     "dyspnee",
+     "hallucinations",
+     "mort"
+    ],
+    "contagion": 0.1
+   }
+  ]
+ },
+ "silence_rouge": {
+  "name": "Syndrome du Silence rouge",
+  "pathogen": "prion",
+  "morphology": "Protéines repliées en spirale, sans rien de vivant autour.",
+  "description": "Les derniers messages de la colonie de Mars parlaient d'un son que personne d'autre n'entendait.",
+  "planets": [
+   "mars"
+  ],
+  "bord": "",
+  "wound": 0.05,
+  "air": 0.03,
+  "contact": 0.0,
+  "lethal": false,
+  "cure": 420,
+  "stages": [
+   {
+    "name": "Bourdonnement",
+    "duration": 900,
+    "symptoms": [
+     "acouphenes"
+    ],
+    "contagion": 0
+   },
+   {
+    "name": "Isolement",
+    "duration": 1500,
+    "symptoms": [
+     "acouphenes",
+     "somnolence"
+    ],
+    "contagion": 0
+   },
+   {
+    "name": "Voix",
+    "duration": 1800,
+    "symptoms": [
+     "acouphenes",
+     "hallucinations",
+     "vertiges"
+    ],
+    "contagion": 0
+   },
+   {
+    "name": "Mutisme",
+    "duration": 900,
+    "symptoms": [
+     "hallucinations",
+     "faiblesse"
+    ],
+    "contagion": 0
+   }
+  ]
+ },
+ "danse_aube": {
+  "name": "Danse de l'Aube",
+  "pathogen": "virus",
+  "morphology": "Virions en bâtonnet courbe, alignés comme des écailles.",
+  "description": "On se sent invincible, on court, on ne dort plus. Puis les muscles lâchent d'un coup. Proxima b.",
+  "planets": [
+   "proxima_b",
+   "gliese_667_cc"
+  ],
+  "bord": "",
+  "wound": 0.1,
+  "air": 0.02,
+  "contact": 1.0,
+  "lethal": false,
+  "cure": 240,
+  "stages": [
+   {
+    "name": "Éclat",
+    "duration": 900,
+    "symptoms": [
+     "euphorie"
+    ],
+    "contagion": 0.05
+   },
+   {
+    "name": "Fièvre dansante",
+    "duration": 1200,
+    "symptoms": [
+     "euphorie",
+     "fievre",
+     "crampes"
+    ],
+    "contagion": 0.08
+   },
+   {
+    "name": "Chute",
+    "duration": 1200,
+    "symptoms": [
+     "faiblesse",
+     "fatigue",
+     "crampes"
+    ],
+    "contagion": 0.03
+   }
+  ]
+ },
+ "luminose": {
+  "name": "Luminose de Ross",
+  "pathogen": "bactérie",
+  "morphology": "Bâtonnets qui luisent en bleu quand on éteint la lampe.",
+  "description": "La peau s'allume. Joli, jusqu'à ce que tout ce qui chasse la nuit vous voie de loin. Ross 128 b.",
+  "planets": [
+   "ross_128_b",
+   "luyten_b"
+  ],
+  "bord": "",
+  "wound": 0.12,
+  "air": 0.03,
+  "contact": 1.0,
+  "lethal": false,
+  "cure": 240,
+  "stages": [
+   {
+    "name": "Reflets",
+    "duration": 900,
+    "symptoms": [],
+    "contagion": 0.02
+   },
+   {
+    "name": "Lueur",
+    "duration": 1800,
+    "symptoms": [
+     "luminescence"
+    ],
+    "contagion": 0.05
+   },
+   {
+    "name": "Embrasement",
+    "duration": 1200,
+    "symptoms": [
+     "luminescence",
+     "fievre",
+     "douleur"
+    ],
+    "contagion": 0.05
+   }
+  ]
+ },
+ "mousse_teegarden": {
+  "name": "Mousse de Teegarden",
+  "pathogen": "champignon",
+  "morphology": "Coussinets de filaments bruns, crampons en étoile.",
+  "description": "S'accroche à la moindre égratignure et verdit la peau. Teegarden b.",
+  "planets": [
+   "teegarden_b",
+   "kepler_186_f"
+  ],
+  "bord": "",
+  "wound": 0.2,
+  "air": 0.01,
+  "contact": 1.0,
+  "lethal": false,
+  "cure": 270,
+  "stages": [
+   {
+    "name": "Greffe",
+    "duration": 900,
+    "symptoms": [],
+    "contagion": 0
+   },
+   {
+    "name": "Duvet",
+    "duration": 1500,
+    "symptoms": [
+     "eruption"
+    ],
+    "contagion": 0.02
+   },
+   {
+    "name": "Tapis",
+    "duration": 1500,
+    "symptoms": [
+     "eruption",
+     "fatigue",
+     "dyspnee"
+    ],
+    "contagion": 0.03
+   }
+  ]
+ },
+ "fievre_terminateur": {
+  "name": "Fièvre du terminateur",
+  "pathogen": "bactérie",
+  "morphology": "Billes en grappe, enveloppe épaisse et rouge.",
+  "description": "Vit sur la ligne entre le jour et la nuit : frissons et brûlures se relaient toutes les heures.",
+  "planets": [
+   "gliese_581c",
+   "trappist_1b",
+   "wolf_1061_c",
+   "tau_ceti_e",
+   "kepler_22_b",
+   "mercure"
+  ],
+  "bord": "",
+  "wound": 0.12,
+  "air": 0.03,
+  "contact": 1.0,
+  "lethal": false,
+  "cure": 300,
+  "stages": [
+   {
+    "name": "Incubation",
+    "duration": 600,
+    "symptoms": [],
+    "contagion": 0
+   },
+   {
+    "name": "Alternance",
+    "duration": 1500,
+    "symptoms": [
+     "fievre",
+     "frissons"
+    ],
+    "contagion": 0.04
+   },
+   {
+    "name": "Emballement",
+    "duration": 1200,
+    "symptoms": [
+     "fievre",
+     "frissons",
+     "vertiges",
+     "nausee"
+    ],
+    "contagion": 0.06
+   }
+  ]
+ },
+ "poumon_eau": {
+  "name": "Poumon d'eau",
+  "pathogen": "parasite",
+  "morphology": "Larves plates à cils battants, translucides.",
+  "description": "On croit se noyer au sec. Les larves viennent des embruns de K2-18 b.",
+  "planets": [
+   "k2_18_b",
+   "lhs_1140_b",
+   "gj_1214_b"
+  ],
+  "bord": "",
+  "wound": 0.1,
+  "air": 0.03,
+  "contact": 1.0,
+  "lethal": true,
+  "cure": 360,
+  "stages": [
+   {
+    "name": "Ponte",
+    "duration": 900,
+    "symptoms": [],
+    "contagion": 0
+   },
+   {
+    "name": "Gargouillis",
+    "duration": 1500,
+    "symptoms": [
+     "toux",
+     "dyspnee"
+    ],
+    "contagion": 0.02
+   },
+   {
+    "name": "Noyade sèche",
+    "duration": 1500,
+    "symptoms": [
+     "dyspnee",
+     "vertiges",
+     "faiblesse"
+    ],
+    "contagion": 0.02
+   },
+   {
+    "name": "Défaillance",
+    "duration": 300,
+    "symptoms": [
+     "dyspnee",
+     "mort"
+    ],
+    "contagion": 0
+   }
+  ]
+ },
+ "cristallose": {
+  "name": "Cristallose",
+  "pathogen": "nanite",
+  "morphology": "Aiguilles transparentes qui poussent quand on les éclaire.",
+  "description": "Silicates vivants des pluies de HD 188753 : les articulations crissent, puis se bloquent.",
+  "planets": [
+   "hd_188753_ab",
+   "trappist_1g",
+   "kepler_62_f",
+   "venus"
+  ],
+  "bord": "",
+  "wound": 0.15,
+  "air": 0.03,
+  "contact": 1.0,
+  "lethal": false,
+  "cure": 330,
+  "stages": [
+   {
+    "name": "Sable",
+    "duration": 900,
+    "symptoms": [],
+    "contagion": 0
+   },
+   {
+    "name": "Crissements",
+    "duration": 1500,
+    "symptoms": [
+     "crampes",
+     "douleur"
+    ],
+    "contagion": 0.01
+   },
+   {
+    "name": "Raideur",
+    "duration": 1800,
+    "symptoms": [
+     "rouille",
+     "crampes"
+    ],
+    "contagion": 0.01
+   }
+  ]
+ },
+ "voile_toi": {
+  "name": "Voile de TOI-700",
+  "pathogen": "virus",
+  "morphology": "Virions en forme de parapluie, posés sur la cornée.",
+  "description": "La lumière rouge de l'étoile l'entretient ; les yeux se couvrent d'un voile sombre. TOI-700 d.",
+  "planets": [
+   "toi_700_d",
+   "tau_ceti_f",
+   "wasp_12_b"
+  ],
+  "bord": "",
+  "wound": 0.08,
+  "air": 0.03,
+  "contact": 1.0,
+  "lethal": false,
+  "cure": 270,
+  "stages": [
+   {
+    "name": "Incubation",
+    "duration": 900,
+    "symptoms": [],
+    "contagion": 0.01
+   },
+   {
+    "name": "Voile",
+    "duration": 1500,
+    "symptoms": [
+     "cecite"
+    ],
+    "contagion": 0.04
+   },
+   {
+    "name": "Nuit",
+    "duration": 1200,
+    "symptoms": [
+     "cecite",
+     "vertiges",
+     "fievre"
+    ],
+    "contagion": 0.06
+   },
+   {
+    "name": "Retour",
+    "duration": 600,
+    "symptoms": [
+     "fatigue"
+    ],
+    "contagion": 0
+   }
+  ]
+ }
+}

@@ -24,7 +24,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Poste de pilotage du Meridian : ouvre la commande de vol (poussée, virage, arrêt). Le vaisseau ne bouge pas dans
  * le monde ; c'est l'univers qui défile (planètes, étoiles, navettes à l'extérieur). Voir {@link ShipMotion}.
  */
-public class HelmBlock extends HorizontalDirectionalBlock {
+public class HelmBlock extends HorizontalDirectionalBlock implements fr.wecraft.rebirth.block.VivantBlockEntity.Porteur {
     public static final MapCodec<HelmBlock> CODEC = simpleCodec(HelmBlock::new);
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 14, 15);
 

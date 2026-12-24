@@ -124,6 +124,8 @@ public class RebirthClient {
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.PRESSURE_DOOR.get(), fr.wecraft.rebirth.client.PressureDoorRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.AIRLOCK_CORE.get(), AirlockCoreRenderer::new));
+        modBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) -> fr.wecraft.rebirth.client.giant.AnimatedBlocks.register(e));      // avant les rendus propres à un bloc, qui gardent la main
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Load e) -> fr.wecraft.rebirth.client.giant.AnimatedBlocks.onChunk(e));
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(DisplayIcons::register));
         if (fr.wecraft.rebirth.compat.RfCompat.loaded())
             modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(RfClientHook::bind));
@@ -159,7 +161,7 @@ public class RebirthClient {
         NeoForge.EVENT_BUS.addListener(RebirthClient::spaceFog);
         fr.wecraft.rebirth.client.drone.DroneView.init(modBus);
         StarWatch.init();
-        NeoForge.EVENT_BUS.addListener(ShieldRenderer::onRender);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, ShieldRenderer::onRender);   // après la lentille du trou de ver, qui ne doit pas le courber
         NeoForge.EVENT_BUS.addListener(ZoneView::onRender);
         NeoForge.EVENT_BUS.addListener(EntryCinematic::onCamera);
         NeoForge.EVENT_BUS.addListener(RebirthClient::planetFog);
@@ -195,6 +197,7 @@ public class RebirthClient {
         HyperspacePortal.init();
         ClientShipPose.init();
         PlanetSkyRenderer.init();
+        fr.wecraft.rebirth.client.monde.MondeClient.init(modBus);
         CorpulenceRender.init();
         ClientSelfTest.init();
         SectionRenderer.init();

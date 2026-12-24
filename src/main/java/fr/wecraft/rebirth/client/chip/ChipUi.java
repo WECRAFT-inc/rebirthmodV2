@@ -35,7 +35,7 @@ public final class ChipUi {
     }
 
     /** Ligne ou carte posée sur un panneau ; accent 0 : sans repère à gauche. */
-    static void row(GuiGraphics g, float x, float y, float w, float h, int accent, boolean hot) {
+    public static void row(GuiGraphics g, float x, float y, float w, float h, int accent, boolean hot) {
         float r = Math.min(4, h / 2.6f);
         Gfx.roundRect(g, x, y, w, h, r, hot ? 0x40BFE4EC : 0x20BFE4EC, hot ? 0x30BFE4EC : 0x14BFE4EC);
         if (hot) Gfx.roundStroke(g, x, y, w, h, r, hair(), al(CY, 0x70));
@@ -59,13 +59,13 @@ public final class ChipUi {
 
     public static void text(GuiGraphics g, String s, int x, int y, int color) { Gfx.text(g, Minecraft.getInstance().font, s, x, y, color, false); }
     public static void bold(GuiGraphics g, String s, float x, float y, float k, int color) { scaled(g, s, x, y, k, color, true); }
-    static float boldWidth(String s, float k) { return Gfx.measure(Minecraft.getInstance().font, s, true, k); }
+    public static float boldWidth(String s, float k) { return Gfx.measure(Minecraft.getInstance().font, s, true, k); }
 
     public static void small(GuiGraphics g, String s, int x, int y, int color) { scaled(g, s, x, y - 0.5f, 0.8f, color, false); }
 
     public static int smallWidth(String s) { return (int) Math.ceil(Gfx.measure(Minecraft.getInstance().font, s, false, 0.8f)); }
     /** Coupe un texte destiné à {@link #small}. */
-    static String trimSmall(String s, int w) {
+    public static String trimSmall(String s, int w) {
         if (smallWidth(s) <= w) return s;
         while (s.length() > 1 && smallWidth(s + "…") > w) s = s.substring(0, s.length() - 1);
         return s + "…";
@@ -105,10 +105,10 @@ public final class ChipUi {
         Gfx.roundRect(g, x - 1, y - 1, 4, 4, 2, color, color);
     }
 
-    public enum Icon { PHONE, PIN, CHAT, ALERT, USER, CHIP, CLOCK, CAM, MSG, FEED, PHOTO, GALLERY, MUSIC, BANK, CALC, GEAR, STORE, HEART, HEART_ON, PLAY, PAUSE, BACK, BELL, PLUS, TRASH, GROUP, SAVE, SAVE_ON, SOUND, MUTE, TICKET, SHIELD, DRONE, PARCEL, CHECK }
+    public enum Icon { PHONE, PIN, CHAT, ALERT, USER, CHIP, CLOCK, CAM, MSG, FEED, PHOTO, GALLERY, MUSIC, BANK, CALC, GEAR, STORE, HEART, HEART_ON, PLAY, PAUSE, BACK, BELL, PLUS, TRASH, GROUP, SAVE, SAVE_ON, SOUND, MUTE, TICKET, SHIELD, DRONE, PARCEL, CHECK, PAW }
 
     public static void icon(GuiGraphics g, Icon i, int x, int y, int color) { icon(g, i, x - 1f, y - 1f, 10, color); }
-    static void icon(GuiGraphics g, Icon i, float x, float y, float size, int color) { ChipIcons.draw(g, i, x, y, size, color); }
+    public static void icon(GuiGraphics g, Icon i, float x, float y, float size, int color) { ChipIcons.draw(g, i, x, y, size, color); }
 
     /** Libellé réel d'une touche (selon les réglages du joueur). */
     public static String key(net.minecraft.client.KeyMapping k) { return k.getTranslatedKeyMessage().getString().toUpperCase(); }

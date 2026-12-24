@@ -1,20 +1,23 @@
 {
- "sea_level": 52,
+ "sea_level": 78,
  "disable_mob_generation": true,
  "aquifers_enabled": false,
  "ore_veins_enabled": false,
  "legacy_random_source": false,
  "default_block": {
-  "Name": "minecraft:blackstone"
+  "Name": "rebirth:basalte_vif"
  },
  "default_fluid": {
-  "Name": "minecraft:lava"
+  "Name": "minecraft:lava",
+  "Properties": {
+   "level": "0"
+  }
  },
  "noise": {
   "min_y": 0,
   "height": 384,
   "size_horizontal": 1,
-  "size_vertical": 2
+  "size_vertical": 1
  },
  "noise_router": {
   "barrier": 0.0,
@@ -34,48 +37,99 @@
    "type": "minecraft:add",
    "argument1": {
     "type": "minecraft:y_clamped_gradient",
-    "from_y": 37,
-    "to_y": 137,
-    "from_value": 1.0,
-    "to_value": -1.0
+    "from_y": 30,
+    "to_y": 150,
+    "from_value": 1.2,
+    "to_value": -1.2
    },
    "argument2": {
-    "type": "minecraft:add",
-    "argument1": {
-     "type": "minecraft:mul",
-     "argument1": 0.36000000000000004,
-     "argument2": {
-      "type": "minecraft:shifted_noise",
-      "noise": "minecraft:continentalness",
-      "xz_scale": 1.11,
-      "y_scale": 0.0,
-      "shift_x": -6834.0,
-      "shift_y": 0.0,
-      "shift_z": 8816.0
-     }
-    },
-    "argument2": {
+    "type": "minecraft:flat_cache",
+    "argument": {
      "type": "minecraft:add",
      "argument1": {
-      "type": "minecraft:mul",
-      "argument1": 0.24,
-      "argument2": {
-       "type": "minecraft:shifted_noise",
-       "noise": "minecraft:ridge",
-       "xz_scale": 1.6,
-       "y_scale": 0.0,
-       "shift_x": 8816.0,
-       "shift_y": 0.0,
-       "shift_z": -6834.0
+      "type": "minecraft:spline",
+      "spline": {
+       "coordinate": {
+        "type": "minecraft:add",
+        "argument1": {
+         "type": "minecraft:shifted_noise",
+         "noise": "rebirth:moyen",
+         "xz_scale": 1.7,
+         "y_scale": 0.0,
+         "shift_x": -6834.0,
+         "shift_y": 0.0,
+         "shift_z": 8816.0
+        },
+        "argument2": {
+         "type": "minecraft:mul",
+         "argument1": 0.12,
+         "argument2": {
+          "type": "minecraft:shifted_noise",
+          "noise": "rebirth:fin",
+          "xz_scale": 1.0,
+          "y_scale": 0.0,
+          "shift_x": -6834.0,
+          "shift_y": 0.0,
+          "shift_z": 8816.0
+         }
+        }
+       },
+       "points": [
+        {
+         "location": -0.45,
+         "derivative": 0.0,
+         "value": -0.17
+        },
+        {
+         "location": -0.38,
+         "derivative": 0.0,
+         "value": -0.08
+        },
+        {
+         "location": -0.12,
+         "derivative": 0.0,
+         "value": -0.07
+        },
+        {
+         "location": -0.06,
+         "derivative": 0.0,
+         "value": 0.025
+        },
+        {
+         "location": 0.16,
+         "derivative": 0.0,
+         "value": 0.035
+        },
+        {
+         "location": 0.22,
+         "derivative": 0.0,
+         "value": 0.14
+        },
+        {
+         "location": 0.42,
+         "derivative": 0.0,
+         "value": 0.15
+        },
+        {
+         "location": 0.48,
+         "derivative": 0.0,
+         "value": 0.28
+        },
+        {
+         "location": 0.9,
+         "derivative": 0.0,
+         "value": 0.3
+        }
+       ]
       }
      },
      "argument2": {
       "type": "minecraft:mul",
-      "argument1": 0.06,
+      "argument1": 0.1,
       "argument2": {
        "type": "minecraft:shifted_noise",
-       "noise": "minecraft:jagged",
-       "xz_scale": 4.0,
+       "noise": "rebirth:large",
+       "xz_scale": 1.0,
        "y_scale": 0.0,
        "shift_x": -6834.0,
        "shift_y": 0.0,
@@ -91,48 +145,99 @@
     "type": "minecraft:add",
     "argument1": {
      "type": "minecraft:y_clamped_gradient",
-     "from_y": 37,
-     "to_y": 137,
-     "from_value": 1.0,
-     "to_value": -1.0
+     "from_y": 30,
+     "to_y": 150,
+     "from_value": 1.2,
+     "to_value": -1.2
     },
     "argument2": {
-     "type": "minecraft:add",
-     "argument1": {
-      "type": "minecraft:mul",
-      "argument1": 0.36000000000000004,
-      "argument2": {
-       "type": "minecraft:shifted_noise",
-       "noise": "minecraft:continentalness",
-       "xz_scale": 1.11,
-       "y_scale": 0.0,
-       "shift_x": -6834.0,
-       "shift_y": 0.0,
-       "shift_z": 8816.0
-      }
-     },
-     "argument2": {
+     "type": "minecraft:flat_cache",
+     "argument": {
       "type": "minecraft:add",
       "argument1": {
-       "type": "minecraft:mul",
-       "argument1": 0.24,
-       "argument2": {
-        "type": "minecraft:shifted_noise",
-        "noise": "minecraft:ridge",
-        "xz_scale": 1.6,
-        "y_scale": 0.0,
-        "shift_x": 8816.0,
-        "shift_y": 0.0,
-        "shift_z": -6834.0
+       "type": "minecraft:spline",
+       "spline": {
+        "coordinate": {
+         "type": "minecraft:add",
+         "argument1": {
+          "type": "minecraft:shifted_noise",
+          "noise": "rebirth:moyen",
+          "xz_scale": 1.7,
+          "y_scale": 0.0,
+          "shift_x": -6834.0,
+          "shift_y": 0.0,
+          "shift_z": 8816.0
+         },
+         "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 0.12,
+          "argument2": {
+           "type": "minecraft:shifted_noise",
+           "noise": "rebirth:fin",
+           "xz_scale": 1.0,
+           "y_scale": 0.0,
+           "shift_x": -6834.0,
+           "shift_y": 0.0,
+           "shift_z": 8816.0
+          }
+         }
+        },
+        "points": [
+         {
+          "location": -0.45,
+          "derivative": 0.0,
+          "value": -0.17
+         },
+         {
+          "location": -0.38,
+          "derivative": 0.0,
+          "value": -0.08
+         },
+         {
+          "location": -0.12,
+          "derivative": 0.0,
+          "value": -0.07
+         },
+         {
+          "location": -0.06,
+          "derivative": 0.0,
+          "value": 0.025
+         },
+         {
+          "location": 0.16,
+          "derivative": 0.0,
+          "value": 0.035
+         },
+         {
+          "location": 0.22,
+          "derivative": 0.0,
+          "value": 0.14
+         },
+         {
+          "location": 0.42,
+          "derivative": 0.0,
+          "value": 0.15
+         },
+         {
+          "location": 0.48,
+          "derivative": 0.0,
+          "value": 0.28
+         },
+         {
+          "location": 0.9,
+          "derivative": 0.0,
+          "value": 0.3
+         }
+        ]
        }
       },
       "argument2": {
        "type": "minecraft:mul",
-       "argument1": 0.06,
+       "argument1": 0.1,
        "argument2": {
         "type": "minecraft:shifted_noise",
-        "noise": "minecraft:jagged",
-        "xz_scale": 4.0,
+        "noise": "rebirth:large",
+        "xz_scale": 1.0,
         "y_scale": 0.0,
         "shift_x": -6834.0,
         "shift_y": 0.0,
@@ -173,13 +278,93 @@
      "type": "minecraft:stone_depth",
      "offset": 0,
      "surface_type": "floor",
+     "add_surface_depth": true,
+     "secondary_depth_range": 0
+    },
+    "then_run": {
+     "type": "minecraft:condition",
+     "if_true": {
+      "type": "minecraft:noise_threshold",
+      "noise": "minecraft:surface",
+      "min_threshold": 0.22,
+      "max_threshold": 10.0
+     },
+     "then_run": {
+      "type": "minecraft:block",
+      "result_state": {
+       "Name": "rebirth:scorie"
+      }
+     }
+    }
+   },
+   {
+    "type": "minecraft:condition",
+    "if_true": {
+     "type": "minecraft:not",
+     "invert": {
+      "type": "minecraft:steep"
+     }
+    },
+    "then_run": {
+     "type": "minecraft:sequence",
+     "sequence": [
+      {
+       "type": "minecraft:condition",
+       "if_true": {
+        "type": "minecraft:stone_depth",
+        "offset": 0,
+        "surface_type": "floor",
+        "add_surface_depth": false,
+        "secondary_depth_range": 0
+       },
+       "then_run": {
+        "type": "minecraft:block",
+        "result_state": {
+         "Name": "rebirth:croute_mince"
+        }
+       }
+      },
+      {
+       "type": "minecraft:condition",
+       "if_true": {
+        "type": "minecraft:stone_depth",
+        "offset": 2,
+        "surface_type": "floor",
+        "add_surface_depth": false,
+        "secondary_depth_range": 0
+       },
+       "then_run": {
+        "type": "minecraft:block",
+        "result_state": {
+         "Name": "minecraft:lava"
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "minecraft:condition",
+    "if_true": {
+     "type": "minecraft:stone_depth",
+     "offset": 0,
+     "surface_type": "floor",
      "add_surface_depth": false,
      "secondary_depth_range": 0
     },
     "then_run": {
-     "type": "minecraft:block",
-     "result_state": {
-      "Name": "minecraft:basalt"
+     "type": "minecraft:condition",
+     "if_true": {
+      "type": "minecraft:noise_threshold",
+      "noise": "minecraft:surface",
+      "min_threshold": 0.32,
+      "max_threshold": 10.0
+     },
+     "then_run": {
+      "type": "minecraft:block",
+      "result_state": {
+       "Name": "rebirth:scorie"
+      }
      }
     }
    },
@@ -187,15 +372,15 @@
     "type": "minecraft:condition",
     "if_true": {
      "type": "minecraft:stone_depth",
-     "offset": 3,
+     "offset": 0,
      "surface_type": "floor",
-     "add_surface_depth": true,
+     "add_surface_depth": false,
      "secondary_depth_range": 0
     },
     "then_run": {
      "type": "minecraft:block",
      "result_state": {
-      "Name": "minecraft:blackstone"
+      "Name": "rebirth:croute_mince"
      }
     }
    }

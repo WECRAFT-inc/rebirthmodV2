@@ -144,6 +144,7 @@ export class Ship extends DurableObject {
       C.gradesOf(this.state);
       if (!this.state.craft) this.state.craft = C.craftEmpty();
       // Catalogue d'origine plus récent que la copie gardée : on la remplace (le mod fait de même).
+      if (this.state.nav.catalog?.version === 4 && C.NAV_DEFAULT.version === 5) C.navAdopt(this.state.nav.catalog);
       if ((this.state.nav.catalog?.version || 1) < (C.NAV_DEFAULT.version || 1)) this.state.nav.catalog = JSON.parse(JSON.stringify(C.NAV_DEFAULT));
       if (!this.state.screens) this.state.screens = C.screensEmpty();
       if (!this.state.pa) this.state.pa = C.paEmpty();

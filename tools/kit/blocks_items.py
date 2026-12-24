@@ -202,8 +202,27 @@ def eva_helmet(m):
 def hazmat_hood(m):
     m.cbox((-4.6, 2.4, -4), (4.6, 13.4, 3.8), "gold", 1.8, 2); m.cbox((-3.6, 6.8, 3.4), (3.6, 11.4, 4.3), "char", .8, axis="z"); m.cbox((-3, 7.4, 4.1), (3, 10.8, 4.6), "led_cyan", .5, axis="z", glow=1); m.cyl(0, 4.8, 4.4, 1.5, 1.6, "char", "z", 12); m.cyl(0, 4.8, 5.3, 1.2, .3, "mesh", "z", 12); [m.cyl(q * 3, 4.8, 4.2, 1.2, 1.4, "green", "z", 10) for q in (-1, 1)]; m.box((-4.65, 2.8, -4.05), (4.65, 3.6, 3.85), "char")
 W_ = dict(floor=False, hand="show", d=1)
-for su_ in ("eva", "hazmat"):
-    for n_, gs_ in ((dict(eva="helmet", hazmat="hood")[su_], ("head",)), ("suit", ("body", "rarm", "larm")), ("leggings", ("rleg", "lleg")), ("boots", ("rboot", "lboot"))): REG[f"{su_}_{n_}"] = ((lambda su_, gs_: lambda m: AR.objet(m, su_, gs_))(su_, gs_), W_)
+for su_ in ("eva", "et", "hazmat"):
+    for n_, gs_ in ((dict(eva="helmet", et="helmet", hazmat="hood")[su_], ("head",)), ("suit", ("body", "rarm", "larm")), ("leggings", ("rleg", "lleg")), ("boots", ("rboot", "lboot"))): REG[f"{su_}_{n_}"] = ((lambda su_, gs_: lambda m: AR.objet(m, su_, gs_))(su_, gs_), W_)
+@reg(**S_)
+def swab(m): m.cyl(0, 7.6, 0, .38, 12.4, "white", n=6); m.cyl(0, 13.6, 0, .95, 2.6, "pearl", n=8); m.dome(0, 14.9, 0, .95, "pearl", n=8, steps=2); m.cyl(0, 2.6, 0, .6, 3, "teal", n=8); m.box((-.65, 4.4, -.65), (.65, 4.9, .65), "teal")
+@reg(**S_)
+def swab_sample(m): m.cyl(0, 7, 0, 1.7, 9, "glass", n=10, alpha=.32); m.dome(0, 2.6, 0, 1.7, "glass", n=10, steps=2, up=False, alpha=.32); m.cyl(0, 6.4, 0, .36, 8, "white", n=6); m.cyl(0, 3.8, 0, .85, 2.2, "green", n=8); m.cyl(0, 12.2, 0, 1.95, 2.2, "teal", n=12); m.box((-1.75, 6, 1.2), (1.75, 9.4, 1.85), "white")
+@reg(**S_)
+def culture(m):
+    m.cyl(0, 7, 0, 5.6, 1.7, "white", n=18); m.cyl(0, 7.95, 0, 5.1, .3, "amber", n=18); [m.dome(x, 8.1, z, r, c, n=8, steps=2, squash=.6) for x, z, r, c in ((-2.2, -1, 1.1, "green"), (1, 1.8, 1.5, "teal"), (2.4, -1.8, .9, "rasp"), (-1.6, 2.6, .8, "sand"), (.2, -2.8, .7, "green"), (-3.6, 1.2, .6, "rasp"))]
+    m.cyl(0, 8.6, 0, 5.8, 1.1, "glass", n=18, alpha=.22); m.box((-2, 6.4, 5.4), (2, 7.6, 5.75), "teal")
+@reg(**S_)
+def reagent(m):
+    m.cbox((-5.4, 3, -3), (5.4, 6.6, 3), "char", .7, .4); m.box((-5.45, 4.2, -3.05), (5.45, 5.2, 3.05), "teal")
+    for i, c in enumerate(("blue", "amber", "violet")): x = -3.4 + i * 3.4; m.cyl(x, 8.4, 0, 1.3, 4, "glass", n=8, alpha=.35); m.cyl(x, 7.9, 0, 1.1, 2.6, c, n=8, glow=1); m.cyl(x, 11, 0, 1, 1.2, "white", n=8)
+@reg(**S_)
+def vaccine(m):
+    m.cyl(0, 6, 0, 2.7, 6.4, "glass", n=12, alpha=.35); m.cyl(0, 5.2, 0, 2.4, 4.4, "cyan", n=12, glow=1); m.cyl(0, 5.8, 0, 2.78, 2.8, "white", n=12); m.cyl(0, 9.8, 0, 1.5, 1.4, "glass", n=10, alpha=.4); m.cyl(0, 11.2, 0, 2, 1.8, "steel", n=12); m.cyl(0, 12.3, 0, 1.3, .5, "violet", n=10); m.box((-1.4, 5.4, 2.7), (1.4, 6.2, 2.9), "teal"); m.box((-.4, 4.4, 2.7), (.4, 7.2, 2.92), "teal")
+@reg(**S_)
+def suit_patch(m):
+    m.cbox((-5, 6.6, -3.6), (5, 7.6, 3.6), "coal", .8); m.cbox((-4.4, 7.4, -3), (4.4, 8.3, 3), "blanc", .7); m.box((-1.4, 8.2, -3.05), (1.4, 8.6, 3.05), "tint", tint=(.95, .45, .2)); m.cbox((-4, 8.4, -1), (4, 9.2, 1), "slate", .4)
+    with m.at(3, 10.6, 1.6, rz=24, rx=12): m.cyl(0, 0, 0, 1.1, 4.4, "ash", "y", 8); m.cyl(0, 2.6, 0, .6, 1, "cop", "y", 8)
 def jetpack_(m):
     with m.at(0, 13, -5.4, ry=180): m.O = m.O * 1; AR.jetpack(m)
 REG["jetpack"] = (jetpack_, W_)

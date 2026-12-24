@@ -95,6 +95,10 @@ public final class AiCast {
     public static void on(ShipAi.Look l) {
         Puppet p = ON.get(l.id());
         if (p == null) return;
+        // le serveur n'envoie que ce qui sort de l'ordinaire : on repart donc de la posture debout, sinon il resterait accroupi
+        p.setPose(net.minecraft.world.entity.Pose.STANDING);
+        p.setShiftKeyDown(false); p.setSprinting(false); p.setSwimming(false); p.setInvisible(false);
+        p.stopUsingItem();
         p.getEntityData().assignValues(l.data().packedItems());
         l.gear().getSlots().forEach(s -> p.setItemSlot(s.getFirst(), s.getSecond()));
     }
@@ -175,7 +179,13 @@ public final class AiCast {
         g.flush();
         var pose = g.pose();
         pose.pushPose();
-        pose.translate(x, y, 60);
+        // Les surcouches du jeu s'empilent en profondeur (200 par couche). Les vêtements sont dessinés avec un rétrécissement
+        // de 0,02 % censé les décoller de la peau : si loin de l'origine, il les faisait passer derrière elle. On met donc
+        // cette profondeur dans la matrice de vue, et on dessine le personnage près de zéro.
+        float deep = pose.last().pose().m32();
+        pose.translate(x, y, 60 - deep);
+        RenderSystem.getModelViewStack().pushMatrix().translate(0, 0, deep);
+        RenderSystem.applyModelViewMatrix();
         pose.scale(size, size * Math.max(0.02f, k), -size);
         pose.mulPose(Axis.ZP.rotationDegrees(180));
         pose.mulPose(Axis.XP.rotationDegrees(-6));
@@ -185,6 +195,8 @@ public final class AiCast {
         RenderSystem.runAsFancy(() -> d.render(p, 0, 0, 0, 0, pt, pose, g.bufferSource(), 15728880));
         g.flush();
         d.setRenderShadow(true);
+        RenderSystem.getModelViewStack().popMatrix();
+        RenderSystem.applyModelViewMatrix();
         pose.popPose();
         Lighting.setupFor3DItems();
     }

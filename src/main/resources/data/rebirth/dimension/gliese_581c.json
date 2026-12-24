@@ -1,5 +1,5 @@
 {
-  "type": "rebirth:planet_locked",
+  "type": "rebirth:planet_5200",
   "generator": {
     "type": "minecraft:noise",
     "settings": "rebirth:planet_gliese_581c",

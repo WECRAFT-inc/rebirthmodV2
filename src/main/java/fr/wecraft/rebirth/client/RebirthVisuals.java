@@ -64,7 +64,7 @@ public final class RebirthVisuals {
                 height = h;
             }
             boolean visor = mc.player != null && mc.options.getCameraType().isFirstPerson()
-                    && mc.player.getItemBySlot(EquipmentSlot.HEAD).is(fr.wecraft.rebirth.registry.ModItems.EVA_HELMET.get());
+                    && mc.player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof fr.wecraft.rebirth.item.EvaSuitItem;
             chain.setUniform("Visor", visor ? 1f : 0f);
             chain.setUniform("Intensity", 1f);
             RenderSystem.disableBlend();

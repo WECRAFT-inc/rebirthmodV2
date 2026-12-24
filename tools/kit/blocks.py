@@ -10,7 +10,16 @@ def reg(name=None, **kw):
     def d(f): REG[name or f.__name__] = (f, kw); return f
     return d
 
+ANIMES = set()
 def export(m, name, item=True, gui=None, hand=None, view=(24, 212), keep=False):
+    """Les groupes animés quittent le bloc : un maillage à part (giant/anim_*.rbm) que le jeu fait bouger, et le modèle complet pour l'objet."""
+    mob = m.g > 0
+    if hand or not mob.any(): return ecrire(m, name, item, gui, hand, view, keep)
+    A, G = m.a.copy(), m.g.copy(); m.a, m.g = A[~mob], G[~mob]; n = ecrire(m, name, False, gui, hand, view, keep)
+    if item:
+        m.a, m.g = A.copy(), G; ecrire(m, name + "_objet", item if isinstance(item, str) else name, gui, hand, view, keep)
+    m.a, m.g, nm = A[mob].copy(), G[mob], m.name; m.name = "anim_" + name; m.rbm(); m.name, m.a, m.g = nm, A, G; ANIMES.add(name); return n
+def ecrire(m, name, item=True, gui=None, hand=None, view=(24, 212), keep=False):
     """Écrit le .obj (sommets, UV, normales, couleurs d'ombre), le modèle JSON et, au besoin, celui de l'objet."""
     a = m.a; tn = a[:, 23] < 0; a[tn, 23:35] = np.tile((.247, .663, .706), 4); a = a.copy(); V, VT, VN, VC, F = {}, {}, {}, {}, {"kit": [], "kit_glow": [], "kit_glass": []}
     def ix(d, key): return d.setdefault(key, len(d) + 1)
@@ -55,6 +64,8 @@ def scr(m, x, y, z, w, hh, tex, rx=0, frame="dark", glow=True, ry=0, d=1.0, lip=
     """Écran encadré : boîtier chanfreiné, dalle lumineuse. (x, y, z) : centre de la dalle."""
     with m.at(x, y, z, rz=rz, rx=rx, ry=ry):
         m.cbox((-w / 2 - lip, -hh / 2 - lip, -d), (w / 2 + lip, hh / 2 + lip, -.02), frame, min(.6, lip), axis="z"); m.face(((-w / 2, -hh / 2, .03), (w / 2, -hh / 2, .03), (w / 2, hh / 2, .03), (-w / 2, hh / 2, .03)), tex, 1 if glow else 0, stretch=True)
+        if glow and getattr(m, "vie", False):      # ligne de balayage qui parcourt la dalle
+            with m.group("", (0, 0, 0), "y", 0, hh / 2 * .84, 0, (0, 1, 0)): m.box((-w / 2, -.14, .05), (w / 2, .14, .07), "led_white", faces=("south",), glow=True, alpha=.38)
 def pad(m, x, y, z, w, d, tex, rx=0, base="white", ry=0, th=1):
     """Clavier ou tablette de commande posé sur un plan incliné."""
     with m.at(x, y, z, rx=rx, ry=ry): m.cbox((-w / 2 - .4, -th, -d / 2 - .4), (w / 2 + .4, 0, d / 2 + .4), base, .4); m.face(((-w / 2, .04, d / 2), (w / 2, .04, d / 2), (w / 2, .04, -d / 2), (-w / 2, .04, -d / 2)), tex, stretch=True)
@@ -66,15 +77,25 @@ import armures as AR
 for f in ("blocks_lab.py", "blocks_bridge.py", "blocks_wall.py", "blocks_floor.py", "blocks_pipe.py", "blocks_items.py", "blocks_guns.py"):
     if os.path.exists(os.path.join(HERE, f)): exec(open(os.path.join(HERE, f)).read())
 
+FIXES = ("power_panel", "deck_meter", "biowaste", "bridge_command_chair", "computer_desk", "toolkit", "meridian_model", "security_gate", "bridge_holotable", "card_reader")   # sans entité de bloc, ou déjà animés
 FLAT = {"toolkit": "toolkit"}
 
 if __name__ == "__main__":
     want = [a for a in sys.argv[1:] if not a.startswith("-")]; AT.reset(2048, 1280); names = [n for n in REG if not want or any(n == w or (w.endswith("*") and n.startswith(w[:-1])) for w in want)]; V = []
     from PIL import ImageDraw as ID
     for n in names:
-        f, kw = REG[n]; m = Model(n); m.D = kw.get("d") or (3 if kw.get("hand") else 2); f(m); m.bake(5, 0 if kw.get("floor", True) else -99) if not kw.get("hand") else m.bake(2, -99, .5); q = export(m, n, kw.get("item", True), kw.get("gui"), kw.get("hand"), kw.get("view", (24, 212)), kw.get("keep", False))
+        f, kw = REG[n]; m = Model(n); m.vie = not kw.get("hand") and not n.startswith(FIXES); m.D = kw.get("d") or (3 if kw.get("hand") else 2); f(m); m.bake(5, 0 if kw.get("floor", True) else -99) if not kw.get("hand") else m.bake(2, -99, .5); q = export(m, n, kw.get("item", True), kw.get("gui"), kw.get("hand"), kw.get("view", (24, 212)), kw.get("keep", False))
         if kw.get("hand") and not kw.get("keep") or n in FLAT: flat(m, FLAT.get(n, n), kw.get("view", (24, 212)))
         im = m.render(28, 24, 400, entity=0); ID.Draw(im).text((6, 4), f"{n} · {q}", fill=(255, 255, 255)); V.append(im); im2 = m.render(-150 if kw.get("back", True) else -30, 24, 400, entity=0); V.append(im2) if "-dos" in sys.argv else None
     AT.im.save(os.path.join(ROOT, "textures", "block", "kit.png")); Image.fromarray(PX.paint("steel", 16, 16, 1, np.ones((16, 16)), None, 0, None)).save(os.path.join(ROOT, "textures", "block", "kit_particle.png"))
     for i in range(0, len(V), 20): tile(V[i:i + 20], f"/tmp/kit/b/p{i // 20}.png", 5)
+    if not want:      # quel maillage animé pour quel état de bloc
+        T = {}; BS = os.path.join(ROOT, "blockstates")
+        for f in sorted(os.listdir(BS)):
+            j = json.load(open(os.path.join(BS, f))); L = []
+            for k_, v in j.get("variants", {}).items():
+                v = v[0] if isinstance(v, list) else v; n = v["model"].split("/")[-1]
+                if n in ANIMES: L.append(dict(si=k_, m=n, x=v.get("x", 0), y=v.get("y", 0)))
+            if L: T[f[:-5]] = L
+        json.dump(T, open(os.path.join(ROOT, "giant", "anims.json"), "w"), indent=0); print(len(T), "blocs animés :", ", ".join(T))
     print(len(names), "modèles, atlas", AT.cur)

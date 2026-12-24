@@ -52,7 +52,7 @@ public final class GravityField {
 
         if (fr.wecraft.rebirth.nav.PlanetEnv.isPlanet(level) || CompartmentManager.isVacuumDimension(level)
                 || CompartmentManager.isZeroGravityDimension(level)) {
-            return new Vec3(0, -CompartmentManager.defaultGravity(level), 0);
+            return new Vec3(0, -fr.wecraft.rebirth.monde.Lois.pesanteur(level, entity, CompartmentManager.defaultGravity(level)), 0);
         }
         return null;
     }

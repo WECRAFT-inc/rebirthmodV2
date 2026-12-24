@@ -11,16 +11,26 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, RebirthMod.MODID);
 
+    /** Torse de combinaison, réserve d'air pleine. */
+    private static net.minecraft.world.item.ItemStack full(net.minecraft.world.item.Item i) {
+        var s = new net.minecraft.world.item.ItemStack(i);
+        fr.wecraft.rebirth.item.LifepackItem.setOxygen(s, fr.wecraft.rebirth.item.EvaSuitItem.capacity(s));
+        return s;
+    }
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rebirth"))
             .icon(() -> ModItems.VENT.get().getDefaultInstance())
             .displayItems((params, out) -> {
                 out.accept(ModItems.MANUAL.get());
+                out.accept(ModItems.ET_HELMET.get());
+                out.accept(full(ModItems.ET_SUIT.get()));
+                out.accept(ModItems.ET_LEGGINGS.get());
+                out.accept(ModItems.ET_BOOTS.get());
+                out.accept(ModItems.SUIT_PATCH.get());
                 out.accept(ModItems.EVA_HELMET.get());
                 { var jp = new net.minecraft.world.item.ItemStack(ModItems.JETPACK.get()); fr.wecraft.rebirth.suit.JetpackItem.setFuel(jp, fr.wecraft.rebirth.suit.JetpackItem.CAPACITY); out.accept(jp); }
-                net.minecraft.world.item.ItemStack evaSuit = new net.minecraft.world.item.ItemStack(ModItems.EVA_SUIT.get());
-                fr.wecraft.rebirth.item.LifepackItem.setOxygen(evaSuit, fr.wecraft.rebirth.item.EvaSuitItem.capacity());
-                out.accept(evaSuit);
+                out.accept(full(ModItems.EVA_SUIT.get()));
                 out.accept(ModItems.EVA_LEGGINGS.get());
                 out.accept(ModItems.EVA_BOOTS.get());
                 out.accept(ModItems.CHIP.get());
@@ -97,7 +107,7 @@ public final class ModCreativeTabs {
                 // Santé et laboratoire
                 out.accept(ModItems.BANDAGE.get()); out.accept(ModItems.SPLINT.get()); out.accept(ModItems.MEDKIT.get());
                 out.accept(ModItems.MORPHINE.get()); out.accept(ModItems.BLOOD_BAG.get()); out.accept(ModItems.SYRINGE.get());
-                out.accept(ModItems.MICROSCOPE.get()); out.accept(ModItems.BLOOD_ANALYZER.get()); out.accept(ModItems.PHARMA_SYNTHESIZER.get());
+                out.accept(ModItems.MICROSCOPE.get()); out.accept(ModItems.BLOOD_ANALYZER.get()); out.accept(ModItems.INCUBATOR.get()); out.accept(ModItems.ASSAY_BENCH.get()); out.accept(ModItems.PHARMA_SYNTHESIZER.get()); out.accept(ModItems.SWAB.get()); out.accept(ModItems.REAGENT.get());
                 out.accept(ModItems.HAZMAT_HOOD.get()); out.accept(ModItems.HAZMAT_SUIT.get()); out.accept(ModItems.HAZMAT_LEGGINGS.get()); out.accept(ModItems.HAZMAT_BOOTS.get());
                 out.accept(ModItems.EXTINGUISHER.get());
                 out.accept(ModItems.INTRUSION_KIT.get());
@@ -241,5 +251,13 @@ public final class ModCreativeTabs {
                 for (var p : fr.wecraft.rebirth.weapon.WeaponItems.PARTS.values()) out.accept(p.get());
                 out.accept(fr.wecraft.rebirth.weapon.WeaponItems.SECURITY_GATE.get());
             })
+            .build());
+
+    /** Les trente mondes : sols, roches, plantes et blocs à effet. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MONDES = TABS.register("mondes", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.rebirth.mondes"))
+            .icon(() -> new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.monde.Mondes.bloc("cristal_chronal")))
+            .withTabsBefore(ARMORY.getId())
+            .displayItems((params, out) -> { for (var b : fr.wecraft.rebirth.monde.Mondes.blocs()) out.accept(b.get()); })
             .build());
 }

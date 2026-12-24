@@ -3,6 +3,7 @@ package fr.wecraft.rebirth.client.chip;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.NativeImage;
 import fr.wecraft.rebirth.RebirthMod;
+import fr.wecraft.rebirth.chip.ChipData;
 import fr.wecraft.rebirth.chip.ChipPayloads;
 import fr.wecraft.rebirth.client.ui.Gfx;
 import net.minecraft.client.CameraType;
@@ -130,6 +131,15 @@ public final class ChipPhotos {
         return true;
     }
 
+    /** Photo partagée dans un rond ; faux tant qu'elle n'est pas arrivée. */
+    static boolean round(GuiGraphics g, String id, float x, float y, float s) {
+        if (!CACHE.containsKey("s:" + id)) { drawShared(g, id, x, y, 0, 0); return false; }
+        Tex t = CACHE.get("s:" + id);
+        if (t == null || !t.ok()) return false;
+        Gfx.disc(g, t.loc(), x + s / 2, y + s / 2, s / 2);
+        return true;
+    }
+
     private static boolean draw(GuiGraphics g, String key, float x, float y, float w, float h) {
         Tex t = CACHE.get(key);
         if (w <= 0) return t != null && t.ok();
@@ -179,6 +189,17 @@ public final class ChipPhotos {
         } catch (Exception e) { ClientChip.toast("Photo illisible.", false); }
     }
 
+    /** Photo de profil : carré pris au centre, 128 pixels de côté. */
+    static void shareFace(Path f) {
+        try {
+            BufferedImage src = ImageIO.read(f.toFile());
+            int c = Math.min(src.getWidth(), src.getHeight());
+            byte[] out = jpeg(resize(src.getSubimage((src.getWidth() - c) / 2, (src.getHeight() - c) / 2, c, c), 128, 128), 0.86f);
+            JsonObject a = new JsonObject(); a.addProperty("op", "face.set");
+            PacketDistributor.sendToServer(new ChipPayloads.PhotoUp(a.toString(), out));
+        } catch (Exception e) { ClientChip.toast("Photo illisible.", false); }
+    }
+
     private static BufferedImage resize(BufferedImage src, int w, int h) {
         BufferedImage o = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = o.createGraphics();
@@ -205,6 +226,7 @@ public final class ChipPhotos {
         before = mc.options.getCameraType();
         mc.options.setCameraType(CameraType.FIRST_PERSON);
         zoom = 1; shooting = true;
+        if (fr.wecraft.rebirth.monde.Mondes.de(mc.level) != null) { JsonObject a = new JsonObject(); a.addProperty("op", "app.open"); a.addProperty("app", "bestiaire"); a.addProperty("with", ""); ClientChip.send(a); }
         mc.setScreen(null);
     }
 
@@ -251,7 +273,13 @@ public final class ChipPhotos {
             }
             while (b.getWidth() > 2 * W) b = resize(b, b.getWidth() / 2, b.getHeight() / 2);
             Files.createDirectories(dir());
-            Files.write(dir().resolve(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss.SSS")) + ".jpg"), jpeg(resize(b, W, H), 0.9f));
+            Path f = dir().resolve(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss.SSS")) + ".jpg");
+            Files.write(f, jpeg(resize(b, W, H), 0.9f));
+            var sj = mc.options.getCameraType() == CameraType.FIRST_PERSON ? fr.wecraft.rebirth.client.monde.MondeClient.sujet(zoom) : null;
+            if (sj != null) {   // une espèce est dans le cadre : elle entre au bestiaire
+                JsonObject a = new JsonObject(); a.addProperty("op", "espece"); a.addProperty("id", sj.id()); a.addProperty("e", sj.entite()); if (sj.pos() != null) a.addProperty("pos", sj.pos().asLong());
+                share(f, a);
+            }
             list = null;
             flash = System.currentTimeMillis();
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.SPYGLASS_USE, 1.6f, 0.8f));
@@ -275,6 +303,13 @@ public final class ChipPhotos {
         int sw = ChipUi.smallWidth(s);
         Gfx.roundRect(g, (W0 - sw) / 2 - 10, y + h - 34, sw + 20, 14, 7, 0x90060A0E, 0x90060A0E);
         ChipUi.small(g, s, Math.round((W0 - sw) / 2), Math.round(y + h - 30), 0xFFEAF4F7);
+        var sj = Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON ? fr.wecraft.rebirth.client.monde.MondeClient.sujet(zoom) : null;
+        if (sj != null) {
+            boolean vu = ChipData.obj(ClientChip.app("bestiaire"), "especes") != null && ChipData.obj(ClientChip.app("bestiaire"), "especes").has(sj.id());
+            String nm = vu ? sj.nom() : sj.entite() >= 0 ? "Espèce inconnue : photographiez-la" : "Plante ou roche inconnue"; int tw = ChipUi.smallWidth(nm), c = vu ? 0xFF9FC4CE : 0xFF5CE69A; float tx = (W0 - tw) / 2 - 16;
+            Gfx.roundRect(g, tx, y + 30, tw + 32, 15, 7.5f, 0xA0060A0E, 0xA0060A0E); Gfx.roundStroke(g, tx, y + 30, tw + 32, 15, 7.5f, px, c); ChipUi.icon(g, ChipUi.Icon.PAW, tx + 7, y + 32.5f, 10, c); ChipUi.small(g, nm, Math.round(tx + 22), Math.round(y + 35), 0xFFFFFFFF);
+            float r = 7; for (int k = 0; k < 4; k++) { float dx = k % 2 == 0 ? -1 : 1, dy = k < 2 ? -1 : 1, cx = W0 / 2 + dx * r, cy = H0 / 2 + dy * r; Gfx.line(g, cx, cy, cx - dx * 4, cy, px * 1.6f, c, c); Gfx.line(g, cx, cy, cx, cy - dy * 4, px * 1.6f, c, c); }
+        }
         if (zoom > 1.05f) ChipUi.text(g, String.format(java.util.Locale.FRANCE, "× %.1f", zoom), Math.round(W0 / 2 - 10), Math.round(y + 18), 0xFFFFFFFF);
         float f = 1 - (System.currentTimeMillis() - flash) / 260f;
         if (f > 0 && f <= 1) g.fill(0, 0, (int) W0, (int) H0, (int) (f * 200) << 24 | 0xFFFFFF);
