@@ -80,6 +80,7 @@ public class SpaceEvents {
     @SubscribeEvent
     public void onServerTick(ServerTickEvent.Post event) {
         Hyperspace.tick(event.getServer());
+        if (event.getServer().getTickCount() % 20 == 0) fr.wecraft.rebirth.nav.JumpCall.tick(event.getServer());
         ServerLevel overworld = event.getServer().overworld();
         AirlockState state = AirlockState.get(overworld);
         if (state.pending) {

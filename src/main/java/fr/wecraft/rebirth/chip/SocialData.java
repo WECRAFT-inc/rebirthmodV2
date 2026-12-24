@@ -2,7 +2,6 @@ package fr.wecraft.rebirth.chip;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -12,7 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Messages privés, fil et photos partagées de la puce. {@code conv} : une liste par paire d'identités ; {@code read} :
+ * Messages privés et de groupe, fil et photos partagées de la puce. {@code conv} : une liste par paire d'identités (« a|b »), par groupe de Messages (« #G… ») ou groupe de travail (« #W… ») ; {@code read} :
  * dernière lecture par identité et conversation ; {@code feed} : publications ; photos JPEG gardées à part, les plus
  * anciennes étant effacées au-delà de {@link #PHOTOS}.
  */
@@ -28,6 +27,7 @@ public final class SocialData extends SavedData {
     static JsonObject fresh() {
         JsonObject o = new JsonObject();
         o.add("conv", new JsonObject()); o.add("read", new JsonObject()); o.add("feed", new JsonArray());
+        o.add("groups", new JsonObject()); o.add("follow", new JsonObject()); o.add("saved", new JsonObject());
         o.addProperty("next", 1);
         return o;
     }
@@ -36,7 +36,19 @@ public final class SocialData extends SavedData {
         return s.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(SocialData::new, SocialData::load, null), DATA_NAME);
     }
 
-    JsonObject conv() { return root.getAsJsonObject("conv"); }
+    public JsonObject conv() { return root.getAsJsonObject("conv"); }
+    /** Groupes de discussion créés dans Messages : « #G12 » vers {n, by, m:[identités]}. */
+    public JsonObject groups() { return root.getAsJsonObject("groups"); }
+    /** Auteurs suivis : identité vers {auteur: nom}. */
+    JsonObject follow(String id) { return sub("follow", id); }
+    /** Publications enregistrées : identité vers {publication: instant}. */
+    JsonObject saved(String id) { return sub("saved", id); }
+    private JsonObject sub(String k, String id) {
+        JsonObject r = root.getAsJsonObject(k);
+        if (!r.has(id)) r.add(id, new JsonObject());
+        return r.getAsJsonObject(id);
+    }
+    public void dropPhoto(String id) { if (!id.isEmpty()) photos.remove(id); }
     JsonArray feed() { return root.getAsJsonArray("feed"); }
 
     JsonObject read(String id) {
@@ -63,7 +75,7 @@ public final class SocialData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider reg) {
-        tag.putString("json", root.toString());
+        fr.wecraft.rebirth.util.JsonNbt.put(tag, root);
         net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
         photos.forEach((k, v) -> { CompoundTag c = new CompoundTag(); c.putString("id", k); c.putString("scope", v.scope()); c.putByteArray("jpeg", v.jpeg()); l.add(c); });
         tag.put("photos", l);
@@ -72,11 +84,7 @@ public final class SocialData extends SavedData {
 
     static SocialData load(CompoundTag tag, HolderLookup.Provider reg) {
         SocialData d = new SocialData();
-        try {
-            JsonObject o = JsonParser.parseString(tag.getString("json")).getAsJsonObject(), f = fresh();
-            for (String k : f.keySet()) if (!o.has(k)) o.add(k, f.get(k));
-            d.root = o;
-        } catch (Exception ignored) {}
+        d.root = fr.wecraft.rebirth.util.JsonNbt.get(tag, fresh());
         for (var t : tag.getList("photos", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             d.photos.put(c.getString("id"), new Photo(c.getString("scope"), c.getByteArray("jpeg")));

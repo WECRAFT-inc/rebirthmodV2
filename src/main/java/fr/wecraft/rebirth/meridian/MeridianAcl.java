@@ -36,7 +36,6 @@ public final class MeridianAcl {
         doors = next;
         admins = a;
         if (acl.has("craft") && acl.get("craft").isJsonObject()) fr.wecraft.rebirth.craft.CraftRules.update(acl.getAsJsonObject("craft"));
-        if (acl.has("build") && acl.get("build").isJsonObject()) fr.wecraft.rebirth.zone.BuildRules.update(acl.getAsJsonObject("build"));
         net.minecraft.server.MinecraftServer srv2 = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (srv2 != null) {
             JsonObject power = acl.has("power") && acl.get("power").isJsonObject() ? acl.getAsJsonObject("power") : null;

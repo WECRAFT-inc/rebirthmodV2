@@ -156,7 +156,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
                 var lk = r.lock();
                 long now = level.getGameTime();
                 if (lk.burnt || now < lk.bypassUntil) return true;
-                if (lk.has(fr.wecraft.rebirth.security.SecurityLock.BIO) && lk.bio.containsKey(p.getUUID())
+                if (lk.has(fr.wecraft.rebirth.security.SecurityLock.BIO) && lk.fingerprint(p)
                         && (!lk.requireAll || lk.modes == fr.wecraft.rebirth.security.SecurityLock.BIO)) return true;
             }
         }

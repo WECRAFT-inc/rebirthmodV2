@@ -245,6 +245,12 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> BIOWASTE = BLOCKS.register("biowaste", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.8f).sound(SoundType.MUD)));
     public static final DeferredBlock<fr.wecraft.rebirth.climate.ClimateBlock> HEATER = BLOCKS.register("heater", () -> new fr.wecraft.rebirth.climate.ClimateBlock(machine(), false));
     public static final DeferredBlock<fr.wecraft.rebirth.climate.ClimateBlock> COOLER = BLOCKS.register("cooler", () -> new fr.wecraft.rebirth.climate.ClimateBlock(machine(), true));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> DISTRESS_BEACON = BLOCKS.register("distress_beacon",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.nav.DistressBeacon.SPEC, () -> ModBlockEntities.DISTRESS_BEACON.get(), fr.wecraft.rebirth.nav.DistressBeacon::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> MERIDIAN_LOCKER = BLOCKS.register("meridian_locker",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.parcel.RelayPoint.LOCKER, () -> ModBlockEntities.RELAY_POINT.get(), fr.wecraft.rebirth.parcel.RelayPoint::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> MERIDIAN_RELAY = BLOCKS.register("meridian_relay",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.parcel.RelayPoint.RELAY, () -> ModBlockEntities.RELAY_POINT.get(), fr.wecraft.rebirth.parcel.RelayPoint::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> GRAVITY_CORE = BLOCKS.register("gravity_core",
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.GravityCore.SPEC, () -> ModBlockEntities.GRAVITY_CORE.get(), fr.wecraft.rebirth.giant.GravityCore::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> ANTIMATTER_SYNTH = BLOCKS.register("antimatter_synth",

@@ -76,16 +76,20 @@ public final class RebirthHud implements LayeredDraw.Layer {
 
     public static void onLayerPre(RenderGuiLayerEvent.Pre e) {
         ResourceLocation n = e.getName();
+        if (n.equals(ClientJump.LAYER)) return;   // rappel avant un saut : jamais masqué
+        if (StarWatch.active()) { e.setCanceled(true); return; }
         var scr = Minecraft.getInstance().screen;
         if (fr.wecraft.rebirth.client.chip.ChipPhotos.shooting()) {
             if (n.equals(RebirthMod.id("chip"))) fr.wecraft.rebirth.client.chip.ChipPhotos.finder(e.getGuiGraphics());
             e.setCanceled(true); return;
         }
+        // aux commandes d'un drone : seul son affichage de vol reste (et la discussion)
+        if (fr.wecraft.rebirth.client.drone.DroneView.active() && !n.equals(fr.wecraft.rebirth.client.drone.DroneView.LAYER) && !n.equals(VanillaGuiLayers.CHAT) && !n.equals(VanillaGuiLayers.OVERLAY_MESSAGE)) { e.setCanceled(true); return; }
         // écrans de verre : les jauges et bandeaux du jeu ne transparaissent plus derrière
-        if (scr instanceof fr.wecraft.rebirth.client.chip.ChipScreen || scr instanceof fr.wecraft.rebirth.client.identity.MeridianPanel || scr instanceof BridgeScreen || scr instanceof HelmScreen
+        if (scr instanceof fr.wecraft.rebirth.client.chip.GlassScreen || scr instanceof fr.wecraft.rebirth.client.identity.MeridianPanel || scr instanceof BridgeScreen || scr instanceof HelmScreen
                 || scr instanceof AirlockKitScreen || scr instanceof fr.wecraft.rebirth.client.wiki.WikiScreen || scr instanceof fr.wecraft.rebirth.client.sound.AlarmVolumeScreen) { e.setCanceled(true); return; }
         if (n.equals(VanillaGuiLayers.EXPERIENCE_BAR) || n.equals(VanillaGuiLayers.EXPERIENCE_LEVEL)) { e.setCanceled(true); return; }
-        if (rebirthGauges() && (n.equals(VanillaGuiLayers.FOOD_LEVEL) || n.equals(VanillaGuiLayers.ARMOR_LEVEL) || n.equals(VanillaGuiLayers.AIR_LEVEL) || n.equals(VanillaGuiLayers.HOTBAR) || n.equals(BODY))) {
+        if (rebirthGauges() && (n.getNamespace().equals("appleskin") /* satiété dessinée sur nos propres segments */ || n.equals(VanillaGuiLayers.FOOD_LEVEL) || n.equals(VanillaGuiLayers.ARMOR_LEVEL) || n.equals(VanillaGuiLayers.AIR_LEVEL) || n.equals(VanillaGuiLayers.HOTBAR) || n.equals(BODY))) {
             e.setCanceled(true);
             return;
         }

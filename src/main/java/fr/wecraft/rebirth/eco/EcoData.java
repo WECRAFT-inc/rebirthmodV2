@@ -2,7 +2,6 @@ package fr.wecraft.rebirth.eco;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -48,7 +47,7 @@ public final class EcoData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider reg) {
-        tag.putString("json", root.toString());
+        fr.wecraft.rebirth.util.JsonNbt.put(tag, root);
         CompoundTag g = new CompoundTag();
         goods.forEach((k, v) -> { if (!v.isEmpty()) g.put(k, v.save(reg)); });
         tag.put("goods", g);
@@ -57,11 +56,7 @@ public final class EcoData extends SavedData {
 
     static EcoData load(CompoundTag tag, HolderLookup.Provider reg) {
         EcoData d = new EcoData();
-        try {
-            JsonObject o = JsonParser.parseString(tag.getString("json")).getAsJsonObject(), f = fresh();
-            for (String k : f.keySet()) if (!o.has(k)) o.add(k, f.get(k));
-            d.root = o;
-        } catch (Exception ignored) {}
+        d.root = fr.wecraft.rebirth.util.JsonNbt.get(tag, fresh());
         CompoundTag g = tag.getCompound("goods");
         for (String k : g.getAllKeys()) ItemStack.parse(reg, g.getCompound(k)).ifPresent(s -> d.goods.put(k, s));
         return d;

@@ -263,6 +263,7 @@
         "1. Posez une Poignée SAFELINE sur un mur, un sol ou un plafond (2 poignées : 3 lingots + 2 pépites de fer).",
         "2. Clic droit sur la poignée avec un Câble SAFELINE (ficelle + chaînes + colorant jaune) : vous êtes attaché.",
         "3. Pour vous détacher, où que vous soyez : clic droit dans le vide avec un câble en main, ou accroupi + clic droit main vide sur n'importe quel bloc (ou la poignée elle-même). Le câble vous est rendu.",
+        "4. Décrocher quelqu'un d'autre : accroupi + clic droit main vide sur la poignée où il est attaché. Son câble lui est rendu et il est prévenu.",
         "",
         "# Fonctionnement",
         "- Le câble se tend sans à-coups : c'est votre client qui le retient, le serveur ne corrige qu'un vrai écart.",
@@ -752,20 +753,21 @@
     {
       "id": "build_rules",
       "category": "Équipage",
-      "title": "Construire à bord",
-      "item": "minecraft:bricks",
+      "title": "Structures incassables",
+      "item": "rebirth:hull_cutter",
       "text": [
-        "= Dans le vaisseau, casser ou poser un bloc demande un droit, selon la zone de la pièce. Hors du vaisseau, aucune limite.",
-        "# Les trois zones",
-        "- Publique : les personnes autorisées à construire et les ingénieurs du bâtiment.",
-        "- Privée : seulement les personnes autorisées dans cette pièce (ses occupants) et les ingénieurs du bâtiment.",
-        "- Sécurisée : seulement les personnes autorisées par un niveau 5 ou plus. Ses portes ne se démontent pas.",
-        "",
-        "# Obtenir le droit",
-        "- Demandez à un responsable : il vous autorise dans la console (page Construction), pour toujours ou quelques heures.",
-        "- Le métier « Ingénieur du bâtiment » construit dans les zones publiques et privées.",
-        "- Certains blocs sont libres (tout le monde les pose), d'autres protégés (seul l'admin y touche).",
-        "> Un refus s'affiche au-dessus de la barre d'outils avec sa raison."
+        "= Les murs et équipements du vaisseau sont dans des zones incassables : ni la main, ni les outils, ni les explosions ne les entament.",
+        "# Ce que ça change pour vous",
+        "- Vous posez et reprenez librement vos propres blocs partout : ce que vous avez posé reste démontable.",
+        "- Un bloc de la structure ne se mine pas. Un message vous le dit au premier coup.",
+        "- Explosions, tirs, incendies et pistons n'y font rien non plus.",
+        "# Ingénieurs du bâtiment",
+        "@ rebirth:hull_cutter | Le découpeur d'ingénieur démonte aussi la structure. Le staff le remet aux ingénieurs du bâtiment.",
+        "- En main, il montre les contours des zones proches.",
+        "- Tant que vous l'avez sur vous, ce que vous posez dans une zone fait partie de la structure (donc incassable pour les autres).",
+        "# Staff",
+        "@ rebirth:zone_marker | Marqueur de zone : clic sur un coin, clic sur le coin opposé, tout le volume devient incassable. Accroupi + clic dans une zone : la retirer.",
+        "- /zone liste, /zone nommer, /zone supprimer. Il faut le droit « zones » ou être opérateur."
       ]
     },
     {
@@ -866,7 +868,7 @@
         "- Genres : direction, zone, fonction, nom. Largeur 1 à 4 blocs. 16 pictogrammes (Meridian, médical, ingénierie, passerelle, danger, sas, oxygène, énergie, quartiers, restauration, laboratoire, sécurité, cargo, sortie, incendie…). Flèche à gauche, droite, haut ou bas.",
         "",
         "# Plaque de porte",
-        "- Clic avec la plaque sur une porte 1×2, 2×2, 2×3 ou 3×3 : nom de la pièce ou de l'occupant et fonction. À droite, à gauche ou au-dessus de la porte, lisible des deux côtés.",
+        "- Clic avec la plaque sur une porte, ou sur le mur juste à côté : nom de la pièce ou de l'occupant et fonction. À droite, à gauche ou au-dessus de la porte, lisible des deux côtés.",
         "- Accroupi + clic avec une plaque : la retirer (elle vous est rendue).",
         "",
         "# Plaque mémorielle",
@@ -1156,6 +1158,24 @@
       ]
     },
     {
+      "id": "stranded",
+      "category": "Navigation",
+      "title": "Départ annoncé et balise de détresse",
+      "item": "rebirth:distress_beacon",
+      "text": [
+        "= Le vaisseau ne saute pas tout de suite si quelqu'un est dehors : cinq minutes pour rentrer.",
+        "# Le rappel",
+        "- Tous les écrans affichent « Saut imminent : veuillez regagner le vaisseau » et le compte à rebours.",
+        "- Les personnes dehors le voient aussi en haut de leur écran, quoi qu'elles fassent.",
+        "- Tout le monde rentré : départ dans dix secondes.",
+        "# Resté en arrière",
+        "- Vous choisissez la suite : fabriquer une balise et tenir bon, fabriquer une balise et regarder les étoiles, ou reprendre à bord avec un nouveau départ (vos affaires restent sur place).",
+        "@ rebirth:beacon_plan | Le plan reçu permet de fabriquer la balise : plan, 2 cuivre, 1 redstone, 4 fer.",
+        "@ rebirth:distress_beacon | Posez-la à découvert. La passerelle capte son signal toutes les cinq minutes et la voit sur sa carte.",
+        "- Si le Meridian revient dans ce système, vous retrouvez son espace là où vous étiez."
+      ]
+    },
+    {
       "id": "airlock_panel",
       "category": "Sécurité",
       "title": "Panneau de sas",
@@ -1284,20 +1304,24 @@
         "@ rebirth:chip | Appuyez sur P en jeu : l'heure, l'air de la pièce, les alertes, les appels et le GPS restent à l'écran.",
         "# Communiquer",
         "- Contacts : les personnes qui se sont présentées à vous. De là, message, appel ou GPS vers elles.",
-        "- Messages : conversations privées, gardées même déconnecté. Le bouton image joint une photo de votre galerie.",
+        "- Messages : conversations privées, gardées même déconnecté. « Nouveau groupe » réunit plusieurs contacts ; vos groupes de travail y sont aussi. Le bouton image joint une photo.",
+        "- Le staff peut lire et supprimer les messages : ce sont des conversations de jeu, pas un espace privé.",
         "- Appels : un contact, ou un service par le standard, qui transfère. Avec Simple Voice Chat, la voix passe comme au téléphone.",
-        "- Fil : ce que l'équipage publie, avec photos et mentions « j'aime ». Tout le monde le lit.",
-        "- Canaux : les annonces de la passerelle, avec l'écusson du service. Alertes : les mobilisations.",
+        "- Fil : des publications qu'on fait défiler, avec photo, musique et commentaires. Le cœur pour aimer, le signet pour enregistrer, « Suivre » pour retrouver quelqu'un dans « Mes suivis ».",
+        "- Publier : une photo de votre galerie (verticale ou paysage), une légende, un morceau si vous voulez. Le haut-parleur coupe le son.",
+        "- Canaux : les annonces de la passerelle. « Contacter le staff » ouvre un ticket hors jeu et montre où en sont vos demandes. Alertes : les mobilisations.",
         "# Se déplacer",
         "- GPS : choisissez une pièce ou un contact. Une bande lumineuse au sol, visible de vous seul, montre le chemin, par les portes que votre puce ouvre.",
+        "- « Point relais le plus proche » : le chemin vers vos colis.",
         "# Photo et galerie",
         "- Clic gauche : photo. Molette : zoom. Clic molette : selfie. Clic droit : fermer.",
         "- Vos photos restent sur votre ordinateur (dossier rebirth-photos) tant que vous ne les partagez pas.",
         "# Le reste",
         "- Banque et Store : voir la fiche « Argent, banque et Store ».",
-        "- Musique : les disques du jeu, que vous seul entendez. Calculette. Caméras, si vous en avez détourné une.",
+        "- Calculette. Caméras, si vous en avez détourné une.",
         "- Réglages : couleur, fond, widgets affichés, « Ne pas déranger » (messages et appels sans sonnerie).",
         "! Réseau en panne, liaison coupée ou combinaison sans batterie : messages, appels et fil ne passent plus.",
+        "! Départ annoncé alors que vous êtes dehors : le rappel s'affiche même en « Ne pas déranger ». Regagnez le vaisseau.",
         "- Surimpression masquée : un petit voyant en haut à droite signale un air dangereux ou un appel."
       ]
     },
@@ -1454,7 +1478,8 @@
         "- Clic droit sur le corps : fouiller. Avec une housse mortuaire vide : y placer le corps.",
         "- Housse pleine : clic droit pour le rapport du légiste (une fois), accroupi + clic droit sur un bloc pour la vider.",
         "- La morgue conserve les housses. Un corps laissé dehors se décompose au bout de 30 minutes (spores, nausée).",
-        "- Funérailles spatiales : un corps (ou une housse posée) dans un sas est éjecté quand la porte extérieure s'ouvre."
+        "- Funérailles spatiales : un corps (ou une housse posée) dans un sas est éjecté quand la porte extérieure s'ouvre.",
+        "- Accroupi + clic droit sur un corps avec une lame (épée, hache, cisailles) : récupérer la tête. Elle ouvre les serrures à empreinte du défunt."
       ]
     },
     {
@@ -1545,6 +1570,27 @@
         "",
         "# Fabrication",
         "- 4 lingots de fer, 1 vitre, 1 poudre de redstone."
+      ]
+    },
+    {
+      "id": "drone",
+      "category": "Équipement",
+      "title": "Drone",
+      "item": "rebirth:drone",
+      "text": [
+        "= Un drone à quatre rotors avec caméra, batterie et une soute d'un emplacement. C'est le même appareil que ceux du Store.",
+        "# Pas à pas",
+        "@ rebirth:drone | Clic droit sur le sol : le drone se pose. Son code caméra à 5 caractères s'affiche.",
+        "@ rebirth:drone_remote | Clic droit sur le drone avec la télécommande : elle est liée.",
+        "@ rebirth:drone_remote | Clic droit en l'air : vous voyez par sa caméra. Touches de déplacement, saut pour monter, accroupi pour descendre, Échap pour rendre la main.",
+        "# Transporter",
+        "- Clic droit sur le drone avec un objet : il le charge. Main vide : vous le reprenez.",
+        "- En vol, la touche Jeter lâche l'objet, ou saisit celui qui est juste dessous.",
+        "# Batterie et portée",
+        "- Douze minutes de vol, 96 blocs autour de vous. Au-delà, le signal se perd et le drone se pose.",
+        "- Recharge : posé à moins de 4 blocs d'un point relais (90 s), ou clic sur la borne avec le drone en main.",
+        "- Accroupi + clic droit main vide : le ranger. Quelques coups le font tomber : il se ramasse, l'objet transporté aussi.",
+        "> Son image se regarde aussi sur la console et dans Mindows › Surveillance, avec son code, comme une caméra portative."
       ]
     },
     {
@@ -1746,7 +1792,8 @@
         "- Batterie sous 25 % : le chiffre exact s'affiche aussi dans un petit panneau au-dessus de l'aile droite.",
         "- /interface (ou N › Réglages) : déplacer le petit panneau, revenir au HUD classique.",
         "- Inventaire et coffres : contenu en haut, SAC puis CEINTURE en dessous (côte à côte pour un grand coffre sur un petit écran).",
-        "- Dans le vide, les sons ne portent plus et deviennent sourds : on n'entend que ce qu'on touche."
+        "- Dans le vide, les sons ne portent plus et deviennent sourds : on n'entend que ce qu'on touche.",
+        "- Faim : le liseré clair sur les segments est la satiété. Tant qu'il en reste, la faim ne descend pas."
       ]
     },
     {
@@ -1791,13 +1838,32 @@
         "- « Demander » envoie une demande de paiement : la personne la paie ou la refuse depuis sa banque.",
         "- À droite : vos dernières opérations.",
         "# Acheter",
-        "- Store : les boutiques du bord et les petites annonces des autres. L'objet arrive dans votre inventaire.",
+        "- Store : les boutiques du bord et les petites annonces des autres, depuis n'importe où. Un drone dépose l'achat au point relais le plus proche.",
+        "- Onglet « Mes colis » : où en est la livraison, et le GPS vers le point relais.",
+        "@ rebirth:meridian_locker | Au point relais (Meridian Locker ou Meridian Relay), clic droit avec votre puce : « Retirer ».",
         "# Vendre",
-        "@ minecraft:chest | Prenez en main ce que vous vendez (toute la pile part), puis Store › Vendre : prix, description, « Publier ».",
+        "@ minecraft:chest | Prenez en main ce que vous vendez (toute la pile part), puis Store › Vendre : prix, description, « Publier ». Un drone vient chercher l'objet là où vous êtes ; l'annonce paraît après son passage.",
         "- L'argent va sur votre compte, ou dans la caisse d'un de vos groupes. Vous pouvez retirer l'annonce tant que personne n'a acheté.",
         "# Bon à savoir",
         "- Le compte est lié à l'identité de la puce que vous portez. Sans puce valide, pas de banque.",
         "! Une puce volée donne accès au compte de son propriétaire. Faites-la invalider au bureau RH."
+      ]
+    },
+    {
+      "id": "relay_point",
+      "category": "Équipage",
+      "title": "Points relais",
+      "item": "rebirth:meridian_locker",
+      "text": [
+        "= Meridian Locker (orange) et Meridian Relay (framboise) : c'est là qu'arrivent les colis commandés sur le Store.",
+        "# Retirer un colis",
+        "@ rebirth:chip | Commandez depuis Store. L'onglet « Mes colis » dit à quel point relais il va et quand.",
+        "@ rebirth:meridian_relay | Clic droit sur la borne avec votre puce : la liste de vos colis, « Retirer » ou « Tout retirer ».",
+        "- GPS › « Point relais le plus proche » trace le chemin.",
+        "- Le colis attend aussi longtemps qu'il faut. Quarante colis en attente au plus.",
+        "# Installer un point relais",
+        "- Trois blocs de large, trois de haut, un de profondeur. Laissez de l'air au-dessus : le drone se pose sur le toit.",
+        "- Cassé, ses colis repartent vers un autre point relais. Sans aucun point relais, le drone livre en main propre."
       ]
     },
     {
@@ -1818,7 +1884,7 @@
       "item": "rebirth:force_field_generator",
       "text": [
         "= Clic : le bouclier du vaisseau s'allume ou s'éteint. Il lui faut 220 kW.",
-        "Tient un bouclier en alvéoles hexagonales autour de tout le Meridian.",
+        "Tient un bouclier en alvéoles autour de tout le Meridian, au plus près de la coque.",
         "",
         "# Fonctionnement",
         "- Clic : marche / arrêt. Accroupi + clic : charge, solidité et nombre de générateurs actifs.",
@@ -1856,6 +1922,7 @@
         "# Réglages (propriétaire)",
         "- Code : saisir le nouveau code, Enregistrer.",
         "- Biométrie : « M'enregistrer » ; « Enregistrer la personne » (elle doit être à moins de 8 blocs et poser la main) ; retirer une empreinte de la liste.",
+        "- Une empreinte s'ouvre aussi à qui porte sur lui la tête de la personne enregistrée.",
         "- Cartes (polyvalent) : tenir une carte d'accès en main, « Accepter cette carte » ; « Oublier les cartes ».",
         "- Réparer : remet en service un dispositif brûlé à la thermite ou forcé.",
         "",

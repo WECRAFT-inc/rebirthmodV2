@@ -70,8 +70,6 @@ public class RebirthMod {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.BreakEvent ev) -> {
             if (ev.getLevel() instanceof net.minecraft.server.level.ServerLevel sl) fr.wecraft.rebirth.damage.Scorch.get(sl.getServer()).forget(sl, ev.getPos());
         });
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, fr.wecraft.rebirth.zone.BuildRules::onBreak);
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, fr.wecraft.rebirth.zone.BuildRules::onPlace);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, fr.wecraft.rebirth.backup.SaveTransfer::onAboutToStart);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.backup.SaveTransfer::onTick);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.backup.SaveTransfer::onStopping);
@@ -124,6 +122,9 @@ public class RebirthMod {
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.update.ModUpdater.class);
         fr.wecraft.rebirth.compat.RfCompat.init(modBus);
         ZoneGravityLink.init();
+        fr.wecraft.rebirth.staff.Moderation.init();
+        fr.wecraft.rebirth.parcel.Parcels.init();
+        fr.wecraft.rebirth.zone.Protected.init();
         SelfTest.init();
 
         container.registerConfig(ModConfig.Type.COMMON, RebirthConfig.SPEC);

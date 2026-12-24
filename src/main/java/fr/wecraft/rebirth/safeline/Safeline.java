@@ -66,6 +66,16 @@ public final class Safeline {
         sync(e, true, anchor);
     }
 
+    /** Personnes accrochées à cette poignée. */
+    public static java.util.List<Entity> on(ServerLevel level, BlockPos anchor) {
+        java.util.List<Entity> l = new java.util.ArrayList<>();
+        for (Map.Entry<UUID, Tether> t : TETHERS.entrySet()) if (t.getValue().anchor().equals(anchor) && t.getValue().dimension() == level.dimension()) {
+            Entity e = level.getEntity(t.getKey());
+            if (e != null) l.add(e);
+        }
+        return l;
+    }
+
     /** Détache ; rend le câble au joueur (ou le lâche au sol) si {@code giveBack}. */
     public static void detach(Entity e, boolean giveBack) {
         Tether t = TETHERS.remove(e.getUUID());

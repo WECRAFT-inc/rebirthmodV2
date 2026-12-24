@@ -36,6 +36,7 @@ import net.minecraft.world.effect.MobEffects;
 public class CorpseEntity extends Entity {
     static final EntityDataAccessor<String> NAME = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.STRING);
     static final EntityDataAccessor<Optional<UUID>> SKIN = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    static final EntityDataAccessor<Boolean> HEADLESS = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.BOOLEAN);
     static final EntityDataAccessor<Integer> DECAY = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.INT);
 
     final SimpleContainer items = new SimpleContainer(54);
@@ -53,11 +54,14 @@ public class CorpseEntity extends Entity {
         b.define(NAME, "Inconnu");
         b.define(SKIN, Optional.empty());
         b.define(DECAY, 0);
+        b.define(HEADLESS, false);
     }
 
     public String name() { return entityData.get(NAME); }
     void setIdentity(String name, UUID skin) { entityData.set(NAME, name); if (skin != null) entityData.set(SKIN, Optional.of(skin)); }
     public Optional<UUID> skin() { return entityData.get(SKIN); }
+    public boolean headless() { return entityData.get(HEADLESS); }
+    void autopsy(CompoundTag t) { autopsy = t; entityData.set(HEADLESS, t.getBoolean("headless")); }
     public int decay() { return entityData.get(DECAY); }
 
     public static CorpseEntity of(ServerPlayer p, DamageSource src) {
@@ -113,6 +117,21 @@ public class CorpseEntity extends Entity {
             return InteractionResult.CONSUME;
         }
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        // accroupi avec une lame : récupérer la tête (elle ouvre les serrures à empreinte du défunt)
+        if (player.isShiftKeyDown() && (st.is(net.minecraft.tags.ItemTags.SWORDS) || st.is(net.minecraft.tags.ItemTags.AXES) || st.is(net.minecraft.world.item.Items.SHEARS))) {
+            if (headless() || skin().isEmpty()) { sp.displayClientMessage(Component.literal("Il n'y a plus rien à récupérer.").withStyle(ChatFormatting.GRAY), true); return InteractionResult.CONSUME; }
+            ItemStack head = new ItemStack(net.minecraft.world.item.Items.PLAYER_HEAD);
+            var known = sp.server.getProfileCache() == null ? Optional.<com.mojang.authlib.GameProfile>empty() : sp.server.getProfileCache().get(skin().get());
+            var online = sp.server.getPlayerList().getPlayer(skin().get());
+            com.mojang.authlib.GameProfile gp = online != null ? online.getGameProfile() : known.orElse(new com.mojang.authlib.GameProfile(skin().get(), "inconnu"));
+            head.set(net.minecraft.core.component.DataComponents.PROFILE, new net.minecraft.world.item.component.ResolvableProfile(gp));
+            head.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("Tête de " + name()).withStyle(s -> s.withItalic(false)));
+            CompoundTag a = autopsy.copy(); a.putBoolean("headless", true); autopsy(a);
+            if (!player.getInventory().add(head)) player.drop(head, false);
+            level().playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.SHEEP_SHEAR, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 0.7f);
+            Coroner.log("Le corps de " + name() + " a été mutilé.");
+            return InteractionResult.CONSUME;
+        }
         sp.openMenu(new SimpleMenuProvider((id, inv, pl) -> ChestMenu.sixRows(id, inv, items), Component.literal("Affaires de " + name())));
         return InteractionResult.CONSUME;
     }
@@ -126,7 +145,7 @@ public class CorpseEntity extends Entity {
         entityData.set(NAME, t.getString("name"));
         if (t.hasUUID("skin")) entityData.set(SKIN, Optional.of(t.getUUID("skin")));
         cause = t.getString("cause"); diseases = t.getString("diseases"); diedAt = t.getLong("t");
-        autopsy = t.getCompound("autopsy");
+        autopsy(t.getCompound("autopsy"));
         NonNullList<ItemStack> l = NonNullList.withSize(items.getContainerSize(), ItemStack.EMPTY);
         net.minecraft.world.ContainerHelper.loadAllItems(t, l, registryAccess());
         for (int i = 0; i < l.size(); i++) items.setItem(i, l.get(i));

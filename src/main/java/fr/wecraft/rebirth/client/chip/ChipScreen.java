@@ -29,33 +29,25 @@ import static fr.wecraft.rebirth.client.chip.ChipUi.*;
  * Écran de la puce : accueil (widgets et applis) et applis. Les données de Messages, Fil, Banque et Store viennent du
  * serveur tant que l'appli est ouverte ({@code app.open}) ; le reste est déjà dans l'état permanent de la puce.
  */
-public class ChipScreen extends Screen {
+public class ChipScreen extends GlassScreen {
     public enum App {
         HOME("Accueil", Icon.CHIP, 0), CALLS("Appels", Icon.PHONE, 0x3FBF77), MSG("Messages", Icon.MSG, 0x3E8EF0), CONTACTS("Contacts", Icon.USER, 0x8A97A6), GPS("GPS", Icon.PIN, 0xE0564E),
         CHANNELS("Canaux", Icon.CHAT, 0x2FA7A0), ALERTS("Alertes", Icon.ALERT, 0xD9822B), FEED("Fil", Icon.FEED, 0x7A5CD0), PHOTO("Photo", Icon.PHOTO, 0x5A6672), GALLERY("Galerie", Icon.GALLERY, 0xC9568E),
-        MUSIC("Musique", Icon.MUSIC, 0xD8455F), BANK("Banque", Icon.BANK, 0x2E9E6B), STORE("Store", Icon.STORE, 0x3569C9), CALC("Calculette", Icon.CALC, 0x6E7B3A), CAMS("Caméras", Icon.CAM, 0x8A3A3A), SETTINGS("Réglages", Icon.GEAR, 0x4B5661);
+        BANK("Banque", Icon.BANK, 0x2E9E6B), STORE("Store", Icon.STORE, 0x3569C9), CALC("Calculette", Icon.CALC, 0x6E7B3A), CAMS("Caméras", Icon.CAM, 0x8A3A3A), SETTINGS("Réglages", Icon.GEAR, 0x4B5661);
         final String label; final Icon icon; final int color;
         App(String l, Icon i, int c) { label = l; icon = i; color = c; }
     }
 
-    private record Hit(int x, int y, int w, int h, Runnable run) {}
-
     private static App app = App.HOME;
     private static String with = "";
     private static float viewYaw = 30, viewPitch = 55, viewZoom = 1;
-    private final List<Hit> hits = new ArrayList<>();
-    private final Map<String, EditBox> boxes = new LinkedHashMap<>();
-    private final Map<String, String> saved = new HashMap<>();
-    private Runnable enter;
     private String transferFor;
-    private int scroll, px, py, pw, ph, mx, my;
-    private float pixels, content;   // défilement au pixel des listes riches
     private boolean dragging;
     private int vx, vy, vw, vh;   // zone de la vue 3D (GPS)
     private boolean demo;
 
     public ChipScreen() { this(app == App.PHOTO ? App.HOME : app); }
-    public ChipScreen(App a) { super(Component.literal("Puce")); app = a; }
+    public ChipScreen(App a) { super("Puce"); app = a; }
 
     /** Pour l'auto-test : données fournies, rien n'est demandé au serveur. */
     public static ChipScreen forTest(App a, JsonObject state, String key, JsonObject data, String conv) {
@@ -67,21 +59,20 @@ public class ChipScreen extends Screen {
         return s;
     }
 
+    /** Auto-test : composition d'une publication avec la dernière photo prise ; demande au staff. */
+    public void testCompose() { compose = true; draft = ChipPhotos.gallery().isEmpty() ? null : ChipPhotos.gallery().get(0); draftSong = "minecraft:otherside"; }
+    public void testStoreTab(int k) { storeTab = k; }
+    public void testTicket() { ticket = true; }
+
     /** Auto-test : 0 ouvre le viseur, 1 prend la photo, 2 le ferme, 3 compte la galerie, 4 et 5 montrent et cachent la surimpression. */
     public static int testPhoto(int k) {
         switch (k) { case 0 -> ChipPhotos.start(); case 1 -> ChipPhotos.snapNow(); case 2 -> ChipPhotos.stop(false); case 4 -> ClientChip.overlay = true; case 5 -> ClientChip.overlay = false; default -> {} }
         return ChipPhotos.gallery().size();
     }
 
-    @Override public boolean isPauseScreen() { return false; }
-
     @Override
     protected void init() {
-        font = font();
-        pw = Math.min(520, width - 16); ph = Math.min(300, height - 16);
-        px = (width - pw) / 2; py = (height - ph) / 2;
-        boxes.forEach((k, b) -> saved.put(k, b.getValue()));
-        boxes.clear();
+        size(520, 300);
         subscribe();
     }
 
@@ -90,7 +81,7 @@ public class ChipScreen extends Screen {
         if (demo) return;
         String k = switch (app) { case BANK -> "bank"; case STORE -> "store"; case MSG -> "msg"; case FEED -> "feed"; default -> ""; };
         JsonObject a = act("app.open");
-        a.addProperty("app", k); a.addProperty("with", app == App.MSG ? with : "");
+        a.addProperty("app", k); a.addProperty("with", app == App.MSG ? with : app == App.FEED ? seen : "");
         ClientChip.send(a);
     }
 
@@ -98,26 +89,15 @@ public class ChipScreen extends Screen {
         if (t == App.PHOTO) { onClose(); ChipPhotos.start(); return; }
         String tf = transferFor;
         app = t; scroll = 0; pixels = 0; confirm = ""; transferFor = t == App.CONTACTS ? tf : null;
-        photo = null;
-        for (EditBox b : boxes.values()) removeWidget(b);
-        boxes.clear(); saved.clear(); setFocused(null);
+        photo = null; picking = false; ticket = false;
+        if (t != App.FEED) ChipMusic.stop();
+        clearInputs();
         subscribe();
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mx, int my, float pt) { g.fillGradient(0, 0, width, height, 0x28000000, 0x60000000); }
-
-    @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
-        mx = mouseX; my = mouseY;
-        hits.clear();
-        enter = null;
-        renderBackground(g, mouseX, mouseY, pt);
-        for (EditBox b : boxes.values()) b.visible = false;
-        int[] wall = ChipPrefs.WALLS[ChipPrefs.wall];
-        Gfx.glow(g, px, py, pw, ph, 9, al(CY, 0x26), 9);
-        Gfx.roundRect(g, px, py, pw, ph, 9, wall[0], wall[1]);
-        Gfx.roundStroke(g, px, py, pw, ph, 9, hair(), al(CY, 0x90));
+        beginFrame(g, mouseX, mouseY, pt);
         status(g);
         int cx = px + 14, cw = pw - 28, cy = py + 24, ch = ph - 36;
         if (!ChipData.bool(ClientChip.data, "chip")) empty(g, cx, cy, cw, ch, Icon.CHIP, "Aucune puce valide sur vous : interface indisponible.");
@@ -133,13 +113,12 @@ public class ChipScreen extends Screen {
                 case CALLS -> calls(g, cx, cy, cw, ch);
                 case CONTACTS -> contacts(g, cx, cy, cw, ch);
                 case GPS -> gps(g, cx, cy, cw, ch, pt);
-                case CHANNELS -> channels(g, cx, cy, cw, ch);
+                case CHANNELS -> channels(g, cx, cy, cw, ch, top);
                 case ALERTS -> alerts(g, cx, cy, cw, ch);
                 case CAMS -> cams(g, cx, cy, cw, ch);
-                case MSG -> messages(g, cx, cy, cw, ch);
-                case FEED -> feed(g, cx, cy, cw, ch);
+                case MSG -> messages(g, cx, cy, cw, ch, top);
+                case FEED -> feed(g, cx, cy, cw, ch, top);
                 case GALLERY -> gallery(g, cx, cy, cw, ch, top);
-                case MUSIC -> music(g, cx, cy, cw, ch);
                 case BANK -> bank(g, cx, cy, cw, ch);
                 case STORE -> store(g, cx, cy, cw, ch, top);
                 case CALC -> calc(g, cx, cy, cw, ch);
@@ -151,27 +130,17 @@ public class ChipScreen extends Screen {
         boolean hh = mx >= px + pw / 2 - 40 && mx < px + pw / 2 + 40 && my >= py + ph - 11;
         Gfx.roundRect(g, px + pw / 2f - 26, py + ph - 6.5f, 52, 2.4f, 1.2f, hh ? 0xFFFFFFFF : 0x90FFFFFF, hh ? 0xFFFFFFFF : 0x90FFFFFF);
         hits.add(new Hit(px + pw / 2 - 40, py + ph - 11, 80, 11, () -> go(App.HOME)));
-        for (EditBox b : boxes.values()) if (b.visible) b.render(g, mouseX, mouseY, pt);
-        long age = System.currentTimeMillis() - ClientChip.toastAt;
-        if (age < 3200 && !ClientChip.toast.isEmpty()) {
-            int c = ClientChip.toastOk ? GREEN : RED, tw = font.width(ClientChip.toast) + 24, tx = px + (pw - tw) / 2, ty = py + ph - 32;
-            g.flush();
-            g.pose().pushPose(); g.pose().translate(0, 0, 200);
-            Gfx.roundRect(g, tx, ty, tw, 17, 8, 0xF0101C22, 0xF0090F14); Gfx.roundStroke(g, tx, ty, tw, 17, 8, hair(), c);
-            dot(g, tx + 9, ty + 7, c); text(g, ClientChip.toast, tx + 17, ty + 4, TXT);
-            g.pose().popPose();
-        }
+        endFrame(g, mouseX, mouseY, pt);
     }
 
     @Override public void tick() { super.tick(); ChipCams.tick(app == App.CAMS); }
     @Override public void removed() {
-        super.removed(); ChipCams.tick(false);
+        super.removed(); ChipCams.tick(false); ChipMusic.stop();
         if (!demo) { JsonObject a = act("app.open"); a.addProperty("app", ""); a.addProperty("with", ""); if (minecraft.getConnection() != null) ClientChip.send(a); }
     }
 
     /* ============================================================ outils */
 
-    private static JsonObject act(String op) { JsonObject a = new JsonObject(); a.addProperty("op", op); return a; }
     private static String str(JsonObject o, String k) { return ChipData.str(o, k, ""); }
     private static long lng(JsonObject o, String k) { return o != null && o.has(k) ? o.get(k).getAsLong() : 0; }
     private static String money(long v) { return String.format(java.util.Locale.FRANCE, "%,d", v).replace('\u202f', ' ').replace('\u00a0', ' '); }
@@ -186,64 +155,6 @@ public class ChipScreen extends Screen {
         var d = java.time.Instant.ofEpochMilli(t).atZone(java.time.ZoneId.systemDefault());
         return String.format("%02d/%02d", d.getDayOfMonth(), d.getMonthValue());
     }
-
-    private void btn(GuiGraphics g, int x, int y, int w, String label, int color, Runnable r) {
-        button(g, x, y, w, 14, label, color, mx, my, inClip(my));
-        hit(x, y, w, 14, r);
-    }
-
-    private boolean over(int x, int y, int w, int h) { return inClip(my) && mx >= x && mx < x + w && my >= y && my < y + h; }
-    private int clip0 = Integer.MIN_VALUE, clip1 = Integer.MAX_VALUE;
-    private boolean inClip(double y) { return y >= clip0 && y < clip1; }
-    /** Zone cliquable, réduite à la partie visible d'une liste qui défile. */
-    private void hit(int x, int y, int w, int h, Runnable r) {
-        int a = Math.max(y, clip0), b = Math.min(y + h, clip1);
-        if (b > a) hits.add(new Hit(x, a, w, b - a, r));
-    }
-
-    private void beginClip(GuiGraphics g, int x, int y, int w, int h) { g.flush(); g.enableScissor(x - 2, y, x + w + 4, y + h); clip0 = y; clip1 = y + h; }
-
-    /** Ferme la zone qui défile ; {@code used} : hauteur totale dessinée. */
-    private void endClip(GuiGraphics g, int x, int y, int w, int h, float used) {
-        g.flush(); g.disableScissor(); clip0 = Integer.MIN_VALUE; clip1 = Integer.MAX_VALUE;
-        content = Math.max(0, used - h);
-        pixels = Math.max(0, Math.min(pixels, content));
-        if (content > 0) {
-            float bh = Math.max(16, h * h / used), by = y + (h - bh) * pixels / content;
-            Gfx.roundRect(g, x + w + 4, by, 2, bh, 1, 0x80BFE4EC, 0x80BFE4EC);
-        }
-    }
-
-    private void header(GuiGraphics g, int x, int y, Icon i, String title, int color) {
-        icon(g, i, x, y, color);
-        caps(g, title, x + 12, y + 1, color);
-    }
-
-    private static void empty(GuiGraphics g, int x, int y, int w, int h, Icon i, String s) {
-        icon(g, i, x + w / 2f - 13, y + h / 2f - 26, 26, 0x90A8CCD6);
-        int yy = y + h / 2 + 6;
-        for (FormattedCharSequence l : wrap(s, Math.min(w - 20, 300))) { g.drawString(font(), l, x + (w - font().width(l)) / 2, yy, MUTED, false); yy += 11; }
-    }
-
-    /** Champ de saisie de la vue courante (créé à la première apparition, une ligne de 14). */
-    private void input(GuiGraphics g, String key, int x, int y, int w, String hint, int max, Runnable onEnter) {
-        EditBox b = boxes.get(key);
-        if (b == null) {
-            b = new EditBox(font, 0, 0, w, 10, Component.literal(hint));
-            b.setBordered(false); b.setMaxLength(max); b.setTextColor(TXT);
-            b.setHint(Component.literal(hint).withColor(FAINT));
-            b.setValue(saved.getOrDefault(key, ""));
-            boxes.put(key, b);
-            addWidget(b);
-        }
-        b.visible = true;
-        b.setX(x + 6); b.setY(y + 3); b.setWidth(w - 10);
-        Gfx.roundRect(g, x, y, w, 14, 4, 0x90060B0F, 0x90060B0F);
-        Gfx.roundStroke(g, x, y, w, 14, 4, hair(), b.isFocused() ? CY : 0x50BFE4EC);
-        if (b.isFocused()) enter = onEnter;
-    }
-    private String val(String key) { EditBox b = boxes.get(key); return b == null ? "" : b.getValue(); }
-    private void set(String key, String v) { EditBox b = boxes.get(key); if (b != null) b.setValue(v); }
 
     /** Écusson de service devant un nom ou un métier (0 si inconnu) ; renvoie la largeur prise. */
     private int badge(GuiGraphics g, String from, int x, int y) {
@@ -279,6 +190,7 @@ public class ChipScreen extends Screen {
             case ALERTS -> { int n = 0; for (JsonElement e : ClientChip.arr("mob")) if (!ChipData.bool(e.getAsJsonObject(), "acked")) n++; yield n; }
             case MSG -> (int) lng(ClientChip.data, "unread");
             case BANK -> (int) lng(ClientChip.data, "bills");
+            case STORE -> (int) lng(ClientChip.data, "parc");
             default -> 0;
         };
     }
@@ -353,7 +265,7 @@ public class ChipScreen extends Screen {
     }
 
     private void widget(GuiGraphics g, int k, int x, int y, int w, int h) {
-        App a = switch (k) { case 1 -> App.BANK; case 2 -> App.MSG; case 3 -> App.GPS; case 4 -> App.ALERTS; case 5 -> App.FEED; default -> App.MUSIC; };
+        App a = switch (k) { case 1 -> App.BANK; case 2 -> App.MSG; case 3 -> App.GPS; case 4 -> App.ALERTS; default -> App.FEED; };
         box(g, x, y, w, h, a);
         boolean two = h >= 44;   // seconde ligne seulement si la case est assez haute
         int c = Gfx.mix(0xFF000000 | a.color, 0xFFFFFFFF, 0.35f), ix = x + 8, iw = w - 16, ty = h >= 44 ? y + 19 : y + 17;
@@ -385,12 +297,7 @@ public class ChipScreen extends Screen {
                 text(g, trim(n > 0 ? "Mobilisation" : all > 0 ? "Réponse envoyée" : "Rien à signaler", iw), ix, ty, n > 0 ? RED : all > 0 ? AMB : TXT);
                 if (two) small(g, trimSmall(all > 0 ? str(ClientChip.arr("mob").get(0).getAsJsonObject(), "text") : "Pas de mobilisation", iw), ix, ty + 12, FAINT);
             }
-            default -> {
-                var l = ChipMusic.songs();
-                boolean on = ChipMusic.on() && ChipMusic.current < l.size();
-                text(g, trim(on ? ChipMusic.title(l.get(ChipMusic.current)) : "En pause", iw), ix, ty, on ? TXT : MUTED);
-                if (two) bar(g, ix, ty + 15, iw, 2, on ? ChipMusic.elapsed() / l.get(ChipMusic.current).lengthInSeconds() : 0, CY);
-            }
+            default -> {}
         }
     }
 
@@ -507,8 +414,9 @@ public class ChipScreen extends Screen {
     /* ------------------------------------------------------------ GPS */
     private void gps(GuiGraphics g, int x, int y, int w, int h, float pt) {
         int lw = Math.min(170, w / 3);
-        input(g, "gps", x, y, lw, "Chercher une pièce…", 60, null);
-        int ly = y + 20;
+        btn(g, x, y, lw, "Point relais le plus proche", ClientChip.gpsTarget.startsWith("Meridian ") || ClientChip.gpsTarget.equals("Point relais") ? AMB : CY, () -> { JsonObject a = act("gps"); a.addProperty("relay", true); ClientChip.send(a); ClientChip.overlay = true; });
+        input(g, "gps", x, y + 18, lw, "Chercher une pièce…", 60, null);
+        int ly = y + 38;
         List<JsonObject> rooms = new ArrayList<>();
         String q = val("gps").toLowerCase();
         for (JsonElement e : Ship3D.rooms) {
@@ -547,11 +455,51 @@ public class ChipScreen extends Screen {
     }
 
     /* ------------------------------------------------------------ canaux */
-    private void channels(GuiGraphics g, int x, int y, int w, int h) {
+    private boolean ticket;
+    private String ticketType = "question";
+    private boolean ticketAnon;
+
+    private void channels(GuiGraphics g, int x, int y, int w, int h, int top) {
+        btn(g, x + w - 104, top, 104, ticket ? "Retour aux canaux" : "Contacter le staff", ticket ? MUTED : AMB, () -> ticket = !ticket);
+        if (ticket) { ticket(g, x, y, w, h); return; }
         boolean crew = ChipData.bool(ClientChip.me(), "crew");
         int cw = crew ? (w - 8) / 2 : w;
         channel(g, x, y, cw, h, "Canal général", "La passerelle publie, tout le monde lit", ClientChip.arr("general"));
         if (crew) channel(g, x + cw + 8, y, cw, h, "Canal de l'équipage", "Réservé à l'équipage", ClientChip.arr("crew"));
+    }
+
+    /** Demande au staff (tickets internes), sans quitter la puce. */
+    private void ticket(GuiGraphics g, int x, int y, int w, int h) {
+        header(g, x, y, Icon.TICKET, "Ticket pour le staff", AMB);
+        small(g, "Hors jeu : le staff reçoit votre demande en direct et sait où vous êtes.", x, y + 15, FAINT);
+        String[][] types = {{"question", "Question"}, {"role", "Rôle"}, {"bug", "Bug"}, {"urgence", "Urgence"}};
+        int bw = (w - 12) / 4;
+        for (int i = 0; i < 4; i++) { String k = types[i][0]; btn(g, x + i * (bw + 4), y + 30, bw, types[i][1], k.equals(ticketType) ? CY : FAINT, () -> ticketType = k); }
+        Runnable send = () -> {
+            if (val("ticket").trim().length() < 3) { ClientChip.toast("Décrivez votre demande.", false); return; }
+            JsonObject a = fr.wecraft.rebirth.client.identity.ClientIdentity.act("help");
+            a.addProperty("type", ticketType); a.addProperty("msg", val("ticket")); a.addProperty("anon", ticketAnon);
+            fr.wecraft.rebirth.client.identity.ClientIdentity.send(a);
+            set("ticket", ""); ClientChip.toast("Demande envoyée au staff.", true);
+        };
+        input(g, "ticket", x, y + 50, w - 74, "Votre demande…", 400, send);
+        btn(g, x + w - 70, y + 50, 70, "Envoyer", CY, send);
+        toggle(g, x, y + 70, Math.min(220, w), "Demande anonyme", ticketAnon, () -> ticketAnon = !ticketAnon);
+        caps(g, "Mes demandes", x, y + 96, MUTED);
+        JsonArray l = ClientChip.arr("tk");
+        int ly = y + 108;
+        if (l.isEmpty()) small(g, "Aucune demande.", x, ly, FAINT);
+        for (JsonElement e : l) {
+            if (ly > y + h - 20) break;
+            JsonObject t = e.getAsJsonObject();
+            String st = str(t, "st");
+            int c = st.equals("claimed") ? GREEN : st.equals("closed") ? FAINT : AMB;
+            row(g, x, ly, w, 18, c, false);
+            text(g, trim("#" + lng(t, "id") + " · " + str(t, "ty") + " · " + str(t, "x"), w - 110), x + 8, ly + 5, st.equals("closed") ? MUTED : TXT);
+            String s = st.equals("claimed") ? "prise en charge" : st.equals("closed") ? "close" : "en attente";
+            small(g, s, x + w - 8 - smallWidth(s), ly + 7, c);
+            ly += 21;
+        }
     }
 
     private void channel(GuiGraphics g, int x, int y, int w, int h, String title, String sub, JsonArray msgs) {
@@ -604,9 +552,51 @@ public class ChipScreen extends Screen {
 
     /* ============================================================ messages */
 
-    private void messages(GuiGraphics g, int x, int y, int w, int h) {
+    private boolean picking;
+    /** Groupe auquel on ajoute quelqu'un (vide : on en crée un). */
+    private String addTo = "";
+    private final java.util.Set<String> picked = new java.util.LinkedHashSet<>();
+
+    /** Choix des personnes d'un nouveau groupe, ou d'une personne à ajouter. */
+    private void picker(GuiGraphics g, int x, int y, int w, int h) {
+        boolean add = !addTo.isEmpty();
+        Runnable make = () -> {
+            JsonObject a = act("msg.group"); a.addProperty("n", val("gname"));
+            JsonArray m = new JsonArray(); picked.forEach(m::add); a.add("m", m);
+            if (val("gname").trim().length() < 2) { ClientChip.toast("Donnez un nom au groupe.", false); return; }
+            if (picked.isEmpty()) { ClientChip.toast("Choisissez au moins une personne.", false); return; }
+            ClientChip.send(a); picking = false; picked.clear(); with = "";
+        };
+        if (!add) {
+            input(g, "gname", x, y, w - 90, "Nom du groupe", 32, make);
+            btn(g, x + w - 84, y, 84, "Créer" + (picked.isEmpty() ? "" : " (" + (picked.size() + 1) + ")"), GREEN, make);
+        } else text(g, "Qui ajouter au groupe ?", x, y + 3, TXT);
+        JsonArray cs = ClientChip.arr("contacts");
+        if (cs.isEmpty()) { empty(g, x, y + 18, w, h - 18, Icon.USER, "Personne ne s'est encore présenté à vous."); return; }
+        int cols = 2, cw = (w - 8) / cols;
+        float yy = beginList(g, "pick", x, y + 20, w, h - 20);
+        for (int i = 0; i < cs.size(); i++) {
+            JsonObject c = cs.get(i).getAsJsonObject();
+            String id = str(c, "id");
+            int cx = x + i % cols * (cw + 8), cy = Math.round(yy) + i / cols * 25;
+            boolean on = picked.contains(id);
+            row(g, cx, cy, cw, 22, on ? CY : 0, on || over(cx, cy, cw, 22));
+            avatar(g, str(c, "n"), cx + 7, cy + 3, 16, ChipData.bool(c, "on"));
+            text(g, trim(str(c, "n"), cw - 50), cx + 28, cy + 7, TXT);
+            if (on) icon(g, Icon.CHECK, cx + cw - 18, cy + 6f, 11, CY);
+            hit(cx, cy, cw, 22, () -> {
+                if (add) { JsonObject a = act("msg.add"); a.addProperty("k", addTo); a.addProperty("to", id); ClientChip.send(a); picking = false; }
+                else if (!picked.remove(id)) picked.add(id);
+            });
+        }
+        endList(g, (cs.size() + 1) / cols * 25);
+    }
+
+    private void messages(GuiGraphics g, int x, int y, int w, int h, int bar) {
         JsonObject d = ClientChip.app("msg");
         JsonArray list = ChipData.arr(d, "list");
+        btn(g, x + w - 100, bar, 100, picking ? "Annuler" : "Nouveau groupe", picking ? MUTED : CY, () -> { picking = !picking; addTo = ""; picked.clear(); });
+        if (picking) { picker(g, x, y, w, h); return; }
         if (list.isEmpty()) { empty(g, x, y, w, h, Icon.MSG, "Vos conversations avec les personnes qui se sont présentées à vous apparaîtront ici."); return; }
         List<JsonObject> l = new ArrayList<>();
         for (JsonElement e : list) l.add(e.getAsJsonObject());
@@ -620,7 +610,8 @@ public class ChipScreen extends Screen {
             String id = str(c, "id"), n = str(c, "n");
             boolean sel = id.equals(with), hot = over(x, ly, lw, 29);
             if (sel || hot) row(g, x, ly, lw, 29, 0, sel || hot);
-            avatar(g, n, x + 4, ly + 5, 19, ChipData.bool(c, "on"));
+            if (ChipData.bool(c, "g")) { Gfx.roundRect(g, x + 4, ly + 5, 19, 19, 6, al(CY, 0x60), al(CY, 0x30)); icon(g, Icon.GROUP, x + 7f, ly + 8f, 13, 0xFFFFFFFF); }
+            else avatar(g, n, x + 4, ly + 5, 19, ChipData.bool(c, "on"));
             int nw = (int) lng(c, "new");
             text(g, trim(n, lw - 62), x + 28, ly + 5, TXT);
             if (c.has("t")) { String t = ago(lng(c, "t")); small(g, t, x + lw - 5 - smallWidth(t), ly + 6, FAINT); }
@@ -632,11 +623,23 @@ public class ChipScreen extends Screen {
         int cx = x + lw + 10, cw = w - lw - 10;
         Gfx.line(g, x + lw + 5, y, x + lw + 5, y + h, hair(), 0x30BFE4EC, 0x30BFE4EC);
         if (with.isEmpty() || name.isEmpty()) { empty(g, cx, y, cw, h, Icon.MSG, "Choisissez une conversation."); return; }
-        bold(g, trim(name, cw - 80), cx, y + 1, 1f, TXT);
         final String to = with;
-        btn(g, cx + cw - 62, y - 2, 62, "Appeler", GREEN, () -> { JsonObject a = act("call"); a.addProperty("to", to); ClientChip.send(a); go(App.CALLS); });
+        boolean grp = to.startsWith("#"), work = to.startsWith("#W");
+        bold(g, trim(name, cw - (grp ? 150 : 80)), cx, y + 1, 1f, TXT);
+        if (!grp) btn(g, cx + cw - 62, y - 2, 62, "Appeler", GREEN, () -> { JsonObject a = act("call"); a.addProperty("to", to); ClientChip.send(a); go(App.CALLS); });
+        else if (work) { String t = "Groupe de travail"; small(g, t, cx + cw - smallWidth(t), y + 3, FAINT); }
+        else {
+            btn(g, cx + cw - 62, y - 2, 62, confirm.equals("leave") ? "Confirmer" : "Quitter", RED, () -> { if (!confirm.equals("leave")) { confirm = "leave"; return; } confirm = ""; JsonObject a = act("msg.leave"); a.addProperty("k", to); ClientChip.send(a); with = ""; });
+            btn(g, cx + cw - 128, y - 2, 62, "Ajouter", CY, () -> { picking = true; addTo = to; picked.clear(); });
+        }
         JsonArray conv = to.equals(str(d, "with")) ? ChipData.arr(d, "conv") : new JsonArray();
         int top = y + 16, bh = h - 36;
+        if (grp && !work && to.equals(str(d, "with"))) {
+            StringBuilder who = new StringBuilder();
+            for (JsonElement e : ChipData.arr(d, "who")) who.append(who.length() == 0 ? "" : ", ").append(e.getAsString());
+            small(g, trimSmall(who.toString(), cw), cx, top, FAINT);
+            top += 10; bh -= 10;
+        }
         String mine = str(ClientChip.me(), "id");
         float used = 4;
         List<Object[]> bub = new ArrayList<>();
@@ -646,15 +649,24 @@ public class ChipScreen extends Screen {
             int tw = 0; for (var q : lines) tw = Math.max(tw, font.width(q));
             boolean ph0 = m.has("p");
             int bw = Math.max(ph0 ? 132 : 0, tw + 14), hh = lines.size() * 10 + (lines.isEmpty() ? 2 : 6) + (ph0 ? 74 : 0);
-            bub.add(new Object[]{m, lines, bw, hh});
-            used += hh + 12;
+            boolean sys = str(m, "f").isEmpty();
+            boolean head = grp && !sys && !str(m, "f").equals(mine);   // qui parle, dans un groupe
+            if (sys) hh = lines.size() * 10;
+            bub.add(new Object[]{m, lines, bw, hh, head ? 10 : 0});
+            used += hh + 12 + (head ? 10 : 0);
         }
         beginClip(g, cx, top, cw, bh);
         float yy = top + Math.max(0, bh - used) - Math.max(0, used - bh) + pixels;   // le plus récent en bas, molette pour remonter
         for (Object[] b : bub) {
             JsonObject m = (JsonObject) b[0];
             @SuppressWarnings("unchecked") List<FormattedCharSequence> lines = (List<FormattedCharSequence>) b[1];
-            int bw = (int) b[2], hh = (int) b[3];
+            int bw = (int) b[2], hh = (int) b[3], up = (int) b[4];
+            if (str(m, "f").isEmpty()) {
+                if (yy + hh > top && yy < top + bh) { int ty = Math.round(yy) + 2; for (FormattedCharSequence q : lines) { g.drawString(font, q, cx + (cw - font.width(q)) / 2, ty, FAINT, false); ty += 10; } }
+                yy += hh + 12;
+                continue;
+            }
+            if (up > 0) { if (yy + 10 > top && yy < top + bh) small(g, trimSmall(str(m, "n"), cw - 40), cx + 2, Math.round(yy) + 2, CY); yy += up; }
             boolean own = str(m, "f").equals(mine);
             int bx = own ? cx + cw - bw : cx;
             if (yy + hh + 12 > top && yy < top + bh) {
@@ -670,9 +682,12 @@ public class ChipScreen extends Screen {
         endClip(g, cx, top, cw, bh, used);
         if (conv.isEmpty()) small(g, "Pas encore de message.", cx, top + bh - 12, FAINT);
         Runnable send = () -> { if (val("msg").isBlank()) return; JsonObject a = act("msg.send"); a.addProperty("to", to); a.addProperty("x", val("msg")); ClientChip.send(a); set("msg", ""); pixels = 0; };
-        btn(g, cx, y + h - 14, 18, "", MUTED, () -> { shareTo = to; go(App.GALLERY); });
-        icon(g, Icon.GALLERY, cx + 4f, y + h - 12f, 10, TXT);
-        input(g, "msg", cx + 22, y + h - 14, cw - 90, "Message…", 240, send);
+        int px0 = work ? 0 : 22;
+        if (!work) {
+            btn(g, cx, y + h - 14, 18, "", MUTED, () -> { shareTo = to; go(App.GALLERY); });
+            icon(g, Icon.GALLERY, cx + 4f, y + h - 12f, 10, TXT);
+        }
+        input(g, "msg", cx + px0, y + h - 14, cw - 68 - px0, "Message…", 240, send);
         btn(g, cx + cw - 64, y + h - 14, 64, "Envoyer", CY, send);
     }
 
@@ -690,47 +705,239 @@ public class ChipScreen extends Screen {
 
     /* ============================================================ fil */
 
-    private void feed(GuiGraphics g, int x, int y, int w, int h) {
-        Runnable post = () -> { if (val("post").isBlank()) return; JsonObject a = act("feed.post"); a.addProperty("x", val("post")); ClientChip.send(a); set("post", ""); pixels = 0; };
-        input(g, "post", x, y, w - 154, "Quoi de neuf à bord ?", 240, post);
-        btn(g, x + w - 150, y, 72, "Photo…", MUTED, () -> { shareTo = "feed"; go(App.GALLERY); });
-        btn(g, x + w - 74, y, 74, "Publier", CY, post);
-        int top = y + 20, bh = h - 20;
-        JsonArray posts = ChipData.arr(ClientChip.app("feed"), "posts");
-        if (posts.isEmpty()) { empty(g, x, top, w, bh, Icon.FEED, "Aucune publication pour l'instant."); return; }
-        beginClip(g, x, top, w, bh);
-        float yy = top - pixels;
-        for (JsonElement e : posts) {
-            JsonObject p = e.getAsJsonObject();
-            boolean pic = p.has("p");
-            int tx = x + 32, tw = w - 42 - (pic ? 156 : 0);
-            var lines = str(p, "x").isEmpty() ? List.<FormattedCharSequence>of() : wrap(str(p, "x"), tw);
-            int hh = Math.max(pic ? 92 : 0, 36 + lines.size() * 10), Y = Math.round(yy);
-            if (yy + hh > top && yy < top + bh) {
-                Gfx.roundRect(g, x, Y, w, hh, 6, 0x26BFE4EC, 0x16BFE4EC);
-                avatar(g, str(p, "n"), x + 7, Y + 7, 19, false);
-                text(g, trim(str(p, "n"), tw - 60), tx, Y + 6, TXT);
-                int jx = tx + badge(g, p.has("dept") ? p.get("dept").getAsInt() : -1, tx, Y + 16);
-                small(g, trimSmall(str(p, "job") + (str(p, "job").isEmpty() ? "" : " · ") + ago(lng(p, "t")), tw - 20), jx, Y + 18, FAINT);
-                int ty = Y + 28;
-                for (FormattedCharSequence q : lines) { g.drawString(font, q, tx, ty, TXT, false); ty += 10; }
-                if (pic) ChipPhotos.drawShared(g, str(p, "p"), x + w - 150, Y + 5, 145, 81.5f);
-                boolean liked = ChipData.bool(p, "liked");
-                String id = str(p, "id"), nl = String.valueOf(lng(p, "nl"));
-                int lx = pic ? x + w - 184 : x + w - 32;
-                boolean hot = over(lx, Y + 4, 28, 12);
-                icon(g, liked ? Icon.HEART_ON : Icon.HEART, lx, Y + 5f, 11, liked ? 0xFFFF6B81 : hot ? TXT : MUTED);
-                small(g, nl, lx + 14, Y + 8, liked ? 0xFFFF9BAA : MUTED);
-                hit(lx, Y + 4, 28, 12, () -> { JsonObject a = act("feed.like"); a.addProperty("id", id); ClientChip.send(a); });
-                if (ChipData.bool(p, "own")) {
-                    boolean ask = confirm.equals("del" + id), hd = over(lx - 20, Y + 4, 14, 12);
-                    icon(g, Icon.TRASH, lx - 18, Y + 5f, 10, ask || hd ? RED : FAINT);
-                    hit(lx - 20, Y + 4, 14, 12, () -> { if (confirm.equals("del" + id)) { JsonObject a = act("feed.del"); a.addProperty("id", id); ClientChip.send(a); confirm = ""; } else { confirm = "del" + id; ClientChip.toast("Cliquez encore pour supprimer.", false); } });
-                }
-            }
-            yy += hh + 5;
+    private static final String[] TABS = {"Pour vous", "Mes suivis", "Enregistrés"};
+    private static int feedTab;
+    /** Publication au centre : sa musique joue, ses commentaires sont à droite. */
+    private static String seen = "";
+    private String near = "";
+    private long nearAt;
+    private boolean compose;
+    private static Path draft;
+    private static String draftSong = "";
+    private static boolean draftTall = true;
+
+    /** Publication depuis l'action choisie (aimer, enregistrer, suivre, supprimer). */
+    private static void feedAct(String op, String id) { JsonObject a = act(op); a.addProperty("id", id); ClientChip.send(a); }
+
+    /**
+     * Fil vertical : une colonne de publications qu'on fait défiler (en-tête, photo pleine largeur, actions, légende), les
+     * rubriques à gauche, les commentaires de la publication affichée à droite.
+     */
+    private void feed(GuiGraphics g, int x, int y, int w, int h, int bar) {
+        JsonObject d = ClientChip.app("feed");
+        int lw = 100, rw = Math.min(158, w * 32 / 100), cx = x + lw + 12, cw = w - lw - rw - 24, rx = cx + cw + 12;
+        // rubriques
+        btn(g, x, y, lw, compose ? "Retour au fil" : "Publier", compose ? MUTED : CY, () -> { compose = !compose; ChipMusic.stop(); });
+        Icon[] ic = {Icon.FEED, Icon.USER, Icon.SAVE};
+        int ly = y + 20;
+        for (int i = 0; i < TABS.length; i++) {
+            boolean sel = i == feedTab && !compose, hot = over(x, ly, lw, 18);
+            if (sel || hot) row(g, x, ly, lw, 18, 0, sel);
+            icon(g, ic[i], x + 5f, ly + 4f, 10, sel ? CY : MUTED);
+            text(g, TABS[i], x + 20, ly + 5, sel ? TXT : MUTED);
+            final int k = i;
+            hits.add(new Hit(x, ly, lw, 18, () -> { feedTab = k; compose = false; near = ""; listTop("feed"); }));
+            ly += 20;
         }
-        endClip(g, x, top, w, bh, yy + pixels - top);
+        if (feedTab == 1 && !compose) {
+            JsonArray fl = ChipData.arr(d, "follow");
+            float fy = beginList(g, "follow", x, ly + 4, lw, y + h - ly - 24);
+            for (JsonElement e : fl) {
+                String n = str(e.getAsJsonObject(), "n");
+                int Y = Math.round(fy);
+                small(g, trimSmall(n, lw - 22), x + 6, Y + 4, MUTED);
+                boolean hot = over(x + lw - 14, Y, 12, 12);
+                small(g, "×", x + lw - 11, Y + 3, hot ? RED : FAINT);
+                hit(x + lw - 14, Y, 12, 12, () -> { JsonObject a = act("feed.unfollow"); a.addProperty("n", n); ClientChip.send(a); });
+                fy += 13;
+            }
+            endList(g, fl.size() * 13);
+        }
+        boolean mute = ChipPrefs.mute;
+        icon(g, mute ? Icon.MUTE : Icon.SOUND, x + 5f, y + h - 13f, 11, mute ? FAINT : CY);
+        small(g, mute ? "Son coupé" : "Son activé", x + 20, y + h - 10, MUTED);
+        hits.add(new Hit(x, y + h - 15, lw, 15, () -> { ChipPrefs.mute = !ChipPrefs.mute; ChipPrefs.save(); if (ChipPrefs.mute) ChipMusic.stop(); }));
+        if (compose) { composer(g, cx, y, cw, h, rx, rw); return; }
+
+        List<JsonObject> posts = new ArrayList<>();
+        for (JsonElement e : ChipData.arr(d, "posts")) {
+            JsonObject p = e.getAsJsonObject();
+            if (feedTab == 1 && !ChipData.bool(p, "fol") || feedTab == 2 && !ChipData.bool(p, "sav")) continue;
+            posts.add(p);
+        }
+        if (posts.isEmpty()) {
+            empty(g, cx, y, cw + 12 + rw, h, ic[feedTab], feedTab == 1 ? "Suivez quelqu'un depuis une de ses publications pour la retrouver ici." : feedTab == 2 ? "Le signet sous une publication la range ici." : "Aucune publication pour l'instant.");
+            ChipMusic.want("");
+            return;
+        }
+        // colonne des publications
+        float yy = beginList(g, "feed", cx, y, cw, h), y0 = yy, best = Float.MAX_VALUE;
+        JsonObject mid = null;
+        for (JsonObject p : posts) {
+            float ph0 = post(g, p, cx, yy, cw, y, h);
+            float dist = Math.abs(yy + ph0 / 2 - (y + h / 2f));
+            if (yy < y + h && yy + ph0 > y && dist < best) { best = dist; mid = p; }
+            yy += ph0 + 12;
+        }
+        endList(g, yy - y0 - 12);
+        if (mid == null) mid = posts.get(0);
+        // la publication du milieu devient la courante après un court arrêt : musique et commentaires suivent
+        String id = str(mid, "id");
+        if (!id.equals(near)) { near = id; nearAt = System.currentTimeMillis(); }
+        if (!near.equals(seen) && System.currentTimeMillis() - nearAt > 250) { seen = near; subscribe(); }
+        for (JsonObject p : posts) if (str(p, "id").equals(seen) && !demo) ChipMusic.want(ChipPrefs.mute ? "" : str(p, "s"));
+        comments(g, rx, y, rw, h, mid, d);
+    }
+
+    private static float ratio(JsonObject p) { return p.has("r") ? Math.max(50, Math.min(200, lng(p, "r"))) / 100f : 1.78f; }
+
+    /** Une publication à l'ordonnée yy ; renvoie sa hauteur. */
+    private float post(GuiGraphics g, JsonObject p, int x, float yy, int w, int top, int bh) {
+        boolean pic = p.has("p");
+        String id = str(p, "id"), n = str(p, "n"), song = str(p, "s");
+        var cap = str(p, "x").isEmpty() ? List.<FormattedCharSequence>of() : wrap(str(p, "x"), w - 4);
+        var big = pic ? List.<FormattedCharSequence>of() : wrap(str(p, "x"), Math.round((w - 36) / 1.25f));
+        float ih = pic ? w / ratio(p) : Math.max(84, big.size() * 13 + 44), hh = 28 + ih + 20 + (pic ? cap.size() * 10 : 0) + 11;
+        if (yy + hh < top || yy > top + bh) return hh;
+        int Y = Math.round(yy);
+        // en-tête
+        avatar(g, n, x, Y + 2, 20, false);
+        boolean me = ChipData.bool(p, "me"), fol = ChipData.bool(p, "fol");
+        int right = x + w;
+        if (!me) {
+            String s = fol ? "Suivi" : "Suivre";
+            int bw = smallWidth(s) + 16;
+            right -= bw;
+            boolean hot = over(right, Y + 5, bw, 13);
+            Gfx.roundRect(g, right, Y + 5, bw, 13, 6.5f, fol ? 0x30BFE4EC : al(CY, hot ? 0x90 : 0x60), fol ? 0x20BFE4EC : al(CY, hot ? 0x70 : 0x40));
+            small(g, s, right + 8, Y + 9, fol ? MUTED : 0xFFFFFFFF);
+            hit(right, Y + 5, bw, 13, () -> feedAct("feed.follow", id));
+        }
+        text(g, trim(n, right - x - 34), x + 25, Y + 3, TXT);
+        int sx = x + 25;
+        if (!song.isEmpty()) { icon(g, Icon.MUSIC, sx - 1f, Y + 13f, 8, CY); small(g, trimSmall(ChipMusic.title(song), right - sx - 16), sx + 9, Y + 15, MUTED); }
+        else { sx += badge(g, p.has("dept") ? p.get("dept").getAsInt() : -1, sx, Y + 13); small(g, trimSmall(str(p, "job").isEmpty() ? ago(lng(p, "t")) : str(p, "job"), right - sx - 6), sx, Y + 15, FAINT); }
+        // image, ou texte en grand sur fond teinté
+        float iy = Y + 28;
+        if (pic) ChipPhotos.cover(g, str(p, "p"), null, x, iy, w, ih);
+        else {
+            int hue = n.hashCode();
+            int c1 = 0xFF000000 | java.awt.Color.HSBtoRGB((hue & 255) / 255f, 0.45f, 0.42f), c2 = 0xFF000000 | java.awt.Color.HSBtoRGB(((hue & 255) + 26) / 255f, 0.55f, 0.2f);
+            Gfx.roundRect(g, x, iy, w, ih, 5, c1, c2);
+            float ty = iy + (ih - big.size() * 13) / 2f;
+            for (FormattedCharSequence q : big) {
+                g.pose().pushPose(); g.pose().translate(x + (w - font.width(q) * 1.25f) / 2f, ty, 0); g.pose().scale(1.25f, 1.25f, 1);
+                g.drawString(font, q, 0, 0, 0xFFFFFFFF, false); g.pose().popPose(); ty += 13;
+            }
+        }
+        if (!song.isEmpty()) {
+            int bx = x + w - 20, by = Math.round(iy + ih - 20);
+            Gfx.roundRect(g, bx, by, 15, 15, 7.5f, 0xA0060A0E, 0xA0060A0E);
+            icon(g, ChipPrefs.mute ? Icon.MUTE : Icon.SOUND, bx + 2.5f, by + 2.5f, 10, 0xFFFFFFFF);
+            hit(bx, by, 15, 15, () -> { ChipPrefs.mute = !ChipPrefs.mute; ChipPrefs.save(); if (ChipPrefs.mute) ChipMusic.stop(); });
+        }
+        // actions
+        int ay = Math.round(iy + ih) + 4;
+        boolean liked = ChipData.bool(p, "liked"), sav = ChipData.bool(p, "sav");
+        String nl = String.valueOf(lng(p, "nl")), nc = String.valueOf(lng(p, "nc"));
+        icon(g, liked ? Icon.HEART_ON : Icon.HEART, x, ay, 13, liked ? 0xFFFF6B81 : over(x, ay, 28, 13) ? 0xFFFFFFFF : TXT);
+        text(g, nl, x + 17, ay + 3, TXT);
+        int c2x = x + 22 + font.width(nl) + 8;
+        hit(x, ay - 1, c2x - x - 4, 15, () -> feedAct("feed.like", id));
+        icon(g, Icon.CHAT, c2x, ay, 13, TXT);
+        text(g, nc, c2x + 17, ay + 3, TXT);
+        icon(g, sav ? Icon.SAVE_ON : Icon.SAVE, x + w - 13, ay, 13, sav ? CY : over(x + w - 16, ay, 16, 13) ? 0xFFFFFFFF : TXT);
+        hit(x + w - 16, ay - 1, 16, 15, () -> { feedAct("feed.save", id); ClientChip.toast(sav ? "Retirée des enregistrements." : "Enregistrée.", true); });
+        if (ChipData.bool(p, "own")) {
+            boolean ask = confirm.equals("del" + id), hd = over(x + w - 34, ay, 14, 13);
+            icon(g, Icon.TRASH, x + w - 32, ay + 0.5f, 12, ask || hd ? RED : FAINT);
+            hit(x + w - 35, ay - 1, 16, 15, () -> { if (ask) { feedAct("feed.del", id); confirm = ""; } else { confirm = "del" + id; ClientChip.toast("Cliquez encore pour supprimer.", false); } });
+        }
+        int ty = ay + 18;
+        if (pic) for (FormattedCharSequence q : cap) { g.drawString(font, q, x + 1, ty, TXT, false); ty += 10; }
+        small(g, "Il y a ".concat(ago(lng(p, "t"))).replace("Il y a à l'instant", "À l'instant").replaceFirst("^Il y a (\\d\\d/)", "Le $1"), x + 1, ty + 1, FAINT);
+        return hh;
+    }
+
+    /** Commentaires de la publication affichée. */
+    private void comments(GuiGraphics g, int x, int y, int w, int h, JsonObject p, JsonObject d) {
+        String id = str(p, "id");
+        Gfx.line(g, x - 6, y, x - 6, y + h, hair(), 0x30BFE4EC, 0x30BFE4EC);
+        caps(g, "Commentaires", x, y + 2, CY);
+        String n = String.valueOf(lng(p, "nc"));
+        small(g, n, x + w - smallWidth(n), y + 2, FAINT);
+        JsonArray cs = id.equals(str(d, "comOf")) ? ChipData.arr(d, "com") : new JsonArray();
+        int bh = h - 32;
+        if (cs.isEmpty()) small(g, lng(p, "nc") > 0 ? "Chargement…" : "Soyez le premier à commenter.", x, y + 18, FAINT);
+        float yy = beginList(g, "com" + id, x, y + 14, w, bh), y0 = yy;
+        for (JsonElement e : cs) {
+            JsonObject c = e.getAsJsonObject();
+            var lines = wrap(str(c, "x"), w - 22);
+            int Y = Math.round(yy);
+            avatar(g, str(c, "n"), x, Y + 1, 14, false);
+            small(g, trimSmall(str(c, "n"), w - 60), x + 19, Y + 2, TXT);
+            String t = ago(lng(c, "t"));
+            boolean own = ChipData.bool(c, "own");
+            small(g, t, x + w - smallWidth(t) - (own ? 11 : 0), Y + 2, FAINT);
+            if (own) {
+                String cid = str(c, "id");
+                small(g, "×", x + w - 6, Y + 2, over(x + w - 9, Y, 9, 10) ? RED : FAINT);
+                hit(x + w - 9, Y, 9, 10, () -> { JsonObject a = act("feed.comdel"); a.addProperty("id", id); a.addProperty("c", cid); ClientChip.send(a); });
+            }
+            int ty = Y + 11;
+            for (FormattedCharSequence q : lines) { g.drawString(font, q, x + 19, ty, MUTED, false); ty += 10; }
+            yy += 15 + lines.size() * 10;
+        }
+        endList(g, yy - y0);
+        Runnable send = () -> { if (val("com").isBlank()) return; JsonObject a = act("feed.com"); a.addProperty("id", id); a.addProperty("x", val("com")); ClientChip.send(a); set("com", ""); };
+        input(g, "com", x, y + h - 14, w - 24, "Commenter…", 240, send);
+        btn(g, x + w - 20, y + h - 14, 20, "", CY, send);
+        icon(g, Icon.CHECK, x + w - 15f, y + h - 12f, 10, 0xFFFFFFFF);
+    }
+
+    /** Nouvelle publication : aperçu au centre ; légende, format et musique à droite. */
+    private void composer(GuiGraphics g, int cx, int y, int cw, int h, int rx, int rw) {
+        float r = draftTall ? 0.8f : 16 / 9f, ih = Math.min(h - 22, cw / r), iw = ih * r, ix = cx + (cw - iw) / 2;
+        if (draft != null) ChipPhotos.cover(g, "", draft, ix, y, iw, ih);
+        else {
+            Gfx.roundRect(g, ix, y, iw, ih, 5, 0x28BFE4EC, 0x16BFE4EC); Gfx.roundStroke(g, ix, y, iw, ih, 5, hair(), 0x50BFE4EC);
+            icon(g, Icon.PHOTO, ix + iw / 2 - 12, y + ih / 2 - 20, 24, MUTED);
+            String s = "Choisir une photo";
+            small(g, s, Math.round(ix + (iw - smallWidth(s)) / 2), Math.round(y + ih / 2 + 10), MUTED);
+        }
+        hits.add(new Hit(Math.round(ix), y, Math.round(iw), Math.round(ih), () -> { shareTo = "feed"; go(App.GALLERY); }));
+        if (draft != null) btn(g, cx, y + h - 14, cw, "Retirer la photo", MUTED, () -> draft = null);
+        caps(g, "Légende", rx, y + 2, CY);
+        Runnable send = () -> {
+            if (val("post").isBlank() && draft == null) { ClientChip.toast("Ajoutez une photo ou un texte.", false); return; }
+            JsonObject a = act("feed.post"); a.addProperty("x", val("post")); a.addProperty("s", draftSong);
+            if (draft != null) { a.addProperty("r", draftTall ? 80 : 178); ChipPhotos.share(draft, a, draftTall); } else ClientChip.send(a);
+            draft = null; draftSong = ""; set("post", ""); compose = false; feedTab = 0; listTop("feed"); ChipMusic.stop();
+        };
+        input(g, "post", rx, y + 12, rw, "Quoi de neuf à bord ?", 240, send);
+        caps(g, "Format", rx, y + 34, CY);
+        int hw = (rw - 4) / 2;
+        btn(g, rx, y + 44, hw, "Vertical", draftTall ? CY : FAINT, () -> draftTall = true);
+        btn(g, rx + hw + 4, y + 44, hw, "Paysage", draftTall ? FAINT : CY, () -> draftTall = false);
+        caps(g, "Musique", rx, y + 66, CY);
+        if (!draftSong.isEmpty()) { String s = "Retirer"; small(g, s, rx + rw - smallWidth(s), y + 66, over(rx + rw - 30, y + 62, 30, 12) ? RED : MUTED); hits.add(new Hit(rx + rw - 32, y + 62, 32, 12, () -> { draftSong = ""; ChipMusic.stop(); })); }
+        input(g, "songq", rx, y + 76, rw, "Chercher un morceau…", 40, null);
+        String q = val("songq").toLowerCase();
+        int lt = y + 94, lh = h - 94 - 20, k = 0;
+        float yy = beginList(g, "songs", rx, lt, rw, lh);
+        for (String id : ChipMusic.songs()) {
+            String t = ChipMusic.title(id);
+            if (!q.isEmpty() && !t.toLowerCase().contains(q)) continue;
+            int Y = Math.round(yy) + k++ * 15;
+            boolean sel = id.equals(draftSong);
+            if (Y + 15 < lt || Y > lt + lh) continue;
+            if (sel || over(rx, Y, rw, 14)) row(g, rx, Y, rw, 14, 0, sel);
+            icon(g, sel ? Icon.SOUND : Icon.PLAY, rx + 4f, Y + 2.5f, 9, sel ? CY : MUTED);
+            small(g, trimSmall(t, rw - 22), rx + 17, Y + 5, sel ? CY : TXT);
+            hit(rx, Y, rw, 14, () -> { if (sel) { draftSong = ""; ChipMusic.stop(); } else { draftSong = id; ChipMusic.want(id); } });
+        }
+        endList(g, k * 15);
+        btn(g, rx, y + h - 14, rw, "Publier", GREEN, send);
     }
 
     /* ============================================================ galerie */
@@ -769,7 +976,7 @@ public class ChipScreen extends Screen {
         input(g, "legend", bx, by, bw, "Légende", 200, null);
         by += 18;
         final Path f = photo;
-        btn(g, bx, by, bw, "Publier sur le fil", shareTo.equals("feed") ? GREEN : CY, () -> { JsonObject a = act("feed.post"); a.addProperty("x", val("legend")); ChipPhotos.share(f, a); shareTo = ""; go(App.FEED); });
+        btn(g, bx, by, bw, "Publier sur le fil", shareTo.equals("feed") ? GREEN : CY, () -> { String t = val("legend"); draft = f; shareTo = ""; go(App.FEED); compose = true; if (!t.isBlank()) saved.put("post", t); });
         by += 22;
         caps(g, "Envoyer à", bx, by, MUTED);
         by += 11;
@@ -784,50 +991,6 @@ public class ChipScreen extends Screen {
         }
         btn(g, bx, y + h - 32, bw, confirm.equals("rm") ? "Confirmer la suppression" : "Supprimer", RED, () -> { if (confirm.equals("rm")) { ChipPhotos.delete(f); photo = null; confirm = ""; } else confirm = "rm"; });
         btn(g, bx, y + h - 14, bw, "Retour à la galerie", MUTED, () -> photo = null);
-    }
-
-    /* ============================================================ musique */
-
-    private void music(GuiGraphics g, int x, int y, int w, int h) {
-        var l = ChipMusic.songs();
-        if (l.isEmpty()) { empty(g, x, y, w, h, Icon.MUSIC, "Aucun morceau."); return; }
-        int lw = w - 170, rh = 19;
-        beginClip(g, x, y, lw, h);
-        for (int i = 0; i < l.size(); i++) {
-            int ry = Math.round(y - pixels + i * rh);
-            if (ry + rh < y || ry > y + h) continue;
-            boolean cur = ChipMusic.on() && ChipMusic.current == i, hot = over(x, ry, lw, rh - 2);
-            if (cur || hot) row(g, x, ry, lw, rh - 2, 0, true);
-            icon(g, cur ? Icon.PAUSE : Icon.PLAY, x + 5, ry + 3f, 11, cur ? CY : MUTED);
-            text(g, trim(ChipMusic.title(l.get(i)), lw - 60), x + 22, ry + 4, cur ? CY : TXT);
-            int s = Math.round(l.get(i).lengthInSeconds());
-            String t = s / 60 + ":" + String.format("%02d", s % 60);
-            small(g, t, x + lw - 6 - smallWidth(t), ry + 6, FAINT);
-            final int k = i;
-            hit(x, ry, lw, rh - 2, () -> { if (cur) ChipMusic.stop(); else ChipMusic.play(k); });
-        }
-        endClip(g, x, y, lw, h, l.size() * rh);
-        int rx = x + lw + 14, rw = w - lw - 14, cs = Math.min(rw, h - 78), cxx = rx + (rw - cs) / 2;
-        boolean on = ChipMusic.on() && ChipMusic.current >= 0 && ChipMusic.current < l.size();
-        int hue = on ? ChipMusic.title(l.get(ChipMusic.current)).hashCode() : 0;
-        int c1 = 0xFF000000 | java.awt.Color.HSBtoRGB((hue & 255) / 255f, 0.55f, 0.75f), c2 = 0xFF000000 | java.awt.Color.HSBtoRGB(((hue >> 8) & 255) / 255f, 0.6f, 0.3f);
-        Gfx.roundRect(g, cxx, y, cs, cs, 8, on ? c1 : 0xFF2A3A42, on ? c2 : 0xFF141D22);
-        // égaliseur : une barre par bande, au rythme du temps écoulé
-        for (int i = 0; i < 9; i++) {
-            float a = on ? 0.25f + 0.6f * (float) Math.abs(Math.sin(ChipMusic.elapsed() * (2.1 + i * 0.37) + i * 1.7)) : 0.12f, bh = cs * 0.5f * a, bw = cs / 16f;
-            Gfx.roundRect(g, cxx + cs * 0.16f + i * cs * 0.078f, y + cs * 0.72f - bh, bw, bh, bw / 2, 0xD0FFFFFF, 0x90FFFFFF);
-        }
-        int ty = y + cs + 7;
-        String t = on ? trim(ChipMusic.title(l.get(ChipMusic.current)), rw) : "En pause";
-        text(g, t, rx + (rw - font.width(t)) / 2, ty, TXT);
-        bar(g, rx, ty + 14, rw, 3, on ? ChipMusic.elapsed() / l.get(ChipMusic.current).lengthInSeconds() : 0, CY);
-        int cy = ty + 23, bw = (rw - 12) / 4;
-        btn(g, rx, cy, bw, "‹‹", MUTED, () -> ChipMusic.play(ChipMusic.current - 1));
-        btn(g, rx + bw + 4, cy, bw, on ? "Stop" : "Lire", CY, () -> { if (ChipMusic.on()) ChipMusic.stop(); else ChipMusic.play(Math.max(0, ChipMusic.current)); });
-        btn(g, rx + 2 * (bw + 4), cy, bw, "››", MUTED, () -> ChipMusic.play(ChipMusic.current + 1));
-        btn(g, rx + 3 * (bw + 4), cy, bw, "Boucle", ChipMusic.loop ? AMB : MUTED, () -> ChipMusic.loop = !ChipMusic.loop);
-        String note = "Vous seul l'entendez.";
-        small(g, note, rx + (rw - smallWidth(note)) / 2, cy + 20, FAINT);
     }
 
     /* ============================================================ banque */
@@ -971,10 +1134,10 @@ public class ChipScreen extends Screen {
         String bal = money(lng(d, "bal")) + " " + sym();
         text(g, bal, x + w - font.width(bal), top + 3, GREEN);
         JsonArray shops = ChipData.arr(d, "shops");
-        int n = shops.size() + 2, tx = x;
+        int n = shops.size() + 3, tx = x;
         storeTab = Math.max(0, Math.min(storeTab, n - 1));
         for (int i = 0; i < n; i++) {
-            String s = i < shops.size() ? str(shops.get(i).getAsJsonObject(), "n") : i == shops.size() ? "Petites annonces" : "Vendre";
+            String s = i < shops.size() ? str(shops.get(i).getAsJsonObject(), "n") : i == shops.size() ? "Petites annonces" : i == shops.size() + 1 ? "Vendre" : "Mes colis" + (d.has("parcels") && !ChipData.arr(d, "parcels").isEmpty() ? " (" + ChipData.arr(d, "parcels").size() + ")" : "");
             int tw = Math.min(130, smallWidth(s) + 16);
             boolean sel = i == storeTab, hot = over(tx, y, tw, 15);
             Gfx.roundRect(g, tx, y, tw, 15, 7, sel ? al(CY, 0x80) : hot ? 0x48BFE4EC : 0x20BFE4EC, sel ? al(CY, 0x58) : hot ? 0x38BFE4EC : 0x18BFE4EC);
@@ -985,6 +1148,7 @@ public class ChipScreen extends Screen {
         }
         y += 21; h -= 21;
         if (storeTab == shops.size() + 1) { sell(g, x, y, w, h, d); return; }
+        if (storeTab == shops.size() + 2) { parcels(g, x, y, w, h, d); return; }
         boolean ads = storeTab == shops.size();
         JsonArray items = ads ? ChipData.arr(d, "ads") : ChipData.arr(shops.get(storeTab).getAsJsonObject(), "items");
         if (items.isEmpty()) { empty(g, x, y, w, h, Icon.STORE, ads ? "Aucune annonce. Prenez un objet en main et ouvrez « Vendre »." : "Rien en rayon."); return; }
@@ -1006,7 +1170,7 @@ public class ChipScreen extends Screen {
             if (ads) small(g, trimSmall(str(o, "by") + (str(o, "x").isEmpty() ? "" : " · " + str(o, "x")), cw - 12), cx + 6, cy + 32, MUTED);
             else if (lng(o, "left") > 0) { String s = "reste " + lng(o, "left"); small(g, s, cx + cw - 6 - smallWidth(s), cy + 19, FAINT); }
             String id = ads ? str(o, "id") : str(o, "k"), key = "buy" + id;
-            btn(g, cx + 6, cy + ch - 17, cw - 12, out ? "Épuisé" : mine ? "Retirer l'annonce" : confirm.equals(key) ? "Confirmer l'achat" : "Acheter", out || poor ? FAINT : mine ? AMB : confirm.equals(key) ? GREEN : CY, () -> {
+            btn(g, cx + 6, cy + ch - 17, cw - 12, out ? "Épuisé" : mine ? ChipData.bool(o, "coming") ? "Drone en route · annuler" : "Retirer l'annonce" : confirm.equals(key) ? "Confirmer l'achat" : "Acheter", out || poor ? FAINT : mine ? AMB : confirm.equals(key) ? GREEN : CY, () -> {
                 if (out) return;
                 if (poor) { ClientChip.toast("Solde insuffisant.", false); return; }
                 if (!mine && !confirm.equals(key)) { confirm = key; return; }
@@ -1016,20 +1180,47 @@ public class ChipScreen extends Screen {
         endClip(g, x, y, w, h, (items.size() + cols - 1) / cols * (ch + gap));
     }
 
-    private static ItemStack stack(JsonObject o) {
+    static ItemStack stack(JsonObject o) {
         ResourceLocation r = ResourceLocation.tryParse(str(o, "item"));
         return r == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.get(r), (int) Math.max(1, lng(o, "count")));
     }
-    private static String label(JsonObject o, ItemStack s) { return str(o, "label").isEmpty() ? s.getHoverName().getString() : str(o, "label"); }
+    static String label(JsonObject o, ItemStack s) { return str(o, "label").isEmpty() ? s.getHoverName().getString() : str(o, "label"); }
 
-    private void slot(GuiGraphics g, ItemStack s, int x, int y) {
+    static void slot(GuiGraphics g, ItemStack s, int x, int y) {
         Gfx.roundRect(g, x, y, 22, 22, 4, 0x70060B0F, 0x70060B0F);
         g.flush();
         g.renderItem(s, x + 3, y + 3);
-        g.renderItemDecorations(font, s, x + 3, y + 3);
+        g.renderItemDecorations(font(), s, x + 3, y + 3);
     }
 
     private static String sellAs = "";
+
+    /** Colis commandés : où ils en sont, et le chemin vers le point relais. */
+    private void parcels(GuiGraphics g, int x, int y, int w, int h, JsonObject d) {
+        JsonArray l = ChipData.arr(d, "parcels");
+        btn(g, x, y, 170, "GPS vers le point relais", CY, () -> { JsonObject a = act("gps"); a.addProperty("relay", true); ClientChip.send(a); ClientChip.overlay = true; go(App.GPS); });
+        small(g, trimSmall(smallWidth("Vos achats arrivent par drone au point relais le plus proche.") <= w - 180 ? "Vos achats arrivent par drone au point relais le plus proche." : "Livrés par drone au plus proche.", w - 180), x + 180, y + 5, FAINT);
+        y += 21; h -= 21;
+        if (l.isEmpty()) { empty(g, x, y, w, h, Icon.PARCEL, "Aucun colis en attente."); return; }
+        beginClip(g, x, y, w, h);
+        float yy = y - pixels, y0 = yy;
+        for (JsonElement e : l) {
+            JsonObject o = e.getAsJsonObject();
+            int Y = Math.round(yy);
+            boolean ready = ChipData.bool(o, "ready");
+            row(g, x, Y, w, 28, ready ? GREEN : CY, false);
+            ItemStack st = stack(o);
+            slot(g, st, x + 7, Y + 3);
+            text(g, trim(label(o, st), w - 170), x + 36, Y + 5, TXT);
+            small(g, trimSmall(str(o, "from"), w - 170), x + 36, Y + 17, FAINT);
+            long left = Math.max(0, (lng(o, "eta") - System.currentTimeMillis()) / 1000);
+            String a = ready ? "À retirer" : left > 0 ? "En route · " + left + " s" : "En route", b = str(o, "pt");
+            small(g, a, x + w - 28 - smallWidth(a), Y + 7, ready ? GREEN : CY); small(g, b, x + w - 28 - smallWidth(b), Y + 17, MUTED);
+            icon(g, ready ? Icon.PARCEL : Icon.DRONE, x + w - 22, Y + 7, 14, ready ? GREEN : CY);
+            yy += 31;
+        }
+        endClip(g, x, y, w, h, yy - y0);
+    }
 
     private void sell(GuiGraphics g, int x, int y, int w, int h, JsonObject d) {
         JsonObject o = ChipData.obj(d, "hand");
@@ -1052,7 +1243,7 @@ public class ChipScreen extends Screen {
         small(g, "L'argent ira à :", bx + 12, y + 69, MUTED);
         btn(g, bx + 106, y + 65, bw - 118, as.get(k)[1] + (as.size() > 1 ? "  ›" : ""), CY, () -> sellAs = as.get(next)[0]);
         final String group = as.get(k)[0];
-        small(g, "L'objet quitte votre inventaire ; vous pouvez retirer l'annonce à tout moment.", bx + 12, y + 90, FAINT);
+        small(g, "Un drone vient chercher l'objet où que vous soyez. Annonce retirable à tout moment.", bx + 12, y + 90, FAINT);
         btn(g, bx + 12, y + 108, bw - 24, "Publier l'annonce", typed("price") > 0 ? GREEN : FAINT, () -> {
             JsonObject a = act("shop.sell"); a.addProperty("a", val("price")); a.addProperty("x", val("note")); a.addProperty("group", group); ClientChip.send(a); set("price", ""); set("note", ""); storeTab--; });
     }
@@ -1112,16 +1303,6 @@ public class ChipScreen extends Screen {
 
     /* ============================================================ réglages */
 
-    private void toggle(GuiGraphics g, int x, int y, int w, String label, boolean on, Runnable r) {
-        boolean hot = over(x, y, w, 16);
-        row(g, x, y, w, 16, 0, hot);
-        text(g, trim(label, w - 40), x + 7, y + 4, TXT);
-        int sx = x + w - 27;
-        Gfx.roundRect(g, sx, y + 3, 20, 10, 5, on ? CY : 0x70506068, on ? CY_DIM : 0x70506068);
-        Gfx.roundRect(g, on ? sx + 11 : sx + 1, y + 4, 8, 8, 4, 0xFFFFFFFF, 0xFFE0E8EC);
-        hits.add(new Hit(x, y, w, 16, r));
-    }
-
     private void settings(GuiGraphics g, int x, int y, int w, int h) {
         int cw = (w - 14) / 2, rx = x + cw + 14;
         caps(g, "Couleur d'accent", x, y + 1, CY);
@@ -1156,22 +1337,7 @@ public class ChipScreen extends Screen {
 
     /* ============================================================ entrées */
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
-        boolean typed = false;
-        for (EditBox b : boxes.values()) {
-            boolean in = b.visible && x >= b.getX() - 6 && x < b.getX() + b.getWidth() + 4 && y >= b.getY() - 3 && y < b.getY() + 11;
-            b.setFocused(in);
-            if (in) { setFocused(b); b.mouseClicked(x, y, button); typed = true; }
-        }
-        if (typed) return true;
-        setFocused(null);
-        if (button == 0) for (int i = hits.size() - 1; i >= 0; i--) {
-            Hit h = hits.get(i);
-            if (x < h.x || x >= h.x + h.w || y < h.y || y >= h.y + h.h) continue;
-            Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1.6f, 0.25f));
-            h.run.run();
-            return true;
-        }
+    protected boolean clicked(double x, double y) {
         if (app == App.GPS && x >= vx && x < vx + vw && y >= vy && y < vy + vh) { dragging = true; return true; }
         return true;
     }
@@ -1193,17 +1359,8 @@ public class ChipScreen extends Screen {
         return true;
     }
 
-    @Override
-    public boolean keyPressed(int key, int scan, int mods) {
-        boolean typing = getFocused() instanceof EditBox b && b.isFocused() && b.visible;
-        if (key == 256) { if (typing) { ((EditBox) getFocused()).setFocused(false); setFocused(null); } else if (photo != null) photo = null; else if (app != App.HOME) go(App.HOME); else onClose(); return true; }
-        if (typing) {
-            if ((key == 257 || key == 335) && enter != null) { enter.run(); return true; }
-            return getFocused().keyPressed(key, scan, mods);
-        }
-        if (ClientChip.MENU_KEY.matches(key, scan)) { onClose(); return true; }
-        return super.keyPressed(key, scan, mods);
-    }
+    @Override protected void back() { if (photo != null) photo = null; else if (compose) compose = false; else if (picking) picking = false; else if (ticket) ticket = false; else if (app != App.HOME) go(App.HOME); else onClose(); }
+    @Override protected boolean closes(int key, int scan) { return ClientChip.MENU_KEY.matches(key, scan); }
 
     @Override
     public boolean charTyped(char c, int mods) {

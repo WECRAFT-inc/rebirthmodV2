@@ -234,6 +234,9 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
 - **Le saut ne téléporte rien** : pendant l'animation, l'univers se replace pour que le Meridian sorte en bordure du système visé, du côté d'où il vient, la proue vers l'étoile. Les navettes, scaphandriers et objets à moins de 256 blocs du vaisseau sont emportés avec lui ; ce qui est plus loin reste dans le système de départ (espace profond) jusqu'à son retour.
 - **Anomalie** : `/hyperspace anomalie nextjump` (admin) fait sortir le prochain saut dans un système situé à peu près entre le départ et la destination (créé s'il n'en existe pas). `/hyperspace anomalie annuler` désarme.
 - **Lancer** : carte interstellaire de la console (systèmes atteignables en surbrillance), ou `/rebirth nav jump <système>` (op). Saut forcé : `/rebirth forcehyperspace`.
+- **Personnes dehors** : si quelqu'un est sur une planète du système, ou à plus de 256 blocs du vaisseau, le départ attend cinq minutes. Tous les écrans affichent « Saut imminent : veuillez regagner le vaisseau » avec le compte à rebours, et la puce des absents montre un rappel que « Ne pas déranger » ne coupe pas. Tout le monde rentré : départ dans dix secondes. Sur les cartes de la console, un bandeau donne les noms des absents, avec « Partir maintenant » et « Annuler le départ » (droit de lancer un saut). Le saut forcé n'attend personne.
+- **Restés en arrière** : au départ, un écran leur propose trois suites. Fabriquer une balise et tenir bon ; fabriquer une balise et regarder les étoiles (l'interface s'efface, une touche rend la main) ; reprendre à bord avec un nouveau départ (affaires laissées sur place, personnage porté disparu au journal).
+- **Balise de détresse** : se fabrique avec le plan reçu à ce moment-là. Posée à découvert, elle apparaît sur la carte de la console comme une liaison com « SOS · nom », et prévient la passerelle toutes les cinq minutes.
 - **La galaxie** : 45 systèmes réels et 120 planètes réelles (base `meridian/shared/galaxie-reelle.json`), du Système solaire à Kepler-452 (1 800 al). 13 planètes ont une fiche complète (gravité, air, dangers…), les autres sont envahies de Rethium. `/rebirth nav catalogue ancien` recharge l'ancienne région de fiction (Rex Magna, Kronos…), `catalogue reel` la galaxie réelle.
 
 ### Planètes
@@ -306,6 +309,7 @@ Pavés à code, lecteurs biométriques et lecteurs polyvalents verrouillent une 
 
 - **Propriétaire** : celui qui pose le dispositif. Accroupi + clic droit = réglages ; clic droit = s'identifier. Voyant vert, rouge, ou orange clignotant (bloqué).
 - **Pavé à code** : 4 à 8 chiffres tapés directement sur les touches du pavé (C efface, OK valide). 3 codes faux d'affilée = bloqué 30 s.
+- **Tête d'un défunt** : accroupi + clic droit sur un corps avec une lame (épée, hache, cisailles) la récupère. Portée sur soi, elle ouvre toutes les serrures où l'empreinte de cette personne est enregistrée (portes, coffres, détecteurs).
 - **Lecteur biométrique** : reconnaît la main, sans objet. Le propriétaire enregistre son empreinte ou celle d'une personne à moins de 8 blocs, et retire les empreintes de la liste.
 - **Lecteur polyvalent** : carte, code et biométrie activables séparément ; « un seul mode suffit » ou « tous exigés » (ex. carte + empreinte). Les cartes acceptées s'ajoutent en les tenant en main.
 - **Coffres** : 27 emplacements, code ou empreinte ; seuls le propriétaire et l'organisation les cassent.
@@ -321,7 +325,7 @@ Pavés à code, lecteurs biométriques et lecteurs polyvalents verrouillent une 
 - **Un objet par modèle de porte** (onglet Déco : chaque style dans chaque taille, et les 23 portes animées). **Tournevis** : clic = variante de couleur, accroupi + clic = autre modèle de la même taille.
 - **23 portes animées reprises de NTM Doors** (coffre-fort 5×5, accès sécurisé, porte blindée coulissante 7×4, sas rond, porte coupe-feu, confinement, bureau…) avec leurs sons, dans le même système (étanchéité, lecteurs, console). Leurs sons suivent le volume des alarmes, ou leur propre volume (réglage du volume des alarmes).
 - **Joint de transition** (NTM) : sas circulaire 26×24 animé (24 s), et copies réduites 13×12, 7×6, 4×3, 5×5, 3×3, 1×1. Les icônes des portes montrent le vrai modèle 3D.
-- **Plaques de porte** (portes 1×2, 2×2, 2×3, 3×3) : nom de la pièce ou de l'occupant et fonction, à droite, à gauche ou au-dessus ; accroupi + plaque pour la retirer. **Panneaux de bord** (direction, zone, fonction, nom ; 1 à 4 blocs ; 16 pictogrammes ; flèche) et **plaques mémorielles** (laiton). Modifiables par celui qui les a posés, l'orga ou en créatif.
+- **Plaques de porte** (toute porte d'au moins deux blocs de haut ; clic sur la porte ou sur le mur à côté) : nom de la pièce ou de l'occupant et fonction, à droite, à gauche ou au-dessus ; accroupi + plaque pour la retirer. **Panneaux de bord** (direction, zone, fonction, nom ; 1 à 4 blocs ; 16 pictogrammes ; flèche) et **plaques mémorielles** (laiton). Modifiables par celui qui les a posés, l'orga ou en créatif.
 - **Fenêtres** : 26 modèles, un objet chacun (hublots, oculus, hexagonales, octogonales, losange, arches, meurtrières, bandeaux, cabines, panoramiques, baies d'observation, verrières), cadre en relief, étanches. Verre transparent, teinté au colorant (seau d'eau : clair). Rideau intégré à la forme : clic droit, redstone ou interrupteur. Tournevis : finition du cadre.
 
 ### Sessions informatiques
@@ -368,21 +372,16 @@ La gravité du vaisseau s'applique à toutes les entités, pas seulement aux jou
 - Relier à la trousse : clic sur l'interrupteur, puis sur chaque lumière ou rideau (re-clic = retirer) ; 48 liaisons, 32 blocs au plus.
 - **Rideau extérieur à lamelles** : posé dehors, contre la vitre. Les rideaux voisins se raccordent en un seul tablier (caisson en haut, glissières sur les côtés) qui s'enroule vers son caisson ou redescend (posé contre une vitre verticale, une verrière ou un hublot de sol : le caisson se place du côté vers lequel on regarde) en un peu plus d'une seconde par rangée : interrupteur, bouton ou levier contre l'un d'eux, ou clic droit (un second clic pendant le mouvement l'inverse).
 
-### Construction à bord (zones et permissions)
+### Structures incassables
 
-Page **Construction** (espace Vaisseau). Tant que la protection est coupée, tout le monde construit ; une fois activée, casser ou poser un bloc dans le vaisseau demande un droit :
+Remplace l'ancien système de zones et de permissions de construction (page Construction de la console, retirée).
 
-| Zone | Qui construit |
-| --- | --- |
-| Publique (par défaut) | Personnes « autorisées en zone publique », ingénieurs du bâtiment, personnes autorisées dans la pièce |
-| Privée | Personnes autorisées dans la pièce (occupants), ingénieurs du bâtiment |
-| Sécurisée | Personnes autorisées dans la pièce par un niveau 5 ou plus ; portes indémontables |
-
-- Droits permanents ou temporaires (1 h, 3 h, 24 h), donnés pièce par pièce ou pour toute la zone publique.
-- **Ingénieur du bâtiment** : métier (réglable) qui construit dans les zones publiques et privées.
-- **Blocs libres** (tout le monde, sauf zone sécurisée) et **blocs protégés** (admin seulement) : listes dans la page.
-- Opérateurs et admins : jamais bloqués. Hors du vaisseau : aucune limite. Console hors ligne : aucune limite.
-- Permissions : classer une pièce niveau 5 (sécurisée : niveau 5 obligatoire), donner un droit niveau 4, listes et activation niveau 6.
+- **Marqueur de zone** (staff, onglet créatif) : clic sur un coin, clic sur le coin opposé, et tout le volume devient incassable. Accroupi + clic dans une zone : la retirer. Marqueur ou découpeur en main, les contours sont visibles.
+- **Incassable** veut dire : ni la main, ni un outil, ni une explosion, un tir, un incendie ou un piston. Le mode créatif passe.
+- **Découpeur d'ingénieur** : seul outil de survie qui démonte ces blocs. Sans recette, à remettre aux ingénieurs du bâtiment.
+- **Blocs posés par les joueurs** dans une zone : ils restent démontables, sauf s'ils ont été posés par quelqu'un qui porte le découpeur.
+- `/zone liste`, `/zone nommer <n°> <nom>`, `/zone supprimer <n°>` : opérateurs et grades qui ont le droit « zones ».
+- La porte d'une zone reste vulnérable à la charge thermique et aux avaries : elle s'ouvre, elle ne disparaît pas.
 
 ## Sauvegarde hors du monde
 
@@ -397,9 +396,9 @@ Tout ce qu'il faut pour repartir d'un monde neuf, rangé dans `rebirth-sauvegard
 | `/rebirth sauvegarde annuler` | Annule un import préparé |
 
 - **config.dat** : toutes les données Rebirth du monde (pièces nommées et leurs blocs, compartiments, sections, ponts, calage du vaisseau, enveloppe, réserves de survie, réseau électrique et priorités, portes et lecteurs connus, pièces éjectables, avaries, navigation, écrans, diffusion, gravité, éclairage, règles de fabrication…), les réglages de chaque bloc Rebirth du vaisseau (portes, lecteurs, bouches, panneaux, machines, citernes…) et les entités Rebirth (corps…).
-- **joueurs.dat** : chaque joueur tel quel (inventaire, coffre de l'Ender, position, santé localisée, équipement Rebirth, menottes portées et usure déjà faite, identité, fiche, écusson, uniforme, SAFELINE…), plus les identités connues et les comptes des ordinateurs.
+- **joueurs.dat** : chaque joueur tel quel (inventaire, coffre de l'Ender, position, santé localisée, équipement Rebirth, menottes portées et usure déjà faite, identité, fiche, écusson, uniforme, SAFELINE…), plus les identités connues, les comptes des ordinateurs, l'argent, les messages et le fil, les colis en attente, le staff et ses grades.
 - **Monde neuf** : supprimez `world/`, recollez le vaisseau **aux mêmes coordonnées**, posez `config.dat` et `joueurs.dat` dans `rebirth-sauvegardes/a-appliquer/`, démarrez. Les fichiers appliqués partent dans `rebirth-sauvegardes/appliques/`. Les réglages des blocs s'appliquent dès que leur tronçon est chargé, si le bloc est bien là (sinon ignorés, voir le journal du serveur).
-- Hors des deux fichiers, déjà à l'abri : la console Meridian (personnes, métiers, groupes, règles d'accès, zones de construction…) vit sur le Worker, et les réglages du mod dans `config/`.
+- Hors des deux fichiers, déjà à l'abri : la console Meridian (personnes, métiers, groupes, règles d'accès…) vit sur le Worker, et les réglages du mod dans `config/`.
 
 ## Console Meridian
 
@@ -468,7 +467,7 @@ Estimation à vérifier en session de test (fuites et repressurisations non comp
 
 ## Inventaire du mod
 
-Le mod ajoute 91 blocs et une soixantaine d'objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
+Le mod ajoute 94 blocs et plus de soixante objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
 
 | Système | Blocs et objets |
 | --- | --- |
@@ -485,7 +484,9 @@ Le mod ajoute 91 blocs et une soixantaine d'objets, regroupés ici par système.
 | Ordinateur et écrans | Ordinateur de bord, Écran, Écran plat, Écran transparent, Relais écran, Haut-parleur, Micro de bord, Toile suspendue ; objet : Configurateur d'écrans |
 | Postes de travail | Bureau, Console et Terminal mural pour 9 métiers : ingénierie, médical, pilotage, sécurité, recherche, commandement, logistique, communications, agronomie |
 | Sécurité | Caméra de surveillance, Portique de sécurité ; objets : Boîtier d'intrusion (piratage, détournement de caméra, brouilleur), Caméra portative |
-| Navigation | Liaison com |
+| Navigation | Liaison com, Balise de détresse ; objet : Plan de balise |
+| Livraison et drones | Meridian Locker, Meridian Relay ; objets : Drone, Télécommande de drone |
+| Construction | Objets : Marqueur de zone (staff), Découpeur d'ingénieur |
 | Identité et uniformes | Objets : Puce d'identité, Écusson d'unité, Manuel de bord ; uniformes et insignes attribués par grade depuis la console |
 | Santé | Microscope, Analyseur sanguin, Synthétiseur pharmaceutique ; objets : Bandage, Attelle, Trousse de soins, Morphine, Poche de sang, Seringue, Prélèvement sanguin, Traitement, Rapport d'analyse, tenue de protection sanitaire (4 pièces) |
 | Morts | Table d'autopsie, Tiroirs de morgue ; objet : Housse mortuaire |
@@ -515,9 +516,9 @@ Menu N › Travail (ou `/travail`) : mon métier ; offres — postes (un métier
 
 Groupes et entreprises : créés par n'importe quel joueur, sans limite de nombre (on peut appartenir à autant de groupes qu'on veut), rangs chef / adjoint / membre, invitations aux personnes proches, discussion (`/groupe SIGLE message`), caisse commune. Les membres déposent dans la caisse, le chef et les adjoints en retirent, depuis la Banque de la puce ; le staff peut aussi l'ajuster : `/rebirth groupe caisse SIGLE montant` (négatif pour retirer). Quand un groupe ferme, le reste va au compte de celui qui le ferme. Offres, candidatures et groupes sont sauvegardés avec le monde et dans l'export `config.dat`.
 
-## Argent et boutiques
+## Argent, boutiques et livraisons
 
-Un compte par identité de puce, ouvert à la première connexion avec la somme de base. Réglages : `config/rebirth/economie.json`, créé au premier démarrage : nom et symbole de la monnaie (crédits, cr), somme de base (1 000), six niveaux de vie et boutiques de bord (objet, nombre, prix, stock ; `-1` = illimité).
+Un compte par identité de puce, ouvert à la première connexion avec la somme de base. Réglages : `config/rebirth/economie.json`, créé au premier démarrage : nom et symbole de la monnaie (crédits, cr), somme de base (1 000), six niveaux de vie, durée d'une livraison (`livraison`, 45 s) et boutiques de bord (objet, nombre, prix, stock ; `-1` = illimité). La boutique « Papeterie et loisirs » a été retirée ; elle disparaît aussi des fichiers déjà créés.
 
 | Niveau | Clé | Somme de départ |
 | --- | --- | --- |
@@ -541,10 +542,30 @@ Un compte par identité de puce, ouvert à la première connexion avec la somme 
 
 Les joueurs doivent être connectés et porter une puce valide. Entre eux : virements, demandes de paiement, petites annonces (l'objet est gardé par le serveur jusqu'à la vente ou au retrait ; 12 annonces par personne). Une puce ne peut pas être mise en vente. Qui porte la puce d'un autre utilise son compte.
 
+### Livraisons, points relais et drones
+
+- **Acheter** depuis n'importe où : un drone emporte l'achat au point relais le plus proche. **Vendre** depuis n'importe où : un drone vient prendre l'objet, l'annonce paraît après son passage.
+- **Points relais** : Meridian Locker (orange) et Meridian Relay (framboise), 3 × 3 × 1 blocs, de l'air au-dessus pour le drone. Retrait à la borne avec sa puce. Un point relais cassé renvoie ses colis vers un autre ; sans aucun point relais posé, le drone livre en main propre. **Posez-en au moins un avant l'event.**
+- L'heure d'arrivée est enregistrée : un colis arrive même si personne ne regarde, ou si le serveur redémarre. Le drone visible n'est qu'un décor.
+- **GPS** : « Point relais le plus proche » dans l'appli GPS et dans Store › Mes colis.
+- **Drone pilotable** : même appareil, douze minutes de vol, portée 96 blocs, une case d'inventaire, caméra à code de 5 caractères (console › Caméras, Mindows › Surveillance). Se pilote avec une télécommande liée d'un clic. Recharge près d'un point relais.
+
 ## Puce et applis
 
-- **Messages** : privés, entre personnes qui se sont présentées, gardés sur le serveur (100 par conversation). **Fil** : public, signé du nom de la puce, 120 publications ; un opérateur peut supprimer n'importe laquelle.
+- **Messages** : privés (entre personnes qui se sont présentées) et groupes de 24 personnes au plus ; les groupes de travail y ont aussi leur conversation. Mille messages gardés par conversation.
+- **Fil** : public, signé du nom de la puce, à faire défiler verticalement ; photo (4:5 ou paysage), musique, commentaires, « j'aime », enregistrés, personnes suivies. 200 publications, 80 commentaires chacune.
+- **Canaux** : « Contacter le staff » ouvre un ticket sans quitter la puce.
 - **Photos** : prises en jeu sans interface, gardées sur l'ordinateur du joueur (`rebirth-photos/`). Une photo partagée est réduite (30 Ko au plus) et stockée par le serveur (300 au total, les plus anciennes partent d'abord). Une photo envoyée en privé n'est lisible que des deux personnes.
 - **Pannes** : panne réseau, liaison navette perdue ou combinaison à plat bloquent messages, fil et photos ; le brouillage abîme les textes.
 - Comptes, annonces, messages, fil et photos sont dans l'export `joueurs.dat`.
+
+### Modération et staff
+
+F9 › Modération, ou `/moderation`. Ce que chacun voit dépend des droits de son grade ; un opérateur a tous les droits.
+
+- **Signalements** : un message, un commentaire, une annonce ou une phrase du chat qui contient un mot surveillé part quand même, mais le staff est prévenu (texte cliquable et son) et le signalement reste dans la liste jusqu'à être traité.
+- **Mots surveillés** : trois listes (insultes, hors RP, alertes), modifiables dans l'écran. Accents, majuscules, lettres répétées et chiffres à la place de lettres sont reconnus. Un même mot répété par la même personne ne sonne qu'une fois par minute.
+- **Conversations** : lire toutes les conversations de la puce, privées et de groupe, supprimer un message ou toute la conversation, exporter les N derniers messages (1 à 1 000) en fichier texte dans `rebirth-exports/` sur votre ordinateur.
+- **Staff et grades** : quatre grades au départ (Responsable, Administrateur, Modérateur, Assistant), modifiables, chacun avec sa couleur et ses droits : conversations, tickets, équipage, réinitialiser un joueur, mots surveillés, zones incassables, outils, gestion du staff. On inscrit un joueur en ligne d'un clic, ou par son pseudo. En commande : `/rebirth staff ajouter <joueur> <grade>`, `retirer`, `liste`.
+- La fiche du manuel des joueurs dit clairement que le staff peut lire les messages.
 - **Mindows** : trois applis de plus à prendre dans le BlocStore : Horloge et quarts, Annuaire (accès à la page Équipage requis), Calculette.

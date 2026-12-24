@@ -75,6 +75,7 @@ public class GiantCoreBlock extends BaseEntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         if (level.isClientSide) return;
+        if (placer instanceof net.minecraft.server.level.ServerPlayer sp && level.getBlockEntity(pos) instanceof fr.wecraft.rebirth.nav.DistressBeacon b) b.owner(fr.wecraft.rebirth.identity.Identity.shipName(sp));
         Direction f = state.getValue(FACING);
         BlockState part = fr.wecraft.rebirth.registry.ModBlocks.GIANT_PART.get().defaultBlockState();
         for (int x = spec.minX(); x <= spec.maxX(); x++)

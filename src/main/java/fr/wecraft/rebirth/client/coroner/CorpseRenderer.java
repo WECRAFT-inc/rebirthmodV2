@@ -56,6 +56,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
         m.body.xRot = 0;
         m.hat.copyFrom(m.head); m.jacket.copyFrom(m.body); m.leftSleeve.copyFrom(m.leftArm); m.rightSleeve.copyFrom(m.rightArm);
         m.leftPants.copyFrom(m.leftLeg); m.rightPants.copyFrom(m.rightLeg);
+        m.head.visible = m.hat.visible = !e.headless();
         int d = e.decay();
         int color = d == 0 ? 0xFFD8D8D8 : d == 1 ? 0xFFB8C0A8 : d == 2 ? 0xFF98A882 : 0xFF7C8C66;
         m.renderToBuffer(ps, buf.getBuffer(RenderType.entityTranslucent(sk.texture())), light, OverlayTexture.NO_OVERLAY, color);

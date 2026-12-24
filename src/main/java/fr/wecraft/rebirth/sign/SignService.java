@@ -22,7 +22,7 @@ public final class SignService {
 
     /** Tailles de portes qui acceptent une plaque. */
     public static boolean plateFits(int w, int h) {
-        return (w == 1 && h == 2) || (w == 2 && h == 2) || (w == 2 && h == 3) || (w == 3 && h == 3);
+        return h >= 2;   // toutes les portes où l'on passe debout
     }
 
     static boolean canEdit(ServerPlayer p, @Nullable UUID owner) {
@@ -40,13 +40,14 @@ public final class SignService {
         PacketDistributor.sendToPlayer(p, new SecurityPayloads.Open("sign", pos, j.toString()));
     }
 
-    public static void openDoor(ServerPlayer p, PressureDoorBlockEntity door) {
+    public static void openDoor(ServerPlayer p, PressureDoorBlockEntity door, int side) {
         if (!plateFits(door.width(), door.height())) {
-            p.displayClientMessage(Component.literal("Plaque de porte : portes 1×2, 2×2, 2×3 et 3×3 seulement.").withStyle(ChatFormatting.GOLD), true);
+            p.displayClientMessage(Component.literal("Cette ouverture est trop basse pour une plaque.").withStyle(ChatFormatting.GOLD), true);
             return;
         }
         if (door.plate() != null && !canEdit(p, door.plateOwner())) { denied(p); return; }
         SignData d = door.plate() != null ? door.plate() : SignData.of(SignData.Kind.NOM);
+        if (side >= 0) { d = d.copy(); d.side = side; }
         JsonObject j = d.json();
         j.addProperty("target", "door");
         j.addProperty("has", door.plate() != null);

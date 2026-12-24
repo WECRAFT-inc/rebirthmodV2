@@ -75,7 +75,7 @@ public class WindowRenderer implements BlockEntityRenderer<WindowBlockEntity> {
             }
         }
         // vitre transparente, teintée au colorant
-        VertexConsumer glass = buffers.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
+        VertexConsumer glass = buffers.getBuffer(ClearTypes.glass(TextureAtlas.LOCATION_BLOCKS));
         int tint = be.tint();
         int color = tint < 0 ? 0x70FFFFFF : 0xFF000000 | tint;
         draw(glass, pose, geo.layers.get(Layer.GLASS), sprite("window_glass"), color, lt);

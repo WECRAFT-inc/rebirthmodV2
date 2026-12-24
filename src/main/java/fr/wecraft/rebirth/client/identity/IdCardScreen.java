@@ -72,7 +72,7 @@ public class IdCardScreen extends Screen {
         // pastille verte (puce vérifiée)
         Ui.disc(g, fx + fw - 6, fy + 7, 8, 0xAA9BE3A0);
         Ui.disc(g, fx + fw - 6, fy + 7, 4.5f, 0xFF3E9BD8);
-        stamp(g, fx + 22, fy + fh - 34);
+        stamp(g, fx + 19, fy + fh - 25);
         // texte
         int tx = 116, ty = HEAD + 12;
         lbl(g, "NOM", tx, ty);
@@ -80,17 +80,17 @@ public class IdCardScreen extends Screen {
         Ui.text(g, name, tx, ty + 11, INK, Ui.width(name, Ui.TITLE, 0.2f) > W - tx - 14 ? Ui.BIG : Ui.TITLE, 0.2f);
         int r2 = ty + 34;
         lbl(g, "N° RNB", tx, r2); val(g, number(), tx, r2 + 9, Ui.BIG);
-        lbl(g, "SEXE", tx + 82, r2); val(g, "F".equals(t.getString("sex")) ? "F" : "H", tx + 82, r2 + 9, Ui.BIG);
-        lbl(g, "ÂGE", tx + 120, r2); val(g, t.getInt("age") + " ans", tx + 120, r2 + 9, Ui.BIG);
-        lbl(g, "TAILLE", tx + 172, r2); val(g, String.format(Locale.FRANCE, "%.2f m", t.getInt("height") / 100.0), tx + 172, r2 + 9, Ui.BIG);
+        lbl(g, "SEXE", tx + 74, r2); val(g, "F".equals(t.getString("sex")) ? "F" : "H", tx + 74, r2 + 9, Ui.BIG);
+        lbl(g, "ÂGE", tx + 108, r2); val(g, t.getInt("age") + " ans", tx + 108, r2 + 9, Ui.BIG);
+        lbl(g, "TAILLE", tx + 154, r2); val(g, String.format(Locale.FRANCE, "%.2f m", t.getInt("height") / 100.0), tx + 154, r2 + 9, Ui.BIG);
         int r3 = r2 + 28;
-        lbl(g, "NÉ(E) À", tx, r3); val(g, t.getString("place").isEmpty() ? "—" : t.getString("place"), tx, r3 + 9, Ui.SEMI);
-        lbl(g, "CORPULENCE", tx + 172, r3); val(g, new String[]{"Mince", "Moyenne", "Forte"}[Math.max(0, Math.min(2, t.getInt("build")))], tx + 172, r3 + 9, Ui.SEMI);
+        lbl(g, "NÉ(E) À", tx, r3); fit(g, t.getString("place").isEmpty() ? "—" : t.getString("place"), tx, r3 + 9, 146);
+        lbl(g, "CORPULENCE", tx + 154, r3); val(g, new String[]{"Mince", "Moyenne", "Forte"}[Math.max(0, Math.min(2, t.getInt("build")))], tx + 154, r3 + 9, Ui.SEMI);
         int r4 = r3 + 24;
         lbl(g, "FONCTION", tx, r4);
         String job = t.getString("job");
-        val(g, job.isEmpty() ? "Membre d'équipage" : cap(job), tx, r4 + 9, Ui.SEMI);
-        lbl(g, "DÉLIVRÉE LE", tx + 172, r4); val(g, t.getString("issued"), tx + 172, r4 + 9, Ui.SEMI);
+        fit(g, job.isEmpty() ? "Membre d'équipage" : cap(job), tx, r4 + 9, 146);
+        lbl(g, "DÉLIVRÉE LE", tx + 154, r4); val(g, t.getString("issued"), tx + 154, r4 + 9, Ui.SEMI);
         int r5 = r4 + 24;
         lbl(g, "STATUT DE BORD", tx, r5);
         String st = t.getString("status").isEmpty() ? "En service" : t.getString("status");
@@ -107,6 +107,16 @@ public class IdCardScreen extends Screen {
 
     private void lbl(GuiGraphics g, String s, int x, int y) { Ui.text(g, s, x, y, LBL, Ui.LABEL, 1f); }
     private void val(GuiGraphics g, String s, int x, int y, ResourceLocation f) { Ui.text(g, s, x, y, INK, f); }
+
+    /** Valeur ramenée à la largeur disponible (lieux et métiers longs). */
+    private void fit(GuiGraphics g, String s, int x, int y, float max) {
+        float k = Math.min(1, max / Math.max(1, Ui.width(s, Ui.SEMI, 0)));
+        g.pose().pushPose();
+        g.pose().translate(x, y + (1 - k) * 4, 0);
+        g.pose().scale(k, k, 1);
+        Ui.text(g, s, 0, 0, INK, Ui.SEMI);
+        g.pose().popPose();
+    }
 
     private static String cap(String s) { return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1); }
 
@@ -127,17 +137,25 @@ public class IdCardScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate(cx, cy, 0);
         g.pose().mulPose(Axis.ZP.rotationDegrees(-12));
+        g.pose().scale(0.72f, 0.72f, 1);
         int c = 0xC02F64C8, w = 0xFFE9EEF5;
-        Ui.rrect(g, -33, -16, 33, 16, 3, c);
-        Ui.rrect(g, -32, -15, 32, 15, 2, w);
-        Ui.rrect(g, -31, -14, 31, 14, 2, c);
-        g.pose().pushPose();
-        g.pose().scale(0.7f, 0.7f, 1);
-        Ui.centered(g, "CONTRÔLE D'EMBARQUEMENT", 0, -17.5f, w, Ui.LABEL, 0.2f);
+        Ui.rrect(g, -33, -15, 33, 15, 3, c);
+        Ui.rrect(g, -32, -14, 32, 14, 2, w);
+        Ui.rrect(g, -31, -13, 31, 13, 2, c);
         String d = t.getString("issued");
-        Ui.centered(g, d.isEmpty() ? "PASSERELLE A" : "LE " + d, 0, 9.5f, w, Ui.MONO, 0.8f);
+        inked(g, "CONTRÔLE DE BORD", -8.5f, 0.6f, w, Ui.LABEL, 0.3f);
+        inked(g, "EMBARQUÉ", 0.3f, 1f, 0xFFF2F6FF, Ui.SEMI, 0.8f);
+        inked(g, d.isEmpty() ? "PASSERELLE A" : "LE " + d, 9f, 0.6f, w, Ui.MONO, 0.4f);
         g.pose().popPose();
-        Ui.centered(g, "EMBARQUÉ", 0, -4.5f, 0xFFF2F6FF, Ui.SEMI, 1.2f);
+    }
+
+    /** Ligne du tampon : centrée sur y, jamais plus large que le cadre (56 px utiles). */
+    private static void inked(GuiGraphics g, String s, float y, float k, int col, ResourceLocation f, float sp) {
+        k = Math.min(k, 56f / Math.max(1, Ui.width(s, f, sp)));
+        g.pose().pushPose();
+        g.pose().translate(0, y, 0);
+        g.pose().scale(k, k, 1);
+        Ui.centered(g, s, 0, -4.5f, col, f, sp);
         g.pose().popPose();
     }
 

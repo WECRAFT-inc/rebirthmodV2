@@ -12,6 +12,8 @@ public final class ModEntities {
     private ModEntities() {}
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, RebirthMod.MODID);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<fr.wecraft.rebirth.drone.DroneEntity>> DRONE = ENTITIES.register("drone",
+            () -> EntityType.Builder.<fr.wecraft.rebirth.drone.DroneEntity>of(fr.wecraft.rebirth.drone.DroneEntity::new, MobCategory.MISC).sized(0.8f, 0.5f).eyeHeight(0.2f).clientTrackingRange(8).updateInterval(1).build("drone"));
     public static final DeferredHolder<EntityType<?>, EntityType<CorpseEntity>> CORPSE = ENTITIES.register("corpse",
             () -> EntityType.Builder.<CorpseEntity>of(CorpseEntity::new, MobCategory.MISC).sized(1.8f, 0.35f).clientTrackingRange(10).fireImmune().build("corpse"));
     public static final DeferredHolder<EntityType<?>, EntityType<fr.wecraft.rebirth.glow.GlowstickEntity>> GLOWSTICK = ENTITIES.register("glowstick",

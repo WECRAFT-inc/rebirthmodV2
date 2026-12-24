@@ -115,9 +115,25 @@ public final class ChipPhotos {
         return draw(g, k, x, y, w, h);
     }
 
-    private static boolean draw(GuiGraphics g, String key, float x, float y, float w, float h) {
+    /** Photo partagée ou locale qui remplit le cadre (le trop-plein est coupé), pour le fil vertical. */
+    static boolean cover(GuiGraphics g, String id, Path f, float x, float y, float w, float h) {
+        if (f != null) drawLocal(g, f, x, y, 0, 0); else drawShared(g, id, x, y, 0, 0);   // charge la texture, ne dessine rien de visible
         Gfx.roundRect(g, x, y, w, h, 3, 0x90060A0E, 0x90060A0E);
+        Tex t = CACHE.get(f != null ? "f:" + f.getFileName() : "s:" + id);
+        if (t == null) { ChipUi.small(g, "Chargement…", Math.round(x + w / 2 - 20), Math.round(y + h / 2 - 3), ChipUi.FAINT); return false; }
+        if (!t.ok()) { ChipUi.small(g, "Photo indisponible", Math.round(x + w / 2 - 30), Math.round(y + h / 2 - 3), ChipUi.FAINT); return false; }
+        float k = Math.max(w / t.w(), h / t.h()), rw = w / k, rh = h / k;
+        g.flush();
+        g.pose().pushPose(); g.pose().translate(x, y, 0); g.pose().scale(k, k, 1);
+        g.blit(t.loc(), 0, 0, (t.w() - rw) / 2, (t.h() - rh) / 2, Math.round(rw), Math.round(rh), t.w(), t.h());
+        g.pose().popPose();
+        return true;
+    }
+
+    private static boolean draw(GuiGraphics g, String key, float x, float y, float w, float h) {
         Tex t = CACHE.get(key);
+        if (w <= 0) return t != null && t.ok();
+        Gfx.roundRect(g, x, y, w, h, 3, 0x90060A0E, 0x90060A0E);
         if (t != null && t.ok()) {
             g.flush();
             g.pose().pushPose(); g.pose().translate(x, y, 0); g.pose().scale(w / t.w(), h / t.h(), 1);
@@ -148,12 +164,17 @@ public final class ChipPhotos {
     }
 
     /** Partage : réduit la photo sous la limite réseau et l'envoie avec son action (msg.send ou feed.post). */
-    static void share(Path f, JsonObject action) {
+    static void share(Path f, JsonObject action) { share(f, action, false); }
+
+    /** {@code tall} : recadrée au centre en 4:5, le format du fil. */
+    static void share(Path f, JsonObject action, boolean tall) {
         try {
-            BufferedImage b = resize(ImageIO.read(f.toFile()), SW, SH);
+            BufferedImage src = ImageIO.read(f.toFile());
+            if (tall) { int cw = Math.min(src.getWidth(), src.getHeight() * 4 / 5); src = src.getSubimage((src.getWidth() - cw) / 2, 0, cw, src.getHeight()); }
+            BufferedImage b = tall ? resize(src, 384, 480) : resize(src, SW, SH);
             byte[] out = null;
             for (float q = 0.82f; q > 0.15f; q -= 0.12f) { out = jpeg(b, q); if (out.length <= MAX) break; }
-            if (out == null || out.length > MAX) out = jpeg(resize(b, 320, 180), 0.5f);
+            if (out == null || out.length > MAX) out = jpeg(tall ? resize(b, 256, 320) : resize(b, 320, 180), 0.5f);
             PacketDistributor.sendToServer(new ChipPayloads.PhotoUp(action.toString(), out));
         } catch (Exception e) { ClientChip.toast("Photo illisible.", false); }
     }

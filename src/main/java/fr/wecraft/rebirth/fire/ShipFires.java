@@ -270,6 +270,7 @@ public final class ShipFires {
             }
             if (h >= HULL_FAIL_SECONDS && c.pressureKPa() > 20) {
                 heat.remove(key);
+                if (fr.wecraft.rebirth.zone.Protected.at(level, b)) return;
                 level.destroyBlock(b.immutable(), false);
                 level.playSound(null, b, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 1.2f, 1.4f);
                 level.sendParticles(ParticleTypes.EXPLOSION, b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 0.5, 1, 0, 0, 0, 0);

@@ -109,7 +109,9 @@ public final class HyperspacePortal {
 
     private static void onStage(RenderLevelStageEvent e) {
         var mc = Minecraft.getInstance();
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+        // Sans pack de shaders, le trou se dessine avant les écrans et les vitres : on le voit au travers, et leur contenu
+        // reste lisible par-dessus. Avec un pack, seule l'image de fin de rendu est fiable.
+        if (e.getStage() != (ClearTypes.shaderPack() ? RenderLevelStageEvent.Stage.AFTER_LEVEL : RenderLevelStageEvent.Stage.AFTER_ENTITIES)) return;
         long t = now();
         if (!active(t) || lensShader == null) return;
         if (!(mc.level != null && mc.level.effects() instanceof SpaceSkyEffects)) return;

@@ -111,6 +111,9 @@
     "rebirth:multi_reader",
     "rebirth:safe",
     "rebirth:safe_biometric",
-    "rebirth:window"
+    "rebirth:window",
+    "rebirth:meridian_locker",
+    "rebirth:meridian_relay",
+    "rebirth:distress_beacon"
   ]
 }

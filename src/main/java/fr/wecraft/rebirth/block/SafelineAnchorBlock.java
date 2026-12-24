@@ -105,6 +105,14 @@ public class SafelineAnchorBlock extends DirectionalBlock {
                 Safeline.detach(sp, !sp.getAbilities().instabuild);
                 level.playSound(null, pos, SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.0f, 1.2f);
                 sp.displayClientMessage(Component.translatable("info.rebirth.safeline.detached"), true);
+            } else if (!Safeline.on(sp.serverLevel(), pos).isEmpty()) {
+                // Câble de quelqu'un d'autre : accroupi, on le décroche de la poignée (il garde son câble, mais part à la dérive)
+                var other = Safeline.on(sp.serverLevel(), pos).get(0);
+                if (!sp.isShiftKeyDown()) { sp.displayClientMessage(Component.literal("Quelqu'un est accroché ici. Accroupi + clic droit : décrocher son câble."), true); return InteractionResult.CONSUME; }
+                Safeline.detach(other, !(other instanceof ServerPlayer o && o.getAbilities().instabuild));
+                level.playSound(null, pos, SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.0f, 0.9f);
+                sp.displayClientMessage(Component.literal("Câble décroché de la poignée."), true);
+                if (other instanceof ServerPlayer o) o.displayClientMessage(Component.literal("Votre SAFELINE vient d'être décrochée de sa poignée !").withStyle(net.minecraft.ChatFormatting.RED), true);
             } else {
                 sp.displayClientMessage(Component.translatable("info.rebirth.safeline.hint"), true);
             }

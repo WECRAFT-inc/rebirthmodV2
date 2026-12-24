@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Serveur → clients : état du bouclier du Meridian (niveau de charge, solidité, impacts récents). */
+/** Serveur → clients : état du bouclier du Meridian (charge, solidité, impacts récents) et forme (box : centre puis demi-axes ; 0 = aucune). */
 public record ShieldPayload(String dimension, float charge, float strength, boolean overload, List<float[]> hits, double[] box) implements CustomPacketPayload {
     public static final Type<ShieldPayload> TYPE = new Type<>(RebirthMod.id("shield"));
     public static final StreamCodec<FriendlyByteBuf, ShieldPayload> CODEC = StreamCodec.ofMember(ShieldPayload::write, ShieldPayload::read);

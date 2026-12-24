@@ -151,7 +151,10 @@ public class RebirthClient {
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RecipesUpdatedEvent e) -> fr.wecraft.rebirth.client.wiki.WikiData.invalidate());
         NeoForge.EVENT_BUS.addListener(RebirthClient::spaceFog);
+        fr.wecraft.rebirth.client.drone.DroneView.init(modBus);
+        StarWatch.init();
         NeoForge.EVENT_BUS.addListener(ShieldRenderer::onRender);
+        NeoForge.EVENT_BUS.addListener(ZoneView::onRender);
         NeoForge.EVENT_BUS.addListener(EntryCinematic::onCamera);
         NeoForge.EVENT_BUS.addListener(RebirthClient::planetFog);
         NeoForge.EVENT_BUS.addListener(ClientAirlock::preview);

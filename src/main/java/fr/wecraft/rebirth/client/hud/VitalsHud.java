@@ -417,9 +417,10 @@ public final class VitalsHud implements LayeredDraw.Layer {
 
     /**
      * Rangée de 10 segments (armure, faim) au-dessus de la jauge ; v sur 20, demi-segment possible. Les deux bouts tombent
-     * dans le prolongement des diagonales de la jauge du dessous.
+     * dans le prolongement des diagonales de la jauge du dessous. reserve (satiété, sur 20) : liseré clair posé sur le haut
+     * des segments encore couverts ; tant qu'il en reste, la faim ne descend pas.
      */
-    static void pips(GuiGraphics g, Path p, float cx, float sh, float s, int v, int col, int side) {
+    static void pips(GuiGraphics g, Path p, float cx, float sh, float s, int v, int col, int side, float reserve) {
         float T = 2.4f * s, d = 4.6f * s / 2 + 1.2f * s + 1.6f * s + T / 2, gap = 1.7f * s, k = T / 2 * SLOPE, px = Math.max(1f, s * 0.35f);
         Path q = above(wing(cx, sh, s, side, 10f), s, d);
         // bout de la plaque de la jauge (distance au centre), remonté le long de la pente commune jusqu'aux segments
@@ -433,7 +434,9 @@ public final class VitalsHud implements LayeredDraw.Layer {
             slant(g, q, a, b, 0, T, k, k, PLATE, PLATE);
             if (u == 2) slant(g, q, a, b, 0, T, k, k, hi, lo);
             else if (u == 1) slant(g, q, a, (a + b) / 2, 0, T, k, k, hi, lo);
-            else slant(g, q, a + px, b - px, 0, T - 2 * px, k * (T - 2 * px) / T, k * (T - 2 * px) / T, 0x1CFFFFFF, 0x1CFFFFFF);
+            else if (u == 0) slant(g, q, a + px, b - px, 0, T - 2 * px, k * (T - 2 * px) / T, k * (T - 2 * px) / T, 0x1CFFFFFF, 0x1CFFFFFF);
+            float cover = Math.max(0, Math.min(1, reserve / 2 - i));
+            if (cover > 0.04f) { float lw = Math.max(1f, 0.75f * s), up = -(T / 2 - lw / 2), sh2 = k * 0.75f; slant(g, q, a + sh2, a + sh2 + (b - a) * cover, up, lw, 0, 0, 0xFFFFF3D6, 0xFFFFF3D6); }
         }
     }
 
@@ -593,13 +596,13 @@ public final class VitalsHud implements LayeredDraw.Layer {
                 hf = Math.min(hf, tot / Math.max(1, max));
             }
             gauge(g, L, s, hf, RED, -1, hf < 0.25 && (tick / 8) % 2 == 0);
-            pips(g, L, cx, sh, s, armor, ARMOR, -1);
+            pips(g, L, cx, sh, s, armor, ARMOR, -1, 0);
             hpTxt = Integer.toString((int) Math.round(hf * p.getMaxHealth()));
             O2 o = oxygen(p);
             boolean water = !o.tank() && (p.isUnderWater() || p.getAirSupply() < p.getMaxAirSupply());
             double of = water ? Math.max(0, p.getAirSupply()) / (double) p.getMaxAirSupply() : o.tank() ? o.amount() / Math.max(1e-9, o.cap()) : 0;
             gauge(g, R, s, of, of < 0.2 ? 0xFFE5484D : BLUE, 1, of < 0.15 && (o.consuming() || water) && (tick / 8) % 2 == 0);
-            pips(g, R, cx, sh, s, food, FOOD, 1);
+            pips(g, R, cx, sh, s, food, FOOD, 1, p.getFoodData().getSaturationLevel());
             if (water) { o2Key = "SOUFFLE"; o2Txt = Math.round(of * 100) + " %"; }
             else if (!o.tank()) o2Txt = "EXT";
             else if (o.consuming()) o2Txt = String.format(Locale.ROOT, "%02d:%02d", (int) (o.seconds() / 60), (int) (o.seconds() % 60));

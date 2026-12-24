@@ -26,6 +26,8 @@ public final class EcoConfig {
 
     public static String name = "crédits", symbol = "cr";
     public static long start = 1000;
+    /** Durée d'une livraison par drone (secondes). */
+    public static int delivery = 45;
     public static List<Tier> tiers = List.of();
     public static List<Shop> shops = List.of();
 
@@ -40,7 +42,14 @@ public final class EcoConfig {
                 Files.createDirectories(f.getParent());
                 Files.writeString(f, new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(defaults()), StandardCharsets.UTF_8);
             }
-            parse(JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject());
+            JsonObject r = JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject();
+            // l'ancienne boutique « Papeterie et loisirs » du fichier d'origine est retirée ; la durée de livraison apparaît
+            boolean old = r.has("boutiques") && r.getAsJsonArray("boutiques").asList().removeIf(e -> s(e.getAsJsonObject(), "nom", "").equals("Papeterie et loisirs"));
+            if (old || !r.has("livraison")) {
+                if (!r.has("livraison")) r.addProperty("livraison", 45);
+                Files.writeString(f, new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(r), StandardCharsets.UTF_8);
+            }
+            parse(r);
             return "Économie chargée : " + tiers.size() + " niveaux de vie, " + shops.size() + " boutique(s).";
         } catch (Exception e) {
             RebirthMod.LOGGER.error("Fichier d'économie illisible ({}) : {}", f, e.toString());
@@ -68,16 +77,16 @@ public final class EcoConfig {
             }
             ss.add(new Shop(s(o, "nom", "Boutique"), List.copyOf(as)));
         }
-        name = s(r, "monnaie", "crédits"); symbol = s(r, "symbole", "cr"); start = Math.max(0, l(r, "depart", 1000));
+        name = s(r, "monnaie", "crédits"); symbol = s(r, "symbole", "cr"); start = Math.max(0, l(r, "depart", 1000)); delivery = (int) Math.max(5, Math.min(1800, l(r, "livraison", 45)));
         tiers = List.copyOf(ts); shops = List.copyOf(ss);
     }
 
     static JsonObject defaults() {
         JsonObject r = new JsonObject();
         r.addProperty("_aide", "depart : somme de base de chaque compte. niveaux : 3 de pauvreté, 3 de richesse, à donner avec /rebirth argent niveau <joueur> <cle> "
-                + "(la différence avec la somme de base est versée ou retirée). boutiques : articles vendus dans l'appli Store de la puce ; stock -1 = illimité. "
+                + "(la différence avec la somme de base est versée ou retirée). boutiques : articles vendus dans l'appli Store de la puce ; stock -1 = illimité. livraison : durée en secondes d'une livraison par drone. "
                 + "Après modification : /rebirth argent recharger.");
-        r.addProperty("monnaie", "crédits"); r.addProperty("symbole", "cr"); r.addProperty("depart", 1000);
+        r.addProperty("monnaie", "crédits"); r.addProperty("symbole", "cr"); r.addProperty("depart", 1000); r.addProperty("livraison", 45);
         JsonArray t = new JsonArray();
         Object[][] ts = {{"demuni", "Démuni", 0, "#B06A5A"}, {"precaire", "Précaire", 200, "#C98A5A"}, {"modeste", "Modeste", 500, "#C9A86A"},
                 {"aise", "Aisé", 3000, "#6AB8A0"}, {"riche", "Riche", 8000, "#5AA8E0"}, {"magnat", "Magnat", 25000, "#E0C05A"}};
@@ -90,8 +99,6 @@ public final class EcoConfig {
         JsonArray shops = new JsonArray();
         shops.add(shop("Magasin de bord", new Object[][]{{"minecraft:bread", 4, 12}, {"minecraft:baked_potato", 4, 10}, {"minecraft:cooked_chicken", 2, 18},
                 {"minecraft:honey_bottle", 1, 9}, {"minecraft:cookie", 8, 8}}));
-        shops.add(shop("Papeterie et loisirs", new Object[][]{{"minecraft:paper", 8, 6}, {"minecraft:writable_book", 1, 20}, {"minecraft:name_tag", 1, 40},
-                {"minecraft:item_frame", 2, 25}, {"minecraft:painting", 1, 30}, {"minecraft:candle", 4, 14}}));
         r.add("boutiques", shops);
         return r;
     }
