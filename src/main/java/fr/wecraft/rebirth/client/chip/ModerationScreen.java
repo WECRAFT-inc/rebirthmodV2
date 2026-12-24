@@ -218,14 +218,15 @@ public class ModerationScreen extends GlassScreen {
         small(g, "Exporter les", cx, by + 5, MUTED);
         int ex = cx + smallWidth("Exporter les") + 5;
         input(g, "exp", ex, by, 40, "200", 4, exp);
-        small(g, trimSmall("derniers messages (sur " + total + ")", cw - 60 - (ex + 49 - cx)), ex + 45, by + 5, MUTED);
+        int room = cw - 60 - (ex + 49 - cx);
+        for (String t : new String[]{"derniers messages (sur " + total + ")", "derniers messages", "derniers", "/ " + total}) if (smallWidth(t) <= room) { small(g, t, ex + 45, by + 5, MUTED); break; }
         btn(g, cx + cw - 56, by, 56, "Exporter", CY, exp);
     }
 
     /* ============================================================ mots */
 
     private void words(GuiGraphics g, int x, int y, int w, int h) {
-        small(g, trimSmall("Un message qui contient un de ces mots part quand même ; le staff est prévenu.", w), x, y + 2, MUTED);
+        small(g, trimSmall("Le message part quand même ; le staff est prévenu.", w), x, y + 2, MUTED);
         String[] names = {"Insultes", "Hors RP", "Alertes"};
         int bw = (w - 8) / 3;
         for (int i = 0; i < 3; i++) { String c = Staff.CATS[i]; btn(g, x + i * (bw + 4), y + 15, bw, names[i] + " (" + ChipData.arr(ChipData.obj(data, "words"), c).size() + ")", c.equals(cat) ? catColor(c) : FAINT, () -> { cat = c; listTop("words"); }); }
@@ -246,7 +247,7 @@ public class ModerationScreen extends GlassScreen {
             cx += cw + 5;
         }
         endList(g, Y + 19 - yy);
-        small(g, trimSmall("Clic sur un mot : le retirer. Accents, lettres répétées et chiffres-lettres sont reconnus.", w), x, y + h - 8, FAINT);
+        small(g, trimSmall("Clic sur un mot : le retirer. Les variantes d'écriture sont reconnues.", w), x, y + h - 8, FAINT);
     }
 
     /* ============================================================ staff */

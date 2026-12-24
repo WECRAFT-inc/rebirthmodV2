@@ -1199,7 +1199,7 @@ public class ChipScreen extends GlassScreen {
     private void parcels(GuiGraphics g, int x, int y, int w, int h, JsonObject d) {
         JsonArray l = ChipData.arr(d, "parcels");
         btn(g, x, y, 170, "GPS vers le point relais", CY, () -> { JsonObject a = act("gps"); a.addProperty("relay", true); ClientChip.send(a); ClientChip.overlay = true; go(App.GPS); });
-        small(g, "Vos achats arrivent par drone au point relais le plus proche.", x + 180, y + 5, FAINT);
+        small(g, trimSmall(smallWidth("Vos achats arrivent par drone au point relais le plus proche.") <= w - 180 ? "Vos achats arrivent par drone au point relais le plus proche." : "Livrés par drone au plus proche.", w - 180), x + 180, y + 5, FAINT);
         y += 21; h -= 21;
         if (l.isEmpty()) { empty(g, x, y, w, h, Icon.PARCEL, "Aucun colis en attente."); return; }
         beginClip(g, x, y, w, h);

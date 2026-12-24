@@ -39,7 +39,10 @@ public final class ClientJump {
         Minecraft mc = Minecraft.getInstance();
         if (!out || left() == 0 || mc.player == null) return;
         boolean blink = (mc.player.tickCount / 8) % 2 == 0, late = left() <= 60;
-        int c = late ? ChipUi.RED : ChipUi.AMB, w = 236, h = 40, x = (g.guiWidth() - w) / 2, y = 44;
+        int c = late ? ChipUi.RED : ChipUi.AMB, h = 40, y = 44;
+        String t = clock(), sub = "Veuillez regagner le vaisseau" + (to.isEmpty() ? "" : " · cap sur " + to);
+        int tw = Math.round(ChipUi.font().width(t) * 1.7f);
+        int w = Math.min(g.guiWidth() - 16, Math.max(220, 30 + ChipUi.smallWidth(sub) + 18 + tw + 14)), x = (g.guiWidth() - w) / 2;
         g.pose().pushPose();
         g.pose().translate(0, 0, 300);   // par-dessus les écrans ouverts
         Gfx.glow(g, x, y, w, h, 8, (c & 0xFFFFFF) | (blink ? 0x70000000 : 0x30000000), 9);
@@ -47,10 +50,9 @@ public final class ClientJump {
         Gfx.roundStroke(g, x, y, w, h, 8, Math.max(1f, Gfx.scale() * 0.5f), c);
         ChipUi.icon(g, ChipUi.Icon.ALERT, x + 12, y + 14, blink ? c : 0xFFFFFFFF);
         ChipUi.text(g, "Saut imminent", x + 30, y + 8, 0xFFFFFFFF);
-        ChipUi.small(g, "Veuillez regagner le vaisseau" + (to.isEmpty() ? "" : " · cap sur " + to), x + 30, y + 23, 0xFFF1D9D0);
-        String t = clock();
+        ChipUi.small(g, sub, x + 30, y + 23, 0xFFF1D9D0);
         g.pose().pushPose();
-        g.pose().translate(x + w - 12 - ChipUi.font().width(t) * 1.7f, y + 13, 0); g.pose().scale(1.7f, 1.7f, 1);
+        g.pose().translate(x + w - 14 - tw, y + 13, 0); g.pose().scale(1.7f, 1.7f, 1);
         g.drawString(ChipUi.font(), t, 0, 0, c, false);
         g.pose().popPose();
         g.pose().popPose();

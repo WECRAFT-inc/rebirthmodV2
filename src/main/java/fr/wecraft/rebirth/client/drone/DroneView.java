@@ -95,7 +95,8 @@ public final class DroneView {
         float w = g.guiWidth(), h = g.guiHeight(), px = Math.max(1f, Gfx.scale() * 0.4f);
         int c = 0xD0EAF6FA, m = 34;
         // voiles sombres en haut et en bas : l'affichage reste lisible sur un décor clair
-        g.fillGradient(0, 0, (int) w, m + 34, 0xB0000000, 0x00000000); g.fillGradient(0, (int) h - m - 62, (int) w, (int) h, 0x00000000, 0xC0000000);
+        g.fillGradient(0, 0, (int) w, m + 34, 0xB0000000, 0x00000000); g.fillGradient(0, (int) h - m - 78, (int) w, (int) h - m - 38, 0x00000000, 0xA0000000); g.fillGradient(0, (int) h - m - 38, (int) w, (int) h, 0xA0000000, 0xD0000000);
+        Gfx.line(g, w / 2 - 15, h / 2, w / 2 - 4, h / 2, px * 3, 0x70000000, 0x70000000); Gfx.line(g, w / 2 + 4, h / 2, w / 2 + 15, h / 2, px * 3, 0x70000000, 0x70000000); Gfx.line(g, w / 2, h / 2 + 4, w / 2, h / 2 + 12, px * 3, 0x70000000, 0x70000000);
         // cadre et réticule
         for (int k = 0; k < 4; k++) {
             float x = k % 2 == 0 ? m : w - m, y = k < 2 ? m : h - m, dx = k % 2 == 0 ? 18 : -18, dy = k < 2 ? 18 : -18;
@@ -124,7 +125,7 @@ public final class DroneView {
         String[] keys = {"Distance", "Altitude", "Vitesse"};
         for (int i = 0; i < 3; i++) {
             int y = Math.round(h) - m - 40 + i * 13;
-            ChipUi.caps(g, keys[i], m + 6, y + 1, 0xB0CFE3EA);
+            ChipUi.caps(g, keys[i], m + 6, y + 1, 0xFFCFE3EA);
             ChipUi.text(g, rows[i], m + 56, y, i == 0 && dist > DroneEntity.RANGE * 0.8 ? ChipUi.RED : 0xFFFFFFFF);
         }
         if (dist > DroneEntity.RANGE * 0.8 && blink) { String s = "SIGNAL FAIBLE : revenez vers vous"; ChipUi.text(g, s, Math.round((w - ChipUi.font().width(s)) / 2), m + 24, ChipUi.RED); }
@@ -135,6 +136,6 @@ public final class DroneView {
         String drop = ChipUi.key(mc.options.keyDrop) + (drone.cargo().isEmpty() ? " : saisir" : " : lâcher");
         ChipUi.small(g, drop, cx - 6 - ChipUi.smallWidth(drop), cy + 9, 0xFFDCEBF0);
         String keysHelp = "Déplacer · " + ChipUi.key(mc.options.keyJump) + " monter · " + ChipUi.key(mc.options.keyShift) + " descendre · Échap rendre la main";
-        ChipUi.small(g, keysHelp, Math.round((w - ChipUi.smallWidth(keysHelp)) / 2), Math.round(h) - m + 8, 0xC0DCEBF0);
+        ChipUi.small(g, keysHelp, Math.round((w - ChipUi.smallWidth(keysHelp)) / 2), Math.round(h) - m + 8, 0xFFDCEBF0);
     }
 }
