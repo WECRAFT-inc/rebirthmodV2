@@ -54,6 +54,11 @@ public final class ClientChip {
     }
 
     static void toast(String s, boolean ok) { toast = s; toastOk = ok; toastAt = System.currentTimeMillis(); }
+    /** Photo de profil d'une personne, d'après le nom affiché (vide : initiales). */
+    static String face(String n) {
+        String f = ChipData.str(ChipData.obj(data, "faces"), n, "");
+        return f.isEmpty() ? ChipData.str(ChipData.obj(app("feed"), "faces"), n, "") : f;
+    }
     static JsonObject app(String k) { return apps.getOrDefault(k, new JsonObject()); }
     static void sendDnd() { JsonObject a = new JsonObject(); a.addProperty("op", "dnd"); a.addProperty("on", ChipPrefs.dnd); send(a); }
 
@@ -152,6 +157,7 @@ public final class ClientChip {
         PoseStack.Pose pose = ps.last();
         float t = (mc.player.tickCount + e.getPartialTick().getGameTimeDeltaPartialTick(false)) / 20f;
         float acc = 0;
+        float[] path = ahead(mc.player.getPosition(e.getPartialTick().getGameTimeDeltaPartialTick(false)));
         int n = path.length / 3;
         for (int i = 0; i + 1 < n; i++) {
             float ax = path[i * 3], ay = path[i * 3 + 1] + 0.03f, az = path[i * 3 + 2];
@@ -191,6 +197,41 @@ public final class ClientChip {
         quad(vc, pose, ex, ey, ez - r, ex, ey, ez + r, ex, ey + 2.2f, ez + r, ex, ey + 2.2f, ez - r, col);
         buf.endBatch(RenderType.lightning());
         ps.popPose();
+    }
+
+    private static float[] cutFor;
+    private static float passed;   // longueur déjà parcourue le long de la bande : elle ne revient pas en arrière
+
+    /** Ce qu'il reste à parcourir : la bande part toujours des pieds du joueur et s'efface derrière lui. */
+    private static float[] ahead(Vec3 me) {
+        float[] p = path;
+        int n = p.length / 3;
+        if (cutFor != p) { cutFor = p; passed = 0; }
+        double best = Double.MAX_VALUE;
+        int seg = 0; float at = 0, acc = 0, along = 0;
+        for (int i = 0; i + 1 < n; i++) {
+            double dx = p[i * 3 + 3] - p[i * 3], dy = p[i * 3 + 4] - p[i * 3 + 1], dz = p[i * 3 + 5] - p[i * 3 + 2], l2 = dx * dx + dy * dy + dz * dz;
+            float len = (float) Math.sqrt(l2);
+            if (l2 > 1e-6 && acc + len >= passed - 2) {
+                double k = Math.max(0, Math.min(1, ((me.x - p[i * 3]) * dx + (me.y - p[i * 3 + 1]) * dy + (me.z - p[i * 3 + 2]) * dz) / l2));
+                double ex = p[i * 3] + dx * k - me.x, ey = (p[i * 3 + 1] + dy * k - me.y) * 1.5, ez = p[i * 3 + 2] + dz * k - me.z, d = ex * ex + ey * ey + ez * ez;
+                if (d < best - 1e-4) { best = d; seg = i; at = (float) k; along = acc + (float) k * len; }
+            }
+            acc += len;
+        }
+        if (best > 64) return p;   // loin de la bande : elle reste entière, le serveur en envoie une autre
+        passed = Math.max(passed, along);
+        float qx = p[seg * 3] + (p[seg * 3 + 3] - p[seg * 3]) * at, qy = p[seg * 3 + 1] + (p[seg * 3 + 4] - p[seg * 3 + 1]) * at, qz = p[seg * 3 + 2] + (p[seg * 3 + 5] - p[seg * 3 + 2]) * at;
+        // raccord : du joueur vers un point un peu plus loin sur la bande, au ras du sol
+        float[] out = new float[(n - seg + 1) * 3];
+        double hx = me.x - qx, hz = me.z - qz;
+        boolean aside = hx * hx + hz * hz > 0.04;
+        int o = 0;
+        if (aside) { out[o++] = (float) me.x; out[o++] = qy; out[o++] = (float) me.z; }
+        float lx = p[seg * 3 + 3] - qx, ly = p[seg * 3 + 4] - qy, lz = p[seg * 3 + 5] - qz, ll = (float) Math.sqrt(lx * lx + ly * ly + lz * lz), join = aside ? Math.min(1, 1.2f / Math.max(0.01f, ll)) : 0;
+        out[o++] = qx + lx * join; out[o++] = qy + ly * join; out[o++] = qz + lz * join;
+        for (int i = seg + 1; i < n; i++) { out[o++] = p[i * 3]; out[o++] = p[i * 3 + 1]; out[o++] = p[i * 3 + 2]; }
+        return java.util.Arrays.copyOf(out, o);
     }
 
     private static void quad(VertexConsumer vc, PoseStack.Pose p, float x0, float y0, float z0, float x1, float y1, float z1,

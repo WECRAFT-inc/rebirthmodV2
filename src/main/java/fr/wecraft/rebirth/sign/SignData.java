@@ -32,7 +32,7 @@ public final class SignData {
         {0xFF3A4450, 0xFFE4EAF0, 0xFF8796A6},
     };
     /** Côté d'une plaque de porte. */
-    public static final String[] SIDES = {"À droite", "À gauche", "Au-dessus"};
+    public static final String[] SIDES = {"À droite", "À gauche", "Au-dessus", "Sur la porte"};
 
     public Kind kind = Kind.DIRECTION;
     public String title = "", sub = "";

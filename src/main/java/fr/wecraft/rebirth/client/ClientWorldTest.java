@@ -223,7 +223,11 @@ public final class ClientWorldTest {
             case 641 -> { capture(mc, "22b_shield_inside"); fr.wecraft.rebirth.shield.ForceField.testHold = false; }
             case 642 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 910.5, 119, 695.5, 135.0F, 18.0F));
             case 633 -> RebirthMod.LOGGER.info("REBIRTH_STATE shield up={} {}", ShieldRenderer.up(), ShieldRenderer.debug());
+            case 635 -> ShieldRenderer.testShow(0.5f, 1, false);
             case 636 -> capture(mc, "22_shield");
+            case 640 -> ShieldRenderer.testShow(1, 0, false);
+            case 638 -> ShieldRenderer.testShow(0.62f, 1, true);
+            case 639 -> capture(mc, "22c_shield_off");
             case 644 -> EntryCinematic.start(new fr.wecraft.rebirth.nav.EntryPayload("Mars", 0xd08a5a, false, 140));
             case 724 -> capture(mc, "23_entry_heat");
             case 850 -> capture(mc, "24_entry_open");

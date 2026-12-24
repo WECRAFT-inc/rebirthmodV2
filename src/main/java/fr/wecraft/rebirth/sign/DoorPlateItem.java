@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 
-/** Plaque de porte : clic sur une porte (ou sur le mur à côté) pour y graver un nom et une fonction ; accroupi : la retirer. */
+/** Plaque de porte : clic sur une porte (elle se fixe sur le battant) ou sur le mur à côté pour y graver un nom et une fonction ; accroupi : la retirer. */
 public class DoorPlateItem extends Item {
     public DoorPlateItem(Properties p) { super(p); }
 
@@ -27,7 +27,7 @@ public class DoorPlateItem extends Item {
         if (ctx.getLevel().isClientSide) return InteractionResult.SUCCESS;
         if (!(ctx.getPlayer() instanceof ServerPlayer sp)) return InteractionResult.CONSUME;
         if (sp.isShiftKeyDown()) SignService.removeDoor(sp, door);
-        else SignService.openDoor(sp, door, side(door, ctx.getClickedPos(), sp));
+        else { int s = side(door, ctx.getClickedPos(), sp); SignService.openDoor(sp, door, s < 0 && door.plate() == null ? 3 : s); }
         return InteractionResult.CONSUME;
     }
 
@@ -54,7 +54,7 @@ public class DoorPlateItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
-        tip.add(Component.literal("Clic sur une porte du vaisseau, ou sur le mur à côté : nom et fonction de la pièce ou de l'occupant.").withStyle(ChatFormatting.GRAY));
+        tip.add(Component.literal("Clic sur une porte : plaque vissée dessus. Clic sur le mur à côté ou au-dessus : plaque au mur.").withStyle(ChatFormatting.GRAY));
         tip.add(Component.literal("Accroupi : retirer la plaque.").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

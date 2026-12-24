@@ -48,6 +48,15 @@ public final class SocialData extends SavedData {
         if (!r.has(id)) r.add(id, new JsonObject());
         return r.getAsJsonObject(id);
     }
+    /** Photos de profil : identité vers photo (jamais effacées par l'âge). */
+    JsonObject faces() { if (!root.has("faces")) root.add("faces", new JsonObject()); return root.getAsJsonObject("faces"); }
+    /** Remplace (ou retire, si {@code photo} est vide) la photo de profil. */
+    void face(String id, String photo) {
+        JsonObject f = faces();
+        if (f.has(id)) dropPhoto(f.get(id).getAsString());
+        if (photo.isEmpty()) f.remove(id); else f.addProperty(id, photo);
+        setDirty();
+    }
     public void dropPhoto(String id) { if (!id.isEmpty()) photos.remove(id); }
     JsonArray feed() { return root.getAsJsonArray("feed"); }
 
@@ -67,8 +76,9 @@ public final class SocialData extends SavedData {
     String addPhoto(String scope, byte[] jpeg) {
         String id = nextId("P");
         photos.put(id, new Photo(scope, jpeg));
-        var it = photos.keySet().iterator();
-        while (photos.size() > PHOTOS) { it.next(); it.remove(); }
+        var it = photos.values().iterator();
+        int over = photos.size() - faces().size() - PHOTOS;
+        while (over > 0 && it.hasNext()) if (!it.next().scope().equals("face")) { it.remove(); over--; }
         setDirty();
         return id;
     }

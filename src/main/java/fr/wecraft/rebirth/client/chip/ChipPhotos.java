@@ -130,6 +130,15 @@ public final class ChipPhotos {
         return true;
     }
 
+    /** Photo partagée dans un rond ; faux tant qu'elle n'est pas arrivée. */
+    static boolean round(GuiGraphics g, String id, float x, float y, float s) {
+        if (!CACHE.containsKey("s:" + id)) { drawShared(g, id, x, y, 0, 0); return false; }
+        Tex t = CACHE.get("s:" + id);
+        if (t == null || !t.ok()) return false;
+        Gfx.disc(g, t.loc(), x + s / 2, y + s / 2, s / 2);
+        return true;
+    }
+
     private static boolean draw(GuiGraphics g, String key, float x, float y, float w, float h) {
         Tex t = CACHE.get(key);
         if (w <= 0) return t != null && t.ok();
@@ -176,6 +185,17 @@ public final class ChipPhotos {
             for (float q = 0.82f; q > 0.15f; q -= 0.12f) { out = jpeg(b, q); if (out.length <= MAX) break; }
             if (out == null || out.length > MAX) out = jpeg(tall ? resize(b, 256, 320) : resize(b, 320, 180), 0.5f);
             PacketDistributor.sendToServer(new ChipPayloads.PhotoUp(action.toString(), out));
+        } catch (Exception e) { ClientChip.toast("Photo illisible.", false); }
+    }
+
+    /** Photo de profil : carré pris au centre, 128 pixels de côté. */
+    static void shareFace(Path f) {
+        try {
+            BufferedImage src = ImageIO.read(f.toFile());
+            int c = Math.min(src.getWidth(), src.getHeight());
+            byte[] out = jpeg(resize(src.getSubimage((src.getWidth() - c) / 2, (src.getHeight() - c) / 2, c, c), 128, 128), 0.86f);
+            JsonObject a = new JsonObject(); a.addProperty("op", "face.set");
+            PacketDistributor.sendToServer(new ChipPayloads.PhotoUp(a.toString(), out));
         } catch (Exception e) { ClientChip.toast("Photo illisible.", false); }
     }
 

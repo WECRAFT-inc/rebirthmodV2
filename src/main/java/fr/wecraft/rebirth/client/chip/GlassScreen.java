@@ -29,8 +29,26 @@ public abstract class GlassScreen extends Screen {
     protected final Map<String, EditBox> boxes = new LinkedHashMap<>();
     protected final Map<String, String> saved = new HashMap<>();
     protected Runnable enter;
-    protected int scroll, px, py, pw, ph, mx, my;
-    protected float pixels, content;   // défilement au pixel des listes riches
+    protected int px, py, pw, ph, mx, my;
+    /** Défilement principal de l'écran (position affichée, hauteur cachée) ; les listes nommées ont chacune le leur. */
+    protected float pixels, content;
+    private final Roll main = new Roll();
+    private float mainShown;
+    private Roll held;
+    private double grab;
+    private boolean byBar;
+    private long lastFrame;
+
+    /** Une zone qui défile : position affichée, position visée (la molette vise, l'image rattrape), hauteur cachée, cadre. */
+    protected static final class Roll {
+        float at, aim, hide, x, y, w, h;
+        boolean up;   // se lit du bas vers le haut
+        void push(float d) { aim = Math.max(0, Math.min(hide, aim + d)); }
+        void ease(float k) { at += (aim - at) * k; if (Math.abs(aim - at) < 0.35f) at = aim; }
+        boolean over(double mx, double my) { return hide > 0 && h > 0 && mx >= x - 2 && mx < x + w + 9 && my >= y && my < y + h; }
+        float barH() { return Math.max(18, h * h / (h + hide)); }
+        float barY() { float f = hide <= 0 ? 0 : at / hide; return y + (h - barH()) * (up ? 1 - f : f); }
+    }
 
     protected GlassScreen(String title) { super(Component.literal(title)); }
 
@@ -55,7 +73,13 @@ public abstract class GlassScreen extends Screen {
         mx = mouseX; my = mouseY;
         hits.clear();
         enter = null;
-        for (float[] l : lists.values()) l[4] = l[5] = 0;   // une liste non dessinée ne capte plus la molette
+        long now = System.nanoTime();
+        float k = lastFrame == 0 ? 1 : 1 - (float) Math.exp(-Math.min(0.1, (now - lastFrame) / 1e9) * 20);
+        lastFrame = now;
+        for (Roll l : lists.values()) { l.w = l.h = 0; l.ease(k); }   // une liste non dessinée ne capte plus la molette
+        if (pixels != mainShown) main.at = main.aim = pixels;          // remise à zéro par l'écran lui-même
+        main.hide = content; main.up = upward(); main.ease(k); main.w = main.h = 0;
+        pixels = mainShown = main.at; content = 0;
         renderBackground(g, mouseX, mouseY, pt);
         for (EditBox b : boxes.values()) b.visible = false;
         int[] wall = ChipPrefs.WALLS[ChipPrefs.wall];
@@ -106,41 +130,51 @@ public abstract class GlassScreen extends Screen {
 
     protected void beginClip(GuiGraphics g, int x, int y, int w, int h) { g.flush(); g.enableScissor(x - 2, y, x + w + 4, y + h); clip0 = y; clip1 = y + h; }
 
-    /** Ferme la zone qui défile ; {@code used} : hauteur totale dessinée. */
+    /** Ferme la zone principale qui défile ; {@code used} : hauteur totale dessinée. */
     protected void endClip(GuiGraphics g, int x, int y, int w, int h, float used) {
-        g.flush(); g.disableScissor(); clip0 = Integer.MIN_VALUE; clip1 = Integer.MAX_VALUE;
-        content = Math.max(0, used - h);
-        pixels = Math.max(0, Math.min(pixels, content));
-        if (content > 0) {
-            float bh = Math.max(16, h * h / used), by = y + (h - bh) * pixels / content;
-            Gfx.roundRect(g, x + w + 4, by, 2, bh, 1, 0x80BFE4EC, 0x80BFE4EC);
-        }
+        main.x = x; main.y = y; main.w = w; main.h = h;
+        close(g, main, used);
+        pixels = mainShown = main.at; content = main.hide;
     }
 
-    /** Listes indépendantes d'un même écran : clé vers {défilement, hauteur cachée, x, y, l, h}. */
-    private final Map<String, float[]> lists = new HashMap<>();
-    private String list = "";
+    private void close(GuiGraphics g, Roll l, float used) {
+        g.flush(); g.disableScissor(); clip0 = Integer.MIN_VALUE; clip1 = Integer.MAX_VALUE;
+        l.hide = Math.max(0, used - l.h);
+        l.aim = Math.max(0, Math.min(l.aim, l.hide)); l.at = Math.max(0, Math.min(l.at, l.hide));
+        if (l.hide <= 0) return;
+        boolean hot = held == l || l.over(mx, my) && mx >= l.x + l.w;
+        float bw = hot ? 4 : 2, bx = l.x + l.w + (hot ? 3 : 4);
+        if (hot) Gfx.roundRect(g, bx, l.y, bw, l.h, bw / 2, 0x24BFE4EC, 0x24BFE4EC);
+        Gfx.roundRect(g, bx, l.barY(), bw, l.barH(), bw / 2, hot ? al(CY, 0xD0) : 0x80BFE4EC, hot ? al(CY, 0xD0) : 0x80BFE4EC);
+    }
+
+    /** Listes indépendantes d'un même écran, par clé. */
+    private final Map<String, Roll> lists = new HashMap<>();
+    private Roll list;
 
     /** Ouvre une liste qui défile seule sous la souris ; renvoie l'ordonnée de départ du contenu. */
     protected float beginList(GuiGraphics g, String key, int x, int y, int w, int h) {
-        float[] l = lists.computeIfAbsent(key, k -> new float[6]);
-        l[2] = x; l[3] = y; l[4] = w; l[5] = h;
-        list = key;
+        Roll l = list = lists.computeIfAbsent(key, k -> new Roll());
+        l.x = x; l.y = y; l.w = w; l.h = h;
         beginClip(g, x, y, w, h);
-        return y - l[0];
+        return y - l.at;
     }
 
-    protected void endList(GuiGraphics g, float used) {
-        float[] l = lists.get(list);
-        float p = pixels, c = content;
-        pixels = l[0];
-        endClip(g, (int) l[2], (int) l[3], (int) l[4], (int) l[5], used);
-        l[0] = pixels; l[1] = content;
-        pixels = p; content = c;
-    }
+    protected void endList(GuiGraphics g, float used) { close(g, list, used); }
 
-    protected float listAt(String key) { float[] l = lists.get(key); return l == null ? 0 : l[0]; }
-    protected void listTop(String key) { float[] l = lists.get(key); if (l != null) l[0] = 0; }
+    protected float listAt(String key) { Roll l = lists.get(key); return l == null ? 0 : l.at; }
+    protected void listTop(String key) { Roll l = lists.get(key); if (l != null) l.at = l.aim = 0; }
+
+    /** Zone qui défile sous la souris : la plus petite (une liste dans une autre), sinon la seule zone de l'écran. */
+    @javax.annotation.Nullable
+    private Roll rollAt(double x, double y) {
+        Roll best = main.over(x, y) ? main : null;
+        for (Roll l : lists.values()) if (l.over(x, y) && (best == null || l.w * l.h < best.w * best.h)) best = l;
+        if (best != null) return best;
+        Roll only = null;
+        for (Roll l : lists.values()) if (l.hide > 0 && l.h > 0) { if (only != null || main.hide > 0 && main.h > 0) return null; only = l; }
+        return only != null ? only : main.hide > 0 && main.h > 0 ? main : null;
+    }
 
     protected void header(GuiGraphics g, int x, int y, Icon i, String title, int color) {
         icon(g, i, x, y, color);
@@ -193,6 +227,13 @@ public abstract class GlassScreen extends Screen {
         }
         if (typed) return true;
         setFocused(null);
+        Roll bar = button == 0 ? rollAt(x, y) : null;
+        if (bar != null && bar.over(x, y) && x >= bar.x + bar.w + 1) {   // ascenseur : on le prend, ou il vient sous la souris
+            held = bar; byBar = true;
+            grab = y >= bar.barY() && y < bar.barY() + bar.barH() ? y - bar.barY() : bar.barH() / 2;
+            dragBar(y);
+            return true;
+        }
         if (button == 0) for (int i = hits.size() - 1; i >= 0; i--) {
             Hit h = hits.get(i);
             if (x < h.x || x >= h.x + h.w || y < h.y || y >= h.y + h.h) continue;
@@ -200,14 +241,35 @@ public abstract class GlassScreen extends Screen {
             h.run.run();
             return true;
         }
+        if (bar != null && bar.over(x, y)) { held = bar; byBar = false; return true; }   // hors d'un bouton : on tire la page, comme sur un téléphone
         return clicked(x, y);
     }
 
+    private void dragBar(double y) {
+        float room = held.h - held.barH();
+        double f = room <= 0 ? 0 : Math.max(0, Math.min(1, (y - grab - held.y) / room));
+        held.at = held.aim = (float) ((held.up ? 1 - f : f) * held.hide);
+        if (held == main) pixels = mainShown = main.at;
+    }
+
+    @Override
+    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+        if (held == null) return super.mouseDragged(x, y, button, dx, dy);
+        if (byBar) dragBar(y);
+        else { held.push((float) -dy * (held.up ? -1 : 1)); held.at = held.aim; if (held == main) pixels = mainShown = main.at; }
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(double x, double y, int button) { held = null; return super.mouseReleased(x, y, button); }
+
+    /** Vrai si la zone principale se lit du bas vers le haut (discussion). */
+    protected boolean upward() { return false; }
+
     @Override
     public boolean mouseScrolled(double x, double y, double sx, double sy) {
-        for (float[] l : lists.values()) if (x >= l[2] && x < l[2] + l[4] + 6 && y >= l[3] && y < l[3] + l[5]) { l[0] = Math.max(0, Math.min(l[1], l[0] - (float) sy * 24)); return true; }
-        pixels = Math.max(0, Math.min(content, pixels - (float) sy * 18));
-        scroll = Math.max(0, scroll - (int) Math.signum(sy));
+        Roll l = rollAt(x, y);
+        if (l != null) l.push((float) -sy * 34 * (l.up ? -1 : 1));
         return true;
     }
 

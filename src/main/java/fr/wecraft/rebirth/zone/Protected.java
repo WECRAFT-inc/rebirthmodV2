@@ -152,7 +152,8 @@ public final class Protected extends SavedData {
         return s == null || !s.contains(p.asLong());
     }
 
-    private static boolean free(Player p) { return p.isCreative() || p.getMainHandItem().is(ModItems.HULL_CUTTER.get()); }
+    private static boolean cutter(Player p) { return p.getMainHandItem().is(ModItems.HULL_CUTTER.get()); }
+    private static boolean free(Player p) { return p.isCreative() || cutter(p); }
 
     /* ============================================================ protection */
 
@@ -165,6 +166,9 @@ public final class Protected extends SavedData {
         });
         // des deux côtés : le minage n'avance même pas
         bus.addListener((PlayerEvent.BreakSpeed e) -> { if (e.getPosition().isPresent() && at(e.getEntity().level(), e.getPosition().get()) && !free(e.getEntity())) e.setCanceled(true); });
+        // le découpeur : efficacité d'une pioche en diamant, seulement dans une zone (y compris sur ce que les joueurs y ont posé)
+        bus.addListener(EventPriority.LOW, (PlayerEvent.BreakSpeed e) -> { if (e.getPosition().isPresent() && cutter(e.getEntity()) && zone(e.getEntity().level(), e.getPosition().get()) != null) e.setNewSpeed(e.getNewSpeed() * 8f); });
+        bus.addListener((PlayerEvent.HarvestCheck e) -> { if (cutter(e.getEntity()) && e.getLevel() instanceof Level l && zone(l, e.getPos()) != null && !e.getTargetBlock().is(net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL)) e.setCanHarvest(true); });
         bus.addListener(EventPriority.LOW, (ExplosionEvent.Detonate e) -> e.getAffectedBlocks().removeIf(p -> at(e.getLevel(), p)));
         bus.addListener((LivingDestroyBlockEvent e) -> { if (at(e.getEntity().level(), e.getPos())) e.setCanceled(true); });
         bus.addListener((PistonEvent.Pre e) -> {

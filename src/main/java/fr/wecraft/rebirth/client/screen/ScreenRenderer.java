@@ -38,7 +38,9 @@ public class ScreenRenderer implements BlockEntityRenderer<ScreenBlockEntity> {
 
     @Override
     public void render(ScreenBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (!be.isController() || be.id().isEmpty()) return;
+        if (!be.isController()) return;
+        if (be.kind() == ScreenBlock.Kind.TRANSPARENT) pane(be, pose, buffers, light);
+        if (be.id().isEmpty()) return;
         Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         if (cam.distanceToSqr(be.renderBox().getCenter()) > MAX_DIST * MAX_DIST) return;
 
@@ -71,6 +73,20 @@ public class ScreenRenderer implements BlockEntityRenderer<ScreenBlockEntity> {
             }
         }
         if (!drawn) fallback(be, kind, pose, buffers, x0, y0, x1, y1, z);
+        pose.popPose();
+    }
+
+    /** Vitre d'un écran transparent : un voile teinté sans épaisseur dans la profondeur, pour voir le bouclier et le ciel au travers. */
+    private static void pane(ScreenBlockEntity be, PoseStack pose, MultiBufferSource buffers, int light) {
+        var sp = Minecraft.getInstance().getTextureAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).apply(fr.wecraft.rebirth.RebirthMod.id("block/transparent_screen"));
+        VertexConsumer vc = buffers.getBuffer(fr.wecraft.rebirth.client.ClearTypes.glass(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS));
+        pose.pushPose();
+        pose.translate(0.5, 0.5, 0.5);
+        pose.mulPose(Axis.YP.rotationDegrees(-be.facing().toYRot()));
+        var e = pose.last();
+        float x1 = be.width() - 0.5f, y1 = be.height() - 0.5f, z = (float) (ScreenBlock.Kind.TRANSPARENT.thickness() - 0.5);
+        float[][] q = {{-0.5f, -0.5f, 0, 1}, {x1, -0.5f, 1, 1}, {x1, y1, 1, 0}, {-0.5f, y1, 0, 0}};
+        for (float[] v : q) vc.addVertex(e, v[0], v[1], z).setColor(-1).setUv(sp.getU(v[2]), sp.getV(v[3])).setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(light).setNormal(e, 0, 0, 1);
         pose.popPose();
     }
 

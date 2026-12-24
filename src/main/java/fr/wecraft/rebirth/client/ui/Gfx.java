@@ -51,6 +51,25 @@ public final class Gfx {
         }
     }
 
+    /** Image carrée découpée en rond (avatar). */
+    public static void disc(GuiGraphics g, net.minecraft.resources.ResourceLocation tex, float cx, float cy, float r) {
+        g.flush();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, tex);
+        com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexShader);
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        Matrix4f m = g.pose().last().pose();
+        var b = com.mojang.blaze3d.vertex.Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.TRIANGLES, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX);
+        int n = 40;
+        for (int i = 0; i < n; i++) {
+            double a0 = -2 * Math.PI * i / n, a1 = -2 * Math.PI * (i + 1) / n;
+            float x0 = (float) Math.cos(a0), y0 = (float) Math.sin(a0), x1 = (float) Math.cos(a1), y1 = (float) Math.sin(a1);
+            b.addVertex(m, cx, cy, 0).setUv(0.5f, 0.5f);
+            b.addVertex(m, cx + x0 * r, cy + y0 * r, 0).setUv(0.5f + x0 / 2, 0.5f + y0 / 2);
+            b.addVertex(m, cx + x1 * r, cy + y1 * r, 0).setUv(0.5f + x1 / 2, 0.5f + y1 / 2);
+        }
+        com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
     /* ------------------------------------------------------------ polygone convexe lissé (px) */
 
     /** Remplit un polygone convexe (px) avec une couleur par sommet, bords adoucis. */

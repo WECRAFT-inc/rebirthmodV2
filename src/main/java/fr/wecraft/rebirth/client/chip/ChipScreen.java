@@ -88,7 +88,7 @@ public class ChipScreen extends GlassScreen {
     private void go(App t) {
         if (t == App.PHOTO) { onClose(); ChipPhotos.start(); return; }
         String tf = transferFor;
-        app = t; scroll = 0; pixels = 0; confirm = ""; transferFor = t == App.CONTACTS ? tf : null;
+        app = t; pixels = 0; confirm = ""; transferFor = t == App.CONTACTS ? tf : null;
         photo = null; picking = false; ticket = false;
         if (t != App.FEED) ChipMusic.stop();
         clearInputs();
@@ -304,17 +304,18 @@ public class ChipScreen extends GlassScreen {
     /* ------------------------------------------------------------ caméras détournées */
     private void cams(GuiGraphics g, int x, int y, int w, int h) {
         if (ChipCams.CAMS.isEmpty()) { text(g, "Aucun flux. Boîtier d'intrusion sur une caméra.", x, y + 16, MUTED); return; }
-        int lw = 110, ly = y;
+        int lw = 110, k = 0;
+        float l0 = beginList(g, "cams", x, y, lw, h);
         for (ChipCams.Cam c : ChipCams.CAMS) {
-            boolean sel = c.id().equals(ChipCams.selected), hov = mx >= x && mx < x + lw && my >= ly && my < ly + 14;
+            int ly = Math.round(l0) + k++ * 16;
+            boolean sel = c.id().equals(ChipCams.selected), hov = over(x, ly, lw, 14);
             if (sel || hov) row(g, x, ly, lw, 14, sel ? CY : 0, hov);
             dot(g, x + 6, ly + 6, c.ok() ? GREEN : RED);
             text(g, trim(c.name(), lw - 18), x + 12, ly + 3, sel ? TXT : MUTED);
-            hits.add(new Hit(x, ly, lw, 14, () -> ChipCams.selected = c.id()));
-            ly += 16;
-            if (ly > y + h - 20) break;
+            hit(x, ly, lw, 14, () -> ChipCams.selected = c.id());
         }
-        int vx0 = x + lw + 8, vw0 = w - lw - 8, vh0 = Math.min(h - 40, vw0 * 54 / 96);
+        endList(g, k * 16);
+        int vx0 = x + lw + 12, vw0 = w - lw - 12, vh0 = Math.min(h - 40, vw0 * 54 / 96);
         if (!ChipCams.selected.isEmpty()) {
             ChipCams.draw(g, ChipCams.selected, vx0, y, vw0, vh0);
             boolean pin = ChipCams.selected.equals(ChipCams.pinned);
@@ -388,15 +389,15 @@ public class ChipScreen extends GlassScreen {
         }
         JsonArray cs = ClientChip.arr("contacts");
         if (cs.isEmpty()) { empty(g, x, y, w, h, Icon.USER, "Les personnes qui se présentent à vous apparaissent ici."); return; }
-        int rows = Math.max(1, (h - 10) / 20);
-        scroll = Math.max(0, Math.min(scroll, Math.max(0, cs.size() - rows)));
-        for (int i = scroll; i < Math.min(cs.size(), scroll + rows); i++) {
+        float y0 = beginList(g, "contacts", x, y, w, h);
+        for (int i = 0; i < cs.size(); i++) {
+            y = Math.round(y0) + i * 20;
             JsonObject c = cs.get(i).getAsJsonObject();
             String id = ChipData.str(c, "id", ""), n = ChipData.str(c, "n", "");
             boolean on = ChipData.bool(c, "on");
             row(g, x, y, w, 18, 0, false);
-            dot(g, x + 6, y + 8, on ? GREEN : FAINT);
-            text(g, trim(n, w - 270), x + 14, y + 5, on ? TXT : MUTED);
+            avatar(g, n, x + 3, y + 1, 16, on);
+            text(g, trim(n, w - 280), x + 24, y + 5, on ? TXT : MUTED);
             small(g, on ? "en ligne" : "hors réseau", x + w - 252, y + 6, on ? GREEN : FAINT);
             if (on && transferFor != null) {
                 final String call = transferFor;
@@ -406,9 +407,8 @@ public class ChipScreen extends GlassScreen {
                 btn(g, x + w - 66, y + 2, 62, "GPS", CY, () -> { JsonObject a = act("gps"); a.addProperty("person", id); a.addProperty("label", n); ClientChip.send(a); ClientChip.overlay = true; go(App.GPS); });
             }
             if (transferFor == null) btn(g, x + w - 198, y + 2, 62, "Message", CY, () -> { with = id; go(App.MSG); });
-            y += 20;
         }
-        if (cs.size() > rows) small(g, (scroll + 1) + "–" + Math.min(cs.size(), scroll + rows) + " / " + cs.size() + " · molette pour défiler", x, py + ph - 14, FAINT);
+        endList(g, cs.size() * 20);
     }
 
     /* ------------------------------------------------------------ GPS */
@@ -423,21 +423,23 @@ public class ChipScreen extends GlassScreen {
             JsonObject r = e.getAsJsonObject();
             if (q.isEmpty() || (ChipData.str(r, "n", "") + " " + ChipData.str(r, "d", "")).toLowerCase().contains(q)) rooms.add(r);
         }
-        int rows = Math.max(1, (y + h - ly) / 20);
-        scroll = Math.max(0, Math.min(scroll, Math.max(0, rooms.size() - rows)));
         if (rooms.isEmpty()) small(g, "Aucune pièce nommée.", x, ly, FAINT);
-        for (int i = scroll; i < Math.min(rooms.size(), scroll + rows); i++) {
+        int lh = y + h - ly;
+        float l0 = beginList(g, "rooms", x, ly, lw, lh);
+        for (int i = 0; i < rooms.size(); i++) {
+            ly = Math.round(l0) + i * 20;
+            if (!inClip(ly) && !inClip(ly + 18)) continue;
             JsonObject r = rooms.get(i);
             String id = ChipData.str(r, "id", ""), n = ChipData.str(r, "n", "");
-            boolean hover = mx >= x && mx < x + lw && my >= ly && my < ly + 18, cur = n.equals(ClientChip.gpsTarget);
+            boolean hover = over(x, ly, lw, 18), cur = n.equals(ClientChip.gpsTarget);
             row(g, x, ly, lw, 18, cur ? AMB : 0, hover);
             text(g, trim(n, lw - 8), x + 5, ly + 1, cur ? AMB : TXT);
             small(g, trim(ChipData.str(r, "d", ""), Math.round((lw - 8) / 0.8f)), x + 5, ly + 11, FAINT);
-            hits.add(new Hit(x, ly, lw, 18, () -> { JsonObject a = act("gps"); a.addProperty("room", id); ClientChip.send(a); ClientChip.overlay = true; }));
-            ly += 20;
+            hit(x, ly, lw, 18, () -> { JsonObject a = act("gps"); a.addProperty("room", id); ClientChip.send(a); ClientChip.overlay = true; });
         }
+        endList(g, rooms.size() * 20);
         // vue 3D
-        vx = x + lw + 8; vy = y; vw = w - lw - 8; vh = h - 22;
+        vx = x + lw + 12; vy = y; vw = w - lw - 12; vh = h - 22;
         Minecraft mc = Minecraft.getInstance();
         float time = (mc.player.tickCount + pt) / 20f;
         Ship3D.render(g, vx, vy, vw, vh, viewYaw, viewPitch, viewZoom, mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), ClientChip.path, time);
@@ -487,10 +489,9 @@ public class ChipScreen extends GlassScreen {
         toggle(g, x, y + 70, Math.min(220, w), "Demande anonyme", ticketAnon, () -> ticketAnon = !ticketAnon);
         caps(g, "Mes demandes", x, y + 96, MUTED);
         JsonArray l = ClientChip.arr("tk");
-        int ly = y + 108;
-        if (l.isEmpty()) small(g, "Aucune demande.", x, ly, FAINT);
+        if (l.isEmpty()) small(g, "Aucune demande.", x, y + 108, FAINT);
+        int ly = Math.round(beginList(g, "tickets", x, y + 108, w, h - 108));
         for (JsonElement e : l) {
-            if (ly > y + h - 20) break;
             JsonObject t = e.getAsJsonObject();
             String st = str(t, "st");
             int c = st.equals("claimed") ? GREEN : st.equals("closed") ? FAINT : AMB;
@@ -500,18 +501,20 @@ public class ChipScreen extends GlassScreen {
             small(g, s, x + w - 8 - smallWidth(s), ly + 7, c);
             ly += 21;
         }
+        endList(g, l.size() * 21);
     }
 
     private void channel(GuiGraphics g, int x, int y, int w, int h, String title, String sub, JsonArray msgs) {
         header(g, x, y, Icon.CHAT, title, CY);
         small(g, sub, x, y + 15, FAINT);
-        int ly = y + 26;
-        if (msgs.isEmpty()) { small(g, "Aucun message.", x, ly, MUTED); return; }
-        for (int i = msgs.size() - 1; i >= 0 && ly < y + h - 16; i--) {
+        if (msgs.isEmpty()) { small(g, "Aucun message.", x, y + 26, MUTED); return; }
+        float y0 = beginList(g, "ch" + title, x, y + 26, w - 4, h - 26);
+        int ly = Math.round(y0);
+        for (int i = msgs.size() - 1; i >= 0; i--) {
             JsonObject m = msgs.get(i).getAsJsonObject();
             var lines = wrap(ChipData.str(m, "text", ""), w - 12);
             int hh = 15 + lines.size() * 10;
-            row(g, x, ly, w, hh, 0, false);
+            row(g, x, ly, w - 4, hh, 0, false);
             String from = ChipData.str(m, "from", "");
             int bx = x + 6 + badge(g, from, x + 6, ly + 3);
             small(g, from, bx, ly + 4, CY);
@@ -519,12 +522,15 @@ public class ChipScreen extends GlassScreen {
             for (FormattedCharSequence l : lines) { g.drawString(font, l, x + 6, yy, TXT, false); yy += 10; }
             ly += hh + 3;
         }
+        endList(g, ly - Math.round(y0));
     }
 
     /* ------------------------------------------------------------ alertes */
     private void alerts(GuiGraphics g, int x, int y, int w, int h) {
         JsonArray ms = ClientChip.arr("mob");
         if (ms.isEmpty()) empty(g, x, y, w, h - 30, Icon.BELL, "Aucune mobilisation en cours.");
+        float a0 = beginList(g, "alerts", x, y, w, h - ("Colons".equals(ChipData.str(ClientChip.me(), "grp", "")) ? 32 : 0));
+        y = Math.round(a0);
         for (JsonElement e : ms) {
             JsonObject m = e.getAsJsonObject();
             String id = ChipData.str(m, "id", ""), room = ChipData.str(m, "room", "");
@@ -541,6 +547,7 @@ public class ChipScreen extends GlassScreen {
             if (!room.isEmpty()) btn(g, bx, yy + 2, 140, "GPS vers le rendez-vous", CY, () -> { JsonObject a = act("gps"); a.addProperty("room", room); ClientChip.send(a); ClientChip.overlay = true; go(App.GPS); });
             y += hh + 4;
         }
+        endList(g, y - Math.round(a0));
         JsonObject me = ClientChip.me();
         if ("Colons".equals(ChipData.str(me, "grp", ""))) {
             boolean vol = ChipData.bool(me, "vol");
@@ -601,12 +608,14 @@ public class ChipScreen extends GlassScreen {
         List<JsonObject> l = new ArrayList<>();
         for (JsonElement e : list) l.add(e.getAsJsonObject());
         l.sort((a, b) -> Long.compare(lng(b, "t"), lng(a, "t")));
-        int lw = 158, ly = y, rows = Math.max(1, h / 32);
-        scroll = Math.max(0, Math.min(scroll, Math.max(0, l.size() - rows)));
+        int lw = 158, ly;
         String name = "";
         for (JsonObject c : l) if (str(c, "id").equals(with)) name = str(c, "n");
-        for (int i = scroll; i < Math.min(l.size(), scroll + rows); i++) {
+        float l0 = beginList(g, "talks", x, y, lw, h);
+        for (int i = 0; i < l.size(); i++) {
             JsonObject c = l.get(i);
+            ly = Math.round(l0) + i * 32;
+            if (ly + 32 < y || ly > y + h) continue;
             String id = str(c, "id"), n = str(c, "n");
             boolean sel = id.equals(with), hot = over(x, ly, lw, 29);
             if (sel || hot) row(g, x, ly, lw, 29, 0, sel || hot);
@@ -617,11 +626,11 @@ public class ChipScreen extends GlassScreen {
             if (c.has("t")) { String t = ago(lng(c, "t")); small(g, t, x + lw - 5 - smallWidth(t), ly + 6, FAINT); }
             small(g, trimSmall(c.has("last") ? str(c, "last") : "Écrire un message", lw - 50), x + 28, ly + 17, nw > 0 ? TXT : MUTED);
             if (nw > 0) { Gfx.roundRect(g, x + lw - 16, ly + 16, 11, 10, 5, CY, CY); small(g, String.valueOf(Math.min(99, nw)), x + lw - 10 - smallWidth(String.valueOf(Math.min(99, nw))) / 2, ly + 18, 0xFF06181D); }
-            hits.add(new Hit(x, ly, lw, 29, () -> { with = id; pixels = 0; set("msg", ""); subscribe(); }));
-            ly += 32;
+            hit(x, ly, lw, 29, () -> { with = id; pixels = 0; set("msg", ""); subscribe(); });
         }
-        int cx = x + lw + 10, cw = w - lw - 10;
-        Gfx.line(g, x + lw + 5, y, x + lw + 5, y + h, hair(), 0x30BFE4EC, 0x30BFE4EC);
+        endList(g, l.size() * 32);
+        int cx = x + lw + 14, cw = w - lw - 14;
+        Gfx.line(g, x + lw + 9, y, x + lw + 9, y + h, hair(), 0x30BFE4EC, 0x30BFE4EC);
         if (with.isEmpty() || name.isEmpty()) { empty(g, cx, y, cw, h, Icon.MSG, "Choisissez une conversation."); return; }
         final String to = with;
         boolean grp = to.startsWith("#"), work = to.startsWith("#W");
@@ -692,12 +701,14 @@ public class ChipScreen extends GlassScreen {
     }
 
     /** Initiales sur pastille colorée (couleur tirée du nom), point vert si en ligne. */
-    private static void avatar(GuiGraphics g, String n, int x, int y, int s, boolean on) {
+    static void avatar(GuiGraphics g, String n, int x, int y, int s, boolean on) {
         int[] pal = {0x3E8EF0, 0x2E9E6B, 0xC9568E, 0xD9822B, 0x7A5CD0, 0x2FA7A0, 0xC0504A, 0x6E7B3A};
         int c = 0xFF000000 | pal[Math.floorMod(n.hashCode(), pal.length)];
         Gfx.roundRect(g, x, y, s, s, s / 2f, Gfx.mix(c, 0xFFFFFFFF, 0.1f), Gfx.mix(c, 0xFF05080A, 0.35f));
         StringBuilder i = new StringBuilder();
         for (String p : n.split("[ '-]+")) if (!p.isEmpty() && i.length() < 2 && Character.isLetterOrDigit(p.charAt(0))) i.append(Character.toUpperCase(p.charAt(0)));
+        String face = ClientChip.face(n);
+        if (!face.isEmpty() && ChipPhotos.round(g, face, x, y, s)) i.setLength(0);
         float k = s / 22f;
         bold(g, i.toString(), x + (s - boldWidth(i.toString(), k)) / 2, y + s / 2f - 4 * k, k, 0xFFFFFFFF);
         if (on) { Gfx.roundRect(g, x + s - 6, y + s - 6, 6, 6, 3, 0xFF0B1419, 0xFF0B1419); Gfx.roundRect(g, x + s - 5, y + s - 5, 4, 4, 2, GREEN, GREEN); }
@@ -802,6 +813,8 @@ public class ChipScreen extends GlassScreen {
         int Y = Math.round(yy);
         // en-tête
         avatar(g, n, x, Y + 2, 20, false);
+        if (ChipData.bool(p, "own") && !ChipData.bool(p, "me") && !ClientChip.face(n).isEmpty()) hit(x, Y + 2, 20, 20, () -> {   // modération
+            if (confirm.equals("face" + id)) { feedAct("face.clear", id); confirm = ""; } else { confirm = "face" + id; ClientChip.toast("Cliquez encore pour retirer cette photo de profil.", false); } });
         boolean me = ChipData.bool(p, "me"), fol = ChipData.bool(p, "fol");
         int right = x + w;
         if (!me) {
@@ -954,7 +967,7 @@ public class ChipScreen extends GlassScreen {
         if (l.isEmpty()) { empty(g, x, y, w, h, Icon.GALLERY, "Vos photos apparaîtront ici. Elles restent sur votre ordinateur tant que vous ne les partagez pas."); return; }
         if (photo != null) { viewer(g, x, y, w, h); return; }
         int cols = 4, gap = 6, tw = (w - gap * (cols - 1)) / cols, th = tw * 9 / 16;
-        if (!shareTo.isEmpty()) { small(g, "Choisissez la photo à partager.", x, y, AMB); y += 12; h -= 12; }
+        if (!shareTo.isEmpty()) { small(g, shareTo.equals("profil") ? "Choisissez votre photo de profil." : "Choisissez la photo à partager.", x, y, AMB); y += 12; h -= 12; }
         beginClip(g, x, y, w, h);
         for (int i = 0; i < l.size(); i++) {
             int tx = x + i % cols * (tw + gap), ty = Math.round(y - pixels + i / cols * (th + gap));
@@ -962,7 +975,7 @@ public class ChipScreen extends GlassScreen {
             ChipPhotos.drawLocal(g, l.get(i), tx, ty, tw, th);
             if (over(tx, ty, tw, th)) Gfx.roundStroke(g, tx, ty, tw, th, 2, hair() * 2, CY);
             Path f = l.get(i);
-            hit(tx, ty, tw, th, () -> { photo = f; confirm = ""; });
+            hit(tx, ty, tw, th, () -> { if (shareTo.equals("profil")) { ChipPhotos.shareFace(f); shareTo = ""; go(App.SETTINGS); return; } photo = f; confirm = ""; });
         }
         endClip(g, x, y, w, h, (l.size() + cols - 1) / cols * (th + gap));
     }
@@ -976,19 +989,23 @@ public class ChipScreen extends GlassScreen {
         input(g, "legend", bx, by, bw, "Légende", 200, null);
         by += 18;
         final Path f = photo;
+        btn(g, bx, by, bw, "En faire ma photo de profil", shareTo.equals("profil") ? GREEN : CY, () -> { ChipPhotos.shareFace(f); shareTo = ""; go(App.SETTINGS); });
+        by += 17;
         btn(g, bx, by, bw, "Publier sur le fil", shareTo.equals("feed") ? GREEN : CY, () -> { String t = val("legend"); draft = f; shareTo = ""; go(App.FEED); compose = true; if (!t.isBlank()) saved.put("post", t); });
         by += 22;
         caps(g, "Envoyer à", bx, by, MUTED);
         by += 11;
         JsonArray cs = ClientChip.arr("contacts");
         if (cs.isEmpty()) small(g, "Aucun contact", bx, by, FAINT);
+        int c0 = by;
+        by = Math.round(beginList(g, "sendto", bx, c0, bw - 6, y + h - 54 - c0));
         for (JsonElement e : cs) {
-            if (by > y + h - 50) break;
             JsonObject c = e.getAsJsonObject();
             String id = str(c, "id");
-            btn(g, bx, by, bw, str(c, "n"), id.equals(shareTo) ? GREEN : MUTED, () -> { JsonObject a = act("msg.send"); a.addProperty("to", id); a.addProperty("x", val("legend")); ChipPhotos.share(f, a); shareTo = ""; with = id; go(App.MSG); });
+            btn(g, bx, by, bw - 6, str(c, "n"), id.equals(shareTo) ? GREEN : MUTED, () -> { JsonObject a = act("msg.send"); a.addProperty("to", id); a.addProperty("x", val("legend")); ChipPhotos.share(f, a); shareTo = ""; with = id; go(App.MSG); });
             by += 17;
         }
+        endList(g, cs.size() * 17);
         btn(g, bx, y + h - 32, bw, confirm.equals("rm") ? "Confirmer la suppression" : "Supprimer", RED, () -> { if (confirm.equals("rm")) { ChipPhotos.delete(f); photo = null; confirm = ""; } else confirm = "rm"; });
         btn(g, bx, y + h - 14, bw, "Retour à la galerie", MUTED, () -> photo = null);
     }
@@ -1305,6 +1322,13 @@ public class ChipScreen extends GlassScreen {
 
     private void settings(GuiGraphics g, int x, int y, int w, int h) {
         int cw = (w - 14) / 2, rx = x + cw + 14;
+        // photo de profil, au bas de la colonne de droite
+        String me = str(ClientChip.me(), "n"), face = ClientChip.face(me);
+        int fy = y + 18 + ChipPrefs.WIDGETS.length * 19;
+        caps(g, "Photo de profil", rx, fy, CY);
+        avatar(g, me, rx, fy + 12, 34, false);
+        btn(g, rx + 42, fy + 14, cw - 42, face.isEmpty() ? "Choisir dans la galerie" : "Changer", CY, () -> { shareTo = "profil"; go(App.GALLERY); });
+        btn(g, rx + 42, fy + 31, cw - 42, face.isEmpty() ? "Se prendre en photo" : "Retirer", face.isEmpty() ? CY : MUTED, () -> { if (face.isEmpty()) { shareTo = "profil"; go(App.PHOTO); } else ClientChip.send("face.clear"); });
         caps(g, "Couleur d'accent", x, y + 1, CY);
         for (int i = 0; i < ChipPrefs.ACCENTS.length; i++) {
             int c = 0xFF000000 | ChipPrefs.ACCENTS[i], bx = x + i * 26;
@@ -1350,13 +1374,12 @@ public class ChipScreen extends GlassScreen {
         return super.mouseDragged(x, y, b, dx, dy);
     }
 
+    @Override protected boolean upward() { return app == App.MSG; }
+
     @Override
     public boolean mouseScrolled(double x, double y, double sx, double sy) {
         if (app == App.GPS && x >= vx && x < vx + vw && y >= vy && y < vy + vh) { viewZoom = Math.max(0.4f, Math.min(5f, viewZoom * (sy > 0 ? 1.15f : 1 / 1.15f))); return true; }
-        if (app == App.MSG && x > px + 176) { pixels = Math.max(0, Math.min(content, pixels + (float) sy * 18)); return true; }   // discussion : du bas vers le haut
-        pixels = Math.max(0, Math.min(content, pixels - (float) sy * 18));
-        scroll = Math.max(0, scroll - (int) Math.signum(sy));
-        return true;
+        return super.mouseScrolled(x, y, sx, sy);
     }
 
     @Override protected void back() { if (photo != null) photo = null; else if (compose) compose = false; else if (picking) picking = false; else if (ticket) ticket = false; else if (app != App.HOME) go(App.HOME); else onClose(); }
