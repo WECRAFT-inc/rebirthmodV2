@@ -52,7 +52,7 @@ export const PAGES = {
   home: "Accueil", overview: "Vue d’ensemble", alerts: "Alertes", plan: "Plan du vaisseau", atmos: "Air",
   doors: "Portes et accès", crew: "Équipage", procs: "Procédures", starmap: "Carte stellaire",
   galaxy: "Carte interstellaire", vue3d: "Vue 3D", chat: "Discussion", log: "Journal", structure: "Structure", screens: "Écrans", pa: "Diffusion", craft: "Fabrication", branding: "Identité visuelle", admin: "Ordinateur de bord",
-  energy: "Électricité", build: "Construction", networks: "Réseaux", medical: "Médical", diseases: "Maladies", bord: "Vie de bord", stocks: "Réserves et soute", cameras: "Caméras", avaries: "Avaries", orga: "Ressources orga"
+  energy: "Électricité", networks: "Réseaux", medical: "Médical", diseases: "Maladies", bord: "Vie de bord", stocks: "Réserves et soute", cameras: "Caméras", avaries: "Avaries", orga: "Ressources orga"
 };
 /* Pages réservées au poste admin. */
 export const ADMIN_PAGES = ["admin", "screens", "craft", "branding", "diseases", "orga"];
@@ -85,9 +85,6 @@ export const ACTIONS = {
   "power.device":   ["Éteindre ou rallumer un appareil à distance", 4, "energy"],
   "power.room":     ["Couper le courant d’une pièce entière", 4, "networks"],
   "air.vent":       ["Fermer les grilles d’aération d’une pièce (couper l’air)", 4, "networks"],
-  "build.zone":     ["Classer une pièce (publique, privée, sécurisée)", 5, "build"],
-  "build.grant":    ["Donner ou retirer le droit de construire", 4, "build"],
-  "build.lists":    ["Activer la protection et régler les listes de blocs", 6, "build"],
   "air.mode":       ["Régler les bouches d’une pièce (normal, pause, vidage, remplissage)", 4, "atmos"],
   "power.reactor":  ["Régler la puissance du réacteur", 5, "energy"],
   "power.system":   ["Couper ou rétablir un système électrique (priorités)", 4, "energy"],
@@ -310,7 +307,6 @@ export function emptyShip(name = "Meridian") {
     screens: screensEmpty(),
     pa: paEmpty(),
     craft: craftEmpty(),
-    build: buildEmpty(),
     computers: {}, kb: { articles: [], seq: 1 }, darkweb: { posts: [], alias: {}, seq: 1, salt: "" },
     seq: 1
   };
@@ -381,6 +377,8 @@ export function applyNav(state, m, now = Date.now()) {
   if (m.fuelMode) n.fuelMode = m.fuelMode;
   if (m.tanks !== undefined) n.tanks = m.tanks | 0;
   n.jump = m.jump ? { to: m.jump.to, seconds: m.jump.seconds | 0, startAt: now - (+m.jump.elapsedMs || 0) } : null;
+  /* Départ annoncé : des personnes sont hors du vaisseau, le mod attend jusqu'à cinq minutes */
+  n.call = m.call && m.call.to ? { to: String(m.call.to), at: now + (+m.call.left || 0) * 1000, out: (Array.isArray(m.call.out) ? m.call.out : []).slice(0, 40).map(x => clean(x, 40)) } : null;
   if (Array.isArray(m.comlinks)) n.comlinks = m.comlinks.slice(0, 200);
   /* Position réelle du vaisseau dans le système (il se déplace) et horloge des orbites */
   if (m.ship && isFinite(+m.ship.x)) n.ship = { x: +m.ship.x, y: +m.ship.y || 0, z: +m.ship.z, yaw: +m.ship.yaw || 0, speed: +m.ship.speed || 0 };
@@ -506,19 +504,6 @@ export function paTargetLabel(S, t) {
    dans l'ACL (liste des UUID autorisés). */
 export const CRAFT_MODES = { all: "Libre (tout le monde)", restricted: "Réservé (métiers / personnes)", forbidden: "Interdit à tous" };
 export function craftEmpty() { return { rules: {} }; }
-/* Construction à bord : zones des pièces, droits (généraux ou par pièce, permanents ou temporaires), listes de blocs. */
-export function buildEmpty() { return { enabled: false, zones: {}, builders: {}, grants: {}, allow: [], deny: [], engineerJobs: ["Ingénieur du bâtiment"] }; }
-export const ZONES = { public: "Publique", private: "Privée", secure: "Sécurisée" };
-const liveGrants = (m, now) => Object.fromEntries(Object.entries(m || {}).filter(([, t]) => !t || t > now));
-export function buildEngineers(S) {
-  const B = S.build || buildEmpty(), jobs = (B.engineerJobs || []).map(j => j.toLowerCase().trim()).filter(Boolean);
-  return Object.values(S.people).filter(p => p.job && jobs.includes(String(p.job).toLowerCase().trim())).map(p => p.id);
-}
-export function compileBuild(S) {
-  const B = S.build || buildEmpty(), now = Date.now(), grants = {};
-  for (const [room, m] of Object.entries(B.grants || {})) { const g = liveGrants(m, now); if (Object.keys(g).length) grants[room] = g; }
-  return { enabled: !!B.enabled, zones: B.zones || {}, builders: liveGrants(B.builders, now), engineers: buildEngineers(S), grants, allow: B.allow || [], deny: B.deny || [] };
-}
 const itemId = (v) => { const x = clean(v, 80).toLowerCase().replace(/\s+/g, ""); return /^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(x) ? x : (/^[a-z0-9_./-]+$/.test(x) ? "minecraft:" + x : ""); };
 const strList = (a, n, max) => [...new Set((Array.isArray(a) ? a : []).map(x => clean(x, n)).filter(Boolean))].slice(0, max);
 export function cleanCraftRule(r) {
@@ -657,7 +642,7 @@ export function compileAcl(state) {
   netState(state);
   const sections = {};
   for (const r of Object.values(state.rooms)) if (r.section) sections[r.id] = r.section;
-  return { type: "acl", admins: people.filter(p => p.admin).map(p => p.id), doors, craft: compileCraft(state), build: compileBuild(state), uniforms: compileUniforms(state),
+  return { type: "acl", admins: people.filter(p => p.admin).map(p => p.id), doors, craft: compileCraft(state), uniforms: compileUniforms(state),
     power: { sections, roomsOff: state.power.roomsOff }, thermal: state.thermal, airlocks: state.airlocks.cfg, diseases: { defs: state.diseases }, chip: compileChip(state) };
 }
 
@@ -1744,6 +1729,12 @@ export function apply(state, actor, a, ctx = {}) {
         cmds.push({ type: "nav.jump", system: to.id, by: who });
         L(`ordonne le saut vers ${to.name} (${r.dist.toFixed(1)} al, ${r.fuel.toFixed(2)} g d’antimatière).`, "nav"); break;
       }
+      case "nav.call": {
+        need("nav.jump"); const c = state.nav.call; if (!c) throw new Error("Aucun départ annoncé.");
+        const to = navSystem(state.nav.catalog, c.to);
+        cmds.push({ type: a.now ? "nav.call.now" : "nav.call.cancel", by: who }); state.nav.call = null;
+        L(a.now ? `ordonne le départ immédiat vers ${to ? to.name : c.to}${c.out.length ? ", sans attendre " + c.out.join(", ") : ""}.` : "annule le départ annoncé.", "nav"); break;
+      }
       case "comlink.delete": {
         need("comlink.rename"); const i = (state.nav.comlinks || []).findIndex(x => x.id === a.id); if (i < 0) throw new Error("Liaison com inconnue.");
         const c = state.nav.comlinks.splice(i, 1)[0]; cmds.push({ type: "comlink.delete", id: c.id }); L(`retire la navette ${c.name || c.id} du suivi.`, "nav"); break;
@@ -1772,39 +1763,6 @@ export function apply(state, actor, a, ctx = {}) {
         const mode = a.mode === "manual" ? "manual" : "tanks"; const value = Math.max(0, +a.value || 0);
         state.nav.fuelMode = mode; if (mode === "manual") state.nav.fuel = value;
         cmds.push({ type: "nav.fuel", mode, value }); log(state, "A.T.L.A.S.", mode === "manual" ? `fixe le carburant à ${value} g.` : "calcule le carburant sur les cuves.", "admin", now); break;
-      }
-      case "build.enable": {
-        need("build.lists"); const B = state.build || (state.build = buildEmpty());
-        B.enabled = !!a.on; L(B.enabled ? "active la protection de la construction à bord." : "coupe la protection de la construction à bord : tout le monde peut construire.", "admin"); break;
-      }
-      case "build.zone": {
-        need("build.zone"); const r = room(a.room); const B = state.build || (state.build = buildEmpty());
-        if (!ZONES[a.zone]) throw new Error("Zone inconnue.");
-        if ((a.zone === "secure" || B.zones[r.id] === "secure") && levelOf(actor) < 5) throw new Error("Les zones sécurisées se gèrent à partir du niveau 5.");
-        if (a.zone === "public") delete B.zones[r.id]; else B.zones[r.id] = a.zone;
-        L(`classe ${r.name} en zone ${ZONES[a.zone].toLowerCase()}.`, "admin"); break;
-      }
-      case "build.grant": {
-        need("build.grant"); const B = state.build || (state.build = buildEmpty());
-        const p = state.people[a.person]; if (!p) throw new Error("Personne inconnue.");
-        const hours = Math.max(0, Math.min(720, +a.hours || 0)), until = hours ? now + hours * 3600000 : 0;
-        let m, where;
-        if (a.room) {
-          const r = room(a.room);
-          if (B.zones[r.id] === "secure" && levelOf(actor) < 5) throw new Error("Seul un niveau 5 ou plus donne le droit de construire en zone sécurisée.");
-          m = B.grants[r.id] || (B.grants[r.id] = {}); where = "dans " + r.name;
-        } else { m = B.builders; where = "dans les zones publiques"; }
-        if (a.on === false) { delete m[p.id]; L(`retire à ${p.name} le droit de construire ${where}.`, "admin"); }
-        else { m[p.id] = until; L(`autorise ${p.name} à construire ${where}${hours ? " pendant " + hours + " h" : ""}.`, "admin"); }
-        if (a.room && !Object.keys(m).length) delete B.grants[a.room];
-        break;
-      }
-      case "build.lists": {
-        need("build.lists"); const B = state.build || (state.build = buildEmpty());
-        const ids = (t) => String(t || "").split(/[\s,;]+/).map(itemId).filter(Boolean).slice(0, 200);
-        B.allow = ids(a.allow); B.deny = ids(a.deny);
-        B.engineerJobs = String(a.engineerJobs || "").split(/[,;\n]+/).map(x => clean(x, 40)).filter(Boolean).slice(0, 10);
-        L(`règle les listes de construction (${B.allow.length} bloc(s) libre(s), ${B.deny.length} protégé(s)).`, "admin"); break;
       }
       case "admin.craft.save": case "admin.craft.delete": {
         if (!actor.admin) throw new Error("Réservé au poste admin.");
@@ -1990,7 +1948,6 @@ export function viewFor(state, actor, term) {
   if (actor && !pages.includes("chat")) pages.push("chat");
   if (actor) { pages = pages.filter(p => p !== "home"); pages.unshift("home"); }
   if (!adm && !perms["structure.edit"] && !perms["perms.edit"]) pages = pages.filter(p => p !== "structure");
-  if (!adm && !perms["build.grant"] && !perms["build.zone"]) pages = pages.filter(p => p !== "build");
   if (!adm && !perms["alarm.general"] && !perms["pa.play"]) pages = pages.filter(p => p !== "pa");
   v.alerts = computeAlerts(state, adm);
   if (!adm) {

@@ -185,6 +185,8 @@ Mod → Worker, à chaque changement (et au plus tard à chaque télémétrie) :
                   "x": 812.5, "y": 120, "z": -40, "seen": 1762358400000, "shuttle": true } ] }
 ```
 
+`call` (facultatif) : départ annoncé, le mod attend les personnes hors du vaisseau. `{ "to": "kronos", "left": 212, "out": ["Nom à bord"] }`, `left` en secondes. Absent quand aucun départ n'est annoncé.
+
 `jump` vaut `null` hors saut. `elapsedMs` compte depuis le début de l'animation (3 s d'entrée incluses). `seen` est en millisecondes epoch.
 
 Worker → mod (commandes `cmd`, acquittées comme les autres) :
@@ -193,6 +195,8 @@ Worker → mod (commandes `cmd`, acquittées comme les autres) :
 |---|---|---|
 | `nav.jump` | `system`, `by` | Saut normal : portée et antimatière vérifiées par le mod (refus renvoyé dans l'`ack`). |
 | `nav.force` | `system`, `seconds?`, `direction?` (`north`…`down`), `by` | Saut forcé admin, sans contrôle. |
+| `nav.call.now` | `by` | Départ immédiat, sans attendre les absents. |
+| `nav.call.cancel` | `by` | Annule le départ annoncé. |
 | `nav.set` | `system` | Arrivée immédiate, sans animation. |
 | `nav.fuel` | `mode` (`tanks`\|`manual`), `value` | Antimatière calculée depuis les cuves ou fixée. |
 | `nav.catalog` | `catalog` (objet complet) | Remplace le catalogue. Seul le dernier en attente est conservé. |
