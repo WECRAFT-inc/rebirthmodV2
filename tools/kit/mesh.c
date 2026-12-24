@@ -42,6 +42,30 @@ void ao(Q*q,int n,float R,float floor_y,float*out){   // out[n*4] : 0 (bouché) 
     out[i*4+k]=best;}
   free(cnt);free(lst);free(pos);
 }
+// Occlusion en des points quelconques (un par texel). own[i] : face d'origine du quadrilatère i, who[j] : face du point j.
+void ao_pts(Q*q,int n,int*own,float*X,float*NN,int*who,int m,float R,float floor_y,float*out){
+  float lo[3]={1e9,1e9,1e9},hi[3]={-1e9,-1e9,-1e9};
+  for(int i=0;i<n;i++)for(int k=0;k<4;k++)for(int a=0;a<3;a++){if(q[i].p[k][a]<lo[a])lo[a]=q[i].p[k][a];if(q[i].p[k][a]>hi[a])hi[a]=q[i].p[k][a];}
+  float cs[3];for(int a=0;a<3;a++){lo[a]-=.1f;hi[a]+=.1f;cs[a]=(hi[a]-lo[a])/G;}
+  int*cnt=calloc(G*G*G+1,sizeof(int));
+  EACH(cnt[id+1]++;) for(int i=0;i<G*G*G;i++)cnt[i+1]+=cnt[i];
+  int*lst=malloc(sizeof(int)*(cnt[G*G*G]+1)),*pos=malloc(sizeof(int)*G*G*G);memcpy(pos,cnt,sizeof(int)*G*G*G);
+  EACH(lst[pos[id]++]=i;)
+  enum{S2=22}; float dir[S2][3]; for(int s=0;s<S2;s++){float z=(s+.5f)/S2,ph=s*2.399963f,r=sqrtf(1-z*z);dir[s][0]=r*cosf(ph);dir[s][1]=r*sinf(ph);dir[s][2]=z;}
+  float step=cs[0]<cs[1]?cs[0]:cs[1];if(cs[2]<step)step=cs[2];step*=.8f; if(step<.12f)step=.12f;
+  #pragma omp parallel for schedule(dynamic,256)
+  for(int j0=0;j0<m;j0++){
+    float*N=NN+j0*3; float T[3]={fabsf(N[0])<.9f?1:0,fabsf(N[0])<.9f?0:1,0}; float d=dot(T,N);for(int a=0;a<3;a++)T[a]-=d*N[a]; float l=1/sqrtf(dot(T,T));for(int a=0;a<3;a++)T[a]*=l; float B[3]={N[1]*T[2]-N[2]*T[1],N[2]*T[0]-N[0]*T[2],N[0]*T[1]-N[1]*T[0]};
+    float o[3];for(int a=0;a<3;a++)o[a]=X[j0*3+a]+N[a]*.05f; float hit=0,tot=0;
+    for(int s=0;s<S2;s++){float D[3];for(int a=0;a<3;a++)D[a]=dir[s][0]*T[a]+dir[s][1]*B[a]+dir[s][2]*N[a]; float w=dir[s][2]+.15f;tot+=w; int h=0;
+      if(D[1]<0){float t=(floor_y-o[1])/D[1];if(t>0&&t<R)h=1;}
+      int last=-1;
+      for(float t=0;t<=R&&!h;t+=step){int c[3],ok=1;for(int a=0;a<3;a++){c[a]=(int)((o[a]+D[a]*t-lo[a])/cs[a]);if(c[a]<0||c[a]>=G)ok=0;}if(!ok)break;int id=(c[0]*G+c[1])*G+c[2];if(id==last)continue;last=id;
+        for(int e=cnt[id];e<cnt[id+1];e++){int j=lst[e];if(own[j]==who[j0])continue;if(tri(o,D,q[j].p[0],q[j].p[1],q[j].p[2],R)||tri(o,D,q[j].p[0],q[j].p[2],q[j].p[3],R)){h=1;break;}}}
+      if(h)hit+=w;}
+    out[j0]=1-hit/tot;}
+  free(cnt);free(lst);free(pos);
+}
 // Rendu : caméra orthographique ou perspective, texels nets, ombrage façon Minecraft. img : W*H*3 flottants, z : W*H
 void raster(Q*q,int n,const float*tex,int tw,int th,const float*R,const float*U,const float*F,const float*ctr,float sc,float persp,int W,int H,float*img,float*zb,int entity){
  for(int pass=0;pass<2;pass++)for(int i=0;i<n;i++){ int gl=q[i].alpha<.99f; if(gl!=pass)continue;

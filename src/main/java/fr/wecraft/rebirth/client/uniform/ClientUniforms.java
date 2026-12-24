@@ -164,6 +164,14 @@ public final class ClientUniforms {
         return id;
     }
 
+    /** Couleur du métier sur la combinaison : celle du liseré de poitrine de sa texture. */
+    public static int accent(Spec s, String suit) {
+        String t = s.template.equals("ia_holo") ? "ia_bord" : s.template;
+        UniformPainter.Img im = base(suit + "_" + t + "_1");
+        if (im == null) im = base(suit + "_equipage_1");
+        return im == null ? SuitGear.PLAIN : im.get(25 * im.w / 64, 21 * im.w / 64) & 0xFFFFFF;
+    }
+
     /** ARGB <-> ABGR (format de NativeImage) : on échange le rouge et le bleu. */
     private static int swap(int c) { return (c & 0xFF00FF00) | ((c >> 16) & 0xFF) | ((c & 0xFF) << 16); }
 

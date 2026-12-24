@@ -1,11 +1,15 @@
 # ================================================================ tuyauterie et aération (motif raccordable, centre à y = 8)
 P_ = dict(item=False, floor=False)
 def pcore(m, c, ring):
-    m.ball(0, 8, 0, 3.15, "steel", 12, 6)
-    for ax in "xyz": m.cyl(0, 8, 0, 2.55, 6.6, c, ax, 12)
+    """Nœud : cube d'acier aux coins renforcés, une bride de couleur par face."""
+    m.box((-2.9, 5.1, -2.9), (2.9, 10.9, 2.9), "steel")
+    for ax in "xyz": m.cyl(0, 8, 0, 2.3, 6.8, c, ax, 12)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            for z in (-1, 1): m.c(x * 2.6, 8 + y * 2.6, z * 2.6, 1.3, 1.3, 1.3, "iron")
 def pside(m, c, ring):
-    m.cyl(0, 8, 5.5, 2.3, 5, c, "z", 12); m.cyl(0, 8, 3.7, 2.9, .9, "steel", "z", 12); m.cyl(0, 8, 7.35, 3.3, 1.2, "iron", "z", 12); m.torus(0, 8, 5.6, 2.36, .24, ring[0], "z", 14, 5, glow=ring[1])
-    for i in range(6): t = math.radians(60 * i); m.cyl(math.cos(t) * 2.8, 8 + math.sin(t) * 2.8, 6.8, .36, .5, "steel", "z", 6)
+    m.cyl(0, 8, 5.5, 2.2, 5, c, "z", 12); m.cyl(0, 8, 3.7, 2.8, 1, "steel", "z", 12); m.cyl(0, 8, 7.3, 3.2, 1.4, "iron", "z", 12); m.cyl(0, 8, 5.4, 2.5, .8, ring[0], "z", 12, glow=ring[1])
+    for q in ((-1, -1), (-1, 1), (1, -1), (1, 1)): m.c(q[0] * 2.5, 8 + q[1] * 2.5, 6.5, .9, .9, .7, "steel")
 for n_, c_, r_ in (("gas_pipe", "gold", ("char", 0)), ("water_pipe", "blue", ("led_cyan", 1))):
     REG[n_ + "_core"] = ((lambda c_, r_: lambda m: pcore(m, c_, r_))(c_, r_), P_); REG[n_ + "_side"] = ((lambda c_, r_: lambda m: pside(m, c_, r_))(c_, r_), P_)
     def it(m, c_=c_, r_=r_):

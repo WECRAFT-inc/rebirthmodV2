@@ -12,7 +12,7 @@ def reg(name=None, **kw):
 
 def export(m, name, item=True, gui=None, hand=None, view=(24, 212), keep=False):
     """Écrit le .obj (sommets, UV, normales, couleurs d'ombre), le modèle JSON et, au besoin, celui de l'objet."""
-    a = m.a.copy(); V, VT, VN, VC, F = {}, {}, {}, {}, {"kit": [], "kit_glow": [], "kit_glass": []}
+    a = m.a; tn = a[:, 23] < 0; a[tn, 23:35] = np.tile((.247, .663, .706), 4); a = a.copy(); V, VT, VN, VC, F = {}, {}, {}, {}, {"kit": [], "kit_glow": [], "kit_glass": []}
     def ix(d, key): return d.setdefault(key, len(d) + 1)
     for q in a:
         n = q[20:23]; nn = ix(VN, (round(-float(n[0]), 3) + 0., round(float(n[1]), 3) + 0., round(-float(n[2]), 3) + 0.)); f = []
@@ -62,18 +62,19 @@ def dec(m, x, y, z, w, hh, tex, glow=0, ry=0, rx=0):
     with m.at(x, y, z, rx=rx, ry=ry): m.face(((-w / 2, -hh / 2, 0), (w / 2, -hh / 2, 0), (w / 2, hh / 2, 0), (-w / 2, hh / 2, 0)), tex, glow, stretch=True)
 def knob(m, x, y, z, r, c="steel", axis="z", L=.8): m.cyl(x, y, z, r, L, c, axis, 8)
 def lamp(m, x, y, z, c, r=.6, axis="z", L=.6): m.cyl(x, y, z, r * 1.35, L * .6, "dark", axis, 8); m.cyl(x + (L * .4 if axis == "x" else 0), y + (L * .4 if axis == "y" else 0), z + (L * .4 if axis == "z" else 0), r, L, "led_" + c, axis, 8, glow=1)
+import armures as AR
 for f in ("blocks_lab.py", "blocks_bridge.py", "blocks_wall.py", "blocks_floor.py", "blocks_pipe.py", "blocks_items.py", "blocks_guns.py"):
     if os.path.exists(os.path.join(HERE, f)): exec(open(os.path.join(HERE, f)).read())
 
 FLAT = {"toolkit": "toolkit"}
 
 if __name__ == "__main__":
-    want = [a for a in sys.argv[1:] if not a.startswith("-")]; names = [n for n in REG if not want or any(n == w or (w.endswith("*") and n.startswith(w[:-1])) for w in want)]; V = []
+    want = [a for a in sys.argv[1:] if not a.startswith("-")]; AT.reset(2048, 1280); names = [n for n in REG if not want or any(n == w or (w.endswith("*") and n.startswith(w[:-1])) for w in want)]; V = []
     from PIL import ImageDraw as ID
     for n in names:
-        f, kw = REG[n]; m = Model(n); f(m); m.bake(5, 0 if kw.get("floor", True) else -99) if not kw.get("hand") else m.bake(2, -99, .5); q = export(m, n, kw.get("item", True), kw.get("gui"), kw.get("hand"), kw.get("view", (24, 212)), kw.get("keep", False))
+        f, kw = REG[n]; m = Model(n); m.D = kw.get("d") or (3 if kw.get("hand") else 2); f(m); m.bake(5, 0 if kw.get("floor", True) else -99) if not kw.get("hand") else m.bake(2, -99, .5); q = export(m, n, kw.get("item", True), kw.get("gui"), kw.get("hand"), kw.get("view", (24, 212)), kw.get("keep", False))
         if kw.get("hand") and not kw.get("keep") or n in FLAT: flat(m, FLAT.get(n, n), kw.get("view", (24, 212)))
         im = m.render(28, 24, 400, entity=0); ID.Draw(im).text((6, 4), f"{n} · {q}", fill=(255, 255, 255)); V.append(im); im2 = m.render(-150 if kw.get("back", True) else -30, 24, 400, entity=0); V.append(im2) if "-dos" in sys.argv else None
-    AT.im.save(os.path.join(ROOT, "textures", "block", "kit.png")); Image.new("RGBA", (16, 16)).save("/tmp/x.png"); AT.im.crop((AT.cells["steel"][0], AT.cells["steel"][1], AT.cells["steel"][0] + 32, AT.cells["steel"][1] + 32)).save(os.path.join(ROOT, "textures", "block", "kit_particle.png"))
+    AT.im.save(os.path.join(ROOT, "textures", "block", "kit.png")); Image.fromarray(PX.paint("steel", 16, 16, 1, np.ones((16, 16)), None, 0, None)).save(os.path.join(ROOT, "textures", "block", "kit_particle.png"))
     for i in range(0, len(V), 20): tile(V[i:i + 20], f"/tmp/kit/b/p{i // 20}.png", 5)
     print(len(names), "modèles, atlas", AT.cur)

@@ -192,6 +192,8 @@ Séquence, environ 32 s : alarme et lumières rouges clignotantes dans la pièce
 5. **Batterie** de la combinaison (≈ 25 min dehors) : régulation thermique, communications et **lampe de casque** (touche V, visible des autres). Recharge au compresseur LIFEPACK. Batterie vide : le froid gagne et les appels sont coupés.
 6. **Jetpack Rebirth** au dos (emplacement du LIFEPACK) : Espace en l'air pour pousser (suivant le regard en apesanteur, Maj freine), ergol (clic sur une cuve d'ergol pour le plein, ≈ 100 s de poussée).
 
+Les combinaisons EVA et hazmat se voient en relief sur le joueur. Leurs liserés prennent la couleur du métier ; les bandes (casque, bras, jambes, sac) et l'insigne de poitrine donnent le grade ; les écussons sont cousus sur les bras.
+
 ## Avaries et réparations
 
 Toutes les réparations se font à la trousse à outils, accroupi + clic, et consomment des pièces de rechange (1 lot ; 2 pour un panneau extérieur ; rien pour l'usure). A.T.L.A.S. signale chaque avarie au journal et sur la page Avaries, avec ses coordonnées.

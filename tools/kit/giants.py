@@ -93,7 +93,7 @@ reg(fusion_reactor)
 if os.path.exists(os.path.join(HERE, "giants2.py")): exec(open(os.path.join(HERE, "giants2.py")).read())
 
 if __name__ == "__main__":
-    names = [n for n in sys.argv[1:] if n in ALL] or list(ALL)
+    names = [n for n in sys.argv[1:] if n in ALL] or list(ALL); AT.reset(3072, 3840)
     for n in names:
         m = ALL[n]().bake(14); lo, hi = m.bounds(); q = m.rbm()
         flat(m, n, (24, 214), 64)

@@ -28,7 +28,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private final HumanoidModel<AbstractClientPlayer> inner, outer;
-    private final ModelPart crown, band, visor, epauR, epauL, holster, pouch, pack, helmet, plss;
+    private final ModelPart crown, band, visor, epauR, epauL, holster, pouch, pack;
 
     public UniformLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, EntityModelSet models) {
         super(parent);
@@ -45,10 +45,7 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         root.addOrReplaceChild("holster", CubeListBuilder.create().texOffs(40, 24).addBox(-6.3F, 9.5F, -1.5F, 2, 4, 3), PartPose.ZERO);
         root.addOrReplaceChild("pouch", CubeListBuilder.create().texOffs(50, 24).addBox(4.3F, 9.5F, -1.5F, 2, 3, 3), PartPose.ZERO);
         root.addOrReplaceChild("pack", CubeListBuilder.create().texOffs(0, 32).addBox(-3.5F, 1F, 3.1F, 7, 8, 3), PartPose.ZERO);
-        root.addOrReplaceChild("helmet", CubeListBuilder.create().texOffs(0, 44).addBox(-5F, -10F, -5F, 10, 10, 10, new CubeDeformation(0.05F)), PartPose.ZERO);
-        root.addOrReplaceChild("plss", CubeListBuilder.create().texOffs(40, 32).addBox(-4F, 0.5F, 3F, 8, 10, 4), PartPose.ZERO);
         ModelPart baked = LayerDefinition.create(mesh, 64, 64).bakeRoot();
-        helmet = baked.getChild("helmet"); plss = baked.getChild("plss");
         crown = baked.getChild("crown"); band = baked.getChild("band"); visor = baked.getChild("visor");
         epauR = baked.getChild("epau_r"); epauL = baked.getChild("epau_l");
         holster = baked.getChild("holster"); pouch = baked.getChild("pouch"); pack = baked.getChild("pack");
@@ -59,7 +56,7 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
                        float partial, float age, float yaw, float pitch) {
         if (!p.isInvisible() && !HoloSkin.on(p)) {
             fr.wecraft.rebirth.client.ClientSuit.Look look = fr.wecraft.rebirth.client.ClientSuit.look(p);
-            if (look.jetpack() || look.lamp()) SuitGear.renderExtras(pose, buffers, light, getParentModel(), look.lamp(), look.jetpack(), look.thrusting(), age);
+            if (look.jetpack() || look.lamp()) SuitGear.renderExtras(pose, buffers, light, getParentModel(), look.lamp(), look.jetpack(), look.thrusting(), age, ClientUniforms.suit(p));
         }
         ClientUniforms.Spec s = ClientUniforms.get(p.getUUID());
         if (s == null || p.isInvisible()) return;
@@ -68,6 +65,11 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         String suit = ClientUniforms.suit(p);
         boolean eva = !suit.isEmpty();
         PlayerModel<AbstractClientPlayer> m = getParentModel();
+        if (eva) {   // combinaison complète : son maillage habille tout le corps
+            patches(pose, buffers, light, p, m, s, t);
+            SuitGear.render(pose, buffers, light, m, suit, ClientUniforms.accent(s, suit), s.kind(), s.count(), s.color());
+            return;
+        }
         // Pantalon (volume intérieur)
         m.copyPropertiesTo(inner);
         inner.setAllVisible(false);
@@ -91,12 +93,6 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         // écussons d'abord : ils ouvrent d'autres tampons, qui fermeraient celui des pièces en relief
         patches(pose, buffers, light, p, m, s, t);
         var vc = buffers.getBuffer(RenderType.armorCutoutNoCull(ClientUniforms.texture(s, tier, suit, ClientUniforms.Part.PARTS)));
-        if (eva) {
-            helmet.copyFrom(m.head); helmet.render(pose, vc, light, ov);
-            plss.copyFrom(m.body); plss.render(pose, vc, light, ov);
-            SuitGear.render(pose, buffers, light, m, suit);
-            return;
-        }
         if (UniformPainter.cap(t)) for (ModelPart part : new ModelPart[] {crown, band, visor}) { part.copyFrom(m.head); part.render(pose, vc, light, ov); }
         if (UniformPainter.epaulettes(t)) {
             epauR.copyFrom(m.rightArm); epauR.render(pose, vc, light, ov);
@@ -115,10 +111,10 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
                                 ClientUniforms.Spec s, String t) {
         boolean slim = p.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
         // l'armure est masquée par l'uniforme : on passe juste au-dessus de la couche extérieure de la peau (+0,25 px)
-        float side = (slim ? 2f : 3f) + 0.32f;
         boolean eva = !ClientUniforms.suit(p).isEmpty();
-        // en combinaison, les épaulières couvrent le haut du bras : écussons plus petits, entre épaulière et poignet
-        float k = eva ? 0.74f : 1f, top1 = eva ? 0.85f : -2 + 7 / 8f, top2 = eva ? 3.75f : -2 + 42 / 8f;
+        // en combinaison, ils sont cousus sur la plaque latérale du bras, entre l'épaulière et le poignet : plus petits
+        float side = eva ? 4.12f : (slim ? 2f : 3f) + 0.32f;
+        float k = eva ? 0.74f : 1f, top1 = eva ? 1.5f : -2 + 7 / 8f, top2 = eva ? 5.1f : -2 + 42 / 8f;
         if (m.rightArm.visible) decal(pose, buffers, light, m.rightArm, ClientUniforms.decal("service:" + t), -side, top1, false, k);
         if (m.leftArm.visible) {
             decal(pose, buffers, light, m.leftArm, ClientUniforms.decal("mission"), side, top1, true, k);
