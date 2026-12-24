@@ -73,11 +73,11 @@ public class PlanetScreen extends GlassScreen {
             double t = p.get("t").getAsDouble(), gr = p.get("g").getAsDouble(), sum = 0, o2 = 0, co2 = 0, bad = 0; StringBuilder air = new StringBuilder();
             for (Map.Entry<String, JsonElement> e : p.getAsJsonObject("atm").entrySet()) { double v = e.getValue().getAsDouble(); sum += v; if (e.getKey().equals("O2")) o2 = v; else if (e.getKey().equals("CO2")) co2 = v; else if (!e.getKey().equals("N2")) bad += v; }
             for (Map.Entry<String, JsonElement> e : p.getAsJsonObject("atm").entrySet()) if (sum > 0 && e.getValue().getAsDouble() / sum > 0.005) air.append(air.isEmpty() ? "" : " · ").append(sub(e.getKey())).append('\u00A0').append(Math.round(e.getValue().getAsDouble() / sum * 100)).append("\u00A0%");
-            String[][] st = {{fr(t, 0) + " °C", "TEMPÉRATURE"}, {fr(gr, 2) + " g", "GRAVITÉ"}, {sum < 0.1 ? "vide" : fr(sum, sum < 10 ? 1 : 0) + " kPa", "PRESSION"}};
+            String[][] st = {{fr(t, 0) + " °C", "TEMP."}, {fr(gr, 2) + " g", "GRAVITÉ"}, {sum < 0.1 ? "vide" : fr(sum, sum < 10 ? 1 : 0) + " kPa", smallWidth("PRESSION") <= (w - 8) / 3 - 9 ? "PRESSION" : "PRESS."}};
             int cw = (w - 8) / 3;
             for (int i = 0; i < 3; i++) {
                 int cx = x + i * (cw + 4), tone = i == 0 ? (t < -20 || t > 45 ? AMB : TXT) : i == 1 ? (gr > 1.4 ? AMB : TXT) : sum < 6 ? AMB : TXT;
-                Gfx.roundRect(g, cx, y, cw, 25, 4, ROW, ROW); text(g, trim(st[i][0], cw - 8), cx + 5, y + 4, tone); small(g, trim(st[i][1], (int) ((cw - 6) / 0.8f)), cx + 5, y + 15, MU_);
+                Gfx.roundRect(g, cx, y, cw, 25, 4, ROW, ROW); text(g, trim(st[i][0], cw - 8), cx + 5, y + 4, tone); small(g, st[i][1], cx + 5, y + 15, MU_);
             }
             y += 31; cond.add(new String[]{"Air", air.isEmpty() ? "aucun" : air.toString()});
             boolean breath = o2 >= 16 && o2 <= 50 && co2 < 1 && bad < 0.5 && sum > 45 && sum < 200;

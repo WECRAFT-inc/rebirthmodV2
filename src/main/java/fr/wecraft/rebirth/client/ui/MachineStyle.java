@@ -42,7 +42,7 @@ public final class MachineStyle {
         if (main != null) InventoryLayout.section(g, f, "SAC", x + main.x - 1, y + main.y - 11, x + w - 8);
         if (main != null && hot != null) { float ly = y + hot.y - 2.5f; Gfx.line(g, x + hot.x, ly, x + hot.x + 160, ly, px, 0x605FD6E6, 0x105FD6E6); }
         switch (s) {
-            case AbstractFurnaceScreen<?> ignored -> { out(g, s, 2); arrow(g, x + 79, y + 34, 23); flame(g, x + 56, y + 36); tag(g, f, "COMBUSTIBLE", x + 50, y + 57); }
+            case AbstractFurnaceScreen<?> ignored -> { out(g, s, 2); arrow(g, x + 79, y + 34, 23); flame(g, x + 56, y + 36); tag(g, f, "COMBUSTIBLE", x + 46, y + 58); }
             case AnvilScreen ignored -> { out(g, s, 2); plus(g, x + 57, y + 55); arrow(g, x + 103, y + 48, 21); tag(g, f, "NOM", x + 54, y + 24); }
             case SmithingScreen ignored -> { out(g, s, 3); arrow(g, x + 68, y + 49, 21); box(g, x + 121, y + 12, 46, 66); tag(g, f, "", 0, 0); }
             case GrindstoneScreen ignored -> { out(g, s, 2); arrow(g, x + 92, y + 34, 24); }
