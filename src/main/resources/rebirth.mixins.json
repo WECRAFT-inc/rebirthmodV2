@@ -69,6 +69,7 @@
     "client.ItemPickupParticleMixin",
     "client.ScreenBackdropMixin",
     "client.ContainerBgMixin",
+    "client.MachineBgMixin",
     "client.LocalPlayerEntityMixin",
     "client.PlayerRendererMixin",
     "client.RemotePlayerEntityMixin",

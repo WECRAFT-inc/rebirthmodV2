@@ -60,7 +60,7 @@ public class PlanetScreen extends GlassScreen {
             if (on || over) Gfx.roundRect(g, lx, y, lw, 15, 4, on ? al(CY, 0x40) : ROW, on ? al(CY, 0x28) : ROW);
             dot(g, lx + 6, y + 6, q.get("rethium").getAsBoolean() ? 0xFFC08AFF : on ? CY : MU_);
             text(g, trim(s(q, "name"), lw - 20), lx + 14, y + 3, on ? 0xFFFFFFFF : TXT);
-            hits.add(new Hit(lx, y, lw, 15, () -> sel = k)); y += 17;
+            hit(lx, y, lw, 15, () -> sel = k); y += 17;
         }
         // globe
         int gx = lx + lw + 12, gy = py + 34, r = 118;

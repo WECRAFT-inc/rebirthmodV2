@@ -340,6 +340,17 @@ public final class ClientWorldTest {
         LATE.add(new Shot("67_mod_staff", (mc, s) -> mod(mc, "staff"), 5));
         LATE.add(new Shot("80_planet_sheet", (mc, s) -> { mc.setScreen(null); s.execute(() -> fr.wecraft.rebirth.nav.PlanetSheets.open(s.getPlayerList().getPlayers().get(0), "mars")); }, 12));
         LATE.add(new Shot("81_planet_sheet", (mc, s) -> { for (int i = 0; i < 3; i++) mc.screen.keyPressed(264, 0, 0); }, 6));
+        var none = net.minecraft.world.inventory.ContainerLevelAccess.NULL;
+        java.util.Map<String, java.util.function.Function<net.minecraft.world.entity.player.Inventory, net.minecraft.client.gui.screens.Screen>> vanilla = new java.util.LinkedHashMap<>();
+        vanilla.put("furnace", v -> new net.minecraft.client.gui.screens.inventory.FurnaceScreen(new net.minecraft.world.inventory.FurnaceMenu(0, v), v, net.minecraft.network.chat.Component.literal("Four")));
+        vanilla.put("anvil", v -> new net.minecraft.client.gui.screens.inventory.AnvilScreen(new net.minecraft.world.inventory.AnvilMenu(0, v), v, net.minecraft.network.chat.Component.literal("Enclume")));
+        vanilla.put("smithing", v -> new net.minecraft.client.gui.screens.inventory.SmithingScreen(new net.minecraft.world.inventory.SmithingMenu(0, v), v, net.minecraft.network.chat.Component.literal("Table de forge")));
+        vanilla.put("stonecutter", v -> new net.minecraft.client.gui.screens.inventory.StonecutterScreen(new net.minecraft.world.inventory.StonecutterMenu(0, v, none), v, net.minecraft.network.chat.Component.literal("Scie à pierre")));
+        vanilla.put("enchant", v -> new net.minecraft.client.gui.screens.inventory.EnchantmentScreen(new net.minecraft.world.inventory.EnchantmentMenu(0, v), v, net.minecraft.network.chat.Component.literal("Enchanter")));
+        vanilla.put("brewing", v -> new net.minecraft.client.gui.screens.inventory.BrewingStandScreen(new net.minecraft.world.inventory.BrewingStandMenu(0, v), v, net.minecraft.network.chat.Component.literal("Alambic")));
+        vanilla.put("loom", v -> new net.minecraft.client.gui.screens.inventory.LoomScreen(new net.minecraft.world.inventory.LoomMenu(0, v), v, net.minecraft.network.chat.Component.literal("Métier à tisser")));
+        vanilla.put("cartography", v -> new net.minecraft.client.gui.screens.inventory.CartographyTableScreen(new net.minecraft.world.inventory.CartographyTableMenu(0, v), v, net.minecraft.network.chat.Component.literal("Cartographie")));
+        vanilla.forEach((n, f) -> LATE.add(new Shot("82_" + n, (mc, s) -> mc.setScreen(f.apply(mc.player.getInventory())), 4)));
         // galerie des modèles : machines centrales à l'arrêt puis en marche, petits blocs, appareils muraux, objets
         String[][] big = {{"fusion_reactor", "gravity_core", "jump_drive"}, {"antimatter_synth", "industrial_electrolyzer", "ammonia_cracker"}, {"water_tank", "biomass_tank", "waste_compactor"}, {"atmo_recycler", "hvac", "battery_bank", "fuel_cell"}};
         for (int k = 0; k < big.length; k++) {

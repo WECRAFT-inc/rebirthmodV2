@@ -26,6 +26,7 @@ public abstract class GlassScreen extends Screen {
     protected record Hit(int x, int y, int w, int h, Runnable run) {}
 
     protected final List<Hit> hits = new ArrayList<>();
+    protected void hit(int x, int y, int w, int h, Runnable run) { hits.add(new Hit(x, y, w, h, run)); }
     protected final Map<String, EditBox> boxes = new LinkedHashMap<>();
     protected final Map<String, String> saved = new HashMap<>();
     protected Runnable enter;
