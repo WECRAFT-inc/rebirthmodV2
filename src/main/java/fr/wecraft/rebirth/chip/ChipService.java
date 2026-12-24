@@ -105,6 +105,7 @@ public final class ChipService {
                 }
             }
         }
+        Votes.tick(s);
         // mobilisations, état
         for (ServerPlayer p : s.getPlayerList().getPlayers()) {
             PS st = ps(p);

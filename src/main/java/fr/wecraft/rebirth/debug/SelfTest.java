@@ -210,6 +210,8 @@ String mb = fr.wecraft.rebirth.health.MedBase.selfTest(event.getServer());
                 if (mod == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK moderation"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL moderation {}", mod);
                 String soc = fr.wecraft.rebirth.chip.ChipApps.selfTest(event.getServer());
                 if (soc == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK puce_applis"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL puce_applis : {}", soc);
+                String vot = fr.wecraft.rebirth.chip.Votes.selfTest();
+                if (vot == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK votes"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL votes : {}", vot);
                 screenTest = new ScreenSelfTest(event.getServer().overworld());
             }
             return;

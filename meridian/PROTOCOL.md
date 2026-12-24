@@ -269,6 +269,10 @@ En `GET` : `/api/mod/acl`, `/api/mod/outbox` (commandes en attente), `/api/mod/s
 - **Garde-fous** : on ne peut pas donner un niveau égal ou supérieur au sien, ni modifier un supérieur. Les éjections exigent deux codes de deux personnes différentes, puis 15 s annulables.
 - **Admin** : toutes les permissions, avaries, révolte de l'ordinateur (toutes les commandes non admin sont refusées avec un message).
 
+### Votes de la puce
+
+Le paquet de la puce (`compileChip`) porte, pour chaque personne, `level` (niveau d'accréditation, 99 pour un admin ou l'ordinateur de bord) et `vote` (droit `vote.create`), et une fois pour tous `voteLevel`, le niveau demandé. Le mod garde et compte les votes (`chip/Votes.java`) ; la console ne reçoit que des lignes de journal, source `VOTES` : ouverture, résultat, suppression.
+
 ## Grade « ordinateur de bord » (`ia_bord`)
 
 - Grade spécial en tête de liste (`AI_GRADE` dans `shared/core.js`), au-dessus du capitaine. Seul le poste admin peut le donner ou le retirer ; il ne peut pas être supprimé.

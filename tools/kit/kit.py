@@ -325,7 +325,7 @@ class Model:
                 if not g: q = np.round((.5 + .5 * lit) * 7) / 7; im = im.copy(); q = np.repeat(np.repeat(q, f, 0), f, 1); im[..., :3] = np.clip(im[..., :3] * q[..., None], 0, 255)
             else:
                 ng = s.edges(A, lo, L, W, H) if (len(P) != 4 or not mask.all()) and min(W, H) >= 4 else None
-                im = PX.paint(mat, W, H, key, lit if not g else np.ones((H, W)), mask, up, None, getattr(s, "tone", 0), ng)
+                im = s.peintre(mat, W, H, P[0], nn, u, v, lo, L, lit, s.groups[gr]["name"].split(":")[-1] if gr < len(s.groups) else "", s.D) if getattr(s, "peintre", None) and not mat.startswith(("led_", "plasma_", "glass")) and mat != "lamp" else PX.paint(mat, W, H, key, lit if not g else np.ones((H, W)), mask, up, None, getattr(s, "tone", 0), ng)
             if al < .99 and not mat.startswith("glass"): im = im.copy(); im[..., 3] = int(al * 255)
             if fl: im = im[:, ::-1]
             x, y, w, hh = AT.place(np.ascontiguousarray(im)); uv = [((x + min(w - .02, max(.02, (a[0] - lo[0]) / L[0] * w))) / S, (y + min(hh - .02, max(.02, (1 - (a[1] - lo[1]) / L[1]) * hh))) / SH) for a in A]

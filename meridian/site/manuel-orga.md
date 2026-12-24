@@ -330,7 +330,7 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 - **Puce d'identité** : portée dans son emplacement dédié (à côté du personnage), elle passe avant celles du sac. Une puce ramassée donne l'identité de son propriétaire aux yeux du vaisseau.
 - **Se présenter** : personne ne connaît votre nom tant que vous ne vous êtes pas présenté (accroupi + clic droit main vide sur la personne : menu d'identité, ou menu N). Le même menu permet de demander son identité et de lui donner un surnom ; « révéler ma véritable identité » n'apparaît qu'après une présentation sous pseudonyme. Au-dessus des têtes : le nom connu, sinon « Inconnu ».
 - **Menu N (refonte du 22/12)** : onglets Mon état (poste, grade, accès, santé, puces à porter), Présenter, Guide (8 étapes illustrées pour débuter, chacune liée à sa fiche), Manuel (recherche dans les fiches), Gestes, Réglages (jauges, inventaires, écran de puce, effets visuels, planètes, astéroïdes, volume des alarmes, touches) et Aide (écrire au staff).
-- **Puce** : P = surimpression (horloge, quart, air, appels, GPS, canaux), O = accueil à widgets et applis : Appels, Messages, Contacts, GPS, Canaux, Alertes, Fil, Photo, Galerie, Musique, Banque, Store, Calculette, Caméras (si un flux est détourné), Réglages. Voir « Puce et applis ».
+- **Puce** : P = surimpression (horloge, quart, air, appels, GPS, canaux), O = accueil à widgets et applis : Appels, Messages, Contacts, GPS, Canaux, Alertes, Fil, Votes, Photo, Galerie, Musique, Banque, Store, Calculette, Caméras (si un flux est détourné), Réglages. Voir « Puce et applis ».
 - **Menu N** : carte d'identité (visage, puce portée et son état), puis quatre onglets : se présenter (à la personne visée, à tous, sous pseudonyme, vraie identité), puces sur soi, gestes, aide (demande au staff).
 
 ### Uniformes, grades et gestes
@@ -633,9 +633,23 @@ Les joueurs doivent être connectés et porter une puce valide. Entre eux : vire
 - **Messages** : privés (entre personnes qui se sont présentées) et groupes de 24 personnes au plus ; les groupes de travail y ont aussi leur conversation. Mille messages gardés par conversation.
 - **Fil** : public, signé du nom de la puce, à faire défiler verticalement ; photo (4:5 ou paysage), musique, commentaires, « j'aime », enregistrés, personnes suivies. 200 publications, 80 commentaires chacune.
 - **Canaux** : « Contacter le staff » ouvre un ticket sans quitter la puce.
+- **Votes** : voir ci-dessous.
 - **Photos** : prises en jeu sans interface, gardées sur l'ordinateur du joueur (`rebirth-photos/`). Une photo partagée est réduite (30 Ko au plus) et stockée par le serveur (300 au total, les plus anciennes partent d'abord). Une photo envoyée en privé n'est lisible que des deux personnes.
 - **Pannes** : panne réseau, liaison navette perdue ou combinaison à plat bloquent messages, fil et photos ; le brouillage abîme les textes.
-- Comptes, annonces, messages, fil et photos sont dans l'export `joueurs.dat`.
+- Comptes, annonces, messages, fil, votes et photos sont dans l'export `joueurs.dat`.
+
+### Votes et sondages
+
+Appli **Votes** de la puce. Une identité, une voix ; le bulletin peut être changé ou retiré jusqu'à la clôture.
+
+- **Qui peut en ouvrir** : droit « Créer un vote ou un sondage (puce) » de la console (Structure › Niveaux requis), niveau 4 au départ. L'Ordinateur de bord et les opérateurs le peuvent toujours. Cinq votes ouverts à la fois par personne.
+- **Types** : Pour / Contre / Abstention (vote officiel : adopté si les Pour dépassent les Contre), Oui / Non, ou 2 à 6 choix libres, avec une ou plusieurs réponses.
+- **Réglages** : durée (5 min, 15 min, 1 h, 24 h, sans limite), qui vote (tout l'équipage, niveau minimum, service de l'auteur), quorum (25, 50 ou 75 % des inscrits), secret ou nominatif, résultats en direct ou à la clôture.
+- **Inscrits** : les personnes concernées passées à bord pendant le vote. C'est sur elles que se calculent la participation et le quorum.
+- **Annonces** : un son et une ligne à l'ouverture, un rappel dans la dernière minute à ceux qui n'ont pas voté, le résultat dans le chat à la clôture. L'ouverture et le résultat entrent au journal de bord.
+- **Vote secret** : personne, staff compris, ne voit les bulletins dans le jeu, et ils sont effacés à la clôture ; seuls les totaux restent.
+- **Clore ou supprimer** : l'auteur, ou le staff qui a le droit « conversations ». Le texte des votes passe par les mots surveillés.
+- Le résultat n'agit pas tout seul sur le vaisseau : à l'équipage de l'appliquer. Les 60 derniers votes sont gardés.
 
 ### Modération et staff
 

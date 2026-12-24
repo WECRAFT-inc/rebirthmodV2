@@ -105,7 +105,8 @@ export const ACTIONS = {
   "info.crew":      ["Publier sur le canal de l’équipage", 4, "bord"],
   "mobilize":       ["Mobiliser par alerte de puce", 6, "bord"],
   "schedule.edit":  ["Régler le déroulé de session et l’ambiance lumineuse", 6, "bord"],
-  "switchboard":    ["Tenir le standard des appels de puce", 3, "bord"]
+  "switchboard":    ["Tenir le standard des appels de puce", 3, "bord"],
+  "vote.create":    ["Ouvrir un vote ou un sondage (puce)", 4, "bord"]
 };
 
 /* =========================== Mindows : ordinateurs, bibliothèque, Abysse =========================== */
@@ -950,7 +951,7 @@ export function compileChip(state, now = Date.now()) {
     if (p.demo || p.id === "admin" || p.id === "intrus") continue;
     const post = postOf(p.job);
     people[p.id] = { n: String(p.name || "").slice(0, 40), job: p.job || "", team: p.team || "aucune", grp: p.group || "", crew: isCrew(p),
-      only: post && post[4] ? post[4] : "", op: can(state, p, "switchboard"), vol: (B.volunteers || []).includes(p.id) };
+      only: post && post[4] ? post[4] : "", op: can(state, p, "switchboard"), level: levelOf(p), vote: can(state, p, "vote.create"), vol: (B.volunteers || []).includes(p.id) };
   }
   const deckName = (id) => ((state.decks || []).find(d => d.id === id) || {}).name || "";
   const rooms = Object.values(state.rooms).filter(r => (r.named || r.name !== r.id) && !(r.section && state.sections[r.section] && secGone(state.sections[r.section])))
@@ -962,7 +963,7 @@ export function compileChip(state, now = Date.now()) {
       .map(r => [r.id, r.deck, r.kind === "corridor" ? 1 : 0, r.rects.slice(0, 12)]) };
   return { sched: { tz: sc.tz, slots: sc.slots, force: sc.force, cycle: sc.cycle }, general: B.general.slice(-15), crew: B.crew.slice(-15), model,
     mob: B.mob.filter(m => m.active).map(m => ({ id: m.id, t: m.t, text: m.text, by: m.by, groups: m.groups, room: m.room || null, acks: m.acks || [] })),
-    people, rooms, alarms, services: SERVICES };
+    voteLevel: state.perms["vote.create"] ?? ACTIONS["vote.create"][1], people, rooms, alarms, services: SERVICES };
 }
 
 /* =========================== Sécurité informatique ===========================

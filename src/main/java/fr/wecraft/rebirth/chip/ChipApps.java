@@ -149,6 +149,7 @@ public final class ChipApps {
             }
         }
         o.addProperty("unread", unread);
+        o.addProperty("votes", Votes.waiting(p, id));
         if (last != null) o.add("lastMsg", last);
         if (!d.feed().isEmpty()) {
             JsonObject f = d.feed().get(d.feed().size() - 1).getAsJsonObject(), x = new JsonObject();
@@ -182,6 +183,7 @@ public final class ChipApps {
             case "store" -> Eco.store(p, id);
             case "msg" -> messages(p, id, o.with);
             case "feed" -> feed(p, id, o.with);
+            case "votes" -> Votes.view(p, id);
             case "bestiaire" -> fr.wecraft.rebirth.monde.Bestiaire.get(p.server).root;
             default -> null;
         };
@@ -189,6 +191,7 @@ public final class ChipApps {
         String js = d.toString();
         if (js.equals(o.last)) return;
         o.last = js;
+        if (o.app.equals("votes")) { d.addProperty("now", System.currentTimeMillis()); js = d.toString(); }   // l'heure du serveur, pour des comptes à rebours justes
         PacketDistributor.sendToPlayer(p, new ChipPayloads.App(o.app, js));
     }
 
@@ -342,6 +345,11 @@ public final class ChipApps {
             }
             case "parcel.take" -> err = fr.wecraft.rebirth.parcel.Parcels.take(p, id, a);
             case "msg.group", "msg.add", "msg.leave" -> { err = group(p, id, op, a); if (err == null && op.equals("msg.group")) done = "Groupe créé."; }
+            case "vote.new", "vote.cast", "vote.close", "vote.del" -> {
+                err = network(p);
+                if (err == null) err = Votes.onAction(p, id, op, a);
+                if (err == null) done = switch (op) { case "vote.new" -> "Vote ouvert."; case "vote.cast" -> ChipData.arr(a, "c").isEmpty() ? "Vote retiré." : "Vote enregistré."; case "vote.close" -> "Vote clos."; default -> "Vote supprimé."; };
+            }
             case "feed.com" -> err = comment(p, id, str(a, "id"), str(a, "x"));
             case "feed.like", "feed.del", "feed.save", "feed.follow", "feed.comdel" -> {
                 SocialData d = SocialData.get(s);
