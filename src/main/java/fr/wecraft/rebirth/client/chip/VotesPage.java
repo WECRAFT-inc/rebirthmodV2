@@ -36,7 +36,7 @@ final class VotesPage {
     private static final int BLANK = 0xFF8FA3AD;
 
     static void leave() { form = false; sure = ""; }
-    static void test(String id, boolean closed, boolean create) { open = id; past = closed; form = create; read = null; seen = ""; }
+    static void test(String id, boolean closed, boolean create, boolean full) { open = id; past = closed; form = create; read = null; seen = ""; kind = full ? 2 : 0; aud = full ? 1 : 0; quorum = full ? 2 : 0; live = multi = full; }
 
     private static String str(JsonObject o, String k) { return ChipData.str(o, k, ""); }
     private static int num(JsonObject o, String k) { return o != null && o.has(k) ? o.get(k).getAsInt() : 0; }
@@ -219,7 +219,7 @@ final class VotesPage {
     /** Hémicycle : une place par inscrit, colorée par choix de gauche à droite ; les absents restent vides. Renvoie la hauteur prise. */
     private static int seats(GuiGraphics g, int x, int y, int w, JsonObject v, JsonArray n, int nv, int ne) {
         int total = Math.min(140, Math.max(ne, nv)), rows = total <= 5 ? 1 : total <= 16 ? 2 : total <= 36 ? 3 : total <= 70 ? 4 : total <= 105 ? 5 : 6;
-        float cx = x + w / 2f, R = w / 2f - 4, in = R * (rows <= 2 ? 0.72f : 0.46f), cy = y + R + 3, arc = 0;
+        float cx = x + w / 2f, R = w / 2f - 5.5f, in = R * (rows <= 2 ? 0.76f : 0.56f), cy = y + R + 3, arc = 0;
         float[] rad = new float[rows];
         for (int i = 0; i < rows; i++) { rad[i] = rows == 1 ? R : in + (R - in) * i / (rows - 1); arc += rad[i]; }
         List<float[]> at = new ArrayList<>();

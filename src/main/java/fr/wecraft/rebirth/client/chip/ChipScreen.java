@@ -62,7 +62,7 @@ public class ChipScreen extends GlassScreen {
     /** Auto-test : composition d'une publication avec la dernière photo prise ; demande au staff. */
     public void testCompose() { compose = true; draft = ChipPhotos.gallery().isEmpty() ? null : ChipPhotos.gallery().get(0); draftSong = "minecraft:otherside"; }
     public void testStoreTab(int k) { storeTab = k; }
-    public static void testVotes(String id, boolean closed, boolean create) { VotesPage.test(id, closed, create); }
+    public static void testVotes(String id, boolean closed, boolean create) { VotesPage.test(id, closed, create, id.equals("libre")); }
     public void testTicket() { ticket = true; }
 
     /** Auto-test : 0 ouvre le viseur, 1 prend la photo, 2 le ferme, 3 compte la galerie, 4 et 5 montrent et cachent la surimpression. */

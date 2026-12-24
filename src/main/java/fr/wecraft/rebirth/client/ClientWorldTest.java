@@ -381,6 +381,7 @@ public final class ClientWorldTest {
         LATE.add(new Shot("87_votes_cache", (mc, s) -> { chipShot(mc, "VOTES"); fr.wecraft.rebirth.client.chip.ChipScreen.testVotes("V3", false, false); }, 6));
         LATE.add(new Shot("87_votes_clos", (mc, s) -> { chipShot(mc, "VOTES"); fr.wecraft.rebirth.client.chip.ChipScreen.testVotes("V4", true, false); }, 6));
         LATE.add(new Shot("87_votes_ouvrir", (mc, s) -> { chipShot(mc, "VOTES"); fr.wecraft.rebirth.client.chip.ChipScreen.testVotes("", false, true); }, 6));
+        LATE.add(new Shot("87_votes_libre", (mc, s) -> { chipShot(mc, "VOTES"); fr.wecraft.rebirth.client.chip.ChipScreen.testVotes("libre", false, true); }, 6));
         LATE.add(new Shot("86_zoo_faune", (mc, s) -> { chipShot(mc, "BESTIARY"); fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(0, "mastodonte"); }, 8));
         LATE.add(new Shot("86_zoo_inconnue", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(0, "crabe_diamant"), 5));
         LATE.add(new Shot("86_zoo_flore", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(1, "campanule_froide"), 5));
