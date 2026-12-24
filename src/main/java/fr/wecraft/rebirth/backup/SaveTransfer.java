@@ -110,6 +110,8 @@ public final class SaveTransfer {
         t.putString("date", LocalDateTime.now().toString());
         AABB box = ShipPlacement.box(srv);
         if (box != null) t.putString("ship", String.format(Locale.ROOT, "%.0f %.0f %.0f", box.minX, box.minY, box.minZ));
+        ShipPlacement pl = ShipPlacement.get(srv);
+        if (pl.set) t.putIntArray("origin", new int[]{pl.x, pl.y, pl.z});
         return t;
     }
 
@@ -180,6 +182,48 @@ public final class SaveTransfer {
 
     /* ================================================================ import */
 
+    private static final String OFFSET = "decalage.txt";
+
+    /** Origine du vaisseau au moment de l'export (coin du schematic), ou null si le vaisseau n'était pas calé. */
+    private static int[] origin(CompoundTag t) {
+        if (t.getIntArray("origin").length == 3) return t.getIntArray("origin");
+        CompoundTag dims = t.getCompound("data");
+        for (String d : dims.getAllKeys()) {
+            CompoundTag p = dims.getCompound(d).getCompound("rebirth_ship_placement").getCompound("data");
+            if (p.getBoolean("set") || p.contains("x")) return new int[]{p.getInt("x"), p.getInt("y"), p.getInt("z")};
+        }
+        String[] w = t.getString("ship").split(" ");       // anciens exports : seul le coin de l'enveloppe est connu
+        var hull = fr.wecraft.rebirth.ship.ShipHull.meridian();
+        if (w.length != 3 || hull == null) return null;
+        AABB z = hull.box(0, 0, 0);
+        return new int[]{(int) Math.round(Double.parseDouble(w[0]) - z.minX), (int) Math.round(Double.parseDouble(w[1]) - z.minY), (int) Math.round(Double.parseDouble(w[2]) - z.minZ)};
+    }
+
+    /** Vaisseau recollé ailleurs et déjà calé : le décalage est noté à côté des fichiers préparés. */
+    static String autoOffset(MinecraftServer srv, String folder) {
+        try {
+            ShipPlacement now = ShipPlacement.get(srv);
+            int[] o = null;
+            for (String f : new String[]{"config.dat", "joueurs.dat"}) { Path p = root(srv).resolve(folder).resolve(f); if (o == null && Files.isRegularFile(p)) o = origin(NbtIo.readCompressed(p, NbtAccounter.unlimitedHeap())); }
+            if (!now.set || o == null || (now.x == o[0] && now.y == o[1] && now.z == o[2])) return null;
+            String v = (now.x - o[0]) + " " + (now.y - o[1]) + " " + (now.z - o[2]);
+            Files.writeString(root(srv).resolve(PENDING).resolve(OFFSET), v);
+            return v;
+        } catch (IOException | RuntimeException e) { LOG.warn("[Rebirth] Décalage de la sauvegarde non calculé", e); return null; }
+    }
+
+    /** Décale tout le contenu d'un fichier selon decalage.txt (dx dy dz), s'il est présent. */
+    private static void shift(CompoundTag t, Path pend) throws IOException {
+        Path f = pend.resolve(OFFSET);
+        if (!Files.isRegularFile(f)) return;
+        String[] w = Files.readString(f).trim().split("[ ,;]+");
+        int[] o = origin(t); var hull = fr.wecraft.rebirth.ship.ShipHull.meridian();
+        if (w.length != 3 || o == null || hull == null) { LOG.error("[Rebirth] Décalage ignoré : {} illisible ou vaisseau non calé dans la sauvegarde.", OFFSET); return; }
+        Shift s = new Shift(hull.box(o[0], o[1], o[2]), Integer.parseInt(w[0]), Integer.parseInt(w[1]), Integer.parseInt(w[2]));
+        for (String k : new String[]{"data", "blocks", "entities", "players"}) if (t.contains(k)) t.put(k, s.tag(t.get(k), k));
+        LOG.info("[Rebirth] Sauvegarde décalée de {} : {} position(s) déplacée(s).", String.join(" ", w), s.moved);
+    }
+
     /** Prépare l'import : copie le fichier dans a-appliquer ; il sera appliqué au prochain démarrage. */
     static String stage(MinecraftServer srv, String folder, String file) throws IOException {
         Path src = root(srv).resolve(folder).resolve(file);
@@ -199,6 +243,7 @@ public final class SaveTransfer {
             if (!Files.isRegularFile(p)) continue;
             try {
                 CompoundTag t = NbtIo.readCompressed(p, NbtAccounter.unlimitedHeap());
+                shift(t, pend);
                 int data = writeData(srv, t.getCompound("data"));
                 int pl = 0;
                 if (t.contains("players")) {
@@ -223,6 +268,7 @@ public final class SaveTransfer {
                 LOG.error("[Rebirth] Import de {} impossible", f, e);
             }
         }
+        try { Files.deleteIfExists(pend.resolve(OFFSET)); } catch (IOException ignored) {}
         loadPendingBlocks(srv);
     }
 
@@ -325,7 +371,7 @@ public final class SaveTransfer {
                                         + doImport(c.getSource(), StringArgumentType.getString(c, "dossier"), "joueurs.dat")))))
                         .then(Commands.literal("annuler").executes(c -> {
                             Path p = root(c.getSource().getServer()).resolve(PENDING);
-                            try { for (String f : new String[]{"config.dat", "joueurs.dat"}) Files.deleteIfExists(p.resolve(f)); }
+                            try { for (String f : new String[]{"config.dat", "joueurs.dat", OFFSET}) Files.deleteIfExists(p.resolve(f)); }
                             catch (IOException e) { c.getSource().sendFailure(Component.literal("Annulation impossible : " + e.getMessage())); return 0; }
                             c.getSource().sendSuccess(() -> Component.literal("Import annulé : rien ne sera appliqué au prochain démarrage."), true);
                             return 1;
@@ -351,7 +397,9 @@ public final class SaveTransfer {
                 /rebirth sauvegarde exporter [config|joueurs] : écrit config.dat et/ou joueurs.dat
                 /rebirth sauvegarde importer config|joueurs|tout <dossier> : appliqué au prochain démarrage
                 /rebirth sauvegarde annuler : annule un import préparé
-                Monde neuf : posez config.dat et joueurs.dat dans rebirth-sauvegardes/a-appliquer/ avant de démarrer."""), false);
+                Monde neuf : posez config.dat et joueurs.dat dans rebirth-sauvegardes/a-appliquer/ avant de démarrer.
+                Vaisseau recollé ailleurs : faites d'abord /rebirth vaisseau caler, puis importez ; le décalage est calculé tout seul.
+                (ou écrivez « dx dy dz » dans a-appliquer/decalage.txt)"""), false);
     }
 
     private static int doExport(CommandSourceStack s, boolean config, boolean players) {
@@ -369,6 +417,8 @@ public final class SaveTransfer {
         try {
             String at = stage(s.getServer(), folder, file);
             if (at == null) { s.sendFailure(Component.literal("Pas de " + file + " dans rebirth-sauvegardes/" + folder + ".")); return 0; }
+            String off = autoOffset(s.getServer(), folder);
+            if (off != null) s.sendSuccess(() -> Component.literal("Le vaisseau n'est plus au même endroit : toutes ses positions seront décalées de " + off + " (rebirth-sauvegardes/a-appliquer/" + OFFSET + ")."), true);
             s.sendSuccess(() -> Component.literal(file + " prêt (" + at + "). Redémarrez le serveur : il sera appliqué avant le chargement du monde, puis rangé dans rebirth-sauvegardes/appliques."), true);
             return 1;
         } catch (IOException e) {

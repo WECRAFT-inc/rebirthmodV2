@@ -289,11 +289,12 @@ public final class ClientWorldTest {
             case 967 -> chipShot(mc, "GALLERY");
             case 984 -> {
                 capture(mc, "55_gallery");
-                int n = fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(3);
-                if (n > 0) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK photo {}", n); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL photo non prise");
                 fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(4); mc.setScreen(null);
             }
-            case 996 -> { capture(mc, "56_overlay"); fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(5); }
+            case 996 -> {   // la photo est enregistrée en tâche de fond : on lui laisse le temps
+                int n = fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(3);
+                if (n > 0) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK photo {}", n); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL photo non prise");
+                capture(mc, "56_overlay"); fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(5); }
             case 998 -> { mc.setScreen(null); if (!net.neoforged.fml.ModList.get().isLoaded("iris")) late = 0; }
             case 1001 -> capture(mc, "19_airlock_late");
             case 1003 -> server.execute(() -> buildLightScene(server));
@@ -323,7 +324,7 @@ public final class ClientWorldTest {
             fr.wecraft.rebirth.client.ClientJump.on(json("{'left':187,'to':'Kepler-22','out':true}"));
             s.execute(() -> {
                 buildScreens(s);
-                var l = s.overworld(); var p = s.getPlayerList().getPlayers().get(0);
+                var l = s.overworld(); var p = s.getPlayerList().getPlayers().get(0); p.setGameMode(GameType.CREATIVE); p.setInvulnerable(true); p.getInventory().armor.clear(); p.getAbilities().flying = true; p.onUpdateAbilities();
                 var at = net.minecraft.core.BlockPos.containing(p.getX() + 2, p.getY(), p.getZ() - 3); var b = fr.wecraft.rebirth.registry.ModBlocks.DISTRESS_BEACON.get();
                 l.setBlock(at.below(), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 2);
                 var st = b.defaultBlockState().setValue(fr.wecraft.rebirth.giant.GiantCoreBlock.FACING, net.minecraft.core.Direction.SOUTH); l.setBlock(at, st, 3); b.setPlacedBy(l, at, st, null, net.minecraft.world.item.ItemStack.EMPTY);
@@ -337,6 +338,41 @@ public final class ClientWorldTest {
         LATE.add(new Shot("65_mod_convs", (mc, s) -> mod(mc, "convs"), 5));
         LATE.add(new Shot("66_mod_words", (mc, s) -> mod(mc, "words"), 5));
         LATE.add(new Shot("67_mod_staff", (mc, s) -> mod(mc, "staff"), 5));
+        LATE.add(new Shot("80_planet_sheet", (mc, s) -> { mc.setScreen(null); s.execute(() -> fr.wecraft.rebirth.nav.PlanetSheets.open(s.getPlayerList().getPlayers().get(0), "mars")); }, 12));
+        LATE.add(new Shot("81_planet_sheet", (mc, s) -> { for (int i = 0; i < 3; i++) mc.screen.keyPressed(264, 0, 0); }, 6));
+        // galerie des modèles : machines centrales à l'arrêt puis en marche, petits blocs, appareils muraux, objets
+        String[][] big = {{"fusion_reactor", "gravity_core", "jump_drive"}, {"antimatter_synth", "industrial_electrolyzer", "ammonia_cracker"}, {"water_tank", "biomass_tank", "waste_compactor"}, {"atmo_recycler", "hvac", "battery_bank", "fuel_cell"}};
+        for (int k = 0; k < big.length; k++) {
+            int n = k; LATE.add(new Shot("9" + k + "_giants", (mc, s) -> { mc.setScreen(null); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.AiCast.clear(); s.execute(() -> gallery(s, n, java.util.List.of(big[n]), 9, 13, 5, 12)); }, 34));
+            LATE.add(new Shot("9" + k + "_giants_on", (mc, s) -> { for (var p : net.minecraft.core.BlockPos.betweenClosed(mc.player.blockPosition().offset(-24, -8, -24), mc.player.blockPosition().offset(24, 8, 4))) if (mc.level.getBlockEntity(p) instanceof fr.wecraft.rebirth.giant.GiantCoreBlockEntity g) g.demo(); }, 40));
+        }
+        String[][] small = {{"compressor", "condenser", "bottler", "ergol_catalyst", "lifepack_compressor", "centrifuge", "depressurizer", "gas_tank", "cryo_tank", "antimatter_tank"}, {"microscope", "blood_analyzer", "pharma_synthesizer", "morgue", "comlink", "screen_relay", "toolkit", "safe", "safe_biometric", "force_field_generator", "biowaste"},
+                {"bridge_command_chair", "bridge_navigation", "bridge_engines", "bridge_sensors", "bridge_comms", "bridge_tactical", "bridge_holotable", "helm", "workstation_ingenieur", "workstation_medecin_console"},
+                {"camera", "card_reader_unlinked", "card_reader_managed", "light_switch", "ship_light", "fire_detector", "fire_suppressor", "speaker", "microphone", "thermite_charge", "power_panel", "deck_meter", "fe_converter", "heater", "cooler", "airlock_panel", "workstation_pilote_wall", "vent", "transfer_grille"}};
+        for (int k = 0; k < small.length; k++) { int n = k; LATE.add(new Shot("9" + (5 + k) + "_blocks", (mc, s) -> s.execute(() -> gallery(s, 6 + n, java.util.List.of(small[n]), n == 3 ? 1 : 2, n == 3 ? 7 : 8.5, 1.0, 8)), 30)); }
+        LATE.add(new Shot("99_items", (mc, s) -> {
+            var box = new net.minecraft.world.SimpleContainer(54); int i = 0;
+            for (var it : fr.wecraft.rebirth.registry.ModItems.ITEMS.getEntries()) { String id = it.getId().getPath(); if (i >= 54) break; if (id.matches("(window|pressure_door|ammo|workstation|giant|exterior|airlock_g|door_p|ship_sign|memorial).*") || it.get() instanceof net.minecraft.world.item.BlockItem) continue; box.setItem(i++, new net.minecraft.world.item.ItemStack(it.get())); }
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(0, mc.player.getInventory(), box), mc.player.getInventory(), net.minecraft.network.chat.Component.literal("Objets")));
+        }, 8));
+        for (String id : new String[]{"ar7", "medkit", "hull_cutter", "extinguisher", "id_card"})
+            LATE.add(new Shot("99_hand_" + id, (mc, s) -> { mc.setScreen(null); var it = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(id))); s.execute(() -> s.getPlayerList().getPlayers().get(0).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, it)); }, 14));
+    }
+
+    /** Salle d'exposition n° k : les blocs demandés alignés contre un mur, façade vers le joueur. */
+    private static void gallery(MinecraftServer server, int k, java.util.List<String> ids, int step, double back, double up, float pitch) {
+        var l = server.overworld(); int y = 116, z0 = 1400 + k * 60, x0 = 1400, W = ids.size() * step + 4;
+        var floor = net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(); var wall = net.minecraft.world.level.block.Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(); var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(); var lit = net.minecraft.world.level.block.Blocks.SEA_LANTERN.defaultBlockState();
+        for (int x = x0 - 3; x <= x0 + W; x++) for (int z = z0 - 12; z <= z0 + 16; z++) for (int yy = y - 1; yy <= y + 9; yy++)
+            l.setBlock(new net.minecraft.core.BlockPos(x, yy, z), yy == y - 1 ? floor : yy == y + 9 ? ((x + z) % 4 == 0 ? lit : air) : z == (step < 5 ? z0 - 1 : z0 - 12) ? wall : air, 2);
+        for (int i = 0; i < ids.size(); i++) {
+            var b = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(RebirthMod.id(ids.get(i))); if (b == net.minecraft.world.level.block.Blocks.AIR) { RebirthMod.LOGGER.warn("REBIRTH_STATE galerie sans {}", ids.get(i)); continue; }
+            var at = new net.minecraft.core.BlockPos(x0 + i * step + step / 2, step == 1 ? y + 1 : y, z0); var st = b.defaultBlockState();
+            for (var p : st.getProperties()) if (p.getName().equals("facing") && p instanceof net.minecraft.world.level.block.state.properties.DirectionProperty d && d.getPossibleValues().contains(net.minecraft.core.Direction.SOUTH)) st = st.setValue(d, net.minecraft.core.Direction.SOUTH);
+            l.setBlock(at, st, 3); if (b instanceof fr.wecraft.rebirth.giant.GiantCoreBlock) b.setPlacedBy(l, at, st, null, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        ServerPlayer p = server.getPlayerList().getPlayers().get(0); p.setGameMode(GameType.CREATIVE); p.getAbilities().flying = true; p.onUpdateAbilities();
+        p.teleportTo(l, x0 + ids.size() * step / 2.0, y + up, z0 + back, 180f, pitch);
     }
 
     /** Le joueur vu de face, en tenue d'ordinateur de bord. */

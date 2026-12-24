@@ -351,7 +351,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
     /** Température ressentie : la pièce, sinon le vide ou le climat du lieu. */
     static float temperature(Minecraft mc, Player p) {
         var env = ClientEnvironment.current();
-        if (env != null && env.inCompartment() && !Float.isNaN(env.tempC())) return env.tempC();
+        if (env != null && !Float.isNaN(env.tempC())) return env.tempC();   // pièce, ou sol d'une planète
         String dim = p.level().dimension().location().getPath();
         if (dim.contains("space") || dim.contains("hyperspace") || dim.contains("orbit")) return -270;
         if (env != null && env.managed() && env.pressureKPa() < 5) return -150;

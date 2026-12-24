@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "IqI",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "q": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "id": "rebirth:window_baie_8",
+    "count": 1
+  }
+}

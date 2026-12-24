@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "V",
+    "L",
+    "d"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "V": {
+      "item": "minecraft:glass_pane"
+    },
+    "d": {
+      "item": "minecraft:lime_dye"
+    }
+  },
+  "result": {
+    "id": "rebirth:glowstick_vert",
+    "count": 4
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " F ",
+    "INI",
+    "IDI"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:redstone_block"
+    },
+    "F": {
+      "item": "rebirth:flatscreen"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "N": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "id": "rebirth:bridge_comms",
+    "count": 1
+  }
+}

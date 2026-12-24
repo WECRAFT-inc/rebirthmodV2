@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IYI",
+    "GHG",
+    "IDI"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:redstone_block"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "Y": {
+      "item": "rebirth:gas_pipe"
+    }
+  },
+  "result": {
+    "id": "rebirth:bottler",
+    "count": 1
+  }
+}

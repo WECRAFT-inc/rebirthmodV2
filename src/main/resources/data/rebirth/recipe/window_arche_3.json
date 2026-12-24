@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GIG",
+    "GqG",
+    "IGI"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "q": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "rebirth:window_arche_3",
+    "count": 1
+  }
+}

@@ -73,6 +73,11 @@ public class RebirthVoicePlugin implements VoicechatPlugin, PaVoice {
             api = null;
         });
         reg.registerEvent(MicrophonePacketEvent.class, this::onMic);
+        // côté client : les voix proches passent par le même filtre que les autres sons (cloisons, air raréfié)
+        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) reg.registerEvent(de.maxhenkel.voicechat.api.events.OpenALSoundEvent.Post.class, e -> {
+            var at = e.getPosition();
+            if (at != null) fr.wecraft.rebirth.client.sound.Muffle.applyVoice(e.getSource(), at.getX(), at.getY(), at.getZ());
+        });
     }
 
     private LocationalAudioChannel channel(String speakerId, ServerLevel level, Vec3 pos) {

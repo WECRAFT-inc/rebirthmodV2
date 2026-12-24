@@ -84,7 +84,8 @@ public class BridgeScreen extends Screen {
                 int y = y0 + 52;
                 for (int i = 0; i < Math.min(8, cs.size()); i++) {
                     Contact c = cs.get(i);
-                    addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("Cap"), b -> send("auto", c.id())).bounds(x0 + W - 58, y - 3, 46, 14).build());
+                    addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("Cap"), b -> send("auto", c.id())).bounds(x0 + W - 48, y - 3, 36, 14).build());
+                    addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("Fiche"), b -> PacketDistributor.sendToServer(new fr.wecraft.rebirth.nav.PlanetSheets.Ask(c.id()))).bounds(x0 + W - 92, y - 3, 40, 14).build());
                     y += 17;
                 }
                 addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.literal("Couper le pilote automatique").withStyle(ChatFormatting.GOLD), b -> send("off", "")).bounds(x0 + 12, by, W - 24, 20).build());
@@ -167,7 +168,7 @@ public class BridgeScreen extends Screen {
                     Contact c = cs.get(i);
                     boolean sel = c.id().equals(ClientBridge.target);
                     g.drawString(font, (sel ? "▶ " : "") + c.name() + (c.rethium() ? " ⚠" : ""), tx, y, sel ? CY : c.rethium() ? 0xFFC08AFF : TX);
-                    g.drawString(font, dist(c.dist()) + " b · " + bearing(c.bearing()), tx + 118, y, MU);
+                    g.drawString(font, dist(c.dist()) + " b · " + bearing(c.bearing()), tx + 100, y, MU);
                     y += 17;
                 }
             }

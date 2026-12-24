@@ -222,6 +222,7 @@ public final class ShipAi {
 
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent e) {
+        fr.wecraft.rebirth.nav.PlanetSheets.register(e.getDispatcher());
         e.getDispatcher().register(Commands.literal("ia").requires(c -> c.getEntity() instanceof ServerPlayer p && is(p))
                 .then(Commands.literal("diffuser").executes(c -> toggle(c.getSource().getPlayerOrException()))));
         e.getDispatcher().register(Commands.literal("rebirth").then(Commands.literal("ia").requires(c -> c.hasPermission(2))

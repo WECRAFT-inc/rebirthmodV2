@@ -1,21 +1,14 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "redstone",
-  "pattern": [
-    "IPI",
-    "IRI"
-  ],
-  "key": {
-    "I": {
+  "ingredients": [
+    {
+      "item": "rebirth:pressure_door_1x1"
+    },
+    {
       "item": "minecraft:iron_ingot"
-    },
-    "P": {
-      "item": "minecraft:piston"
-    },
-    "R": {
-      "item": "minecraft:redstone"
     }
-  },
+  ],
   "result": {
     "id": "rebirth:pressure_door_1x2",
     "count": 1

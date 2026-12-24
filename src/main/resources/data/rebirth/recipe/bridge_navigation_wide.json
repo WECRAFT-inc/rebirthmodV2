@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "rebirth:bridge_navigation"
+    },
+    {
+      "item": "rebirth:bridge_navigation"
+    }
+  ],
+  "result": {
+    "id": "rebirth:bridge_navigation_wide",
+    "count": 1
+  }
+}

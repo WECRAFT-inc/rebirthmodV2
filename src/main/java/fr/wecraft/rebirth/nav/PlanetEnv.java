@@ -37,9 +37,12 @@ public final class PlanetEnv {
         if (!dim.startsWith("rebirth:")) return null;
         NavCatalog cat = Navigation.catalogOrNull();
         NavCatalog.Planet p = cat == null ? null : cat.planetForDimension(dim);
-        if (p != null) return p.env != null ? p.env : p.rethium ? RETHIUM : BARREN;
+        if (p != null) return of(p);
         return NavCatalog.RETHIUM_DIMENSION.equals(dim) ? RETHIUM : null;
     }
+
+    /** Conditions au sol d'une planète du catalogue. */
+    public static NavCatalog.Env of(NavCatalog.Planet p) { return p.env != null ? p.env : p.rethium ? RETHIUM : BARREN; }
 
     public static boolean isPlanet(ServerLevel level) {
         return of(level) != null;

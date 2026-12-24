@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "rebirth:bridge_tactical"
+    },
+    {
+      "item": "rebirth:bridge_tactical"
+    }
+  ],
+  "result": {
+    "id": "rebirth:bridge_tactical_wide",
+    "count": 1
+  }
+}
