@@ -607,6 +607,11 @@ public final class Navigation {
             }
         }
         NavCatalog def = NavCatalog.loadDefault();
+        if (c != null && c.version == 4 && def.version == 5) {
+            RebirthMod.LOGGER.info("Catalogue de navigation : {} mondes ont maintenant leur propre sol", c.adoptWorlds(def));
+            state.catalogJson = c.toJson();
+            state.setDirty();
+        }
         if (c != null && c.version < def.version) {
             // Nouvelle version du catalogue d'origine (étoiles, orbites…) : on remplace l'ancienne copie.
             RebirthMod.LOGGER.info("Catalogue de navigation : passage de la version {} à {} (catalogue d'origine)", c.version, def.version);
@@ -929,6 +934,7 @@ public final class Navigation {
 
     /** À pied : on arrive posé au sol (les navettes, elles, arrivent en altitude). */
     private static Vec3 ground(ServerLevel dest, Vec3 pos) {
+        if (fr.wecraft.rebirth.monde.Mondes.de(dest) != null) return fr.wecraft.rebirth.monde.Lois.arrivee(dest, pos);
         // Sans chunk chargé, la carte des hauteurs renvoie le fond du monde : on arriverait sous terre.
         dest.getChunk(net.minecraft.util.Mth.floor(pos.x) >> 4, net.minecraft.util.Mth.floor(pos.z) >> 4);
         int h = dest.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(pos.x), (int) Math.floor(pos.z));

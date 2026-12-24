@@ -30,7 +30,7 @@ import net.minecraft.resources.ResourceLocation;
  * Les faces sont rangées de la plus grande à la plus petite : de loin, on ne dessine que celles qui se voient.
  */
 public final class GiantMesh {
-    private static final ResourceLocation MACHINES = RebirthMod.id("textures/giant/kit.png"), SUITS = RebirthMod.id("textures/giant/armure.png");
+    private static final ResourceLocation MACHINES = RebirthMod.id("textures/giant/kit.png"), SUITS = RebirthMod.id("textures/giant/armure.png"), BEASTS = RebirthMod.id("textures/giant/bete.png");
     private static final int V = 9, Q = V * 4 + 3;
 
     private static final class Part {
@@ -95,7 +95,7 @@ public final class GiantMesh {
                 for (int i = 0; i < l.size(); i++) { System.arraycopy(l.get(i), 0, f, i * Q, Q); ar[i] = l.get(i)[Q]; }
                 ps[g].quads[k] = f; ps[g].area[k] = ar;
             }
-            return new GiantMesh(ps, id.startsWith("armure") ? SUITS : MACHINES);
+            return new GiantMesh(ps, id.startsWith("armure") ? SUITS : id.startsWith("bete") ? BEASTS : MACHINES);
         } catch (Exception ex) {
             RebirthMod.LOGGER.error("Maillage de machine illisible ({}) : {}", id, ex.toString());
             return NONE;
@@ -135,6 +135,22 @@ public final class GiantMesh {
     }
 
     public int groups() { return parts.length; }
+    /** Réglages d'un groupe tels qu'écrits par le kit : pivot, axe (x, y, z), rôle ou vitesse, amplitude, phase. */
+    public float[] pivot(int g) { return new float[]{parts[g].px, parts[g].py, parts[g].pz}; }
+    public char axis(int g) { return parts[g].axis; }
+    public float role(int g) { return parts[g].speed; }
+    public float amplitude(int g) { return parts[g].bob; }
+    public float phase(int g) { return parts[g].pulse; }
+
+    /** Un membre d'être vivant, déjà placé par l'appelant ; toute la pièce prend la teinte (rouge quand il est blessé). */
+    public void limb(PoseStack.Pose pose, MultiBufferSource buffers, int light, int group, int tint) {
+        for (int k = 0; k < KINDS; k++) {
+            float[] f = parts[group].quads[k];
+            if (f == null) continue;
+            boolean glow = (k & 1) != 0;
+            draw(buffers.getBuffer((k & 2) == 0 ? RenderType.entityCutout(texture) : RenderType.entityTranslucent(texture)), pose, f, parts[group].area[k].length, glow ? LightTexture.FULL_BRIGHT : light, 1f, tint);
+        }
+    }
 
     /** Dessine un seul groupe, sans animation (pièce de combinaison portée par un membre). tint : couleur des liserés, 0xRRGGBB. */
     public void part(PoseStack.Pose pose, MultiBufferSource buffers, int light, int group, int tint) {

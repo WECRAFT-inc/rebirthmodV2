@@ -31,6 +31,7 @@ public class RebirthMod {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public RebirthMod(IEventBus modBus, ModContainer container) {
+        fr.wecraft.rebirth.monde.Mondes.register();
         ModBlocks.BLOCKS.register(modBus);
         fr.wecraft.rebirth.registry.ModArmorMaterials.MATERIALS.register(modBus);
         ModItems.ITEMS.register(modBus);
@@ -46,6 +47,9 @@ public class RebirthMod {
         fr.wecraft.rebirth.registry.ModSounds.SOUNDS.register(modBus);
         fr.wecraft.rebirth.registry.ModParticles.PARTICLES.register(modBus);
         ModDataComponents.COMPONENTS.register(modBus);
+        fr.wecraft.rebirth.registry.ModFeatures.FEATURES.register(modBus);
+        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(fr.wecraft.rebirth.registry.ModEntities.BETE.get(), fr.wecraft.rebirth.monde.Bete.attributs().build()));
+        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.monde.Lois.class);
         ModFluids.TYPES.register(modBus);
         ModFluids.FLUIDS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);

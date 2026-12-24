@@ -252,4 +252,12 @@ public final class ModCreativeTabs {
                 out.accept(fr.wecraft.rebirth.weapon.WeaponItems.SECURITY_GATE.get());
             })
             .build());
+
+    /** Les trente mondes : sols, roches, plantes et blocs à effet. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MONDES = TABS.register("mondes", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.rebirth.mondes"))
+            .icon(() -> new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.monde.Mondes.bloc("cristal_chronal")))
+            .withTabsBefore(ARMORY.getId())
+            .displayItems((params, out) -> { for (var b : fr.wecraft.rebirth.monde.Mondes.blocs()) out.accept(b.get()); })
+            .build());
 }

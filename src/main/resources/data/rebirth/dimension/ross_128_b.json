@@ -1,5 +1,5 @@
 {
-  "type": "rebirth:planet",
+  "type": "rebirth:planet_18000",
   "generator": {
     "type": "minecraft:noise",
     "settings": "rebirth:planet_ross_128_b",

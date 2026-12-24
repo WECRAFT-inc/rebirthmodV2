@@ -195,6 +195,7 @@ public class RebirthClient {
         HyperspacePortal.init();
         ClientShipPose.init();
         PlanetSkyRenderer.init();
+        fr.wecraft.rebirth.client.monde.MondeClient.init(modBus);
         CorpulenceRender.init();
         ClientSelfTest.init();
         SectionRenderer.init();

@@ -21,6 +21,9 @@ public final class RebirthNetwork {
         // Le gestionnaire ne touche qu'à une classe de données commune : sûr sur serveur dédié.
         registrar.playToServer(fr.wecraft.rebirth.drone.DronePilots.Input.TYPE, fr.wecraft.rebirth.drone.DronePilots.Input.CODEC,
                 (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.drone.DronePilots.input(sp, p); }));
+        registrar.playToClient(fr.wecraft.rebirth.monde.MondePayloads.Jauge.TYPE, fr.wecraft.rebirth.monde.MondePayloads.Jauge.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.client.monde.MondeClient.onJauge(p)));
+        registrar.playToClient(fr.wecraft.rebirth.monde.MondePayloads.Arrivee.TYPE, fr.wecraft.rebirth.monde.MondePayloads.Arrivee.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.client.monde.MondeClient.onArrivee(p)));
+        registrar.playToClient(fr.wecraft.rebirth.monde.MondePayloads.Signal.TYPE, fr.wecraft.rebirth.monde.MondePayloads.Signal.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.client.monde.MondeClient.onSignal(p)));
         registrar.playToClient(fr.wecraft.rebirth.zone.Protected.Sync.TYPE, fr.wecraft.rebirth.zone.Protected.Sync.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.zone.Protected.client = p.zones()));
         registrar.playToClient(fr.wecraft.rebirth.zone.Protected.Placed.TYPE, fr.wecraft.rebirth.zone.Protected.Placed.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.zone.Protected.onPlaced(p)));
         registrar.playToClient(fr.wecraft.rebirth.drone.DronePilots.View.TYPE, fr.wecraft.rebirth.drone.DronePilots.View.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.droneView(p)));

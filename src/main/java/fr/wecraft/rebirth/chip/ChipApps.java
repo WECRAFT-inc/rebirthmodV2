@@ -182,6 +182,7 @@ public final class ChipApps {
             case "store" -> Eco.store(p, id);
             case "msg" -> messages(p, id, o.with);
             case "feed" -> feed(p, id, o.with);
+            case "bestiaire" -> fr.wecraft.rebirth.monde.Bestiaire.get(p.server).root;
             default -> null;
         };
         if (d == null) return;
@@ -367,7 +368,7 @@ public final class ChipApps {
             }
             case "photo.get" -> {
                 SocialData.Photo ph = SocialData.get(s).photos.get(str(a, "id"));
-                boolean ok = ph != null && (ph.scope().equals("feed") || ph.scope().equals("face") || ph.scope().startsWith("#") && id != null && member(p, id, ph.scope()) || id != null && ph.scope().contains(id) || fr.wecraft.rebirth.staff.Staff.can(p, "messages"));
+                boolean ok = ph != null && (ph.scope().equals("feed") || ph.scope().equals("face") || ph.scope().equals("espece") || ph.scope().startsWith("#") && id != null && member(p, id, ph.scope()) || id != null && ph.scope().contains(id) || fr.wecraft.rebirth.staff.Staff.can(p, "messages"));
                 PacketDistributor.sendToPlayer(p, new ChipPayloads.Photo(str(a, "id"), ok ? ph.jpeg() : new byte[0]));
                 return true;
             }
@@ -398,6 +399,15 @@ public final class ChipApps {
         String op = str(a, "op"), scope;
         if (op.equals("feed.post")) scope = "feed";
         else if (op.equals("face.set")) scope = "face";
+        else if (op.equals("espece")) {   // observation : l'appareil enregistre sur place, le réseau n'est pas nécessaire
+            String e = str(a, "id");
+            net.minecraft.core.BlockPos at = a.has("pos") ? net.minecraft.core.BlockPos.of(a.get("pos").getAsLong()) : null;
+            if (!fr.wecraft.rebirth.monde.Bestiaire.verifier(p, e, a.has("e") ? a.get("e").getAsInt() : -1, at)) return;
+            o.shot = now;
+            toast(p, fr.wecraft.rebirth.monde.Bestiaire.get(p.server).photo(p, e, SocialData.get(p.server).addPhoto("espece", b)), true);
+            push(p, id);
+            return;
+        }
         else if (op.equals("msg.send") && talks(p, id).containsKey(str(a, "to"))) scope = key(id, str(a, "to"));
         else return;
         String net = network(p);

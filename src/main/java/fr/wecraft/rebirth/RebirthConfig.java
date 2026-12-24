@@ -102,7 +102,7 @@ public final class RebirthConfig {
     public static final ModConfigSpec.DoubleValue ERGOL_CH4_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue LIFEPACK_O2_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue EVA_MINUTES, ET_MINUTES, OUTBREAKS_PER_HOUR;
-    public static final ModConfigSpec.IntValue OUTBREAK_MIN_PLAYERS;
+    public static final ModConfigSpec.IntValue OUTBREAK_MIN_PLAYERS, DISCOVERY_REWARD;
     public static final ModConfigSpec.DoubleValue LIFEPACK_VACUUM_DAMAGE;
     public static final ModConfigSpec.BooleanValue BULLETS_BREAK_GLASS;
     public static final ModConfigSpec.DoubleValue JUMP_CHARGE_J, JUMP_CHARGE_W, ANTIMATTER_GRAMS_PER_CRYSTAL, ANTIMATTER_SECONDS_PER_CRYSTAL;
@@ -248,6 +248,7 @@ public final class RebirthConfig {
         EVA_MINUTES = B.comment("Minutes d'air de la réserve d'une combinaison EVA (dans le vide comme sur une planète).").defineInRange("evaMinutes", 10.0, 0.5, 600.0);
         OUTBREAKS_PER_HOUR = B.comment("Foyers de maladie qui se déclarent seuls à bord, par heure (0 : aucun). Un vaisseau bien tenu en a moins.").defineInRange("foyersParHeure", 1.0, 0.0, 60.0);
         OUTBREAK_MIN_PLAYERS = B.comment("Joueurs à bord (hors créatif) en dessous desquels aucun foyer ne se déclare seul.").defineInRange("foyersJoueursMin", 3, 1, 200);
+        DISCOVERY_REWARD = B.comment("Prime versée au premier qui photographie une espèce (le cinquième pour une plante ou une roche). 0 : aucune.").defineInRange("primeDecouverte", 250, 0, 1_000_000);
         ET_MINUTES = B.comment("Minutes d'air de la réserve d'une combinaison E.T (Exploration de Terrain).").defineInRange("etMinutes", 20.0, 0.5, 600.0);
         LIFEPACK_VACUUM_DAMAGE = B.comment("Dégâts par seconde dans le vide avec un simple lifepack (sans combinaison) : le corps n'est pas protégé.")
                 .defineInRange("lifepackVacuumDamage", 1.5, 0.0, 100.0);

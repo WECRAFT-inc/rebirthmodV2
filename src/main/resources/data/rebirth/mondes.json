@@ -1,0 +1,3001 @@
+{
+ "mondes": [
+  {
+   "id": "mars",
+   "planete": "Mars",
+   "titre": "Le Silence rouge",
+   "loi": "silence",
+   "brume": "#b57748",
+   "brins": "poussiere",
+   "texte": "Ici, les radios ne portent pas. Plus on reste seul, plus on entend ce qui n'existe pas.",
+   "danger": "La jauge de silence monte quand personne n'est à moins de vingt blocs. Pleine, elle appelle des voix, puis le noir.",
+   "conseil": "Restez à deux. La pierre sourde coupe le bourdonnement : adossez-vous-y.",
+   "butin": "pierre_sourde",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "poussiere_rouge",
+     "nom": "Poussière rouge",
+     "c1": "#b5502c",
+     "c2": "#d98552",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "roche_rouille",
+     "nom": "Roche rouillée",
+     "c1": "#7d3a26",
+     "c2": "#b0603a",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "pierre_sourde",
+     "nom": "Pierre sourde",
+     "c1": "#3a2430",
+     "c2": "#7c4658",
+     "k": "plein",
+     "l": 0,
+     "h": 2,
+     "s": "pierre",
+     "x": "sourde"
+    },
+    {
+     "id": "lichen_fer",
+     "nom": "Lichen de fer",
+     "c1": "#8c2f22",
+     "c2": "#e0a070",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "rocher",
+     "roche_rouille",
+     "",
+     3
+    ],
+    [
+     "dalle_dressee",
+     "pierre_sourde",
+     "roche_rouille",
+     18
+    ],
+    [
+     "touffes",
+     "lichen_fer",
+     "",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "proxima_b",
+   "planete": "Proxima b (AUBE)",
+   "titre": "La ligne du matin",
+   "loi": "terminateur",
+   "brume": "#e0a080",
+   "brins": "pollen",
+   "texte": "Un côté brûle, l'autre gèle. Entre les deux, une bande de matin perpétuel où l'air se respire, et cette bande se déplace.",
+   "danger": "Trop à l'est, la chaleur ; trop à l'ouest, le gel. Les éruptions de l'étoile brûlent quiconque voit le ciel.",
+   "conseil": "Suivez la flèche du terminateur. Pendant une éruption, mettez un toit au-dessus de vous.",
+   "butin": "fleur_du_matin",
+   "nuit": false,
+   "mer": 70,
+   "blocs": [
+    {
+     "id": "terre_d_aube",
+     "nom": "Terre d'aube",
+     "c1": "#8a5a3a",
+     "c2": "#5aa06a",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "terre",
+     "x": ""
+    },
+    {
+     "id": "argile_rose",
+     "nom": "Argile rose",
+     "c1": "#a8685c",
+     "c2": "#d99a80",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "verre_solaire",
+     "nom": "Verre solaire",
+     "c1": "#e08a3a",
+     "c2": "#ffe09a",
+     "k": "verre",
+     "l": 6,
+     "h": 0.8,
+     "s": "pierre",
+     "x": "abri"
+    },
+    {
+     "id": "herbe_noire",
+     "nom": "Herbe noire",
+     "c1": "#1d1a26",
+     "c2": "#5c4a78",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    },
+    {
+     "id": "fleur_du_matin",
+     "nom": "Fleur du matin",
+     "c1": "#5a3a50",
+     "c2": "#ffb070",
+     "k": "plante",
+     "l": 4,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "arbre",
+     "argile_rose",
+     "herbe_noire",
+     0
+    ],
+    [
+     "arche",
+     "argile_rose",
+     "",
+     26
+    ],
+    [
+     "aiguille",
+     "verre_solaire",
+     "",
+     24
+    ],
+    [
+     "touffes",
+     "herbe_noire",
+     "",
+     1
+    ],
+    [
+     "touffes",
+     "fleur_du_matin",
+     "",
+     4
+    ]
+   ]
+  },
+  {
+   "id": "ross_128_b",
+   "planete": "Ross 128 b",
+   "titre": "La nuit vivante",
+   "loi": "nuit",
+   "brume": "#0c1626",
+   "brins": "lucioles",
+   "texte": "Le soleil ne se lève jamais. Tout ce qui vit ici fabrique sa lumière, et tout ce qui chasse l'évite.",
+   "danger": "Dans le noir, l'ombre s'épaissit autour de vous et finit par mordre.",
+   "conseil": "Marchez sur la mousse-lueur : elle s'allume sous vos pas. Gardez une lampe.",
+   "butin": "campanule_froide",
+   "nuit": true,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "terreau_noir",
+     "nom": "Terreau noir",
+     "c1": "#15181f",
+     "c2": "#24404a",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "terre",
+     "x": ""
+    },
+    {
+     "id": "ardoise_nocturne",
+     "nom": "Ardoise nocturne",
+     "c1": "#1a2030",
+     "c2": "#35506a",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "mousse_lueur",
+     "nom": "Mousse-lueur",
+     "c1": "#14404a",
+     "c2": "#4ff0e0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "mousse",
+     "x": "lueur"
+    },
+    {
+     "id": "tronc_lanterne",
+     "nom": "Tronc-lanterne",
+     "c1": "#22303c",
+     "c2": "#50d0ff",
+     "k": "plein",
+     "l": 5,
+     "h": 1.5,
+     "s": "bois",
+     "x": ""
+    },
+    {
+     "id": "campanule_froide",
+     "nom": "Campanule froide",
+     "c1": "#1c4a5a",
+     "c2": "#6affea",
+     "k": "plante",
+     "l": 9,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "champignon",
+     "tronc_lanterne",
+     "mousse_lueur",
+     6
+    ],
+    [
+     "touffes",
+     "campanule_froide",
+     "",
+     2
+    ],
+    [
+     "rocher",
+     "ardoise_nocturne",
+     "",
+     6
+    ],
+    [
+     "nappe",
+     "mousse_lueur",
+     "",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "teegarden_b",
+   "planete": "Teegarden b",
+   "titre": "Le réseau",
+   "loi": "mycelium",
+   "brume": "#c89068",
+   "brins": "spores",
+   "texte": "Un seul champignon couvre la planète. Il sait où vous marchez, et il peut vous porter.",
+   "danger": "Les vesses-de-loup éclatent au contact et vous lancent dans un nuage de spores.",
+   "conseil": "Accroupissez-vous sur un nœud rose : le réseau vous dépose au nœud suivant, dans la direction de votre regard.",
+   "butin": "noeud_mycelien",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "mycelium_roux",
+     "nom": "Mycélium roux",
+     "c1": "#6a3a28",
+     "c2": "#d08a50",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "terre",
+     "x": ""
+    },
+    {
+     "id": "tourbe_compacte",
+     "nom": "Tourbe compacte",
+     "c1": "#3a2a22",
+     "c2": "#5c4030",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "noeud_mycelien",
+     "nom": "Nœud mycélien",
+     "c1": "#7a3a5a",
+     "c2": "#ff9ad0",
+     "k": "plein",
+     "l": 8,
+     "h": 3,
+     "s": "pierre",
+     "x": "noeud"
+    },
+    {
+     "id": "chair_de_chapeau",
+     "nom": "Chair de chapeau",
+     "c1": "#b04a30",
+     "c2": "#ffd8a0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "bois",
+     "x": ""
+    },
+    {
+     "id": "vesse",
+     "nom": "Vesse-de-loup",
+     "c1": "#c8a878",
+     "c2": "#f4e4c0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.2,
+     "s": "mousse",
+     "x": "vesse"
+    }
+   ],
+   "deco": [
+    [
+     "champignon",
+     "tourbe_compacte",
+     "chair_de_chapeau",
+     2
+    ],
+    [
+     "noeud",
+     "noeud_mycelien",
+     "mycelium_roux",
+     14
+    ],
+    [
+     "semis",
+     "vesse",
+     "",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "gliese_581c",
+   "planete": "Gliese 581 c",
+   "titre": "Les miroirs",
+   "loi": "miroirs",
+   "brume": "#f0d8a8",
+   "brins": "eclat",
+   "texte": "Une plaine de sel poli. Quand la lumière tombe d'aplomb, chaque pierre devient un four.",
+   "danger": "Pendant l'éclat, qui voit le ciel sans baisser les yeux est aveuglé, puis brûlé.",
+   "conseil": "Comptez les secondes avant l'éclat ; mettez-vous sous un toit, ou accroupi, le regard au sol.",
+   "butin": "miroir_de_sel",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "sel_blanc",
+     "nom": "Sel blanc",
+     "c1": "#e8dcd0",
+     "c2": "#ffffff",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "sel_gris",
+     "nom": "Sel gris",
+     "c1": "#a09890",
+     "c2": "#d0c8c0",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "miroir_de_sel",
+     "nom": "Miroir de sel",
+     "c1": "#c8d8e8",
+     "c2": "#ffffff",
+     "k": "plein",
+     "l": 0,
+     "h": 1,
+     "s": "verre",
+     "x": "miroir"
+    },
+    {
+     "id": "pousse_de_sel",
+     "nom": "Pousse de sel",
+     "c1": "#e0d0c8",
+     "c2": "#ffffff",
+     "k": "plante",
+     "l": 3,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "dalle_dressee",
+     "miroir_de_sel",
+     "sel_gris",
+     8
+    ],
+    [
+     "touffes",
+     "pousse_de_sel",
+     "",
+     3
+    ],
+    [
+     "aiguille",
+     "sel_gris",
+     "",
+     16
+    ]
+   ]
+  },
+  {
+   "id": "trappist_1b",
+   "planete": "TRAPPIST-1 b",
+   "titre": "La croûte",
+   "loi": "croute",
+   "brume": "#702c18",
+   "brins": "braises",
+   "texte": "Une peau de roche d'un bloc d'épaisseur posée sur la lave.",
+   "danger": "La croûte cède une seconde après votre passage.",
+   "conseil": "Accroupi, vous ne pesez rien : elle tient. Debout, ne vous arrêtez jamais.",
+   "butin": "soufre_en_fleur",
+   "nuit": false,
+   "mer": 78,
+   "blocs": [
+    {
+     "id": "croute_mince",
+     "nom": "Croûte mince",
+     "c1": "#241c1e",
+     "c2": "#ff6a20",
+     "k": "plein",
+     "l": 3,
+     "h": 0.4,
+     "s": "pierre",
+     "x": "croute"
+    },
+    {
+     "id": "basalte_vif",
+     "nom": "Basalte vif",
+     "c1": "#2a2224",
+     "c2": "#4a3a38",
+     "k": "plein",
+     "l": 0,
+     "h": 1.5,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "scorie",
+     "nom": "Scorie",
+     "c1": "#38282a",
+     "c2": "#80402a",
+     "k": "plein",
+     "l": 0,
+     "h": 1,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "soufre_en_fleur",
+     "nom": "Soufre en fleur",
+     "c1": "#c8a020",
+     "c2": "#fff080",
+     "k": "plein",
+     "l": 4,
+     "h": 0.8,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "doigt_de_cendre",
+     "nom": "Doigt de cendre",
+     "c1": "#2a2022",
+     "c2": "#ff8a30",
+     "k": "plante",
+     "l": 6,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "aiguille",
+     "basalte_vif",
+     "scorie",
+     10
+    ],
+    [
+     "touffes",
+     "doigt_de_cendre",
+     "",
+     3
+    ],
+    [
+     "rocher",
+     "soufre_en_fleur",
+     "",
+     12
+    ]
+   ]
+  },
+  {
+   "id": "trappist_1e",
+   "planete": "TRAPPIST-1 e (CENDRILLON)",
+   "titre": "Minuit",
+   "loi": "minuit",
+   "brume": "#6a6678",
+   "brins": "cendres",
+   "texte": "La cendre tombe sans arrêt. Toutes les douze minutes, pendant une minute et demie, elle fleurit.",
+   "danger": "Entre deux minuits, les tempêtes de cendre ramènent la vue à quelques pas.",
+   "conseil": "À minuit, cueillez les roses de verre : au dernier coup, elles se brisent toutes.",
+   "butin": "rose_de_verre",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "cendre_tiede",
+     "nom": "Cendre tiède",
+     "c1": "#5a5660",
+     "c2": "#8a8490",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "pierre_de_suie",
+     "nom": "Pierre de suie",
+     "c1": "#2c2a32",
+     "c2": "#504a58",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "citrouille_petrifiee",
+     "nom": "Citrouille pétrifiée",
+     "c1": "#8a4a28",
+     "c2": "#e08a40",
+     "k": "plein",
+     "l": 4,
+     "h": 1,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "rose_de_verre",
+     "nom": "Rose de verre",
+     "c1": "#5a7090",
+     "c2": "#e0f4ff",
+     "k": "plante",
+     "l": 10,
+     "h": 0,
+     "s": "herbe",
+     "x": "rose"
+    }
+   ],
+   "deco": [
+    [
+     "arbre_mort",
+     "pierre_de_suie",
+     "",
+     4
+    ],
+    [
+     "semis",
+     "citrouille_petrifiee",
+     "",
+     9
+    ],
+    [
+     "rocher",
+     "pierre_de_suie",
+     "",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "trappist_1g",
+   "planete": "TRAPPIST-1 g",
+   "titre": "Les geysers",
+   "loi": "geysers",
+   "brume": "#b8d4ec",
+   "brins": "neige",
+   "texte": "L'océan est sous vos pieds, et il respire par des évents.",
+   "danger": "Un geyser vous projette à vingt blocs ; sans combinaison, l'eau gèle sur vous.",
+   "conseil": "Montez sur un évent quand il siffle : c'est l'ascenseur vers les plateaux.",
+   "butin": "glace_ancienne",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "neige_bleue",
+     "nom": "Neige bleue",
+     "c1": "#b8d4ea",
+     "c2": "#f0faff",
+     "k": "plein",
+     "l": 0,
+     "h": 0.3,
+     "s": "neige",
+     "x": ""
+    },
+    {
+     "id": "glace_ancienne",
+     "nom": "Glace ancienne",
+     "c1": "#5a90c0",
+     "c2": "#a8dcff",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "event_de_glace",
+     "nom": "Évent de glace",
+     "c1": "#3a78b0",
+     "c2": "#d0f6ff",
+     "k": "plein",
+     "l": 6,
+     "h": 2,
+     "s": "pierre",
+     "x": "geyser"
+    },
+    {
+     "id": "plume_de_givre",
+     "nom": "Plume de givre",
+     "c1": "#90c4e8",
+     "c2": "#ffffff",
+     "k": "plante",
+     "l": 2,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "event",
+     "event_de_glace",
+     "glace_ancienne",
+     5
+    ],
+    [
+     "aiguille",
+     "glace_ancienne",
+     "",
+     9
+    ],
+    [
+     "touffes",
+     "plume_de_givre",
+     "",
+     4
+    ]
+   ]
+  },
+  {
+   "id": "lhs_1140_b",
+   "planete": "LHS 1140 b (THALASSA)",
+   "titre": "L'œil d'eau",
+   "loi": "bulles",
+   "brume": "#90c0d4",
+   "brins": "embruns",
+   "texte": "Un océan sans fond autour de quelques bancs de nacre. L'air y est rare, sauf au-dessus des évents.",
+   "danger": "Plus on plonge, plus l'eau serre ; seule la combinaison EVA tient au fond.",
+   "conseil": "Un évent d'oxygène remplit vos réserves : reliez-les comme des pierres de gué.",
+   "butin": "corail_tour",
+   "nuit": false,
+   "mer": 92,
+   "blocs": [
+    {
+     "id": "vase_nacree",
+     "nom": "Vase nacrée",
+     "c1": "#4a6a78",
+     "c2": "#a8d8d0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "terre",
+     "x": ""
+    },
+    {
+     "id": "calcaire_marin",
+     "nom": "Calcaire marin",
+     "c1": "#6a8088",
+     "c2": "#b0c8c4",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "event_oxygene",
+     "nom": "Évent d'oxygène",
+     "c1": "#2a8a98",
+     "c2": "#c0fff4",
+     "k": "plein",
+     "l": 10,
+     "h": 2,
+     "s": "pierre",
+     "x": "oxygene"
+    },
+    {
+     "id": "corail_tour",
+     "nom": "Corail-tour",
+     "c1": "#c0506a",
+     "c2": "#ffb0a0",
+     "k": "plein",
+     "l": 3,
+     "h": 0.8,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "algue_ruban",
+     "nom": "Algue-ruban",
+     "c1": "#1a6a5a",
+     "c2": "#60e0b0",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": "eau"
+    }
+   ],
+   "deco": [
+    [
+     "event",
+     "event_oxygene",
+     "calcaire_marin",
+     5
+    ],
+    [
+     "corail",
+     "corail_tour",
+     "",
+     4
+    ],
+    [
+     "touffes",
+     "algue_ruban",
+     "",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "toi_700_d",
+   "planete": "TOI-700 d",
+   "titre": "Le jardin carnivore",
+   "loi": "carnivore",
+   "brume": "#8a3848",
+   "brins": "pollen",
+   "texte": "Sous une lumière rouge, les plantes ont appris à manger ce qui bouge.",
+   "danger": "Une gueule refermée serre plus fort chaque fois que vous vous débattez.",
+   "conseil": "Immobile et accroupi, elle vous relâche. Un équipier peut aussi la frapper.",
+   "butin": "gueule_vegetale",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "humus_pourpre",
+     "nom": "Humus pourpre",
+     "c1": "#3a1a30",
+     "c2": "#8a2a50",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "terre",
+     "x": ""
+    },
+    {
+     "id": "bois_de_veine",
+     "nom": "Bois de veine",
+     "c1": "#4a1a28",
+     "c2": "#b04058",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "bois",
+     "x": ""
+    },
+    {
+     "id": "gueule_vegetale",
+     "nom": "Gueule végétale",
+     "c1": "#6a1a38",
+     "c2": "#ff5a7a",
+     "k": "plein",
+     "l": 0,
+     "h": 1.5,
+     "s": "mousse",
+     "x": "gueule"
+    },
+    {
+     "id": "feuillage_sang",
+     "nom": "Feuillage sang",
+     "c1": "#5a1428",
+     "c2": "#c03a50",
+     "k": "verre",
+     "l": 0,
+     "h": 0.2,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "vrille",
+     "nom": "Vrille",
+     "c1": "#5a1a38",
+     "c2": "#e05a80",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "arbre",
+     "bois_de_veine",
+     "feuillage_sang",
+     1
+    ],
+    [
+     "semis",
+     "gueule_vegetale",
+     "",
+     4
+    ],
+    [
+     "touffes",
+     "vrille",
+     "",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "k2_18_b",
+   "planete": "K2-18 b",
+   "titre": "Le ciel qui brûle",
+   "loi": "hydrogene",
+   "brume": "#7898b0",
+   "brins": "bulles",
+   "texte": "Huit atmosphères d'hydrogène. Il ne manque qu'une étincelle.",
+   "danger": "Un coup de feu, une torche, un joueur en flammes, et l'air s'embrase autour de vous.",
+   "conseil": "Rangez les torches et les armes. Les poches d'hydrogène se cassent à la main, doucement.",
+   "butin": "poche_hydrogene",
+   "nuit": false,
+   "mer": 88,
+   "blocs": [
+    {
+     "id": "banquise_grise",
+     "nom": "Banquise grise",
+     "c1": "#8aa8b0",
+     "c2": "#d8ecec",
+     "k": "plein",
+     "l": 0,
+     "h": 0.7,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "glace_noire",
+     "nom": "Glace noire",
+     "c1": "#24404c",
+     "c2": "#4a7c8c",
+     "k": "plein",
+     "l": 0,
+     "h": 1,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "poche_hydrogene",
+     "nom": "Poche d'hydrogène",
+     "c1": "#7a90b8",
+     "c2": "#e8f0ff",
+     "k": "verre",
+     "l": 3,
+     "h": 0.3,
+     "s": "verre",
+     "x": "poche"
+    },
+    {
+     "id": "voile_de_methane",
+     "nom": "Voile de méthane",
+     "c1": "#5a7aa8",
+     "c2": "#b8d0ff",
+     "k": "plante",
+     "l": 5,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "semis",
+     "poche_hydrogene",
+     "",
+     3
+    ],
+    [
+     "aiguille",
+     "glace_noire",
+     "",
+     8
+    ],
+    [
+     "touffes",
+     "voile_de_methane",
+     "",
+     4
+    ]
+   ]
+  },
+  {
+   "id": "hd_188753_ab",
+   "planete": "HD 188753 Ab",
+   "titre": "La pluie de verre",
+   "loi": "pluie_verre",
+   "brume": "#f0a860",
+   "brins": "nuees",
+   "texte": "Trois soleils, pas de sol, et des nuages assez denses pour marcher dessus.",
+   "danger": "La pluie de verre traverse les combinaisons de qui reste à découvert.",
+   "conseil": "Un plafond d'un bloc suffit. Après l'averse, ramassez les éclats plantés.",
+   "butin": "eclat_plante",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "nuage_dur",
+     "nom": "Nuage dur",
+     "c1": "#d8a070",
+     "c2": "#fff0d8",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "laine",
+     "x": ""
+    },
+    {
+     "id": "silicate_souffle",
+     "nom": "Silicate soufflé",
+     "c1": "#a8683a",
+     "c2": "#f0b878",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "eclat_plante",
+     "nom": "Éclats plantés",
+     "c1": "#80c0d0",
+     "c2": "#e8ffff",
+     "k": "cristal",
+     "l": 4,
+     "h": 0.2,
+     "s": "verre",
+     "x": "eclat"
+    },
+    {
+     "id": "barbe_de_nuage",
+     "nom": "Barbe de nuage",
+     "c1": "#e0b890",
+     "c2": "#fff4e4",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "champignon",
+     "silicate_souffle",
+     "nuage_dur",
+     5
+    ],
+    [
+     "touffes",
+     "barbe_de_nuage",
+     "",
+     4
+    ],
+    [
+     "arche",
+     "silicate_souffle",
+     "",
+     14
+    ]
+   ]
+  },
+  {
+   "id": "kepler_442b",
+   "planete": "Kepler-442b",
+   "titre": "Les géants",
+   "loi": "geants",
+   "brume": "#c0d8d0",
+   "brins": "pollen",
+   "texte": "L'herbe monte plus haut que les mâts du vaisseau, et des bêtes de six tonnes la broutent.",
+   "danger": "Un coup de feu ou une course trop près d'eux, et tout le troupeau charge.",
+   "conseil": "Approchez au pas. À l'arrêt, ils vous oublient, et se laissent photographier.",
+   "butin": "tige_geante",
+   "nuit": false,
+   "mer": 66,
+   "blocs": [
+    {
+     "id": "prairie_haute",
+     "nom": "Prairie haute",
+     "c1": "#6a7a2a",
+     "c2": "#b0c050",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "herbe",
+     "x": ""
+    },
+    {
+     "id": "terre_de_kepler",
+     "nom": "Terre de Kepler",
+     "c1": "#6a4a2a",
+     "c2": "#94703c",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "terre",
+     "x": ""
+    },
+    {
+     "id": "tige_geante",
+     "nom": "Tige géante",
+     "c1": "#3f7a34",
+     "c2": "#9ad060",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "bois",
+     "x": ""
+    },
+    {
+     "id": "petale_geant",
+     "nom": "Pétale géant",
+     "c1": "#c07a2a",
+     "c2": "#ffd070",
+     "k": "verre",
+     "l": 0,
+     "h": 0.2,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "foin_dore",
+     "nom": "Foin doré",
+     "c1": "#8a7a24",
+     "c2": "#e8d060",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "fleur_geante",
+     "tige_geante",
+     "petale_geant",
+     4
+    ],
+    [
+     "touffes",
+     "foin_dore",
+     "",
+     0
+    ],
+    [
+     "rocher",
+     "terre_de_kepler",
+     "",
+     14
+    ]
+   ]
+  },
+  {
+   "id": "mercure",
+   "planete": "Mercure",
+   "titre": "Les ombres longues",
+   "loi": "ombre",
+   "brume": "#2a2622",
+   "brins": "",
+   "texte": "Quatre cent trente degrés au soleil, moins cent quatre-vingts dans la nuit. La vie tient dans l'ombre portée des rochers.",
+   "danger": "Au soleil la combinaison cuit ; la nuit, elle gèle. Le changement prend trois minutes.",
+   "conseil": "Le jour, d'ombre en ombre. La nuit, restez près d'une pierre encore chaude, au soleil d'hier.",
+   "butin": "roche_vitrifiee",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "regolithe_gris",
+     "nom": "Régolithe gris",
+     "c1": "#6a645e",
+     "c2": "#a09890",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "roche_vitrifiee",
+     "nom": "Roche vitrifiée",
+     "c1": "#3a3632",
+     "c2": "#7a7068",
+     "k": "plein",
+     "l": 0,
+     "h": 1.5,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "pierre_d_ombre",
+     "nom": "Pierre d'ombre",
+     "c1": "#24242c",
+     "c2": "#50505e",
+     "k": "plein",
+     "l": 0,
+     "h": 1.5,
+     "s": "pierre",
+     "x": "abri"
+    },
+    {
+     "id": "epine_de_metal",
+     "nom": "Épine de métal",
+     "c1": "#7a7268",
+     "c2": "#d8d0c0",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "dalle_dressee",
+     "pierre_d_ombre",
+     "roche_vitrifiee",
+     4
+    ],
+    [
+     "rocher",
+     "roche_vitrifiee",
+     "",
+     4
+    ],
+    [
+     "touffes",
+     "epine_de_metal",
+     "",
+     7
+    ]
+   ]
+  },
+  {
+   "id": "venus",
+   "planete": "Vénus",
+   "titre": "L'enclume",
+   "loi": "enclume",
+   "brume": "#d0a040",
+   "brins": "acide",
+   "texte": "En bas, quatre-vingt-dix atmosphères et du plomb qui neige. Cent blocs plus haut, des îles d'écume tièdes.",
+   "danger": "Plus vous descendez, plus la combinaison s'écrase ; l'acide fait le reste.",
+   "conseil": "Vivez sur les îles. Les plongées au sol se comptent en dizaines de secondes.",
+   "butin": "neige_de_plomb",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "basalte_acide",
+     "nom": "Basalte acide",
+     "c1": "#6a4a20",
+     "c2": "#a8802e",
+     "k": "plein",
+     "l": 0,
+     "h": 1.5,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "neige_de_plomb",
+     "nom": "Neige de plomb",
+     "c1": "#8a8a92",
+     "c2": "#d0d0d8",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "neige",
+     "x": ""
+    },
+    {
+     "id": "ecume_dure",
+     "nom": "Écume dure",
+     "c1": "#e0c888",
+     "c2": "#fff6d8",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "laine",
+     "x": ""
+    },
+    {
+     "id": "coussin_de_gaz",
+     "nom": "Coussin de gaz",
+     "c1": "#d8b050",
+     "c2": "#ffe8a0",
+     "k": "verre",
+     "l": 0,
+     "h": 0.2,
+     "s": "laine",
+     "x": "rebond"
+    },
+    {
+     "id": "lys_d_acide",
+     "nom": "Lys d'acide",
+     "c1": "#a88a20",
+     "c2": "#fff080",
+     "k": "plante",
+     "l": 5,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "aiguille",
+     "basalte_acide",
+     "neige_de_plomb",
+     9
+    ],
+    [
+     "touffes",
+     "lys_d_acide",
+     "",
+     5
+    ],
+    [
+     "semis",
+     "coussin_de_gaz",
+     "",
+     5
+    ]
+   ]
+  },
+  {
+   "id": "gliese_667_cc",
+   "planete": "Gliese 667 Cc",
+   "titre": "Les marées de gravité",
+   "loi": "marees_g",
+   "brume": "#c88870",
+   "brins": "flottant",
+   "texte": "Trois soleils tirent la planète dans tous les sens. Votre poids suit.",
+   "danger": "À marée basse on saute par-dessus les arches ; à marée haute, une chute de trois blocs casse une jambe.",
+   "conseil": "Regardez la jauge avant de sauter. La pierre de lest garde un poids normal à qui s'y tient.",
+   "butin": "lest",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "gres_leger",
+     "nom": "Grès léger",
+     "c1": "#b08050",
+     "c2": "#e0b880",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "pierre_ponce",
+     "nom": "Pierre ponce",
+     "c1": "#8a8078",
+     "c2": "#c8c0b0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "lest",
+     "nom": "Pierre de lest",
+     "c1": "#34303c",
+     "c2": "#6a5a80",
+     "k": "plein",
+     "l": 0,
+     "h": 4,
+     "s": "pierre",
+     "x": "lest"
+    },
+    {
+     "id": "ballon_vegetal",
+     "nom": "Ballon végétal",
+     "c1": "#a05070",
+     "c2": "#ffb0c0",
+     "k": "plante",
+     "l": 3,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "arche",
+     "pierre_ponce",
+     "",
+     6
+    ],
+    [
+     "semis",
+     "lest",
+     "",
+     9
+    ],
+    [
+     "touffes",
+     "ballon_vegetal",
+     "",
+     4
+    ]
+   ]
+  },
+  {
+   "id": "tau_ceti_e",
+   "planete": "Tau Ceti e",
+   "titre": "Le désert statique",
+   "loi": "statique",
+   "brume": "#e0c070",
+   "brins": "etincelles",
+   "texte": "Chaque pas sur ce sable vous charge un peu plus.",
+   "danger": "À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami.",
+   "conseil": "Touchez un paratonnerre pour vous vider : l'éclair recharge la batterie de la combinaison.",
+   "butin": "paratonnerre",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "sable_statique",
+     "nom": "Sable statique",
+     "c1": "#c8a848",
+     "c2": "#f4e08a",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "sable",
+     "x": "statique"
+    },
+    {
+     "id": "gres_foudroye",
+     "nom": "Grès foudroyé",
+     "c1": "#8a6a34",
+     "c2": "#c8a050",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "paratonnerre",
+     "nom": "Paratonnerre naturel",
+     "c1": "#8a4a28",
+     "c2": "#f0a060",
+     "k": "plein",
+     "l": 4,
+     "h": 2,
+     "s": "metal",
+     "x": "paratonnerre"
+    },
+    {
+     "id": "cactus_bobine",
+     "nom": "Cactus-bobine",
+     "c1": "#5a7a4a",
+     "c2": "#f0a060",
+     "k": "plante",
+     "l": 2,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "aiguille",
+     "paratonnerre",
+     "",
+     8
+    ],
+    [
+     "touffes",
+     "cactus_bobine",
+     "",
+     5
+    ],
+    [
+     "rocher",
+     "gres_foudroye",
+     "",
+     9
+    ]
+   ]
+  },
+  {
+   "id": "tau_ceti_f",
+   "planete": "Tau Ceti f",
+   "titre": "La chair",
+   "loi": "chair",
+   "brume": "#c08078",
+   "brins": "souffle",
+   "texte": "Le sol est tiède et il bouge. Vous marchez sur quelqu'un.",
+   "danger": "Creuser le blesse. Il se referme, puis il envoie ses anticorps.",
+   "conseil": "Prenez peu, loin des autres. Une glande donnée au sol le calme.",
+   "butin": "glande",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "peau_du_monde",
+     "nom": "Peau du monde",
+     "c1": "#a05a58",
+     "c2": "#e0a090",
+     "k": "plein",
+     "l": 0,
+     "h": 0.7,
+     "s": "mousse",
+     "x": "chair"
+    },
+    {
+     "id": "muscle",
+     "nom": "Muscle",
+     "c1": "#7a2430",
+     "c2": "#c85a60",
+     "k": "plein",
+     "l": 0,
+     "h": 1,
+     "s": "mousse",
+     "x": "chair"
+    },
+    {
+     "id": "cartilage",
+     "nom": "Cartilage",
+     "c1": "#c8b8a0",
+     "c2": "#f8f0e0",
+     "k": "plein",
+     "l": 0,
+     "h": 1.5,
+     "s": "bois",
+     "x": "chair"
+    },
+    {
+     "id": "glande",
+     "nom": "Glande",
+     "c1": "#b08a30",
+     "c2": "#fff0a0",
+     "k": "plein",
+     "l": 9,
+     "h": 0.8,
+     "s": "mousse",
+     "x": "glande"
+    },
+    {
+     "id": "poil_dresse",
+     "nom": "Poil dressé",
+     "c1": "#5a2a30",
+     "c2": "#d08a80",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "cotes",
+     "cartilage",
+     "",
+     10
+    ],
+    [
+     "semis",
+     "glande",
+     "",
+     6
+    ],
+    [
+     "touffes",
+     "poil_dresse",
+     "",
+     1
+    ],
+    [
+     "aiguille",
+     "muscle",
+     "",
+     14
+    ]
+   ]
+  },
+  {
+   "id": "wolf_1061_c",
+   "planete": "Wolf 1061 c",
+   "titre": "Le canyon des vents",
+   "loi": "vents",
+   "brume": "#e0b088",
+   "brins": "vent",
+   "texte": "Le vent passe toujours aux mêmes heures. La roche a pris sa forme, l'herbe aussi.",
+   "danger": "Une rafale emporte un homme debout par-dessus la corniche.",
+   "conseil": "Quand les orgues chantent, vous avez quatre secondes : accroupi sur une racine-ancre, ou derrière un mur.",
+   "butin": "orgue_de_pierre",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "gres_peigne",
+     "nom": "Grès peigné",
+     "c1": "#b06a40",
+     "c2": "#e8a870",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "sable_poli",
+     "nom": "Sable poli",
+     "c1": "#c88a58",
+     "c2": "#f0c090",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "racine_ancre",
+     "nom": "Racine-ancre",
+     "c1": "#5a4030",
+     "c2": "#a88058",
+     "k": "plein",
+     "l": 0,
+     "h": 2,
+     "s": "bois",
+     "x": "ancre"
+    },
+    {
+     "id": "orgue_de_pierre",
+     "nom": "Orgue de pierre",
+     "c1": "#8a5038",
+     "c2": "#d89068",
+     "k": "plein",
+     "l": 0,
+     "h": 1.5,
+     "s": "pierre",
+     "x": "orgue"
+    },
+    {
+     "id": "herbe_couchee",
+     "nom": "Herbe couchée",
+     "c1": "#8a7040",
+     "c2": "#d8c080",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "orgues",
+     "orgue_de_pierre",
+     "",
+     8
+    ],
+    [
+     "racines",
+     "racine_ancre",
+     "",
+     5
+    ],
+    [
+     "touffes",
+     "herbe_couchee",
+     "",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "gliese_1061_d",
+   "planete": "Gliese 1061 d",
+   "titre": "Le tambour",
+   "loi": "tambour",
+   "brume": "#c89080",
+   "brins": "poussiere",
+   "texte": "Toutes les dix secondes, le monde frappe un coup.",
+   "danger": "Au coup, tout ce qui est posé saute. Sur l'os, on tombe ; sur la membrane, on vole.",
+   "conseil": "Sautez de membrane en membrane, en mesure : c'est le seul chemin vers les plateaux.",
+   "butin": "membrane",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "membrane",
+     "nom": "Membrane",
+     "c1": "#a04838",
+     "c2": "#ffb090",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "laine",
+     "x": "membrane"
+    },
+    {
+     "id": "os_de_monde",
+     "nom": "Os de monde",
+     "c1": "#c8b898",
+     "c2": "#f4ead0",
+     "k": "plein",
+     "l": 0,
+     "h": 1.5,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "peau_tendue",
+     "nom": "Peau tendue",
+     "c1": "#8a5a44",
+     "c2": "#c89070",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "laine",
+     "x": ""
+    },
+    {
+     "id": "baguette",
+     "nom": "Baguette",
+     "c1": "#a88860",
+     "c2": "#f0dcb0",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "nappe",
+     "membrane",
+     "",
+     2
+    ],
+    [
+     "dalle_dressee",
+     "os_de_monde",
+     "",
+     9
+    ],
+    [
+     "touffes",
+     "baguette",
+     "",
+     5
+    ]
+   ]
+  },
+  {
+   "id": "luyten_b",
+   "planete": "Luyten b",
+   "titre": "Le marais bleu",
+   "loi": "radiation",
+   "brume": "#305070",
+   "brins": "lucioles",
+   "texte": "L'eau brille d'un bleu magnifique. C'est la couleur du rayonnement qui la traverse.",
+   "danger": "La dose monte près de l'uranite et ne redescend que lentement.",
+   "conseil": "Quatre blocs de distance suffisent. Le plomb natif, tenu en main ou posé entre vous et la source, protège.",
+   "butin": "uranite_bleue",
+   "nuit": false,
+   "mer": 80,
+   "blocs": [
+    {
+     "id": "vase_bleue",
+     "nom": "Vase bleue",
+     "c1": "#1a3a5a",
+     "c2": "#4aa8ff",
+     "k": "plein",
+     "l": 3,
+     "h": 0.5,
+     "s": "terre",
+     "x": ""
+    },
+    {
+     "id": "argile_lourde",
+     "nom": "Argile lourde",
+     "c1": "#2a3440",
+     "c2": "#50687c",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "uranite_bleue",
+     "nom": "Uranite bleue",
+     "c1": "#1a4a9a",
+     "c2": "#90e0ff",
+     "k": "plein",
+     "l": 13,
+     "h": 3,
+     "s": "pierre",
+     "x": "uranite"
+    },
+    {
+     "id": "plomb_natif",
+     "nom": "Plomb natif",
+     "c1": "#5a5a68",
+     "c2": "#9a9aac",
+     "k": "plein",
+     "l": 0,
+     "h": 2,
+     "s": "metal",
+     "x": "plomb"
+    },
+    {
+     "id": "jonc_phosphore",
+     "nom": "Jonc phosphoré",
+     "c1": "#2a5a4a",
+     "c2": "#a0ffb0",
+     "k": "plante",
+     "l": 6,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "semis",
+     "uranite_bleue",
+     "",
+     5
+    ],
+    [
+     "rocher",
+     "plomb_natif",
+     "",
+     10
+    ],
+    [
+     "touffes",
+     "jonc_phosphore",
+     "",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "kepler_186_f",
+   "planete": "Kepler-186 f",
+   "titre": "Les stèles",
+   "loi": "monolithes",
+   "brume": "#a8a088",
+   "brins": "poussiere",
+   "texte": "Quelqu'un a construit ici, il y a très longtemps, et a laissé des questions.",
+   "danger": "Une réponse fausse referme la stèle et réveille ses gardiens.",
+   "conseil": "Regardez la stèle s'allumer, puis touchez ses faces dans le même ordre. Quatre manches ouvrent la cache.",
+   "butin": "monolithe",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "dalle_ancienne",
+     "nom": "Dalle ancienne",
+     "c1": "#5a5a50",
+     "c2": "#8a8a78",
+     "k": "plein",
+     "l": 0,
+     "h": 1.5,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "humus_gris",
+     "nom": "Humus gris",
+     "c1": "#4a4a3a",
+     "c2": "#7a8050",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "terre",
+     "x": ""
+    },
+    {
+     "id": "monolithe",
+     "nom": "Monolithe",
+     "c1": "#1c1c24",
+     "c2": "#5a5a78",
+     "k": "plein",
+     "l": 0,
+     "h": 5,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "stele",
+     "nom": "Stèle",
+     "c1": "#22222c",
+     "c2": "#ffd880",
+     "k": "plein",
+     "l": 7,
+     "h": 8,
+     "s": "pierre",
+     "x": "stele"
+    },
+    {
+     "id": "fougere_seche",
+     "nom": "Fougère sèche",
+     "c1": "#6a6a3a",
+     "c2": "#b0b060",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "temple",
+     "monolithe",
+     "stele",
+     22
+    ],
+    [
+     "touffes",
+     "fougere_seche",
+     "",
+     2
+    ],
+    [
+     "dalle_dressee",
+     "dalle_ancienne",
+     "",
+     9
+    ]
+   ]
+  },
+  {
+   "id": "kepler_62_e",
+   "planete": "Kepler-62 e",
+   "titre": "Les tapis",
+   "loi": "tapis",
+   "brume": "#98d0c8",
+   "brins": "embruns",
+   "texte": "Rien n'est attaché au fond. Le pays entier dérive.",
+   "danger": "Un tapis porte trois secondes, puis coule avec vous.",
+   "conseil": "Ne vous arrêtez que sur les nénuphars durs et les îles de tourbe.",
+   "butin": "nenuphar_dur",
+   "nuit": false,
+   "mer": 84,
+   "blocs": [
+    {
+     "id": "tapis_flottant",
+     "nom": "Tapis flottant",
+     "c1": "#4a7a3a",
+     "c2": "#a0d868",
+     "k": "plein",
+     "l": 0,
+     "h": 0.3,
+     "s": "mousse",
+     "x": "tapis"
+    },
+    {
+     "id": "tourbe_salee",
+     "nom": "Tourbe salée",
+     "c1": "#3a3428",
+     "c2": "#6a5a40",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "terre",
+     "x": ""
+    },
+    {
+     "id": "nenuphar_dur",
+     "nom": "Nénuphar dur",
+     "c1": "#2a6a4a",
+     "c2": "#80e0a0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "bois",
+     "x": ""
+    },
+    {
+     "id": "mat_de_jonc",
+     "nom": "Mât de jonc",
+     "c1": "#4a6a2a",
+     "c2": "#c8e080",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "radeau",
+     "tapis_flottant",
+     "nenuphar_dur",
+     0
+    ],
+    [
+     "touffes",
+     "mat_de_jonc",
+     "",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "kepler_62_f",
+   "planete": "Kepler-62 f",
+   "titre": "La boucle",
+   "loi": "chronal",
+   "brume": "#9088c8",
+   "brins": "secondes",
+   "texte": "Le temps bégaie. Ce que vous venez de faire risque d'être à refaire.",
+   "danger": "Toutes les deux minutes, la boucle vous ramène dix secondes en arrière, où que vous soyez.",
+   "conseil": "Une ancre chronale vous garde dans le présent. Un cristal chronal, touché, vous rend aussi la santé d'il y a quinze secondes.",
+   "butin": "cristal_chronal",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "sable_d_horloge",
+     "nom": "Sable d'horloge",
+     "c1": "#7a7aa0",
+     "c2": "#c0c0f0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "pierre_figee",
+     "nom": "Pierre figée",
+     "c1": "#4a4a78",
+     "c2": "#8a8ad0",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "cristal_chronal",
+     "nom": "Cristal chronal",
+     "c1": "#6a4ad0",
+     "c2": "#e0c8ff",
+     "k": "plein",
+     "l": 11,
+     "h": 2,
+     "s": "verre",
+     "x": "chronal"
+    },
+    {
+     "id": "ancre_chronale",
+     "nom": "Ancre chronale",
+     "c1": "#2a2a48",
+     "c2": "#ffe090",
+     "k": "plein",
+     "l": 6,
+     "h": 2,
+     "s": "pierre",
+     "x": "ancre_temps"
+    },
+    {
+     "id": "fleur_de_seconde",
+     "nom": "Fleur de seconde",
+     "c1": "#5a4a90",
+     "c2": "#f0e0ff",
+     "k": "plante",
+     "l": 4,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "aiguille",
+     "cristal_chronal",
+     "pierre_figee",
+     10
+    ],
+    [
+     "semis",
+     "ancre_chronale",
+     "",
+     11
+    ],
+    [
+     "touffes",
+     "fleur_de_seconde",
+     "",
+     4
+    ]
+   ]
+  },
+  {
+   "id": "kepler_1649_c",
+   "planete": "Kepler-1649 c",
+   "titre": "La ruche",
+   "loi": "ruche",
+   "brume": "#b08a3a",
+   "brins": "pollen",
+   "texte": "La planète est creuse, et chaque alvéole est habitée.",
+   "danger": "Casser la cire donne l'alarme : l'essaim arrive en dix secondes.",
+   "conseil": "Frottez-vous à une fleur-phéromone : pendant une minute, vous êtes de la famille.",
+   "butin": "miel_noir",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "cire_grise",
+     "nom": "Cire grise",
+     "c1": "#a88838",
+     "c2": "#e8c868",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "bois",
+     "x": "cire"
+    },
+    {
+     "id": "cire_dure",
+     "nom": "Cire dure",
+     "c1": "#6a5020",
+     "c2": "#a8843a",
+     "k": "plein",
+     "l": 0,
+     "h": 1,
+     "s": "bois",
+     "x": "cire"
+    },
+    {
+     "id": "miel_noir",
+     "nom": "Miel noir",
+     "c1": "#3a2408",
+     "c2": "#c87a20",
+     "k": "verre",
+     "l": 5,
+     "h": 0.5,
+     "s": "mousse",
+     "x": "miel"
+    },
+    {
+     "id": "fleur_pheromone",
+     "nom": "Fleur-phéromone",
+     "c1": "#8a6a20",
+     "c2": "#fff0a0",
+     "k": "plante",
+     "l": 5,
+     "h": 0,
+     "s": "herbe",
+     "x": "pheromone"
+    }
+   ],
+   "deco": [
+    [
+     "semis",
+     "miel_noir",
+     "",
+     5
+    ],
+    [
+     "touffes",
+     "fleur_pheromone",
+     "",
+     3
+    ],
+    [
+     "aiguille",
+     "cire_dure",
+     "",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "kepler_22_b",
+   "planete": "Kepler-22 b",
+   "titre": "Les sables liquides",
+   "loi": "sables",
+   "brume": "#e0c088",
+   "brins": "poussiere",
+   "texte": "Une mer, avec des vagues et des rivages, mais c'est du sable.",
+   "danger": "Qui s'arrête s'enfonce.",
+   "conseil": "Courez d'une roche-île à l'autre. Pris au piège, sautez sans cesse, ou lancez un câble.",
+   "butin": "roche_ile",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "sable_fluide",
+     "nom": "Sable fluide",
+     "c1": "#c89a5a",
+     "c2": "#f0d090",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "sable",
+     "x": "fluide"
+    },
+    {
+     "id": "gres_de_rive",
+     "nom": "Grès de rive",
+     "c1": "#a07040",
+     "c2": "#d8a868",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "roche_ile",
+     "nom": "Roche-île",
+     "c1": "#5a4a3c",
+     "c2": "#94785c",
+     "k": "plein",
+     "l": 0,
+     "h": 1.5,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "roseau_de_sable",
+     "nom": "Roseau de sable",
+     "c1": "#8a7a3a",
+     "c2": "#e0d080",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "rocher",
+     "roche_ile",
+     "",
+     3
+    ],
+    [
+     "touffes",
+     "roseau_de_sable",
+     "",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "kepler_452_b",
+   "planete": "Kepler-452 b",
+   "titre": "Les collines aimantées",
+   "loi": "magnetite",
+   "brume": "#a8a098",
+   "brins": "limaille",
+   "texte": "Les boussoles tournent, et les collines ont faim de fer.",
+   "danger": "Le fer que vous portez vous traîne vers la magnétite, et la carte ne marche plus.",
+   "conseil": "Laissez armures et outils en fer à la navette. Le cuivre, l'or et les combinaisons ne craignent rien.",
+   "butin": "magnetite",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "terre_ferreuse",
+     "nom": "Terre ferreuse",
+     "c1": "#5a4038",
+     "c2": "#907060",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "terre",
+     "x": ""
+    },
+    {
+     "id": "magnetite",
+     "nom": "Magnétite",
+     "c1": "#1c1c22",
+     "c2": "#5a5a68",
+     "k": "plein",
+     "l": 0,
+     "h": 2.5,
+     "s": "metal",
+     "x": "aimant"
+    },
+    {
+     "id": "limaille",
+     "nom": "Limaille",
+     "c1": "#30303a",
+     "c2": "#8888a0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "metal",
+     "x": ""
+    },
+    {
+     "id": "herbe_limaille",
+     "nom": "Herbe-limaille",
+     "c1": "#3a3a48",
+     "c2": "#a0a0b8",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "aiguille",
+     "magnetite",
+     "limaille",
+     5
+    ],
+    [
+     "touffes",
+     "herbe_limaille",
+     "",
+     2
+    ],
+    [
+     "rocher",
+     "magnetite",
+     "",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "cancri_55_e",
+   "planete": "55 Cancri e",
+   "titre": "Le monde de carbone",
+   "loi": "carbone",
+   "brume": "#3a2430",
+   "brins": "suie",
+   "texte": "Une planète en charbon sous un orage permanent. Vous voyez où cela mène.",
+   "danger": "La foudre tombe toutes les trente secondes, sur le point le plus haut.",
+   "conseil": "Plantez une pointe de graphite et éloignez-vous : là où l'éclair frappe, le charbon devient diamant.",
+   "butin": "fulgurite",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "graphite",
+     "nom": "Graphite",
+     "c1": "#26262c",
+     "c2": "#505058",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "pierre",
+     "x": "graphite"
+    },
+    {
+     "id": "suie_tassee",
+     "nom": "Suie tassée",
+     "c1": "#141418",
+     "c2": "#303038",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "pointe_de_graphite",
+     "nom": "Pointe de graphite",
+     "c1": "#30303a",
+     "c2": "#7a7a88",
+     "k": "plein",
+     "l": 0,
+     "h": 1,
+     "s": "pierre",
+     "x": "pointe"
+    },
+    {
+     "id": "fulgurite",
+     "nom": "Fulgurite de diamant",
+     "c1": "#3a8aa8",
+     "c2": "#f0ffff",
+     "k": "plein",
+     "l": 12,
+     "h": 1.5,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "filament",
+     "nom": "Filament de carbone",
+     "c1": "#1c1c22",
+     "c2": "#6a6a80",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "aiguille",
+     "pointe_de_graphite",
+     "",
+     5
+    ],
+    [
+     "touffes",
+     "filament",
+     "",
+     4
+    ],
+    [
+     "rocher",
+     "graphite",
+     "",
+     7
+    ]
+   ]
+  },
+  {
+   "id": "wasp_12_b",
+   "planete": "WASP-12 b",
+   "titre": "L'arrachement",
+   "loi": "arrachement",
+   "brume": "#c04a40",
+   "brins": "montant",
+   "texte": "L'étoile mange la planète. De temps en temps, elle prend une bouchée.",
+   "danger": "Pendant l'arrachement, il n'y a plus de poids et tout monte vers le ciel.",
+   "conseil": "Accrochez-vous à un crampon naturel, ou à un câble SAFELINE, avant la fin du compte à rebours.",
+   "butin": "crampon_naturel",
+   "nuit": false,
+   "mer": 0,
+   "blocs": [
+    {
+     "id": "croute_arrachee",
+     "nom": "Croûte arrachée",
+     "c1": "#6a2a38",
+     "c2": "#ff7a50",
+     "k": "plein",
+     "l": 2,
+     "h": 0.8,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "roche_etiree",
+     "nom": "Roche étirée",
+     "c1": "#4a2030",
+     "c2": "#a04a58",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "crampon_naturel",
+     "nom": "Crampon naturel",
+     "c1": "#3a2a40",
+     "c2": "#c090ff",
+     "k": "plein",
+     "l": 6,
+     "h": 3,
+     "s": "pierre",
+     "x": "crampon"
+    },
+    {
+     "id": "larme_montante",
+     "nom": "Larme montante",
+     "c1": "#a03a50",
+     "c2": "#ffc0a0",
+     "k": "plante",
+     "l": 7,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "semis",
+     "crampon_naturel",
+     "",
+     4
+    ],
+    [
+     "arche",
+     "roche_etiree",
+     "",
+     10
+    ],
+    [
+     "touffes",
+     "larme_montante",
+     "",
+     4
+    ]
+   ]
+  },
+  {
+   "id": "gj_1214_b",
+   "planete": "GJ 1214 b",
+   "titre": "La vapeur",
+   "loi": "vapeur",
+   "brume": "#a8b8b8",
+   "brins": "vapeur",
+   "texte": "Une étuve sans horizon : on y voit à dix pas.",
+   "danger": "On se perd avant de se fatiguer, et ce qui vit ici vous entend.",
+   "conseil": "Accroupissez-vous d'un coup : votre sonar dessine ce qui vit alentour. Les pierres d'écho portent quatre fois plus loin.",
+   "butin": "pierre_d_echo",
+   "nuit": false,
+   "mer": 72,
+   "blocs": [
+    {
+     "id": "roche_suintante",
+     "nom": "Roche suintante",
+     "c1": "#4a5a5a",
+     "c2": "#80a0a0",
+     "k": "plein",
+     "l": 0,
+     "h": 1,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "galet_noir",
+     "nom": "Galet noir",
+     "c1": "#26302f",
+     "c2": "#4a5a58",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "terre",
+     "x": ""
+    },
+    {
+     "id": "pierre_d_echo",
+     "nom": "Pierre d'écho",
+     "c1": "#2a5a6a",
+     "c2": "#a0f0ff",
+     "k": "plein",
+     "l": 4,
+     "h": 1.5,
+     "s": "pierre",
+     "x": "echo"
+    },
+    {
+     "id": "oreille_de_roche",
+     "nom": "Oreille de roche",
+     "c1": "#3a5a50",
+     "c2": "#b0e8d0",
+     "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "semis",
+     "pierre_d_echo",
+     "",
+     7
+    ],
+    [
+     "arche",
+     "roche_suintante",
+     "",
+     9
+    ],
+    [
+     "touffes",
+     "oreille_de_roche",
+     "",
+     3
+    ]
+   ]
+  }
+ ],
+ "especes": [
+  {
+   "id": "marcheur_sourd",
+   "nom": "Marcheur sourd",
+   "monde": "mars",
+   "corps": "tortue",
+   "teinte": "#b0603a",
+   "taille": 1.0,
+   "vie": 30,
+   "vitesse": 0.12,
+   "conduite": "paisible",
+   "vu": "Un rocher qui a changé de place depuis hier.",
+   "observe": "Il n'a pas d'ouïe : il vous sent marcher. Immobile, vous n'existez pas."
+  },
+  {
+   "id": "coureur_du_matin",
+   "nom": "Coureur du matin",
+   "monde": "proxima_b",
+   "corps": "coureur",
+   "teinte": "#e8a070",
+   "taille": 1.0,
+   "vie": 14,
+   "vitesse": 0.34,
+   "conduite": "craintif",
+   "vu": "Deux pattes, un bec, et toujours pressé.",
+   "observe": "Il suit le terminateur toute sa vie sans jamais voir la nuit."
+  },
+  {
+   "id": "traqueur_d_ombre",
+   "nom": "Traqueur d'ombre",
+   "monde": "ross_128_b",
+   "corps": "traqueur",
+   "teinte": "#2a3a50",
+   "taille": 1.1,
+   "vie": 26,
+   "vitesse": 0.3,
+   "conduite": "chasseur_nuit",
+   "vu": "Quatre pattes trop longues, et pas d'yeux qu'on voie.",
+   "observe": "La lumière lui fait mal : une lampe suffit à le tenir à distance."
+  },
+  {
+   "id": "meduse_lanterne",
+   "nom": "Méduse-lanterne",
+   "monde": "ross_128_b",
+   "corps": "meduse",
+   "teinte": "#50e0ff",
+   "taille": 0.9,
+   "vie": 8,
+   "vitesse": 0.06,
+   "conduite": "flotteur",
+   "vu": "Une cloche de lumière qui dérive entre les troncs.",
+   "observe": "Elle s'éteint quand un traqueur approche. Regardez-les : ce sont vos sentinelles."
+  },
+  {
+   "id": "cloporte_de_tourbe",
+   "nom": "Cloporte de tourbe",
+   "monde": "teegarden_b",
+   "corps": "cloporte",
+   "teinte": "#b87848",
+   "taille": 0.8,
+   "vie": 16,
+   "vitesse": 0.14,
+   "conduite": "paisible",
+   "vu": "Une armure à quatorze plaques qui broute le champignon.",
+   "observe": "En boule, rien ne l'entame. Il sème des spores dans chaque creux."
+  },
+  {
+   "id": "lievre_de_sel",
+   "nom": "Lièvre de sel",
+   "monde": "gliese_581c",
+   "corps": "coureur",
+   "teinte": "#f0e4d8",
+   "taille": 0.7,
+   "vie": 8,
+   "vitesse": 0.38,
+   "conduite": "craintif",
+   "vu": "Blanc sur blanc, et déjà parti.",
+   "observe": "Il se couche dix secondes avant l'éclat : faites comme lui."
+  },
+  {
+   "id": "salamandre_de_croute",
+   "nom": "Salamandre de croûte",
+   "monde": "trappist_1b",
+   "corps": "cloporte",
+   "teinte": "#ff7a30",
+   "taille": 0.7,
+   "vie": 18,
+   "vitesse": 0.2,
+   "conduite": "paisible",
+   "vu": "Elle court sur la croûte sans la casser.",
+   "observe": "Ses pattes répartissent son poids sur six coussinets. Où elle passe, vous passez accroupi."
+  },
+  {
+   "id": "bal_masque",
+   "nom": "Danseuse de cendre",
+   "monde": "trappist_1e",
+   "corps": "echassier",
+   "teinte": "#c0b8d8",
+   "taille": 1.0,
+   "vie": 20,
+   "vitesse": 0.18,
+   "conduite": "paisible",
+   "vu": "Trois pattes fines, un masque pâle.",
+   "observe": "À minuit, elles se rassemblent et tournent. Personne ne sait pourquoi."
+  },
+  {
+   "id": "raie_des_neiges",
+   "nom": "Raie des neiges",
+   "monde": "trappist_1g",
+   "corps": "raie",
+   "teinte": "#c8e4ff",
+   "taille": 1.0,
+   "vie": 16,
+   "vitesse": 0.16,
+   "conduite": "volant",
+   "vu": "Elle plane sur le souffle des geysers.",
+   "observe": "Elle attend au-dessus de l'évent dix secondes avant qu'il ne parte."
+  },
+  {
+   "id": "lanterne_des_fonds",
+   "nom": "Lanterne des fonds",
+   "monde": "lhs_1140_b",
+   "corps": "poisson",
+   "teinte": "#50c8b0",
+   "taille": 0.9,
+   "vie": 12,
+   "vitesse": 0.5,
+   "conduite": "nageur",
+   "vu": "Une lumière, puis des dents.",
+   "observe": "Elle dort dans les bulles d'oxygène : suivez-la pour en trouver."
+  },
+  {
+   "id": "baleine_plate",
+   "nom": "Baleine plate",
+   "monde": "lhs_1140_b",
+   "corps": "raie",
+   "teinte": "#3a6a90",
+   "taille": 2.6,
+   "vie": 80,
+   "vitesse": 0.12,
+   "conduite": "volant",
+   "vu": "Elle sort de l'eau et ne retombe pas tout de suite.",
+   "observe": "Elle avale les embruns. Sa voix porte à des kilomètres."
+  },
+  {
+   "id": "jardinier",
+   "nom": "Jardinier",
+   "monde": "toi_700_d",
+   "corps": "echassier",
+   "teinte": "#d05070",
+   "taille": 1.1,
+   "vie": 24,
+   "vitesse": 0.22,
+   "conduite": "paisible",
+   "vu": "Il marche entre les gueules, et elles s'écartent.",
+   "observe": "Il leur apporte à manger. Ne le suivez pas de trop près."
+  },
+  {
+   "id": "nageuse_de_gaz",
+   "nom": "Nageuse de gaz",
+   "monde": "k2_18_b",
+   "corps": "meduse",
+   "teinte": "#a8c0ff",
+   "taille": 1.8,
+   "vie": 12,
+   "vitesse": 0.06,
+   "conduite": "flotteur",
+   "vu": "Un ballon vivant gonflé d'hydrogène.",
+   "observe": "Elle éclate à la moindre flamme. Tout ce qui l'entoure aussi."
+  },
+  {
+   "id": "faucheur_de_nuages",
+   "nom": "Faucheur de nuages",
+   "monde": "hd_188753_ab",
+   "corps": "raie",
+   "teinte": "#ffb870",
+   "taille": 1.5,
+   "vie": 26,
+   "vitesse": 0.22,
+   "conduite": "volant",
+   "vu": "Une aile sans corps, tranchante sur les bords.",
+   "observe": "Il replie ses ailes juste avant la pluie de verre."
+  },
+  {
+   "id": "mastodonte",
+   "nom": "Mastodonte de Kepler",
+   "monde": "kepler_442b",
+   "corps": "brouteur",
+   "teinte": "#a08850",
+   "taille": 2.0,
+   "vie": 90,
+   "vitesse": 0.12,
+   "conduite": "troupeau",
+   "vu": "Six tonnes, six pattes, et le pas léger.",
+   "observe": "Le troupeau charge au bruit, jamais à la vue. Le plus vieux marche derrière."
+  },
+  {
+   "id": "tique_doree",
+   "nom": "Tique dorée",
+   "monde": "kepler_442b",
+   "corps": "cloporte",
+   "teinte": "#e8c050",
+   "taille": 0.5,
+   "vie": 8,
+   "vitesse": 0.18,
+   "conduite": "craintif",
+   "vu": "Elle voyage sur le dos des mastodontes.",
+   "observe": "Sa piqûre transmet la fièvre de Kepler. Vérifiez vos bottes."
+  },
+  {
+   "id": "tortue_de_scorie",
+   "nom": "Tortue de scorie",
+   "monde": "mercure",
+   "corps": "tortue",
+   "teinte": "#8a8078",
+   "taille": 1.2,
+   "vie": 40,
+   "vitesse": 0.06,
+   "conduite": "paisible",
+   "vu": "Elle porte son ombre avec elle.",
+   "observe": "Tenez-vous derrière elle le jour : elle avance d'un bloc toutes les dix secondes."
+  },
+  {
+   "id": "voilier_d_acide",
+   "nom": "Voilier d'acide",
+   "monde": "venus",
+   "corps": "raie",
+   "teinte": "#f0d060",
+   "taille": 1.2,
+   "vie": 18,
+   "vitesse": 0.2,
+   "conduite": "volant",
+   "vu": "Il ne se pose jamais.",
+   "observe": "Il vit entre les îles et le sol, à l'altitude exacte où l'on peut respirer sous masque."
+  },
+  {
+   "id": "sauteur_de_maree",
+   "nom": "Sauteur de marée",
+   "monde": "gliese_667_cc",
+   "corps": "coureur",
+   "teinte": "#e08898",
+   "taille": 0.9,
+   "vie": 12,
+   "vitesse": 0.28,
+   "conduite": "craintif",
+   "vu": "Il saute toujours au même moment que les autres.",
+   "observe": "Il attend la marée basse. S'il se couche, la gravité monte."
+  },
+  {
+   "id": "scarabee_dynamo",
+   "nom": "Scarabée-dynamo",
+   "monde": "tau_ceti_e",
+   "corps": "cloporte",
+   "teinte": "#f0b050",
+   "taille": 0.9,
+   "vie": 18,
+   "vitesse": 0.18,
+   "conduite": "etincelle",
+   "vu": "Sa carapace crépite.",
+   "observe": "Il se charge comme vous, et se vide sur le premier venu."
+  },
+  {
+   "id": "anticorps",
+   "nom": "Anticorps",
+   "monde": "tau_ceti_f",
+   "corps": "globule",
+   "teinte": "#fff0e0",
+   "taille": 0.9,
+   "vie": 14,
+   "vitesse": 0.26,
+   "conduite": "hostile",
+   "vu": "Une boule pâle hérissée de griffes, qui roule droit sur vous.",
+   "observe": "Il ne vit qu'une minute. Le sol les fabrique quand on le blesse."
+  },
+  {
+   "id": "cerf_volant",
+   "nom": "Cerf-volant des gorges",
+   "monde": "wolf_1061_c",
+   "corps": "raie",
+   "teinte": "#f0a878",
+   "taille": 0.9,
+   "vie": 12,
+   "vitesse": 0.24,
+   "conduite": "volant",
+   "vu": "Il ne bat jamais des ailes.",
+   "observe": "Quand il descend se coller à la roche, comptez jusqu'à quatre : la rafale arrive."
+  },
+  {
+   "id": "puce_tambour",
+   "nom": "Puce-tambour",
+   "monde": "gliese_1061_d",
+   "corps": "globule",
+   "teinte": "#e09070",
+   "taille": 0.7,
+   "vie": 10,
+   "vitesse": 0.24,
+   "conduite": "bondisseur",
+   "vu": "Une boule qui rebondit en rythme.",
+   "observe": "Elle retombe toujours sur une membrane. Suivez-la, elle connaît le chemin."
+  },
+  {
+   "id": "heron_bleu",
+   "nom": "Héron bleu",
+   "monde": "luyten_b",
+   "corps": "echassier",
+   "teinte": "#4a9ae0",
+   "taille": 1.3,
+   "vie": 22,
+   "vitesse": 0.18,
+   "conduite": "paisible",
+   "vu": "Trois pattes dans une eau qui tuerait n'importe qui.",
+   "observe": "Ses os sont en plomb. Il se tient là où la dose est la plus faible."
+  },
+  {
+   "id": "gardien_de_stele",
+   "nom": "Gardien de stèle",
+   "monde": "kepler_186_f",
+   "corps": "tortue",
+   "teinte": "#4a4a58",
+   "taille": 1.3,
+   "vie": 46,
+   "vitesse": 0.14,
+   "conduite": "gardien",
+   "vu": "Une pierre taillée qui se lève.",
+   "observe": "Il ne se réveille que si l'on se trompe, et se rendort dès qu'on s'éloigne."
+  },
+  {
+   "id": "glisseur_vert",
+   "nom": "Glisseur vert",
+   "monde": "kepler_62_e",
+   "corps": "poisson",
+   "teinte": "#80d870",
+   "taille": 1.0,
+   "vie": 14,
+   "vitesse": 0.5,
+   "conduite": "nageur",
+   "vu": "Il passe sous les tapis et les soulève.",
+   "observe": "Là où il fait surface, le tapis tiendra une seconde de plus."
+  },
+  {
+   "id": "papillon_d_hier",
+   "nom": "Papillon d'hier",
+   "monde": "kepler_62_f",
+   "corps": "guepe",
+   "teinte": "#d0b0ff",
+   "taille": 0.6,
+   "vie": 6,
+   "vitesse": 0.12,
+   "conduite": "flotteur",
+   "vu": "On le voit toujours deux fois.",
+   "observe": "Il vit à rebours : il finit chrysalide."
+  },
+  {
+   "id": "ouvriere",
+   "nom": "Ouvrière",
+   "monde": "kepler_1649_c",
+   "corps": "guepe",
+   "teinte": "#e8b830",
+   "taille": 0.9,
+   "vie": 12,
+   "vitesse": 0.3,
+   "conduite": "ruche",
+   "vu": "Six pattes, quatre ailes, une seule idée.",
+   "observe": "Elle ne pique que ceux qui sentent la peur, c'est-à-dire tout le monde sauf la famille."
+  },
+  {
+   "id": "nageur_des_dunes",
+   "nom": "Nageur des dunes",
+   "monde": "kepler_22_b",
+   "corps": "poisson",
+   "teinte": "#e0b070",
+   "taille": 1.6,
+   "vie": 30,
+   "vitesse": 0.4,
+   "conduite": "sable",
+   "vu": "Une nageoire coupe la dune, puis plus rien.",
+   "observe": "Il suit les vibrations. Sur une roche-île, il vous oublie."
+  },
+  {
+   "id": "belier_de_fer",
+   "nom": "Bélier de fer",
+   "monde": "kepler_452_b",
+   "corps": "brouteur",
+   "teinte": "#6a6a80",
+   "taille": 1.0,
+   "vie": 34,
+   "vitesse": 0.2,
+   "conduite": "troupeau",
+   "vu": "Ses cornes pointent toujours vers le nord, ou ce qu'il en reste.",
+   "observe": "Il lèche la magnétite. Ses os sont une boussole qui marche encore."
+  },
+  {
+   "id": "crabe_diamant",
+   "nom": "Crabe-diamant",
+   "monde": "cancri_55_e",
+   "corps": "cloporte",
+   "teinte": "#a0f0ff",
+   "taille": 1.0,
+   "vie": 40,
+   "vitesse": 0.12,
+   "conduite": "paisible",
+   "vu": "Il porte une fortune sur le dos.",
+   "observe": "Il se tient sous les pointes et attend l'éclair, comme vous."
+  },
+  {
+   "id": "larve_celeste",
+   "nom": "Larve céleste",
+   "monde": "wasp_12_b",
+   "corps": "meduse",
+   "teinte": "#ff8a70",
+   "taille": 1.2,
+   "vie": 14,
+   "vitesse": 0.05,
+   "conduite": "flotteur",
+   "vu": "Elle monte, lentement, vers l'étoile.",
+   "observe": "Elle naît au sol et meurt dans la lumière. L'arrachement est sa naissance."
+  },
+  {
+   "id": "ecouteur",
+   "nom": "Écouteur",
+   "monde": "gj_1214_b",
+   "corps": "traqueur",
+   "teinte": "#a0c0c0",
+   "taille": 1.0,
+   "vie": 28,
+   "vitesse": 0.26,
+   "conduite": "ecouteur",
+   "vu": "Pas d'yeux, deux oreilles immenses.",
+   "observe": "Il attaque ce qui court. Marchez, et il passe à côté de vous."
+  }
+ ]
+}

@@ -312,7 +312,8 @@
   "morphology": "Grains métalliques à six pointes qui s'assemblent en dentelle rouge.",
   "description": "Poussière de Rethium entrée dans le sang : elle bâtit, cellule après cellule. La seule maladie qui ne soit pas vivante.",
   "planets": [
-   "rethium"
+   "rethium",
+   "kepler_452_b"
   ],
   "bord": "",
   "wound": 0.15,
@@ -373,7 +374,9 @@
   "morphology": "Virions icosaédriques, inclusions dans les globules blancs.",
   "description": "Transmise par les morsures et griffures de la faune de Kepler-442b.",
   "planets": [
-   "kepler_442b"
+   "kepler_442b",
+   "kepler_62_e",
+   "kepler_1649_c"
   ],
   "bord": "",
   "wound": 0.25,
@@ -424,7 +427,9 @@
   "morphology": "Spores grises septées, filaments ramifiés.",
   "description": "Spores en suspension dans l'air de Trappist-1e : à ne respirer qu'avec un casque.",
   "planets": [
-   "trappist_1e"
+   "trappist_1e",
+   "cancri_55_e",
+   "gliese_1061_d"
   ],
   "bord": "",
   "wound": 0.05,
@@ -541,7 +546,8 @@
   "morphology": "Virions en bâtonnet courbe, alignés comme des écailles.",
   "description": "On se sent invincible, on court, on ne dort plus. Puis les muscles lâchent d'un coup. Proxima b.",
   "planets": [
-   "proxima_b"
+   "proxima_b",
+   "gliese_667_cc"
   ],
   "bord": "",
   "wound": 0.1,
@@ -586,7 +592,8 @@
   "morphology": "Bâtonnets qui luisent en bleu quand on éteint la lampe.",
   "description": "La peau s'allume. Joli, jusqu'à ce que tout ce qui chasse la nuit vous voie de loin. Ross 128 b.",
   "planets": [
-   "ross_128_b"
+   "ross_128_b",
+   "luyten_b"
   ],
   "bord": "",
   "wound": 0.12,
@@ -627,7 +634,8 @@
   "morphology": "Coussinets de filaments bruns, crampons en étoile.",
   "description": "S'accroche à la moindre égratignure et verdit la peau. Teegarden b.",
   "planets": [
-   "teegarden_b"
+   "teegarden_b",
+   "kepler_186_f"
   ],
   "bord": "",
   "wound": 0.2,
@@ -669,7 +677,11 @@
   "description": "Vit sur la ligne entre le jour et la nuit : frissons et brûlures se relaient toutes les heures.",
   "planets": [
    "gliese_581c",
-   "trappist_1b"
+   "trappist_1b",
+   "wolf_1061_c",
+   "tau_ceti_e",
+   "kepler_22_b",
+   "mercure"
   ],
   "bord": "",
   "wound": 0.12,
@@ -713,7 +725,8 @@
   "description": "On croit se noyer au sec. Les larves viennent des embruns de K2-18 b.",
   "planets": [
    "k2_18_b",
-   "lhs_1140_b"
+   "lhs_1140_b",
+   "gj_1214_b"
   ],
   "bord": "",
   "wound": 0.1,
@@ -765,7 +778,9 @@
   "description": "Silicates vivants des pluies de HD 188753 : les articulations crissent, puis se bloquent.",
   "planets": [
    "hd_188753_ab",
-   "trappist_1g"
+   "trappist_1g",
+   "kepler_62_f",
+   "venus"
   ],
   "bord": "",
   "wound": 0.15,
@@ -806,7 +821,9 @@
   "morphology": "Virions en forme de parapluie, posés sur la cornée.",
   "description": "La lumière rouge de l'étoile l'entretient ; les yeux se couvrent d'un voile sombre. TOI-700 d.",
   "planets": [
-   "toi_700_d"
+   "toi_700_d",
+   "tau_ceti_f",
+   "wasp_12_b"
   ],
   "bord": "",
   "wound": 0.08,

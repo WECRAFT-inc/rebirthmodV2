@@ -1,5 +1,5 @@
 {
-  "type": "rebirth:planet",
+  "type": "rebirth:planet_12700",
   "generator": {
     "type": "minecraft:noise",
     "settings": "rebirth:planet_trappist_1b",

@@ -32,7 +32,7 @@ import static fr.wecraft.rebirth.client.chip.ChipUi.*;
 public class ChipScreen extends GlassScreen {
     public enum App {
         HOME("Accueil", Icon.CHIP, 0), CALLS("Appels", Icon.PHONE, 0x3FBF77), MSG("Messages", Icon.MSG, 0x3E8EF0), CONTACTS("Contacts", Icon.USER, 0x8A97A6), GPS("GPS", Icon.PIN, 0xE0564E),
-        CHANNELS("Canaux", Icon.CHAT, 0x2FA7A0), ALERTS("Alertes", Icon.ALERT, 0xD9822B), FEED("Fil", Icon.FEED, 0x7A5CD0), PHOTO("Photo", Icon.PHOTO, 0x5A6672), GALLERY("Galerie", Icon.GALLERY, 0xC9568E),
+        CHANNELS("Canaux", Icon.CHAT, 0x2FA7A0), ALERTS("Alertes", Icon.ALERT, 0xD9822B), FEED("Fil", Icon.FEED, 0x7A5CD0), PHOTO("Photo", Icon.PHOTO, 0x5A6672), GALLERY("Galerie", Icon.GALLERY, 0xC9568E), BESTIARY("Bestiaire", Icon.PAW, 0x4E9A4A),
         BANK("Banque", Icon.BANK, 0x2E9E6B), STORE("Store", Icon.STORE, 0x3569C9), CALC("Calculette", Icon.CALC, 0x6E7B3A), CAMS("Caméras", Icon.CAM, 0x8A3A3A), SETTINGS("Réglages", Icon.GEAR, 0x4B5661);
         final String label; final Icon icon; final int color;
         App(String l, Icon i, int c) { label = l; icon = i; color = c; }
@@ -79,7 +79,7 @@ public class ChipScreen extends GlassScreen {
     /** Dit au serveur quelle appli est ouverte (il n'envoie que celle-là). */
     private void subscribe() {
         if (demo) return;
-        String k = switch (app) { case BANK -> "bank"; case STORE -> "store"; case MSG -> "msg"; case FEED -> "feed"; default -> ""; };
+        String k = switch (app) { case BANK -> "bank"; case STORE -> "store"; case MSG -> "msg"; case FEED -> "feed"; case BESTIARY -> "bestiaire"; default -> ""; };
         JsonObject a = act("app.open");
         a.addProperty("app", k); a.addProperty("with", app == App.MSG ? with : app == App.FEED ? seen : "");
         ClientChip.send(a);
@@ -119,6 +119,7 @@ public class ChipScreen extends GlassScreen {
                 case MSG -> messages(g, cx, cy, cw, ch, top);
                 case FEED -> feed(g, cx, cy, cw, ch, top);
                 case GALLERY -> gallery(g, cx, cy, cw, ch, top);
+                case BESTIARY -> bestiary(g, cx, cy, cw, ch, top, pt);
                 case BANK -> bank(g, cx, cy, cw, ch);
                 case STORE -> store(g, cx, cy, cw, ch, top);
                 case CALC -> calc(g, cx, cy, cw, ch);
@@ -1009,6 +1010,91 @@ public class ChipScreen extends GlassScreen {
         btn(g, bx, y + h - 32, bw, confirm.equals("rm") ? "Confirmer la suppression" : "Supprimer", RED, () -> { if (confirm.equals("rm")) { ChipPhotos.delete(f); photo = null; confirm = ""; } else confirm = "rm"; });
         btn(g, bx, y + h - 14, bw, "Retour à la galerie", MUTED, () -> photo = null);
     }
+
+    /* ============================================================ bestiaire */
+
+    private static int zooTab;
+    private static String zoo = "";
+    private static float zooYaw = 30;
+    private static long zooAt;
+
+    private static JsonObject seen(JsonObject d, String part, String id) { return ChipData.obj(ChipData.obj(d, part), id); }
+    private static String day(long t) { return new java.text.SimpleDateFormat("dd/MM", java.util.Locale.FRANCE).format(new java.util.Date(t)); }
+
+    /** Faune, flore et mondes connus de l'équipage. Une espèce inconnue n'est qu'une ombre : il faut la photographier. */
+    private void bestiary(GuiGraphics g, int x, int y, int w, int h, int top, float pt) {
+        JsonObject d = ClientChip.app("bestiaire"), sp = ChipData.obj(d, "especes"), mo = ChipData.obj(d, "mondes");
+        var E = fr.wecraft.rebirth.monde.Mondes.ESPECES; var M = fr.wecraft.rebirth.monde.Mondes.MONDES; var F = fr.wecraft.rebirth.monde.Mondes.FLORE;
+        int nf = 0, np = 0, nm = mo == null ? 0 : mo.size();
+        if (sp != null) for (String k : sp.keySet()) if (E.containsKey(k)) nf++; else if (F.containsKey(k)) np++;
+        String[] tabs = {"Faune " + nf + "/" + E.size(), "Flore " + np + "/" + F.size(), "Mondes " + nm + "/" + M.size()};
+        int tx = x + w; for (int i = 2; i >= 0; i--) { int tw = smallWidth(tabs[i]) + 16, k = i; tx -= tw + 4; boolean on = zooTab == i, hot = over(tx, top - 1, tw, 15); Gfx.roundRect(g, tx, top - 1, tw, 15, 7.5f, on ? al(CY, 0x60) : hot ? 0x40BFE4EC : 0x22BFE4EC, on ? al(CY, 0x38) : hot ? 0x30BFE4EC : 0x16BFE4EC); if (on) Gfx.roundStroke(g, tx, top - 1, tw, 15, 7.5f, hair(), CY); small(g, tabs[i], tx + 8, top + 4, on ? 0xFFFFFFFF : MUTED); hit(tx, top - 1, tw, 15, () -> { if (zooTab != k) { zooTab = k; zoo = ""; listTop("zoo"); } }); }
+        int lw = Math.min(176, w * 38 / 100), rx = x + lw + 14, rw = w - lw - 14;
+        List<String> ids = new ArrayList<>(zooTab == 0 ? E.keySet() : zooTab == 1 ? F.keySet() : M.keySet());
+        if (!ids.contains(zoo)) { zoo = ids.get(0); for (String i : ids) if (zooTab == 2 ? mo != null && mo.has(i) : sp != null && sp.has(i)) { zoo = i; break; } }
+        float yy = beginList(g, "zoo", x, y, lw, h); String avant = ""; int used = 0;
+        for (String id : ids) {
+            String monde = zooTab == 0 ? E.get(id).monde : zooTab == 1 ? F.get(id).id : ""; boolean su = zooTab == 2 ? mo != null && mo.has(id) : sp != null && sp.has(id);
+            if (!monde.equals(avant)) { avant = monde; int Y = Math.round(yy) + used; if (Y > y - 14 && Y < y + h) caps(g, M.get(monde).planete, x + 2, Y + 4, mo != null && mo.has(monde) ? CY : FAINT); used += 14; }
+            int Y = Math.round(yy) + used; used += 22; if (Y < y - 22 || Y > y + h) continue;
+            boolean sel = id.equals(zoo); row(g, x, Y, lw - 2, 20, sel ? CY : 0, sel || over(x, Y, lw - 2, 20));
+            Gfx.roundRect(g, x + 5, Y + 4, 12, 12, 3, su ? 0xFF000000 | zooColor(id) : 0x40BFE4EC, su ? Gfx.mix(0xFF000000 | zooColor(id), 0xFF05080A, 0.45f) : 0x20BFE4EC);
+            if (!su) small(g, "?", x + 9, Y + 7, FAINT);
+            small(g, trimSmall(su ? zooName(id) : zooTab == 2 ? M.get(id).planete : "Inconnue", lw - 30), x + 23, Y + 7, su ? TXT : FAINT);
+            hit(x, Y, lw - 2, 20, () -> { zoo = id; zooAt = System.currentTimeMillis(); });
+        }
+        endList(g, used);
+        zooSheet(g, rx, y, rw, h, d, pt);
+    }
+    private static int zooColor(String id) {
+        var e = fr.wecraft.rebirth.monde.Mondes.ESPECES.get(id); if (e != null) return e.couleur();
+        var m = fr.wecraft.rebirth.monde.Mondes.FLORE.get(id); if (m != null) for (var b : m.blocs) if (b.id.equals(id)) return Integer.parseInt(b.c2.substring(1), 16);
+        m = fr.wecraft.rebirth.monde.Mondes.MONDES.get(id); return m == null ? 0x889099 : Integer.parseInt(m.blocs.get(0).c2.substring(1), 16);
+    }
+    private static String zooName(String id) { var m = fr.wecraft.rebirth.monde.Mondes.MONDES.get(id); return m != null && zooTab == 2 ? m.planete : fr.wecraft.rebirth.monde.Bestiaire.nom(id); }
+
+    private void zooSheet(GuiGraphics g, int x, int y, int w, int h, JsonObject d, float pt) {
+        var e = zooTab == 0 ? fr.wecraft.rebirth.monde.Mondes.ESPECES.get(zoo) : null; var m = zooTab == 2 ? fr.wecraft.rebirth.monde.Mondes.MONDES.get(zoo) : zooTab == 1 ? fr.wecraft.rebirth.monde.Mondes.FLORE.get(zoo) : fr.wecraft.rebirth.monde.Mondes.MONDES.get(e.monde);
+        JsonObject o = seen(d, zooTab == 2 ? "mondes" : "especes", zoo); boolean su = o != null; int n = su && o.has("c") ? o.get("c").getAsInt() : 0;
+        if (zooTab == 2) {
+            caps(g, m.planete, x, y + 2, CY); bold(g, su ? m.titre : "Monde inconnu", x, y + 12, 1.9f, 0xFFFFFFFF); int yy = y + 36;
+            if (!su) { para(g, "Personne n'y a encore posé le pied. Sa fiche s'ouvre au premier pas.", x, yy, w, MUTED); return; }
+            small(g, "Premier pas : " + str(o, "by") + ", le " + day(lng(o, "t")), x, yy, FAINT); yy += 14;
+            yy = para(g, m.texte, x, yy, w, TXT) + 5; caps(g, "Ce qui tue", x, yy, RED); yy = para(g, m.danger, x, yy + 10, w, MUTED) + 5; caps(g, "Pour y vivre", x, yy, GREEN); yy = para(g, m.conseil, x, yy + 10, w, TXT) + 5;
+            caps(g, "Sols et plantes", x, yy, CY); yy += 11; int X = x; for (var b : m.blocs) { var st = new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.monde.Mondes.bloc(b.id)); slot(g, st, X, yy); X += 26; if (X > x + w - 24) break; }
+            return;
+        }
+        // photo ou maquette
+        int ph0 = Math.min(h * 56 / 100, w * 9 / 16), pw0 = ph0 * 16 / 9, ix = x + w - pw0; boolean photo = su && o.has("p") && !over(ix, y, pw0, ph0);
+        Gfx.roundRect(g, ix, y, pw0, ph0, 6, 0xD0060B0F, 0xD00C171D);
+        if (photo) ChipPhotos.drawShared(g, str(o, "p"), ix, y, pw0, ph0);
+        else if (e != null) model3d(g, e, ix, y, pw0, ph0, su, pt);
+        else { g.pose().pushPose(); g.pose().translate(ix + pw0 / 2f, y + ph0 / 2f, 0); g.pose().scale(3.4f, 3.4f, 1); if (su) g.renderItem(new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.monde.Mondes.bloc(zoo)), -8, -8); g.pose().popPose(); if (!su) bold(g, "?", ix + pw0 / 2f - 4, y + ph0 / 2f - 9, 2.2f, FAINT); }
+        Gfx.roundStroke(g, ix, y, pw0, ph0, 6, hair(), 0x60BFE4EC);
+        int lw = pw0 >= w - 70 ? 0 : w - pw0 - 10, yy = lw == 0 ? y + ph0 + 6 : y + 1, tw = lw == 0 ? w : lw;
+        caps(g, m.planete, x, yy, CY); yy += 10;
+        for (var q : wrap(su ? zooName(zoo) : e != null ? "Espèce inconnue" : "Inconnue", Math.round(tw / 1.25f))) { StringBuilder b = new StringBuilder(); q.accept((i, s, c) -> { b.appendCodePoint(c); return true; }); bold(g, b.toString(), x, yy, 1.25f, 0xFFFFFFFF); yy += 13; }
+        if (su) { small(g, trimSmall("Par " + str(o, "by"), tw), x, yy + 2, MUTED); small(g, "le " + day(lng(o, "t")) + " · " + n + " observation" + (n > 1 ? "s" : ""), x, yy + 12, FAINT); }
+        int y2 = Math.max(y + ph0 + 8, yy + (lw == 0 ? 26 : 0));
+        if (!su) { para(g, e != null ? "Une silhouette, rien de plus. Photographiez-la avec l'appareil de la puce : la première observation est payée." : "À photographier de près, sur " + m.planete + ".", x, y2, w, MUTED); return; }
+        if (e == null) { fr.wecraft.rebirth.monde.Mondes.Bloc b = null; for (var q : m.blocs) if (q.id.equals(zoo)) b = q; para(g, b == null || b.x.isEmpty() ? "Pousse sur " + m.planete + ", nulle part ailleurs." : m.conseil, x, y2, w, TXT); return; }
+        y2 = para(g, e.vu, x, y2, w, TXT) + 5;
+        if (n >= 2) para(g, e.observe, x, y2, w, 0xFFD6E4E9); else small(g, "Une seconde photo complétera la fiche.", x, y2, AMB);
+    }
+    private int para(GuiGraphics g, String s, int x, int y, int w, int col) { for (net.minecraft.util.FormattedCharSequence q : wrap(s, w)) { g.drawString(font, q, x, y, col, false); y += 10; } return y; }
+
+    /** Maquette tournante de l'espèce ; une ombre tant qu'elle n'a pas été vue. */
+    private void model3d(GuiGraphics g, fr.wecraft.rebirth.monde.Mondes.Espece e, int x, int y, int w, int h, boolean su, float pt) {
+        var mesh = fr.wecraft.rebirth.client.giant.GiantMesh.get("bete_" + e.id); if (mesh == null) return;
+        zooYaw += 0.35f; float t = (System.currentTimeMillis() % 1_000_000) / 50f; g.flush(); g.enableScissor(x + 1, y + 1, x + w - 1, y + h - 1);
+        float haut = switch (e.corps) { case "echassier" -> 38; case "coureur" -> 25; case "meduse" -> 22; case "brouteur", "traqueur" -> 24; case "raie", "poisson" -> 12; default -> 18; }, large = switch (e.corps) { case "raie" -> 44; case "cloporte", "brouteur", "traqueur", "poisson" -> 36; default -> 28; };
+        float k = Math.min(h * 0.80f / haut, w * 0.82f / large); var ps = g.pose(); ps.pushPose(); ps.translate(x + w / 2f, y + h / 2f + haut * k * 0.42f, 150); ps.scale(k, -k, k);
+        ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(14)); ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(zooYaw)); com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory(); com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
+        fr.wecraft.rebirth.client.monde.BeteRenderer.draw(mesh, ps, g.bufferSource(), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, su ? 0xFFFFFF : 0x0E1A20, t, t * 0.22f, 0.7f, t * 0.16f, 0, 0, 0, e.corps.equals("raie") ? 0.55f : 1);
+        g.flush(); com.mojang.blaze3d.platform.Lighting.setupFor3DItems(); ps.popPose(); g.disableScissor();
+    }
+
+    public static void testZoo(int tab, String id) { zooTab = tab; zoo = id; }
 
     /* ============================================================ banque */
 

@@ -1,6 +1,29 @@
 {
   "replace": false,
   "values": [
-    "rebirth:biowaste"
+    "rebirth:biowaste",
+    "rebirth:poussiere_rouge",
+    "rebirth:terre_d_aube",
+    "rebirth:terreau_noir",
+    "rebirth:mycelium_roux",
+    "rebirth:cendre_tiede",
+    "rebirth:neige_bleue",
+    "rebirth:vase_nacree",
+    "rebirth:humus_pourpre",
+    "rebirth:terre_de_kepler",
+    "rebirth:regolithe_gris",
+    "rebirth:neige_de_plomb",
+    "rebirth:gres_leger",
+    "rebirth:sable_statique",
+    "rebirth:sable_poli",
+    "rebirth:vase_bleue",
+    "rebirth:humus_gris",
+    "rebirth:tourbe_salee",
+    "rebirth:sable_d_horloge",
+    "rebirth:sable_fluide",
+    "rebirth:gres_de_rive",
+    "rebirth:terre_ferreuse",
+    "rebirth:suie_tassee",
+    "rebirth:galet_noir"
   ]
 }

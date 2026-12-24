@@ -105,7 +105,7 @@ public final class ChipUi {
         Gfx.roundRect(g, x - 1, y - 1, 4, 4, 2, color, color);
     }
 
-    public enum Icon { PHONE, PIN, CHAT, ALERT, USER, CHIP, CLOCK, CAM, MSG, FEED, PHOTO, GALLERY, MUSIC, BANK, CALC, GEAR, STORE, HEART, HEART_ON, PLAY, PAUSE, BACK, BELL, PLUS, TRASH, GROUP, SAVE, SAVE_ON, SOUND, MUTE, TICKET, SHIELD, DRONE, PARCEL, CHECK }
+    public enum Icon { PHONE, PIN, CHAT, ALERT, USER, CHIP, CLOCK, CAM, MSG, FEED, PHOTO, GALLERY, MUSIC, BANK, CALC, GEAR, STORE, HEART, HEART_ON, PLAY, PAUSE, BACK, BELL, PLUS, TRASH, GROUP, SAVE, SAVE_ON, SOUND, MUTE, TICKET, SHIELD, DRONE, PARCEL, CHECK, PAW }
 
     public static void icon(GuiGraphics g, Icon i, int x, int y, int color) { icon(g, i, x - 1f, y - 1f, 10, color); }
     public static void icon(GuiGraphics g, Icon i, float x, float y, float size, int color) { ChipIcons.draw(g, i, x, y, size, color); }

@@ -77,8 +77,8 @@ public final class SocialData extends SavedData {
         String id = nextId("P");
         photos.put(id, new Photo(scope, jpeg));
         var it = photos.values().iterator();
-        int over = photos.size() - faces().size() - PHOTOS;
-        while (over > 0 && it.hasNext()) if (!it.next().scope().equals("face")) { it.remove(); over--; }
+        int over = (int) photos.values().stream().filter(x -> !x.scope().equals("face") && !x.scope().equals("espece")).count() - PHOTOS;
+        while (over > 0 && it.hasNext()) { String k = it.next().scope(); if (!k.equals("face") && !k.equals("espece")) { it.remove(); over--; } }
         setDirty();
         return id;
     }

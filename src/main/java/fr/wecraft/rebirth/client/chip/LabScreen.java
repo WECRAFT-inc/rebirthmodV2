@@ -338,7 +338,7 @@ public final class LabScreen extends GlassScreen {
                 Gfx.roundRect(g, X + 4, Y + 4, 6, 6, 3, AG[i], AG[i]);
                 small(g, trimSmall(MedBase.AGENTS[i], aw - 24), X + 14, Y + 4, used ? FAINT : TXT);
                 if (lead == i) icon(g, Icon.CHECK, X + aw - 11, Y + 3, 8, used ? FAINT : 0xFFFFFFFF);
-                if (over(X, Y, aw, 14)) hint = lead == i ? MedBase.AGENTS[i] + " agit sur tous les " + plural(fam(t)) + " : il est forcément dans la formule." : MedBase.AGENTS[i] + " : essayez-le, le journal dira s'il fait partie de la formule.";
+                if (over(X, Y, aw, 14)) hint = lead == i ? MedBase.AGENTS[i] + " agit sur toute cette famille : il est forcément dans la formule." : MedBase.AGENTS[i] + " : essayez-le, le journal dira s'il fait partie de la formule.";
                 if (!used && !busy) hit(X, Y, aw, 14, () -> { for (int q = 0; q < 3; q++) if (pick[q] < 0) { pick[q] = k; break; } });
             }
             yy += 3 * rh + 4;
@@ -350,7 +350,7 @@ public final class LabScreen extends GlassScreen {
                 JsonObject a = act("try"); a.addProperty("a", pick[0]); a.addProperty("b", pick[1]); a.addProperty("c", pick[2]); send(a);
             });
         } else for (FormattedCharSequence q : wrap("Passez au synthétiseur pour produire traitements et vaccins.", lw)) { g.drawString(font, q, x, yy, MUTED, false); yy += 11; }
-        if (t != null) tries(g, x + lw + 12, y + top + (tight ? 16 : 8), w - lw - 12, h - top - (tight ? 16 : 8), t);
+        if (t != null) tries(g, x + lw + 12, y + top + (tight ? 21 : 8), w - lw - 12, h - top - (tight ? 21 : 8), t);
     }
 
     /** Journal des essais, partagé par tout le labo : pastille pleine, bonne place ; anneau, à déplacer ; point gris, sans effet. */

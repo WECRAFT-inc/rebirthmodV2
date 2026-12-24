@@ -54,14 +54,15 @@ def atm_color(style):
             "gas_purple": "#d8c0ff", "gas_blue": "#a8c8ff"}.get(style, "#c8ccd8")
 
 def fmt(v, d=2):
-    return f"{v:.{d}f}".rstrip("0").rstrip(".").replace(".", ",")
+    s = f"{v:.{d}f}"
+    return (s.rstrip("0").rstrip(".") if "." in s else s).replace(".", ",")
 
 def build():
     base = {"version": 1, "source": "Valeurs publiées arrondies (NASA Exoplanet Archive et littérature, état des connaissances mi-2026). "
             "Les caractéristiques de jeu des fiches détaillées sont des hypothèses cohérentes, signalées comme telles.",
             "echelle": {"ua_blocs": AU, "croisiere_blocs_s": CRUISE, "loi_distance": "a_jeu = a^0,6 UA", "periode_terre_h": 48},
             "systemes": []}
-    cat = {"version": 4, "jump": {"maxLy": 2000, "fuelPerLy": 0.15, "baseSeconds": 300, "secondsPerLy": 3, "maxSeconds": 3600},
+    cat = {"version": 5, "jump": {"maxLy": 2000, "fuelPerLy": 0.15, "baseSeconds": 300, "secondsPerLy": 3, "maxSeconds": 3600},
            "ship": {"x": ANCHOR[0], "y": ANCHOR[1], "z": ANCHOR[2], "cruise": CRUISE}, "start": "sol", "systems": []}
     total = detailed = 0
     for (sid, sname, spec, teff, rs, ms, ra, dec, dist, snote), planets in SYSTEMES:
@@ -101,18 +102,18 @@ def build():
             p["pos"] = [round(star_pos[0] + ag * math.cos(math.radians(phase)), 1), star_pos[1], round(star_pos[2] + ag * math.sin(math.radians(phase)), 1)]
             if d:
                 detailed += 1
-                entry.update({"fiche": {k2: v for k2, v in d.items() if k2 not in ("dimension", "style", "couleur")}})
+                entry.update({"fiche": {k2: v for k2, v in d.items() if k2 not in ("dimension", "style", "couleur", "monde", "loi")}})
                 style = d["style"]
                 p.update({"style": style, "atmosphere": d["couleur"], "dimension": d["dimension"] if d["dimension"] != "rebirth:rethium" else "rebirth:" + pid, "rethium": False,
                           "env": {"g": d["g"], "t": d["t"], "atm": d["atm"]}})
                 atm_total = sum(d["atm"].values())
-                info = [{"k": "Particularité", "v": d["particularites"][0], "show": True},
+                info = [{"k": d.get("monde", "Particularité"), "v": d["particularites"][0], "show": True},
                         {"k": "Gravité", "v": fmt(d["g"], 2) + " g", "show": True},
                         {"k": "Température", "v": "≈ " + fmt(d["t"], 0) + " °C", "show": True},
                         {"k": "Atmosphère", "v": f"{fmt(atm_total, 1)} kPa · " + ", ".join(k3 for k3 in d["atm"]), "show": True},
                         {"k": "Respirable", "v": d["respirable"], "show": True},
                         {"k": "Zone habitable", "v": d["zone_habitable"], "show": True},
-                        {"k": "Dangers", "v": " ; ".join(d["catastrophes"]), "show": True}] + info
+                        {"k": "Dangers", "v": " ; ".join(d["catastrophes"]), "show": True}] + ([{"k": "Conseil", "v": d["conseil"], "show": True}, {"k": "À rapporter", "v": ", ".join(d["ressources"]), "show": True}] if d.get("conseil") else []) + info
                 if d.get("lore"): info.insert(0, {"k": "Meridian", "v": d["lore"], "show": True})
             else:
                 p.update({"style": style, "atmosphere": atm_color(style), "dimension": "rebirth:rethium", "rethium": True})
