@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "rebirth:block/gas_pipe"
-  }
-}
+{"parent": "rebirth:block/gas_pipe_item"}

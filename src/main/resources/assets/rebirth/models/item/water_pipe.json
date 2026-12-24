@@ -1,3 +1,1 @@
-{
-  "parent": "rebirth:block/water_pipe_core"
-}
+{"parent": "rebirth:block/water_pipe_item"}

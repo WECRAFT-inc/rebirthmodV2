@@ -1,6 +1,118 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "rebirth:item/hazmat_suit"
+ "loader": "neoforge:obj",
+ "model": "rebirth:models/block/kit/hazmat_suit.obj",
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rebirth:block/kit_particle"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    212,
+    0
+   ],
+   "translation": [
+    -0.67,
+    0.848,
+    0.0
+   ],
+   "scale": [
+    1.131,
+    1.131,
+    1.131
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.085,
+    0.0
+   ],
+   "scale": [
+    0.846,
+    0.846,
+    0.846
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.456,
+    0.456,
+    0.456
+   ]
+  },
+  "thirdperson_righthand": {
+   "translation": [
+    0,
+    2.8,
+    0.6
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "thirdperson_lefthand": {
+   "translation": [
+    0,
+    2.8,
+    0.6
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    6,
+    196,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.618,
+    0.618,
+    0.618
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    6,
+    196,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.618,
+    0.618,
+    0.618
+   ]
   }
+ }
 }

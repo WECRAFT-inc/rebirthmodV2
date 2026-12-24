@@ -39,3 +39,4 @@ run/
 repo/
 !**/src/**/repo/
 meridian/dist/org/
+__pycache__/

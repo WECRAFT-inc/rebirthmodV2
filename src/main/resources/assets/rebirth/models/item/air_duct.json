@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "rebirth:block/air_duct"
-  }
-}
+{"parent": "rebirth:block/air_duct_item"}

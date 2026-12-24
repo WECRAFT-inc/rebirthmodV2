@@ -1,0 +1,350 @@
+# ================================================================ 2. gravité centrale (5 × 5 × 5)
+@reg
+def gravity_core():
+    m = Model("gravity_core"); Z = -32
+    with m.at(0, 0, Z):
+        m.lathe([(38, 0), (39.5, 1.2), (39.5, 3.6), (37.5, 5)], ["dark", "char", "iron"], 12, (None, "char")); m.lathe([(30, 5), (30, 6.6), (28, 8.2)], ["steel", "white"], 24, (None, "dark"))
+        m.lathe([(24, 8.2), (24, 8.9)], "led_violet", 24, glow=1); m.lathe([(22.6, 8.2), (21, 10.4), (13, 11.6)], ["iron", "ribs_d"], 24, (None, "char"))
+        # émetteur du bas : lentille à gradins, spires
+        m.lathe([(11.5, 11.6), (11.5, 14), (9, 15.4), (9, 17), (6, 18)], ["coil_v", "steel", "char", "violet"], 16, (None, "plasma_violet")); m.radial(12, lambda i: m.cbox((-1.1, 10.6, 13.5), (1.1, 13.8, 21), "steel" if i % 3 else "violet", .5, .5))
+        # quatre pylônes en griffe, à segments
+        def claw(i):
+            P = m.path([(0, 5, 35), (0, 22, 37), (0, 44, 35.5), (0, 62, 28), (0, 70, 18)], 6.2)
+            for a, b, q in zip(P, P[1:], range(99)):
+                a, b = np.array(a), np.array(b); w = 5.2 - q * .32; d = b - a; L = np.linalg.norm(d); ang = math.degrees(math.atan2(d[2], d[1])); c = (a + b) / 2
+                with m.at(*c, rx=ang): m.cbox((-w, -L / 2 + .25, -w * .8), (w, L / 2 - .25, w * .8), "white_p" if q % 2 == 0 else "char_p", 1.4, .8, .8); m.box((-w - .3, -1, -1.4), (w + .3, 1, 1.4), "iron"); m.box((-1, -L / 2 + 1.2, -w * .8 - .35), (1, L / 2 - 1.2, -w * .8 - .1), "led_violet", glow=True, faces=("north",))
+            m.cbox((-7, 3, 29), (7, 9, 39), "iron", 1.6, 1.2); m.box((-4, 5.6, 39), (4, 6.6, 39.2), "led_amber", glow=True, faces=("south",)); m.hose([(5.6, 8, 36), (8.4, 20, 39), (7.4, 34, 38.6), (4.6, 44, 37)], 1.2)
+            m.cable([(-5.6, 7, 36), (-8, 18, 38.5), (-6, 30, 38.6), (-4.4, 40, 37)], .5, "amber")
+        m.radial(4, claw, .5)
+        # émetteur du haut suspendu aux griffes
+        with m.at(0, 80, 0, rx=180): m.lathe([(8, 0), (15.5, 1.2), (19.4, 4), (19.4, 9), (14, 12), (11.5, 13)], ["char", "white_p", "steel", "char", "iron"], 24, ("flange", None)); m.lathe([(18, 9.6), (18.2, 10.3)], "led_violet", 24, glow=1); m.lathe([(11.5, 13), (11.5, 15.4), (9, 16.8), (9, 18.4), (6, 19.4)], ["coil_v", "steel", "char", "violet"], 16, (None, "plasma_violet"))
+        # masse suspendue : sphère noire, halo, disque
+        with m.group("mass", (0, 40, 0), "y", 1.2, bob=1.2):
+            m.ball(0, 40, 0, 9.4, "black", 18, 10); m.torus(0, 40, 0, 14.6, .55, "led_violet", n=36, m=6, glow=1)
+            for r0, r1, al in ((10.4, 13, .85), (13, 16, .55), (16, 19.5, .28)):
+                a = [m.ring_pts(r, 40, 36) for r in (r0, r1)]
+                for i in range(36): j = (i + 1) % 36; m.face((a[1][i], a[1][j], a[0][j], a[0][i]), "plasma_violet", 1, al, u0=i * 9); m.face((a[0][i], a[0][j], a[1][j], a[1][i]), "plasma_violet", 1, al, u0=i * 9)
+        with m.group("beam", (0, 40, 0), "y", 6, pulse=.12): m.lathe([(2.2, 18), (.9, 30.8)], "plasma_magenta", 8, glow=1, alpha=.6); m.lathe([(.9, 49.2), (2.2, 61)], "plasma_magenta", 8, glow=1, alpha=.6)
+        # trois anneaux de cardan
+        for n, rr, ax, sp, mt, ac in (("g1", 27.5, "x", 1.6, "steel", "violet"), ("g2", 23.6, "z", -2.1, "char", "amber"), ("g3", 20.2, "x", 2.7, "white", "cyan")):
+            with m.group(n, (0, 40, 0), ax, sp):
+                with m.at(0, 40, 0, rx=90 if ax == "x" else 0, rz=0 if ax == "x" else 90):
+                    m.tube(0, 0, 0, rr, rr - 1.9, 3, mt, "y", 32); m.radial(8, lambda i: (m.cbox((-2.2, -2, rr - 2.4), (2.2, 2, rr + .8), "iron" if i % 2 else ac, .5, .5), m.box((-1, -.5, rr + .8), (1, .5, rr + .95), "led_violet", glow=True, faces=("south",))))
+    plate(m, 0, 12.6, 5.4, "n_grav", 34, lamp=True); m.cbox((-17, 3, 1.4), (17, 9.6, 4.8), "char_p", 1); m.box((-14, 5, 4.8), (14, 5.7, 5), "led_violet", glow=True, faces=("south",))
+    console(m, 28, 1.8, "s_grav", 13, "violet", -28, 3.6, 16); console(m, -28, 1.8, "s_grav", 13, "violet", 28, 3.6, 16)
+    return m
+
+# ================================================================ 3. moteur de saut (7 × 7 × 12)
+@reg
+def jump_drive():
+    m = Model("jump_drive"); Y = 60
+    m.cbox((-54, 0, -183), (54, 3, 7), "dark", 5); m.cbox((-52, 3, -181), (52, 5.4, 5), "char_p", 5, 1); m.box((-46, 5.4, -176), (46, 5.6, 1), "tread", faces=("up",))
+    for q in (-1, 1): m.box((q * 53.6, .8, -176), (q * 54.1, 2.4, 0), "hazard"); m.box((q * 47, 5.4, -174), (q * 45.6, 5.9, -2), "led_cyan", glow=True)
+    # cinq tranches du tonneau : couronnes de douze modules, espacées
+    zs = (-20, -54, -88, -122, -156)
+    with m.at(0, Y, 0):
+        for si, z in enumerate(zs):
+            big = si in (0, 2, 4); Rr = 46 if big else 40
+            m.tube(0, 0, z, Rr - 9, 21, 24 if big else 20, "char_p", "z", 24, inner="coil_b"); m.tube(0, 0, z, 22.5, 19.5, 27, "steel", "z", 24, inner="iron")
+            def mod(i):
+                w = Rr * .235; L = 12 if big else 9
+                with m.at(0, 0, z):
+                    m.cbox((-w, Rr - 10, -L), (w, Rr - 1.4, L), "white_p" if (i + si) % 3 else "pearl_p", 1.6, axis="z"); m.cbox((-w * .62, Rr - 1.8, -L + 2), (w * .62, Rr + 1.6, L - 2), "char" if (i + si) % 4 else "blue", 1, 1)
+                    m.box((-w * .4, Rr + 1.6, -L + 4), (w * .4, Rr + 1.75, L - 4), "ribs", faces=("up",)); m.box((-w * .8, Rr - 4, L), (w * .8, Rr - 3.2, L + .15), "led_cyan" if i % 2 else "led_violet", glow=True, faces=("south",)); m.box((-.9, Rr - 13, -L - .4), (.9, Rr - 5, L + .4), "copper")
+            for i in range(12):
+                with m.at(rz=i * 30 + 15): mod(i)
+            for zz in (-13.4, 13.4):
+                m.tube(0, 0, z + zz, Rr - 8, 23, 1.8, "iron", "z", 24)
+                for i in range(12):
+                    with m.at(rz=i * 30): m.c(0, 31, z + zz * 1.1, 1.8, 13, 1.2, "steel"); m.led(0, 25.4, z + zz * 1.14, "violet", 1.4, 1.4, .4)
+            # berceau
+            for q in (-1, 1): m.cbox((q * 26 - 6, -Y + 5, z - 9), (q * 26 + 6, -36, z + 9), "iron", 2); m.cbox((q * 24 - 4, -38, z - 7), (q * 24 + 4, -30, z + 7), "amber" if big else "char", 1.4); m.cbox((q * 28 - 9, -Y + 5, z - 11), (q * 28 + 9, -Y + 8, z + 11), "char", 2, 1)
+        # intervalles : faisceaux de bobines et de tuyaux entre les tranches
+        for a, b in zip(zs, zs[1:]):
+            zc = (a + b) / 2
+            for i in range(16):
+                with m.at(rz=i * 22.5): m.cyl(0, 29, zc, 1.7, abs(a - b) - 20, "copper" if i % 4 else "blue", "z", 8)
+            m.lathe_z = None
+            with m.at(0, 0, zc, rx=90): m.lathe([(24.2, -6), (25.4, -3), (25.4, 3), (24.2, 6)], "coil_v", 24)
+        # âme : tunnel de lumière
+        with m.group("core", (0, 0, -88), "z", 1.5): m.cyl(0, 0, -88, 11.5, 176, "plasma_blue", "z", 16, glow=1)
+        with m.group("halo", (0, 0, -88), "z", -2.6): m.cyl(0, 0, -88, 15.4, 174, "plasma_violet", "z", 16, glow=1, alpha=.34)
+        # bouche avant : iris à lames et couronne tournante
+        m.tube(0, 0, 0, 37, 24, 7, "char_p", "z", 24, inner="iron"); m.tube(0, 0, 4.4, 35, 27, 2.4, "steel", "z", 24); m.bolts(0, 0, 5.6, 31, 24, "z", 1.4)
+        with m.group("iris", (0, 0, 0), "z", 1):
+            for i in range(10):
+                with m.at(0, 0, 2, rz=i * 36): m.face(((-3, 12.5, 1), (8, 13.5, 1), (9, 26, 1), (-6, 26, 1)), "steel_p"); m.face(((8, 13.5, -.2), (-3, 12.5, -.2), (-6, 26, -.2), (9, 26, -.2)), "steel_p"); m.box((-2, 21, 1), (4, 22, 1.4), "led_cyan", glow=True)
+        m.tube(0, 0, 3.4, 13.4, 12, 2, "led_blue", "z", 24, glow=1)
+        # queue : cloche et gerbe de tuyaux
+        with m.at(0, 0, -170, rx=-90): m.lathe([(34, 0), (32, 5), (22, 9), (18, 13)], ["char_p", "steel", "iron"], 24, (None, "port"))
+        for i in range(6):
+            with m.at(rz=i * 60 + 30): m.hose([(0, 16, -180), (0, 28, -182), (0, 37, -176), (0, 39, -168)], 2.4, "hose_s" if i % 2 else "rubber", 1.4)
+    # flancs : bancs de condensateurs, passerelle, pupitres
+    for q in (-1, 1):
+        for j in range(8):
+            z = -26 - j * 19
+            m.cyl(q * 46.5, 9, z, 4.4, 7, "iron", n=12); m.cyl(q * 46.5, 17, z, 3.9, 10, "violet" if j % 2 else "blue", n=12); m.dome(q * 46.5, 22, z, 3.9, "steel", n=12, steps=3, squash=.7, cap="char"); m.led(q * 46.5, 15.4, z + 4, "cyan", 1.2, 3, .3)
+            m.cable([(q * 46.5, 25, z), (q * 44, 30, z + 3), (q * 38, 30, z + 1)], .55, ("red", "amber", "cyan", "green")[j % 4])
+        m.pipe([(q * 40, 8, -8), (q * 40, 8, -172)], 1.6, "white", 3, 8); m.pipe([(q * 36.6, 7.4, -8), (q * 36.6, 7.4, -172)], 1.1, "copper", 3, 8)
+    for q in (-1, 1): m.cbox((q * 34 - 2.4, 5, 0), (q * 34 + 2.4, 22, 5), "char_p", .8)
+    plate(m, 0, 17.6, 4.2, "n_jump", 58); m.box((-32, 13.2, 1), (32, 14.2, 3.4), "iron"); m.cbox((-20, 5, -2), (20, 11, 3), "char_p", 1.4, 1); m.box((-17, 7.6, 3), (17, 8.4, 3.15), "led_blue", glow=True, faces=("south",))
+    console(m, -45, 0, "s_jump", 14, "blue", 18, 5.4, 16); console(m, 45, 0, "s_jump2", 14, "violet", -18, 5.4, 16)
+    return m
+
+# ================================================================ 4. condenseur de matière noire (5 × 4 × 7)
+@reg
+def antimatter_synth():
+    m = Model("antimatter_synth"); Z = -44
+    m.cbox((-38, 0, -103), (38, 2.6, 7), "dark", 5); m.cbox((-36.4, 2.6, -101), (36.4, 4.6, 5), "char_p", 5, .8); m.box((-30, 4.6, -96), (30, 4.75, 0), "tread", faces=("up",))
+    with m.at(0, 30, Z):
+        # chambre : sphère de tôle rivetée, ceinture, grand hublot
+        m.lathe([(19 * math.cos(t), 19 * math.sin(t)) for t in [math.pi * i / 10 - math.pi / 2 for i in range(11)]], "steel_p", 20); m.lathe([(19.6, -3), (20.6, -1.6), (20.6, 1.6), (19.6, 3)], "violet", 20); m.bolts(0, 0, 0, 20.8, 20, "y", 1)
+        m.tube(0, 3, 19.4, 9.6, 6.6, 6, "char", "z", 16, inner="iron"); m.tube(0, 3, 22.6, 8.8, 6.8, 1, "steel", "z", 16); m.bolts(0, 3, 23.2, 7.8, 12, "z", .8)
+        with m.group("eye", (0, 3, 20.6), "z", 3): m.cyl(0, 3, 20.6, 6.7, 1, "plasma_violet", "z", 16, glow=1); m.radial(1, lambda i: None)
+        with m.group("knot", (0, 3, 21.6), "z", -5, pulse=.14): m.cyl(0, 3, 21.4, 2.4, 1, "led_white", "z", 10, glow=1); [m.c(0, 3, 21.4, 11, .5, .3, "led_magenta", glow=True, tint=None)]
+        # douze collimateurs radiaux
+        for i in range(10):
+            a = 36 * i
+            if i in (0,): continue
+            with m.at(ry=a):
+                m.cbox((-3, -4, 18), (3, 4, 25), "char", 1, axis="z"); m.cyl(0, 0, 27.4, 2.8, 6, "violet", "z", 10); m.cyl(0, 0, 30.8, 3.3, 1.6, "steel", "z", 10, cap="port"); m.cbox((-2, -26, 23), (2, -3, 27), "iron", .6); m.led(0, 4.4, 22, "violet", 2, .4, 4)
+        # tête cryogénique et gros flexibles vers les canons
+        m.lathe([(11, 16), (12.4, 18), (12.4, 21), (8, 23.6)], ["iron", "white", "char"], 16, (None, "flange")); m.lathe([(5, 23.6), (5, 29), (3.6, 30.4)], ["foil", "gold"], 12, (None, "char"))
+        for q in (-1, 1): m.hose([(q * 4, 25, -2), (q * 12, 30, -8), (q * 19, 22, -20), (q * 19, 6, -26)], 3, "rubber", 1.5, 10)
+    # deux accélérateurs linéaires vers l'arrière
+    for q in (-1, 1):
+        x = q * 19
+        with m.at(x, 24, 0):
+            m.cyl(0, 0, -78, 4.4, 46, "steel", "z", 14)
+            for j in range(6): z = -60 - j * 7; m.cyl(0, 0, z, 8, 4.2, "copper" if j % 2 else "coil", "z", 14, cap="char"); m.cbox((-3, 7, z - 1.4), (3, 10.6, z + 1.4), "violet" if j % 2 else "char", .5, .5); m.led(0, 10.8, z, "violet", 1.6, .4, 1.2)
+            m.cyl(0, 0, -99.4, 7, 3, "char", "z", 14, cap="port")
+            for z in (-62, -82, -97): m.cbox((-8.4, -20, z - 2), (8.4, -5, z + 2), "iron", 1); m.cbox((-10, -20, z - 3), (10, -17, z + 3), "char", 1, .8)
+            m.cable([(3, 10.6, -58), (6, 14, -70), (3, 11, -82), (6, 13, -92), (2, 6, -99)], .6, "red"); m.cable([(-3, 10.6, -58), (-6, 13, -66), (-3, 11.6, -76), (-5, 13, -90), (-2, 6, -99)], .6, "green")
+    # réservoirs d'azote de garde et enseigne
+    for q in (-1, 1):
+        m.lathe_at = 0
+        with m.at(q * 30, 4.6, -10): m.lathe([(6, 0), (6, 2)], "iron", 12); m.lathe([(5.4, 2), (5.4, 20)], "violet", 12); m.dome(0, 20, 0, 5.4, "steel", n=12, steps=3, cap="fan"); m.lathe([(5.7, 6), (5.7, 8)], "white", 12); m.hose([(0, 25, 0), (-q * 2, 31, -6), (-q * 8, 30, -14), (-q * 13, 27, -20)], 1.4, "hose_s")
+    # tiroir à échantillons : cristaux d'exotite
+    m.cbox((-13, 4.6, -4), (13, 15, 5.4), "char_p", 1.4, 1); m.box((-9, 6, 5.4), (9, 13, 5.6), "dark"); m.cbox((-8, 6.6, 5.2), (8, 11.6, 7.4), "white", .6, axis="z"); m.box((-5, 10, 7.4), (5, 10.8, 8), "steel"); m.led(-10.6, 9.6, 5.6, "violet", .8, 5, .3); m.led(10.6, 9.6, 5.6, "violet", .8, 5, .3); m.box((-6, 7.4, 7.4), (6, 9.2, 7.5), "led_violet", glow=True, faces=("south",))
+    plate(m, 0, 19, 4, "n_dark", 30); console(m, -25, 1.6, "s_dark", 12, "violet", 20, 4.6, 14); console(m, 25, 1.6, "s_dark", 12, "violet", -20, 4.6, 14)
+    return m
+
+# ================================================================ 5. réserve de batteries (3 × 3 × 2)
+@reg
+def battery_bank():
+    m = Model("battery_bank")
+    m.cbox((-24, 0, -23.6), (24, 2.4, 7.6), "dark", 2); m.cbox((-23.4, 2.4, -23), (23.4, 38, 1.4), "char_p", 1.4); m.box((-22, 1, 7.6), (22, 1.9, 7.8), "led_green", glow=True, faces=("south",))
+    for ci, x in enumerate((-15.2, 0, 15.2)):
+        m.cbox((x - 7.2, 2.4, 0), (x + 7.2, 37, 3), "iron", .8)
+        for j in range(6):
+            y = 4 + j * 5.4; lit = j < 5 - (ci == 2)
+            m.cbox((x - 6.4, y, 1.4), (x + 6.4, y + 4.7, 6.6), "char", .9, .5, .5); m.box((x - 5, y + 1.1, 6.6), (x + 5, y + 3.6, 6.7), "dark", faces=("south",))
+            for q in range(7): m.box((x - 4.6 + q * 1.35, y + 1.5, 6.7), (x - 3.8 + q * 1.35, y + 3.2, 6.95), "led_green" if lit else "iron", glow=lit)
+            m.box((x - 5.6, y + 3.9, 6.6), (x - 3.4, y + 4.3, 7.4), "steel"); m.box((x + 3.4, y + 3.9, 6.6), (x + 5.6, y + 4.3, 7.4), "steel"); m.c(x + 5.5, y + 1.5, 6.8, .8, .8, .5, "amber")
+        for q in (-1, 1): m.cbox((x + q * 7.1 - .7, 2.4, 2), (x + q * 7.1 + .7, 37.4, 7.2), "steel", .4)
+    # tête : afficheur sur toute la largeur, barres de cuivre
+    m.cbox((-24, 37, -23.4), (24, 47, 4.4), "char_p", 1.6, 1.4); m.cbox((-22.6, 38, 3.6), (22.6, 46.4, 7.6), "dark", 1, axis="z"); m.box((-21, 38.8, 7.6), (21, 45.6, 7.7), "dark", faces=("south",), front={"south": "s_batt"}, glow=True); m.box((-22.6, 46.4, 2), (22.6, 47.2, 7.8), "green")
+    for x in (-12, 0, 12): m.box((x - 1.2, 47, -20), (x + 1.2, 48, 0), "copper"); m.cyl(x, 47.4, -20, 2, 1.6, "amber", n=8)
+    for q in (-1, 1):
+        for i, c in enumerate(("green", "orange", "green", "amber")): m.cable([(q * 23.2, 42 - i, 0 - i * 2), (q * 24.6, 36, -2 - i * 2), (q * 24.4, 20 - i * 3, -3 - i * 2), (q * 23.2, 12 - i * 2, -1 - i * 2)], .55, c)
+        m.box((q * 23.4, 6, -20), (q * 23.8, 34, -9), "fins", faces=("east" if q > 0 else "west",))
+    m.face(((23.45, 14, -7.6), (23.45, 14, -8.4), (23.45, 15, -8.4), (23.45, 15, -7.6)), "led_amber", 1)
+    m.box((-20, 5, -23.2), (20, 35, -23), "fins", faces=("north",)); m.face(((8, 38.6, -23.5), (-8, 38.6, -23.5), (-8, 42, -23.5), (8, 42, -23.5)), "t_hv", stretch=True)
+    return m
+
+# ================================================================ 6. pile à combustible de secours (3 × 3 × 2)
+@reg
+def fuel_cell():
+    m = Model("fuel_cell")
+    m.cbox((-24, 0, -23.6), (24, 2.2, 7.6), "dark", 2); m.cbox((-23, 2.2, -22.8), (23, 4, 6.6), "white_p", 2, .6); feet(m, (-20, 20), (-20, 4), 0, 1)
+    # empilement de plaques bipolaires entre deux flasques, tirants
+    m.cbox((-15, 4, -13), (-11.6, 27, 4), "white", 1.2, axis="x"); m.cbox((11.6, 4, -13), (15, 27, 4), "white", 1.2, axis="x")
+    for i in range(19): x = -11 + i * 1.22; m.box((x - .38, 6 if i % 2 else 5.2, -11.6 if i % 2 else -12.2), (x + .38, 25.4 if i % 2 else 26.2, 2.6 if i % 2 else 3.2), ("copper", "dark", "steel", "char")[i % 4])
+    for y in (7.4, 23.8):
+        for z in (-10.4, 1.4): m.cyl(0, y, z, .7, 33, "steel", "x", 8); [m.cyl(q * 15.6, y, z, 1.5, 1.2, "iron", "x", 6) for q in (-1, 1)]
+    m.box((-9, 26.2, -9), (9, 26.9, 0), "led_amber", glow=True); m.cbox((-10.6, 26.6, -10.4), (10.6, 30, 1.4), "char_p", 1, 1); plate(m, 0, 33.6, 1.8, "n_cell", 26); m.box((-10, 30, -1), (-8.6, 33, 1), "iron"); m.box((8.6, 30, -1), (10, 33, 1), "iron")
+    # sphères d'hydrogène et d'oxygène
+    for q, c, t in ((-1, "orange", "t_h2"), (1, "cyan", "t_o2")):
+        with m.at(q * 14.5, 38.6, -13.6): m.ball(0, 0, 0, 8.6, "white", 16, 10); m.lathe([(8.9, -1.1), (8.9, 1.1)], c, 16); m.radial(4, lambda i: m.c(0, -8, 7.2, 1.4, 9, 1.4, "steel")); m.cyl(0, 8.8, 0, 1.8, 1.6, "steel", n=8); m.face(((-2.6, 2.2, 8.65), (2.6, 2.2, 8.65), (2.6, 5.4, 7.4), (-2.6, 5.4, 7.4)), t, stretch=True)
+        m.lathe_at = 0; m.cbox((q * 14.5 - 8, 4, -22), (q * 14.5 + 8, 28.6, -14), "char_p", 1.6, 1); m.pipe([(q * 14.5, 47.6, -13.6), (q * 14.5, 47.6, -5), (q * 19.6, 42, -2), (q * 19.6, 15, -2), (q * 15.4, 15, -2)], 1.1, c, 2.6, 8); m.cyl(q * 19.6, 28, -2, 2.2, 3, "iron", n=8); m.c(q * 19.6, 28, .8, 3.6, .8, .8, "red")
+    # onduleur et pupitre en façade
+    m.cbox((-21, 4, 3.4), (-16, 17, 7), "white_p", .8, .6); m.box((-20, 8, 7), (-17, 15, 7.1), "ribs_d", faces=("south",)); m.cbox((16, 4, 3.4), (21, 17, 7), "white_p", .8, .6); m.face(((16.8, 9, 7.1), (20.2, 9, 7.1), (20.2, 12.4, 7.1), (16.8, 12.4, 7.1)), "dial", stretch=True); m.led(17.4, 14.6, 7.1, "green"); m.led(19.4, 14.6, 7.1, "amber")
+    with m.at(0, 4, 4.4): m.cbox((-9, 0, -1), (9, 4, 3), "char", .8, .6); m.box((-7.4, 1, 3), (7.4, 3, 3.1), "dark", faces=("south",), front={"south": "keys"}); m.cbox((-6.6, 4.4, .4), (6.6, 12.6, 2.4), "dark", .7, axis="z"); m.box((-5.8, 5, 2.4), (5.8, 12, 2.5), "dark", faces=("south",), front={"south": "s_cell"}, glow=True)
+    m.cable([(-16, 12, 6), (-12, 6, 7), (-9, 6, 6)], .5, "amber"); m.cable([(16, 12, 6), (12, 6, 7), (9, 6, 6)], .5, "red")
+    return m
+
+# ================================================================ 7. climatisation (3 × 3 × 2)
+@reg
+def hvac():
+    m = Model("hvac")
+    m.cbox((-24, 0, -23.6), (24, 2.4, 7), "dark", 2); m.cbox((-23, 2.4, -22.6), (23, 35, 4.4), "white_p", 2.4, 1.6); m.box((-22, 1, 7), (22, 1.8, 7.2), "led_cyan", glow=True, faces=("south",))
+    for q in (-1, 1):                                       # deux grands ventilateurs carénés
+        x = q * 11.2
+        m.cbox((x - 10.2, 10.6, 3), (x + 10.2, 32, 5.6), "char", 2.6, axis="z"); m.tube(x, 21.2, 5.6, 10, 8.6, 2.6, "white", "z", 20, inner="cyan"); m.cyl(x, 21.2, 4.8, 8.8, 1.2, "black", "z", 16)
+        with m.group("fan" + str(q), (x, 21.2, 6), "z", 3.2 * q):
+            for i in range(7):
+                with m.at(x, 21.2, 5.9, rz=i * 360 / 7): m.face(((-1, 1.6, .2), (1.6, 1.4, .9), (4, 8, .9), (-1.2, 8.3, .1)), "steel"); m.face(((1.6, 1.4, .85), (-1, 1.6, .15), (-1.2, 8.3, .05), (4, 8, .85)), "iron")
+            m.cyl(x, 21.2, 6.2, 2.1, 1.8, "cyan", "z", 10); m.cyl(x, 21.2, 7.2, 1, .5, "white", "z", 8)
+        for a in (0, 60, 120):
+            with m.at(x, 21.2, 7.2, rz=a): m.c(0, 0, 0, 18, .5, .5, "steel")
+        for r in (4.4, 7): m.torus(x, 21.2, 7.2, r, .26, "steel", "z", 20, 4)
+    m.box((-20, 4, 4.4), (20, 9.6, 5), "ribs"); m.cbox((-21.4, 3.2, 4.2), (21.4, 4.2, 6), "cyan", .4); m.cbox((-21.4, 9.4, 4.2), (21.4, 10.2, 6), "white", .4)
+    plate(m, -8.4, 34.8, 4.6, "n_hvac", 24, lamp=False); m.box((8, 32.6, 5), (18.6, 38.4, 5.1), "dark", faces=("south",), front={"south": "s_hvac"}, glow=True); m.cbox((7, 31.8, 2), (19.6, 39.2, 4.98), "dark", .8, axis="z")
+    # collecteur : deux gaines rectangulaires, groupe compresseur, calorifuge doré
+    for x in (-13, 3): m.cbox((x - 6, 35, -19), (x + 6, 40, -5), "steel_p", 1); m.cbox((x - 6.8, 40, -19.8), (x + 6.8, 41.4, -4.2), "iron", 1); m.cbox((x - 5.6, 41.4, -18.6), (x + 5.6, 47.6, -5.4), "white_p", 1); m.box((x - 5.7, 43, -18.7), (x + 5.7, 44, -5.3), "cyan")
+    m.cyl(16.6, 38.6, -12, 4.4, 8, "char", n=14); m.dome(16.6, 42.6, -12, 4.4, "blue", n=14, steps=3, squash=.7, cap="flange"); m.pipe([(16.6, 38, -7), (16.6, 38, 1), (21.6, 34, 1), (21.6, 10, 1)], 1, "copper", 2, 8); m.hose([(13, 40, -16), (11, 45, -18), (11, 45, -8), (13.6, 41, -9)], .9, "hose_y")
+    for q, f in ((-1, "west"), (1, "east")): m.box((q * 23, 8, -19), (q * 23.5, 30, -3), "fins", faces=(f,)); m.cbox((q * 23.4 - .6, 6.6, -20.4), (q * 23.4 + .6, 7.8, -1.6), "cyan", .2); m.cbox((q * 23.4 - .6, 30, -20.4), (q * 23.4 + .6, 31.2, -1.6), "cyan", .2)
+    m.box((-18, 6, -23), (18, 31, -22.6), "mesh", faces=("north",))
+    return m
+
+# ================================================================ 8. recyclage de l'air (3 × 3 × 3)
+@reg
+def atmo_recycler():
+    m = Model("atmo_recycler"); Z = -16
+    m.cbox((-24, 0, -39.6), (24, 2.4, 7.6), "dark", 3); m.cbox((-23, 2.4, -38.6), (23, 4.4, 6.6), "white_p", 3, .8); m.box((-20, 1, 7.6), (20, 1.8, 7.8), "led_cyan", glow=True, faces=("south",))
+    # filtre à cartouches : tambour plissé, chapeau à turbine
+    with m.at(9, 4.4, Z - 4):
+        m.lathe([(13.6, 0), (13.6, 2.6)], "iron", 20); m.radial(20, lambda i: m.cbox((-1.35, 2.6, 9.6), (1.35, 24, 13), "white" if i % 2 else "pearl", .8, axis="y")); m.lathe([(10, 2.6), (10, 24)], "char", 20)
+        m.lathe([(13.9, 24), (14.4, 26), (14.4, 29), (11.8, 32.6), (10.4, 33.2)], ["cyan", "cyan", "white", "white"], 20, (None, "black")); m.lathe([(13.7, 11.6), (13.9, 12.4), (13.7, 13.2)], "cyan", 20)
+        with m.group("turbine", (0, 33, 0), "y", 3): m.radial(9, lambda i: m.face(((-1, 33.3, 2), (1.6, 34.4, 2), (3.4, 34.4, 9.4), (-1.8, 33.2, 9.6)), "steel")); m.radial(9, lambda i: m.face(((1.6, 34.4, 2), (-1, 33.3, 2), (-1.8, 33.2, 9.6), (3.4, 34.4, 9.4)), "iron")); m.cyl(0, 34.2, 0, 2.6, 2.4, "cyan", n=12)
+        m.torus(0, 34.6, 0, 10.6, .8, "steel", n=20, m=6); [m.sweep([(math.cos(a) * 10.6, 35, math.sin(a) * 10.6), (-math.cos(a) * 10.6, 35, -math.sin(a) * 10.6)], .4, "steel", 6) for a in (0, math.pi / 3, 2 * math.pi / 3)]
+    # réacteur de Sabatier : colonne vitrée où bouillonne la culture d'algues
+    with m.at(-14, 4.4, -26):
+        m.lathe([(8, 0), (8, 3), (7, 4.4)], ["iron", "steel"], 16); m.lathe([(5.4, 4.4), (5.4, 31)], "plasma_green", 14, glow=1); m.lathe([(6.4, 4.4), (6.4, 31)], "glass", 14, alpha=.28); m.lathe([(7, 31), (8, 32.4), (8, 35.4), (5, 38), (2, 38.6)], ["steel", "white", "white", "steel"], 16, (None, "flange"))
+        m.radial(4, lambda i: m.cbox((-.9, 3, 6), (.9, 33, 7.6), "white", .4)); m.lathe([(7.5, 17), (7.5, 18.4)], "steel", 16); m.pipe([(0, 38.6, 0), (0, 41.6, 0), (12, 41.6, 4), (21, 41, 6)], 1.4, "steel", 3, 10)
+    # bac de zéolithe et soufflante, à gauche
+    m.cbox((-22, 4.4, -14), (-6, 17, 4.6), "white_p", 1.6, 1.4); m.box((-20, 7, 4.6), (-8, 13.6, 4.75), "ribs_w", faces=("south",)); m.box((-19.4, 14.4, 4.6), (-8.6, 15, 4.8), "led_green", glow=True, faces=("south",)); m.cyl(-14, 19, -8, 5, 4, "char", n=14); m.cyl(-14, 23, -8, 4.4, 4, "blue", n=14, cap="fan_c"); m.hose([(-14, 25, -8), (-14, 33, -7), (-6, 34, -8), (-2, 27, -13)], 2.2, "hose_s", 1.2, 10)
+    m.pipe([(-20, 17, -10), (-20, 24, -10), (-20, 24, -19)], 1.2, "copper", 2, 8)
+    plate(m, 9, 10, 5.8, "n_atmo", 25, lamp=True); m.cbox((-4, 4.4, 1), (22.4, 7.4, 5.4), "iron", .8); m.cbox((0, 14.4, 1.4), (17, 26, 4), "dark", 1, axis="z"); m.box((1, 15.2, 4), (16, 25.2, 4.1), "dark", faces=("south",), front={"south": "s_atmo"}, glow=True); m.box((7, 7, 1), (10, 15, 3), "iron")
+    m.cable([(18, 7, 3), (23, 12, 0), (23, 22, -6), (21, 28, -10)], .5, "green"); m.cable([(0, 7, 3), (-4, 12, 5), (-6, 15, 2)], .5, "amber")
+    return m
+
+# ================================================================ 9. électrolyse (3 × 4 × 3)
+@reg
+def industrial_electrolyzer():
+    m = Model("industrial_electrolyzer")
+    m.cbox((-24, 0, -39.6), (24, 2.4, 7.6), "dark", 3); m.cbox((-23, 2.4, -38.6), (23, 4.6, 6.6), "char_p", 3, .8); m.box((-20, 1, 7.6), (20, 1.8, 7.8), "led_blue", glow=True, faces=("south",))
+    # six cellules : socle strié, cuve blanche cerclée de bleu, hublot où montent les bulles
+    for i, x in enumerate((-14.6, 0, 14.6)):
+        for j, z in enumerate((-7, -28)):
+            with m.at(x, 4.6, z):
+                m.lathe([(6.8, 0), (6.8, 6)], "ribs", 14); m.lathe([(6.2, 6), (6.2, 7)], "blue", 14); m.lathe([(6.4, 7), (6.4, 30)], "white", 14); m.lathe([(6.4 * math.cos(t), 30 + 5 * math.sin(t)) for t in [math.pi / 2 * v / 4 for v in range(5)]], "white", 14)
+                for y in (10.6, 26.6): m.lathe([(6.7, y), (6.7, y + 1.5)], "blue", 14)
+                m.radial(6, lambda q: m.sweep([(0, 28 + 6.7 * math.sin(t) * .8, 6.6 * math.cos(t)) for t in (0, .4, .8, 1.2)], .45, "blue", 4), .5)
+                m.cyl(0, 36, 0, 2.2, 2, "steel", n=10); m.cyl(0, 37.8, 0, 1.2, 2.4, "orange" if (i + j) % 2 else "cyan", n=8)
+                if j == 0: m.cbox((-2.8, 13, 5.2), (2.8, 25.4, 6.9), "steel", .8, axis="z"); m.box((-2, 13.8, 6.9), (2, 24.6, 7), "dark", faces=("south",), front={"south": "plasma_cyan"}, glow=True); m.led(0, 28.7, 6.6, "green", 1.4, .7)
+    # barres d'alimentation en cuivre sous les cuves
+    for z in (-7, -28): m.box((-22.6, 7.6, z + 7), (22.6, 9.2, z + 7.8), "copper"); m.box((-22.6, 7.6, z - 7.8), (22.6, 9.2, z - 7), "copper")
+    # rampes de collecte : hydrogène et oxygène
+    for z, c, t in ((-7, "orange", "t_h2"), (-28, "cyan", "t_o2")):
+        m.cyl(0, 45.6, z, 2.4, 44, "steel", "x", 12, cap="flange")
+        for x in (-14.6, 0, 14.6): m.cyl(x, 45.6, z, 3, 2.4, c, "x", 12)
+        m.cyl(-22.6, 45.6, z, 3.4, 1.8, "iron", "x", 12, cap="port"); m.cyl(22.6, 45.6, z, 3.4, 1.8, "iron", "x", 12, cap="port")
+        for q in (-1, 1): m.cbox((q * 21.6 - 1.2, 4.6, z - 1.4), (q * 21.6 + 1.2, 43, z + 1.4), "white", .5)
+    with m.at(-7.3, 49.6, -17.5): m.lathe([(5.4, 0), (5.4, 9)], "orange", 14); m.dome(0, 9, 0, 5.4, "steel", n=14, steps=3, squash=.7, cap="flange"); m.face(((-2.6, 2.6, 5.6), (2.6, 2.6, 5.6), (2.6, 6, 5.6), (-2.6, 6, 5.6)), "t_h2", stretch=True)
+    with m.at(7.3, 49.6, -17.5): m.lathe([(5.4, 0), (5.4, 9)], "cyan", 14); m.dome(0, 9, 0, 5.4, "steel", n=14, steps=3, squash=.7, cap="flange"); m.face(((-2.6, 2.6, 5.6), (2.6, 2.6, 5.6), (2.6, 6, 5.6), (-2.6, 6, 5.6)), "t_o2", stretch=True)
+    m.cbox((-15, 47.4, -25), (15, 49.6, -10), "char_p", 1.4); m.pipe([(-7.3, 48, -11), (-7.3, 45.6, -9)], 1.2, "steel", 1, 8); m.hose([(7.3, 48, -24), (7.3, 50, -29), (3, 48, -29)], 1.2, "hose_s")
+    plate(m, -5, 47.6, -3.2, "n_elec", 30); m.box((10.4, 43.6, -3.4), (21, 51, -3.3), "dark", faces=("south",), front={"south": "s_elec"}, glow=True); m.cbox((9.6, 42.8, -5.6), (21.8, 51.8, -3.42), "dark", .8, axis="z")
+    m.pipe([(-20, 6, 4.6), (0, 6, 4.6), (20, 6, 4.6)], 1.3, "blue", 2, 8); [m.cyl(x, 6, 4.6, 2, 2.4, "iron", "x", 8) for x in (-14.6, 0, 14.6)]; m.c(7.3, 8.8, 4.6, 3.4, .8, .8, "red"); m.cyl(7.3, 7.6, 4.6, .6, 2, "steel", n=6)
+    return m
+
+# ================================================================ 10. eau potable (3 × 4 × 3)
+@reg
+def water_tank():
+    m = Model("water_tank"); Z = -16
+    m.cbox((-24, 0, -39.6), (24, 2.4, 7.6), "dark", 3); m.cbox((-22.6, 2.4, -38), (22.6, 4.4, 6), "steel_p", 3, .8)
+    with m.at(0, 4.4, Z):
+        m.lathe([(20, 0), (20.6, 1.4), (20.6, 4), (19.6, 5)], ["iron", "char", "iron"], 24); m.lathe([(19, 5), (19, 40)], "white_p", 24); m.lathe([(19 * math.cos(t), 40 + 11 * math.sin(t)) for t in [math.pi / 2 * v / 5 * .92 for v in range(6)]], "white", 24, (None, "char"))
+        for y, c in ((8, "blue"), (22.4, "blue"), (37, "blue")): m.lathe([(19.4, y), (20, y + .8), (20, y + 2.2), (19.4, y + 3)], c, 24)
+        m.radial(12, lambda i: m.cbox((-1.1, 5, 18.6), (1.1, 40, 20.6), "pearl" if i % 3 else "steel", .6), .5)
+        m.lathe([(7, 50), (7, 52.4), (5.6, 53.6)], ["blue", "steel"], 14, (None, "flange")); m.torus(0, 50, 0, 12.6, .7, "amber", n=24, m=6); m.radial(8, lambda i: m.c(0, 48, 12.6, .7, 4, .7, "amber"))
+        # échelle
+        for q in (-1, 1): m.sweep([(q * 2.6, 0, -21.4), (q * 2.6, 46, -21.4), (q * 2.6, 49.6, -16)], .5, "amber", 6)
+        for j in range(12): m.c(0, 3 + j * 3.8, -21.4, 5.2, .6, .6, "amber")
+    # colonne de niveau : tube lumineux gradué, en façade
+    m.cbox((-4, 6, 2), (4, 50, 5.4), "char", 1.2, 1.2, 1); m.cyl(0, 27, 5.6, 1.9, 36, "plasma_blue", n=12, glow=1); m.cyl(0, 27, 5.6, 2.35, 38, "glass", n=12, alpha=.28); m.cyl(0, 47, 5.6, 2.7, 2, "steel", n=12); m.cyl(0, 8.4, 5.6, 2.7, 2, "steel", n=12)
+    for j in range(9): m.box((2.6, 12 + j * 3.8, 5.4), (3.8 if j % 2 else 4.6, 12.5 + j * 3.8, 5.8), "white")
+    # pompes et vannes
+    for q in (-1, 1):
+        x = q * 14.6
+        m.cbox((x - 5, 4.4, -.4), (x + 5, 6, 6.6), "iron", .8); m.cyl(x, 10, 2.6, 3.7, 7, "blue", n=14); m.lathe_at = 0; m.cyl(x, 14.4, 2.6, 3.1, 2, "steel", n=14, cap="fan_w"); m.pipe([(x, 9, 6), (x, 9, 7.4), (x - q * 8, 9, 6.4)], 1.2, "steel", 1.4, 8); m.pipe([(x + q * 3, 8, 2), (x + q * 6.6, 8, 2), (x + q * 6.6, 8, -8)], 1.4, "steel", 2, 8); m.led(x, 11.6, 6.2, "green" if q > 0 else "blue", 1.4, .7, .5); m.torus(x - q * 6, 12, 6.4, 1.6, .35, "red", "z", 10, 5)
+    plate(m, -12.6, 30, 6.6, "n_water", 17, ry=-28, lamp=False); m.cbox((8, 26, 3), (18, 34, 5), "dark", .8, axis="z"); m.box((8.6, 26.6, 5), (17.4, 33.4, 5.1), "dark", faces=("south",), front={"south": "s_water"}, glow=True); m.c(13, 30, .5, 3, 3, 6, "iron")
+    m.pipe([(11, 39, -29), (16, 39, -35), (21.4, 34, -37), (21.4, 12, -37), (21.4, 5, -33)], 1.6, "steel", 3, 10); m.pipe([(-11, 39, -29), (-16, 39, -35), (-21.4, 34, -37), (-21.4, 12, -37), (-21.4, 5, -33)], 1.6, "blue", 3, 10)
+    return m
+
+# ================================================================ 11. craqueur d'ammoniac (3 × 3 × 2)
+@reg
+def ammonia_cracker():
+    m = Model("ammonia_cracker"); Z = -8
+    m.cbox((-24, 0, -23.6), (24, 2.4, 7.6), "dark", 2); m.cbox((-23, 2.4, -22.8), (23, 4.2, 6.8), "char_p", 2, .6); m.box((-20, 1, 7.6), (20, 1.8, 7.8), "led_orange", glow=True, faces=("south",))
+    # four : colonne à résistances incandescentes sous grille
+    with m.at(0, 4.2, Z):
+        m.lathe([(10, 0), (10.6, 1), (10.6, 4), (9, 5.4)], ["iron", "amber", "iron"], 16); m.lathe([(6, 5.4), (6, 24)], "plasma_orange", 14, glow=1)
+        for y in range(6): m.torus(0, 7.4 + y * 3, 0, 7.4, .75, "led_orange", n=16, m=6, glow=1)
+        m.radial(8, lambda i: m.cbox((-.9, 5, 8), (.9, 25, 9.8), "char", .4)); m.lathe([(9.2, 14), (9.9, 14.6), (9.9, 15.8), (9.2, 16.4)], "iron", 16)
+        m.lathe([(9, 24), (10.6, 25.4), (10.6, 29), (7, 33), (5, 34)], ["iron", "amber", "steel_p", "steel"], 16, (None, "flange")); m.cyl(0, 36.6, 0, 3, 5.4, "steel", n=12); m.cyl(0, 40, 0, 4, 1.8, "iron", n=12, cap="port")
+    # deux cuves inclinées, à la manière d'un étage de synthèse
+    for q, c, t in ((-1, "green", "t_n2"), (1, "orange", "t_h2")):
+        with m.at(q * 14.6, 17, -8, rz=q * 13):
+            m.lathe([(5.6 * math.cos(v), -11 + 3.6 * math.sin(v)) for v in (-1.45, -1, -.5, 0)], "steel", 14); m.lathe([(5.6, -11), (5.6, 11)], "white", 14); m.lathe([(5.6 * math.cos(v), 11 + 4 * math.sin(v)) for v in (0, .5, 1, 1.4)], c, 14, (None, "flange"))
+            for y in (-8, 7): m.lathe([(6, y), (6, y + 1.8)], c, 14)
+            m.face(((-2.6, -1.5, 5.8), (2.6, -1.5, 5.8), (2.6, 2.1, 5.8), (-2.6, 2.1, 5.8)), t, stretch=True); m.cbox((-2, 3.6, 5), (2, 5.4, 6.6), "char", .4, axis="z"); m.led(-.9, 4.5, 6.8, "green"); m.led(.9, 4.5, 6.8, "amber")
+        m.cbox((q * 15 - 5, 4.2, -13), (q * 15 + 5, 7, -3), "iron", 1.2, .8); m.hose([(q * 11.2, 31, -8), (q * 12.6, 38, -8), (q * 8, 42.4, -8), (q * 3.2, 38.4, -8)], 1.8, "hose_s" if q > 0 else "hose_y", 1.1)
+        m.pipe([(q * 23, 8, -8), (q * 18, 8, -8)], 1.8, "steel", 1, 10); m.cyl(q * 23.2, 8, -8, 3, 1.4, "iron", "x", 12, cap="port")
+        m.pipe([(q * 13, 6, -1), (q * 13, 6, 3), (q * 6, 6, 3)], 1.1, "copper", 2, 8)
+    # façade
+    m.cbox((-13, 4.2, 2.6), (13, 11.6, 6.6), "char_p", 1, .8); plate(m, 0, 8, 6.8, "n_crack", 22, lamp=True)
+    m.cbox((9.6, 13, 3.4), (20.6, 21.4, 5), "dark", .8, axis="z"); m.box((10.3, 13.7, 5), (19.9, 20.7, 5.1), "dark", faces=("south",), front={"south": "s_crack"}, glow=True); m.box((14, 4.4, 2.8), (16, 13.4, 4.4), "iron")
+    m.cbox((-20, 4.2, 3), (-15, 15, 6.4), "amber", .7, .6); m.face(((-19.4, 9.4, 6.5), (-15.6, 9.4, 6.5), (-15.6, 13.2, 6.5), (-19.4, 13.2, 6.5)), "dial", stretch=True); m.box((-19.2, 5.6, 6.4), (-15.8, 8, 6.5), "ribs_d", faces=("south",)); m.cable([(-17, 15, 5), (-16, 22, 3), (-9, 24, 0), (-7, 20, -1)], .5, "red")
+    return m
+
+# ================================================================ 12. cuve à biomasse (3 × 4 × 3)
+@reg
+def biomass_tank():
+    m = Model("biomass_tank"); Z = -16
+    with m.at(0, 0, Z):
+        m.lathe([(23, 0), (23.8, 1), (23.8, 4), (22.4, 5.4)], ["dark", "char", "iron"], 16, (None, "char")); m.lathe([(23.9, 1.6), (23.9, 2.8)], "led_lime", 16, glow=1); m.radial(8, lambda i: m.cbox((-3.4, 4, 17), (3.4, 11, 23), "char_p", 1, 1.4))
+        m.lathe([(18.4, 5.4), (18.4, 10), (17, 11.6)], ["iron", "lime"], 20); m.lathe([(17.6, 11.6), (17.6, 12.6)], "led_lime", 20, glow=1)
+        # cuve de verre : milieu de culture, agitateur, bulles
+        m.lathe([(14.6, 12), (14.6, 45)], "plasma_green", 20, glow=1, alpha=.42); m.lathe([(16, 12), (16, 50)], "glass", 20, alpha=.20); m.lathe([(.1, 45), (14.6, 45.1)], "plasma_green", 20, glow=1, alpha=.7)
+        with m.group("stir", (0, 28, 0), "y", 1.6):
+            m.cyl(0, 31, 0, 1.2, 40, "steel", n=8)
+            for y, a in ((17, 0), (26, 45), (35, 90)):
+                with m.at(0, y, 0, ry=a): [m.face(((q * 1, -1.6, -1), (q * 10.6, -1.6, -1.6), (q * 10.6, 1.6, 1.6), (q * 1, 1.6, 1)), "steel") for q in (-1, 1)]; [m.face(((q * 10.6, -1.6, -1.5), (q * 1, -1.6, -.9), (q * 1, 1.6, 1.1), (q * 10.6, 1.6, 1.7)), "iron") for q in (-1, 1)]; m.cyl(0, 0, 0, 2.2, 3, "iron", n=8)
+            rr = random.Random(8)
+            for i in range(26): a, r, y = rr.uniform(0, 6.28), rr.uniform(3, 12), rr.uniform(14, 43); m.c(math.cos(a) * r, y, math.sin(a) * r, *(3 * [rr.choice((.7, 1, 1.5, 2.2))]), "led_lime" if i % 3 else "olive", glow=bool(i % 3))
+        m.radial(8, lambda i: (m.cbox((-1.3, 10, 15.6), (1.3, 52, 18.4), "white" if i % 2 else "steel", .7), m.box((-.5, 14, 18.4), (.5, 48, 18.6), "led_lime", glow=True, faces=("south",)) if i % 2 else None), .5)
+        m.lathe([(16.8, 28.4), (17.6, 29.2), (17.6, 31), (16.8, 31.8)], "steel", 20)
+        # couvercle, moteur d'agitation, piquages
+        m.lathe([(17, 49), (19.4, 50.4), (19.4, 54), (13, 58), (8, 59.4)], ["iron", "lime", "white_p", "steel"], 20, (None, "char")); m.lathe([(18, 49.1), (16.4, 49)], "led_lime", 20, glow=1); m.bolts(0, 54.2, 0, 17.4, 16, "y", 1.1)
+        m.lathe([(4.6, 59.4), (4.6, 62.6), (3.2, 64)], ["ribs", "amber"], 12, (None, "fan")); m.radial(3, lambda i: (m.cyl(0, 58.6, 11.4, 2.2, 3.4, "steel", n=8), m.cyl(0, 60.4, 11.4, 2.8, 1.2, "iron", n=8, cap="flange")), .3)
+        m.hose([(0, 61, -11), (6, 63, -18), (16, 55, -19), (19, 30, -13), (20, 10, -12)], 1.8, "hose_y", 1.2); m.hose([(-10, 60, 4), (-19, 58, 6), (-21, 40, 6), (-20.6, 12, 5)], 1.6, "rubber", 1.2)
+    # trémie de chargement et façade
+    for q in (-1, 1): m.cyl(q * 23, 8, Z, 3, 1.8, "iron", "x", 12, cap="port")
+    m.cbox((-12, 4.6, 1), (12, 17, 6.4), "char_p", 1.2, 1); plate(m, 0, 7.8, 6.6, "n_bio", 21); m.box((-10.4, 11, 6.4), (-.6, 16.2, 6.5), "dark", faces=("south",), front={"south": "s_bio"}, glow=True); m.box((1.2, 11.4, 6.4), (10.4, 15.8, 6.5), "dark", faces=("south",), front={"south": "keys2"})
+    return m
+
+# ================================================================ 13. compacteur (3 × 3 × 2)
+@reg
+def waste_compactor():
+    m = Model("waste_compactor")
+    m.cbox((-24, 0, -23.6), (24, 3, 7.6), "dark", 2); m.box((-22, .8, 7.6), (22, 2.2, 7.75), "hazard", faces=("south",))
+    for q in (-1, 1):
+        for z in (-20, 1.4): m.cbox((q * 20 - 3.4, 3, z - 2.4), (q * 20 + 3.4, 35.4, z + 3.2), "amber", 1.2); m.box((q * 20 - 2, 12, z + 3.4), (q * 20 + 2, 30, z + 3.55), "ribs_d", faces=("south",)); m.cbox((q * 20 - 4.2, 3, z - 3.2), (q * 20 + 4.2, 6, z + 4.4), "iron", 1, .8)
+    m.box((-18, 3, -22), (18, 6, 2), "steel_p"); m.box((-18, 6, -22), (18, 34, -20), "steel_p")
+    for q in (-1, 1): m.box((q * 18 - 1, 6, -20), (q * 18 + 1, 34, 0), "steel_p")
+    # balle de déchets en cours de presse
+    rr = random.Random(4)
+    for i in range(46): x, y, z = rr.uniform(-13, 13), rr.uniform(6.5, 12.5), rr.uniform(-15, 0); w = rr.uniform(2.4, 5.6); m.cbox((x - w / 2, y - w * .3, z - w / 2), (x + w / 2, y + w * .32, z + w / 2), rr.choice(("olive", "sand", "steel", "green", "copper", "bone", "char", "blue")), .4)
+    # plateau et deux vérins
+    with m.group("ram", (0, 20, 0), "y", 0, bob=2.6):
+        m.cbox((-16.6, 18, -19), (16.6, 22.4, 1.6), "char_p", 1, 1); m.box((-16.4, 18.6, 1.6), (16.4, 20.8, 1.75), "hazard", faces=("south",)); m.radial(1, lambda i: [m.box((x - 1.6, 16.6, -17), (x + 1.6, 18, 0), "steel") for x in (-12, -4, 4, 12)])
+        for x in (-8.6, 8.6): m.cyl(x, 32, -8, 2.2, 20, "white", n=12); m.cyl(x, 23.4, -8, 3.8, 2.4, "iron", n=12)
+    m.cbox((-23.4, 35, -22.6), (23.4, 42, 4.6), "char_p", 1.6, 1.2)
+    for x in (-8.6, 8.6): m.cyl(x, 42, -8, 5, 9, "amber", n=14); m.cyl(x, 47, -8, 3.6, 1.6, "steel", n=14, cap="flange"); m.cyl(x, 38, -8, 5.6, 2, "iron", n=14); m.hose([(x, 46, -4), (x * 1.3, 47, 0), (x * 1.9, 44, -1), (x * 2.2, 40, -4)], 1, "rubber")
+    plate(m, -5, 38.4, 4.8, "n_waste", 30, lamp=True); m.box((12.4, 36, 4.6), (21.6, 41.4, 4.7), "dark", faces=("south",), front={"south": "s_waste"}, glow=True)
+    for q in (-1, 1): m.cyl(q * 21, 43.6, 1.6, 1.5, 2.6, "led_amber", n=8, glow=1); m.cyl(q * 21, 42.2, 1.6, 2, .8, "dark", n=8)
+    # vitre blindée et pupitre
+    m.box((-16.4, 7, 2.6), (16.4, 34, 2.8), "glass", faces=("south", "north"), alpha=.16); [m.cbox((x - .8, 6, 2), (x + .8, 35, 3.6), "steel", .3) for x in (-16.6, 16.6)]; m.cbox((-17, 5.4, 2), (17, 7, 4), "steel", .3)
+    m.cbox((-9, 3, 3.6), (9, 9.6, 7.2), "char", 1, 1); m.box((-7.6, 4.4, 7.2), (.6, 8.4, 7.3), "dark", faces=("south",), front={"south": "keys"}); m.cyl(4.6, 6.4, 7.2, 1.9, .9, "red", "z", 10); m.cyl(4.6, 6.4, 6.9, 2.6, .5, "amber", "z", 10); m.face(((-6, 24, -19.9), (6, 24, -19.9), (6, 28, -19.9), (-6, 28, -19.9)), "t_danger", stretch=True)
+    return m

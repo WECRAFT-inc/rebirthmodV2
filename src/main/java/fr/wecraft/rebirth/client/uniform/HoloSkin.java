@@ -36,7 +36,7 @@ public final class HoloSkin {
 
     public static boolean on(AbstractClientPlayer p) {
         ClientUniforms.Spec s = ClientUniforms.get(p.getUUID());
-        return s != null && s.template().equals("ia_holo") && ClientUniforms.suit(p).isEmpty();
+        return s != null && s.template().equals("ia_holo");
     }
 
     public static RenderType body(ResourceLocation tex) { return RenderType.entityTranslucentCull(tex); }

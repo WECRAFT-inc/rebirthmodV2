@@ -57,7 +57,7 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, float limbSwing, float limbAmount,
                        float partial, float age, float yaw, float pitch) {
-        if (!p.isInvisible()) {
+        if (!p.isInvisible() && !HoloSkin.on(p)) {
             fr.wecraft.rebirth.client.ClientSuit.Look look = fr.wecraft.rebirth.client.ClientSuit.look(p);
             if (look.jetpack() || look.lamp()) SuitGear.renderExtras(pose, buffers, light, getParentModel(), look.lamp(), look.jetpack(), look.thrusting(), age);
         }

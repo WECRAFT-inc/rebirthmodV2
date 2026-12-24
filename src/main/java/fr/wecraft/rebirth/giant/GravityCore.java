@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 50 kW + 250 kW par g.
  */
 public class GravityCore extends GiantCoreBlockEntity {
-    public static final GiantSpec SPEC = new GiantSpec("gravity_core", 3, 3, 3);
+    public static final GiantSpec SPEC = new GiantSpec("gravity_core", 5, 5, 5);
     private double setpoint = 1.0, want;
     private int rooms;
 

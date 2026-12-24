@@ -1,313 +1,111 @@
 {
- "parent": "minecraft:block/block",
- "texture_size": [
-  32,
-  16
- ],
+ "loader": "neoforge:obj",
+ "model": "rebirth:models/block/kit/thermite_charge.obj",
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
  "textures": {
-  "0": "rebirth:block/gen/thermite_charge",
-  "particle": "rebirth:block/machine_side"
+  "particle": "rebirth:block/kit_particle"
  },
- "elements": [
-  {
-   "from": [
-    4.5,
-    4.5,
-    13.0
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    212,
+    0
    ],
-   "to": [
-    11.5,
-    11.5,
-    16.0
+   "translation": [
+    5.359,
+    -4.293,
+    0.0
    ],
-   "faces": {
-    "north": {
-     "uv": [
-      0.0,
-      0.0,
-      3.5,
-      7.0
-     ],
-     "texture": "#0"
-    },
-    "south": {
-     "uv": [
-      3.5,
-      0.0,
-      7.0,
-      7.0
-     ],
-     "texture": "#0"
-    },
-    "east": {
-     "uv": [
-      7.0,
-      0.0,
-      8.5,
-      7.0
-     ],
-     "texture": "#0"
-    },
-    "west": {
-     "uv": [
-      8.5,
-      0.0,
-      10.0,
-      7.0
-     ],
-     "texture": "#0"
-    },
-    "up": {
-     "uv": [
-      4.0,
-      7.0,
-      7.5,
-      10.0
-     ],
-     "texture": "#0"
-    },
-    "down": {
-     "uv": [
-      7.5,
-      7.0,
-      11.0,
-      10.0
-     ],
-     "texture": "#0"
-    }
-   }
+   "scale": [
+    1.749,
+    1.749,
+    1.749
+   ]
   },
-  {
-   "from": [
-    4.3,
-    5.5,
-    12.8
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
    ],
-   "to": [
-    11.7,
-    6.5,
-    16.04
+   "translation": [
+    0.0,
+    -0.0,
+    0.0
    ],
-   "faces": {
-    "north": {
-     "uv": [
-      0.0,
-      11.0,
-      4.0,
-      12.0
-     ],
-     "texture": "#0"
-    },
-    "south": {
-     "uv": [
-      4.0,
-      11.0,
-      8.0,
-      12.0
-     ],
-     "texture": "#0"
-    },
-    "east": {
-     "uv": [
-      8.0,
-      11.0,
-      10.0,
-      12.0
-     ],
-     "texture": "#0"
-    },
-    "west": {
-     "uv": [
-      10.0,
-      11.0,
-      12.0,
-      12.0
-     ],
-     "texture": "#0"
-    },
-    "up": {
-     "uv": [
-      10.0,
-      0.0,
-      14.0,
-      4.0
-     ],
-     "texture": "#0"
-    },
-    "down": {
-     "uv": [
-      0.0,
-      7.0,
-      4.0,
-      11.0
-     ],
-     "texture": "#0"
-    }
-   }
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
   },
-  {
-   "from": [
-    4.3,
-    9.5,
-    12.8
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
    ],
-   "to": [
-    11.7,
-    10.5,
-    16.04
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0.0,
-      11.0,
-      4.0,
-      12.0
-     ],
-     "texture": "#0"
-    },
-    "south": {
-     "uv": [
-      4.0,
-      11.0,
-      8.0,
-      12.0
-     ],
-     "texture": "#0"
-    },
-    "east": {
-     "uv": [
-      8.0,
-      11.0,
-      10.0,
-      12.0
-     ],
-     "texture": "#0"
-    },
-    "west": {
-     "uv": [
-      10.0,
-      11.0,
-      12.0,
-      12.0
-     ],
-     "texture": "#0"
-    },
-    "up": {
-     "uv": [
-      10.0,
-      0.0,
-      14.0,
-      4.0
-     ],
-     "texture": "#0"
-    },
-    "down": {
-     "uv": [
-      0.0,
-      7.0,
-      4.0,
-      11.0
-     ],
-     "texture": "#0"
-    }
-   }
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
   },
-  {
-   "from": [
-    6.5,
-    6.5,
-    12.0
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
    ],
-   "to": [
-    9.5,
-    9.5,
-    13.0
+   "translation": [
+    0,
+    2.5,
+    0
    ],
-   "faces": {
-    "north": {
-     "uv": [
-      11.0,
-      7.0,
-      12.5,
-      10.0
-     ],
-     "texture": "#0"
-    },
-    "south": {
-     "uv": [
-      12.5,
-      7.0,
-      14.0,
-      10.0
-     ],
-     "texture": "#0"
-    },
-    "east": {
-     "uv": [
-      14.0,
-      7.0,
-      14.5,
-      10.0
-     ],
-     "texture": "#0"
-    },
-    "west": {
-     "uv": [
-      14.5,
-      7.0,
-      15.0,
-      10.0
-     ],
-     "texture": "#0"
-    },
-    "up": {
-     "uv": [
-      12.0,
-      11.0,
-      13.5,
-      12.0
-     ],
-     "texture": "#0"
-    },
-    "down": {
-     "uv": [
-      13.5,
-      11.0,
-      15.0,
-      12.0
-     ],
-     "texture": "#0"
-    }
-   }
+   "scale": [
+    0.42,
+    0.42,
+    0.42
+   ]
   },
-  {
-   "from": [
-    7.0,
-    7.6,
-    11.9
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    215,
+    0
    ],
-   "to": [
-    9.0,
-    8.4,
-    12.0
+   "translation": [
+    0,
+    1,
+    0
    ],
-   "faces": {
-    "north": {
-     "uv": [
-      15.0,
-      11.0,
-      16.0,
-      12.0
-     ],
-     "texture": "#0"
-    }
-   },
-   "neoforge_data": {
-    "block_light": 12,
-    "sky_light": 15
-   }
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    145,
+    0
+   ],
+   "translation": [
+    0,
+    1,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
   }
- ],
- "credit": "Rebirth \u2014 tools/models/blocks.py"
+ }
 }

@@ -1,273 +1,111 @@
 {
+ "loader": "neoforge:obj",
+ "model": "rebirth:models/block/kit/gas_pipe_side.obj",
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
  "textures": {
-  "particle": "rebirth:block/gas_pipe",
-  "pipe": "rebirth:block/gas_pipe"
+  "particle": "rebirth:block/kit_particle"
  },
- "elements": [
-  {
-   "from": [
-    5,
-    5,
-    -0.04
-   ],
-   "to": [
-    11,
-    11,
-    5
-   ],
-   "faces": {
-    "up": {
-     "uv": [
-      5,
-      0,
-      11,
-      5
-     ],
-     "texture": "#pipe"
-    },
-    "down": {
-     "uv": [
-      5,
-      0,
-      11,
-      5
-     ],
-     "texture": "#pipe"
-    },
-    "east": {
-     "uv": [
-      5,
-      0,
-      11,
-      5
-     ],
-     "texture": "#pipe",
-     "rotation": 90
-    },
-    "west": {
-     "uv": [
-      5,
-      0,
-      11,
-      5
-     ],
-     "texture": "#pipe",
-     "rotation": 270
-    },
-    "north": {
-     "uv": [
-      5,
-      5,
-      11,
-      11
-     ],
-     "texture": "#pipe"
-    }
-   }
-  },
-  {
-   "from": [
-    4.4,
-    4.4,
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    212,
     0
    ],
-   "to": [
-    11.6,
-    11.6,
+   "translation": [
+    -6.235,
+    4.225,
+    0.0
+   ],
+   "scale": [
+    1.987,
+    1.987,
+    1.987
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
     1.0
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      4.4,
-      4.4,
-      11.6,
-      11.6
-     ],
-     "texture": "#pipe"
-    },
-    "south": {
-     "uv": [
-      4.4,
-      4.4,
-      11.6,
-      11.6
-     ],
-     "texture": "#pipe"
-    },
-    "east": {
-     "uv": [
-      4.4,
-      0,
-      11.6,
-      1
-     ],
-     "texture": "#pipe"
-    },
-    "west": {
-     "uv": [
-      4.4,
-      0,
-      11.6,
-      1
-     ],
-     "texture": "#pipe"
-    },
-    "up": {
-     "uv": [
-      4.4,
-      0,
-      11.6,
-      1
-     ],
-     "texture": "#pipe"
-    },
-    "down": {
-     "uv": [
-      4.4,
-      0,
-      11.6,
-      1
-     ],
-     "texture": "#pipe"
-    }
-   }
+   ]
   },
-  {
-   "from": [
-    4.0,
-    7.5,
-    0.1
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
    ],
-   "to": [
-    5.0,
-    8.5,
-    0.9
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#pipe"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#pipe"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#pipe"
-    },
-    "west": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#pipe"
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#pipe"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#pipe"
-    }
-   }
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
   },
-  {
-   "from": [
-    11.0,
-    7.5,
-    0.1
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
    ],
-   "to": [
-    12.0,
-    8.5,
-    0.9
+   "translation": [
+    0,
+    2.5,
+    0
    ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#pipe"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#pipe"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#pipe"
-    },
-    "west": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#pipe"
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#pipe"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      1,
-      1
-     ],
-     "texture": "#pipe"
-    }
-   }
+   "scale": [
+    0.42,
+    0.42,
+    0.42
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    215,
+    0
+   ],
+   "translation": [
+    0,
+    1,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    145,
+    0
+   ],
+   "translation": [
+    0,
+    1,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
   }
- ]
+ }
 }

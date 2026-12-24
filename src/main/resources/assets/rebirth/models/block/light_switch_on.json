@@ -1,318 +1,111 @@
 {
- "parent": "minecraft:block/block",
- "texture_size": [
-  32,
-  16
- ],
+ "loader": "neoforge:obj",
+ "model": "rebirth:models/block/kit/light_switch_on.obj",
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
  "textures": {
-  "0": "rebirth:block/gen/light_switch_on",
-  "particle": "rebirth:block/light_switch_plate"
+  "particle": "rebirth:block/kit_particle"
  },
- "elements": [
-  {
-   "from": [
-    4.5,
-    3.5,
-    15.4
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    212,
+    0
    ],
-   "to": [
-    11.5,
-    12.5,
-    16.0
+   "translation": [
+    6.264,
+    -4.077,
+    0.0
    ],
-   "faces": {
-    "north": {
-     "uv": [
-      0.0,
-      0.0,
-      3.5,
-      9.0
-     ],
-     "texture": "#0"
-    },
-    "south": {
-     "uv": [
-      3.5,
-      0.0,
-      7.0,
-      9.0
-     ],
-     "texture": "#0"
-    },
-    "east": {
-     "uv": [
-      7.0,
-      0.0,
-      7.5,
-      9.0
-     ],
-     "texture": "#0"
-    },
-    "west": {
-     "uv": [
-      7.5,
-      0.0,
-      8.0,
-      9.0
-     ],
-     "texture": "#0"
-    },
-    "up": {
-     "uv": [
-      12.5,
-      9.0,
-      16.0,
-      10.0
-     ],
-     "texture": "#0"
-    },
-    "down": {
-     "uv": [
-      0.0,
-      15.0,
-      3.5,
-      16.0
-     ],
-     "texture": "#0"
-    }
-   }
+   "scale": [
+    1.566,
+    1.566,
+    1.566
+   ]
   },
-  {
-   "from": [
-    5.2,
-    4.5,
-    14.6
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
    ],
-   "to": [
-    10.8,
-    11.0,
-    15.4
+   "translation": [
+    0.0,
+    -0.0,
+    0.0
    ],
-   "faces": {
-    "north": {
-     "uv": [
-      8.0,
-      0.0,
-      11.0,
-      7.0
-     ],
-     "texture": "#0"
-    },
-    "south": {
-     "uv": [
-      11.0,
-      0.0,
-      14.0,
-      7.0
-     ],
-     "texture": "#0"
-    },
-    "east": {
-     "uv": [
-      14.0,
-      0.0,
-      14.5,
-      7.0
-     ],
-     "texture": "#0"
-    },
-    "west": {
-     "uv": [
-      14.5,
-      0.0,
-      15.0,
-      7.0
-     ],
-     "texture": "#0"
-    },
-    "up": {
-     "uv": [
-      3.5,
-      15.0,
-      6.5,
-      16.0
-     ],
-     "texture": "#0"
-    },
-    "down": {
-     "uv": [
-      6.5,
-      15.0,
-      9.5,
-      16.0
-     ],
-     "texture": "#0"
-    }
-   }
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
   },
-  {
-   "from": [
-    5.8,
-    5.1,
-    14.5
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
    ],
-   "to": [
-    10.2,
-    10.4,
-    14.6
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0.0,
-      9.0,
-      2.5,
-      15.0
-     ],
-     "texture": "#0"
-    }
-   }
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
   },
-  {
-   "from": [
-    6.3,
-    5.6,
-    13.2
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
    ],
-   "to": [
-    9.7,
-    9.9,
-    14.6
+   "translation": [
+    0,
+    2.5,
+    0
    ],
-   "faces": {
-    "north": {
-     "uv": [
-      2.5,
-      9.0,
-      4.5,
-      14.0
-     ],
-     "texture": "#0"
-    },
-    "south": {
-     "uv": [
-      4.5,
-      9.0,
-      6.5,
-      14.0
-     ],
-     "texture": "#0"
-    },
-    "east": {
-     "uv": [
-      6.5,
-      9.0,
-      7.5,
-      14.0
-     ],
-     "texture": "#0"
-    },
-    "west": {
-     "uv": [
-      7.5,
-      9.0,
-      8.5,
-      14.0
-     ],
-     "texture": "#0"
-    },
-    "up": {
-     "uv": [
-      8.5,
-      9.0,
-      10.5,
-      11.0
-     ],
-     "texture": "#0"
-    },
-    "down": {
-     "uv": [
-      10.5,
-      9.0,
-      12.5,
-      11.0
-     ],
-     "texture": "#0"
-    }
-   },
-   "rotation": {
-    "angle": 22.5,
-    "axis": "x",
-    "origin": [
-     8.0,
-     7.75,
-     14.5
-    ]
-   }
+   "scale": [
+    0.42,
+    0.42,
+    0.42
+   ]
   },
-  {
-   "from": [
-    6.6,
-    7.6,
-    13.1
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    215,
+    0
    ],
-   "to": [
-    9.4,
-    7.9,
-    13.2
+   "translation": [
+    0,
+    1,
+    0
    ],
-   "faces": {
-    "north": {
-     "uv": [
-      9.5,
-      15.0,
-      11.0,
-      16.0
-     ],
-     "texture": "#0"
-    }
-   },
-   "rotation": {
-    "angle": 22.5,
-    "axis": "x",
-    "origin": [
-     8.0,
-     7.75,
-     14.5
-    ]
-   }
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
   },
-  {
-   "from": [
-    7.4,
-    11.3,
-    15.1
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    145,
+    0
    ],
-   "to": [
-    8.6,
-    12.0,
-    15.4
+   "translation": [
+    0,
+    1,
+    0
    ],
-   "faces": {
-    "north": {
-     "uv": [
-      11.0,
-      15.0,
-      12.0,
-      16.0
-     ],
-     "texture": "#0"
-    },
-    "up": {
-     "uv": [
-      12.0,
-      15.0,
-      13.0,
-      16.0
-     ],
-     "texture": "#0"
-    }
-   },
-   "neoforge_data": {
-    "block_light": 12,
-    "sky_light": 15
-   }
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
   }
- ],
- "credit": "Rebirth \u2014 tools/models/blocks.py"
+ }
 }

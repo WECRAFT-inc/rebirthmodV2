@@ -25,7 +25,7 @@ public class GiantRenderer<T extends GiantCoreBlockEntity> implements BlockEntit
     @Override
     public void render(T be, float pt, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         if (be.getLevel() == null) return;
-        BoxModel m = BoxModel.get(be.spec().id());
+        GiantMesh mesh = GiantMesh.get(be.spec().id());
         int lit = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().relative(be.facing()));
         float a = be.animLevel;
         float spin = be.prevSpin + (be.spin - be.prevSpin) * pt;
@@ -33,6 +33,14 @@ public class GiantRenderer<T extends GiantCoreBlockEntity> implements BlockEntit
         pose.translate(0.5, 0, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(-be.facing().toYRot()));
         pose.scale(1 / 16f, 1 / 16f, 1 / 16f);
+        if (mesh != null) {
+            var cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            float dist = (float) Math.sqrt(be.renderBox().distanceToSqr(cam));
+            mesh.render(pose, buffers, lit, a, spin, be.getLevel().getGameTime() % 24000 + pt, dist);
+            pose.popPose();
+            return;
+        }
+        BoxModel m = BoxModel.get(be.spec().id());
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutout(m.texture));
         for (BoxModel.El el : m.elements) {
             pose.pushPose();

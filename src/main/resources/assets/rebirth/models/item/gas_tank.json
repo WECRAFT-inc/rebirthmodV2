@@ -1,3 +1,1 @@
-{
-  "parent": "rebirth:block/gas_tank_open"
-}
+{"parent": "rebirth:block/gas_tank_closed"}

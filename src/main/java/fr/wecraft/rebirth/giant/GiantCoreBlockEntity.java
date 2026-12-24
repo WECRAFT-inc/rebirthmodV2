@@ -48,6 +48,8 @@ public abstract class GiantCoreBlockEntity extends net.minecraft.world.level.blo
     public Direction facing() { return getBlockState().getValue(GiantCoreBlock.FACING); }
     public boolean running() { return running; }
     public float intensity() { return intensity; }
+    /** Mise en marche fictive côté client (captures de contrôle). */
+    public void demo() { running = true; intensity = 1; }
 
     /** Côté monde → côté dans le repère de la machine (SOUTH = façade, EAST = droite). */
     public Direction toLocal(Direction world) {
@@ -70,11 +72,24 @@ public abstract class GiantCoreBlockEntity extends net.minecraft.world.level.blo
         ticks++;
         if (level == null) return;
         if (level.isClientSide) { clientTick(); return; }
+        if (ticks == 20) refit((ServerLevel) level);
         serverTick((ServerLevel) level);
         if (ticks % 10 == 0 && (running != sentRunning || Math.abs(intensity - sentIntensity) > 0.05f || ticks % 200 == 0)) {
             sentRunning = running; sentIntensity = intensity;
             setChanged();
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Machine posée avant un changement de gabarit : on complète son emprise là où la place est libre. */
+    private void refit(ServerLevel l) {
+        GiantSpec s = spec();
+        for (int x = s.minX(); x <= s.maxX(); x++) for (int y = 0; y < s.h(); y++) for (int z = 0; z < s.d(); z++) {
+            BlockPos p = at(x, y, -z);
+            if (p.equals(worldPosition) || l.getBlockState(p).getBlock() instanceof GiantPartBlock) continue;
+            if (!l.getBlockState(p).canBeReplaced()) continue;
+            l.setBlock(p, fr.wecraft.rebirth.registry.ModBlocks.GIANT_PART.get().defaultBlockState(), 3);
+            if (l.getBlockEntity(p) instanceof GiantPartBlockEntity pb) pb.bind(worldPosition, x, y, -z);
         }
     }
 

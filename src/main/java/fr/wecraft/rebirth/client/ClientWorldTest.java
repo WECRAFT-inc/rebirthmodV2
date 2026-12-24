@@ -179,7 +179,9 @@ public final class ClientWorldTest {
             case 483 -> {
                 fr.wecraft.rebirth.space.ClientHyperspace.freezeForTest(-1);
                 fr.wecraft.rebirth.space.ClientHyperspace.clear();
-                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                MinecraftServer srv = mc.getSingleplayerServer();
+        if (srv != null) srv.execute(() -> { for (var sl : new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) srv.getPlayerList().getPlayers().get(0).setItemSlot(sl, net.minecraft.world.item.ItemStack.EMPTY); });
+        mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
             }
             case 484 -> fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = new Object[]{0.62f, "gravite", 0.45f, "jour"};
             case 489 -> capture(mc, "17b_hollows");
