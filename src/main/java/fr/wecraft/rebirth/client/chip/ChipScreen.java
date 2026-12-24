@@ -1014,6 +1014,7 @@ public class ChipScreen extends GlassScreen {
     /* ============================================================ bestiaire */
 
     private static int zooTab;
+    private static String zooPage = "";
     private static String zoo = "";
     private static float zooYaw = 30;
     private static long zooAt;
@@ -1056,16 +1057,18 @@ public class ChipScreen extends GlassScreen {
     private void zooSheet(GuiGraphics g, int x, int y, int w, int h, JsonObject d, float pt) {
         var e = zooTab == 0 ? fr.wecraft.rebirth.monde.Mondes.ESPECES.get(zoo) : null; var m = zooTab == 2 ? fr.wecraft.rebirth.monde.Mondes.MONDES.get(zoo) : zooTab == 1 ? fr.wecraft.rebirth.monde.Mondes.FLORE.get(zoo) : fr.wecraft.rebirth.monde.Mondes.MONDES.get(e.monde);
         JsonObject o = seen(d, zooTab == 2 ? "mondes" : "especes", zoo); boolean su = o != null; int n = su && o.has("c") ? o.get("c").getAsInt() : 0;
-        if (zooTab == 2) {
+        if (zooTab == 2) {      // la fiche défile quand elle dépasse
+            if (!zoo.equals(zooPage)) { zooPage = zoo; listTop("zooM"); }
+            int y0 = Math.round(beginList(g, "zooM", x, y, w, h)); y = y0;
             caps(g, m.planete, x, y + 2, CY); bold(g, su ? m.titre : "Monde inconnu", x, y + 12, 1.9f, 0xFFFFFFFF); int yy = y + 36;
-            if (!su) { para(g, "Personne n'y a encore posé le pied. Sa fiche s'ouvre au premier pas.", x, yy, w, MUTED); return; }
+            if (!su) { para(g, "Personne n'y a encore posé le pied. Sa fiche s'ouvre au premier pas.", x, yy, w, MUTED); endList(g, 0); return; }
             small(g, "Premier pas : " + str(o, "by") + ", le " + day(lng(o, "t")), x, yy, FAINT); yy += 14;
             yy = para(g, m.texte, x, yy, w, TXT) + 5; caps(g, "Ce qui tue", x, yy, RED); yy = para(g, m.danger, x, yy + 10, w, MUTED) + 5; caps(g, "Pour y vivre", x, yy, GREEN); yy = para(g, m.conseil, x, yy + 10, w, TXT) + 5;
             caps(g, "Sols et plantes", x, yy, CY); yy += 11; int X = x; for (var b : m.blocs) { var st = new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.monde.Mondes.bloc(b.id)); slot(g, st, X, yy); X += 26; if (X > x + w - 24) break; }
-            return;
+            endList(g, yy + 28 - y0); return;
         }
         // photo ou maquette
-        int ph0 = Math.min(h * 56 / 100, w * 9 / 16), pw0 = ph0 * 16 / 9, ix = x + w - pw0; boolean photo = su && o.has("p") && !over(ix, y, pw0, ph0);
+        int ph0 = Math.min(h * (h < 210 ? 42 : 56) / 100, w * 9 / 16), pw0 = ph0 * 16 / 9, ix = x + w - pw0; boolean photo = su && o.has("p") && !over(ix, y, pw0, ph0);
         Gfx.roundRect(g, ix, y, pw0, ph0, 6, 0xD0060B0F, 0xD00C171D);
         if (photo) ChipPhotos.drawShared(g, str(o, "p"), ix, y, pw0, ph0);
         else if (e != null) model3d(g, e, ix, y, pw0, ph0, su, pt);

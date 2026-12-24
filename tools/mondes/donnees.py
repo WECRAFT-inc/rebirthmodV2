@@ -49,7 +49,7 @@ w("trappist_1e", "TRAPPIST-1 e (CENDRILLON)", "Minuit", "minuit", [
   "La cendre tombe sans arrêt. Toutes les douze minutes, pendant une minute et demie, elle fleurit.", "Entre deux minuits, les tempêtes de cendre ramènent la vue à quelques pas.", "À minuit, cueillez les roses de verre : au dernier coup, elles se brisent toutes.", "rose_de_verre",
   [("arbre_mort", "pierre_de_suie", "", 4), ("semis", "citrouille_petrifiee", "", 9), ("rocher", "pierre_de_suie", "", 8)])
 w("trappist_1g", "TRAPPIST-1 g", "Les geysers", "geysers", [
-  b("neige_bleue", "Neige bleue", "sable", "#b8d4ea", "#f0faff", s="neige", h=.3), b("glace_ancienne", "Glace ancienne", "facettes", "#5a90c0", "#a8dcff", s="verre", h=.8),
+  b("neige_bleue", "Neige bleue", "sable", "#b8d4ea", "#f0faff", s="neige", h=.3), b("glace_ancienne", "Glace ancienne", "facettes", "#6c9cc6", "#a4cfec", s="verre", h=.8),
   b("event_de_glace", "Évent de glace", "yeux", "#3a78b0", "#d0f6ff", x="geyser", l=6, h=2), P("plume_de_givre", "Plume de givre", "cristaux", "#90c4e8", "#ffffff", l=2)],
   ("canyons", .8), "#cfe6f8", "#b8d4ec", 1.03, -60, {"N2": 40, "CO2": 12}, "neige",
   "L'océan est sous vos pieds, et il respire par des évents.", "Un geyser vous projette à vingt blocs ; sans combinaison, l'eau gèle sur vous.", "Montez sur un évent quand il siffle : c'est l'ascenseur vers les plateaux.", "glace_ancienne",
@@ -121,8 +121,8 @@ w("wolf_1061_c", "Wolf 1061 c", "Le canyon des vents", "vents", [
   "Le vent passe toujours aux mêmes heures. La roche a pris sa forme, l'herbe aussi.", "Une rafale emporte un homme debout par-dessus la corniche.", "Quand les orgues chantent, vous avez quatre secondes : accroupi sur une racine-ancre, ou derrière un mur.", "orgue_de_pierre",
   [("orgues", "orgue_de_pierre", "", 8), ("racines", "racine_ancre", "", 5), ("touffes", "herbe_couchee", "", 2)])
 w("gliese_1061_d", "Gliese 1061 d", "Le tambour", "tambour", [
-  b("membrane", "Membrane", "anneaux", "#a04838", "#ffb090", x="membrane", s="laine", h=.6), b("os_de_monde", "Os de monde", "plaques", "#c8b898", "#f4ead0", h=1.5),
-  b("peau_tendue", "Peau tendue", "craquele", "#8a5a44", "#c89070", s="laine", h=.6), P("baguette", "Baguette", "cristaux", "#a88860", "#f0dcb0")],
+  b("peau_tendue", "Peau tendue", "sable", "#8a5a44", "#b87c60", s="laine", h=.6), b("os_de_monde", "Os de monde", "plaques", "#c8b898", "#f4ead0", h=1.5),
+  b("membrane", "Membrane", "anneaux", "#a04838", "#ffb090", x="membrane", s="laine", h=.6), P("baguette", "Baguette", "cristaux", "#a88860", "#f0dcb0")],
   ("plaques", .9), "#e8b098", "#c89080", 1.1, 14, {"N2": 72, "CO2": 5, "O2": 7}, "poussiere",
   "Toutes les dix secondes, le monde frappe un coup.", "Au coup, tout ce qui est posé saute. Sur l'os, on tombe ; sur la membrane, on vole.", "Sautez de membrane en membrane, en mesure : c'est le seul chemin vers les plateaux.", "membrane",
   [("nappe", "membrane", "", 2), ("dalle_dressee", "os_de_monde", "", 9), ("touffes", "baguette", "", 5)])

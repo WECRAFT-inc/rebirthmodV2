@@ -306,7 +306,23 @@
     "then_run": {
      "type": "minecraft:block",
      "result_state": {
-      "Name": "rebirth:membrane"
+      "Name": "rebirth:peau_tendue"
+     }
+    }
+   },
+   {
+    "type": "minecraft:condition",
+    "if_true": {
+     "type": "minecraft:stone_depth",
+     "offset": 2,
+     "surface_type": "floor",
+     "add_surface_depth": true,
+     "secondary_depth_range": 0
+    },
+    "then_run": {
+     "type": "minecraft:block",
+     "result_state": {
+      "Name": "rebirth:peau_tendue"
      }
     }
    }

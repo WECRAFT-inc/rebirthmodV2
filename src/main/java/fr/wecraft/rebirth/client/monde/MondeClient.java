@@ -75,6 +75,8 @@ public final class MondeClient {
 
     /* ==================================================== messages */
     public static void onJauge(MondePayloads.Jauge j) { if (jauge.titre().isEmpty()) vue = j.v(); jauge = j; jaugeAt = System.currentTimeMillis(); }
+    /** Captures : sans le carton d'arrivée. */
+    public static boolean muet;
     public static void onArrivee(MondePayloads.Arrivee a) { arrivee = Mondes.MONDES.get(a.monde()); arriveeAt = System.currentTimeMillis(); prise = aimant = null; }
     public static void onSignal(MondePayloads.Signal s) {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return; long t = mc.level.getGameTime();
@@ -254,7 +256,7 @@ public final class MondeClient {
         carton(g, W, H);
         if (jauge.titre().isEmpty() || System.currentTimeMillis() - jaugeAt > 6000) return;
         vue += (jauge.v() - vue) * 0.18f;
-        int w = 176, x = (W - w) / 2, y = 5, h = 27, c = jauge.couleur(); boolean vif = jauge.alerte() > 0; float p = vif ? 0.6f + 0.4f * (float) Math.sin(System.currentTimeMillis() * (jauge.alerte() == 2 ? 0.012 : 0.007)) : 1;
+        int w = 176, x = Math.max(6, Math.min((W - w) / 2, W - 176 - w)), y = 5, h = 27, c = jauge.couleur(); boolean vif = jauge.alerte() > 0; float p = vif ? 0.6f + 0.4f * (float) Math.sin(System.currentTimeMillis() * (jauge.alerte() == 2 ? 0.012 : 0.007)) : 1;
         if (vif) Gfx.glow(g, x, y, w, h, 7, Gfx.a(c, 0.32f * p), 6);
         Gfx.roundRect(g, x, y, w, h, 7, 0xB00B151B, 0xA0060C10); Gfx.roundStroke(g, x, y, w, h, 7, ChipUi.hair(), vif ? Gfx.a(c, 0.35f + 0.65f * p) : 0x40BFE4EC);
         ChipUi.caps(g, jauge.titre(), x + 9, y + 5, c);
@@ -266,11 +268,11 @@ public final class MondeClient {
 
     /** Carton d'arrivée : le nom du monde, sa loi, comment y survivre. */
     private static void carton(GuiGraphics g, int W, int H) {
-        if (arrivee == null) return; float s = (System.currentTimeMillis() - arriveeAt) / 1000f; if (s > 13) { arrivee = null; return; }
+        if (arrivee == null || muet) return; float s = (System.currentTimeMillis() - arriveeAt) / 1000f; if (s > 13) { arrivee = null; return; }
         float a = Math.min(1, Math.min((s - 0.6f) / 0.9f, (13 - s) / 1.2f)); if (a <= 0.02f) return;
         int x = Math.max(18, W / 14), w = Math.min(250, W - 2 * x), y = H / 4; float gl = (1 - Math.min(1, (s - 0.6f) / 0.9f)) * -14; g.pose().pushPose(); g.pose().translate(gl, 0, 0);
         List<net.minecraft.util.FormattedCharSequence> l1 = ChipUi.wrap(arrivee.texte, w), l2 = ChipUi.wrap(arrivee.conseil, w); int h = 46 + l1.size() * 10 + 16 + l2.size() * 10 + 8;
-        Gfx.quad(g, x - 14, y - 10, x + w + 40, y - 10, x + w + 40, y + h, x - 14, y + h, Gfx.a(0xC0060C10, a), Gfx.a(0x00060C10, a), Gfx.a(0x00060C10, a), Gfx.a(0xC0060C10, a));
+        int F = x + w + 8; Gfx.quad(g, x - 14, y - 10, F, y - 10, F, y + h, x - 14, y + h, Gfx.a(0xD0060C10, a), Gfx.a(0xA8060C10, a), Gfx.a(0xA8060C10, a), Gfx.a(0xD0060C10, a)); Gfx.quad(g, F, y - 10, F + 60, y - 10, F + 60, y + h, F, y + h, Gfx.a(0xA8060C10, a), Gfx.a(0x00060C10, a), Gfx.a(0x00060C10, a), Gfx.a(0xA8060C10, a));
         Gfx.line(g, x - 7, y - 2, x - 7, y - 2 + (h - 8) * Math.min(1, (s - 0.6f) / 1.4f), 2 * ChipUi.hair(), Gfx.a(ChipUi.CY, a), Gfx.a(ChipUi.CY, a * 0.2f));
         ChipUi.caps(g, arrivee.planete, x, y, Gfx.a(0xFF9FC4CE, a)); ChipUi.bold(g, arrivee.titre, x, y + 11, 2.5f, Gfx.a(0xFFFFFFFF, a)); int yy = y + 40;
         for (var q : l1) { g.drawString(ChipUi.font(), q, x, yy, Gfx.a(0xFFD6E4E9, Math.max(0.03f, a)), false); yy += 10; }

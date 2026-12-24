@@ -381,6 +381,8 @@ public final class ClientWorldTest {
         LATE.add(new Shot("86_zoo_flore", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(1, "campanule_froide"), 5));
         LATE.add(new Shot("86_zoo_monde", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(2, "venus"), 5));
         for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), 64));
+        var BETES = new java.util.ArrayList<>(fr.wecraft.rebirth.monde.Mondes.ESPECES.keySet());
+        for (int i = 0; i < BETES.size(); i += 6) { int k = i; LATE.add(new Shot("96_betes_" + i / 6, (mc, s) -> { mc.options.hideGui = true; s.execute(() -> betes(s, 31 + k / 6, BETES.subList(k, Math.min(BETES.size(), k + 6)))); }, 34)); }
         String[] J = {"equipage", "officier", "armee", "armee_officier", "securite", "colon", "ingenieur", "medecin", "pilote", "explorateur", "scientifique", "chercheur", "agronome", "cuisinier", "logistique", "communications", "administration", "accueil", "technicien", "medecin_bord", "infirmier", "pompier", "mineur", "raffineur", "constructeur", "entretien"};
         for (int i = 0; i < J.length; i += 6) { int k = i; LATE.add(new Shot("97_tenues_" + i / 6, (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), false), 30)); LATE.add(new Shot("97_tenues_" + i / 6 + "_dos", (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), true), 8)); }
         LATE.add(new Shot("97_manche", (mc, s) -> { for (var m : MANNEQUINS) mc.level.removeEntity(m.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); MANNEQUINS.clear(); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync("{\"" + mc.player.getUUID() + "\":{\"t\":\"officier\",\"k\":\"bar\",\"n\":3,\"c\":\"#e8c04a\",\"nm\":\"\"}}")); s.execute(() -> { var p = s.getPlayerList().getPlayers().get(0); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); }); }, 14));
@@ -410,9 +412,19 @@ public final class ClientWorldTest {
         server.execute(() -> { var p = server.getPlayerList().getPlayers().get(0); p.closeContainer(); p.getAbilities().flying = false; p.onUpdateAbilities(); p.teleportTo(server.overworld(), 1406.2, 116, 1400 + 6 * 60 + 11.4, 180f, 4f); });
     }
 
+    /** Six bêtes alignées, immobiles, dans une salle claire. */
+    private static void betes(MinecraftServer server, int k, java.util.List<String> ids) {
+        gallery(server, k, java.util.Collections.nCopies(6, "-"), 5, 13.5, 2.2, 6f); var l = server.overworld();
+        for (int i = 0; i < ids.size(); i++) {
+            var b = fr.wecraft.rebirth.registry.ModEntities.BETE.get().create(l); b.espece(ids.get(i)); b.setNoAi(true); b.setNoGravity(true); b.setPersistenceRequired();
+            b.moveTo(1402.5 + i * 5, 116, 1400 + k * 60, i % 2 == 0 ? 35 : -35, 0); b.yBodyRot = b.yHeadRot = b.getYRot(); l.addFreshEntity(b);
+        }
+    }
+
     /** Un monde : on s'y pose, face à ses habitants. */
     private static void monde(Minecraft mc, MinecraftServer s, String id) {
         mc.setScreen(null); mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        fr.wecraft.rebirth.client.monde.MondeClient.muet = !java.util.Set.of("mars", "gliese_581c").contains(id);
         s.execute(() -> {
             var l = s.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, RebirthMod.id(id))); if (l == null) { RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL monde absent {}", id); return; }
             long t0 = System.currentTimeMillis(); var p = s.getPlayerList().getPlayers().get(0); p.closeContainer(); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); p.setGameMode(GameType.CREATIVE);

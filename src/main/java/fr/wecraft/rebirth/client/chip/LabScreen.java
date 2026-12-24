@@ -297,8 +297,9 @@ public final class LabScreen extends GlassScreen {
                 for (int q = 0; q < 9; q++) { double an = q * 2.4, rr = r * 0.8 * Math.sqrt(q / 9.0); float s = (grows ? 1 + p * r * 0.32f : 1) * (0.8f + 0.2f * (float) Math.sin(time * 2 + q)); Gfx.roundRect(g, (float) (cx + rr * Math.cos(an)) - s, (float) (cy + rr * Math.sin(an)) - s, 2 * s, 2 * s, s, 0xE0FFFFFF, 0xA0EAF4F7); }
             }
             String n = MedBase.MEDIA[i];
+            if (tight) n = COURTS[i];
             if (tight) small(g, trimSmall(n, Math.round(cw - 2 * r - 14)), Math.round(X + 2 * r + 12), Y + chh / 2 - 3, hot ? 0xFFFFFFFF : TXT); else small(g, n, X + (cw - smallWidth(n)) / 2, Y + chh - 14, hot ? 0xFFFFFFFF : TXT);
-            if (good == i) { Gfx.roundStroke(g, X, Y, cw, chh, 4, hair() * 1.5f, GREEN); String q = "convient aux " + plural(fam(t)); if (over(X, Y, cw, chh)) hint = n + " " + q + "."; if (!tight) small(g, q, X + (cw - smallWidth(q)) / 2, Y + chh - 6, GREEN); }
+            if (good == i) { Gfx.roundStroke(g, X, Y, cw, chh, 4, hair() * 1.5f, GREEN); String q = "convient aux " + plural(fam(t)); if (over(X, Y, cw, chh)) hint = MedBase.MEDIA[i] + " " + q + "."; if (!tight) small(g, q, X + (cw - smallWidth(q)) / 2, Y + chh - 6, GREEN); }
             if (!busy) hit(X, Y, cw, chh, () -> send("medium", "m", k));
         }
         if (busy) progress(g, x, y + h - 18, w, "Dans « " + MedBase.MEDIA[Math.max(0, cur)] + " »");
@@ -368,10 +369,11 @@ public final class LabScreen extends GlassScreen {
             for (int q = 0; q < 3; q++) pip(g, x + 52 + q * 12, Y + 7, q < ok ? 2 : q < ok + off ? 1 : 0);
         }
         endList(g, l.size() * 16);
-        String[] leg = {"sans effet", "bon agent, autre dose", "bon agent, bonne dose"};
+        String[] leg = {"sans effet", "autre dose", "bonne dose"};
         for (int i = 0; i < 3; i++) { pip(g, x + 5, fy + 4 + (2 - i) * 10, i); small(g, trimSmall(leg[i], w - 16), x + 13, fy + 1 + (2 - i) * 10, MUTED); }
     }
 
+    private static final String[] COURTS = {"Cellules", "Gélose", "Bouillon", "Sang", "Protéines", "Métal"};
     private static void pip(GuiGraphics g, float x, float y, int k) {
         if (k == 2) Gfx.roundRect(g, x - 3.5f, y - 3.5f, 7, 7, 3.5f, GREEN, GREEN);
         else if (k == 1) Gfx.roundStroke(g, x - 3, y - 3, 6, 6, 3, hair() * 1.6f, AMB);

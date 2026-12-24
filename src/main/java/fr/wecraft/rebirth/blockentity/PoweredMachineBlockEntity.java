@@ -79,8 +79,8 @@ public abstract class PoweredMachineBlockEntity extends BlockEntity implements f
         if (m != be.marche) { be.marche = m; level.sendBlockUpdated(pos, state, state, 2); }
     }
 
-    private int repos = 30;
-    private boolean marche;
+    int repos = 30;
+    boolean marche;
     /** Vu des joueurs : la machine tourne (sert aux animations). */
     public boolean marche() { return marche; }
 

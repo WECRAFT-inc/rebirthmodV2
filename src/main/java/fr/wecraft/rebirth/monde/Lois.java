@@ -321,7 +321,7 @@ public final class Lois {
                     if (s.j > 0.5 && sec) { effet(p, MobEffects.HUNGER, 60, 0); if (s.j > 0.75) effet(p, MobEffects.WEAKNESS, 60, 0); }
                     if (s.j >= 1 && p.tickCount % 60 == 0) { mal(p, 3); effet(p, MobEffects.CONFUSION, 160, 0); }
                 }
-                jauge(p, s, "Dose reçue", s.j, s.debit < 10 ? "Débit faible, elle baisse lentement" : "Débit " + Math.round(s.debit) + " mSv/h : éloignez-vous de quatre blocs", s.debit < 10 ? s.j < 0.5 ? CALME : VIF : s.j < 0.5 ? VIF : DANGER, s.j > 0.75 ? 2 : 0);
+                jauge(p, s, "Dose reçue", s.j, s.debit < 10 ? "Débit faible, elle baisse lentement" : "Débit " + Math.round(s.debit) + " mSv/h : reculez de quatre blocs", s.debit < 10 ? s.j < 0.5 ? CALME : VIF : s.j < 0.5 ? VIF : DANGER, s.j > 0.75 ? 2 : 0);
             }
             case "monolithes" -> Steles.jauge(p, l, (a, b, x, k) -> jauge(p, s, a, b, x, k, 0));
             case "tapis" -> {
@@ -363,7 +363,7 @@ public final class Lois {
             case "magnetite" -> {
                 int fe = fer(p);
                 if (sec) { if (fe > 0) s.gueule = Mondes.proche(l, pied, 9, "aimant"); else s.gueule = null; }
-                jauge(p, s, "Fer porté", Math.min(1, fe / 12.0), fe == 0 ? "Vous ne craignez rien · la carte ne marche pas ici" : s.gueule != null ? "La magnétite vous tire" : "Armure et outils en fer : laissez-les", fe == 0 ? BON : s.gueule != null ? DANGER : VIF, s.gueule != null ? 1 : 0);
+                jauge(p, s, "Fer porté", Math.min(1, fe / 12.0), fe == 0 ? "Rien à craindre · boussole hors service" : s.gueule != null ? "La magnétite vous tire" : "Armure et outils en fer : laissez-les", fe == 0 ? BON : s.gueule != null ? DANGER : VIF, s.gueule != null ? 1 : 0);
                 if (demi) PacketDistributor.sendToPlayer(p, new MondePayloads.Signal("aimant", s.gueule == null ? BlockPos.ZERO : s.gueule, s.gueule == null ? 0 : fe));
             }
             case "carbone" -> {
@@ -583,16 +583,21 @@ public final class Lois {
     /** Où poser quelqu'un qui arrive : sur une île plutôt que dans le gouffre, sur la roche plutôt que dans l'eau. */
     public static Vec3 arrivee(ServerLevel l, Vec3 pos) {
         Mondes.Monde m = Mondes.de(l); if (m == null) return pos;
-        int min = m.loi.equals("enclume") ? 162 : m.loi.equals("pluie_verre") || m.loi.equals("arrachement") ? 92 : 0; Vec3 repli = null;
+        int min = m.loi.equals("enclume") ? 162 : m.loi.equals("pluie_verre") || m.loi.equals("arrachement") ? 92 : 0; Vec3 repli = null, mieux = null; int note = -1;
         for (int i = 0; i < 48; i++) {
             double a = i * 2.4, r = i == 0 ? 0 : 14 * Math.sqrt(i); int x = Mth.floor(pos.x + Math.cos(a) * r), z = Mth.floor(pos.z + Math.sin(a) * r);
             l.getChunk(x >> 4, z >> 4); int y = l.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); BlockPos q = new BlockPos(x, y - 1, z); BlockState b = l.getBlockState(q);
             while (y > 2 && b.getBlock() instanceof MondePlante) { q = q.below(); y--; b = l.getBlockState(q); }
             String c = Mondes.x(b); boolean sec = b.getFluidState().isEmpty();
             if (repli == null || sec && y > repli.y) repli = new Vec3(x + 0.5, y + 0.1, z + 0.5);
-            if (y >= min && sec && !c.equals("fluide") && !c.equals("gueule") && !c.equals("vesse") && !c.equals("tapis") && !c.equals("croute") && !c.equals("geyser") && !b.isAir()) return new Vec3(x + 0.5, y + 0.1, z + 0.5);
+            if (y >= min && sec && !c.equals("fluide") && !c.equals("gueule") && !c.equals("vesse") && !c.equals("tapis") && !c.equals("croute") && !c.equals("geyser") && !b.isAir()) {
+                // on préfère un endroit dégagé : ni au fond d'une crevasse, ni au pied d'une paroi
+                int n = 0; for (int k = 0; k < 16; k++) { double u = k * Math.PI / 4 + (k > 7 ? 0.4 : 0), R = k > 7 ? 13 : 5; int X = Mth.floor(x + Math.cos(u) * R), Z = Mth.floor(z + Math.sin(u) * R); l.getChunk(X >> 4, Z >> 4); int h = l.getHeight(Heightmap.Types.WORLD_SURFACE, X, Z); if (h <= y + (k > 7 ? 5 : 2)) n++; if (Math.abs(h - y) <= 3) n++; }
+                if (n > note) { note = n; mieux = new Vec3(x + 0.5, y + 0.1, z + 0.5); }
+                if (n >= 24) break;
+            }
         }
-        return repli == null ? pos : repli;
+        return mieux != null ? mieux : repli == null ? pos : repli;
     }
 
     /** Vérifications sans joueur : horloges, blocs, étiquettes de comportement. */

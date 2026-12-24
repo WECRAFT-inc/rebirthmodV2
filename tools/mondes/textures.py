@@ -38,7 +38,7 @@ def plaques(rs, R):
     return out(v + (rs.rand(N, N) > .93) * 1 - (rs.rand(N, N) > .92) * 1, R)
 def facettes(rs, R):
     d, e, i, p = voro(rs, 9, 1.); t = rs.permutation(9) * .62 + .8; Y, X = np.mgrid[0:N, 0:N]; g = (((X - p[i][..., 0] + 8) % 16 - 8) + ((Y - p[i][..., 1] + 8) % 16 - 8)) * -.13
-    v = t[i] + g; up = (i != np.roll(i, 1, 0)); return out(v + up * 1.9 - (i != np.roll(i, -1, 0)) * .6, R)
+    v = t[i] * .7 + g * .7 + 1; up = (i != np.roll(i, 1, 0)); return out(v + up * 1.2 - (i != np.roll(i, -1, 0)) * .5, R)
 def mousse(rs, R):
     v = 3 + vn(rs, 5 if False else 4, 1.) + vn(rs, 8, .8)
     for _ in range(16): x, y = rs.randint(N, size=2); k = rs.rand() * 1.5 + .8; v[y, x] += k + .6; v[y, (x + 1) % N] += k * .5; v[(y + 1) % N, x] += k * .2; v[(y + 1) % N, (x + 1) % N] -= 1.1

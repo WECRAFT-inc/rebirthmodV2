@@ -114,7 +114,7 @@ for w in W:
     dt = "rebirth:planet_vide" if id in AIR else f"rebirth:planet_{HEURE[id]}" if id in HEURE else "rebirth:planet"
     dump(f"{D}/dimension/{id}.json", {"type": dt, "generator": {"type": "minecraft:noise", "settings": f"rebirth:planet_{id}", "biome_source": {"type": "minecraft:fixed", "biome": f"rebirth:planet_{id}"}}}, indent=2)
 base = json.load(open(f"{D}/dimension_type/planet_locked.json")); base["effects"] = "rebirth:planete"
-for t in set(HEURE.values()): dump(f"{D}/dimension_type/planet_{t}.json", dict(base, fixed_time=t, ambient_light=.03 if t == 18000 else .06 if t > 12000 and t < 23000 else 0.0), indent=2)
+for t in set(HEURE.values()): dump(f"{D}/dimension_type/planet_{t}.json", dict(base, fixed_time=t, ambient_light=.07 if t == 18000 else .13 if t > 12000 and t < 23000 else 0.0), indent=2)
 q = {k: v for k, v in base.items() if k != "fixed_time"}; dump(f"{D}/dimension_type/planet.json", q, indent=2); dump(f"{D}/dimension_type/planet_vide.json", dict(q, effects="rebirth:space", ambient_light=.06), indent=2)
 dump(f"{D}/worldgen/configured_feature/monde.json", {"type": "rebirth:monde", "config": {}}); dump(f"{D}/worldgen/placed_feature/monde.json", {"feature": "rebirth:monde", "placement": [{"type": "minecraft:biome"}]})
 # ---------------------------------------------------------------- ce que le mod lit

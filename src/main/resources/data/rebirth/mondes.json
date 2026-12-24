@@ -650,8 +650,8 @@
     {
      "id": "glace_ancienne",
      "nom": "Glace ancienne",
-     "c1": "#5a90c0",
-     "c2": "#a8dcff",
+     "c1": "#6c9cc6",
+     "c2": "#a4cfec",
      "k": "plein",
      "l": 0,
      "h": 0.8,
@@ -1669,15 +1669,15 @@
    "mer": 0,
    "blocs": [
     {
-     "id": "membrane",
-     "nom": "Membrane",
-     "c1": "#a04838",
-     "c2": "#ffb090",
+     "id": "peau_tendue",
+     "nom": "Peau tendue",
+     "c1": "#8a5a44",
+     "c2": "#b87c60",
      "k": "plein",
      "l": 0,
      "h": 0.6,
      "s": "laine",
-     "x": "membrane"
+     "x": ""
     },
     {
      "id": "os_de_monde",
@@ -1691,15 +1691,15 @@
      "x": ""
     },
     {
-     "id": "peau_tendue",
-     "nom": "Peau tendue",
-     "c1": "#8a5a44",
-     "c2": "#c89070",
+     "id": "membrane",
+     "nom": "Membrane",
+     "c1": "#a04838",
+     "c2": "#ffb090",
      "k": "plein",
      "l": 0,
      "h": 0.6,
      "s": "laine",
-     "x": ""
+     "x": "membrane"
     },
     {
      "id": "baguette",
