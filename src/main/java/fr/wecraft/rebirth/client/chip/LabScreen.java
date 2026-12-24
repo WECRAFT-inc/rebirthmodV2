@@ -33,6 +33,8 @@ public final class LabScreen extends GlassScreen {
     private float focus = 0.06f;
     private final int[] pick = {-1, -1, -1};
     private boolean sliding;
+    /** Explication de ce que la souris survole : elle remplace « À faire » le temps du survol. */
+    private String hint = "";
 
     private LabScreen(BlockPos p, JsonObject o) { super("Laboratoire"); pos = p; d = o; }
 
@@ -76,6 +78,7 @@ public final class LabScreen extends GlassScreen {
         dot(g, px + pw - 20 - smallWidth(st), py + 15, link && on ? GREEN : RED);
         small(g, st, px + pw - 14 - smallWidth(st), py + 14, link && on ? MUTED : RED);
         Gfx.line(g, px + 14, py + 27, px + pw - 14, py + 27, hair(), al(CY, 0x90), al(CY, 0x10));
+        hint = "";
         JsonObject t = target();
         int x = px + 14, y = py + 34, lw = 126, h = ph - 78;
         base(g, x, y, lw, h);
@@ -94,8 +97,9 @@ public final class LabScreen extends GlassScreen {
         int by = py + ph - 38;
         Gfx.roundRect(g, px + 14, by, pw - 28, 26, 6, 0x34BFE4EC, 0x1CBFE4EC);
         String note = str("note"), next = t != null ? str(t, "next") : "Prélevez avec un écouvillon ou une seringue : une personne malade, une créature, une bouche d'air, une réserve d'eau…";
-        caps(g, note.isEmpty() ? "À faire" : "Résultat", px + 22, by + 5, note.isEmpty() ? CY : AMB);
-        small(g, trimSmall(note.isEmpty() ? next : note, pw - 48), px + 22, by + 15, TXT);
+        if (!hint.isEmpty()) note = "";
+        caps(g, !hint.isEmpty() ? "Bon à savoir" : note.isEmpty() ? "À faire" : "Résultat", px + 22, by + 5, note.isEmpty() ? CY : AMB);
+        small(g, trimSmall(!hint.isEmpty() ? hint : note.isEmpty() ? next : note, pw - 48), px + 22, by + 15, TXT);
         if (!note.isEmpty() && t != null) { String n2 = trimSmall(next, pw - 120 - capsWidth("Résultat")); small(g, n2, px + pw - 22 - smallWidth(n2), by + 6, FAINT); }
         endFrame(g, mouseX, mouseY, pt);
     }
@@ -213,16 +217,19 @@ public final class LabScreen extends GlassScreen {
         if (ChipData.bool(t, "known")) { sheet(g, bx, y + 4, bw, h - 22, t); return; }
         caps(g, blur < 0.3f ? "À quoi ça ressemble ?" : "Réglez d'abord la mise au point", bx, y + 3, blur < 0.3f ? CY : AMB);
         MedBase.Family[] F = MedBase.Family.values();
-        int cw = (bw - 6) / 2, chh = Math.min(44, (h - 34) / 3);
+        int cw = (bw - 6) / 2, chh = Math.min(44, (h - 34) / 3 - 3);
+        boolean tight = chh < 40;
         String id = str(t, "id");
         for (int i = 0; i < 6; i++) {
             int X = bx + i % 2 * (cw + 6), Y = y + 14 + i / 2 * (chh + 3), k = i;
             boolean hot = blur < 0.3f && over(X, Y, cw, chh);
             row(g, X, Y, cw, chh, 0, hot);
-            Gfx.roundRect(g, X + 4, Y + (chh - 26) / 2f, 26, 26, 13, 0xFFDCE9DA, 0xFFBFD3C2);
-            microbe(g, F[i].id, 1234 + i, X + 17, Y + chh / 2f, 12, hot ? time : 0, 0, 1);
-            small(g, F[i].label, X + 35, Y + 5, hot ? 0xFFFFFFFF : TXT);
-            int yy = Y + 15; for (String q : lines(F[i].look, cw - 40, 3)) { small(g, q, X + 35, yy, MUTED); yy += 9; }
+            float ir = Math.min(13, chh / 2f - 1.5f);
+            Gfx.roundRect(g, X + 4, Y + chh / 2f - ir, 2 * ir, 2 * ir, ir, 0xFFDCE9DA, 0xFFBFD3C2);
+            microbe(g, F[i].id, 1234 + i, X + 4 + ir, Y + chh / 2f, ir - 1.5f, hot ? time : 0, 0, 1);
+            small(g, F[i].label, X + Math.round(2 * ir) + 9, tight ? Y + chh / 2 - 3 : Y + 5, hot ? 0xFFFFFFFF : TXT);
+            if (over(X, Y, cw, chh)) hint = F[i].label + " : " + F[i].look;
+            if (!tight) { int yy = Y + 15; for (String q : lines(F[i].look, cw - 40, 3)) { small(g, q, X + 35, yy, MUTED); yy += 9; } }
             if (blur < 0.3f) hit(X, Y, cw, chh, () -> { JsonObject a = act("family"); a.addProperty("id", id); a.addProperty("f", k); send(a); });
         }
     }
@@ -275,11 +282,12 @@ public final class LabScreen extends GlassScreen {
         int cur = busy && !str("job").isEmpty() ? Integer.parseInt(str("job")) : -1, good = t != null && ChipData.bool(t, "known") ? fam(t).medium : -1;
         caps(g, busy ? "Culture en cours" : "Choisir le milieu", x, y + top + 8, CY);
         int cw = (w - 12) / 3, chh = Math.min(66, (h - top - 50) / 2);
+        boolean tight = chh < 44;
         for (int i = 0; i < 6; i++) {
             int X = x + i % 3 * (cw + 6), Y = y + top + 20 + i / 3 * (chh + 5), k = i;
             boolean hot = !busy && over(X, Y, cw, chh);
             row(g, X, Y, cw, chh, 0, hot || cur == i);
-            float r = Math.min(chh - 24, cw - 20) / 2f, cx = X + cw / 2f, cy = Y + 5 + r;
+            float r = tight ? chh / 2f - 5 : Math.min(chh - 24, cw - 20) / 2f, cx = tight ? X + 6 + r : X + cw / 2f, cy = tight ? Y + chh / 2f : Y + 5 + r;
             int c = AG[i];
             Gfx.roundRect(g, cx - r - 2, cy - r - 2, 2 * r + 4, 2 * r + 4, r + 2, 0xFFDDE8EC, 0xFF8FA2AA);
             Gfx.roundRect(g, cx - r, cy - r, 2 * r, 2 * r, r, Gfx.mix(c, 0xFFFFFFFF, 0.35f), Gfx.mix(c, 0xFF101820, 0.25f));
@@ -289,8 +297,8 @@ public final class LabScreen extends GlassScreen {
                 for (int q = 0; q < 9; q++) { double an = q * 2.4, rr = r * 0.8 * Math.sqrt(q / 9.0); float s = (grows ? 1 + p * r * 0.32f : 1) * (0.8f + 0.2f * (float) Math.sin(time * 2 + q)); Gfx.roundRect(g, (float) (cx + rr * Math.cos(an)) - s, (float) (cy + rr * Math.sin(an)) - s, 2 * s, 2 * s, s, 0xE0FFFFFF, 0xA0EAF4F7); }
             }
             String n = MedBase.MEDIA[i];
-            small(g, n, X + (cw - smallWidth(n)) / 2, Y + chh - 14, hot ? 0xFFFFFFFF : TXT);
-            if (good == i) { Gfx.roundStroke(g, X, Y, cw, chh, 4, hair() * 1.5f, GREEN); String q = "convient aux " + plural(fam(t)); small(g, q, X + (cw - smallWidth(q)) / 2, Y + chh - 6, GREEN); }
+            if (tight) small(g, trimSmall(n, Math.round(cw - 2 * r - 14)), Math.round(X + 2 * r + 12), Y + chh / 2 - 3, hot ? 0xFFFFFFFF : TXT); else small(g, n, X + (cw - smallWidth(n)) / 2, Y + chh - 14, hot ? 0xFFFFFFFF : TXT);
+            if (good == i) { Gfx.roundStroke(g, X, Y, cw, chh, 4, hair() * 1.5f, GREEN); String q = "convient aux " + plural(fam(t)); if (over(X, Y, cw, chh)) hint = n + " " + q + "."; if (!tight) small(g, q, X + (cw - smallWidth(q)) / 2, Y + chh - 6, GREEN); }
             if (!busy) hit(X, Y, cw, chh, () -> send("medium", "m", k));
         }
         if (busy) progress(g, x, y + h - 18, w, "Dans « " + MedBase.MEDIA[Math.max(0, cur)] + " »");
@@ -301,43 +309,48 @@ public final class LabScreen extends GlassScreen {
     /* ============================================================ banc d'essais */
 
     private void bench(GuiGraphics g, int x, int y, int w, int h, JsonObject t) {
-        int top = loaded(g, x, y + 4, w);
+        boolean tight = h < 160 && ChipData.obj(d, "in") != null && ChipData.obj(d, "out") == null;
+        int top = tight ? -4 : loaded(g, x, y + 4, w);
         if (top == 0) { choose(g, x, y + 6, w, h - 6, "Placer une culture", "Aucune culture dans votre inventaire. L'incubateur en fait deux à partir d'un prélèvement."); if (t != null) tries(g, x + w / 2 + 10, y + 60, w / 2 - 10, h - 60, t); return; }
         int lw = Math.round(w * 0.55f), yy = y + top + 8;
         boolean busy = ChipData.bool(d, "busy"), solved = t != null && ChipData.bool(t, "solved");
         caps(g, solved ? "Formule" : "Trois agents, dans l'ordre", x, yy, CY);
+        if (tight) { btn(g, x + w - 58, y - 1, 58, "Reprendre", MUTED, () -> send(act("eject"))); }
         yy += 11;
+        int dh = tight ? 24 : 30, rh = tight ? 16 : 17;
         int sw = (lw - 12) / 3;
         JsonArray f = ChipData.arr(t, "formula");
         for (int i = 0; i < 3; i++) {
             int X = x + i * (sw + 6), a = solved ? f.get(i).getAsInt() : pick[i], k = i;
-            Gfx.roundRect(g, X, yy, sw, 30, 6, a < 0 ? 0x50060B0F : al(AG[a], 0x90), a < 0 ? 0x50060B0F : al(AG[a], 0x50));
-            Gfx.roundStroke(g, X, yy, sw, 30, 6, hair(), a < 0 ? 0x50BFE4EC : AG[a]);
+            Gfx.roundRect(g, X, yy, sw, dh, 6, a < 0 ? 0x50060B0F : al(AG[a], 0x90), a < 0 ? 0x50060B0F : al(AG[a], 0x50));
+            Gfx.roundStroke(g, X, yy, sw, dh, 6, hair(), a < 0 ? 0x50BFE4EC : AG[a]);
             String n = new String[]{"1re dose", "2e dose", "3e dose"}[i], s = a < 0 ? "?" : MedBase.AGENTS[a];
-            small(g, n, X + (sw - smallWidth(n)) / 2, yy + 5, a < 0 ? FAINT : 0xD0FFFFFF); s = trimSmall(s, sw - 4); small(g, s, X + (sw - smallWidth(s)) / 2, yy + 17, 0xFFFFFFFF);
-            if (!solved && !busy) hit(X, yy, sw, 30, () -> pick[k] = -1);
+            small(g, n, X + (sw - smallWidth(n)) / 2, yy + (tight ? 3 : 5), a < 0 ? FAINT : 0xD0FFFFFF); s = trimSmall(s, sw - 4); small(g, s, X + (sw - smallWidth(s)) / 2, yy + (tight ? 13 : 17), 0xFFFFFFFF);
+            if (!solved && !busy) hit(X, yy, sw, dh, () -> pick[k] = -1);
         }
-        yy += 38;
+        yy += dh + (tight ? 6 : 8);
         if (!solved) {
             int lead = t != null && ChipData.bool(t, "known") ? fam(t).agent : -1, aw = (lw - 6) / 2;
             for (int i = 0; i < 6; i++) {
-                int X = x + i % 2 * (aw + 6), Y = yy + i / 2 * 17, k = i;
+                int X = x + i % 2 * (aw + 6), Y = yy + i / 2 * rh, k = i;
                 boolean used = pick[0] == i || pick[1] == i || pick[2] == i;
                 Gfx.roundRect(g, X, Y, aw, 14, 7, al(AG[i], used ? 0x28 : over(X, Y, aw, 14) ? 0x90 : 0x58), al(AG[i], used ? 0x18 : 0x38));
                 Gfx.roundRect(g, X + 4, Y + 4, 6, 6, 3, AG[i], AG[i]);
-                small(g, MedBase.AGENTS[i] + (lead == i ? " · toujours présent" : ""), X + 14, Y + 4, used ? FAINT : TXT);
+                small(g, trimSmall(MedBase.AGENTS[i], aw - 24), X + 14, Y + 4, used ? FAINT : TXT);
+                if (lead == i) icon(g, Icon.CHECK, X + aw - 11, Y + 3, 8, used ? FAINT : 0xFFFFFFFF);
+                if (over(X, Y, aw, 14)) hint = lead == i ? MedBase.AGENTS[i] + " agit sur tous les " + plural(fam(t)) + " : il est forcément dans la formule." : MedBase.AGENTS[i] + " : essayez-le, le journal dira s'il fait partie de la formule.";
                 if (!used && !busy) hit(X, Y, aw, 14, () -> { for (int q = 0; q < 3; q++) if (pick[q] < 0) { pick[q] = k; break; } });
             }
-            yy += 55;
+            yy += 3 * rh + 4;
             boolean ready = pick[0] >= 0 && pick[1] >= 0 && pick[2] >= 0;
             int re = num(d, "reagents");
             if (busy) progress(g, x, yy, lw, "Essai en cours");
-            else btn(g, x, yy, lw, re < 1 ? "Il manque des réactifs" : ready ? "Tester (1 dose de réactifs, " + re + " en stock)" : "Choisissez trois agents", ready && re > 0 ? GREEN : FAINT, () -> {
+            else btn(g, x, yy, lw, re < 1 ? "Il manque des réactifs" : ready ? tight ? "Tester (" + re + " réactifs)" : "Tester (1 dose de réactifs, " + re + " en stock)" : "Choisissez trois agents", ready && re > 0 ? GREEN : FAINT, () -> {
                 if (!ready) return;
                 JsonObject a = act("try"); a.addProperty("a", pick[0]); a.addProperty("b", pick[1]); a.addProperty("c", pick[2]); send(a);
             });
         } else for (FormattedCharSequence q : wrap("Passez au synthétiseur pour produire traitements et vaccins.", lw)) { g.drawString(font, q, x, yy, MUTED, false); yy += 11; }
-        if (t != null) tries(g, x + lw + 12, y + top + 8, w - lw - 12, h - top - 8, t);
+        if (t != null) tries(g, x + lw + 12, y + top + (tight ? 16 : 8), w - lw - 12, h - top - (tight ? 16 : 8), t);
     }
 
     /** Journal des essais, partagé par tout le labo : pastille pleine, bonne place ; anneau, à déplacer ; point gris, sans effet. */
@@ -389,7 +402,7 @@ public final class LabScreen extends GlassScreen {
             Gfx.roundRect(g, X, yy, cw, 78, 7, 0x28BFE4EC, 0x16BFE4EC);
             text(g, (String) p[i][0], X + 8, yy + 7, TXT); small(g, (String) p[i][1], X + 8, yy + 19, CY);
             int ly = yy + 29; for (String q : lines((String) p[i][2], cw - 14, 2)) { small(g, q, X + 8, ly, MUTED); ly += 9; }
-            String need = "Fiole vide " + mark(bo) + "  Réactifs " + mark(re) + (vac ? "  Culture " + mark(cu) : "");
+            String need = "Fiole " + mark(bo) + "  Réactifs " + mark(re) + (vac ? "  Culture " + mark(cu) : "");
             small(g, trimSmall(need, cw - 12), X + 8, yy + 50, ok ? MUTED : AMB);
             btn(g, X + 6, yy + 60, cw - 12, "Produire", ok ? GREEN : FAINT, () -> { JsonObject a = act("make"); a.addProperty("id", id); a.addProperty("vac", vac); send(a); });
         }

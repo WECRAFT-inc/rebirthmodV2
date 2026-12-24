@@ -52,10 +52,11 @@ def pharma(m, on):
     m.cbox((-6.2, 1.8, 5.4), (0, 5, 7), "char", .5, .5); m.box((-5.4, 2.4, 7), (-.8, 3.6, 7.1), "dark", faces=("south",)); m.box((-5, 2.7, 7), (-1.2, 3.0, 7.5), "steel"); scr(m, 3.4, 3.7, 6.8, 4.8, 3.4, "s_pharma", glow=True); dec(m, -3.1, 4.4, 7.06, 3.6, 1, "t_pharma")
 def incubator(m, on):
     """Étuve à porte vitrée : trois plateaux de boîtes de Petri, ventilateur en haut, afficheur de température."""
-    m.cbox((-7, 0, -6.6), (7, 1.4, 6), "dark", 1.2); m.cbox((-6.8, 1.2, -6.6), (6.8, 14.6, 4.4), "white_p", 1.4, .8); m.box((-5.2, 2.6, 4.2), (5.2, 11.2, 4.6), "black"); m.box((-5, 2.8, -4), (5, 11, 4.5), "led_amber" if on else "dark", glow=on, skip=("south",))
-    for i, y in enumerate((3.2, 5.9, 8.6)):
-        m.box((-5, y - .3, -3.6), (5, y, 4.4), "steel")
-        for q in range(3): m.cyl(-3.2 + q * 3.2, y + .35, 2.2, 1.35, .7, "white", n=10); m.cyl(-3.2 + q * 3.2, y + .75, 2.2, 1.15, .12, ("teal", "amber", "rasp", "green", "violet", "sand", "teal", "red", "green")[i * 3 + q], n=10)
+    m.cbox((-7, 0, -6.6), (7, 1.4, 6), "dark", 1.2); m.cbox((-6.8, 1.2, -6.6), (6.8, 14.6, -.6), "white_p", 1.4, .8); m.box((-5.4, 2.4, -.6), (5.4, 11.4, -.5), "led_amber" if on else "dark", glow=on, faces=("south",))
+    [m.box(a, b, "white_p") for a, b in (((-6.8, 1.2, -.6), (-5.4, 14.6, 4.4)), ((5.4, 1.2, -.6), (6.8, 14.6, 4.4)), ((-5.4, 11.4, -.6), (5.4, 14.6, 4.4)), ((-5.4, 1.2, -.6), (5.4, 2.6, 4.4)))]
+    for i, y in enumerate((3.4, 6.2, 9)):
+        m.box((-5.4, y - .3, -.4), (5.4, y, 4.2), "steel")
+        for q in range(3): m.cyl(-3.5 + q * 3.5, y + .4, 2, 1.45, .8, "white", n=10); m.cyl(-3.5 + q * 3.5, y + .86, 2, 1.2, .14, ("teal", "amber", "rasp", "green", "violet", "sand", "teal", "red", "green")[i * 3 + q], n=10)
     m.box((-5.4, 2.4, 4.6), (5.4, 11.4, 5), "glass", faces=("south",), alpha=.25); [m.box(a, b, "char") for a, b in (((-6, 1.8, 4.4), (-5.2, 12, 5.4)), ((5.2, 1.8, 4.4), (6, 12, 5.4)), ((-6, 11.2, 4.4), (6, 12, 5.4)), ((-6, 1.8, 4.4), (6, 2.6, 5.4)))]
     m.cyl(5.6, 7, 5.9, .45, 4.4, "steel", n=8); [m.box((5.2, y, 5.2), (6, y + .8, 6), "teal") for y in (4.8, 8.4)]
     scr(m, -2.4, 13.2, 4.9, 5, 1.7, "s_incub" if on else "s_blood0", d=.8, lip=.35); [knob(m, 2.6 + q * 2, 13.2, 4.7, .7, ("amber", "steel")[q]) for q in range(2)]
