@@ -81,7 +81,9 @@
     "client.CreativeSlotWrapperAccessor",
     "client.ParticleGravityMixin",
     "client.ChannelMuffleMixin",
-    "client.InventoryScreenBgMixin"
+    "client.InventoryScreenBgMixin",
+    "client.HoloPlayerMixin",
+    "client.HoloRenderTypeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

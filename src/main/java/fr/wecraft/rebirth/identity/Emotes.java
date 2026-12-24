@@ -59,11 +59,11 @@ public final class Emotes {
             if (MARCH.equals(stance)) speed.addTransientModifier(new AttributeModifier(MARCH_SPEED, -0.3, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
         if (MARCH.equals(stance)) p.setSprinting(false);
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Sync(p.getUUID().toString(), stance, false));
+        ShipAi.emote(p, new Sync(p.getUUID().toString(), stance, false));
     }
 
     public static void salute(ServerPlayer p) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Sync(p.getUUID().toString(), stance(p), true));
+        ShipAi.emote(p, new Sync(p.getUUID().toString(), stance(p), true));
     }
 
     private static int run(CommandContext<CommandSourceStack> c, String what) {

@@ -63,6 +63,7 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         }
         ClientUniforms.Spec s = ClientUniforms.get(p.getUUID());
         if (s == null || p.isInvisible()) return;
+        if (HoloSkin.on(p)) { HoloSkin.render(pose, buffers, getParentModel(), p); return; }
         String tier = ClientUniforms.tier(p), t = s.template();
         String suit = ClientUniforms.suit(p);
         boolean eva = !suit.isEmpty();

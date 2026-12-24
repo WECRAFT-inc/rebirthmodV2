@@ -230,10 +230,11 @@ public final class ClientWorldTest {
             case 850 -> capture(mc, "24_entry_open");
             case 852 -> mc.setScreen(new fr.wecraft.rebirth.client.identity.IdentitySheetScreen(com.google.gson.JsonParser.parseString(
                     "{\"first\":\"Ada\",\"last\":\"Okafor\",\"minCm\":150,\"maxCm\":200,\"minAge\":18,\"maxAge\":80}").getAsJsonObject()));
+            case 854 -> ((fr.wecraft.rebirth.client.identity.IdentitySheetScreen) mc.screen).demoOther("Non-binaire");
             case 856 -> capture(mc, "25_idsheet");
             case 858 -> {
                 net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
-                t.putString("first", "Ada"); t.putString("last", "Okafor"); t.putString("sex", "F"); t.putInt("age", 34);
+                t.putString("first", "Ada"); t.putString("last", "Okafor"); t.putString("sex", "A"); t.putString("sexText", "Non-binaire"); t.putInt("age", 34);
                 t.putInt("height", 168); t.putInt("build", 0); t.putString("place", "Station Hélios"); t.putInt("number", 230588);
                 t.putString("issued", "2026-12-15");
                 if (mc.player != null) t.putUUID("owner", mc.player.getUUID());
@@ -326,11 +327,21 @@ public final class ClientWorldTest {
                 var st = b.defaultBlockState().setValue(fr.wecraft.rebirth.giant.GiantCoreBlock.FACING, net.minecraft.core.Direction.SOUTH); l.setBlock(at, st, 3); b.setPlacedBy(l, at, st, null, net.minecraft.world.item.ItemStack.EMPTY);
             });
         }, 30));
+        LATE.add(new Shot("77_ai_uniform", (mc, s) -> { fr.wecraft.rebirth.client.ClientJump.clear(); aiLook(mc, "ia_bord"); }, 8));
+        LATE.add(new Shot("78_ai_holo", (mc, s) -> aiLook(mc, "ia_holo"), 8));
+        LATE.add(new Shot("79_ai_cast", (mc, s) -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.AiCast.forTest(mc.player, "A.T.L.A.S."); }, 14));
         LATE.add(new Shot("76_stranded", (mc, s) -> { fr.wecraft.rebirth.client.ClientJump.clear(); fr.wecraft.rebirth.client.identity.ClientIdentity.onPanel("stranded", "{\"system\":\"Kepler-22\",\"place\":\"Vespera\"}"); }, 5));
         LATE.add(new Shot("64_mod_flags", (mc, s) -> mod(mc, "flags"), 5));
         LATE.add(new Shot("65_mod_convs", (mc, s) -> mod(mc, "convs"), 5));
         LATE.add(new Shot("66_mod_words", (mc, s) -> mod(mc, "words"), 5));
         LATE.add(new Shot("67_mod_staff", (mc, s) -> mod(mc, "staff"), 5));
+    }
+
+    /** Le joueur vu de face, en tenue d'ordinateur de bord. */
+    private static void aiLook(Minecraft mc, String template) {
+        mc.setScreen(null);
+        fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync("{\"" + mc.player.getUUID() + "\":{\"t\":\"" + template + "\",\"k\":\"star\",\"n\":3,\"c\":\"#40dcff\",\"nm\":\"\",\"ai\":true}}"));
+        mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
     }
 
     private static void late(Minecraft mc, MinecraftServer server) {

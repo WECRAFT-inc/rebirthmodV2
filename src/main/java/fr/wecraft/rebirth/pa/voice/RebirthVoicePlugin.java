@@ -69,6 +69,7 @@ public class RebirthVoicePlugin implements VoicechatPlugin, PaVoice {
             PublicAddress.voice = null;
             channels.clear();
             sessions.clear();
+            castChannels.clear(); robots.clear();
             api = null;
         });
         reg.registerEvent(MicrophonePacketEvent.class, this::onMic);
@@ -101,11 +102,41 @@ public class RebirthVoicePlugin implements VoicechatPlugin, PaVoice {
         if (ch != null) ch.send(out);
     }
 
+    /** Ordinateur de bord à l'antenne : sa voix, à peine robotique, pour tous ceux qui reçoivent la diffusion. */
+    private static final class Robot { OpusDecoder dec; OpusEncoder enc; final fr.wecraft.rebirth.pa.RobotFilter filter = new fr.wecraft.rebirth.pa.RobotFilter(); }
+    private final Map<UUID, Robot> robots = new ConcurrentHashMap<>();
+    private final Map<String, de.maxhenkel.voicechat.api.audiochannel.StaticAudioChannel> castChannels = new ConcurrentHashMap<>();
+
+    private void cast(UUID who, byte[] data) {
+        if (data == null || data.length == 0) return;
+        Robot r = robots.computeIfAbsent(who, k -> { Robot n = new Robot(); n.dec = api.createDecoder(); n.enc = api.createEncoder(); return n; });
+        byte[] out = r.enc.encode(r.filter.process(r.dec.decode(data)));
+        fr.wecraft.rebirth.identity.ShipAi.voice(who, r.filter.level);
+        for (UUID to : fr.wecraft.rebirth.identity.ShipAi.hearers()) {
+            if (to.equals(who)) continue;
+            VoicechatConnection c = api.getConnectionOf(to);
+            if (c == null) continue;
+            var ch = castChannels.computeIfAbsent(who + ">" + to, k -> api.createStaticAudioChannel(UUID.nameUUIDFromBytes(("rebirth-ia-" + k).getBytes()), c.getPlayer().getServerLevel(), c));
+            if (ch == null) continue;
+            if (ch.isClosed()) castChannels.remove(who + ">" + to); else ch.send(out);
+        }
+    }
+
     private void onMic(MicrophonePacketEvent e) {
         if (api == null) return;
         VoicechatConnection con = e.getSenderConnection();
         if (con == null) return;
         UUID who = con.getPlayer().getUuid();
+        if (fr.wecraft.rebirth.identity.ShipAi.live(who)) {
+            try { cast(who, e.getPacket().getOpusEncodedData()); } catch (Exception ex) { castChannels.keySet().removeIf(k -> k.startsWith(who + ">")); }
+            e.cancel();   // sinon ses voisins l'entendraient deux fois
+            return;
+        }
+        Robot old = robots.remove(who);
+        if (old != null) {
+            castChannels.keySet().removeIf(k -> k.startsWith(who + ">"));
+            try { old.dec.close(); old.enc.close(); } catch (Exception ignored) { }
+        }
         UUID peer = fr.wecraft.rebirth.chip.ChipService.peerOf(who);
         if (peer != null) {
             // Brouillage : la voix passe par à-coups. Anomalie : quelqu'un d'autre entend aussi.

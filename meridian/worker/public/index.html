@@ -970,7 +970,13 @@ function log(state, who, text, kind = "info", now = Date.now()) {
 }
 
 /* ---------------------------- Permissions --------------------------- */
-function levelOf(p) { return p ? (p.admin ? 99 : (p.level | 0)) : -1; }
+/* Ordinateur de bord incarné par un joueur : au-dessus du capitaine, mêmes droits que le poste admin. Il reste un membre
+   d'équipage ordinaire dans le registre (contrairement à « admin », qui en est absent). */
+const AI_GRADE = "ia_bord", AI_OUTFITS = ["ia_bord", "ia_holo"];
+const isAi = (p) => !!p && p.grade === AI_GRADE;
+/* Niveau affiché : « MAX » pour l'ordinateur de bord. */
+const levelText = (p) => isAi(p) ? "MAX" : String(p ? p.level | 0 : 0);
+function levelOf(p) { return p ? (p.admin || isAi(p) ? 99 : (p.level | 0)) : -1; }
 
 function can(state, actor, action, term) {
   if (!actor) return false;
@@ -1006,7 +1012,7 @@ function clauseMatch(c, p) {
 /* Peut-on ouvrir cette porte avec sa puce ? */
 function canOpenDoor(state, p, door) {
   if (!p || !door) return { ok: false, why: "Inconnu" };
-  if (p.admin) return { ok: true, why: "Admin" };
+  if (p.admin || isAi(p)) return { ok: true, why: p.admin ? "Admin" : "Ordinateur de bord" };
   if (p.vitals && p.vitals.alive === false) return { ok: false, why: "Puce inactive" };
   if (door.broken) return { ok: false, why: "Lecteur hors service" };
   if (door.state.lockdown) return { ok: false, why: "Porte scellée" };
@@ -1045,13 +1051,13 @@ function compileAcl(state) {
     doors[d.id] = {
       locked: !!d.state.locked, lockdown: !!d.state.lockdown, broken: !!d.broken,
       public: !r || !r.any || !r.any.length,
-      allow: people.filter(p => !p.admin && canOpenDoor(state, p, d).ok).map(p => p.id)
+      allow: people.filter(p => !p.admin && !isAi(p) && canOpenDoor(state, p, d).ok).map(p => p.id)
     };
   }
   netState(state);
   const sections = {};
   for (const r of Object.values(state.rooms)) if (r.section) sections[r.id] = r.section;
-  return { type: "acl", admins: people.filter(p => p.admin).map(p => p.id), doors, craft: compileCraft(state), uniforms: compileUniforms(state),
+  return { type: "acl", admins: people.filter(p => p.admin || isAi(p)).map(p => p.id), doors, craft: compileCraft(state), uniforms: compileUniforms(state),
     power: { sections, roomsOff: state.power.roomsOff }, thermal: state.thermal, airlocks: state.airlocks.cfg, diseases: { defs: state.diseases }, chip: compileChip(state) };
 }
 
@@ -1102,6 +1108,7 @@ const UNIFORM_TEMPLATES = {
   logistique: "Logistique · soute", communications: "Communications", administration: "Administration · RH",
   technicien: "Technicien (équipage)", medecin_bord: "Médecin de bord", accueil: "Personnel de bord · accueil",
   infirmier: "Infirmier", pompier: "Pompier-secouriste", mineur: "Mineur", raffineur: "Raffineur", constructeur: "Constructeur d’avant-poste", entretien: "Entretien de l’habitat",
+  ia_bord: "Ordinateur de bord", ia_holo: "Ordinateur de bord · hologramme",
   civil: "Tenue civile (aucun uniforme)"
 };
 /* Couleurs de chaque uniforme (identiques aux textures du mod). sleeves : "full" ou "short" (avant-bras nus). */
@@ -1131,6 +1138,8 @@ const UNIFORM_LOOK = {
   mineur:         { main: "#5a4a3a", trim: "#f08a24", accent: "#d9e04a", pants: "#3f3a35", boots: "#2a221c", belt: "#2b241e", sleeves: "full" },
   raffineur:      { main: "#6b7078", trim: "#e8b13a", accent: "#3a3d42", pants: "#55595f", boots: "#24262a", belt: "#3a3a3a", sleeves: "full" },
   constructeur:   { main: "#d8a62a", trim: "#e8eef0", accent: "#2b2b2b", pants: "#4a4f57", boots: "#2a2420", belt: "#3a3a3a", sleeves: "short" },
+  ia_bord:        { main: "#e8eff5", trim: "#40dcff", accent: "#40dcff", pants: "#26303e", boots: "#141b25", belt: "#141b25", sleeves: "full" },
+  ia_holo:        { main: "#2a86c8", trim: "#9cecff", accent: "#d6faff", pants: "#2274b4", boots: "#1c62a0", belt: "#5cc8f0", sleeves: "full" },
   entretien:      { main: "#4a5a52", trim: "#c9d3d8", accent: "#8fd07a", pants: "#3f4c45", boots: "#22252a", belt: "#2b2f2c", sleeves: "full" },
 };
 /* Couleur de la ceinture selon l'armure portée : le seul détail qui trahit l'armure. */
@@ -1148,6 +1157,7 @@ function gradesDefault() {
     g("capcorvette", "Capitaine de corvette", "CC", "equipage", 5, "officier", "bar", 3, GOLD),
     g("second", "Second", "2ND", "equipage", 6, "officier", "star", 1, GOLD),
     g("capitaine", "Capitaine", "CPT", "equipage", 7, "officier", "star", 2, GOLD),
+    g(AI_GRADE, "Ordinateur de bord", "IA", "equipage", 7, "ia_bord", "star", 3, "#40dcff"),
     g("soldat", "Soldat", "SDT", "armee", 2, "armee", "none", 0, SILVER),
     g("caporal", "Caporal", "CPL", "armee", 2, "armee", "chevron", 1, SILVER),
     g("sergent", "Sergent", "SGT", "armee", 3, "armee", "chevron", 2, SILVER),
@@ -1164,12 +1174,16 @@ function gradesDefault() {
 function gradesOf(state) {
   if (!Array.isArray(state.grades)) state.grades = gradesDefault();
   /* Nouveaux grades par défaut ajoutés après coup : on les ajoute sans toucher aux grades réglés. */
-  if (!state.gradesV || state.gradesV < 2) {
+  if (!state.gradesV || state.gradesV < 3) {
     const have = new Set(state.grades.map(g => g.id));
-    for (const g of gradesDefault()) if (!have.has(g.id)) state.grades.push(g);
+    /* Déjà en version 2 : seul l'ordinateur de bord est nouveau (ne pas ressusciter un grade supprimé exprès). */
+    for (const g of gradesDefault()) if (!have.has(g.id) && (!state.gradesV || g.id === AI_GRADE)) state.grades.push(g);
+    /* L'ordinateur de bord se range juste après le capitaine. */
+    const cap = state.grades.find(g => g.id === "capitaine"), ia = state.grades.find(g => g.id === AI_GRADE);
+    if (ia && cap && !have.has(AI_GRADE)) { ia.order = cap.order + 1; for (const g of state.grades) if (g !== ia && g !== cap && g.order > cap.order) g.order++; }
     const rsg = state.grades.find(g => g.id === "chef_equipe");
     if (rsg && rsg.name === "Chef d’équipe" && rsg.category === "colon") { rsg.name = "RSG (représentant syndical)"; rsg.abbr = "RSG"; }
-    state.gradesV = 2;
+    state.gradesV = 3;
   }
   return state.grades.slice().sort((a, b) => (a.order | 0) - (b.order | 0));
 }
@@ -1191,9 +1205,9 @@ function compileUniforms(state) {
     if (p.demo || p.id === "admin" || p.id === "intrus") continue;
     const g = p.grade && grades[p.grade];
     const post = postOf(p.job);
-    const t = p.outfit || (post ? post[6] : null) || (g ? g.template : null);
-    if (!t || t === "civil") continue;
-    out[p.id] = { t, k: g ? g.insignia.kind : "none", n: g ? g.insignia.count : 0, c: g ? g.insignia.color : "#c9d3d8", g: g ? g.abbr : "", nm: String(p.name || "").slice(0, 40) };
+    const t = p.outfit || (isAi(p) ? g.template : null) || (post ? post[6] : null) || (g ? g.template : null);
+    if (!t || t === "civil") { if (isAi(p)) out[p.id] = { t: "civil", k: "none", n: 0, c: "#40dcff", g: g.abbr, nm: String(p.name || "").slice(0, 40), ai: true }; continue; }
+    out[p.id] = { t, k: g ? g.insignia.kind : "none", n: g ? g.insignia.count : 0, c: g ? g.insignia.color : "#c9d3d8", g: g ? g.abbr : "", nm: String(p.name || "").slice(0, 40), ...(isAi(p) ? { ai: true } : {}) };
   }
   return out;
 }
@@ -1602,6 +1616,7 @@ const ERR = (error) => ({ ok: false, error, cmds: [] });
 function apply(state, actor, a, ctx = {}) {
   const now = ctx.now || Date.now(), term = ctx.term || null;
   if (!actor) return ERR("Session inconnue.");
+  if (isAi(actor) && !actor.admin) actor = Object.assign({}, actor, { admin: true });
   if (!a || !a.type) return ERR("Action vide.");
   if (state.computer.refuse && !actor.admin) return ERR(state.computer.message || "A.T.L.A.S. : commande refusée.");
   const who = actor.name, cmds = [];
@@ -1927,8 +1942,10 @@ function apply(state, actor, a, ctx = {}) {
         for (const k of ["rank", "job", "role", "group", "team"]) if (f[k] !== undefined) p[k] = clean(f[k], 40);
         if (f.grade !== undefined) {
           const g = gradesOf(state).find(x => x.id === f.grade);
+          if (!actor.admin && (g && g.id === AI_GRADE) !== isAi(p)) throw new Error("Seul le poste admin attribue le grade d’ordinateur de bord.");
           p.grade = g ? g.id : null;
           if (g) p.rank = g.name;
+          if (isAi(p)) p.level = 7;
         }
         if (f.outfit !== undefined) p.outfit = UNIFORM_TEMPLATES[f.outfit] ? f.outfit : null;
         if (f.tags) p.tags = f.tags.map(t => clean(t, 20)).filter(Boolean);
@@ -1944,13 +1961,14 @@ function apply(state, actor, a, ctx = {}) {
         need("grades.edit"); gradesOf(state);
         const old = a.grade && a.grade.id ? state.grades.find(g => g.id === a.grade.id) : null;
         const g = cleanGrade(a.grade || {}, old);
+        if (g.id === AI_GRADE) { if (!actor.admin) throw new Error("Grade réservé au poste admin."); g.level = 7; }
         if (old) Object.assign(old, g); else { g.order = state.grades.length; state.grades.push(g); }
         for (const p of Object.values(state.people)) if (p.grade === g.id) p.rank = g.name;
         L(`${old ? "modifie" : "crée"} le grade « ${g.name} ».`, "crew"); break;
       }
       case "grade.delete": {
         need("grades.edit"); gradesOf(state);
-        const g = state.grades.find(x => x.id === a.id); if (!g) throw new Error("Grade inconnu.");
+        const g = state.grades.find(x => x.id === a.id); if (!g) throw new Error("Grade inconnu."); if (g.id === AI_GRADE) throw new Error("Ce grade fait partie du vaisseau : il ne se supprime pas.");
         state.grades = state.grades.filter(x => x.id !== a.id);
         for (const p of Object.values(state.people)) if (p.grade === a.id) p.grade = null;
         L(`supprime le grade « ${g.name} ».`, "crew"); break;
@@ -2346,6 +2364,7 @@ const needsTick = (state) => state.procs.some(p => p.status === "countdown" || (
 
 /* Vue filtrée pour une session donnée. */
 function viewFor(state, actor, term) {
+  if (isAi(actor) && !actor.admin) actor = Object.assign({}, actor, { admin: true });
   ensureOfficerCodes(state);
   const v = clone(state);
   const adm = !!(actor && actor.admin);
@@ -2395,7 +2414,7 @@ function viewFor(state, actor, term) {
   v.darkweb = { posts: (state.darkweb ? state.darkweb.posts : []).map(p => { const o = { id: p.id, t: p.t, alias: p.alias, text: p.text, img: p.img, parent: p.parent, mine: !!actor && p.aid === actor.id }; if (adm) o.real = (state.people[p.aid] || {}).name || p.aid; return o; }),
     me: actor ? dwAlias(state, actor.id) : "" };
   v.me = actor ? {
-    id: actor.id, name: actor.name, level: actor.level | 0, admin: adm, intrus: !!actor.intrus, role: actor.role, job: actor.job, rank: actor.rank, group: actor.group, team: actor.team,
+    id: actor.id, name: actor.name, level: actor.level | 0, admin: adm, ai: isAi(actor), intrus: !!actor.intrus, role: actor.role, job: actor.job, rank: actor.rank, group: actor.group, team: actor.team,
     perms, pages, term: term || null, ws: wsJob(term), bridge: isBridgeTerm(state, term),
     officerCode: (state.officerCodes || {})[actor.id] || null,
     doors: Object.values(state.doors).filter(d => canOpenDoor(state, actor, d).ok).map(d => d.id),
@@ -2650,7 +2669,7 @@ function seedDemo(now = Date.now()) {
   return s;
 }
 
-return { PROTOCOL_VERSION, EJECT_COUNTDOWN_MS, OFFICER_LEVEL, EJECT_SEQUENCE_S, EJECT_DRIFT_MIN, secGone, ensureOfficerCodes, isBridgeTerm, LOG_MAX, LEVELS, GROUPS, TEAMS, PAGES, ADMIN_PAGES, ACTIONS, PC_APPS, KB_CATS, KB_PRIVATE, pcOf, kbState, dwState, dwAlias, kbCanRead, WS_PRESETS, POSTES, posteOf, WS_NAMES, wsJob, termPages, SYMPTOMS, diseasesDefault, netState, defaultPerms, FAULTS, FAULT_INDEX, envDefault, emptyShip, NAV_DEFAULT, PLANET_STYLES, RETHIUM_DIM, JUMP_INTRO_MS, navEmpty, navSeconds, navMigrate, navSystem, navDistance, navReach, applyBlocHub, planetPos, navTime, applyNav, SCREEN_TYPES, SCREEN_MODES, screensEmpty, cleanScreenCfg, applyScreens, screenEffective, displayView, PA_LEVELS, PA_SOUNDS, paEmpty, applySpeakers, paTargets, paTargetLabel, CRAFT_MODES, craftEmpty, cleanCraftRule, craftAudience, craftLabel, compileCraft, paStateCmd, log, levelOf, can, effectiveRule, clauseMatch, canOpenDoor, ruleText, compileAcl, roomStatus, computeAlerts, UNIFORM_TEMPLATES, UNIFORM_LOOK, ARMOR_TIERS, GRADE_CATEGORIES, INSIGNIA_KINDS, gradesDefault, gradesOf, compileUniforms, INV_RES, INV_REF, invState, invCounted, applyInventory, POSTS, postOf, canRecount, PHASES, scheduleDefault, scheduleOf, phaseNow, MOB_GROUPS, SERVICES, bordState, applyChipMsg, compileChip, FIREWALL, securityOf, intrusionStart, intrusionCheck, intrusionEnd, hackDump, mergeStructure, applyJobSet, registerPlayer, resetPerson, applyTelemetry, apply, simulate, tick, needsTick, viewFor, seedDemo };
+return { PROTOCOL_VERSION, EJECT_COUNTDOWN_MS, OFFICER_LEVEL, EJECT_SEQUENCE_S, EJECT_DRIFT_MIN, secGone, ensureOfficerCodes, isBridgeTerm, LOG_MAX, LEVELS, GROUPS, TEAMS, PAGES, ADMIN_PAGES, ACTIONS, PC_APPS, KB_CATS, KB_PRIVATE, pcOf, kbState, dwState, dwAlias, kbCanRead, WS_PRESETS, POSTES, posteOf, WS_NAMES, wsJob, termPages, SYMPTOMS, diseasesDefault, netState, defaultPerms, FAULTS, FAULT_INDEX, envDefault, emptyShip, NAV_DEFAULT, PLANET_STYLES, RETHIUM_DIM, JUMP_INTRO_MS, navEmpty, navSeconds, navMigrate, navSystem, navDistance, navReach, applyBlocHub, planetPos, navTime, applyNav, SCREEN_TYPES, SCREEN_MODES, screensEmpty, cleanScreenCfg, applyScreens, screenEffective, displayView, PA_LEVELS, PA_SOUNDS, paEmpty, applySpeakers, paTargets, paTargetLabel, CRAFT_MODES, craftEmpty, cleanCraftRule, craftAudience, craftLabel, compileCraft, paStateCmd, log, AI_GRADE, isAi, levelText, levelOf, can, effectiveRule, clauseMatch, canOpenDoor, ruleText, compileAcl, roomStatus, computeAlerts, UNIFORM_TEMPLATES, UNIFORM_LOOK, ARMOR_TIERS, GRADE_CATEGORIES, INSIGNIA_KINDS, gradesDefault, gradesOf, compileUniforms, INV_RES, INV_REF, invState, invCounted, applyInventory, POSTS, postOf, canRecount, PHASES, scheduleDefault, scheduleOf, phaseNow, MOB_GROUPS, SERVICES, bordState, applyChipMsg, compileChip, FIREWALL, securityOf, intrusionStart, intrusionCheck, intrusionEnd, hackDump, mergeStructure, applyJobSet, registerPlayer, resetPerson, applyTelemetry, apply, simulate, tick, needsTick, viewFor, seedDemo };
 })();
 /* Manuel de bord du Meridian III : explications des systèmes, par rôle.
    Mise en forme : « # » titre, « - » puce, « 1. » étape, « ! » danger, « > » note, « [[schema:id]] » schéma. */
@@ -3460,10 +3479,10 @@ const UP = (() => {
       if (inn) im.set(x, y, y < cy ? shade(c, 1.2) : c);
     }
   }
-  const SERVICE = { officier: "commandement", armee: "securite", armee_officier: "securite", securite: "securite", colon: "colons", ingenieur: "ingenierie", medecin: "medical", pilote: "pilotage", explorateur: "exploration", scientifique: "sciences", chercheur: "recherche", agronome: "colons", cuisinier: "intendance", logistique: "intendance", communications: "communications", administration: "administration", accueil: "administration", technicien: "ingenierie", medecin_bord: "medical", infirmier: "medical", pompier: "secours", mineur: "travaux", raffineur: "travaux", constructeur: "travaux", entretien: "travaux" };
+  const SERVICE = { ia_bord: "ia", officier: "commandement", armee: "securite", armee_officier: "securite", securite: "securite", colon: "colons", ingenieur: "ingenierie", medecin: "medical", pilote: "pilotage", explorateur: "exploration", scientifique: "sciences", chercheur: "recherche", agronome: "colons", cuisinier: "intendance", logistique: "intendance", communications: "communications", administration: "administration", accueil: "administration", technicien: "ingenierie", medecin_bord: "medical", infirmier: "medical", pompier: "secours", mineur: "travaux", raffineur: "travaux", constructeur: "travaux", entretien: "travaux" };
   const servicePatch = (t) => SERVICE[t] || "alterra";
   const cap = (t) => ["officier", "armee_officier", "securite"].includes(t);
-  const epaulettes = (t) => ["equipage", "officier", "armee_officier", "securite", "pilote", "communications", "administration", "medecin_bord", "accueil"].includes(t);
+  const epaulettes = (t) => ["equipage", "officier", "armee_officier", "securite", "pilote", "communications", "administration", "medecin_bord", "accueil", "ia_bord"].includes(t);
   const holster = (t) => ["armee", "armee_officier", "securite"].includes(t);
   const pouch = (t) => ["ingenieur", "explorateur", "armee", "colon", "agronome", "logistique", "technicien", "mineur", "constructeur", "entretien", "pompier"].includes(t);
   const pack = (t) => t === "explorateur";
@@ -3532,6 +3551,7 @@ function simSpec(template) {
 /* Les quatre textures composées, exactement comme ClientUniforms.texture. */
 async function simCompose(s) {
   if (s.t === "civil") return null;
+  if (s.t === "ia_holo") return { t: s.t, holo: true };
   let t = s.t;
   if (!(await simBase(t + "_1"))) t = "equipage";
   const [l1, l2, parts, svc, mission] = await Promise.all([simBase(t + "_1"), simBase(t + "_2"), simBase("parts/" + t), simBase("patch/" + UP.servicePatch(t)), simBase("patch/mission")]);
@@ -3560,8 +3580,21 @@ function simCube(group, tex, tw, th, P, O, S, g, uv, mirror) {
   const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.1, side: THREE.DoubleSide }));
   m.position.set(px + ox + w / 2, 24 - (py + oy + h / 2), -(pz + oz + d / 2)); group.add(m);
 }
+/* Skin holographique : bleu translucide et lignes de balayage (en jeu, les rais défilent). */
+function simHoloSkin(sk) {
+  const k = 8, c = document.createElement("canvas"); c.width = sk.width * k; c.height = sk.height * k;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingEnabled = false; x.drawImage(sk, 0, 0, c.width, c.height);
+  const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 10) continue;
+    const l = Math.pow((d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255, 0.75), y = Math.floor(i / 4 / c.width), s = y % 6 === 0 ? 1.35 : 1;
+    d[i] = Math.min(255, (24 + 150 * l * l) * s); d[i + 1] = Math.min(255, (78 + 178 * l) * s); d[i + 2] = Math.min(255, (150 + 127 * l) * s); d[i + 3] = 150 + 60 * l;
+  }
+  x.putImageData(id, 0, 0);
+  return c;
+}
 function simModel(tx) {
-  const grp = new THREE.Group(), sk = simSkinImg(), legacy = sk.height === 32, S = simTex(sk), aw = SIM.slim ? 3 : 4;
+  const grp = new THREE.Group(), sk = tx && tx.holo ? simHoloSkin(simSkinImg()) : simSkinImg(), legacy = sk.height * 2 === sk.width, S = simTex(sk), aw = SIM.slim ? 3 : 4;
   const C = (...a) => simCube(grp, S, 64, legacy ? 32 : 64, ...a);
   C([0, 0, 0], [-4, -8, -4], [8, 8, 8], 0, [0, 0]); C([0, 0, 0], [-4, 0, -2], [8, 12, 4], 0, [16, 16]);
   C([-5, 2, 0], [-(aw - 1), -2, -2], [aw, 12, 4], 0, [40, 16]);
@@ -3573,7 +3606,7 @@ function simModel(tx) {
     C([0, 0, 0], [-4, 0, -2], [8, 12, 4], 0.25, [16, 32]); C([-5, 2, 0], [-(aw - 1), -2, -2], [aw, 12, 4], 0.25, [40, 32]); C([5, 2, 0], [-1, -2, -2], [aw, 12, 4], 0.25, [48, 48]);
     C([-1.9, 12, 0], [-2, 0, -2], [4, 12, 4], 0.25, [0, 32]); C([1.9, 12, 0], [-2, 0, -2], [4, 12, 4], 0.25, [0, 48]);
   }
-  if (tx) {
+  if (tx && !tx.holo) {
     const R = simTex(tx.R), L = simTex(tx.L), T2 = tx.L2 ? simTex(tx.L2) : null, P = tx.P ? simTex(tx.P) : null;
     if (T2) {
       simCube(grp, T2, 64, 32, [0, 0, 0], [-4, 0, -2], [8, 12, 4], 0.5, [16, 16]);
@@ -4099,7 +4132,7 @@ function render() {
   <span class="sp"></span>
   <div class="clock" data-clock>${fmtT(now())}<small>${esc(MC.phaseNow(V, now()).name.toUpperCase())}</small></div>
   <div class="hsep"></div>
-  <div class="who"><div><b>${esc(V.me.name)}</b><span>${esc(V.me.admin ? "Poste admin · toutes permissions" : (V.me.job || V.me.role || "Non assigné") + (V.me.group ? " · " + V.me.group : ""))}</span></div><div class="lvl" title="Niveau d’accès">${V.me.admin ? "A" : V.me.level}</div></div>
+  <div class="who"><div><b>${esc(V.me.name)}</b><span>${esc(V.me.ai ? "Ordinateur de bord · accréditation maximale" : V.me.admin ? "Poste admin · toutes permissions" : (V.me.job || V.me.role || "Non assigné") + (V.me.group ? " · " + V.me.group : ""))}</span></div><div class="lvl" title="Niveau d’accès">${V.me.ai ? "MAX" : V.me.admin ? "A" : V.me.level}</div></div>
 </header>
 ${demoBar}${soloBar}${banners}</div>
 <nav aria-label="Pages">${navItems}</nav>
@@ -4671,9 +4704,9 @@ PAGE.crew = () => {
   const vit = perm("crew.vitals");
   const F = { all: () => true, on: p => p.online, new: p => !p.level, lost: p => p.vitals && p.vitals.alive === false, hurt: p => p.vitals && p.vitals.alive !== false && hpCls(p.vitals) };
   const q = (ui.q.crew || "").toLowerCase();
-  const list = people().filter(F[ui.crewF]).filter(p => !q || (p.name + " " + p.job + " " + p.role + " " + p.group).toLowerCase().includes(q)).sort((a, b) => (b.level - a.level) || a.name.localeCompare(b.name));
+  const list = people().filter(F[ui.crewF]).filter(p => !q || (p.name + " " + p.job + " " + p.role + " " + p.group).toLowerCase().includes(q)).sort((a, b) => (MC.isAi(b) - MC.isAi(a)) || (b.level - a.level) || a.name.localeCompare(b.name));
   const tabs = [["all", "Tous"], ["on", "En ligne"], ["new", "Non assignés"], ["hurt", "Blessés"], ["lost", "Signal perdu"]].filter(([k]) => vit || k === "all" || k === "on" || k === "new").map(([k, l]) => `<button class="tab" data-fn="crewF" data-arg="${k}" aria-pressed="${ui.crewF === k}">${l} · ${people().filter(F[k]).length}</button>`).join("");
-  const rows = list.map(p => `<tr data-person="${esc(p.id)}" class="${ui.person === p.id ? "sel" : ""}"><td><b style="font-weight:600">${esc(p.name)}</b>${!p.level ? ` <span class="pill amb">à affecter</span>` : ""}<div class="mu" style="font-size:12px">${esc([p.rank, p.job || p.role].filter(Boolean).join(" · ") || "—")}</div></td><td class="m">${p.level}</td><td>${esc(p.group || "—")}</td><td>${esc(p.team === "aucune" ? "—" : p.team)}</td>${vit ? `<td>${p.vitals ? `<span class="hp ${hpCls(p.vitals)}"><i style="width:${p.vitals.alive === false ? 0 : (p.vitals.hp / (p.vitals.maxHp || 20) * 100)}%"></i></span>` : "—"}</td><td>${vitalState(p)}</td><td style="font-size:12.5px">${esc(roomName(p.room))}</td>` : ""}<td>${p.online ? `<span class="st ok">En ligne</span>` : `<span class="st gone">Hors ligne</span>`}</td></tr>`).join("");
+  const rows = list.map(p => `<tr data-person="${esc(p.id)}" class="${ui.person === p.id ? "sel" : ""}"><td><b style="font-weight:600">${esc(p.name)}</b>${!p.level ? ` <span class="pill amb">à affecter</span>` : ""}<div class="mu" style="font-size:12px">${esc([p.rank, p.job || p.role].filter(Boolean).join(" · ") || "—")}</div></td><td class="m">${MC.levelText(p)}</td><td>${esc(p.group || "—")}</td><td>${esc(p.team === "aucune" ? "—" : p.team)}</td>${vit ? `<td>${p.vitals ? `<span class="hp ${hpCls(p.vitals)}"><i style="width:${p.vitals.alive === false ? 0 : (p.vitals.hp / (p.vitals.maxHp || 20) * 100)}%"></i></span>` : "—"}</td><td>${vitalState(p)}</td><td style="font-size:12.5px">${esc(roomName(p.room))}</td>` : ""}<td>${p.online ? `<span class="st ok">En ligne</span>` : `<span class="st gone">Hors ligne</span>`}</td></tr>`).join("");
   if (ui.crewView === "grades") return `<div class="tabs" style="margin-bottom:14px"><button class="b sm ghost" data-fn="crewView" data-arg="">Registre</button><button class="b sm solid" data-fn="crewView" data-arg="grades">Grades et uniformes</button></div><div class="grid g-2">${gradesPanel()}${panel("Uniformes", "UNI", `<div style="display:flex;flex-wrap:wrap;gap:14px">${Object.keys(MC.UNIFORM_LOOK).map(t => `<figure style="margin:0;text-align:center">${uniformSvg(t, null, "none", 70)}<figcaption class="mu" style="font-size:11.5px;max-width:90px">${esc(MC.UNIFORM_TEMPLATES[t])}</figcaption></figure>`).join("")}</div><div class="lbl">Ceinture selon l’armure</div><div style="display:flex;flex-wrap:wrap;gap:10px">${Object.entries(MC.ARMOR_TIERS).map(([k, [n]]) => `<figure style="margin:0;text-align:center">${uniformSvg("equipage", null, k, 46)}<figcaption class="mu" style="font-size:11px">${esc(n)}</figcaption></figure>`).join("")}</div>`)}</div>`;
   return `<div class="tabs" style="margin-bottom:14px"><button class="b sm solid" data-fn="crewView" data-arg="">Registre</button><button class="b sm ghost" data-fn="crewView" data-arg="grades">Grades et uniformes</button></div><div class="grid g-2">${panel("Registre du personnel", "CREW." + people().length, `<div class="tabs">${tabs}</div><div class="toolbar"><input type="search" id="q-crew" data-fn="q" data-arg="crew" placeholder="Rechercher un nom, un métier, un groupe" aria-label="Rechercher une personne"></div><div class="tbl"><table><thead><tr><th>Personne</th><th>Niv.</th><th>Groupe</th><th>Équipe</th>${vit ? "<th>Santé</th><th>État</th><th>Position</th>" : ""}<th>Liaison</th></tr></thead><tbody>${rows || `<tr><td colspan="8" class="empty">Personne.</td></tr>`}</tbody></table></div><p class="note">Le mod demande son nom à chaque joueur à la première connexion. Il apparaît ici « à affecter » jusqu’à ce qu’un responsable lui donne son grade, son métier et son niveau.</p>`)}${personPanel(ui.person)}</div>`;
 };
@@ -4711,7 +4744,7 @@ function gradesPanel() {
   const groups = Object.entries(MC.GRADE_CATEGORIES).map(([cat, label]) => {
     const g = list.filter(x => x.category === cat);
     if (!g.length) return "";
-    return `<div class="lbl">${esc(label)}</div>` + g.map(x => `<div class="vrow"><span style="display:flex;gap:12px;align-items:center;min-width:0"><svg viewBox="0 0 10 18" style="width:14px;height:24px;flex:none;background:var(--bg2)">${insigniaSvg(x.insignia, 1, 2, 1)}</svg><span style="min-width:0"><b style="font-weight:600">${esc(x.name)}</b> <span class="m dim" style="font-size:11.5px">${esc(x.abbr)} · niv. ${x.level}</span><div class="mu" style="font-size:12px">${esc(MC.UNIFORM_TEMPLATES[x.template] || x.template)} · ${people().filter(p => p.grade === x.id).length} pers.</div></span></span>${ed ? `<span class="btns" style="flex-wrap:nowrap">${btn("▲", { type: "grade.move", id: x.id, dir: -1 }, { cls: "sm ghost", title: "Monter" })}${btn("▼", { type: "grade.move", id: x.id, dir: 1 }, { cls: "sm ghost", title: "Descendre" })}${btn("Modifier", null, { fn: "editGrade", arg: x.id, cls: "sm" })}</span>` : ""}</div>`).join("");
+    return `<div class="lbl">${esc(label)}</div>` + g.map(x => `<div class="vrow"><span style="display:flex;gap:12px;align-items:center;min-width:0"><svg viewBox="0 0 10 18" style="width:14px;height:24px;flex:none;background:var(--bg2)">${insigniaSvg(x.insignia, 1, 2, 1)}</svg><span style="min-width:0"><b style="font-weight:600">${esc(x.name)}</b> <span class="m dim" style="font-size:11.5px">${esc(x.abbr)} · niv. ${x.id === MC.AI_GRADE ? "MAX" : x.level}</span><div class="mu" style="font-size:12px">${esc(MC.UNIFORM_TEMPLATES[x.template] || x.template)} · ${people().filter(p => p.grade === x.id).length} pers.</div></span></span>${ed ? `<span class="btns" style="flex-wrap:nowrap">${btn("▲", { type: "grade.move", id: x.id, dir: -1 }, { cls: "sm ghost", title: "Monter" })}${btn("▼", { type: "grade.move", id: x.id, dir: 1 }, { cls: "sm ghost", title: "Descendre" })}${btn("Modifier", null, { fn: "editGrade", arg: x.id, cls: "sm" })}</span>` : ""}</div>`).join("");
   }).join("");
   return panel("Grades et uniformes", "GRD." + list.length, groups + (ed ? `<div class="btns" style="margin-top:12px">${btn("Nouveau grade", null, { fn: "editGrade", arg: "", cls: "sm solid" })}</div>` : "") + `<p class="note">L’uniforme se dessine en jeu par-dessus le skin et à la place des armures. Seule la ceinture change de couleur selon l’armure portée (cuir, mailles, fer, or, diamant, netherite).</p>`);
 }
@@ -4721,7 +4754,7 @@ function personPanel(pid) {
   if (!p || p.admin) { const ppl = people(), un = ppl.filter(x => !x.level).length;
     return panel("Équipage · mode d’emploi", "—", `<p>Cliquez une personne pour sa fiche : santé, position, grade, métier, niveau d’accès.</p>${un && perm("crew.assign") ? `<p class="amb">${un} personne(s) « à affecter » : donnez-leur un grade, un métier et un niveau depuis leur fiche.</p>` : ""}<p class="note">Les filtres au-dessus du tableau isolent les blessés, les signaux perdus ou les personnes non assignées. L’onglet « Grades et uniformes » règle la hiérarchie.</p>`); }
   const v = p.vitals, vit = perm("crew.vitals") || p.id === V.me.id;
-  let b = `<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="big" style="font-size:22px">${esc(p.name)}</span><span class="lvl">${p.level}</span></div>`;
+  let b = `<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="big" style="font-size:22px">${esc(p.name)}</span><span class="lvl" title="Accréditation">${MC.levelText(p)}</span></div>`;
   const pg = (V.grades || []).find(g => g.id === p.grade), outfit = p.outfit || (pg && pg.template);
   if (outfit) b += `<div style="float:right;margin:0 0 8px 12px">${uniformSvg(outfit, pg && pg.insignia, "none", 64)}</div>`;
   b += kv("Grade", esc(p.rank || "—")) + kv("Métier", esc(p.job || "—")) + kv("Rôle à bord", esc(p.role || "—")) + kv("Groupe", esc(p.group || "—")) + kv("Équipe", esc(p.team || "—")) + ((p.tags || []).length ? kv("Étiquettes", p.tags.map(t => "#" + esc(t)).join(" ")) : "");
@@ -4954,7 +4987,7 @@ const FN = {
     const g = (V.grades || []).find(x => x.id === el.dataset.arg);
     const ins = g ? g.insignia : { kind: "bar", count: 1, color: "#c9d3d8" };
     const prev = () => { const box = document.getElementById("gr-prev"); if (box) box.innerHTML = uniformSvg(val("gr-t"), { kind: val("gr-k"), count: +val("gr-n"), color: val("gr-c") }, val("gr-tier"), 110); };
-    openModal(() => `<h3>${g ? "Modifier le grade" : "Nouveau grade"}</h3><div style="display:flex;gap:18px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><div class="f2"><label class="f">Nom<input type="text" id="gr-n0" maxlength="40" value="${esc(g ? g.name : "")}" placeholder="Lieutenant"></label><label class="f">Abréviation<input type="text" id="gr-a" maxlength="6" value="${esc(g ? g.abbr : "")}" placeholder="LT"></label><label class="f">Catégorie<select id="gr-cat">${Object.entries(MC.GRADE_CATEGORIES).map(([k, l]) => `<option value="${k}"${g && g.category === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label><label class="f">Niveau habituel<input type="number" id="gr-lv" min="0" max="7" value="${g ? g.level : 1}"></label><label class="f">Uniforme<select id="gr-t" data-prev>${Object.entries(MC.UNIFORM_TEMPLATES).map(([k, l]) => `<option value="${k}"${g && g.template === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label><label class="f">Insigne<select id="gr-k" data-prev>${Object.entries(MC.INSIGNIA_KINDS).map(([k, l]) => `<option value="${k}"${ins.kind === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label><label class="f">Nombre<input type="number" id="gr-n" min="0" max="4" value="${ins.count}" data-prev></label><label class="f">Couleur de l’insigne<input type="color" id="gr-c" value="${esc(ins.color)}" data-prev></label></div></div><div style="text-align:center"><div id="gr-prev"></div><label class="f" style="margin-top:8px">Armure (aperçu)<select id="gr-tier" data-prev>${Object.entries(MC.ARMOR_TIERS).map(([k, [n]]) => `<option value="${k}"${k === "iron" ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label></div></div><p class="note">Le niveau habituel est indicatif : le niveau d’accès de chacun se règle dans « Affecter ».</p>${g ? `<div class="btns">${btn("Supprimer ce grade", null, { fn: "deleteGrade", arg: g.id, cls: "red sm" })}</div>` : ""}${mfoot()}`,
+    openModal(() => `<h3>${g ? "Modifier le grade" : "Nouveau grade"}</h3><div style="display:flex;gap:18px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><div class="f2"><label class="f">Nom<input type="text" id="gr-n0" maxlength="40" value="${esc(g ? g.name : "")}" placeholder="Lieutenant"></label><label class="f">Abréviation<input type="text" id="gr-a" maxlength="6" value="${esc(g ? g.abbr : "")}" placeholder="LT"></label><label class="f">Catégorie<select id="gr-cat">${Object.entries(MC.GRADE_CATEGORIES).map(([k, l]) => `<option value="${k}"${g && g.category === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label><label class="f">Niveau habituel<input type="number" id="gr-lv" min="0" max="7" value="${g ? g.level : 1}"></label><label class="f">Uniforme<select id="gr-t" data-prev>${Object.entries(MC.UNIFORM_TEMPLATES).map(([k, l]) => `<option value="${k}"${g && g.template === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label><label class="f">Insigne<select id="gr-k" data-prev>${Object.entries(MC.INSIGNIA_KINDS).map(([k, l]) => `<option value="${k}"${ins.kind === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label><label class="f">Nombre<input type="number" id="gr-n" min="0" max="4" value="${ins.count}" data-prev></label><label class="f">Couleur de l’insigne<input type="color" id="gr-c" value="${esc(ins.color)}" data-prev></label></div></div><div style="text-align:center"><div id="gr-prev"></div><label class="f" style="margin-top:8px">Armure (aperçu)<select id="gr-tier" data-prev>${Object.entries(MC.ARMOR_TIERS).map(([k, [n]]) => `<option value="${k}"${k === "iron" ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label></div></div><p class="note">Le niveau habituel est indicatif : le niveau d’accès de chacun se règle dans « Affecter ».</p>${g && g.id !== MC.AI_GRADE ? `<div class="btns">${btn("Supprimer ce grade", null, { fn: "deleteGrade", arg: g.id, cls: "red sm" })}</div>` : ""}${mfoot()}`,
       () => { act({ type: "grade.save", grade: { id: g ? g.id : undefined, name: val("gr-n0"), abbr: val("gr-a"), category: val("gr-cat"), level: +val("gr-lv"), template: val("gr-t"), insignia: { kind: val("gr-k"), count: +val("gr-n"), color: val("gr-c") } } }, "Grade enregistré."); return true; });
     setTimeout(() => { prev(); document.querySelectorAll("[data-prev]").forEach(e => e.addEventListener("input", prev)); }, 0);
   },

@@ -57,8 +57,11 @@ public final class ClientUniforms {
 
     public static void clear() { SPECS.clear(); }
 
+    /** Vrai pour l'ordinateur de bord : le serveur ne lui ouvre la commande /ia qu'à lui. */
+    public static boolean canCast(Minecraft mc) { return mc.getConnection() != null && mc.getConnection().getCommands().getRoot().getChild("ia") != null; }
+
     /** Après un rechargement des ressources (F3+T) : on recompose tout. */
-    public static void reload() { BASES.clear(); TEXTURES.clear(); }
+    public static void reload() { BASES.clear(); TEXTURES.clear(); DECALS.clear(); HoloSkin.clear(); }
 
     /** Armure la plus marquante portée (plastron d'abord) : son matériau colore la ceinture. */
     public static String tier(LivingEntity e) {
@@ -138,7 +141,7 @@ public final class ClientUniforms {
                 + (part == Part.PARTS || part == Part.LEGS || eva ? "" : tier) + "|" + part;
         ResourceLocation done = TEXTURES.get(key);
         if (done != null) return done;
-        String t = base(s.template + "_1") != null ? s.template : "equipage";
+        String t = s.template.equals("ia_holo") ? "ia_bord" : base(s.template + "_1") != null ? s.template : "equipage";   // hologramme en combinaison : celle de l'uniforme
         String pre = eva ? suit + "_" : "";
         UniformPainter.Img src = switch (part) {
             case RIGHT, LEFT -> base(pre + t + "_1");

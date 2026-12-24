@@ -561,7 +561,13 @@ export function log(state, who, text, kind = "info", now = Date.now()) {
 }
 
 /* ---------------------------- Permissions --------------------------- */
-export function levelOf(p) { return p ? (p.admin ? 99 : (p.level | 0)) : -1; }
+/* Ordinateur de bord incarné par un joueur : au-dessus du capitaine, mêmes droits que le poste admin. Il reste un membre
+   d'équipage ordinaire dans le registre (contrairement à « admin », qui en est absent). */
+export const AI_GRADE = "ia_bord", AI_OUTFITS = ["ia_bord", "ia_holo"];
+export const isAi = (p) => !!p && p.grade === AI_GRADE;
+/* Niveau affiché : « MAX » pour l'ordinateur de bord. */
+export const levelText = (p) => isAi(p) ? "MAX" : String(p ? p.level | 0 : 0);
+export function levelOf(p) { return p ? (p.admin || isAi(p) ? 99 : (p.level | 0)) : -1; }
 
 export function can(state, actor, action, term) {
   if (!actor) return false;
@@ -597,7 +603,7 @@ export function clauseMatch(c, p) {
 /* Peut-on ouvrir cette porte avec sa puce ? */
 export function canOpenDoor(state, p, door) {
   if (!p || !door) return { ok: false, why: "Inconnu" };
-  if (p.admin) return { ok: true, why: "Admin" };
+  if (p.admin || isAi(p)) return { ok: true, why: p.admin ? "Admin" : "Ordinateur de bord" };
   if (p.vitals && p.vitals.alive === false) return { ok: false, why: "Puce inactive" };
   if (door.broken) return { ok: false, why: "Lecteur hors service" };
   if (door.state.lockdown) return { ok: false, why: "Porte scellée" };
@@ -636,13 +642,13 @@ export function compileAcl(state) {
     doors[d.id] = {
       locked: !!d.state.locked, lockdown: !!d.state.lockdown, broken: !!d.broken,
       public: !r || !r.any || !r.any.length,
-      allow: people.filter(p => !p.admin && canOpenDoor(state, p, d).ok).map(p => p.id)
+      allow: people.filter(p => !p.admin && !isAi(p) && canOpenDoor(state, p, d).ok).map(p => p.id)
     };
   }
   netState(state);
   const sections = {};
   for (const r of Object.values(state.rooms)) if (r.section) sections[r.id] = r.section;
-  return { type: "acl", admins: people.filter(p => p.admin).map(p => p.id), doors, craft: compileCraft(state), uniforms: compileUniforms(state),
+  return { type: "acl", admins: people.filter(p => p.admin || isAi(p)).map(p => p.id), doors, craft: compileCraft(state), uniforms: compileUniforms(state),
     power: { sections, roomsOff: state.power.roomsOff }, thermal: state.thermal, airlocks: state.airlocks.cfg, diseases: { defs: state.diseases }, chip: compileChip(state) };
 }
 
@@ -693,6 +699,7 @@ export const UNIFORM_TEMPLATES = {
   logistique: "Logistique · soute", communications: "Communications", administration: "Administration · RH",
   technicien: "Technicien (équipage)", medecin_bord: "Médecin de bord", accueil: "Personnel de bord · accueil",
   infirmier: "Infirmier", pompier: "Pompier-secouriste", mineur: "Mineur", raffineur: "Raffineur", constructeur: "Constructeur d’avant-poste", entretien: "Entretien de l’habitat",
+  ia_bord: "Ordinateur de bord", ia_holo: "Ordinateur de bord · hologramme",
   civil: "Tenue civile (aucun uniforme)"
 };
 /* Couleurs de chaque uniforme (identiques aux textures du mod). sleeves : "full" ou "short" (avant-bras nus). */
@@ -722,6 +729,8 @@ export const UNIFORM_LOOK = {
   mineur:         { main: "#5a4a3a", trim: "#f08a24", accent: "#d9e04a", pants: "#3f3a35", boots: "#2a221c", belt: "#2b241e", sleeves: "full" },
   raffineur:      { main: "#6b7078", trim: "#e8b13a", accent: "#3a3d42", pants: "#55595f", boots: "#24262a", belt: "#3a3a3a", sleeves: "full" },
   constructeur:   { main: "#d8a62a", trim: "#e8eef0", accent: "#2b2b2b", pants: "#4a4f57", boots: "#2a2420", belt: "#3a3a3a", sleeves: "short" },
+  ia_bord:        { main: "#e8eff5", trim: "#40dcff", accent: "#40dcff", pants: "#26303e", boots: "#141b25", belt: "#141b25", sleeves: "full" },
+  ia_holo:        { main: "#2a86c8", trim: "#9cecff", accent: "#d6faff", pants: "#2274b4", boots: "#1c62a0", belt: "#5cc8f0", sleeves: "full" },
   entretien:      { main: "#4a5a52", trim: "#c9d3d8", accent: "#8fd07a", pants: "#3f4c45", boots: "#22252a", belt: "#2b2f2c", sleeves: "full" },
 };
 /* Couleur de la ceinture selon l'armure portée : le seul détail qui trahit l'armure. */
@@ -739,6 +748,7 @@ export function gradesDefault() {
     g("capcorvette", "Capitaine de corvette", "CC", "equipage", 5, "officier", "bar", 3, GOLD),
     g("second", "Second", "2ND", "equipage", 6, "officier", "star", 1, GOLD),
     g("capitaine", "Capitaine", "CPT", "equipage", 7, "officier", "star", 2, GOLD),
+    g(AI_GRADE, "Ordinateur de bord", "IA", "equipage", 7, "ia_bord", "star", 3, "#40dcff"),
     g("soldat", "Soldat", "SDT", "armee", 2, "armee", "none", 0, SILVER),
     g("caporal", "Caporal", "CPL", "armee", 2, "armee", "chevron", 1, SILVER),
     g("sergent", "Sergent", "SGT", "armee", 3, "armee", "chevron", 2, SILVER),
@@ -755,12 +765,16 @@ export function gradesDefault() {
 export function gradesOf(state) {
   if (!Array.isArray(state.grades)) state.grades = gradesDefault();
   /* Nouveaux grades par défaut ajoutés après coup : on les ajoute sans toucher aux grades réglés. */
-  if (!state.gradesV || state.gradesV < 2) {
+  if (!state.gradesV || state.gradesV < 3) {
     const have = new Set(state.grades.map(g => g.id));
-    for (const g of gradesDefault()) if (!have.has(g.id)) state.grades.push(g);
+    /* Déjà en version 2 : seul l'ordinateur de bord est nouveau (ne pas ressusciter un grade supprimé exprès). */
+    for (const g of gradesDefault()) if (!have.has(g.id) && (!state.gradesV || g.id === AI_GRADE)) state.grades.push(g);
+    /* L'ordinateur de bord se range juste après le capitaine. */
+    const cap = state.grades.find(g => g.id === "capitaine"), ia = state.grades.find(g => g.id === AI_GRADE);
+    if (ia && cap && !have.has(AI_GRADE)) { ia.order = cap.order + 1; for (const g of state.grades) if (g !== ia && g !== cap && g.order > cap.order) g.order++; }
     const rsg = state.grades.find(g => g.id === "chef_equipe");
     if (rsg && rsg.name === "Chef d’équipe" && rsg.category === "colon") { rsg.name = "RSG (représentant syndical)"; rsg.abbr = "RSG"; }
-    state.gradesV = 2;
+    state.gradesV = 3;
   }
   return state.grades.slice().sort((a, b) => (a.order | 0) - (b.order | 0));
 }
@@ -782,9 +796,9 @@ export function compileUniforms(state) {
     if (p.demo || p.id === "admin" || p.id === "intrus") continue;
     const g = p.grade && grades[p.grade];
     const post = postOf(p.job);
-    const t = p.outfit || (post ? post[6] : null) || (g ? g.template : null);
-    if (!t || t === "civil") continue;
-    out[p.id] = { t, k: g ? g.insignia.kind : "none", n: g ? g.insignia.count : 0, c: g ? g.insignia.color : "#c9d3d8", g: g ? g.abbr : "", nm: String(p.name || "").slice(0, 40) };
+    const t = p.outfit || (isAi(p) ? g.template : null) || (post ? post[6] : null) || (g ? g.template : null);
+    if (!t || t === "civil") { if (isAi(p)) out[p.id] = { t: "civil", k: "none", n: 0, c: "#40dcff", g: g.abbr, nm: String(p.name || "").slice(0, 40), ai: true }; continue; }
+    out[p.id] = { t, k: g ? g.insignia.kind : "none", n: g ? g.insignia.count : 0, c: g ? g.insignia.color : "#c9d3d8", g: g ? g.abbr : "", nm: String(p.name || "").slice(0, 40), ...(isAi(p) ? { ai: true } : {}) };
   }
   return out;
 }
@@ -1193,6 +1207,7 @@ const ERR = (error) => ({ ok: false, error, cmds: [] });
 export function apply(state, actor, a, ctx = {}) {
   const now = ctx.now || Date.now(), term = ctx.term || null;
   if (!actor) return ERR("Session inconnue.");
+  if (isAi(actor) && !actor.admin) actor = Object.assign({}, actor, { admin: true });
   if (!a || !a.type) return ERR("Action vide.");
   if (state.computer.refuse && !actor.admin) return ERR(state.computer.message || "A.T.L.A.S. : commande refusée.");
   const who = actor.name, cmds = [];
@@ -1518,8 +1533,10 @@ export function apply(state, actor, a, ctx = {}) {
         for (const k of ["rank", "job", "role", "group", "team"]) if (f[k] !== undefined) p[k] = clean(f[k], 40);
         if (f.grade !== undefined) {
           const g = gradesOf(state).find(x => x.id === f.grade);
+          if (!actor.admin && (g && g.id === AI_GRADE) !== isAi(p)) throw new Error("Seul le poste admin attribue le grade d’ordinateur de bord.");
           p.grade = g ? g.id : null;
           if (g) p.rank = g.name;
+          if (isAi(p)) p.level = 7;
         }
         if (f.outfit !== undefined) p.outfit = UNIFORM_TEMPLATES[f.outfit] ? f.outfit : null;
         if (f.tags) p.tags = f.tags.map(t => clean(t, 20)).filter(Boolean);
@@ -1535,13 +1552,14 @@ export function apply(state, actor, a, ctx = {}) {
         need("grades.edit"); gradesOf(state);
         const old = a.grade && a.grade.id ? state.grades.find(g => g.id === a.grade.id) : null;
         const g = cleanGrade(a.grade || {}, old);
+        if (g.id === AI_GRADE) { if (!actor.admin) throw new Error("Grade réservé au poste admin."); g.level = 7; }
         if (old) Object.assign(old, g); else { g.order = state.grades.length; state.grades.push(g); }
         for (const p of Object.values(state.people)) if (p.grade === g.id) p.rank = g.name;
         L(`${old ? "modifie" : "crée"} le grade « ${g.name} ».`, "crew"); break;
       }
       case "grade.delete": {
         need("grades.edit"); gradesOf(state);
-        const g = state.grades.find(x => x.id === a.id); if (!g) throw new Error("Grade inconnu.");
+        const g = state.grades.find(x => x.id === a.id); if (!g) throw new Error("Grade inconnu."); if (g.id === AI_GRADE) throw new Error("Ce grade fait partie du vaisseau : il ne se supprime pas.");
         state.grades = state.grades.filter(x => x.id !== a.id);
         for (const p of Object.values(state.people)) if (p.grade === a.id) p.grade = null;
         L(`supprime le grade « ${g.name} ».`, "crew"); break;
@@ -1937,6 +1955,7 @@ export const needsTick = (state) => state.procs.some(p => p.status === "countdow
 
 /* Vue filtrée pour une session donnée. */
 export function viewFor(state, actor, term) {
+  if (isAi(actor) && !actor.admin) actor = Object.assign({}, actor, { admin: true });
   ensureOfficerCodes(state);
   const v = clone(state);
   const adm = !!(actor && actor.admin);
@@ -1986,7 +2005,7 @@ export function viewFor(state, actor, term) {
   v.darkweb = { posts: (state.darkweb ? state.darkweb.posts : []).map(p => { const o = { id: p.id, t: p.t, alias: p.alias, text: p.text, img: p.img, parent: p.parent, mine: !!actor && p.aid === actor.id }; if (adm) o.real = (state.people[p.aid] || {}).name || p.aid; return o; }),
     me: actor ? dwAlias(state, actor.id) : "" };
   v.me = actor ? {
-    id: actor.id, name: actor.name, level: actor.level | 0, admin: adm, intrus: !!actor.intrus, role: actor.role, job: actor.job, rank: actor.rank, group: actor.group, team: actor.team,
+    id: actor.id, name: actor.name, level: actor.level | 0, admin: adm, ai: isAi(actor), intrus: !!actor.intrus, role: actor.role, job: actor.job, rank: actor.rank, group: actor.group, team: actor.team,
     perms, pages, term: term || null, ws: wsJob(term), bridge: isBridgeTerm(state, term),
     officerCode: (state.officerCodes || {})[actor.id] || null,
     doors: Object.values(state.doors).filter(d => canOpenDoor(state, actor, d).ok).map(d => d.id),
