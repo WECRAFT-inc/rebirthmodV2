@@ -8,7 +8,6 @@ import com.google.gson.JsonObject;
 import fr.wecraft.rebirth.chip.ChipData;
 import fr.wecraft.rebirth.client.ui.Gfx;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -87,18 +86,19 @@ final class VotesPage {
         int lw = Math.min(176, w * 36 / 100), used = 0;
         float y0 = s.beginList(g, "votes", x, y, lw, h);
         for (JsonObject v : l) {
-            int Y = Math.round(y0) + used;
-            used += 33;
-            if (Y < y - 33 || Y > y + h) continue;
-            boolean me = v == sel, done = v.has("closed"), voted = ChipData.bool(v, "voted"), hot = s.over(x, Y, lw - 2, 30);
+            List<String> q = lines(str(v, "q"), lw - 18, -1);
+            int Y = Math.round(y0) + used, rh = q.size() > 1 ? 41 : 30;
+            used += rh + 3;
+            if (Y < y - rh || Y > y + h) continue;
+            boolean me = v == sel, done = v.has("closed"), voted = ChipData.bool(v, "voted"), hot = s.over(x, Y, lw - 2, rh);
             int c = done ? num(v, "ok") == 1 ? GREEN : num(v, "ok") == 0 ? RED : MUTED : voted || !ChipData.bool(v, "in") ? MUTED : AMB;
-            row(g, x, Y, lw - 2, 30, c, me || hot);
-            List<FormattedCharSequence> q = wrap(str(v, "q"), lw - 18);
-            g.drawString(font(), q.get(0), x + 9, Y + 5, me ? 0xFFFFFFFF : TXT, false);
+            row(g, x, Y, lw - 2, rh, c, me || hot);
+            text(g, q.get(0), x + 9, Y + 5, me ? 0xFFFFFFFF : TXT);
+            if (q.size() > 1) text(g, q.size() > 2 ? trim(q.get(1) + " " + q.get(2) + " …", lw - 18) : q.get(1), x + 9, Y + 16, me ? 0xFFFFFFFF : TXT);
             String t = done ? str(v, "verdict") : (voted ? "A voté" : ChipData.bool(v, "in") ? "À voter" : "Suivi") + (lng(v, "end") > 0 ? " · " + left(lng(v, "end") - now()) : "");
-            small(g, trimSmall((q.size() > 1 ? "… " : "") + t, lw - 18), x + 9, Y + 18, c);
+            small(g, trimSmall(t, lw - 18), x + 9, Y + rh - 11, c);
             final JsonObject V = v;
-            s.hit(x, Y, lw - 2, 30, () -> choose(s, V));
+            s.hit(x, Y, lw - 2, rh, () -> choose(s, V));
         }
         s.endList(g, used);
         sheet(s, g, x + lw + 14, y, w - lw - 14, h, sel);
@@ -114,7 +114,7 @@ final class VotesPage {
     private static void sheet(ChipScreen s, GuiGraphics g, int x, int y, int w, int h, JsonObject v) {
         boolean done = v.has("closed"), in = ChipData.bool(v, "in"), voted = ChipData.bool(v, "voted"), many = num(v, "max") > 1, res = v.has("res");
         JsonArray o = ChipData.arr(v, "o"), n = ChipData.arr(v, "res"), who = ChipData.arr(v, "who");
-        int nv = num(v, "nv"), ne = Math.max(1, num(v, "ne")), foot = 34, body = h - foot, sum = 0;
+        int nv = num(v, "nv"), ne = Math.max(1, num(v, "ne")), foot = !done && in || ChipData.bool(v, "own") ? 34 : 17, body = h - foot, sum = 0, oh = h > 200 ? 19 : 16;
         for (JsonElement e : n) sum += e.getAsInt();
         float f0 = s.beginList(g, "voteFiche", x, y, w, body);
         int y0 = Math.round(f0), yy = y0, hw = Math.min(118, w * 42 / 100), tw = w - hw - 10;
@@ -124,37 +124,38 @@ final class VotesPage {
         for (String line : lines(str(v, "q"), tw, 1.15f)) { bold(g, line, x, yy, 1.15f, 0xFFFFFFFF); yy += 12; }
         yy += 2;
         if (!str(v, "d").isEmpty()) for (String line : lines(str(v, "d"), tw, 0)) { small(g, line, x, yy, MUTED); yy += 9; }
-        small(g, trimSmall(str(v, "n") + (str(v, "job").isEmpty() ? "" : " · " + str(v, "job")), tw), x, yy + 1, FAINT); yy += 9;
-        small(g, trimSmall(str(v, "aud"), tw), x, yy + 1, FAINT); yy += 12;
-        yy = Math.max(yy, y0 + seats(g, x + w - hw, y0 + 2, hw, v, n, nv, ne) + 6);
+        String to = " · " + str(v, "aud").toLowerCase(java.util.Locale.ROOT), by1 = str(v, "n") + (str(v, "job").isEmpty() ? "" : " · " + str(v, "job")) + to;
+        small(g, trimSmall(smallWidth(by1) <= tw ? by1 : str(v, "n") + to, tw), x, yy + 1, FAINT); yy += 12;
+        yy = Math.max(yy, y0 + seats(g, x + w - hw, y0 + 2, hw, v, n, nv, ne) + 4);
         // verdict
         if (done) {
             int c = num(v, "ok") == 1 ? GREEN : num(v, "ok") == 0 ? RED : CY;
-            Gfx.roundRect(g, x, yy, w, 20, 5, al(c, 0x40), al(c, 0x1C)); Gfx.roundStroke(g, x, yy, w, 20, 5, hair(), al(c, 0xB0));
+            Gfx.roundRect(g, x, yy, w, 18, 5, al(c, 0x40), al(c, 0x1C)); Gfx.roundStroke(g, x, yy, w, 18, 5, hair(), al(c, 0xB0));
             String t = trimBold(str(v, "verdict"), w - 20, 1.15f);
-            bold(g, t, x + (w - boldWidth(t, 1.15f)) / 2, yy + 5.5f, 1.15f, Gfx.mix(c, 0xFFFFFFFF, 0.55f));
-            yy += 25;
+            bold(g, t, x + (w - boldWidth(t, 1.15f)) / 2, yy + 4.5f, 1.15f, Gfx.mix(c, 0xFFFFFFFF, 0.55f));
+            yy += 21;
         }
-        // choix
+        // choix ; à réponses multiples, les pourcentages se lisent sur les votants
         String names = "";
+        int base = Math.max(1, many ? nv : sum);
         for (int i = 0; i < o.size(); i++) {
             int c = color(v, i), k = res ? n.get(i).getAsInt() : 0, I = i;
-            boolean mine = picked.contains(i), act = !done && in, hot = s.over(x, yy, w, 19);
-            Gfx.roundRect(g, x, yy, w, 19, 4, hot && act ? 0x40BFE4EC : 0x1EBFE4EC, hot && act ? 0x2CBFE4EC : 0x12BFE4EC);
-            if (res && sum > 0 && k > 0) Gfx.roundRect(g, x, yy, Math.max(8, w * (float) k / sum), 19, 4, al(c, 0x58), al(c, 0x2C));
-            if (mine || done && num(v, "win") == i) Gfx.roundStroke(g, x, yy, w, 19, 4, hair(), al(c, 0xE0));
-            float bx = x + 7, by = yy + 5.5f, R = many ? 2 : 4;
+            boolean mine = picked.contains(i), act = !done && in, hot = s.over(x, yy, w, oh);
+            Gfx.roundRect(g, x, yy, w, oh, 4, hot && act ? 0x40BFE4EC : 0x1EBFE4EC, hot && act ? 0x2CBFE4EC : 0x12BFE4EC);
+            if (res && sum > 0 && k > 0) Gfx.roundRect(g, x, yy, Math.max(8, Math.min(w, w * (float) k / base)), oh, 4, al(c, 0x58), al(c, 0x2C));
+            if (mine || done && num(v, "win") == i) Gfx.roundStroke(g, x, yy, w, oh, 4, hair(), al(c, 0xE0));
+            float bx = x + 7, by = yy + oh / 2f - 4, R = many ? 2 : 4;
             Gfx.roundRect(g, bx, by, 8, 8, R, mine ? c : 0x50060B0F, mine ? c : 0x50060B0F); Gfx.roundStroke(g, bx, by, 8, 8, R, hair(), mine ? c : 0x90BFE4EC);
             if (mine) icon(g, Icon.CHECK, bx + 0.6f, by + 0.6f, 6.8f, 0xFF081014);
-            String pct = res ? (sum == 0 ? 0 : Math.round(100f * k / sum)) + " %" : "", cnt = res ? String.valueOf(k) : "";
+            String pct = res ? Math.round(100f * k / base) + " %" : "", cnt = res ? String.valueOf(k) : "";
             int rx = x + w - 8 - smallWidth(pct);
-            small(g, pct, rx, yy + 7, MUTED);
+            small(g, pct, rx, yy + oh / 2 - 3, MUTED);
             float cw = res ? boldWidth(cnt, 1) : 0;
-            if (res) bold(g, cnt, x + w - 38 - cw, yy + 6, 1, 0xFFFFFFFF);
-            text(g, trim(o.get(i).getAsString(), w - 26 - (res ? 46 + Math.round(cw) : 0)), x + 21, yy + 6, mine ? 0xFFFFFFFF : TXT);
+            if (res) bold(g, cnt, x + w - 38 - cw, yy + oh / 2 - 4, 1, 0xFFFFFFFF);
+            text(g, trim(o.get(i).getAsString(), w - 26 - (res ? 46 + Math.round(cw) : 0)), x + 21, yy + oh / 2 - 4, mine ? 0xFFFFFFFF : TXT);
             if (hot && i < who.size()) names = o.get(i).getAsString() + " : " + (who.get(i).getAsString().isEmpty() ? "personne" : who.get(i).getAsString());
-            if (act) s.hit(x, yy, w, 19, () -> { if (many) { if (!picked.remove(I)) picked.add(I); } else { picked.clear(); picked.add(I); } });
-            yy += 22;
+            if (act) s.hit(x, yy, w, oh, () -> { if (many) { if (!picked.remove(I)) picked.add(I); } else if (!picked.remove(I)) { picked.clear(); picked.add(I); } });
+            yy += oh + 2;
         }
         if (!names.isEmpty()) for (String line : lines(names, w, 0)) { small(g, line, x, yy + 1, MUTED); yy += 9; }
         else if (!who.isEmpty()) { small(g, "Passez sur un choix pour voir qui l'a pris.", x, yy + 1, FAINT); yy += 9; }
@@ -165,8 +166,8 @@ final class VotesPage {
         int fy = y + body + 4, quorum = num(v, "quorum");
         float part = Math.min(1, nv / (float) ne);
         boolean reached = quorum == 0 || nv * 100 >= quorum * num(v, "ne");
-        String p = nv + " votant" + (nv > 1 ? "s" : "") + " sur " + num(v, "ne") + " · " + Math.round(part * 100) + " %", t = done ? "Clos le " + date(lng(v, "closed")) : lng(v, "end") > 0 ? "Encore " + left(lng(v, "end") - now()) : "Sans limite";
-        if (quorum > 0) p += " · quorum " + quorum + " %" + (reached ? " atteint" : "");
+        String p = nv + " sur " + num(v, "ne") + " · " + Math.round(part * 100) + " %", t = done ? "Clos le " + date(lng(v, "closed")) : lng(v, "end") > 0 ? "Encore " + left(lng(v, "end") - now()) : "Sans limite";
+        if (quorum > 0) p += reached ? " · quorum atteint" : " · quorum " + quorum + " %";
         small(g, trimSmall(p, w - smallWidth(t) - 8), x, fy, reached ? TXT : AMB);
         small(g, t, x + w - smallWidth(t), fy, !done && lng(v, "end") > 0 && lng(v, "end") - now() < 60_000 ? AMB : MUTED);
         bar(g, x, fy + 9, w, 3, part, reached ? CY : AMB);
@@ -197,16 +198,16 @@ final class VotesPage {
 
     private static String date(long t) { return new java.text.SimpleDateFormat("dd/MM à HH:mm", java.util.Locale.FRANCE).format(new java.util.Date(t)); }
 
-    /** Coupe un texte en lignes ; k : échelle du gras, 0 pour le petit texte. */
+    /** Coupe un texte en lignes ; k : échelle du gras, 0 pour le petit texte, -1 pour le texte courant. */
     private static List<String> lines(String s, int w, float k) {
         List<String> l = new ArrayList<>();
         StringBuilder b = new StringBuilder();
         for (String m : s.split(" ")) {
             String t = b.isEmpty() ? m : b + " " + m;
-            if (!b.isEmpty() && (k > 0 ? boldWidth(t, k) : smallWidth(t)) > w) { l.add(b.toString()); b = new StringBuilder(m); } else b = new StringBuilder(t);
+            if (!b.isEmpty() && (k > 0 ? boldWidth(t, k) : k < 0 ? Gfx.measure(net.minecraft.client.Minecraft.getInstance().font, t, false, 1) : smallWidth(t)) > w) { l.add(b.toString()); b = new StringBuilder(m); } else b = new StringBuilder(t);
         }
         if (!b.isEmpty()) l.add(b.toString());
-        l.replaceAll(t -> k > 0 ? trimBold(t, w, k) : trimSmall(t, w));
+        l.replaceAll(t -> k > 0 ? trimBold(t, w, k) : k < 0 ? trim(t, w) : trimSmall(t, w));
         return l;
     }
     private static String trimBold(String s, int w, float k) {
@@ -246,10 +247,10 @@ final class VotesPage {
         }
         String big = String.valueOf(nv);
         float k = w > 100 ? 1.7f : 1.4f;
-        bold(g, big, cx - boldWidth(big, k) / 2, cy - 10 * k * 0.8f, k, 0xFFFFFFFF);
+        bold(g, big, cx - boldWidth(big, k) / 2, cy - 4 - 10 * k * 0.8f, k, 0xFFFFFFFF);
         String t = nv > 1 ? "votants" : "votant";
-        small(g, t, Math.round(cx - smallWidth(t) / 2f), Math.round(cy + 1), MUTED);
-        return Math.round(cy + 9 - y);
+        small(g, t, Math.round(cx - smallWidth(t) / 2f), Math.round(cy - 3), MUTED);
+        return Math.round(cy + 6 - y);
     }
 
     /* ============================================================ formulaire */
@@ -291,16 +292,15 @@ final class VotesPage {
         yy = group(g, "Durée", rx, y);
         yy = pills(s, g, rx, yy, rw, TIMES, time, i -> time = i);
         yy = group(g, "Qui vote", rx, yy);
+        if (aud == 1) { String t = "Recliquez : autre niveau"; small(g, t, rx + rw - smallWidth(t), yy - 9, FAINT); }
         int dept = num(d, "dept");
         String[] who = dept >= 0 ? new String[]{"Tout l'équipage", "Niveau " + level + " et plus", "Mon service"} : new String[]{"Tout l'équipage", "Niveau " + level + " et plus"};
         yy = pills(s, g, rx, yy, rw, who, aud, i -> { if (i == 1 && aud == 1) level = level % 7 + 1; aud = i; });
-        if (aud == 1) { small(g, "Cliquez encore pour changer de niveau.", rx, yy - 3, FAINT); yy += 8; }
         yy = group(g, "Participation minimale", rx, yy);
         yy = pills(s, g, rx, yy, rw, new String[]{"Aucune", "25 %", "50 %", "75 %"}, quorum, i -> quorum = i);
-        int tw = (rw - 6) / 2;
-        s.toggle(g, rx, yy, tw, "Vote secret", secret, () -> secret = !secret);
-        s.toggle(g, rx + tw + 6, yy, rw - tw - 6, "En direct", live, () -> live = !live);
-        yy += 19;
+        int tw = (lw - 6) / 2, ty = y + h - 17;            // les deux interrupteurs sur la ligne du bouton d'envoi
+        s.toggle(g, x, ty, tw, "Secret", secret, () -> secret = !secret);
+        s.toggle(g, x + tw + 6, ty, lw - tw - 6, "En direct", live, () -> live = !live);
         for (String line : lines((secret ? "Personne ne voit qui a voté quoi" : "Le choix de chacun est affiché") + (live ? ", et les résultats se suivent en direct." : ", et les résultats sortent à la clôture."), rw, 0)) { small(g, line, rx, yy, FAINT); yy += 9; }
         s.btn(g, rx, y + h - 17, rw, "Ouvrir le vote", s.val("vq").trim().length() >= 4 ? GREEN : FAINT, () -> {
             JsonObject a = GlassScreen.act("vote.new");

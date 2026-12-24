@@ -85,7 +85,7 @@ public final class UniformGear {
         if (s.name() == null || s.name().isBlank() || !UniformPainter.backName(s.template()) || !m.body.visible) return;
         ClientUniforms.Decal d = ClientUniforms.decal("name:" + s.name()); if (d == null) return;
         float[] at = switch (s.template()) {   // hauteur du centre, recul (px)
-            case "armee" -> new float[]{1.75f, 4.1f}; case "securite" -> new float[]{1.7f, 3.9f}; case "explorateur" -> new float[]{6.6f, 8.4f}; case "chercheur" -> new float[]{4f, 3.3f}; case "pompier" -> new float[]{2.9f, 3.45f};
+            case "armee" -> new float[]{1.75f, 4.1f}; case "securite" -> new float[]{1.7f, 3.95f}; case "explorateur" -> new float[]{6.6f, 8.4f}; case "chercheur" -> new float[]{4f, 3.3f}; case "pompier" -> new float[]{2.9f, 3.45f};
             case "logistique", "mineur" -> new float[]{2.6f, 3.16f}; case "pilote" -> new float[]{2.6f, 3.1f}; default -> new float[]{1.9f, 2.86f};
         };
         float k = s.template().equals("explorateur") ? 0.85f : 1f, w = d.w() / 16f * k, h = d.h() / 16f * k;
