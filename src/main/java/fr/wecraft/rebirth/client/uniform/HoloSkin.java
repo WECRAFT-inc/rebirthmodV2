@@ -53,7 +53,7 @@ public final class HoloSkin {
         Minecraft mc = Minecraft.getInstance();
         mc.getTextureManager().getTexture(src).bind();
         int w = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_WIDTH), h = GL11.glGetTexLevelParameteri(GL11.GL_TEXTURE_2D, 0, GL11.GL_TEXTURE_HEIGHT);
-        if (w < 32 || h < 32 || w > 2048) return src;
+        if (w < 32 || h < 32 || w > 4096) return src;
         NativeImage in = new NativeImage(w, h, false);
         in.downloadTexture(0, false);
         NativeImage out = new NativeImage(w, h, true);
