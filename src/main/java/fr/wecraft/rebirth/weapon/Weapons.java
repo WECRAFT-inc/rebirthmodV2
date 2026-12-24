@@ -187,7 +187,7 @@ public final class Weapons {
                     level.sendParticles(ParticleTypes.ELECTRIC_SPARK, h.x, h.y, h.z, 4, 0.02, 0.02, 0.02, 0.25);
                 level.playSound(null, h.x, h.y, h.z, bs.getSoundType(level, pos, p).getHitSound(), SoundSource.BLOCKS, 0.7f, 1.4f);
                 boolean glass = bs.is(Tags.Blocks.GLASS_BLOCKS) || bs.is(Tags.Blocks.GLASS_PANES);
-                if (glass && !ammo.frangible() && RebirthConfig.BULLETS_BREAK_GLASS.get()) {
+                if (glass && !fr.wecraft.rebirth.zone.Protected.at(level, pos) && !ammo.frangible() && RebirthConfig.BULLETS_BREAK_GLASS.get()) {
                     level.destroyBlock(pos, false, p);
                     if (ammo.pierce()) { from = h.add(dir.scale(0.3)); continue; }
                 }

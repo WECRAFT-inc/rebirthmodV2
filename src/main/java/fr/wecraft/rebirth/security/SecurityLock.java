@@ -58,6 +58,17 @@ public final class SecurityLock {
         bio.put(owner, ownerName);
     }
 
+    /** Empreinte acceptée : la personne enregistrée elle-même, ou quelqu'un qui porte sur lui la tête de celle-ci. */
+    public boolean fingerprint(net.minecraft.world.entity.player.Player p) {
+        if (bio.containsKey(p.getUUID())) return true;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            var st = p.getInventory().getItem(i);
+            var prof = st.is(net.minecraft.world.item.Items.PLAYER_HEAD) ? st.get(net.minecraft.core.component.DataComponents.PROFILE) : null;
+            if (prof != null && prof.id().isPresent() && bio.containsKey(prof.id().get())) return true;
+        }
+        return false;
+    }
+
     /** Résultat d'un contrôle. */
     public enum Result { OK, DENIED, LOCKED_OUT, NOT_CONFIGURED }
 
@@ -74,7 +85,7 @@ public final class SecurityLock {
         boolean codeTried = false;
         if (has(CARD)) { n++; if (cardOk) okCount++; }
         if (has(CODE)) { n++; codeTried = typed != null; if (typed != null && typed.equals(code)) okCount++; }
-        if (has(BIO)) { n++; if (bio.containsKey(who.getUUID())) okCount++; }
+        if (has(BIO)) { n++; if (fingerprint(who)) okCount++; }
         boolean pass = requireAll ? okCount == n : okCount > 0;
         if (pass) { fails = 0; return Result.OK; }
         if (codeTried && ++fails >= 3) { fails = 0; lockedUntil = now + 20 * 30; return Result.LOCKED_OUT; }

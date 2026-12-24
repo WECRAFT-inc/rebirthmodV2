@@ -48,6 +48,7 @@ public final class ClientIdentity {
             case "work" -> mc.setScreen(new WorkScreen(o));
             case "work-refresh" -> { if (mc.screen instanceof WorkScreen w) w.refresh(o); }
             case "admin" -> { if (mc.screen instanceof AdminScreen a) a.refresh(o); else mc.setScreen(new AdminScreen(o)); }
+            case "stranded" -> mc.setScreen(new StrandedScreen(o));
             case "mod" -> fr.wecraft.rebirth.client.chip.ModerationScreen.on(o, false);
             case "mod-show" -> fr.wecraft.rebirth.client.chip.ModerationScreen.on(o, true);
             case "mod-export" -> fr.wecraft.rebirth.client.chip.ModerationScreen.onExport(o);

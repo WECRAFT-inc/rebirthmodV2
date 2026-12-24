@@ -312,10 +312,22 @@ public final class ClientWorldTest {
         LATE.add(new Shot("63_ticket", (mc, s) -> { chipShot(mc, "CHANNELS"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testTicket(); }, 5));
         LATE.add(new Shot("70_store_parcels", (mc, s) -> { chipShot(mc, "STORE"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testStoreTab(3); }, 5));
         LATE.add(new Shot("71_relay_screen", (mc, s) -> mc.setScreen(new fr.wecraft.rebirth.client.chip.RelayScreen(json("{'name':'Meridian Locker 2','locker':true,'pos':0,'list':[" + PARCELS() + "]}"))), 5));
-        LATE.add(new Shot("72_points", (mc, s) -> { mc.setScreen(null); s.execute(() -> buildParcel(s)); }, 24));
+        LATE.add(new Shot("72_points", (mc, s) -> { mc.setScreen(null); mc.gui.getChat().clearMessages(true); s.execute(() -> buildParcel(s)); }, 30));
         LATE.add(new Shot("73_drone", (mc, s) -> s.execute(() -> s.getPlayerList().getPlayers().get(0).teleportTo(s.overworld(), 1201.2, 117.4, 1207.6, 160f, 24f)), 14));
         LATE.add(new Shot("74_drone_view", (mc, s) -> { for (var e : mc.level.entitiesForRendering()) if (e instanceof fr.wecraft.rebirth.drone.DroneEntity d && !d.courier()) { fr.wecraft.rebirth.client.drone.DroneView.forTest(d); break; } }, 8));
-        LATE.add(new Shot("64_mod_flags", (mc, s) -> { fr.wecraft.rebirth.client.drone.DroneView.forTest(null); mod(mc, "flags"); }, 5));
+        LATE.add(new Shot("75_jump_call", (mc, s) -> {
+            fr.wecraft.rebirth.client.drone.DroneView.forTest(null);
+            fr.wecraft.rebirth.client.ClientJump.on(json("{'left':187,'to':'Kepler-22','out':true}"));
+            s.execute(() -> {
+                buildScreens(s);
+                var l = s.overworld(); var p = s.getPlayerList().getPlayers().get(0);
+                var at = net.minecraft.core.BlockPos.containing(p.getX() + 2, p.getY(), p.getZ() - 3); var b = fr.wecraft.rebirth.registry.ModBlocks.DISTRESS_BEACON.get();
+                l.setBlock(at.below(), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 2);
+                var st = b.defaultBlockState().setValue(fr.wecraft.rebirth.giant.GiantCoreBlock.FACING, net.minecraft.core.Direction.SOUTH); l.setBlock(at, st, 3); b.setPlacedBy(l, at, st, null, net.minecraft.world.item.ItemStack.EMPTY);
+            });
+        }, 30));
+        LATE.add(new Shot("76_stranded", (mc, s) -> { fr.wecraft.rebirth.client.ClientJump.clear(); fr.wecraft.rebirth.client.identity.ClientIdentity.onPanel("stranded", "{\"system\":\"Kepler-22\",\"place\":\"Vespera\"}"); }, 5));
+        LATE.add(new Shot("64_mod_flags", (mc, s) -> mod(mc, "flags"), 5));
         LATE.add(new Shot("65_mod_convs", (mc, s) -> mod(mc, "convs"), 5));
         LATE.add(new Shot("66_mod_words", (mc, s) -> mod(mc, "words"), 5));
         LATE.add(new Shot("67_mod_staff", (mc, s) -> mod(mc, "staff"), 5));
@@ -355,7 +367,7 @@ public final class ClientWorldTest {
         var d = new fr.wecraft.rebirth.drone.DroneEntity(fr.wecraft.rebirth.registry.ModEntities.DRONE.get(), l);
         d.setPos(1200.5, 116, 1205); d.setYRot(30); d.battery(0.82f); d.code("K7Q2M"); l.addFreshEntity(d);
         var bread = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD);
-        fr.wecraft.rebirth.drone.DroneEntity.courier(l, java.util.List.of(new net.minecraft.world.phys.Vec3(1205, 121, 1206), new net.minecraft.world.phys.Vec3(1203.5, 119.9, 1201.5), new net.minecraft.world.phys.Vec3(1203.5, 119.12, 1201.5), new net.minecraft.world.phys.Vec3(1203.5, 121, 1201.5)), 2, bread, false);
+        fr.wecraft.rebirth.drone.DroneEntity.courier(l, java.util.List.of(new net.minecraft.world.phys.Vec3(1204.5, 120, 1206), new net.minecraft.world.phys.Vec3(1203.5, 119.9, 1201.5), new net.minecraft.world.phys.Vec3(1203.5, 119.12, 1201.5), new net.minecraft.world.phys.Vec3(1203.5, 121, 1201.5)), 2, bread, false);
         ServerPlayer p = server.getPlayerList().getPlayers().get(0);
         p.setGameMode(GameType.CREATIVE); p.getAbilities().flying = true; p.onUpdateAbilities();
         p.teleportTo(l, 1200.5, 116.6, 1209.5, 180f, 4f);
@@ -672,7 +684,7 @@ public final class ClientWorldTest {
             case "BANK" -> { key = "bank"; data = "{'bal':3480,'sym':'cr','cur':'crédits','tier':'Aisé','tierCol':6994080,'near':[{'id':'c','n':'Noé Brun'}],'bills':[{'id':'F1','n':'Lina Okafor','a':120,'x':'Repas du mess'}],"
                     + "'groups':[{'id':'G1','n':'Coopérative de la Soute','sigle':'COOP','color':6481650,'caisse':1200,'out':true}],"
                     + "'log':[{'a':3000,'x':'Ouverture du compte','t':" + (t - 90000000) + "},{'a':-48,'x':'Magasin de bord · 4 × Pain','t':" + (t - 9000000) + "},{'a':600,'x':'Prime de quart','t':" + (t - 4000000) + "},{'a':-72,'x':'Virement à Noé Brun · Billet','t':" + (t - 800000) + "}]}"; }
-            case "STORE" -> { key = "store"; data = "{'bal':3480,'sym':'cr','parcels':[" + PARCELS() + "],'shops':[{'n':'Magasin de bord','items':[{'k':'0:0','item':'minecraft:bread','count':4,'price':12,'left':-1},{'k':'0:1','item':'minecraft:baked_potato','count':4,'price':10,'left':6},{'k':'0:2','item':'minecraft:cooked_chicken','count':2,'price':18,'left':-1},{'k':'0:3','item':'minecraft:honey_bottle','count':1,'price':9,'left':0},{'k':'0:4','item':'minecraft:cookie','count':8,'price':8,'left':-1}]},{'n':'Papeterie et loisirs','items':[]}],'ads':[],'groups':[]}"; }
+            case "STORE" -> { key = "store"; data = "{'bal':3480,'sym':'cr','parcels':[" + PARCELS() + "],'shops':[{'n':'Magasin de bord','items':[{'k':'0:0','item':'minecraft:bread','count':4,'price':12,'left':-1},{'k':'0:1','item':'minecraft:baked_potato','count':4,'price':10,'left':6},{'k':'0:2','item':'minecraft:cooked_chicken','count':2,'price':18,'left':-1},{'k':'0:3','item':'minecraft:honey_bottle','count':1,'price':9,'left':0},{'k':'0:4','item':'minecraft:cookie','count':8,'price':8,'left':-1}]}],'ads':[],'groups':[]}"; }
             case "FEED" -> {
                 fakePhoto("Pdemo");
                 key = "feed"; data = "{'follow':[{'n':'Noé Brun'}],'comOf':'M2','com':[{'id':'C1','n':'Lina Okafor','x':'J’y serai ! Tu joues le morceau de la dernière fois ?','t':" + (t - 1800000) + ",'own':false},{'id':'C2','n':'Victor Mare','x':'Gardez-moi une place.','t':" + (t - 600000) + ",'own':true}],"

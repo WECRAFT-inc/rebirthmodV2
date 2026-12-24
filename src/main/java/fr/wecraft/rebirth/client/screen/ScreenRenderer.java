@@ -53,9 +53,10 @@ public class ScreenRenderer implements BlockEntityRenderer<ScreenBlockEntity> {
         pose.mulPose(Axis.YP.rotationDegrees(-be.facing().toYRot()));
         Matrix4f m = pose.last().pose();
 
-        boolean drawn = false;
+        boolean drawn = fr.wecraft.rebirth.client.ClientJump.left() > 0;
+        if (drawn) jumpCall(kind, pose, buffers, x0, y0, x1, y1, z);
         String url = ClientScreens.displayUrl();
-        if (!url.isEmpty() && ClientScreens.browserReady()) {
+        if (!drawn && !url.isEmpty() && ClientScreens.browserReady()) {
             int pw = (int) Math.min(MAX_PX, (x1 - x0) * PX_PER_BLOCK), ph = (int) Math.min(MAX_PX, (y1 - y0) * PX_PER_BLOCK);
             double k = Math.min(1.0, Math.min((double) MAX_PX / pw, (double) MAX_PX / ph));
             ResourceLocation tex = McefSupport.screenTexture(be.id(), url + "&screen=" + be.id(), kind == ScreenBlock.Kind.TRANSPARENT, (int) (pw * k), (int) (ph * k));
@@ -70,6 +71,38 @@ public class ScreenRenderer implements BlockEntityRenderer<ScreenBlockEntity> {
             }
         }
         if (!drawn) fallback(be, kind, pose, buffers, x0, y0, x1, y1, z);
+        pose.popPose();
+    }
+
+    /** Départ annoncé : tous les écrans passent au rappel, avec le compte à rebours. */
+    private void jumpCall(ScreenBlock.Kind kind, PoseStack pose, MultiBufferSource buffers, float x0, float y0, float x1, float y1, float z) {
+        int full = LightTexture.FULL_BRIGHT, left = fr.wecraft.rebirth.client.ClientJump.left();
+        boolean pulse = System.currentTimeMillis() / 500 % 2 == 0;
+        VertexConsumer bg = buffers.getBuffer(RenderType.textBackground());
+        Matrix4f m = pose.last().pose();
+        int a = kind == ScreenBlock.Kind.TRANSPARENT ? 170 : 255;
+        float wb = x1 - x0, hb = y1 - y0, band = Math.min(hb * 0.06f, 0.12f);
+        float[][] q = {{x0, y0, x1, y1, 0}, {x0, y0, x1, y0 + band, 1}, {x0, y1 - band, x1, y1, 1}};
+        for (float[] r : q) {
+            int red = r[4] == 0 ? 38 : pulse ? 230 : 120, gr = r[4] == 0 ? 8 : pulse ? 60 : 24, bl = r[4] == 0 ? 10 : 40;
+            float zz = z + r[4] * 0.001f;
+            bg.addVertex(m, r[0], r[1], zz).setColor(red, gr, bl, a).setLight(full); bg.addVertex(m, r[2], r[1], zz).setColor(red, gr, bl, a).setLight(full);
+            bg.addVertex(m, r[2], r[3], zz).setColor(red, gr, bl, a).setLight(full); bg.addVertex(m, r[0], r[3], zz).setColor(red, gr, bl, a).setLight(full);
+        }
+        String[] text = {"SAUT IMMINENT", "Veuillez regagner le vaisseau", String.format("%d:%02d", left / 60, left % 60)};
+        float[] size = {2f, 1f, 3.2f}, at = {0, 21, 36};
+        int[] col = {0xFFFFFFFF, 0xFFFFD9CF, left <= 60 ? 0xFFFF6A5A : 0xFFFFC04A};
+        float s = Math.min(wb * 0.86f / (font.width(text[1]) + 4), hb * 0.8f / 62f), top = (y0 + y1) / 2 + 31 * s;
+        pose.pushPose();
+        pose.translate((x0 + x1) / 2, top, z + 0.004f);
+        pose.scale(s, -s, s);
+        for (int i = 0; i < 3; i++) {
+            pose.pushPose();
+            pose.translate(-font.width(text[i]) * size[i] / 2, at[i], 0);
+            pose.scale(size[i], size[i], 1);
+            font.drawInBatch(text[i], 0, 0, col[i], false, pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, full);
+            pose.popPose();
+        }
         pose.popPose();
     }
 

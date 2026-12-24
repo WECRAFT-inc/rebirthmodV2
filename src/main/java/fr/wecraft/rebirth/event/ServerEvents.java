@@ -97,6 +97,14 @@ public class ServerEvents {
         }
     }
 
+    /** Clic gauche sur une structure protégée : on dit pourquoi elle ne s'entame pas. */
+    @SubscribeEvent
+    public void onLeftClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock e) {
+        if (e.getEntity() instanceof ServerPlayer p && e.getAction() == net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.START && !p.isCreative()
+                && !p.getMainHandItem().is(fr.wecraft.rebirth.registry.ModItems.HULL_CUTTER.get()) && fr.wecraft.rebirth.zone.Protected.at(p.level(), e.getPos()))
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("Structure du vaisseau : incassable sans découpeur d'ingénieur.").withStyle(net.minecraft.ChatFormatting.GOLD), true);
+    }
+
     /** Accroupi, main vide, clic droit sur n'importe quel bloc : on se décroche de la SAFELINE. */
     @SubscribeEvent
     public void onRightClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {

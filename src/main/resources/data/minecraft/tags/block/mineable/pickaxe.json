@@ -113,6 +113,7 @@
     "rebirth:safe_biometric",
     "rebirth:window",
     "rebirth:meridian_locker",
-    "rebirth:meridian_relay"
+    "rebirth:meridian_relay",
+    "rebirth:distress_beacon"
   ]
 }

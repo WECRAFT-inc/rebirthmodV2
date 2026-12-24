@@ -194,6 +194,8 @@ public final class SelfTest {
                 checkJobs();
                 String eco = fr.wecraft.rebirth.eco.Eco.selfTest(event.getServer());
                 if (eco == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK economie"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL economie : {}", eco);
+                String zn = fr.wecraft.rebirth.zone.Protected.selfTest(event.getServer().overworld());
+                if (zn == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK zones"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL zones {}", zn);
                 String par = fr.wecraft.rebirth.parcel.Parcels.selfTest(event.getServer());
                 if (par == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK colis"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL colis {}", par);
                 String mod = fr.wecraft.rebirth.staff.Moderation.selfTest();

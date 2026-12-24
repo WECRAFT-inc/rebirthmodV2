@@ -77,7 +77,7 @@ public class BodyBagItem extends Item {
         c.moveTo(at.x, at.y, at.z, p.getYRot(), 0);
         c.setIdentity(t.getString("name"), t.hasUUID("skin") ? t.getUUID("skin") : null);
         c.cause = t.getString("cause"); c.diseases = t.getString("diseases"); c.diedAt = t.getLong("t");
-        c.autopsy = t.getCompound("autopsy");
+        c.autopsy(t.getCompound("autopsy"));
         ItemContainerContents cont = s.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
         int i = 0;
         for (ItemStack it : cont.nonEmptyItems()) if (i < c.items.getContainerSize()) c.items.setItem(i++, it.copy());

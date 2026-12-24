@@ -604,6 +604,7 @@ public final class Identity {
         String op = str(a, "a");
         if (op.startsWith("work") || op.startsWith("grp.")) { fr.wecraft.rebirth.work.Work.onAction(p, a); return; }
         boolean staff = fr.wecraft.rebirth.staff.Staff.is(p), tickets = fr.wecraft.rebirth.staff.Staff.can(p, "tickets"), crew = fr.wecraft.rebirth.staff.Staff.can(p, "joueurs");
+        if (op.equals("stranded")) { fr.wecraft.rebirth.nav.JumpCall.choose(p, str(a, "what")); return; }
         if (op.startsWith("mod.")) { fr.wecraft.rebirth.staff.Moderation.onAction(p, a); return; }
         String err = null;
         switch (op) {

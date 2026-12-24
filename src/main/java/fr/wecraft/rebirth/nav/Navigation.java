@@ -278,6 +278,19 @@ public final class Navigation {
         if (why != null) return why;
         String drive = fr.wecraft.rebirth.giant.JumpDrive.notReady(server);
         if (drive != null) return drive;
+        if (JumpCall.hold(server, to, by)) return null;   // des personnes sont dehors : départ dans cinq minutes au plus
+        return depart(systemId, by);
+    }
+
+    /** Départ effectif : tout est revérifié, le compte à rebours a pu durer. */
+    @Nullable
+    static String depart(String systemId, String by) {
+        NavCatalog.StarSystem to = catalog().system(systemId);
+        if (state == null || to == null) return "Système inconnu : " + systemId;
+        if (jumping() || Hyperspace.isActive()) return "Un saut est déjà en cours.";
+        String why = unreachable(to), drive = fr.wecraft.rebirth.giant.JumpDrive.notReady(server);
+        if (why != null) return why;
+        if (drive != null) return drive;
         fr.wecraft.rebirth.giant.JumpDrive.discharge();
         consume(fuelFor(to));
         begin(to, durationFor(to), ShipMotion.forwardDirection(), by);
@@ -327,6 +340,17 @@ public final class Navigation {
         begin(to, Math.max(1, s), direction != null ? direction : ShipMotion.forwardDirection(), by);
         return null;
     }
+
+    /** Vrai si cette personne est sur une planète du système où se trouve le vaisseau. */
+    static boolean inCurrentSystem(ServerPlayer p) { return exitPlanet(p.level().dimension().location().toString(), p.getUUID()) != null; }
+
+    /** Nom de la planète de ce monde, vide ailleurs. */
+    static String planetName(ServerLevel l) { NavCatalog.Planet p = anyPlanet(l.dimension().location().toString(), null); return p == null ? "" : p.name; }
+
+    /** Nom affiché du lieu (planète, sinon espace) pour un signal de détresse. */
+    public static String placeName(Level l) { String n = l instanceof ServerLevel sl ? planetName(sl) : ""; return n.isEmpty() ? "dans l'espace" : "sur " + n; }
+
+    static void forgetStranded(UUID id) { unstrand(id); if (state != null && state.origins.remove(id.toString()) != null) state.setDirty(); }
 
     /** Rayon (blocs, autour du volume du vaisseau) dans lequel navettes et scaphandriers sont emportés par un saut. */
     public static final double CARRY_RADIUS = 256;
@@ -398,7 +422,13 @@ public final class Navigation {
             state.anomalyNext = false;
         }
         state.jumpFrom = from == null ? null : from.id;
+        List<ServerPlayer> behind = from == null || to == from ? List.of() : JumpCall.outside(server);
+        JumpCall.reset();
         leaveBehind(from);
+        for (ServerPlayer p : behind) {
+            if (isPlanetDimension(p.serverLevel())) strand(p.getUUID(), from);
+            JumpCall.leftBehind(p, from.name);
+        }
         state.jumpTo = to.id;
         state.jumpSeconds = seconds;
         state.jumpDirection = dir.getName();

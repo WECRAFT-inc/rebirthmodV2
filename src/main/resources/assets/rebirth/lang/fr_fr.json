@@ -831,5 +831,9 @@
   "block.rebirth.meridian_relay": "Meridian Relay (point relais)",
   "item.rebirth.drone": "Drone",
   "item.rebirth.drone_remote": "Télécommande de drone",
-  "entity.rebirth.drone": "Drone"
+  "entity.rebirth.drone": "Drone",
+  "block.rebirth.distress_beacon": "Balise de détresse",
+  "item.rebirth.beacon_plan": "Plan de balise de détresse",
+  "item.rebirth.zone_marker": "Marqueur de zone (staff)",
+  "item.rebirth.hull_cutter": "Découpeur d'ingénieur"
 }

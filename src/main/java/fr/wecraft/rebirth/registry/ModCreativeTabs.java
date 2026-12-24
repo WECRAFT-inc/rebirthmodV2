@@ -103,6 +103,10 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.INTRUSION_KIT.get());
                 out.accept(ModItems.PORTABLE_CAMERA.get());
                 out.accept(ModItems.DRONE.get());
+                out.accept(ModItems.DISTRESS_BEACON.get());
+                out.accept(ModItems.BEACON_PLAN.get());
+                out.accept(ModItems.ZONE_MARKER.get());
+                out.accept(ModItems.HULL_CUTTER.get());
                 out.accept(ModItems.DRONE_REMOTE.get());
                 out.accept(ModItems.MERIDIAN_LOCKER.get());
                 out.accept(ModItems.MERIDIAN_RELAY.get());

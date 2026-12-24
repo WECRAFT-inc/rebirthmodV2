@@ -831,5 +831,9 @@
   "block.rebirth.meridian_relay": "Meridian Relay (parcel point)",
   "item.rebirth.drone": "Drone",
   "item.rebirth.drone_remote": "Drone Remote",
-  "entity.rebirth.drone": "Drone"
+  "entity.rebirth.drone": "Drone",
+  "block.rebirth.distress_beacon": "Distress Beacon",
+  "item.rebirth.beacon_plan": "Distress Beacon Plan",
+  "item.rebirth.zone_marker": "Zone Marker (staff)",
+  "item.rebirth.hull_cutter": "Engineer's Hull Cutter"
 }

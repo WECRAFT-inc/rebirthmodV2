@@ -141,6 +141,7 @@ put("pad", im)
 im = paint(64, 128, OR, .02, bevel=False); d = ImageDraw.Draw(im); arrow(d, 10, 78, 38, h("#ffffff"), 6); d.rectangle([0, 104, 64, 107], fill=h("#1d232a")); d.rectangle([0, 111, 64, 113], fill=h("#1d232a")); put("side_locker", im)
 im = paint(64, 128, RA, .02, bevel=False); d = ImageDraw.Draw(im); winged(d, 32, 56, 19, h("#ffffff"), 4); d.rectangle([0, 104, 64, 113], fill=h("#ffffff")); put("side_relay", im)
 
+im = Image.new("RGBA", (40, 22), h("#160606")); d = ImageDraw.Draw(im); txt(d, "SOS", (20, 11), 17, h("#ff5a4d")); put("sos", im)
 # ================================================================ géométrie
 class M:
     def __init__(s, name): s.name, s.el, s.groups = name, [], {}
@@ -309,8 +310,27 @@ def drone():
     m.c(-2.2, 11.2, -4, .3, 3.6, .3, "black"); m.c(-2.2, 13.1, -4, .6, .5, .6, "led_red", glow=True)
     return m.save()
 
+def beacon():
+    """Balise de détresse : trépied, mallette d'alimentation, mât télescopique, feu à éclats et antenne."""
+    m = M("distress_beacon")
+    for a in (30, 150, 270):
+        t = {"axis": "y", "angle": a, "origin": [0, 0, 0]}
+        m.box([-.7, 0, 5.4], [.7, .7, 7.6], "rubber", rot=t)
+        for i, (z0, z1, y0, y1) in enumerate(((5.6, 7, .6, 3), (4.4, 5.9, 2.8, 5.4), (3.2, 4.7, 5.2, 7.8), (2, 3.5, 7.6, 10))): m.box([-.55, y0, z0], [.55, y1, z1], "steel" if i % 2 else "char", rot=t)
+        m.box([-.3, 4.2, .8], [.3, 4.7, 4.8], "steel", rot=t)
+    m.bev([-3.6, 8.4, -3.6], [3.6, 15.6, 3.6], "orange", 1); m.box([-3.9, 9.4, -3.9], [3.9, 10.2, 3.9], "char"); m.box([-3.9, 13.6, -3.9], [3.9, 14.4, 3.9], "char")
+    for f, a, b in (("south", [-2.5, 10.5, 3.6], [2.5, 13.3, 4]), ("north", [-2.5, 10.5, -4], [2.5, 13.3, -3.6])): m.box(a, b, "black", front={f: "sos"}, glow=True)
+    m.box([3.6, 10.8, -1.8], [4.1, 13, 1.8], "ribs"); m.box([-4.1, 10.8, -1.8], [-3.6, 13, 1.8], "ribs")
+    m.bev([-2.6, 15.6, -2.6], [2.6, 17, 2.6], "char", .7)
+    m.cyl(0, 20, 0, 1.1, 6, "steel"); m.cyl(0, 25, 0, .75, 4.4, "char"); m.cyl(0, 22.6, 0, 1.5, .8, "orange")
+    m.cyl(0, 27.4, 0, 2.3, .9, "char"); m.cyl(0, 29.2, 0, 1.7, 2.8, "led_red", glow=True); m.cyl(0, 30.9, 0, 2.1, .7, "char")
+    for a in (0, 90, 180, 270): m.box([-.2, 27.8, 1.8], [.2, 30.6, 2.2], "steel", rot={"axis": "y", "angle": a, "origin": [0, 0, 0]})
+    m.box([1.8, 16.8, 1.4], [2.1, 26, 1.7], "black"); m.box([1.7, 25.8, 1.3], [2.2, 26.4, 1.8], "led_amber", glow=True)
+    m.c(-3.4, 18.4, 0, .3, 5.4, .3, "steel", rot={"axis": "z", "angle": 20, "origin": [-2.4, 16, 0]}); m.c(-4.6, 21.4, 0, .5, 3.4, 3.4, "white", rot={"axis": "z", "angle": 20, "origin": [-4.6, 21.4, 0]})
+    return m.save()
+
 if __name__ == "__main__":
-    L, Y, D = locker(), relay(), drone()
+    L, Y, D, S = locker(), relay(), drone(), beacon()
     AT.save(os.path.join(ROOT, "textures", "giant", "parcel.png"))
     print({n: len(m["elements"]) for n, m in (("locker", L), ("relay", Y), ("drone", D))}, "atlas", cur)
     if len(sys.argv) > 1:
@@ -322,5 +342,5 @@ if __name__ == "__main__":
             im.paste(render(to_j(m, 16), {"rebirth:giant": AT}, y + 180, p, s), ((i % 2) * 750, i // 2 * 780))
         im.save(sys.argv[1])
         im = Image.new("RGB", (1500, 750), (40, 43, 52))
-        for i, (y, p) in enumerate(((35, 25), (215, 40))): im.paste(render(to_j(D), {"rebirth:giant": AT}, y, p, 750), (i * 750, 0))
+        for i, (y, p, o) in enumerate(((35, 25, D), (205, 14, S))): im.paste(render(to_j(o), {"rebirth:giant": AT}, y, p, 750), (i * 750, 0))
         im.save(sys.argv[1].replace(".png", "_drone.png"))

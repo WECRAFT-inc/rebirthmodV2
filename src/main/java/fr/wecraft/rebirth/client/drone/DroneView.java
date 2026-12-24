@@ -94,6 +94,8 @@ public final class DroneView {
         Minecraft mc = Minecraft.getInstance();
         float w = g.guiWidth(), h = g.guiHeight(), px = Math.max(1f, Gfx.scale() * 0.4f);
         int c = 0xD0EAF6FA, m = 34;
+        // voiles sombres en haut et en bas : l'affichage reste lisible sur un décor clair
+        g.fillGradient(0, 0, (int) w, m + 34, 0xB0000000, 0x00000000); g.fillGradient(0, (int) h - m - 62, (int) w, (int) h, 0x00000000, 0xC0000000);
         // cadre et réticule
         for (int k = 0; k < 4; k++) {
             float x = k % 2 == 0 ? m : w - m, y = k < 2 ? m : h - m, dx = k % 2 == 0 ? 18 : -18, dy = k < 2 ? 18 : -18;

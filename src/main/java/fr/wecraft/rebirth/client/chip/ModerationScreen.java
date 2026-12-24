@@ -82,7 +82,7 @@ public class ModerationScreen extends GlassScreen {
         String esc = "Échap : retour";
         small(g, esc, x + w - smallWidth(esc), y + 3, FAINT);
         y += 20;
-        int h = py + ph - 12 - y, lw = 104, ly = y;
+        int h = py + ph - 12 - y, lw = pw < 480 ? 92 : 104, ly = y;
         Icon[] ic = {Icon.ALERT, Icon.MSG, Icon.BELL, Icon.GROUP};
         String[] need = {"messages", "messages", "filtre", "staff"};
         for (int i = 0; i < VIEWS.length; i++) {
@@ -135,13 +135,13 @@ public class ModerationScreen extends GlassScreen {
                 int bx = x + 8, id = f.get("id").getAsInt();
                 String k = str(f, "k"), i = str(f, "i");
                 link(g, bx, ty + 1, done ? "Rouvrir (traité par " + str(f, "done") + ")" : "Marquer comme traité", done ? FAINT : GREEN, () -> { JsonObject a = req("mod.flag"); a.addProperty("id", id); a.addProperty("done", !done); send(a); });
-                bx += 130;
+                bx += smallWidth(done ? "Rouvrir (traité par " + str(f, "done") + ")" : "Marquer comme traité") + 14;
                 if (!i.isEmpty()) {
                     boolean ask = confirm.equals("f" + id);
                     link(g, bx, ty + 1, ask ? "Confirmer la suppression" : "Supprimer le message", RED, () -> { if (!ask) { confirm = "f" + id; return; } confirm = ""; JsonObject a = req("mod.del"); a.addProperty("k", k); a.addProperty("i", i); send(a); });
-                    bx += 120;
+                    bx += smallWidth(ask ? "Confirmer la suppression" : "Supprimer le message") + 14;
                 }
-                if (k.contains("|") || k.startsWith("#")) link(g, bx, ty + 1, "Ouvrir la conversation", CY, () -> { conv = k; open("convs"); });
+                if (k.contains("|") || k.startsWith("#")) link(g, bx, ty + 1, w < 320 ? "Conversation" : "Ouvrir la conversation", CY, () -> { conv = k; open("convs"); });
             }
             yy += hh + 5;
         }
@@ -159,7 +159,7 @@ public class ModerationScreen extends GlassScreen {
     /* ============================================================ conversations */
 
     private void convs(GuiGraphics g, int x, int y, int w, int h) {
-        int lw = 150;
+        int lw = Math.min(150, w * 38 / 100);
         input(g, "find", x, y, lw, "Chercher un nom…", 40, () -> send(req("mod.open")));
         JsonArray l = ChipData.arr(data, "convs");
         float yy = beginList(g, "convs", x, y + 19, lw, h - 19), y0 = yy;
@@ -181,9 +181,9 @@ public class ModerationScreen extends GlassScreen {
         if (conv.isEmpty() || !str(data, "k").equals(conv)) { empty(g, cx, y, cw, h, Icon.MSG, conv.isEmpty() ? "Choisissez une conversation." : "Chargement…"); return; }
         final String k = conv;
         int total = (int) lngOf(data, "total");
-        text(g, trim(str(data, "kn"), cw - 100), cx, y + 3, TXT);
+        text(g, trim(str(data, "kn"), cw - 82), cx, y + 3, TXT);
         boolean ask = confirm.equals("conv");
-        btn(g, cx + cw - 96, y, 96, ask ? "Tout supprimer ?" : "Supprimer tout", RED, () -> { if (!ask) { confirm = "conv"; return; } confirm = ""; JsonObject a = req("mod.delconv"); a.addProperty("k", k); conv = ""; a.addProperty("ck", ""); send(a); });
+        btn(g, cx + cw - 76, y, 76, ask ? "Tout supprimer ?" : "Supprimer tout", RED, () -> { if (!ask) { confirm = "conv"; return; } confirm = ""; JsonObject a = req("mod.delconv"); a.addProperty("k", k); conv = ""; a.addProperty("ck", ""); send(a); });
         JsonArray m = ChipData.arr(data, "conv");
         int top = y + 19, bh = h - 38;
         yy = beginList(g, "conv", cx, top, cw, bh); y0 = yy;
@@ -218,14 +218,14 @@ public class ModerationScreen extends GlassScreen {
         small(g, "Exporter les", cx, by + 5, MUTED);
         int ex = cx + smallWidth("Exporter les") + 5;
         input(g, "exp", ex, by, 40, "200", 4, exp);
-        small(g, "derniers messages (sur " + total + ")", ex + 45, by + 5, MUTED);
-        btn(g, cx + cw - 70, by, 70, "Exporter", CY, exp);
+        small(g, trimSmall("derniers messages (sur " + total + ")", cw - 60 - (ex + 49 - cx)), ex + 45, by + 5, MUTED);
+        btn(g, cx + cw - 56, by, 56, "Exporter", CY, exp);
     }
 
     /* ============================================================ mots */
 
     private void words(GuiGraphics g, int x, int y, int w, int h) {
-        text(g, "Un message qui contient un de ces mots part quand même ; le staff est prévenu.", x, y + 1, MUTED);
+        small(g, trimSmall("Un message qui contient un de ces mots part quand même ; le staff est prévenu.", w), x, y + 2, MUTED);
         String[] names = {"Insultes", "Hors RP", "Alertes"};
         int bw = (w - 8) / 3;
         for (int i = 0; i < 3; i++) { String c = Staff.CATS[i]; btn(g, x + i * (bw + 4), y + 15, bw, names[i] + " (" + ChipData.arr(ChipData.obj(data, "words"), c).size() + ")", c.equals(cat) ? catColor(c) : FAINT, () -> { cat = c; listTop("words"); }); }
@@ -246,7 +246,7 @@ public class ModerationScreen extends GlassScreen {
             cx += cw + 5;
         }
         endList(g, Y + 19 - yy);
-        small(g, "Accents, majuscules, lettres répétées et chiffres à la place de lettres sont reconnus. Clic sur un mot : le retirer.", x, y + h - 8, FAINT);
+        small(g, trimSmall("Clic sur un mot : le retirer. Accents, lettres répétées et chiffres-lettres sont reconnus.", w), x, y + h - 8, FAINT);
     }
 
     /* ============================================================ staff */
@@ -261,9 +261,10 @@ public class ModerationScreen extends GlassScreen {
             JsonObject m = mem.getAsJsonObject(u), gg = find(gr, str(m, "g"));
             int Y = Math.round(yy), c = 0xFF000000 | (int) (gg == null ? 0x8A97A6 : lngOf(gg, "c"));
             row(g, x, Y, lw, 20, c, false);
-            text(g, trim(str(m, "n"), lw - 130), x + 9, Y + 6, TXT);
+            int gw = Math.min(92, lw * 46 / 100);
+            text(g, trim(str(m, "n"), lw - gw - 38), x + 9, Y + 6, TXT);
             String n = gg == null ? "?" : str(gg, "n");
-            btn(g, x + lw - 116, Y + 3, 92, n, c, () -> { JsonObject a = req("mod.member"); a.addProperty("u", u); a.addProperty("g", next(gr, str(m, "g"))); send(a); });
+            btn(g, x + lw - 24 - gw, Y + 3, gw, n, c, () -> { JsonObject a = req("mod.member"); a.addProperty("u", u); a.addProperty("g", next(gr, str(m, "g"))); send(a); });
             boolean ask = confirm.equals(u);
             icon(g, Icon.TRASH, x + lw - 18, Y + 4f, 12, ask || over(x + lw - 20, Y, 20, 20) ? RED : FAINT);
             hit(x + lw - 20, Y, 20, 20, () -> { if (!ask) { confirm = u; ClientChip.toast("Cliquez encore pour retirer " + str(m, "n") + " du staff.", false); return; } confirm = ""; JsonObject a = req("mod.member"); a.addProperty("u", u); a.addProperty("g", ""); send(a); });
@@ -282,7 +283,7 @@ public class ModerationScreen extends GlassScreen {
         }
         endList(g, yy - y0);
         Runnable add = () -> { if (val("mname").isBlank() || gr.isEmpty()) return; JsonObject a = req("mod.member"); a.addProperty("n", val("mname").trim()); a.addProperty("g", str(gr.get(gr.size() - 1).getAsJsonObject(), "id")); send(a); set("mname", ""); };
-        input(g, "mname", x, y + h - 14, lw - 74, "Pseudo Minecraft…", 16, add);
+        input(g, "mname", x, y + h - 14, lw - 74, "Pseudo…", 16, add);
         btn(g, x + lw - 70, y + h - 14, 70, "Inscrire", GREEN, add);
 
         caps(g, "Grades", rx, y + 2, CY);

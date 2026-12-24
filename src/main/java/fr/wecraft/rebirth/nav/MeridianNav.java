@@ -61,6 +61,8 @@ public final class MeridianNav {
             j.addProperty("elapsedMs", Navigation.server() == null ? 0 : Hyperspace.elapsedMillis(Navigation.server()));
             o.add("jump", j);
         }
+        JsonObject call = JumpCall.state(Navigation.server());
+        if (call != null) o.add("call", call);
         o.add("comlinks", comlinks());
         // Position réelle du vaisseau dans le repère du système (cartes de la console) et horloge des orbites
         net.minecraft.world.phys.Vec3 sp = ShipMotion.shipPos(), f = ShipFrame.rotY(ShipMotion.forward(), ShipMotion.yaw());
@@ -100,6 +102,8 @@ public final class MeridianNav {
         String err = null;
         switch (type) {
             case "nav.jump" -> err = Navigation.jump(str(c, "system"), by);
+            case "nav.call.now" -> err = JumpCall.now(Navigation.server(), by);
+            case "nav.call.cancel" -> err = JumpCall.cancel(Navigation.server(), by);
             case "nav.force" -> {
                 Integer seconds = c.has("seconds") && !c.get("seconds").isJsonNull() ? Math.max(1, c.get("seconds").getAsInt()) : null;
                 String d = str(c, "direction");
