@@ -377,7 +377,7 @@ public final class ClientWorldTest {
         fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync(template == null ? "{}" : "{\"" + mc.player.getUUID() + "\":{\"t\":\"" + template + "\",\"k\":\"" + kind + "\",\"n\":" + n + ",\"c\":\"#e8c04a\",\"nm\":\"\"}}"));
         mc.options.setCameraType(back ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
         server.execute(() -> {
-            ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+            ServerPlayer p = server.getPlayerList().getPlayers().get(0); p.closeContainer();   // un conteneur resté ouvert ne transmet pas l'armure
             String[] ids = suit.equals("eva") ? new String[]{"eva_helmet", "eva_suit", "eva_leggings", "eva_boots"} : new String[]{"hazmat_hood", "hazmat_suit", "hazmat_leggings", "hazmat_boots"};
             var slots = new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
             for (int i = 0; i < 4; i++) p.setItemSlot(slots[i], new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(ids[i]))));
