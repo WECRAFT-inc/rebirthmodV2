@@ -95,7 +95,7 @@ public class Bete extends PathfinderMob {
     @Override public void readAdditionalSaveData(CompoundTag t) { super.readAdditionalSaveData(t); if (Mondes.ESPECES.containsKey(t.getString("espece"))) { entityData.set(ESPECE, t.getString("espece")); espece = null; } vie = t.contains("vie") ? t.getInt("vie") : -1; float h = getHealth(); appliquer(); setHealth(Math.min(h, getMaxHealth())); }
     @Override public net.minecraft.network.chat.Component getName() { return hasCustomName() ? getCustomName() : net.minecraft.network.chat.Component.translatable("espece.rebirth." + espece().id); }
     @Override public boolean removeWhenFarAway(double d) { return !hasCustomName(); }
-    @Override public boolean canBreatheUnderwater() { return espece().nage() || espece().corps.equals("raie"); }
+    @Override public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType t) { return !espece().nage() && !espece().corps.equals("raie") && super.canDrownInFluidType(t); }
     @Override protected boolean isAffectedByFluids() { return !espece().nage() && !espece().vole(); }
     @Override public boolean isPushable() { return espece().taille < 1.6f; }
     @Override public boolean isInvulnerableTo(DamageSource s) { return super.isInvulnerableTo(s) || s.is(net.minecraft.tags.DamageTypeTags.IS_FALL) || s.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL) || s.is(net.minecraft.tags.DamageTypeTags.IS_FREEZING) || s.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && (espece().monde.equals("trappist_1b") || espece().monde.equals("mercure") || espece().monde.equals("venus")); }

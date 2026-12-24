@@ -306,8 +306,8 @@ public final class ChipPhotos {
         var sj = Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON ? fr.wecraft.rebirth.client.monde.MondeClient.sujet(zoom) : null;
         if (sj != null) {
             boolean vu = ChipData.obj(ClientChip.app("bestiaire"), "especes") != null && ChipData.obj(ClientChip.app("bestiaire"), "especes").has(sj.id());
-            String t = vu ? sj.nom() : sj.entite() >= 0 ? "Espèce inconnue : photographiez-la" : "Plante ou roche inconnue"; int tw = ChipUi.smallWidth(t), c = vu ? 0xFF9FC4CE : 0xFF5CE69A; float tx = (W0 - tw) / 2 - 16;
-            Gfx.roundRect(g, tx, y + 30, tw + 32, 15, 7.5f, 0xA0060A0E, 0xA0060A0E); Gfx.roundStroke(g, tx, y + 30, tw + 32, 15, 7.5f, px, c); ChipUi.icon(g, ChipUi.Icon.PAW, tx + 7, y + 32.5f, 10, c); ChipUi.small(g, t, Math.round(tx + 22), Math.round(y + 35), 0xFFFFFFFF);
+            String nm = vu ? sj.nom() : sj.entite() >= 0 ? "Espèce inconnue : photographiez-la" : "Plante ou roche inconnue"; int tw = ChipUi.smallWidth(nm), c = vu ? 0xFF9FC4CE : 0xFF5CE69A; float tx = (W0 - tw) / 2 - 16;
+            Gfx.roundRect(g, tx, y + 30, tw + 32, 15, 7.5f, 0xA0060A0E, 0xA0060A0E); Gfx.roundStroke(g, tx, y + 30, tw + 32, 15, 7.5f, px, c); ChipUi.icon(g, ChipUi.Icon.PAW, tx + 7, y + 32.5f, 10, c); ChipUi.small(g, nm, Math.round(tx + 22), Math.round(y + 35), 0xFFFFFFFF);
             float r = 7; for (int k = 0; k < 4; k++) { float dx = k % 2 == 0 ? -1 : 1, dy = k < 2 ? -1 : 1, cx = W0 / 2 + dx * r, cy = H0 / 2 + dy * r; Gfx.line(g, cx, cy, cx - dx * 4, cy, px * 1.6f, c, c); Gfx.line(g, cx, cy, cx, cy - dy * 4, px * 1.6f, c, c); }
         }
         if (zoom > 1.05f) ChipUi.text(g, String.format(java.util.Locale.FRANCE, "× %.1f", zoom), Math.round(W0 / 2 - 10), Math.round(y + 18), 0xFFFFFFFF);
