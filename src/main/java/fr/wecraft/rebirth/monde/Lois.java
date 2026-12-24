@@ -601,7 +601,7 @@ public final class Lois {
         for (Mondes.Monde m : Mondes.MONDES.values()) {
             for (Mondes.Bloc b : m.blocs) if (Mondes.bloc(b.id) == Blocks.AIR) return "bloc absent : " + b.id;
             var d = l.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, RebirthMod.id(m.id))); if (d == null) return "dimension absente : " + m.id;
-            if (fr.wecraft.rebirth.nav.PlanetEnv.of(d) == null) return "fiche absente : " + m.id;
+            if (fr.wecraft.rebirth.nav.NavCatalog.loadDefault().planetForDimension("rebirth:" + m.id) == null) return "fiche absente : " + m.id;
         }
         for (Mondes.Espece e : Mondes.ESPECES.values()) if (!Mondes.MONDES.containsKey(e.monde)) return "espèce sans monde : " + e.id;
         Mondes.Cycle c = Mondes.cycle("vents"); if (c.avant(0) != 500 || !c.annonce(430) || !c.actif(520) || c.actif(499)) return "horloge des vents";
