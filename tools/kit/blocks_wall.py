@@ -28,7 +28,7 @@ def lswitch(m, on):
     plate(m, (-3.5, 3.4), (3.5, 12.6), "white", False, th=.9); m.box((-3.55, 7.7, -7.8), (3.55, 8.3, -7.3), "teal"); m.cbox((-2.3, 4.6, -7.2), (2.3, 11.4, -6.6), "char", .6, axis="z")
     with m.at(0, 8, -6.5, rx=-9 if on else 9): m.cbox((-1.7, -2.6, -.5), (1.7, 2.6, .9), "pearl", .4, axis="z"); m.box((-1.1, 1.2, .9), (1.1, 1.8, 1.0), "led_green" if on else "steel", glow=on); m.box((-.9, -1.9, .9), (.9, -1.2, 1.0), "steel" if on else "led_red", glow=not on)
     m.box((-2.6, 12, -7.05), (2.6, 12.25, -6.9), "led_white" if on else "dark", glow=on)
-REG["light_switch_on"] = (lambda m: lswitch(m, True), dict(item=False, **W)); REG["light_switch_off"] = (lambda m: lswitch(m, False), W)
+REG["light_switch_on"] = (lambda m: lswitch(m, True), dict(item=False, **W)); REG["light_switch_off"] = (lambda m: lswitch(m, False), dict(item="light_switch", **W))
 
 @reg(**W)
 def ship_light(m):
