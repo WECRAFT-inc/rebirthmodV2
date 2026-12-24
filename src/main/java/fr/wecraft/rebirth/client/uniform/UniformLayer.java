@@ -113,8 +113,9 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         // l'armure est masquée par l'uniforme : on passe juste au-dessus de la couche extérieure de la peau (+0,25 px)
         boolean eva = !ClientUniforms.suit(p).isEmpty();
         // en combinaison, ils sont cousus sur la plaque latérale du bras, entre l'épaulière et le poignet : plus petits
-        float side = eva ? 4.12f : (slim ? 2f : 3f) + 0.32f;
-        float k = eva ? 0.74f : 1f, top1 = eva ? 1.5f : -2 + 7 / 8f, top2 = eva ? 5.1f : -2 + 42 / 8f;
+        boolean bulky = ClientUniforms.suit(p).equals("eva");   // scaphandre : sur la coque d'épaule, puis sur l'avant-bras
+        float side = bulky ? 4.86f : eva ? 4.12f : (slim ? 2f : 3f) + 0.32f;
+        float k = bulky ? 0.68f : eva ? 0.74f : 1f, top1 = bulky ? -1.1f : eva ? 1.5f : -2 + 7 / 8f, top2 = bulky ? 5.6f : eva ? 5.1f : -2 + 42 / 8f;
         if (m.rightArm.visible) decal(pose, buffers, light, m.rightArm, ClientUniforms.decal("service:" + t), -side, top1, false, k);
         if (m.leftArm.visible) {
             decal(pose, buffers, light, m.leftArm, ClientUniforms.decal("mission"), side, top1, true, k);

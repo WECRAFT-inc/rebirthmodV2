@@ -50,7 +50,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
         double amount = 0, cap = 0;
         boolean tank = false;
         ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
-        if (EvaSuitItem.isTank(chest)) { amount += LifepackItem.oxygen(chest); cap += EvaSuitItem.capacity(); tank = true; }
+        if (EvaSuitItem.isTank(chest)) { amount += LifepackItem.oxygen(chest); cap += EvaSuitItem.capacity(chest); tank = true; }
         ItemStack back = fr.wecraft.rebirth.health.Gear.lifepack(p);
         if (back.getItem() instanceof LifepackItem) { amount += LifepackItem.oxygen(back); cap += LifepackItem.capacity(); tank = true; }
         long now = System.currentTimeMillis();

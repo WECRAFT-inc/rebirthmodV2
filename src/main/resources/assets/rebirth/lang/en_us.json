@@ -723,7 +723,6 @@
   "rebirth.configuration.cryoBottleCapacityMb": "Bouteille cryogénique (mB)",
   "rebirth.configuration.ergolCh4MolPerSecond": "Ergol : méthane (mol/s)",
   "rebirth.configuration.lifepackO2MolPerSecond": "Lifepack : O₂ (mol/s)",
-  "rebirth.configuration.evaCapacityMol": "Réserve d'une combinaison EVA (mol)",
   "rebirth.configuration.lifepackVacuumDamage": "Dégâts du vide sans lifepack",
   "rebirth.configuration.bulletsBreakGlass": "Les balles brisent le verre",
   "rebirth.configuration.jumpChargeJ": "Saut : énergie (J)",
@@ -836,5 +835,12 @@
   "block.rebirth.distress_beacon": "Distress Beacon",
   "item.rebirth.beacon_plan": "Distress Beacon Plan",
   "item.rebirth.zone_marker": "Zone Marker (staff)",
-  "item.rebirth.hull_cutter": "Engineer's Hull Cutter"
+  "item.rebirth.hull_cutter": "Engineer's Hull Cutter",
+  "item.rebirth.et_helmet": "E.T helmet (Field Exploration)",
+  "item.rebirth.et_suit": "E.T suit (torso)",
+  "item.rebirth.et_leggings": "E.T suit (legs)",
+  "item.rebirth.et_boots": "E.T boots",
+  "item.rebirth.suit_patch": "Suit patch",
+  "rebirth.configuration.evaMinutes": "EVA suit air (min)",
+  "rebirth.configuration.etMinutes": "E.T suit air (min)"
 }

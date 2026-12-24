@@ -202,8 +202,12 @@ def eva_helmet(m):
 def hazmat_hood(m):
     m.cbox((-4.6, 2.4, -4), (4.6, 13.4, 3.8), "gold", 1.8, 2); m.cbox((-3.6, 6.8, 3.4), (3.6, 11.4, 4.3), "char", .8, axis="z"); m.cbox((-3, 7.4, 4.1), (3, 10.8, 4.6), "led_cyan", .5, axis="z", glow=1); m.cyl(0, 4.8, 4.4, 1.5, 1.6, "char", "z", 12); m.cyl(0, 4.8, 5.3, 1.2, .3, "mesh", "z", 12); [m.cyl(q * 3, 4.8, 4.2, 1.2, 1.4, "green", "z", 10) for q in (-1, 1)]; m.box((-4.65, 2.8, -4.05), (4.65, 3.6, 3.85), "char")
 W_ = dict(floor=False, hand="show", d=1)
-for su_ in ("eva", "hazmat"):
-    for n_, gs_ in ((dict(eva="helmet", hazmat="hood")[su_], ("head",)), ("suit", ("body", "rarm", "larm")), ("leggings", ("rleg", "lleg")), ("boots", ("rboot", "lboot"))): REG[f"{su_}_{n_}"] = ((lambda su_, gs_: lambda m: AR.objet(m, su_, gs_))(su_, gs_), W_)
+for su_ in ("eva", "et", "hazmat"):
+    for n_, gs_ in ((dict(eva="helmet", et="helmet", hazmat="hood")[su_], ("head",)), ("suit", ("body", "rarm", "larm")), ("leggings", ("rleg", "lleg")), ("boots", ("rboot", "lboot"))): REG[f"{su_}_{n_}"] = ((lambda su_, gs_: lambda m: AR.objet(m, su_, gs_))(su_, gs_), W_)
+@reg(**S_)
+def suit_patch(m):
+    m.cbox((-5, 6.6, -3.6), (5, 7.6, 3.6), "coal", .8); m.cbox((-4.4, 7.4, -3), (4.4, 8.3, 3), "blanc", .7); m.box((-1.4, 8.2, -3.05), (1.4, 8.6, 3.05), "tint", tint=(.95, .45, .2)); m.cbox((-4, 8.4, -1), (4, 9.2, 1), "slate", .4)
+    with m.at(3, 10.6, 1.6, rz=24, rx=12): m.cyl(0, 0, 0, 1.1, 4.4, "ash", "y", 8); m.cyl(0, 2.6, 0, .6, 1, "cop", "y", 8)
 def jetpack_(m):
     with m.at(0, 13, -5.4, ry=180): m.O = m.O * 1; AR.jetpack(m)
 REG["jetpack"] = (jetpack_, W_)

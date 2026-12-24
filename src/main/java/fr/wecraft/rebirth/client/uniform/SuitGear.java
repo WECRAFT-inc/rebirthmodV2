@@ -54,7 +54,7 @@ public final class SuitGear {
         for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
             if (slot.getType() != net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR) continue;
             var it = e.getItemBySlot(slot).getItem();
-            String suit = it instanceof fr.wecraft.rebirth.item.EvaSuitItem ? "eva" : it instanceof fr.wecraft.rebirth.health.HazmatSuitItem ? "hazmat" : null;
+            String suit = it instanceof fr.wecraft.rebirth.item.EvaSuitItem q ? q.kind.name().toLowerCase(java.util.Locale.ROOT) : it instanceof fr.wecraft.rebirth.health.HazmatSuitItem ? "hazmat" : null;
             GiantMesh mesh = suit == null ? null : GiantMesh.get("armure_" + suit);
             if (mesh == null) continue;
             int from = switch (slot) { case HEAD -> HEAD; case CHEST -> BODY; case LEGS -> RLEG; default -> RBOOT; }, to = switch (slot) { case HEAD -> HEAD; case CHEST -> LARM; case LEGS -> LLEG; default -> LBOOT; };
@@ -63,7 +63,7 @@ public final class SuitGear {
     }
 
     /** Recul du jetpack derrière le sac de la combinaison, en pixels. */
-    private static float back(String suit) { return switch (suit) { case "eva" -> 6.6f; case "hazmat" -> 5.7f; default -> 0f; }; }
+    private static float back(String suit) { return switch (suit) { case "eva" -> 7.9f; case "et" -> 6.6f; case "hazmat" -> 5.7f; default -> 0f; }; }
 
     /** Jetpack (et sa flamme pendant la poussée) et lampe de casque allumée, visibles de tous. */
     public static void renderExtras(PoseStack pose, MultiBufferSource buffers, int light, HumanoidModel<?> m, boolean lamp, boolean jet, boolean thrust, float age, String suit) {

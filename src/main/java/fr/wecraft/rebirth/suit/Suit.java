@@ -54,7 +54,7 @@ public final class Suit {
     /** Touche « lampe de casque ». */
     public static void toggleLamp(ServerPlayer p) {
         if (!(p.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof EvaSuitItem)) {
-            p.displayClientMessage(Component.literal("Pas de casque EVA.").withStyle(ChatFormatting.GRAY), true);
+            p.displayClientMessage(Component.literal("Il faut un casque de combinaison EVA ou E.T.").withStyle(ChatFormatting.GRAY), true);
             return;
         }
         boolean on = !lampOn(p);

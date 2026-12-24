@@ -101,7 +101,7 @@ public final class RebirthConfig {
     public static final ModConfigSpec.IntValue CRYO_BOTTLE_CAPACITY_MB;
     public static final ModConfigSpec.DoubleValue ERGOL_CH4_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue LIFEPACK_O2_MOL_PER_SECOND;
-    public static final ModConfigSpec.DoubleValue EVA_CAPACITY_MOL;
+    public static final ModConfigSpec.DoubleValue EVA_MINUTES, ET_MINUTES;
     public static final ModConfigSpec.DoubleValue LIFEPACK_VACUUM_DAMAGE;
     public static final ModConfigSpec.BooleanValue BULLETS_BREAK_GLASS;
     public static final ModConfigSpec.DoubleValue JUMP_CHARGE_J, JUMP_CHARGE_W, ANTIMATTER_GRAMS_PER_CRYSTAL, ANTIMATTER_SECONDS_PER_CRYSTAL;
@@ -244,8 +244,8 @@ public final class RebirthConfig {
                 .defineInRange("ergolCh4MolPerSecond", 0.5, 0.0, 1000.0);
         LIFEPACK_O2_MOL_PER_SECOND = B.comment("O₂ consommé depuis un lifepack (mol/s) quand l'air ambiant est irrespirable.")
                 .defineInRange("lifepackO2MolPerSecond", 0.015, 0.0, 100.0);
-        EVA_CAPACITY_MOL = B.comment("O₂ (mol) de la réserve d'une combinaison EVA pleine. 48 mol ≈ 53 min au rythme par défaut.")
-                .defineInRange("evaCapacityMol", 48.0, 0.1, 10000.0);
+        EVA_MINUTES = B.comment("Minutes d'air de la réserve d'une combinaison EVA (dans le vide comme sur une planète).").defineInRange("evaMinutes", 10.0, 0.5, 600.0);
+        ET_MINUTES = B.comment("Minutes d'air de la réserve d'une combinaison E.T (Exploration de Terrain).").defineInRange("etMinutes", 20.0, 0.5, 600.0);
         LIFEPACK_VACUUM_DAMAGE = B.comment("Dégâts par seconde dans le vide avec un simple lifepack (sans combinaison) : le corps n'est pas protégé.")
                 .defineInRange("lifepackVacuumDamage", 1.5, 0.0, 100.0);
         BULLETS_BREAK_GLASS = B.comment("Les balles ordinaires et perforantes brisent les vitres (les frangibles jamais).")

@@ -372,7 +372,9 @@ public final class ClientWorldTest {
         LATE.add(new Shot("98_suit_eva_dos", (mc, s) -> suitLook(mc, s, "eva", "medecin", "bar", 3, true), 10));
         LATE.add(new Shot("98_suit_hazmat", (mc, s) -> suitLook(mc, s, "hazmat", "securite", "chevron", 2, false), 16));
         LATE.add(new Shot("98_suit_hazmat_dos", (mc, s) -> suitLook(mc, s, "hazmat", "securite", "chevron", 2, true), 10));
-        LATE.add(new Shot("98_suit_sans_uniforme", (mc, s) -> suitLook(mc, s, "eva", null, "none", 0, false), 16));
+        LATE.add(new Shot("98_suit_et", (mc, s) -> suitLook(mc, s, "et", "explorateur", "star", 2, false), 16));
+        LATE.add(new Shot("98_suit_et_dos", (mc, s) -> suitLook(mc, s, "et", "explorateur", "star", 2, true), 10));
+        LATE.add(new Shot("98_suit_sans_uniforme", (mc, s) -> suitLook(mc, s, "et", null, "none", 0, false), 16));
     }
 
     /** Le joueur en combinaison complète, de face ou de dos ; template null : sans uniforme. */
@@ -382,7 +384,7 @@ public final class ClientWorldTest {
         mc.options.setCameraType(back ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
         server.execute(() -> {
             ServerPlayer p = server.getPlayerList().getPlayers().get(0); p.closeContainer();   // un conteneur resté ouvert ne transmet pas l'armure
-            String[] ids = suit.equals("eva") ? new String[]{"eva_helmet", "eva_suit", "eva_leggings", "eva_boots"} : new String[]{"hazmat_hood", "hazmat_suit", "hazmat_leggings", "hazmat_boots"};
+            String[] ids = !suit.equals("hazmat") ? new String[]{suit + "_helmet", suit + "_suit", suit + "_leggings", suit + "_boots"} : new String[]{"hazmat_hood", "hazmat_suit", "hazmat_leggings", "hazmat_boots"};
             var slots = new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
             for (int i = 0; i < 4; i++) p.setItemSlot(slots[i], new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(ids[i]))));
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(suit.equals("eva") ? "ar7" : "extinguisher"))));

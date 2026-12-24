@@ -150,7 +150,7 @@ public final class ShieldRenderer {
                 hot += (float) (Math.exp(-d2 / (rad * rad)) * Math.max(0, 1 - age / 1.4) * 1.5);
             }
             float f2 = (float) (fres * fres);
-            float loud = 0.30f + 0.62f * f2, calm = 0.018f + 0.075f * f2 * f2 + 0.055f * glint;
+            float loud = 0.30f + 0.62f * f2, calm = 0.026f + 0.10f * f2 * f2 + 0.06f * glint;
             float a = reveal * flick * (calm + (loud - calm) * shine) + front * 0.75f + hot;
             if (a < 0.006f) continue;
             float wr = Math.min(1f, 0.28f + (hot + front) * 0.6f), wg = Math.min(1f, 0.84f + (hot + front) * 0.16f);

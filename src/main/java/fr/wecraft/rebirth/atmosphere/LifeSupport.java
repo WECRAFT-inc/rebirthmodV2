@@ -3,6 +3,7 @@ package fr.wecraft.rebirth.atmosphere;
 import fr.wecraft.rebirth.RebirthConfig;
 import fr.wecraft.rebirth.item.LifepackItem;
 import fr.wecraft.rebirth.item.EvaSuitItem;
+import fr.wecraft.rebirth.suit.SuitKind;
 import fr.wecraft.rebirth.RebirthMod;
 import fr.wecraft.rebirth.gravity.GravityField;
 import fr.wecraft.rebirth.network.EnvironmentPayload;
@@ -41,10 +42,13 @@ public final class LifeSupport {
 
         boolean exempt = player.isCreative() || player.isSpectator();
 
-        // Combinaison EVA complète : enveloppe étanche, réserve d'O₂ au torse (puis lifepacks).
+        // Combinaison complète et étanche : enveloppe, réserve d'O₂ au torse (EVA, E.T) puis lifepacks (seule source en Hazmat).
         // Lifepack seul : la respiration est assurée, mais le corps reste exposé (vide = quelques secondes).
-        boolean suit = !exempt && EvaSuitItem.fullSuit(player);
+        SuitKind kind = exempt ? null : SuitKind.worn(player);
         boolean bad = env.managed() && !breathable(env);
+        // Vide spatial (hors planète) : l'E.T s'y perce en cinq minutes, la Hazmat en quatre, l'EVA tient
+        if (kind != null && kind.vacuum > 0 && env.managed() && env.pressureKPa() < RebirthConfig.DECOMPRESSION_KPA.get() && !fr.wecraft.rebirth.nav.PlanetEnv.isPlanet(level)) vacuumWear(player, kind);
+        boolean suit = kind != null && SuitKind.integrity(player) > 0;
         boolean lifepack = false, suitAir = false;
         double rate = RebirthConfig.LIFEPACK_O2_MOL_PER_SECOND.get();
         if (!exempt && player.isAlive() && bad) {
@@ -83,10 +87,25 @@ public final class LifeSupport {
             double f = EvaSuitItem.fraction(player);
             if (f >= 0 && f < 0.2)
                 player.displayClientMessage(net.minecraft.network.chat.Component.literal(String.format(java.util.Locale.ROOT,
-                        "Combinaison EVA : O₂ %d %% — regagnez un sas.", Math.round(f * 100))).withStyle(net.minecraft.ChatFormatting.RED), true);
+                        "%s : O₂ %d %% — regagnez un sas.", kind.label, Math.round(f * 100))).withStyle(net.minecraft.ChatFormatting.RED), true);
         }
 
         PacketDistributor.sendToPlayer(player, EnvironmentPayload.of(env, gravity, player.serverLevel()));
+    }
+
+    private static void vacuumWear(ServerPlayer p, SuitKind k) {
+        double before = SuitKind.integrity(p);
+        SuitKind.wear(p, 1.0 / k.vacuum);
+        double now = SuitKind.integrity(p);
+        for (double step : new double[]{0.75, 0.5, 0.25, 0.1}) if (before > step && now <= step) {
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal(k.label + " : le vide la ronge, étanchéité " + Math.round(now * 100) + " % (environ " + Math.round(now * k.vacuum) + " s).")
+                    .withStyle(step <= 0.25 ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GOLD), true);
+            p.playNotifySound(net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.7f);
+        }
+        if (before > 0 && now <= 0) {
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal(k.label + " percée : vous êtes exposé au vide !").withStyle(net.minecraft.ChatFormatting.RED), false);
+            p.playNotifySound(net.minecraft.sounds.SoundEvents.GLASS_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 1f, 0.7f);
+        }
     }
 
     /** Air respirable sans assistance : assez d'O₂ et de pression. */

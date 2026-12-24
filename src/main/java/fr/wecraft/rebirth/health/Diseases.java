@@ -12,7 +12,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-import fr.wecraft.rebirth.item.EvaSuitItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -132,8 +131,8 @@ public final class Diseases {
         return false;
     }
 
-    static boolean airProtected(Player p) { return EvaSuitItem.fullSuit(p) || HazmatSuitItem.full(p) || p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem() instanceof HazmatSuitItem; }
-    static boolean contactProtected(Player p) { return HazmatSuitItem.full(p) || EvaSuitItem.fullSuit(p); }
+    /** Part des contaminations qui passent au travers de ce que porte cette personne (combinaison, état de celle-ci). */
+    static double leak(Player p, boolean air) { return 1 - fr.wecraft.rebirth.suit.SuitKind.protection(p, air); }
 
     public static boolean infect(ServerPlayer p, String id, String how) {
         BodyState b = Health.body(p);
@@ -154,12 +153,12 @@ public final class Diseases {
             if (s.getEntity() instanceof ServerPlayer src) for (var e : Health.body(src).infections.entrySet()) {
                 Def d = defs.get(e.getKey()); if (d == null) continue;
                 Stage st = d.stages.get(Math.min(e.getValue().stage, d.stages.size() - 1));
-                if (st.contagion > 0 && !contactProtected(p) && p.getRandom().nextDouble() < st.contagion * 3 * d.contact) infect(p, d.id, "contact");
+                if (st.contagion > 0 && p.getRandom().nextDouble() < st.contagion * 3 * d.contact * leak(p, false)) infect(p, d.id, "contact");
             }
             return;
         }
         ServerLevel l = p.serverLevel();
-        for (Def d : defs.values()) if (onPlanet(d, l) && p.getRandom().nextDouble() < d.wound) infect(p, d.id, plant ? "plante" : "blessure");
+        for (Def d : defs.values()) if (onPlanet(d, l) && p.getRandom().nextDouble() < d.wound * leak(p, false)) infect(p, d.id, plant ? "plante" : "blessure");
     }
 
     /* ------------------------------------------------------------ évolution, chaque seconde */
@@ -168,8 +167,8 @@ public final class Diseases {
         RandomSource r = p.getRandom();
         ServerLevel l = p.serverLevel();
         // Air de la planète (toutes les 20 s), hors pièce pressurisée du vaisseau
-        if (p.tickCount % 400 == 0 && !airProtected(p)) {
-            for (Def d : defs.values()) if (d.air > 0 && onPlanet(d, l) && r.nextDouble() < d.air / 3) infect(p, d.id, "air");
+        if (p.tickCount % 400 == 0) {
+            for (Def d : defs.values()) if (d.air > 0 && onPlanet(d, l) && r.nextDouble() < d.air / 3 * leak(p, true)) infect(p, d.id, "air");
         }
         if (b.infections.isEmpty()) return;
         var it = b.infections.entrySet().iterator();
@@ -204,8 +203,8 @@ public final class Diseases {
 
     static void spread(ServerPlayer src, Def d, double chance, double radius) {
         for (ServerPlayer o : src.serverLevel().players()) {
-            if (o == src || o.distanceToSqr(src) > radius * radius || o.isCreative() || contactProtected(o) && !(airProtected(o) && false)) continue;
-            if (o.getRandom().nextDouble() < chance * d.contact) infect(o, d.id, "contagion");
+            if (o == src || o.distanceToSqr(src) > radius * radius || o.isCreative()) continue;
+            if (o.getRandom().nextDouble() < chance * d.contact * leak(o, true)) infect(o, d.id, "contagion");
         }
     }
 

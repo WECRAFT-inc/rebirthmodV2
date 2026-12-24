@@ -115,22 +115,11 @@ public final class ClientUniforms {
         return d;
     }
 
-    /** Combinaison EVA complète (les quatre pièces). */
-    public static boolean eva(LivingEntity e) {
-        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET})
-            if (!(e.getItemBySlot(slot).getItem() instanceof fr.wecraft.rebirth.item.EvaSuitItem)) return false;
-        return true;
+    /** Combinaison complète portée : "eva", "et", "hazmat" ou "" (uniforme seul). */
+    public static String suit(LivingEntity e) {
+        var k = fr.wecraft.rebirth.suit.SuitKind.worn(e);
+        return k == null ? "" : k.name().toLowerCase(java.util.Locale.ROOT);
     }
-
-    /** Combinaison de protection sanitaire complète. */
-    public static boolean hazmat(LivingEntity e) {
-        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET})
-            if (!(e.getItemBySlot(slot).getItem() instanceof fr.wecraft.rebirth.health.HazmatSuitItem)) return false;
-        return true;
-    }
-
-    /** Combinaison portée : "eva", "hazmat" ou "" (uniforme seul). */
-    public static String suit(LivingEntity e) { return eva(e) ? "eva" : hazmat(e) ? "hazmat" : ""; }
 
     public static ResourceLocation texture(Spec s, String tier, boolean eva, Part part) { return texture(s, tier, eva ? "eva" : "", part); }
 
@@ -167,8 +156,9 @@ public final class ClientUniforms {
     /** Couleur du métier sur la combinaison : celle du liseré de poitrine de sa texture. */
     public static int accent(Spec s, String suit) {
         String t = s.template.equals("ia_holo") ? "ia_bord" : s.template;
-        UniformPainter.Img im = base(suit + "_" + t + "_1");
-        if (im == null) im = base(suit + "_equipage_1");
+        String pre = suit.equals("et") ? "eva" : suit;   // mêmes couleurs de métier que l'EVA
+        UniformPainter.Img im = base(pre + "_" + t + "_1");
+        if (im == null) im = base(pre + "_equipage_1");
         return im == null ? SuitGear.PLAIN : im.get(25 * im.w / 64, 21 * im.w / 64) & 0xFFFFFF;
     }
 

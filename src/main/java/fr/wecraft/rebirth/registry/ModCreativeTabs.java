@@ -11,16 +11,26 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, RebirthMod.MODID);
 
+    /** Torse de combinaison, réserve d'air pleine. */
+    private static net.minecraft.world.item.ItemStack full(net.minecraft.world.item.Item i) {
+        var s = new net.minecraft.world.item.ItemStack(i);
+        fr.wecraft.rebirth.item.LifepackItem.setOxygen(s, fr.wecraft.rebirth.item.EvaSuitItem.capacity(s));
+        return s;
+    }
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rebirth"))
             .icon(() -> ModItems.VENT.get().getDefaultInstance())
             .displayItems((params, out) -> {
                 out.accept(ModItems.MANUAL.get());
+                out.accept(ModItems.ET_HELMET.get());
+                out.accept(full(ModItems.ET_SUIT.get()));
+                out.accept(ModItems.ET_LEGGINGS.get());
+                out.accept(ModItems.ET_BOOTS.get());
+                out.accept(ModItems.SUIT_PATCH.get());
                 out.accept(ModItems.EVA_HELMET.get());
                 { var jp = new net.minecraft.world.item.ItemStack(ModItems.JETPACK.get()); fr.wecraft.rebirth.suit.JetpackItem.setFuel(jp, fr.wecraft.rebirth.suit.JetpackItem.CAPACITY); out.accept(jp); }
-                net.minecraft.world.item.ItemStack evaSuit = new net.minecraft.world.item.ItemStack(ModItems.EVA_SUIT.get());
-                fr.wecraft.rebirth.item.LifepackItem.setOxygen(evaSuit, fr.wecraft.rebirth.item.EvaSuitItem.capacity());
-                out.accept(evaSuit);
+                out.accept(full(ModItems.EVA_SUIT.get()));
                 out.accept(ModItems.EVA_LEGGINGS.get());
                 out.accept(ModItems.EVA_BOOTS.get());
                 out.accept(ModItems.CHIP.get());

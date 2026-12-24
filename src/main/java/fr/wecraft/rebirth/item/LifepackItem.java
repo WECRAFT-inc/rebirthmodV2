@@ -41,7 +41,7 @@ public class LifepackItem extends Item {
     }
 
     public static double capacity(ItemStack stack) {
-        return EvaSuitItem.isTank(stack) ? EvaSuitItem.capacity() : capacity();
+        return EvaSuitItem.isTank(stack) ? EvaSuitItem.capacity(stack) : capacity();
     }
 
     public static ItemStack full() {

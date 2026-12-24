@@ -127,12 +127,15 @@ public final class RebirthHud implements LayeredDraw.Layer {
         ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
         boolean suit = EvaSuitItem.fullSuit(p);
         if (EvaSuitItem.isTank(chest)) {
-            double o = LifepackItem.oxygen(chest) / EvaSuitItem.capacity();
+            double o = LifepackItem.oxygen(chest) / EvaSuitItem.capacity(chest);
             if (!vit) l.add(new Gauge("O₂ COMBI", o, o < 0.2 ? 0xFFFF5050 : 0xFF50C8FF, Math.round(o * 100) + " %"));
             double pw = Suit.power(chest);
             // HUD à ailes : la batterie est dans le creux gauche ; le panneau ne donne le chiffre que sous 25 %
             if (!vit || pw < 0.25) l.add(new Gauge("BATTERIE", pw, pw < 0.15 ? 0xFFFF5050 : 0xFF7CF07C, Math.round(pw * 100) + " %" + (suit ? "" : " ·")));
         }
+        // étanchéité de la combinaison portée, dès qu'elle baisse
+        var worn = fr.wecraft.rebirth.suit.SuitKind.worn(p);
+        if (worn != null) { double c = fr.wecraft.rebirth.suit.SuitKind.integrity(p); if (c < 0.9) l.add(new Gauge("ÉTANCHÉITÉ", c, c < 0.3 ? 0xFFFF5050 : c < 0.6 ? 0xFFFFB040 : 0xFFBFE4EC, c <= 0 ? "PERCÉE" : Math.round(c * 100) + " %")); }
         ItemStack back = fr.wecraft.rebirth.health.Gear.lifepack(p);
         if (!vit && back.getItem() instanceof LifepackItem) {
             double o = LifepackItem.oxygen(back) / LifepackItem.capacity();
