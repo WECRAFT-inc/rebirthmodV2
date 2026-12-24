@@ -242,7 +242,7 @@ public final class ModBlocks {
     /** Déchets organiques compactés (produits par le compacteur, digérés par la cuve à biomasse). */
     /** Plaque soudée sur un trou de coque (posée à la trousse à outils). */
     public static final DeferredBlock<Block> HULL_PATCH = BLOCKS.register("hull_patch", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5f, 9f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
-    public static final DeferredBlock<Block> BIOWASTE = BLOCKS.register("biowaste", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.8f).sound(SoundType.MUD)));
+    public static final DeferredBlock<Block> BIOWASTE = BLOCKS.register("biowaste", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.8f).sound(SoundType.MUD).noOcclusion()));
     public static final DeferredBlock<fr.wecraft.rebirth.climate.ClimateBlock> HEATER = BLOCKS.register("heater", () -> new fr.wecraft.rebirth.climate.ClimateBlock(machine(), false));
     public static final DeferredBlock<fr.wecraft.rebirth.climate.ClimateBlock> COOLER = BLOCKS.register("cooler", () -> new fr.wecraft.rebirth.climate.ClimateBlock(machine(), true));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> DISTRESS_BEACON = BLOCKS.register("distress_beacon",

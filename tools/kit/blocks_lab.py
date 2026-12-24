@@ -1,7 +1,7 @@
 # ================================================================ laboratoire et médical : blanc clinique, turquoise, rouge
 label("t_lab", "LABO", "teal", "#ffffff", 14); label("t_sang", "ANALYSE", "red", "#ffffff", 13); label("t_pharma", "SYNTHÈSE", "teal", "#ffffff", 13); label("t_morgue", "MORGUE", "navy", "#ffffff", 14)
 for i in range(1, 5): label(f"n_{i}", f"0{i}", "white", "#22282f", 14, 24, 18)
-screen("s_micro", "X400", "cyan", 56, 48, "map"); screen("s_blood", "HÉMATO", "red", 72, 48, "graph", "A+"); screen("s_blood0", "PRÊT", "cyan", 72, 48, "text"); screen("s_pharma", "DOSE", "green", 64, 48, "hex", "12 mg"); screen("s_centri", "TOURS", "amber", 64, 40, "graph", "9000"); screen("s_auto", "SCAN", "cyan", 96, 56, "map")
+screen("s_micro", "X400", "cyan", 56, 48, "map"); screen("s_blood", "HÉMATO", "red", 72, 48, "graph", "A+"); screen("s_blood0", "PRÊT", "cyan", 72, 48, "text"); screen("s_pharma", "DOSE", "green", 64, 48, "hex", "12"); screen("s_centri", "TOURS", "amber", 64, 40, "graph", "9000"); screen("s_auto", "SCAN", "cyan", 96, 56, "map")
 def cell_slide(name):
     im = Image.new("RGBA", (32, 32), h("#dff5ff")); d = ImageDraw.Draw(im); rr = random.Random(2)
     for _ in range(9): x, y, r = rr.randrange(4, 28), rr.randrange(4, 28), rr.randrange(2, 5); d.ellipse([x - r, y - r, x + r, y + r], fill=h("#e77aa0"), outline=h("#a83a66")); d.point((x, y), fill=h("#5a1a3a"))
