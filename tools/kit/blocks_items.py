@@ -18,7 +18,7 @@ def seringue(m, liquid=None, glow=0):
     with m.at(0, 8, 0, rz=-42):
         m.cyl(0, 0, 0, 1.5, 7.4, "glass", n=12, alpha=.45)
         if liquid: m.cyl(0, -.9, 0, 1.12, 5, liquid, n=10, glow=glow)
-        m.cyl(0, 2.9, 0, 1.2, .7, "rubber", n=10); m.cyl(0, 5, 0, .45, 4, "steel", n=8); m.cyl(0, 7.2, 0, 1.5, .6, "teal", n=12); m.cbox((-2.4, 3.5, -.7), (2.4, 4.2, .7), "teal", .3); m.lathe([(1.5, -3.7), (.9, -4.5), (.5, -5.4)], ["steel", "teal"], 10); m.cyl(0, -7, 0, .16, 3.6, "steel", n=5); m.torus(0, -3.5, 0, 1.5, .2, "steel", n=12, m=5)
+        m.cyl(0, 2.9, 0, 1.2, .7, "rubber", n=10); m.cyl(0, 5, 0, .45, 4, "steel", n=8); m.cyl(0, 7.2, 0, 1.5, .6, "teal", n=12); m.cbox((-2.4, 3.5, -.7), (2.4, 4.2, .7), "teal", .3); m.lathe([(.5, -5.4), (.9, -4.5), (1.5, -3.7)], ["teal", "steel"], 10); m.cyl(0, -7, 0, .16, 3.6, "steel", n=5); m.torus(0, -3.5, 0, 1.5, .2, "steel", n=12, m=5)
         for y in (-2, -.6, .8): m.box((-.5, y, 1.42), (.5, y + .22, 1.6), "char")
 REG["syringe"] = (lambda m: seringue(m, "plasma_cyan"), S_); REG["blood_sample"] = (lambda m: tubeS(m), S_)
 def tubeS(m):
@@ -26,7 +26,7 @@ def tubeS(m):
 @reg(**S_)
 def morphine(m):
     """Auto-injecteur : corps bleu, fenêtre, capuchon orange."""
-    with m.at(0, 8, 0, rz=-34): m.cyl(0, 0, 0, 2, 8, "white", n=12); m.cyl(0, -.2, 0, 2.06, 3.4, "blue", n=12); m.cyl(0, 5, 0, 1.6, 2.4, "orange", n=12); m.cyl(0, 6.4, 0, 1.1, .6, "char", n=10); m.lathe([(2, -4), (1.4, -5.2), (1.1, -7)], ["char", "steel"], 12); m.box((-.8, -1.4, 1.9), (.8, 1, 2.2), "led_cyan", glow=True); m.torus(0, 3.4, 0, 2.05, .22, "steel", n=14, m=5); m.torus(0, -3.4, 0, 2.05, .22, "steel", n=14, m=5)
+    with m.at(0, 8, 0, rz=-34): m.cyl(0, 0, 0, 2, 8, "white", n=12); m.cyl(0, -.2, 0, 2.06, 3.4, "blue", n=12); m.cyl(0, 5, 0, 1.6, 2.4, "orange", n=12); m.cyl(0, 6.4, 0, 1.1, .6, "char", n=10); m.lathe([(1.1, -7), (1.4, -5.2), (2, -4)], ["steel", "char"], 12); m.box((-.8, -1.4, 1.9), (.8, 1, 2.2), "led_cyan", glow=True); m.torus(0, 3.4, 0, 2.05, .22, "steel", n=14, m=5); m.torus(0, -3.4, 0, 2.05, .22, "steel", n=14, m=5)
 @reg(**S_)
 def medicine(m):
     m.cyl(0, 6.6, 0, 3.8, 8, "orange", n=14); m.cyl(0, 6.4, 0, 3.9, 4.6, "white", n=14); dec(m, 0, 6.4, 3.95, 4.2, 1.5, "i_med"); m.cyl(0, 11.6, 0, 4.1, 2.4, "white", n=16); m.torus(0, 10.6, 0, 4.1, .3, "teal", n=18, m=5); m.radial(12, lambda i: m.box((-.25, 10.8, 3.9), (.25, 12.6, 4.35), "pearl")); m.cyl(0, 12.9, 0, 2.8, .3, "teal", n=14); m.box((-1.6, 13, -.4), (1.6, 13.2, .4), "white"); m.box((-.4, 13, -1.6), (.4, 13.2, 1.6), "white")
@@ -69,9 +69,10 @@ def fertilizer(m):
     m.cbox((-4.4, 2, -2.6), (4.4, 12.4, 2.6), "sand", 1.2, 1.2, .5); m.cbox((-3.6, 12, -1), (3.6, 14.2, 1), "sand", .5); m.box((-3.8, 12, -1.1), (3.8, 12.7, 1.1), "green"); m.cbox((-3, 4.4, 2.4), (3, 10, 2.8), "white", .4, axis="z"); dec(m, 0, 5.6, 2.85, 4.4, 1.5, "i_npk"); m.sweep(m.path([(0, 6.7, 2.9), (0, 8.4, 3)], .6), .22, "green", 6); [m.ball(q * .9, 8.4 + (.5 if q > 0 else 0), 2.95, .75, "green", 8, 4) for q in (-1, 1)]
 @reg(**S_)
 def carbon(m):
-    rr = random.Random(5)
-    for i in range(9): x, y, z = rr.uniform(-4, 4), 4.6 + rr.uniform(0, 2.4) + (1.5 if i > 5 else 0), rr.uniform(-2.6, 2.6); r_ = rr.uniform(1.5, 2.5); m.ball(x, y, z, r_, "char" if i % 3 else "iron", 6, 4)
-    m.ball(1, 8, 1.6, 1.2, "steel", 6, 4)
+    """Tas de blocs de charbon, arêtes franches."""
+    rr = random.Random(9)
+    for x, y, z, s_, c in ((-3.2, 4.4, .6, 4.6, "char"), (2.6, 4, 1.2, 4.2, "iron"), (.2, 4.2, -2.6, 4.8, "char"), (-1, 7.6, -.2, 4.2, "gun"), (2.6, 6.8, -1.6, 3, "char"), (-.4, 3, 3.4, 2.4, "gun"), (.6, 10.4, .2, 2.6, "iron"), (-5, 3, 3, 1.8, "gun")):
+        with m.at(x, y, z, ry=rr.randrange(-35, 35), rx=rr.randrange(-24, 24), rz=rr.randrange(-20, 20)): m.box((-s_ / 2, -s_ / 2, -s_ / 2), (s_ / 2, s_ / 2, s_ / 2), c)
 @reg(**S_)
 def exotite(m):
     for x, z, H_, r_, a in ((0, 0, 12.5, 2.2, 4), (-3, .6, 8, 1.5, 20), (2.9, .4, 9, 1.6, -18), (.8, 2.4, 6, 1.3, -6), (-1.4, -2, 7, 1.3, 12)):
@@ -109,7 +110,7 @@ def screen_linker(m):
 def zone_marker(m):
     """Balise de zone : piquet, tête lumineuse et écran."""
     with m.at(0, 8, 0, rz=-30):
-        m.cyl(0, -3.4, 0, .75, 7, "iron", n=8); m.lathe([(.75, -6.9), (.05, -8.6)], "steel", 8); [m.cyl(0, y, 0, .95, .6, "orange", n=8) for y in (-5, -3, -1)]; m.cbox((-3, 0, -1.6), (3, 6, 1.6), "char", 1, axis="z"); m.box((-3.05, 4.6, -1.2), (3.05, 5.2, 1.2), "orange"); m.face(((-2.2, .7, 1.65), (2.2, .7, 1.65), (2.2, 4.4, 1.65), (-2.2, 4.4, 1.65)), "is_zone", 1, stretch=True); m.cyl(0, 6.8, 0, 1.5, 1.6, "led_orange", n=10, glow=1); m.cyl(0, 7.8, 0, 1.7, .5, "char", n=10)
+        m.cyl(0, -3.4, 0, .75, 7, "iron", n=8); m.lathe([(.05, -8.6), (.75, -6.9)], "steel", 8); [m.cyl(0, y, 0, .95, .6, "orange", n=8) for y in (-5, -3, -1)]; m.cbox((-3, 0, -1.6), (3, 6, 1.6), "char", 1, axis="z"); m.box((-3.05, 4.6, -1.2), (3.05, 5.2, 1.2), "orange"); m.face(((-2.2, .7, 1.65), (2.2, .7, 1.65), (2.2, 4.4, 1.65), (-2.2, 4.4, 1.65)), "is_zone", 1, stretch=True); m.cyl(0, 6.8, 0, 1.5, 1.6, "led_orange", n=10, glow=1); m.cyl(0, 7.8, 0, 1.7, .5, "char", n=10)
 @reg(**T_)
 def intrusion_kit(m):
     m.cbox((-5.4, 3, -1.4), (5.4, 11.6, 1.4), "char", 1, axis="z"); [m.cbox((x - .9, 2.8, -1.7), (x + .9, 11.8, 1.7), "rubber", .4) for x in (-5, 5)]; m.face(((-3.6, 6, 1.45), (3.6, 6, 1.45), (3.6, 10.6, 1.45), (-3.6, 10.6, 1.45)), "is_kit", 1, stretch=True); [m.cyl(-3 + i * 2, 4.4, 1.5, .6, .4, c, "z", 8) for i, c in enumerate(("red", "amber", "green", "steel"))]
@@ -200,8 +201,12 @@ def eva_helmet(m):
 @reg(**S_)
 def hazmat_hood(m):
     m.cbox((-4.6, 2.4, -4), (4.6, 13.4, 3.8), "gold", 1.8, 2); m.cbox((-3.6, 6.8, 3.4), (3.6, 11.4, 4.3), "char", .8, axis="z"); m.cbox((-3, 7.4, 4.1), (3, 10.8, 4.6), "led_cyan", .5, axis="z", glow=1); m.cyl(0, 4.8, 4.4, 1.5, 1.6, "char", "z", 12); m.cyl(0, 4.8, 5.3, 1.2, .3, "mesh", "z", 12); [m.cyl(q * 3, 4.8, 4.2, 1.2, 1.4, "green", "z", 10) for q in (-1, 1)]; m.box((-4.65, 2.8, -4.05), (4.65, 3.6, 3.85), "char")
-for n_, f_ in (("boots", boots), ("leggings", pants)): REG["eva_" + n_] = ((lambda f_: lambda m: f_(m, "white", "steel", "led_cyan"))(f_), S_); REG["hazmat_" + n_] = ((lambda f_: lambda m: f_(m, "gold" if f_ is pants else "green", "green" if f_ is pants else "gold", "gold"))(f_), S_)
-REG["eva_suit"] = (lambda m: torse(m, "white", "steel", "orange", False), S_); REG["hazmat_suit"] = (lambda m: torse(m, "gold", "green", "green", True), S_)
+W_ = dict(floor=False, hand="show", d=1)
+for su_ in ("eva", "hazmat"):
+    for n_, gs_ in ((dict(eva="helmet", hazmat="hood")[su_], ("head",)), ("suit", ("body", "rarm", "larm")), ("leggings", ("rleg", "lleg")), ("boots", ("rboot", "lboot"))): REG[f"{su_}_{n_}"] = ((lambda su_, gs_: lambda m: AR.objet(m, su_, gs_))(su_, gs_), W_)
+def jetpack_(m):
+    with m.at(0, 13, -5.4, ry=180): m.O = m.O * 1; AR.jetpack(m)
+REG["jetpack"] = (jetpack_, W_)
 # ---------------------------------------------------------------- pièces d'armes
 @reg(**A_)
 def gun_frame(m): m.cbox((-1.1, 7, -5), (1.1, 9.4, 5), "char", .5, axis="z"); m.box((-1.15, 8, -4), (1.15, 8.5, 4), "orange"); m.box((-.7, 9.4, -4.4), (.7, 9.8, 4.4), "steel"); crosse(m, -3, 2, 7.2)

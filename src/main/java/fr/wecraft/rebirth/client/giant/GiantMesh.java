@@ -30,21 +30,23 @@ import net.minecraft.resources.ResourceLocation;
  * Les faces sont rangées de la plus grande à la plus petite : de loin, on ne dessine que celles qui se voient.
  */
 public final class GiantMesh {
-    public static final ResourceLocation TEXTURE = RebirthMod.id("textures/giant/kit.png");
+    private static final ResourceLocation MACHINES = RebirthMod.id("textures/giant/kit.png"), SUITS = RebirthMod.id("textures/giant/armure.png");
     private static final int V = 9, Q = V * 4 + 3;
 
     private static final class Part {
         float px, py, pz, speed, bob, pulse; char axis;
-        /** Opaque, lumineux, vitré, vitré lumineux. */
-        final float[][] quads = new float[4][];
-        final float[][] area = new float[4][];
+        /** Opaque, lumineux, vitré, vitré lumineux ; puis les mêmes, teintés à la demande (métier, grade). */
+        final float[][] quads = new float[KINDS][];
+        final float[][] area = new float[KINDS][];
     }
+    private static final int KINDS = 8;
     private final Part[] parts;
+    private final ResourceLocation texture;
 
     private static final Map<String, GiantMesh> CACHE = new HashMap<>();
-    private static final GiantMesh NONE = new GiantMesh(new Part[0]);
+    private static final GiantMesh NONE = new GiantMesh(new Part[0], MACHINES);
 
-    private GiantMesh(Part[] p) { parts = p; }
+    private GiantMesh(Part[] p, ResourceLocation t) { parts = p; texture = t; }
 
     public static void clear() { CACHE.clear(); }
 
@@ -68,8 +70,8 @@ public final class GiantMesh {
                 p.px = b.getFloat(); p.py = b.getFloat(); p.pz = b.getFloat(); p.axis = "xyz".charAt(b.get());
                 p.speed = b.getFloat(); p.bob = b.getFloat(); p.pulse = b.getFloat();
             }
-            @SuppressWarnings("unchecked") java.util.List<float[]>[][] lists = new java.util.List[groups][4];
-            for (var l : lists) for (int k = 0; k < 4; k++) l[k] = new java.util.ArrayList<>();
+            @SuppressWarnings("unchecked") java.util.List<float[]>[][] lists = new java.util.List[groups][KINDS];
+            for (var l : lists) for (int k = 0; k < KINDS; k++) l[k] = new java.util.ArrayList<>();
             for (int i = 0; i < n; i++) {
                 int g = b.get() & 0xFF, fl = b.get(); float a = (b.get() & 0xFF) / 255f;
                 float[] q = new float[Q + 1];
@@ -83,9 +85,9 @@ public final class GiantMesh {
                 float ux = q[V * 2] - q[0], uy = q[V * 2 + 1] - q[1], uz = q[V * 2 + 2] - q[2], wx = q[V * 3] - q[V], wy = q[V * 3 + 1] - q[V + 1], wz = q[V * 3 + 2] - q[V + 2];
                 float cx = uy * wz - uz * wy, cy = uz * wx - ux * wz, cz = ux * wy - uy * wx;
                 q[Q] = (float) Math.sqrt(cx * cx + cy * cy + cz * cz) / 2;
-                lists[g][fl & 3].add(q);
+                lists[g][fl & 7].add(q);
             }
-            for (int g = 0; g < groups; g++) for (int k = 0; k < 4; k++) {
+            for (int g = 0; g < groups; g++) for (int k = 0; k < KINDS; k++) {
                 var l = lists[g][k];
                 if (l.isEmpty()) continue;
                 l.sort((x, y) -> Float.compare(y[Q], x[Q]));
@@ -93,7 +95,7 @@ public final class GiantMesh {
                 for (int i = 0; i < l.size(); i++) { System.arraycopy(l.get(i), 0, f, i * Q, Q); ar[i] = l.get(i)[Q]; }
                 ps[g].quads[k] = f; ps[g].area[k] = ar;
             }
-            return new GiantMesh(ps);
+            return new GiantMesh(ps, id.startsWith("armure") ? SUITS : MACHINES);
         } catch (Exception ex) {
             RebirthMod.LOGGER.error("Maillage de machine illisible ({}) : {}", id, ex.toString());
             return NONE;
@@ -115,7 +117,7 @@ public final class GiantMesh {
             for (Part p : parts) {
                 float[] f = p.quads[pass];
                 if (f == null) continue;
-                if (vc == null) vc = buffers.getBuffer(pass < 2 ? RenderType.entityCutout(TEXTURE) : RenderType.entityTranslucent(TEXTURE));
+                if (vc == null) vc = buffers.getBuffer(pass < 2 ? RenderType.entityCutout(texture) : RenderType.entityTranslucent(texture));
                 boolean moved = p.speed != 0 || p.bob != 0 || p.pulse != 0;
                 if (moved) {
                     pose.pushPose();
@@ -126,9 +128,22 @@ public final class GiantMesh {
                 }
                 boolean glow = (pass & 1) != 0;
                 float k = glow ? 0.22f + 0.78f * on : 1f;
-                draw(vc, pose.last(), f, count(p.area[pass], min), glow && on > 0.05f ? LightTexture.FULL_BRIGHT : light, k);
+                draw(vc, pose.last(), f, count(p.area[pass], min), glow && on > 0.05f ? LightTexture.FULL_BRIGHT : light, k, -1);
                 if (moved) pose.popPose();
             }
+        }
+    }
+
+    public int groups() { return parts.length; }
+
+    /** Dessine un seul groupe, sans animation (pièce de combinaison portée par un membre). tint : couleur des liserés, 0xRRGGBB. */
+    public void part(PoseStack.Pose pose, MultiBufferSource buffers, int light, int group, int tint) {
+        if (group >= parts.length) return;
+        for (int k = 0; k < KINDS; k++) {
+            float[] f = parts[group].quads[k];
+            if (f == null) continue;
+            boolean glow = (k & 1) != 0;
+            draw(buffers.getBuffer((k & 2) == 0 ? RenderType.entityCutout(texture) : RenderType.entityTranslucent(texture)), pose, f, parts[group].area[k].length, glow ? LightTexture.FULL_BRIGHT : light, 1f, k >= 4 ? tint : -1);
         }
     }
 
@@ -139,7 +154,8 @@ public final class GiantMesh {
         return lo;
     }
 
-    private static void draw(VertexConsumer vc, PoseStack.Pose p, float[] f, int n, int light, float k) {
+    private static void draw(VertexConsumer vc, PoseStack.Pose p, float[] f, int n, int light, float k, int tint) {
+        float kr = k * (tint >> 16 & 255) / 255f, kg = k * (tint >> 8 & 255) / 255f, kb = k * (tint & 255) / 255f;
         Matrix4f m = p.pose();
         org.joml.Matrix3f nm = p.normal();
         float m00 = m.m00(), m01 = m.m01(), m02 = m.m02(), m10 = m.m10(), m11 = m.m11(), m12 = m.m12(), m20 = m.m20(), m21 = m.m21(), m22 = m.m22(), m30 = m.m30(), m31 = m.m31(), m32 = m.m32();
@@ -151,7 +167,7 @@ public final class GiantMesh {
             for (int v = 0; v < 4; v++) {
                 int q = o + v * V;
                 float x = f[q], y = f[q + 1], z = f[q + 2];
-                int col = (int) (f[q + 8] * 255) << 24 | (int) (f[q + 5] * k * 255) << 16 | (int) (f[q + 6] * k * 255) << 8 | (int) (f[q + 7] * k * 255);
+                int col = (int) (f[q + 8] * 255) << 24 | (int) (f[q + 5] * kr * 255) << 16 | (int) (f[q + 6] * kg * 255) << 8 | (int) (f[q + 7] * kb * 255);
                 vc.addVertex(m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31, m02 * x + m12 * y + m22 * z + m32,
                         col, f[q + 3], f[q + 4], OverlayTexture.NO_OVERLAY, light, nx, ny, nz);
             }

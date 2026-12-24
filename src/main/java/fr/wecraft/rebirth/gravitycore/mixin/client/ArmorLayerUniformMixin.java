@@ -18,5 +18,7 @@ public abstract class ArmorLayerUniformMixin {
             at = @At("HEAD"), cancellable = true)
     private void rebirth$uniform(PoseStack pose, MultiBufferSource buf, int light, LivingEntity e, float a, float b, float c, float d, float f, float g, CallbackInfo ci) {
         if (e instanceof Player p && fr.wecraft.rebirth.client.uniform.ClientUniforms.active(p.getUUID())) ci.cancel();
+        else if (!e.isInvisible() && ((net.minecraft.client.renderer.entity.layers.RenderLayer<?, ?>) (Object) this).getParentModel() instanceof net.minecraft.client.model.HumanoidModel<?> m)
+            fr.wecraft.rebirth.client.uniform.SuitGear.renderWorn(pose, buf, light, m, e);   // combinaisons portées sans uniforme : textures d'armure vides, pièces en relief
     }
 }

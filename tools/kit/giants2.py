@@ -165,7 +165,7 @@ def fuel_cell():
     m.box((-9, 26.2, -9), (9, 26.9, 0), "led_amber", glow=True); m.cbox((-10.6, 26.6, -10.4), (10.6, 30, 1.4), "char_p", 1, 1); plate(m, 0, 33.6, 1.8, "n_cell", 26); m.box((-10, 30, -1), (-8.6, 33, 1), "iron"); m.box((8.6, 30, -1), (10, 33, 1), "iron")
     # sphères d'hydrogène et d'oxygène
     for q, c, t in ((-1, "orange", "t_h2"), (1, "cyan", "t_o2")):
-        with m.at(q * 14.5, 38.6, -13.6): m.ball(0, 0, 0, 8.6, "white", 16, 10); m.lathe([(8.9, -1.1), (8.9, 1.1)], c, 16); m.radial(4, lambda i: m.c(0, -8, 7.2, 1.4, 9, 1.4, "steel")); m.cyl(0, 8.8, 0, 1.8, 1.6, "steel", n=8); m.face(((-2.6, 2.2, 8.65), (2.6, 2.2, 8.65), (2.6, 5.4, 7.4), (-2.6, 5.4, 7.4)), t, stretch=True)
+        with m.at(q * 14.5, 38.6, -13.6): m.ball(0, 0, 0, 8.6, "white", 16, 10); m.lathe([(8.9, -1.1), (8.9, 1.1)], c, 16); m.radial(4, lambda i: m.c(0, -8, 7.2, 1.4, 9, 1.4, "steel")); m.cyl(0, 8.8, 0, 1.8, 1.6, "steel", n=8); m.face(((-2.5, 1.2, 8.7), (2.5, 1.2, 8.7), (2.5, 3.9, 8.7), (-2.5, 3.9, 8.7)), t, stretch=True)
         m.lathe_at = 0; m.cbox((q * 14.5 - 8, 4, -22), (q * 14.5 + 8, 28.6, -14), "char_p", 1.6, 1); m.pipe([(q * 14.5, 47.6, -13.6), (q * 14.5, 47.6, -5), (q * 19.6, 42, -2), (q * 19.6, 15, -2), (q * 15.4, 15, -2)], 1.1, c, 2.6, 8); m.cyl(q * 19.6, 28, -2, 2.2, 3, "iron", n=8); m.c(q * 19.6, 28, .8, 3.6, .8, .8, "red")
     # onduleur et pupitre en façade
     m.cbox((-21, 4, 3.4), (-16, 17, 7), "white_p", .8, .6); m.box((-20, 8, 7), (-17, 15, 7.1), "ribs_d", faces=("south",)); m.cbox((16, 4, 3.4), (21, 17, 7), "white_p", .8, .6); m.face(((16.8, 9, 7.1), (20.2, 9, 7.1), (20.2, 12.4, 7.1), (16.8, 12.4, 7.1)), "dial", stretch=True); m.led(17.4, 14.6, 7.1, "green"); m.led(19.4, 14.6, 7.1, "amber")
@@ -241,8 +241,8 @@ def industrial_electrolyzer():
         for x in (-14.6, 0, 14.6): m.cyl(x, 45.6, z, 3, 2.4, c, "x", 12)
         m.cyl(-22.6, 45.6, z, 3.4, 1.8, "iron", "x", 12, cap="port"); m.cyl(22.6, 45.6, z, 3.4, 1.8, "iron", "x", 12, cap="port")
         for q in (-1, 1): m.cbox((q * 21.6 - 1.2, 4.6, z - 1.4), (q * 21.6 + 1.2, 43, z + 1.4), "white", .5)
-    with m.at(-7.3, 49.6, -17.5): m.lathe([(5.4, 0), (5.4, 9)], "orange", 14); m.dome(0, 9, 0, 5.4, "steel", n=14, steps=3, squash=.7, cap="flange"); m.face(((-2.6, 2.6, 5.6), (2.6, 2.6, 5.6), (2.6, 6, 5.6), (-2.6, 6, 5.6)), "t_h2", stretch=True)
-    with m.at(7.3, 49.6, -17.5): m.lathe([(5.4, 0), (5.4, 9)], "cyan", 14); m.dome(0, 9, 0, 5.4, "steel", n=14, steps=3, squash=.7, cap="flange"); m.face(((-2.6, 2.6, 5.6), (2.6, 2.6, 5.6), (2.6, 6, 5.6), (-2.6, 6, 5.6)), "t_o2", stretch=True)
+    with m.at(-7.3, 49.6, -17.5): m.lathe([(5.4, 0), (5.4, 9)], "orange", 14); m.dome(0, 9, 0, 5.4, "steel", n=14, steps=3, squash=.7, cap="flange"); m.face(((-2.2, 2.6, 5.5), (2.2, 2.6, 5.5), (2.2, 5.6, 5.5), (-2.2, 5.6, 5.5)), "t_h2", stretch=True)
+    with m.at(7.3, 49.6, -17.5): m.lathe([(5.4, 0), (5.4, 9)], "cyan", 14); m.dome(0, 9, 0, 5.4, "steel", n=14, steps=3, squash=.7, cap="flange"); m.face(((-2.2, 2.6, 5.5), (2.2, 2.6, 5.5), (2.2, 5.6, 5.5), (-2.2, 5.6, 5.5)), "t_o2", stretch=True)
     m.cbox((-15, 47.4, -25), (15, 49.6, -10), "char_p", 1.4); m.pipe([(-7.3, 48, -11), (-7.3, 45.6, -9)], 1.2, "steel", 1, 8); m.hose([(7.3, 48, -24), (7.3, 50, -29), (3, 48, -29)], 1.2, "hose_s")
     plate(m, -5, 47.6, -3.2, "n_elec", 30); m.box((10.4, 43.6, -3.4), (21, 51, -3.3), "dark", faces=("south",), front={"south": "s_elec"}, glow=True); m.cbox((9.6, 42.8, -5.6), (21.8, 51.8, -3.42), "dark", .8, axis="z")
     m.pipe([(-20, 6, 4.6), (0, 6, 4.6), (20, 6, 4.6)], 1.3, "blue", 2, 8); [m.cyl(x, 6, 4.6, 2, 2.4, "iron", "x", 8) for x in (-14.6, 0, 14.6)]; m.c(7.3, 8.8, 4.6, 3.4, .8, .8, "red"); m.cyl(7.3, 7.6, 4.6, .6, 2, "steel", n=6)
@@ -288,7 +288,7 @@ def ammonia_cracker():
         with m.at(q * 14.6, 17, -8, rz=q * 13):
             m.lathe([(5.6 * math.cos(v), -11 + 3.6 * math.sin(v)) for v in (-1.45, -1, -.5, 0)], "steel", 14); m.lathe([(5.6, -11), (5.6, 11)], "white", 14); m.lathe([(5.6 * math.cos(v), 11 + 4 * math.sin(v)) for v in (0, .5, 1, 1.4)], c, 14, (None, "flange"))
             for y in (-8, 7): m.lathe([(6, y), (6, y + 1.8)], c, 14)
-            m.face(((-2.6, -1.5, 5.8), (2.6, -1.5, 5.8), (2.6, 2.1, 5.8), (-2.6, 2.1, 5.8)), t, stretch=True); m.cbox((-2, 3.6, 5), (2, 5.4, 6.6), "char", .4, axis="z"); m.led(-.9, 4.5, 6.8, "green"); m.led(.9, 4.5, 6.8, "amber")
+            m.face(((-2.2, -1.3, 5.7), (2.2, -1.3, 5.7), (2.2, 1.7, 5.7), (-2.2, 1.7, 5.7)), t, stretch=True); m.cbox((-2, 3.6, 5), (2, 5.4, 6.6), "char", .4, axis="z"); m.led(-.9, 4.5, 6.8, "green"); m.led(.9, 4.5, 6.8, "amber")
         m.cbox((q * 15 - 5, 4.2, -13), (q * 15 + 5, 7, -3), "iron", 1.2, .8); m.hose([(q * 11.2, 31, -8), (q * 12.6, 38, -8), (q * 8, 42.4, -8), (q * 3.2, 38.4, -8)], 1.8, "hose_s" if q > 0 else "hose_y", 1.1)
         m.pipe([(q * 23, 8, -8), (q * 18, 8, -8)], 1.8, "steel", 1, 10); m.cyl(q * 23.2, 8, -8, 3, 1.4, "iron", "x", 12, cap="port")
         m.pipe([(q * 13, 6, -1), (q * 13, 6, 3), (q * 6, 6, 3)], 1.1, "copper", 2, 8)
@@ -347,4 +347,39 @@ def waste_compactor():
     # vitre blindée et pupitre
     m.box((-16.4, 7, 2.6), (16.4, 34, 2.8), "glass", faces=("south", "north"), alpha=.16); [m.cbox((x - .8, 6, 2), (x + .8, 35, 3.6), "steel", .3) for x in (-16.6, 16.6)]; m.cbox((-17, 5.4, 2), (17, 7, 4), "steel", .3)
     m.cbox((-9, 3, 3.6), (9, 9.6, 7.2), "char", 1, 1); m.box((-7.6, 4.4, 7.2), (.6, 8.4, 7.3), "dark", faces=("south",), front={"south": "keys"}); m.cyl(4.6, 6.4, 7.2, 1.9, .9, "red", "z", 10); m.cyl(4.6, 6.4, 6.9, 2.6, .5, "amber", "z", 10); m.face(((-6, 24, -19.9), (6, 24, -19.9), (6, 28, -19.9), (-6, 28, -19.9)), "t_danger", stretch=True)
+    return m
+
+# ================================================================ drone et balise de détresse (petits maillages, même moteur)
+label("n_sos", "SOS", "red", "#ffffff", 14); label("n_dr", "M-04", "char", "#ffc45c", 13)
+@reg
+def drone():
+    """Quadrirotor de livraison : coque blanche en marches, bras de cuivre, nacelle caméra, pince à colis. Face vers +z."""
+    m = Model("drone"); B = m.box
+    B((-3.8, 4.4, -6.6), (3.8, 8, 6), "white_p"); B((-3, 8, -5), (3, 9.6, 4), "white"); B((-2.2, 9.6, -3.6), (2.2, 10.4, 2), "char"); B((-4.2, 5.4, -5.6), (4.2, 6.6, 5), "char"); [B((min(q * 4.2, q * 4.35), 5.7, -4.6), (max(q * 4.2, q * 4.35), 6.3, 3.6), "led_cyan", glow=True) for q in (-1, 1)]
+    B((-3, 3.4, -5), (3, 4.4, 4.4), "iron"); B((-3.4, 8.6, -3), (3.4, 9.2, 2.4), "orange"); B((-2.6, 5, -8), (2.6, 7.6, -6.6), "ribs_d"); [B((q * 2.3 - .7, 5.8, -8.2), (q * 2.3 + .7, 6.6, -8), "led_red", glow=True) for q in (-1, 1)]
+    with m.at(0, 7, 6.02): m.face(((-2, -1, 0), (2, -1, 0), (2, .6, 0), (-2, .6, 0)), "n_dr", stretch=True)
+    # nacelle
+    B((-1, 3.4, 5.4), (1, 5, 7.4), "iron"); B((-2, 1.8, 6.2), (2, 4.8, 9), "char"); B((-1.3, 2.4, 9), (1.3, 4.4, 9.7), "steel"); B((-.8, 2.8, 9.7), (.8, 4, 9.9), "led_cyan", glow=True); [B((min(q * 2, q * 2.6), 2.2, 6.8), (max(q * 2, q * 2.6), 4.4, 8.4), "orange") for q in (-1, 1)]
+    [B((q * 2.9 - .8, 6.7, 6), (q * 2.9 + .8, 7.6, 6.4), "led_white", glow=True) for q in (-1, 1)]
+    # bras, moteurs, rotors
+    for i, (q, w) in enumerate(((-1, -1), (-1, 1), (1, -1), (1, 1))):
+        x, z = q * 9.6, w * 8.4; s0 = (q * 3.4, 6.2, w * 3.6); m.sweep([s0, (q * 6.6, 6.8, w * 6), (x, 7, z)], .8, "copper", 4); m.cyl(x, 7, z, 1.7, 3.4, "char", n=8); m.cyl(x, 8.9, z, 1.2, .6, "steel", n=8); B((x - .6, 4.8, z - .6), (x + .6, 5.3, z + .6), "led_green" if w > 0 else "led_red", glow=True)
+        m.torus(x, 8.4, z, 4.7, .42, "iron", n=8); [m.sweep([(x + math.cos(t) * 1.2, 8.2, z + math.sin(t) * 1.2), (x + math.cos(t) * 4.6, 8.3, z + math.sin(t) * 4.6)], .3, "iron", 4) for t in (math.pi / 4, 3 * math.pi / 4, 5 * math.pi / 4, 7 * math.pi / 4)]
+        with m.group(f"r{i}", (x, 9.4, z), "y", 1 if i in (0, 3) else -1): [m.c(x + d * 2.2, 9.4 + d * .05, z + d * .2, 3.8, .3, 1.1, "white" if d > 0 else "orange") for d in (-1, 1)]; m.c(x, 9.4, z, 1.1, .8, 1.1, "amber")
+    # patins et pince
+    for q in (-1, 1): [m.sweep([(q * 2.8, 4, z), (q * 4.4, .9, z)], .45, "steel", 4) for z in (-3.6, 3)]; B((q * 4.4 - .5, .2, -5.6), (q * 4.4 + .5, 1.1, 5), "rubber"); B((q * 1.9 - .4, 1.6, -1.4), (q * 1.9 + .4, 3.6, 1.4), "amber")
+    B((-.35, 10.4, -3), (.35, 12.8, -2.4), "char"); B((-.5, 12.8, -3.2), (.5, 13.5, -2.2), "led_red", glow=True); m.cyl(1.2, 10.9, .4, .9, .9, "white", n=8); return m
+@reg
+def distress_beacon():
+    """Balise de détresse : trépied, fût orange, parabole et feu tournant."""
+    m = Model("distress_beacon"); B = m.box; m.radial(3, lambda i: (m.sweep([(0, 5, 1.2), (0, .8, 3.9)], .6, "steel", 4), B((-1, 0, 3), (1, .8, 4.8), "rubber")), .5)
+    m.cyl(0, 3.4, 0, 2, 3, "char", n=8); B((-3.2, 4.8, -3.2), (3.2, 6, 3.2), "iron"); B((-2.9, 6, -2.9), (2.9, 15.4, 2.9), "orange"); [B((x - .6, 5.8, z - .6), (x + .6, 15.6, z + .6), "char") for x in (-2.8, 2.8) for z in (-2.8, 2.8)]; B((-3.3, 15.4, -3.3), (3.3, 16.8, 3.3), "white")
+    for ry in (0, 180):
+        with m.at(ry=ry): B((-2.2, 10, 2.9), (2.2, 13.6, 3.3), "dark"); m.face(((-1.8, 10.4, 3.34), (1.8, 10.4, 3.34), (1.8, 13.2, 3.34), (-1.8, 13.2, 3.34)), "n_sos", 1, stretch=True); B((-2, 7, 2.9), (2, 8.6, 3.1), "hazard")
+    for ry in (90, -90):
+        with m.at(ry=ry): B((-1.8, 7.4, 2.9), (1.8, 13.4, 3.1), "ribs_d")
+    B((-1, 16.8, -1), (1, 25, 1), "steel"); B((-1.5, 19, -1.5), (1.5, 20.2, 1.5), "amber"); B((-1.7, 24.6, -1.7), (1.7, 25.8, 1.7), "char")
+    with m.group("feu", (0, 28, 0), "y", 2): B((-1.3, 25.8, -1.3), (1.3, 29.6, 1.3), "led_red", glow=True); B((1.3, 26.4, -.9), (1.7, 29, .9), "white")
+    [B((x - .25, 25.8, z - .25), (x + .25, 29.8, z + .25), "iron") for x in (-1.9, 1.9) for z in (-1.9, 1.9)]; B((-2.2, 29.6, -2.2), (2.2, 30.6, 2.2), "char"); B((-.5, 30.6, -.5), (.5, 31.2, .5), "steel")
+    with m.at(0, 21.6, 1.6, rx=62): m.lathe([(.6, 0), (2.4, 1), (3.6, 2.6)], "white", 8); m.lathe([(3.5, 2.6), (2.3, 1.2), (.5, .3)], "pearl", 8); m.cyl(0, 1.8, 0, .3, 3, "steel", n=4); B((-.5, 3, -.5), (.5, 3.8, .5), "led_amber", glow=True)
     return m

@@ -362,8 +362,28 @@ public final class ClientWorldTest {
             for (var it : fr.wecraft.rebirth.registry.ModItems.ITEMS.getEntries()) { String id = it.getId().getPath(); if (i >= 54) break; if (id.matches("(window|pressure_door|ammo|workstation|giant|exterior|airlock_g|door_p|ship_sign|memorial).*") || it.get() instanceof net.minecraft.world.item.BlockItem) continue; box.setItem(i++, new net.minecraft.world.item.ItemStack(it.get())); }
             mc.setScreen(new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(0, mc.player.getInventory(), box), mc.player.getInventory(), net.minecraft.network.chat.Component.literal("Objets")));
         }, 8));
-        for (String id : new String[]{"ar7", "medkit", "hull_cutter", "extinguisher", "id_card"})
+        for (String id : new String[]{"ar7", "p9", "breacher", "horizon", "medkit", "hull_cutter"})
             LATE.add(new Shot("99_hand_" + id, (mc, s) -> { mc.setScreen(null); var it = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(id))); s.execute(() -> s.getPlayerList().getPlayers().get(0).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, it)); }, 14));
+        LATE.add(new Shot("98_suit_eva", (mc, s) -> suitLook(mc, s, "eva", "medecin", "bar", 3, false), 16));
+        LATE.add(new Shot("98_suit_eva_dos", (mc, s) -> suitLook(mc, s, "eva", "medecin", "bar", 3, true), 10));
+        LATE.add(new Shot("98_suit_hazmat", (mc, s) -> suitLook(mc, s, "hazmat", "securite", "chevron", 2, false), 16));
+        LATE.add(new Shot("98_suit_hazmat_dos", (mc, s) -> suitLook(mc, s, "hazmat", "securite", "chevron", 2, true), 10));
+        LATE.add(new Shot("98_suit_sans_uniforme", (mc, s) -> suitLook(mc, s, "eva", null, "none", 0, false), 16));
+    }
+
+    /** Le joueur en combinaison complète, de face ou de dos ; template null : sans uniforme. */
+    private static void suitLook(Minecraft mc, MinecraftServer server, String suit, String template, String kind, int n, boolean back) {
+        mc.setScreen(null); mc.options.hideGui = true;
+        fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync(template == null ? "{}" : "{\"" + mc.player.getUUID() + "\":{\"t\":\"" + template + "\",\"k\":\"" + kind + "\",\"n\":" + n + ",\"c\":\"#e8c04a\",\"nm\":\"\"}}"));
+        mc.options.setCameraType(back ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        server.execute(() -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+            String[] ids = suit.equals("eva") ? new String[]{"eva_helmet", "eva_suit", "eva_leggings", "eva_boots"} : new String[]{"hazmat_hood", "hazmat_suit", "hazmat_leggings", "hazmat_boots"};
+            var slots = new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+            for (int i = 0; i < 4; i++) p.setItemSlot(slots[i], new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(ids[i]))));
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(suit.equals("eva") ? "ar7" : "extinguisher"))));
+            p.getAbilities().flying = false; p.onUpdateAbilities(); p.teleportTo(server.overworld(), 1406, 116, 1400 + 6 * 60 + 7, back ? 150f : 20f, 6f);
+        });
     }
 
     /** Salle d'exposition n° k : les blocs demandés alignés contre un mur, façade vers le joueur. */
