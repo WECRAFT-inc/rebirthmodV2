@@ -431,8 +431,8 @@ public final class ChipApps {
     }
 
     private static String post(ServerPlayer p, String id, String x, String photo, String song, int ratio) {
-        String net = network(p);
-        if (net != null) return net;
+        String down = network(p);
+        if (down != null) return down;
         x = clean(p, x);
         if (x.isEmpty() && photo == null) return "Publication vide.";
         SocialData d = SocialData.get(p.server);

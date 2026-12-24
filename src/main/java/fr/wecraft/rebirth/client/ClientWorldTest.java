@@ -302,7 +302,7 @@ public final class ClientWorldTest {
 
     /** Suite des captures : une vue toutes les cinq images du jeu, puis arrêt. Ajouter une ligne suffit. */
     private static int late = -1;
-    private record Shot(String name, java.util.function.BiConsumer<Minecraft, MinecraftServer> setup, int wait) {}
+    private record Shot(String name, java.util.function.BiConsumer<Minecraft, MinecraftServer> setup, int hold) {}
     private static final java.util.List<Shot> LATE = new java.util.ArrayList<>();
 
     private static void shots() {
@@ -321,9 +321,9 @@ public final class ClientWorldTest {
         int t = late++;
         for (Shot s : LATE) {
             if (t == 0) { s.setup().accept(mc, server); return; }
-            if (t == s.wait() - 1) { capture(mc, s.name()); return; }
-            if (t < s.wait()) return;
-            t -= s.wait();
+            if (t == s.hold() - 1) { capture(mc, s.name()); return; }
+            if (t < s.hold()) return;
+            t -= s.hold();
         }
         mc.setScreen(null);
         hangWatch(); mc.stop();
