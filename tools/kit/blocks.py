@@ -12,7 +12,7 @@ def reg(name=None, **kw):
 
 def export(m, name, item=True, gui=None, hand=None, view=(24, 212), keep=False):
     """Écrit le .obj (sommets, UV, normales, couleurs d'ombre), le modèle JSON et, au besoin, celui de l'objet."""
-    a = m.a.copy(); V, VT, VN, VC, F = {}, {}, {}, {}, {"kit": [], "kit_glow": [], "kit_glass": []}
+    a = m.a; tn = a[:, 23] < 0; a[tn, 23:35] = np.tile((.247, .663, .706), 4); a = a.copy(); V, VT, VN, VC, F = {}, {}, {}, {}, {"kit": [], "kit_glow": [], "kit_glass": []}
     def ix(d, key): return d.setdefault(key, len(d) + 1)
     for q in a:
         n = q[20:23]; nn = ix(VN, (round(-float(n[0]), 3) + 0., round(float(n[1]), 3) + 0., round(-float(n[2]), 3) + 0.)); f = []
