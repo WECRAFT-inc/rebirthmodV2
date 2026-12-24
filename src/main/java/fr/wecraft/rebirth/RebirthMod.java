@@ -124,6 +124,7 @@ public class RebirthMod {
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.update.ModUpdater.class);
         fr.wecraft.rebirth.compat.RfCompat.init(modBus);
         ZoneGravityLink.init();
+        fr.wecraft.rebirth.staff.Moderation.init();
         SelfTest.init();
 
         container.registerConfig(ModConfig.Type.COMMON, RebirthConfig.SPEC);

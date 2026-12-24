@@ -22,6 +22,9 @@ public class AdminScreen extends MeridianPanel {
 
     void refresh(JsonObject o) { data = o; rebuildWidgets(); }
 
+    /** Droit du grade (données anciennes ou de test sans liste : tout). */
+    private boolean can(String perm) { return !data.has("perms") || data.getAsJsonArray("perms").contains(new com.google.gson.JsonPrimitive(perm)); }
+
     private int max() { return (ph - 104) / ROW; }
 
     @Override
@@ -29,14 +32,20 @@ public class AdminScreen extends MeridianPanel {
         super.init();
         rows.clear();
         int x = px + 14, inner = pw - 28;
-        String[][] tabs = {{"aide", "Demandes d'aide"}, {"equipage", "Équipage"}, {"outils", "Vaisseau et outils"}};
-        int tw = (inner - 8) / 3;
+        List<String[]> on = new ArrayList<>();
+        if (can("tickets")) on.add(new String[]{"aide", "Demandes d'aide"});
+        if (can("joueurs")) on.add(new String[]{"equipage", "Équipage"});
+        if (can("messages") || can("filtre") || can("staff")) on.add(new String[]{"moderation", "Modération"});
+        if (can("outils")) on.add(new String[]{"outils", "Vaisseau et outils"});
+        String[][] tabs = on.toArray(new String[0][]);
+        if (on.stream().noneMatch(t -> t[0].equals(tab)) && !on.isEmpty() && !on.get(0)[0].equals("moderation")) tab = on.get(0)[0];
+        int tw = (inner - 4 * (tabs.length - 1)) / Math.max(1, tabs.length);
         int open = 0;
         for (var t : data.getAsJsonArray("tickets")) if (!t.getAsJsonObject().get("status").getAsString().equals("closed")) open++;
         for (int i = 0; i < tabs.length; i++) {
             String k = tabs[i][0];
-            String l = tabs[i][1] + (k.equals("aide") && open > 0 ? " (" + open + ")" : k.equals("equipage") ? " (" + data.getAsJsonArray("players").size() + ")" : "");
-            button(l, x + i * (tw + 4), py + 30, tw, Style.TAB, () -> { tab = k; scroll = 0; confirmReset = null; rebuildWidgets(); }).selected(k.equals(tab));
+            String l = tabs[i][1] + (k.equals("aide") && open > 0 ? " (" + open + ")" : k.equals("moderation") && data.has("flags") && data.get("flags").getAsInt() > 0 ? " (" + data.get("flags").getAsInt() + ")" : k.equals("equipage") ? " (" + data.getAsJsonArray("players").size() + ")" : "");
+            button(l, x + i * (tw + 4), py + 30, tw, Style.TAB, () -> { if (k.equals("moderation")) { command("moderation"); return; } tab = k; scroll = 0; confirmReset = null; rebuildWidgets(); }).selected(k.equals(tab));
         }
         int y = py + 60, max = max();
         switch (tab) {

@@ -2,7 +2,6 @@ package fr.wecraft.rebirth.work;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -47,18 +46,13 @@ public final class WorkData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider reg) {
-        tag.putString("json", root.toString());
+        fr.wecraft.rebirth.util.JsonNbt.put(tag, root);
         return tag;
     }
 
     static WorkData load(CompoundTag tag, HolderLookup.Provider reg) {
         WorkData d = new WorkData();
-        try {
-            JsonObject o = JsonParser.parseString(tag.getString("json")).getAsJsonObject();
-            JsonObject f = fresh();
-            for (String k : f.keySet()) if (!o.has(k)) o.add(k, f.get(k));
-            d.root = o;
-        } catch (Exception ignored) {}
+        d.root = fr.wecraft.rebirth.util.JsonNbt.get(tag, fresh());
         return d;
     }
 }

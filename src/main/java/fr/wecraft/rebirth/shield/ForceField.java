@@ -45,6 +45,8 @@ public final class ForceField {
         return generators.size();
     }
 
+    /** Auto-test : bouclier maintenu sans générateur. */
+    public static boolean testHold;
     public static boolean up() { return charge > 0.05f; }
     /** Tests : bouclier chargé d'emblée. */
     public static void forceCharge() { charge = 1f; strength = 1f; }
@@ -116,7 +118,7 @@ public final class ForceField {
         ServerLevel space = Navigation.spaceLevel(srv);
         if (space == null) return;
         long now = srv.getTickCount();
-        boolean powered = generators(srv) > 0 && now >= overloadUntil;
+        boolean powered = (testHold || generators(srv) > 0) && now >= overloadUntil;
         // Montée en charge ~6 s, extinction ~1,5 s ; solidité : +4 %/s quand le bouclier tient
         charge = powered ? Math.min(1f, charge + 1f / 80f) : Math.max(0f, charge - 1f / 30f);
         if (powered && charge >= 1f) strength = Math.min(1f, strength + 0.04f / 20f);

@@ -4,51 +4,61 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.JukeboxSong;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/** Lecteur de musique de la puce : les disques du jeu et des mods, entendus par le porteur seulement. */
+/** Musique des publications du fil : les disques du jeu et des mods, joués en boucle pour celui qui regarde. */
 final class ChipMusic {
     private ChipMusic() {}
 
-    static int current = -1;
-    static long startedAt;
-    static boolean loop;
+    static String current = "";
+    private static long startedAt;
     private static SoundInstance playing;
 
-    static List<JukeboxSong> songs() {
+    static JukeboxSong song(String id) {
         Minecraft mc = Minecraft.getInstance();
-        return mc.level == null ? List.of() : mc.level.registryAccess().registryOrThrow(Registries.JUKEBOX_SONG).stream().toList();
+        ResourceLocation l = ResourceLocation.tryParse(id);
+        return mc.level == null || l == null || id.isEmpty() ? null : mc.level.registryAccess().registryOrThrow(Registries.JUKEBOX_SONG).get(l);
     }
 
-    static String title(JukeboxSong s) { return s.description().getString(); }
-    static boolean on() { return playing != null; }
-    static float elapsed() { return on() ? (System.currentTimeMillis() - startedAt) / 1000f : 0; }
+    static List<String> songs() {
+        Minecraft mc = Minecraft.getInstance();
+        List<String> l = new ArrayList<>();
+        if (mc.level != null) for (var k : mc.level.registryAccess().registryOrThrow(Registries.JUKEBOX_SONG).keySet()) l.add(k.toString());
+        l.sort((a, b) -> title(a).compareToIgnoreCase(title(b)));
+        return l;
+    }
 
-    static void play(int i) {
+    static String title(String id) { JukeboxSong s = song(id); return s == null ? "Audio indisponible" : s.description().getString(); }
+    static boolean on() { return playing != null; }
+
+    /** Joue ce morceau ; ne reprend pas du début s'il est déjà en cours. Vide : silence. */
+    static void want(String id) {
+        if (id.equals(current)) return;
         stop();
-        List<JukeboxSong> l = songs();
-        if (l.isEmpty()) return;
-        current = Math.floorMod(i, l.size());
-        playing = new SimpleSoundInstance(l.get(current).soundEvent().value().getLocation(), SoundSource.RECORDS, 0.7f, 1f, RandomSource.create(), false, 0,
-                SoundInstance.Attenuation.NONE, 0, 0, 0, true);
-        Minecraft.getInstance().getSoundManager().play(playing);
+        JukeboxSong s = song(id);
+        if (s == null) return;
+        current = id;
         startedAt = System.currentTimeMillis();
+        playing = new SimpleSoundInstance(s.soundEvent().value().getLocation(), SoundSource.RECORDS, 0.6f, 1f, RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+        Minecraft.getInstance().getSoundManager().play(playing);
     }
 
     static void stop() {
         if (playing != null) Minecraft.getInstance().getSoundManager().stop(playing);
         playing = null;
+        current = "";
     }
 
-    /** Morceau fini : le suivant, ou le même en boucle. */
     static void tick() {
         if (playing == null) return;
-        List<JukeboxSong> l = songs();
-        if (l.isEmpty() || current < 0 || current >= l.size()) { stop(); return; }
-        if (elapsed() > l.get(current).lengthInSeconds() + 1) play(loop ? current : current + 1);
+        JukeboxSong s = song(current);
+        if (s == null) { stop(); return; }
+        if ((System.currentTimeMillis() - startedAt) / 1000f > s.lengthInSeconds() + 1) { String c = current; stop(); want(c); }
     }
 }

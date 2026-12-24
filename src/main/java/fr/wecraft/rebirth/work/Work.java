@@ -474,6 +474,13 @@ public final class Work {
 
     /* ----- caisse (appli Banque de la puce) */
 
+    /** Groupes dont le joueur est membre : {id, nom}. */
+    public static List<String[]> groupsOf(ServerPlayer p) {
+        List<String[]> l = new ArrayList<>();
+        for (Map.Entry<String, JsonElement> e : WorkData.get(p.server).groups().entrySet()) if (rankOf(e.getValue().getAsJsonObject(), p.getUUID()) != null) l.add(new String[]{e.getKey(), s(e.getValue().getAsJsonObject(), "name")});
+        return l;
+    }
+
     public static String groupName(MinecraftServer srv, String id) { JsonObject g = group(srv, id); return g == null ? null : s(g, "name"); }
 
     public static String rankIn(ServerPlayer p, String id) { JsonObject g = group(p.server, id); return g == null ? null : rankOf(g, p.getUUID()); }
@@ -532,20 +539,23 @@ public final class Work {
         return null;
     }
 
-    static String say(ServerPlayer p, String id, String text) {
+    public static String say(ServerPlayer p, String id, String text) {
         JsonObject g = group(p.server, id);
         if (g == null) return "Groupe introuvable.";
         if (rankOf(g, p.getUUID()) == null) return "Vous n'êtes pas membre.";
         text = text.trim();
         if (text.isEmpty()) return null;
         if (text.length() > 200) text = text.substring(0, 200);
-        post(p.server, g, Identity.rpName(p.server, p.getUUID()), text);
+        post(p.server, g, p, Identity.rpName(p.server, p.getUUID()), text);
         WorkData.get(p.server).setDirty();
         return null;
     }
 
     /** Message dans la discussion du groupe (from null : message système), envoyé aux membres connectés. */
-    static void post(MinecraftServer srv, JsonObject g, String from, String text) {
+    static void post(MinecraftServer srv, JsonObject g, String from, String text) { post(srv, g, null, from, text); }
+
+    static void post(MinecraftServer srv, JsonObject g, ServerPlayer who, String from, String text) {
+        for (Map.Entry<String, JsonElement> e : WorkData.get(srv).groups().entrySet()) if (e.getValue() == g) { fr.wecraft.rebirth.chip.ChipApps.workLine(srv, e.getKey(), who, from, text); break; }
         JsonArray chat = g.getAsJsonArray("chat");
         JsonObject m = new JsonObject();
         m.addProperty("n", from == null ? "" : from); m.addProperty("x", text); m.addProperty("t", System.currentTimeMillis());

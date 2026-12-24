@@ -219,6 +219,7 @@ public final class ChipService {
             contacts.add(x);
         }
         o.add("contacts", contacts);
+        o.add("tk", Identity.ticketsOf(p));
         JsonArray calls = new JsonArray(), board = new JsonArray();
         for (Call c : CALLS.values()) {
             if ("ended".equals(c.state)) continue;
@@ -258,6 +259,7 @@ public final class ChipService {
         MinecraftServer s = p.server;
         PS st = ps(p);
         String op = ChipData.str(a, "op", ""), id = pid(p);
+        if (id == null && op.equals("photo.get") && fr.wecraft.rebirth.staff.Staff.can(p, "messages")) { ChipApps.onAction(p, null, op, a, null); return; }   // panneau de modération, sans puce
         if (id == null && !op.equals("gps.stop")) { note(p, "Aucune puce valide sur vous."); return; }
         if (id != null && ChipApps.onAction(p, id, op, a, null)) { st.last = ""; return; }
         switch (op) {
@@ -318,6 +320,7 @@ public final class ChipService {
                 if (t.length() > 200) t = t.substring(0, 200);
                 t = fr.wecraft.rebirth.damage.SystemFaults.garble(t, p.getRandom());
                 c.log.add(Identity.shipName(p) + " : " + t);
+                fr.wecraft.rebirth.staff.Moderation.check(p, "appel", "", "", t);
                 UUID ear = fr.wecraft.rebirth.damage.SystemFaults.crosstalk(p.getUUID());
                 ServerPlayer eav = ear == null ? null : s.getPlayerList().getPlayer(ear);
                 if (eav != null) eav.displayClientMessage(Component.literal("[interférence] " + Identity.shipName(p) + " : " + t).withStyle(ChatFormatting.DARK_GRAY), false);

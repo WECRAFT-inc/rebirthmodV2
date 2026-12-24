@@ -23,13 +23,13 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Applis de la puce côté serveur : messages privés, fil (publications et photos), banque et store. Les données d'une
+ * Applis de la puce côté serveur : messages privés et de groupe, fil (publications, commentaires, suivis), banque et store. Les données d'une
  * appli ne partent qu'aux joueurs qui l'ont ouverte, et seulement quand elles changent.
  */
 public final class ChipApps {
     private ChipApps() {}
 
-    static final int CONV = 100, FEED = 120, TEXT = 240, JPEG = 30_000;
+    static final int CONV = 1000, SHOWN = 120, FEED = 200, COMMENTS = 80, MEMBERS = 24, TEXT = 240, JPEG = 30_000;
 
     private static final class Open { String app = "", with = "", last = ""; long shot; }
     private static final Map<UUID, Open> OPEN = new HashMap<>();
@@ -40,7 +40,90 @@ public final class ChipApps {
     static void forget(UUID u) { OPEN.remove(u); DND.remove(u); }
     private static Open open(ServerPlayer p) { return OPEN.computeIfAbsent(p.getUUID(), k -> new Open()); }
 
-    static String key(String a, String b) { return a.compareTo(b) < 0 ? a + "|" + b : b + "|" + a; }
+    static String key(String a, String b) { return b.startsWith("#") ? b : a.compareTo(b) < 0 ? a + "|" + b : b + "|" + a; }
+
+    /* ============================================================ groupes de discussion */
+
+    /** Nom d'une conversation de groupe (Messages ou groupe de travail), null si elle n'existe plus. */
+    @javax.annotation.Nullable
+    public static String groupName(MinecraftServer s, SocialData d, String k) {
+        if (k.startsWith("#W")) return fr.wecraft.rebirth.work.Work.groupName(s, k.substring(2));
+        JsonObject g = ChipData.obj(d.groups(), k);
+        return g == null ? null : str(g, "n");
+    }
+
+    private static boolean member(ServerPlayer p, String id, String k) {
+        if (k.startsWith("#W")) return fr.wecraft.rebirth.work.Work.rankIn(p, k.substring(2)) != null;
+        return ChipData.arr(ChipData.obj(SocialData.get(p.server).groups(), k), "m").contains(new com.google.gson.JsonPrimitive(id));
+    }
+
+    /** Conversations du joueur : contacts puis groupes, clé vers nom affiché. */
+    private static Map<String, String> talks(ServerPlayer p, String id) {
+        Map<String, String> m = new java.util.LinkedHashMap<>(Identity.knownContacts(p));
+        m.remove(id);
+        SocialData d = SocialData.get(p.server);
+        for (String k : d.groups().keySet()) if (member(p, id, k)) m.put(k, str(d.groups().getAsJsonObject(k), "n"));
+        for (String[] g : fr.wecraft.rebirth.work.Work.groupsOf(p)) m.put("#W" + g[0], g[1]);
+        return m;
+    }
+
+    private static JsonObject line(SocialData d, String k, String f, String n, String x) {
+        JsonObject m = new JsonObject();
+        m.addProperty("i", d.nextId("m")); m.addProperty("f", f); m.addProperty("n", n); m.addProperty("x", x); m.addProperty("t", System.currentTimeMillis());
+        if (!d.conv().has(k)) d.conv().add(k, new JsonArray());
+        JsonArray l = d.conv().getAsJsonArray(k);
+        l.add(m);
+        while (l.size() > CONV) { d.dropPhoto(str(l.get(0).getAsJsonObject(), "p")); l.remove(0); }
+        d.setDirty();
+        return m;
+    }
+
+    /** Message d'un groupe de travail (/groupe ou écran Travail), repris dans la conversation de la puce. */
+    public static void workLine(MinecraftServer s, String group, @javax.annotation.Nullable ServerPlayer from, String name, String text) {
+        String id = from == null ? "" : ChipService.pid(from);
+        JsonObject m = line(SocialData.get(s), "#W" + group, id == null ? "" : id, name == null ? "" : name, text);
+        if (from != null) fr.wecraft.rebirth.staff.Moderation.check(from, "groupe " + groupName(s, SocialData.get(s), "#W" + group), "#W" + group, str(m, "i"), text);
+    }
+
+    private static String group(ServerPlayer p, String id, String op, JsonObject a) {
+        SocialData d = SocialData.get(p.server);
+        Map<String, String> known = Identity.knownContacts(p);
+        String k = str(a, "k"), me = Identity.shipName(p);
+        if (op.equals("msg.group")) {
+            String n = clean(p, str(a, "n"));
+            JsonArray m = new JsonArray();
+            m.add(id);
+            for (JsonElement e : ChipData.arr(a, "m")) if (known.containsKey(e.getAsString()) && !e.getAsString().equals(id) && m.size() < MEMBERS) m.add(e.getAsString());
+            if (n.length() < 2 || n.length() > 32) return "Nom du groupe de 2 à 32 caractères.";
+            if (m.size() < 2) return "Choisissez au moins une personne.";
+            k = d.nextId("#G");
+            JsonObject g = new JsonObject();
+            g.addProperty("n", n); g.addProperty("by", id); g.add("m", m);
+            d.groups().add(k, g);
+            line(d, k, "", "", me + " a créé le groupe.");
+            fr.wecraft.rebirth.staff.Moderation.check(p, "nom de groupe", k, "", n);
+            open(p).with = k;
+            return null;
+        }
+        JsonObject g = ChipData.obj(d.groups(), k);
+        if (g == null || !member(p, id, k)) return "Groupe introuvable.";
+        JsonArray m = g.getAsJsonArray("m");
+        if (op.equals("msg.add")) {
+            String to = str(a, "to");
+            if (!known.containsKey(to)) return "Personne inconnue.";
+            if (m.contains(new com.google.gson.JsonPrimitive(to))) return "Cette personne est déjà dans le groupe.";
+            if (m.size() >= MEMBERS) return "Le groupe est complet.";
+            m.add(to);
+            line(d, k, "", "", me + " a ajouté " + known.get(to) + ".");
+        } else {
+            m.remove(new com.google.gson.JsonPrimitive(id));
+            line(d, k, "", "", me + " a quitté le groupe.");
+            if (m.isEmpty()) d.groups().remove(k);   // la conversation reste lisible par la modération
+            open(p).with = "";
+        }
+        d.setDirty();
+        return null;
+    }
 
     private static String str(JsonObject o, String k) { return ChipData.str(o, k, ""); }
 
@@ -51,7 +134,7 @@ public final class ChipApps {
         SocialData d = SocialData.get(p.server);
         JsonObject last = null;
         int unread = 0;
-        for (Map.Entry<String, String> c : Identity.knownContacts(p).entrySet()) {
+        for (Map.Entry<String, String> c : talks(p, id).entrySet()) {
             JsonArray l = ChipData.arr(d.conv(), key(id, c.getKey()));
             if (l.isEmpty()) continue;
             unread += unread(d, id, c.getKey(), l);
@@ -94,7 +177,7 @@ public final class ChipApps {
             case "bank" -> Eco.bank(p, id);
             case "store" -> Eco.store(p, id);
             case "msg" -> messages(p, id, o.with);
-            case "feed" -> feed(p, id);
+            case "feed" -> feed(p, id, o.with);
             default -> null;
         };
         if (d == null) return;
@@ -114,12 +197,13 @@ public final class ChipApps {
         SocialData d = SocialData.get(p.server);
         JsonObject o = new JsonObject();
         JsonArray list = new JsonArray();
-        for (Map.Entry<String, String> c : Identity.knownContacts(p).entrySet()) {
-            if (c.getKey().equals(id)) continue;
+        for (Map.Entry<String, String> c : talks(p, id).entrySet()) {
             JsonArray l = ChipData.arr(d.conv(), key(id, c.getKey()));
             JsonObject x = new JsonObject();
             x.addProperty("id", c.getKey()); x.addProperty("n", c.getValue());
-            x.addProperty("on", ChipService.byPerson(p.server, c.getKey()) != null);
+            boolean grp = c.getKey().startsWith("#");
+            x.addProperty("on", !grp && ChipService.byPerson(p.server, c.getKey()) != null);
+            if (grp) x.addProperty("g", true);
             if (!l.isEmpty()) {
                 JsonObject m = l.get(l.size() - 1).getAsJsonObject();
                 x.addProperty("last", preview(m)); x.addProperty("t", m.get("t").getAsLong());
@@ -129,29 +213,95 @@ public final class ChipApps {
         }
         o.add("list", list);
         o.addProperty("with", with);
-        if (!with.isEmpty() && Identity.knownContacts(p).containsKey(with)) {
-            JsonArray l = ChipData.arr(d.conv(), key(id, with));
-            o.add("conv", l);
+        if (!with.isEmpty() && talks(p, id).containsKey(with)) {
+            JsonArray l = ChipData.arr(d.conv(), key(id, with)), out = new JsonArray();
+            for (int i = Math.max(0, l.size() - SHOWN); i < l.size(); i++) out.add(l.get(i));
+            o.add("conv", out);
+            if (with.startsWith("#")) {
+                Map<String, String> known = Identity.knownContacts(p);
+                JsonArray who = new JsonArray();
+                for (JsonElement e : ChipData.arr(ChipData.obj(d.groups(), with), "m")) who.add(e.getAsString().equals(id) ? "Vous" : known.getOrDefault(e.getAsString(), Identity.rpName(p.server, UUID.fromString(e.getAsString()))));
+                o.add("who", who);
+            }
             if (unread(d, id, with, l) > 0) { d.read(id).addProperty(with, System.currentTimeMillis()); d.setDirty(); }
         }
         return o;
     }
 
-    private static JsonObject feed(ServerPlayer p, String id) {
+    /** Fil : {@code with} est la publication dont on lit les commentaires. */
+    private static JsonObject feed(ServerPlayer p, String id, String with) {
         JsonObject o = new JsonObject();
         JsonArray out = new JsonArray();
-        JsonArray f = SocialData.get(p.server).feed();
-        for (int i = f.size() - 1; i >= 0 && out.size() < 60; i--) {
-            JsonObject x = f.get(i).getAsJsonObject().deepCopy();
-            JsonArray likes = ChipData.arr(x, "likes");
-            boolean mine = false;
-            for (JsonElement e : likes) if (e.getAsString().equals(id)) mine = true;
-            x.addProperty("nl", likes.size()); x.addProperty("liked", mine); x.addProperty("own", str(x, "by").equals(id) || p.hasPermissions(2));
-            x.remove("likes"); x.remove("by");
+        SocialData d = SocialData.get(p.server);
+        JsonArray f = d.feed();
+        boolean mod = fr.wecraft.rebirth.staff.Staff.can(p, "messages");
+        JsonObject follow = d.root.getAsJsonObject("follow").has(id) ? d.follow(id) : new JsonObject(), saved = d.root.getAsJsonObject("saved").has(id) ? d.saved(id) : new JsonObject();
+        int recent = 0;
+        for (int i = f.size() - 1; i >= 0; i--) {
+            JsonObject src = f.get(i).getAsJsonObject();
+            String by = str(src, "by"), pid = str(src, "id");
+            // les 60 dernières, et plus loin seulement ce qu'on suit ou qu'on a enregistré
+            if (recent++ >= 60 && !follow.has(by) && !saved.has(pid)) continue;
+            JsonObject x = src.deepCopy();
+            JsonArray likes = ChipData.arr(x, "likes"), com = ChipData.arr(x, "c");
+            x.addProperty("nl", likes.size()); x.addProperty("liked", likes.contains(new com.google.gson.JsonPrimitive(id)));
+            x.addProperty("nc", com.size()); x.addProperty("own", by.equals(id) || mod); x.addProperty("me", by.equals(id));
+            x.addProperty("fol", follow.has(by)); x.addProperty("sav", saved.has(pid));
+            x.remove("likes"); x.remove("by"); x.remove("c");
+            if (pid.equals(with)) {
+                JsonArray cs = new JsonArray();
+                for (JsonElement e : com) {
+                    JsonObject c = e.getAsJsonObject().deepCopy();
+                    c.addProperty("own", str(c, "by").equals(id) || by.equals(id) || mod);
+                    c.remove("by");
+                    cs.add(c);
+                }
+                o.add("com", cs); o.addProperty("comOf", with);
+            }
             out.add(x);
         }
         o.add("posts", out);
+        JsonArray fl = new JsonArray();
+        for (String k : follow.keySet()) { JsonObject x = new JsonObject(); x.addProperty("n", follow.get(k).getAsString()); fl.add(x); }
+        o.add("follow", fl);
         return o;
+    }
+
+    private static int at(SocialData d, String post) {
+        for (int i = 0; i < d.feed().size(); i++) if (str(d.feed().get(i).getAsJsonObject(), "id").equals(post)) return i;
+        return -1;
+    }
+
+    /** Suppression par la modération : « M12 » (publication) ou « M12/C3 » (commentaire). */
+    public static void deletePost(MinecraftServer s, String ref) {
+        SocialData d = SocialData.get(s);
+        String[] r = ref.split("/");
+        int i = at(d, r[0]);
+        if (i < 0) return;
+        JsonObject x = d.feed().get(i).getAsJsonObject();
+        if (r.length == 1) { d.dropPhoto(str(x, "p")); d.feed().remove(i); }
+        else { JsonArray c = ChipData.arr(x, "c"); for (int k = 0; k < c.size(); k++) if (str(c.get(k).getAsJsonObject(), "id").equals(r[1])) { c.remove(k); break; } }
+        d.setDirty();
+    }
+
+    private static String comment(ServerPlayer p, String id, String post, String x) {
+        String net = network(p);
+        if (net != null) return net;
+        SocialData d = SocialData.get(p.server);
+        int i = at(d, post);
+        if (i < 0) return "Cette publication n'existe plus.";
+        x = clean(p, x);
+        if (x.isEmpty()) return "Commentaire vide.";
+        JsonObject o = d.feed().get(i).getAsJsonObject(), c = new JsonObject();
+        if (!o.has("c")) o.add("c", new JsonArray());
+        c.addProperty("id", d.nextId("C")); c.addProperty("by", id); c.addProperty("n", Identity.shipName(p)); c.addProperty("x", x); c.addProperty("t", System.currentTimeMillis());
+        o.getAsJsonArray("c").add(c);
+        while (o.getAsJsonArray("c").size() > COMMENTS) o.getAsJsonArray("c").remove(0);
+        d.setDirty();
+        ServerPlayer q = str(o, "by").equals(id) ? null : ChipService.byPerson(p.server, str(o, "by"));
+        if (q != null && !dnd(q)) q.displayClientMessage(Component.literal(Identity.shipName(p) + " a commenté votre publication : " + x).withStyle(ChatFormatting.AQUA), true);
+        fr.wecraft.rebirth.staff.Moderation.check(p, "commentaire", "feed", post + "/" + str(c, "id"), x);
+        return null;
     }
 
     /* ============================================================ actions */
@@ -169,28 +319,35 @@ public final class ChipApps {
             }
             case "dnd" -> { if (ChipData.bool(a, "on")) DND.add(p.getUUID()); else DND.remove(p.getUUID()); return true; }
             case "msg.send" -> { err = send(p, id, str(a, "to"), str(a, "x"), photo); if (err == null && photo != null) done = "Photo envoyée."; }
-            case "feed.post" -> { err = post(p, id, str(a, "x"), photo); if (err == null) done = "Publié sur le fil."; }
-            case "feed.like", "feed.del" -> {
+            case "feed.post" -> { err = post(p, id, str(a, "x"), photo, str(a, "s"), a.has("r") ? a.get("r").getAsInt() : 178); if (err == null) done = "Publié sur le fil."; }
+            case "msg.group", "msg.add", "msg.leave" -> { err = group(p, id, op, a); if (err == null && op.equals("msg.group")) done = "Groupe créé."; }
+            case "feed.com" -> err = comment(p, id, str(a, "id"), str(a, "x"));
+            case "feed.like", "feed.del", "feed.save", "feed.follow", "feed.comdel" -> {
                 SocialData d = SocialData.get(s);
-                for (int i = 0; i < d.feed().size(); i++) {
-                    JsonObject x = d.feed().get(i).getAsJsonObject();
-                    if (!str(x, "id").equals(str(a, "id"))) continue;
-                    if (op.equals("feed.del")) {
-                        if (!str(x, "by").equals(id) && !p.hasPermissions(2)) { err = "Cette publication n'est pas la vôtre."; break; }
-                        d.photos.remove(str(x, "p"));
-                        d.feed().remove(i);
-                    } else {
-                        JsonArray l = x.getAsJsonArray("likes");
-                        com.google.gson.JsonPrimitive me = new com.google.gson.JsonPrimitive(id);
-                        if (l.contains(me)) l.remove(me); else l.add(me);
+                int i = at(d, str(a, "id"));
+                if (i < 0) break;
+                JsonObject x = d.feed().get(i).getAsJsonObject();
+                boolean mine = str(x, "by").equals(id), mod = fr.wecraft.rebirth.staff.Staff.can(p, "messages");
+                com.google.gson.JsonPrimitive me = new com.google.gson.JsonPrimitive(id);
+                switch (op) {
+                    case "feed.del" -> { if (mine || mod) deletePost(s, str(a, "id")); else err = "Cette publication n'est pas la vôtre."; }
+                    case "feed.comdel" -> {
+                        for (JsonElement e : ChipData.arr(x, "c")) if (str(e.getAsJsonObject(), "id").equals(str(a, "c")) && (mine || mod || str(e.getAsJsonObject(), "by").equals(id))) { deletePost(s, str(a, "id") + "/" + str(a, "c")); break; }
                     }
-                    d.setDirty();
-                    break;
+                    case "feed.save" -> { JsonObject v = d.saved(id); if (v.has(str(a, "id"))) v.remove(str(a, "id")); else v.addProperty(str(a, "id"), System.currentTimeMillis()); }
+                    case "feed.follow" -> { JsonObject v = d.follow(id); if (mine) break; if (v.has(str(x, "by"))) v.remove(str(x, "by")); else v.addProperty(str(x, "by"), str(x, "n")); }
+                    default -> { JsonArray l = x.getAsJsonArray("likes"); if (l.contains(me)) l.remove(me); else l.add(me); }
                 }
+                d.setDirty();
+            }
+            case "feed.unfollow" -> {
+                JsonObject v = SocialData.get(s).follow(id);
+                for (String k : new java.util.ArrayList<>(v.keySet())) if (v.get(k).getAsString().equals(str(a, "n"))) v.remove(k);
+                SocialData.get(s).setDirty();
             }
             case "photo.get" -> {
                 SocialData.Photo ph = SocialData.get(s).photos.get(str(a, "id"));
-                boolean ok = ph != null && (ph.scope().equals("feed") || ph.scope().contains(id));
+                boolean ok = ph != null && (ph.scope().equals("feed") || ph.scope().startsWith("#") && id != null && member(p, id, ph.scope()) || id != null && ph.scope().contains(id) || fr.wecraft.rebirth.staff.Staff.can(p, "messages"));
                 PacketDistributor.sendToPlayer(p, new ChipPayloads.Photo(str(a, "id"), ok ? ph.jpeg() : new byte[0]));
                 return true;
             }
@@ -220,7 +377,7 @@ public final class ChipApps {
         try { a = JsonParser.parseString(up.json()).getAsJsonObject(); } catch (Exception e) { return; }
         String op = str(a, "op"), scope;
         if (op.equals("feed.post")) scope = "feed";
-        else if (op.equals("msg.send") && Identity.knownContacts(p).containsKey(str(a, "to"))) scope = key(id, str(a, "to"));
+        else if (op.equals("msg.send") && talks(p, id).containsKey(str(a, "to"))) scope = key(id, str(a, "to"));
         else return;
         String net = network(p);
         if (net != null) { toast(p, net, false); return; }
@@ -239,30 +396,32 @@ public final class ChipApps {
     private static String send(ServerPlayer p, String id, String to, String x, String photo) {
         String net = network(p);
         if (net != null) return net;
-        if (to.equals(id) || !Identity.knownContacts(p).containsKey(to)) return "Destinataire inconnu.";
+        if (to.equals(id) || !talks(p, id).containsKey(to)) return "Destinataire inconnu.";
         x = clean(p, x);
         if (x.isEmpty() && photo == null) return "Message vide.";
         SocialData d = SocialData.get(p.server);
-        String k = key(id, to);
-        if (!d.conv().has(k)) d.conv().add(k, new JsonArray());
-        JsonArray l = d.conv().getAsJsonArray(k);
-        JsonObject m = new JsonObject();
-        m.addProperty("f", id); m.addProperty("x", x); m.addProperty("t", System.currentTimeMillis());
+        String k = key(id, to), me = Identity.shipName(p);
+        if (to.startsWith("#W") && photo == null) return fr.wecraft.rebirth.work.Work.say(p, to.substring(2), x);
+        JsonObject m = line(d, k, id, me, x);
         if (photo != null) m.addProperty("p", photo);
-        l.add(m);
-        while (l.size() > CONV) l.remove(0);
-        d.setDirty();
-        ServerPlayer q = ChipService.byPerson(p.server, to);
-        if (q != null) {
-            Open o = OPEN.get(q.getUUID());
-            if (o != null && o.app.equals("msg") && o.with.equals(id)) push(q, to);
-            else if (!dnd(q)) {
-                String n = Identity.knownContacts(q).getOrDefault(id, "Numéro inconnu");
-                q.displayClientMessage(Component.literal(n + " : " + preview(m)).withStyle(ChatFormatting.AQUA), true);
-                q.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.5f, 1.8f);
-            }
+        if (!to.startsWith("#")) { ServerPlayer q = ChipService.byPerson(p.server, to); if (q != null) ring(q, id, Identity.knownContacts(q).getOrDefault(id, "Numéro inconnu"), m); }
+        else if (to.startsWith("#G")) for (JsonElement e : ChipData.arr(ChipData.obj(d.groups(), to), "m")) {
+            ServerPlayer q = e.getAsString().equals(id) ? null : ChipService.byPerson(p.server, e.getAsString());
+            if (q != null) ring(q, to, groupName(p.server, d, to) + " · " + Identity.knownContacts(q).getOrDefault(id, me), m);
         }
+        fr.wecraft.rebirth.staff.Moderation.check(p, to.startsWith("#") ? "groupe " + groupName(p.server, d, to) : "message privé", k, str(m, "i"), x);
         return null;
+    }
+
+    /** Message reçu : rafraîchit la conversation si elle est ouverte, sinon bannière et carillon. */
+    private static void ring(ServerPlayer q, String conv, String from, JsonObject m) {
+        Open o = OPEN.get(q.getUUID());
+        String id = ChipService.pid(q);
+        if (o != null && o.app.equals("msg") && o.with.equals(conv)) push(q, id);
+        else if (!dnd(q)) {
+            q.displayClientMessage(Component.literal(from + " : " + preview(m)).withStyle(ChatFormatting.AQUA), true);
+            q.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.5f, 1.8f);
+        }
     }
 
     private static String clean(ServerPlayer p, String x) {
@@ -271,7 +430,7 @@ public final class ChipApps {
         return SystemFaults.garble(x, p.getRandom());
     }
 
-    private static String post(ServerPlayer p, String id, String x, String photo) {
+    private static String post(ServerPlayer p, String id, String x, String photo, String song, int ratio) {
         String net = network(p);
         if (net != null) return net;
         x = clean(p, x);
@@ -282,9 +441,12 @@ public final class ChipApps {
         String job = ChipData.str(ChipData.person(id), "job", "");
         m.addProperty("job", job); m.addProperty("dept", ChatTags.dept(job));
         m.addProperty("x", x); m.addProperty("t", System.currentTimeMillis());
-        if (photo != null) m.addProperty("p", photo);
-        m.add("likes", new JsonArray());
+        if (photo != null) { m.addProperty("p", photo); m.addProperty("r", Math.max(50, Math.min(200, ratio))); }
+        net.minecraft.resources.ResourceLocation sl = net.minecraft.resources.ResourceLocation.tryParse(song);
+        if (!song.isEmpty() && sl != null && p.server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.JUKEBOX_SONG).containsKey(sl)) m.addProperty("s", song);
+        m.add("likes", new JsonArray()); m.add("c", new JsonArray());
         d.feed().add(m);
+        fr.wecraft.rebirth.staff.Moderation.check(p, "publication", "feed", str(m, "id"), x);
         while (d.feed().size() > FEED) { d.photos.remove(str(d.feed().get(0).getAsJsonObject(), "p")); d.feed().remove(0); }
         d.setDirty();
         return null;

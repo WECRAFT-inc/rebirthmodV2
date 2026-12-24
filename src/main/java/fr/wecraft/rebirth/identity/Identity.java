@@ -399,6 +399,7 @@ public final class Identity {
         if (e.isCanceled()) return;
         ServerPlayer from = e.getPlayer();
         e.setCanceled(true);
+        fr.wecraft.rebirth.staff.Moderation.check(from, "chat", "", "", e.getRawText());
         net.minecraft.network.chat.MutableComponent tags = ChatTags.prefix(from);
         for (ServerPlayer to : from.server.getPlayerList().getPlayers()) {
             String n = shown(from.server, to, from);
@@ -451,11 +452,11 @@ public final class Identity {
         d.setDirty();
         int staff = 0;
         for (ServerPlayer s : p.server.getPlayerList().getPlayers()) {
-            if (!s.hasPermissions(2)) continue;
+            if (!fr.wecraft.rebirth.staff.Staff.can(s, "tickets")) continue;
             staff++;
             MutableComponent m = msg("Aide #" + t.id + " · " + label(t.type) + " · " + (anon ? "anonyme" : t.mc + " (" + t.rp + ")") + " : " + text + " ", ChatFormatting.LIGHT_PURPLE);
             m.append(Component.literal("[Prendre en charge]").withStyle(st -> st.withColor(ChatFormatting.GREEN).withUnderlined(true)
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rebirth aide prendre " + t.id))));
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/moderation ticket " + t.id))));
             s.sendSystemMessage(m);
             if ("urgence".equals(t.type)) s.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value(), net.minecraft.sounds.SoundSource.MASTER, 1f, 0.7f);
         }
@@ -470,7 +471,7 @@ public final class Identity {
         return switch (type) { case "role" -> "Rôle"; case "bug" -> "Bug"; case "urgence" -> "Urgence"; default -> "Question"; };
     }
 
-    static String ticketAct(ServerPlayer staff, int id, String op) {
+    public static String ticketAct(ServerPlayer staff, int id, String op) {
         IdentityData d = IdentityData.get(staff.server);
         IdentityData.Ticket t = d.ticket(id);
         if (t == null) return "Demande #" + id + " introuvable.";
@@ -499,6 +500,20 @@ public final class Identity {
     }
 
     /* ============================================================ menus */
+
+    /** Demandes du joueur au staff, les plus récentes d'abord (appli Canaux de la puce). */
+    public static JsonArray ticketsOf(ServerPlayer p) {
+        JsonArray out = new JsonArray();
+        List<IdentityData.Ticket> l = IdentityData.get(p.server).tickets;
+        for (int i = l.size() - 1; i >= 0 && out.size() < 8; i--) {
+            IdentityData.Ticket t = l.get(i);
+            if (!t.from.equals(p.getUUID())) continue;
+            JsonObject o = new JsonObject();
+            o.addProperty("id", t.id); o.addProperty("ty", label(t.type)); o.addProperty("st", t.status); o.addProperty("x", t.msg.length() > 80 ? t.msg.substring(0, 80) : t.msg);
+            out.add(o);
+        }
+        return out;
+    }
 
     static JsonObject menuData(ServerPlayer p) {
         JsonObject o = new JsonObject();
@@ -561,9 +576,11 @@ public final class Identity {
             j.addProperty("by", t.claimedBy); j.addProperty("ago", (System.currentTimeMillis() - t.created) / 60000);
             tickets.add(j);
         }
-        o.add("tickets", tickets);
+        o.add("tickets", fr.wecraft.rebirth.staff.Staff.can(staff, "tickets") ? tickets : new JsonArray());
+        o.add("perms", fr.wecraft.rebirth.staff.Staff.perms(staff));
+        o.addProperty("flags", fr.wecraft.rebirth.staff.Moderation.open(server));
         JsonArray players = new JsonArray();
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+        if (fr.wecraft.rebirth.staff.Staff.can(staff, "joueurs")) for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             JsonObject j = new JsonObject();
             Chip c = worn(p);
             j.addProperty("uuid", p.getUUID().toString()); j.addProperty("mc", p.getGameProfile().getName());
@@ -586,7 +603,8 @@ public final class Identity {
         try { a = JsonParser.parseString(json).getAsJsonObject(); } catch (Exception e) { return; }
         String op = str(a, "a");
         if (op.startsWith("work") || op.startsWith("grp.")) { fr.wecraft.rebirth.work.Work.onAction(p, a); return; }
-        boolean staff = p.hasPermissions(2);
+        boolean staff = fr.wecraft.rebirth.staff.Staff.is(p), tickets = fr.wecraft.rebirth.staff.Staff.can(p, "tickets"), crew = fr.wecraft.rebirth.staff.Staff.can(p, "joueurs");
+        if (op.startsWith("mod.")) { fr.wecraft.rebirth.staff.Moderation.onAction(p, a); return; }
         String err = null;
         switch (op) {
             case "menu" -> { PacketDistributor.sendToPlayer(p, new IdPayloads.Panel("menu", menuData(p).toString())); return; }
@@ -656,9 +674,10 @@ public final class Identity {
                 }
             }
             case "help" -> err = help(p, str(a, "type"), str(a, "msg"), a.has("anon") && a.get("anon").getAsBoolean());
-            case "ticket" -> { if (staff) err = ticketAct(p, a.get("id").getAsInt(), str(a, "op")); }
+            case "ticket" -> { if (tickets) err = ticketAct(p, a.get("id").getAsInt(), str(a, "op")); }
             case "player" -> {
-                if (!staff) break;
+                if (!crew) break;
+                if (str(a, "op").equals("reset") && !fr.wecraft.rebirth.staff.Staff.can(p, "reset")) { err = "Votre grade ne permet pas de réinitialiser un joueur."; break; }
                 ServerPlayer t = p.server.getPlayerList().getPlayer(UUID.fromString(str(a, "uuid")));
                 if (t == null) { err = "Joueur hors ligne."; break; }
                 switch (str(a, "op")) {
@@ -672,7 +691,7 @@ public final class Identity {
                 }
             }
             case "seeall" -> {
-                if (!staff) break;
+                if (!crew) break;
                 IdentityData d = IdentityData.get(p.server);
                 if (!d.seeAll.add(p.getUUID())) d.seeAll.remove(p.getUUID());
                 d.setDirty();

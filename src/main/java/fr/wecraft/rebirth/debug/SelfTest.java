@@ -194,6 +194,8 @@ public final class SelfTest {
                 checkJobs();
                 String eco = fr.wecraft.rebirth.eco.Eco.selfTest(event.getServer());
                 if (eco == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK economie"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL economie : {}", eco);
+                String mod = fr.wecraft.rebirth.staff.Moderation.selfTest();
+                if (mod == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK moderation"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL moderation {}", mod);
                 String soc = fr.wecraft.rebirth.chip.ChipApps.selfTest(event.getServer());
                 if (soc == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK puce_applis"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL puce_applis : {}", soc);
                 screenTest = new ScreenSelfTest(event.getServer().overworld());

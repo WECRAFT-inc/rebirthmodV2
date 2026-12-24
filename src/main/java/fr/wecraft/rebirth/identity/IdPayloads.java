@@ -21,7 +21,7 @@ public final class IdPayloads {
     public record Panel(String kind, String json) implements CustomPacketPayload {
         public static final Type<Panel> TYPE = new Type<>(RebirthMod.id("id_panel"));
         public static final StreamCodec<ByteBuf, Panel> CODEC = StreamCodec.composite(
-                ByteBufCodecs.stringUtf8(32), Panel::kind, ByteBufCodecs.stringUtf8(262144), Panel::json, Panel::new);
+                ByteBufCodecs.stringUtf8(32), Panel::kind, ByteBufCodecs.stringUtf8(900_000), Panel::json, Panel::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 

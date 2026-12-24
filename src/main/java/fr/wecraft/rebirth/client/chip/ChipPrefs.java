@@ -9,7 +9,6 @@ import net.neoforged.fml.loading.FMLPaths;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Set;
 
 /** Réglages personnels de la puce, gardés sur l'ordinateur du joueur : accent, fond, widgets, ne pas déranger. */
@@ -20,12 +19,14 @@ final class ChipPrefs {
     static final String[] WALL_NAMES = {"Verre", "Nébuleuse", "Aurore", "Braise", "Abysse"};
     /** Couleurs haut et bas de chaque fond (translucides). */
     static final int[][] WALLS = {{0xC00D1820, 0xD0070D12}, {0xC0241A3E, 0xC80A0E22}, {0xC00E3036, 0xC80A1420}, {0xC03A1C18, 0xC8120A10}, {0xC00A2440, 0xC8050A16}};
-    static final String[] WIDGETS = {"clock", "bank", "msg", "gps", "alert", "feed", "music"};
-    static final String[] WIDGET_NAMES = {"Horloge et quart", "Solde", "Messages", "GPS", "Alertes", "Fil", "Musique"};
+    static final String[] WIDGETS = {"clock", "bank", "msg", "gps", "alert", "feed"};
+    static final String[] WIDGET_NAMES = {"Horloge et quart", "Solde", "Messages", "GPS", "Alertes", "Fil"};
 
     static int accent, wall;
     static boolean dnd;
-    static final Set<String> hidden = new LinkedHashSet<>(List.of("music"));
+    /** Musique des publications du fil coupée. */
+    static boolean mute;
+    static final Set<String> hidden = new LinkedHashSet<>();
     private static boolean loaded;
 
     private static Path file() { return FMLPaths.CONFIGDIR.get().resolve("rebirth-puce.json"); }
@@ -38,6 +39,7 @@ final class ChipPrefs {
             accent = Math.floorMod(o.get("accent").getAsInt(), ACCENTS.length);
             wall = Math.floorMod(o.get("wall").getAsInt(), WALLS.length);
             dnd = o.get("dnd").getAsBoolean();
+            mute = o.has("mute") && o.get("mute").getAsBoolean();
             hidden.clear();
             for (JsonElement e : o.getAsJsonArray("hidden")) hidden.add(e.getAsString());
         } catch (Exception ignored) {}
@@ -47,7 +49,7 @@ final class ChipPrefs {
     static void save() {
         ChipUi.accent(ACCENTS[accent]);
         JsonObject o = new JsonObject();
-        o.addProperty("accent", accent); o.addProperty("wall", wall); o.addProperty("dnd", dnd);
+        o.addProperty("accent", accent); o.addProperty("wall", wall); o.addProperty("dnd", dnd); o.addProperty("mute", mute);
         JsonArray h = new JsonArray();
         hidden.forEach(h::add);
         o.add("hidden", h);

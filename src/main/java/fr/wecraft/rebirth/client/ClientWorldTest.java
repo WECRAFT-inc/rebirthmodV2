@@ -59,6 +59,7 @@ public final class ClientWorldTest {
         ticks++;
         MinecraftServer server = mc.getSingleplayerServer();
         if (server == null) return;
+        if (late >= 0) { late(mc, server); return; }
         switch (ticks) {
             case 1 -> RebirthVisuals.forceForTest(0); // captures comparables : effets visuels testés à part (tick 458)
             case 40 -> server.execute(() -> buildRoom(server));
@@ -164,7 +165,7 @@ public final class ClientWorldTest {
                 // vitre teintée devant le trou de ver : on doit le voir au travers
                 server.execute(() -> {
                     var sp = server.getPlayerList().getPlayers().get(0);
-                    var w = fr.wecraft.rebirth.window.WindowItem.place(sp.serverLevel(), sp.blockPosition().offset(-1, 1, 4), fr.wecraft.rebirth.window.WindowKind.HEX_3,
+                    var w = fr.wecraft.rebirth.window.WindowItem.place(sp.serverLevel(), sp.blockPosition().offset(1, 0, 4), fr.wecraft.rebirth.window.WindowKind.HEX_3,
                             net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.UP);
                     if (w != null) w.setTint(0x3AB3DA);
                 });
@@ -210,15 +211,17 @@ public final class ClientWorldTest {
                 server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 910.5, 119, 695.5, 135.0F, 18.0F));
             }
             case 588 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.SURVIVAL));
-            case 587 -> server.execute(() -> { var f = server.getPlayerList().getPlayers().get(0).getFoodData(); f.setFoodLevel(15); f.setSaturation(9f); });
+            case 575 -> server.execute(() -> { var f = server.getPlayerList().getPlayers().get(0).getFoodData(); f.setFoodLevel(15); f.setSaturation(9f); });
             case 589 -> fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = new Object[]{0.3f, "batterie", 0.8f, "nuit"};
             case 591 -> { capture(mc, "17c_hollows"); fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = null; }
             case 592 -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
             case 597 -> capture(mc, "21_inventory");
             case 599 -> mc.setScreen(null);
-            case 600 -> server.execute(fr.wecraft.rebirth.shield.ForceField::forceCharge);
+            case 600 -> { fr.wecraft.rebirth.shield.ForceField.testHold = true; server.execute(fr.wecraft.rebirth.shield.ForceField::forceCharge); }
             // le bouclier entoure la zone du vaisseau (ici autour de l'origine) : on va le regarder de l'extérieur
-            case 612 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 0.5, 140, -70.5, 0f, 25f));
+            case 612 -> server.execute(() -> { var z = fr.wecraft.rebirth.shield.ForceField.shape(server); var sp = server.getPlayerList().getPlayers().get(0); sp.teleportTo(server.overworld(), z.c().x - z.r().z * 1.1, z.c().y + z.r().z * 0.55, z.c().z - z.r().z * 0.9, -48f, 22f); });
+            case 637 -> server.execute(() -> { var z = fr.wecraft.rebirth.shield.ForceField.shape(server); server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), z.c().x, z.c().y + 2, z.c().z - z.r().z * 0.3, 0f, -12f); });
+            case 641 -> { capture(mc, "22b_shield_inside"); fr.wecraft.rebirth.shield.ForceField.testHold = false; }
             case 642 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 910.5, 119, 695.5, 135.0F, 18.0F));
             case 633 -> RebirthMod.LOGGER.info("REBIRTH_STATE shield up={} {}", ShieldRenderer.up(), ShieldRenderer.debug());
             case 636 -> capture(mc, "22_shield");
@@ -267,7 +270,6 @@ public final class ClientWorldTest {
             case 922 -> chipShot(mc, "FEED"); case 925 -> capture(mc, "44_chip_feed");
             case 926 -> chipShot(mc, "SETTINGS"); case 929 -> capture(mc, "45_chip_settings");
             case 930 -> chipShot(mc, "CALC"); case 933 -> capture(mc, "46_chip_calc");
-            case 934 -> chipShot(mc, "MUSIC"); case 937 -> capture(mc, "47_chip_music");
             case 938 -> chipShot(mc, "CHANNELS"); case 941 -> capture(mc, "48_chip_channels");
             case 942 -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.threeRows(1, mc.player.getInventory(), new net.minecraft.world.SimpleContainer(27)), mc.player.getInventory(), net.minecraft.network.chat.Component.literal("Caisse de soute")));
             case 945 -> capture(mc, "49_chest");
@@ -289,13 +291,73 @@ public final class ClientWorldTest {
                 fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(4); mc.setScreen(null);
             }
             case 996 -> { capture(mc, "56_overlay"); fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(5); }
-            case 998 -> { mc.setScreen(null); if (!net.neoforged.fml.ModList.get().isLoaded("iris")) { hangWatch(); mc.stop(); } }
+            case 998 -> { mc.setScreen(null); if (!net.neoforged.fml.ModList.get().isLoaded("iris")) late = 0; }
             case 1001 -> capture(mc, "19_airlock_late");
             case 1003 -> server.execute(() -> buildLightScene(server));
             case 1100 -> capture(mc, "20_rt_scene");
             case 1110 -> { hangWatch(); mc.stop(); }
             default -> {}
         }
+    }
+
+    /** Suite des captures : une vue toutes les cinq images du jeu, puis arrêt. Ajouter une ligne suffit. */
+    private static int late = -1;
+    private record Shot(String name, java.util.function.BiConsumer<Minecraft, MinecraftServer> setup, int wait) {}
+    private static final java.util.List<Shot> LATE = new java.util.ArrayList<>();
+
+    private static void shots() {
+        LATE.add(new Shot("60_feed", (mc, s) -> chipShot(mc, "FEED"), 5));
+        LATE.add(new Shot("61_compose", (mc, s) -> { chipShot(mc, "FEED"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testCompose(); }, 14));
+        LATE.add(new Shot("62_group", (mc, s) -> chipShot(mc, "GROUP"), 5));
+        LATE.add(new Shot("63_ticket", (mc, s) -> { chipShot(mc, "CHANNELS"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testTicket(); }, 5));
+        LATE.add(new Shot("64_mod_flags", (mc, s) -> mod(mc, "flags"), 5));
+        LATE.add(new Shot("65_mod_convs", (mc, s) -> mod(mc, "convs"), 5));
+        LATE.add(new Shot("66_mod_words", (mc, s) -> mod(mc, "words"), 5));
+        LATE.add(new Shot("67_mod_staff", (mc, s) -> mod(mc, "staff"), 5));
+    }
+
+    private static void late(Minecraft mc, MinecraftServer server) {
+        if (LATE.isEmpty()) shots();
+        int t = late++;
+        for (Shot s : LATE) {
+            if (t == 0) { s.setup().accept(mc, server); return; }
+            if (t == s.wait() - 1) { capture(mc, s.name()); return; }
+            if (t < s.wait()) return;
+            t -= s.wait();
+        }
+        mc.setScreen(null);
+        hangWatch(); mc.stop();
+    }
+
+    private static com.google.gson.JsonObject json(String s) { return com.google.gson.JsonParser.parseString(s.replace('\'', '"')).getAsJsonObject(); }
+
+    private static void mod(Minecraft mc, String view) {
+        long t = System.currentTimeMillis();
+        String d = "{'view':'" + view + "','open':2,'perms':['messages','tickets','joueurs','reset','filtre','zones','outils','staff'],"
+                + "'flags':[{'id':3,'t':" + (t - 120000) + ",'cat':'hrp','w':'staff','src':'message privé','n':'Tom Varga','mc':'Varga_T','x':'Tu crois que le staff regarde nos messages ?','k':'a|b','i':'m12','done':''},"
+                + "{'id':2,'t':" + (t - 900000) + ",'cat':'insulte','w':'connard','src':'groupe Soute de nuit','n':'Noé Brun','mc':'noebrun','x':'Il m’a encore pris ma place au mess, quel connard.','k':'#G4','i':'m9','done':''},"
+                + "{'id':1,'t':" + (t - 7200000) + ",'cat':'alerte','w':'triche','src':'chat','n':'Lina Okafor','mc':'LinaOk','x':'Pas de triche au jeu de cartes ce soir !','k':'','i':'','done':'Elit722'}],"
+                + "'convs':[{'k':'a|b','n':'Lina Okafor et Tom Varga','c':42,'t':" + t + ",'g':false,'x':'Tu crois que le staff regarde nos messages ?'},{'k':'#G4','n':'Soute de nuit','c':128,'t':" + (t - 900000) + ",'g':true,'x':'Je prends le premier quart.'},{'k':'a|c','n':'Lina Okafor et Noé Brun','c':7,'t':" + (t - 9000000) + ",'g':false,'x':'Photo'}],"
+                + "'k':'#G4','kn':'Soute de nuit','total':128,'conv':[{'i':'m1','f':'','n':'','x':'Victor Mare a créé le groupe.','t':" + (t - 9000000) + "},{'i':'m2','f':'a','n':'Lina Okafor','x':'Je prends le premier quart, Tom fait l’inventaire du pont 4 et on se retrouve au quai avec les deux palettes qui manquent.','t':" + (t - 1900000) + "},{'i':'m9','f':'c','n':'Noé Brun','x':'Il m’a encore pris ma place au mess, quel connard.','t':" + (t - 900000) + "}],"
+                + "'words':{'insulte':['connard','salope','pute','encule','fdp','batard'],'hrp':['hrp','staff','admin','discord'],'alerte':['triche','cheat']},"
+                + "'grades':[{'id':'resp','n':'Responsable','c':14702158,'p':['messages','tickets','joueurs','reset','filtre','zones','outils','staff']},{'id':'admin','n':'Administrateur','c':15905597,'p':['messages','tickets','joueurs','reset','filtre','zones','outils']},{'id':'modo','n':'Modérateur','c':4099824,'p':['messages','tickets','joueurs']},{'id':'aide','n':'Assistant','c':4177783,'p':['tickets']}],"
+                + "'members':{'u1':{'n':'Elit722','g':'resp'},'u2':{'n':'Varga_T','g':'modo'}},'online':[{'u':'u1','n':'Elit722','op':true},{'u':'u9','n':'noebrun','op':false}]}";
+        mc.setScreen(fr.wecraft.rebirth.client.chip.ModerationScreen.forTest(json(d), view, view.equals("convs") ? "#G4" : ""));
+    }
+
+    /** Photo de synthèse pour les captures du fil. */
+    private static void fakePhoto(String id) {
+        try {
+            var b = new java.awt.image.BufferedImage(384, 480, java.awt.image.BufferedImage.TYPE_INT_RGB);
+            var g = b.createGraphics();
+            g.setPaint(new java.awt.GradientPaint(0, 0, new java.awt.Color(0x1B2A4A), 0, 480, new java.awt.Color(0xC9764E))); g.fillRect(0, 0, 384, 480);
+            g.setColor(new java.awt.Color(0xF2D9A0)); g.fillOval(190, 90, 130, 130);
+            g.setColor(new java.awt.Color(0x141A26)); g.fillPolygon(new int[]{0, 120, 210, 384, 384, 0}, new int[]{360, 260, 330, 230, 480, 480}, 6);
+            g.dispose();
+            var o = new java.io.ByteArrayOutputStream();
+            javax.imageio.ImageIO.write(b, "jpg", o);
+            fr.wecraft.rebirth.client.chip.ChipPhotos.onRemote(id, o.toByteArray());
+        } catch (Exception ignored) {}
     }
 
     private static com.google.gson.JsonObject MENU_DEMO() {
@@ -568,10 +630,10 @@ public final class ClientWorldTest {
         long t = System.currentTimeMillis();
         String state = "{'chip':true,'sched':{},'services':{'med':'Médical','sec':'Sécurité','tech':'Technique'},'me':{'id':'me','n':'Victor Mare','job':'Chef de soute','team':'jour','only':'','grp':'Équipage','crew':true,'op':false,'duty':false,'vol':false},"
                 + "'general':[{'from':'Passerelle','text':'Escale prévue dans deux heures, préparez les listes de chargement.'},{'from':'Santé','text':'Dépistage ouvert au pont 3 jusqu’à la relève.'}],"
-                + "'crew':[{'from':'Capitaine','text':'Exercice d’évacuation à la fin du quart. Présence obligatoire.'},{'from':'Soute','text':'Il manque deux palettes de rations.'}],'mob':[],'calls':[],'board':[],"
+                + "'crew':[{'from':'Capitaine','text':'Exercice d’évacuation à la fin du quart. Présence obligatoire.'},{'from':'Soute','text':'Il manque deux palettes de rations.'}],'tk':[{'id':14,'ty':'Bug','st':'claimed','x':'La porte du pont 4 reste ouverte après une alerte.'},{'id':9,'ty':'Question','st':'closed','x':'Comment changer de poste ?'}],'mob':[],'calls':[],'board':[],"
                 + "'contacts':[{'id':'a','n':'Lina Okafor','on':true},{'id':'b','n':'Tom Varga','on':false},{'id':'c','n':'Noé Brun','on':true}],'bal':3480,'sym':'cr','bills':1,'unread':2,"
                 + "'lastMsg':{'n':'Lina Okafor','x':'Les rations sont arrivées.','t':" + (t - 240000) + "},'lastPost':{'n':'Noé Brun','x':'Concert ce soir au mess !','t':" + (t - 3600000) + "}}";
-        String key = null, data = "{}";
+        String key = null, data = "{}", with = "a";
         switch (app) {
             case "MSG" -> { key = "msg"; data = "{'with':'a','list':[{'id':'a','n':'Lina Okafor','on':true,'last':'Les rations sont arrivées.','t':" + (t - 240000) + ",'new':0},{'id':'c','n':'Noé Brun','on':true,'last':'Tu viens ce soir ?','t':" + (t - 5000000) + ",'new':2},{'id':'b','n':'Tom Varga','on':false}],"
                     + "'conv':[{'f':'me','x':'Tu as des nouvelles de la livraison ?','t':" + (t - 900000) + "},{'f':'a','x':'Oui, la navette est au quai depuis dix minutes. Je fais l’inventaire avec Tom et je te dis.','t':" + (t - 700000) + "},{'f':'me','x':'Parfait, merci.','t':" + (t - 600000) + "},{'f':'a','x':'Les rations sont arrivées.','t':" + (t - 240000) + "}]}"; }
@@ -579,12 +641,19 @@ public final class ClientWorldTest {
                     + "'groups':[{'id':'G1','n':'Coopérative de la Soute','sigle':'COOP','color':6481650,'caisse':1200,'out':true}],"
                     + "'log':[{'a':3000,'x':'Ouverture du compte','t':" + (t - 90000000) + "},{'a':-48,'x':'Magasin de bord · 4 × Pain','t':" + (t - 9000000) + "},{'a':600,'x':'Prime de quart','t':" + (t - 4000000) + "},{'a':-72,'x':'Virement à Noé Brun · Billet','t':" + (t - 800000) + "}]}"; }
             case "STORE" -> { key = "store"; data = "{'bal':3480,'sym':'cr','shops':[{'n':'Magasin de bord','items':[{'k':'0:0','item':'minecraft:bread','count':4,'price':12,'left':-1},{'k':'0:1','item':'minecraft:baked_potato','count':4,'price':10,'left':6},{'k':'0:2','item':'minecraft:cooked_chicken','count':2,'price':18,'left':-1},{'k':'0:3','item':'minecraft:honey_bottle','count':1,'price':9,'left':0},{'k':'0:4','item':'minecraft:cookie','count':8,'price':8,'left':-1}]},{'n':'Papeterie et loisirs','items':[]}],'ads':[],'groups':[]}"; }
-            case "FEED" -> { key = "feed"; data = "{'posts':[{'id':'M2','n':'Noé Brun','job':'Musicien de bord','dept':19,'x':'Concert ce soir au mess, à la relève. Venez nombreux, il reste des places au premier rang et la cuisine prépare quelque chose.','t':" + (t - 3600000) + ",'nl':7,'liked':true,'own':false},{'id':'M1','n':'Victor Mare','job':'Chef de soute','dept':7,'x':'Inventaire terminé. Merci à toute l’équipe de nuit.','t':" + (t - 9000000) + ",'nl':3,'liked':false,'own':true}]}"; }
+            case "FEED" -> {
+                fakePhoto("Pdemo");
+                key = "feed"; data = "{'follow':[{'n':'Noé Brun'}],'comOf':'M2','com':[{'id':'C1','n':'Lina Okafor','x':'J’y serai ! Tu joues le morceau de la dernière fois ?','t':" + (t - 1800000) + ",'own':false},{'id':'C2','n':'Victor Mare','x':'Gardez-moi une place.','t':" + (t - 600000) + ",'own':true}],"
+                        + "'posts':[{'id':'M2','n':'Noé Brun','job':'Musicien de bord','dept':19,'x':'Concert ce soir au mess, à la relève. Il reste des places au premier rang.','t':" + (t - 3600000) + ",'nl':7,'nc':2,'p':'Pdemo','r':80,'s':'minecraft:otherside','liked':true,'own':false,'me':false,'fol':true,'sav':true},"
+                        + "{'id':'M1','n':'Victor Mare','job':'Chef de soute','dept':7,'x':'Inventaire terminé. Merci à toute l’équipe de nuit.','t':" + (t - 9000000) + ",'nl':3,'nc':0,'liked':false,'own':true,'me':true,'fol':false,'sav':false}]}";
+            }
+            case "GROUP" -> { app = "MSG"; with = "#G4"; key = "msg"; data = "{'with':'#G4','who':['Vous','Lina Okafor','Noé Brun'],'list':[{'id':'#G4','n':'Soute de nuit','g':true,'on':false,'last':'Je prends le premier quart.','t':" + (t - 240000) + ",'new':0},{'id':'a','n':'Lina Okafor','on':true,'last':'Les rations sont arrivées.','t':" + (t - 5000000) + ",'new':1}],"
+                    + "'conv':[{'f':'','x':'Victor Mare a créé le groupe.','t':" + (t - 900000) + "},{'f':'a','n':'Lina Okafor','x':'Je prends le premier quart.','t':" + (t - 700000) + "},{'f':'c','n':'Noé Brun','x':'Et moi le dernier, je préviens Tom pour les palettes du pont 4.','t':" + (t - 600000) + "},{'f':'me','n':'Victor Mare','x':'Parfait.','t':" + (t - 240000) + "}]}"; }
             default -> {}
         }
         mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
         mc.setScreen(fr.wecraft.rebirth.client.chip.ChipScreen.forTest(fr.wecraft.rebirth.client.chip.ChipScreen.App.valueOf(app),
-                com.google.gson.JsonParser.parseString(state.replace('\'', '"')).getAsJsonObject(), key, com.google.gson.JsonParser.parseString(data.replace('\'', '"')).getAsJsonObject(), "a"));
+                com.google.gson.JsonParser.parseString(state.replace('\'', '"')).getAsJsonObject(), key, com.google.gson.JsonParser.parseString(data.replace('\'', '"')).getAsJsonObject(), with));
     }
 
     /** Données de démonstration de l'écran Travail (rh : vue des RH avec candidatures). */
