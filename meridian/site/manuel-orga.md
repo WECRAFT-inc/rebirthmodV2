@@ -19,10 +19,12 @@ Le réacteur à fusion produit 2,5 MW pour tout le vaisseau ; tout le reste cons
 
 | Machine | Taille | Puissance | Remarques |
 | --- | --- | --- | --- |
-| Réacteur à fusion | 5×5×5 | 2,5 MW | Brûle de l'hydrogène (ports sur les flancs), montée en régime lente |
+| Réacteur à fusion | 7×5×7 | 2,5 MW | Brûle de l'hydrogène (ports sur les flancs), montée en régime lente |
 | Pile à combustible de secours | 3×3×2 | 250 kW | H₂ à gauche, O₂ à droite ; prend le relais après la production principale |
 | Banc de batteries | 3×3×2 | ±400 kW, 720 MJ | Se charge avec le surplus, absorbe les pointes |
 | Convertisseur FE | 1 bloc | 1 FE/t = 50 W | Passerelle avec les mods à énergie FE, dans les deux sens |
+
+> Le réacteur et le générateur de gravité ont grandi avec leur nouveau modèle. Ceux qui sont déjà posés complètent leur emprise tout seuls si la place est libre autour ; sinon, dégagez l'espace.
 
 ### Compteurs
 
@@ -144,7 +146,7 @@ Un seul générateur crée la gravité de toute la coque ; dehors, c'est le vide
 
 ### Gravité
 
-- **Générateur de gravité central** (3×3×3), dans sa propre salle des machines. Il agit sur tous les compartiments du vaisseau, et seulement à l'intérieur de la coque.
+- **Générateur de gravité central** (5×5×5), dans sa propre salle des machines. Il agit sur tous les compartiments du vaisseau, et seulement à l'intérieur de la coque.
 - Consigne 0 à 2 g : boutons dans son état (clic) ou `/gravite <pos> <g>` (à 10 blocs, ou op).
 - Consommation : 50 kW + 250 kW par g (300 kW à 1 g). Il fait partie de la survie ; si le courant manque, la gravité baisse en proportion.
 - Effets : > 1 g faim accrue ; > 1,5 g lenteur ; > 2,5 g faiblesse, minage ralenti ; > 4 g voile gris ; > 6 g perte de connaissance.
@@ -246,6 +248,7 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
 - Sur place, la brume et l'horizon prennent la couleur de l'atmosphère ; les mondes envahis de Rethium sont noyés dans une brume épaisse.
 - On repart en montant tout en haut de la dimension. Resté en arrière après un saut : on ressort dans l'espace profond, récupéré quand le vaisseau revient.
 - **Rethium** : beaucoup de planètes non habitables en ont ; une navette qui n'en sort pas en 15 s explose.
+- **Fiches des planètes** : `/planetes`, table holographique (accroupi + clic droit) ou bouton « Fiche » du poste d'astrogation. Globe, température, gravité, pression, air, équipement à prévoir, et les lignes de la carte cochées « visible » dans la console. Au sol, la jauge de température du HUD affiche celle de la fiche.
 - **Liaison com** : balise posée sur une navette, visible en direct sur la carte stellaire de la console.
 - **Mondes des planètes** : les 13 planètes connues ont chacune leur monde à relief ; les 107 planètes envahies de Rethium mènent à un même vide noyé de brume violette, où l'on arrive en haut (chute ralentie).
 - **Entrée atmosphérique** : une navette qui plonge vers une planète chauffe 3 s avant de basculer ; les gens à bord voient la cinématique (plasma, tremblement, éclair, atmosphère qui s'ouvre).
@@ -277,6 +280,8 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 ### Uniformes, grades et gestes
 
 - La tenue vient de l'ordinateur de bord : le commandement donne un grade, le grade porte un modèle d'uniforme et des insignes (écusson d'unité). L'uniforme se dessine par-dessus l'armure ; seule la ceinture trahit le matériau porté.
+- **Ordinateur de bord (joueur)** : un grade au-dessus du capitaine, pour incarner l'IA du vaisseau. Accréditation affichée « niveau MAX », tous les droits à bord et dans la console ; pas les commandes d'opérateur de Minecraft. Attribué par un admin seulement : poste admin de la console, ou `/rebirth ia ajouter <joueur>` (et `retirer`). `/uniforme` fait défiler l'uniforme de l'ordinateur, le corps holographique (bleu transparent, rayons de lumière, même en combinaison) et la tenue civile.
+- **Diffusion de l'IA** (touche **I**, ou `/ia diffuser`) : l'image du joueur apparaît en haut à gauche chez tous ceux qui sont à bord ou dans l'overworld et refait ses gestes en direct (marche, accroupi, bras, tête) ; sa voix (Simple Voice Chat) les atteint partout, avec un très léger timbre de machine. Touche I encore : fin.
 - **G** : salut militaire. **H** : garde-à-vous (rompu en bougeant). **U** : marche au pas. `/repos` arrête.
 - Le simulateur d'uniformes (onglet voisin de ce manuel) montre le rendu de chaque uniforme sur un skin.
 
@@ -290,6 +295,7 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 ### Vie à bord
 
 - **Rations** lyophilisées : chaude (cuite) nourrit plus et réchauffe, froide rafraîchit. Les plats se préparent sur n'importe quelle table de craft alimentée.
+- **Recettes** : tout ce qui se fabrique a maintenant sa recette (serrures, coffres, fenêtres, bâtons lumineux, passerelle, ordinateurs). Les portes s'agrandissent : une porte et un lingot (ou un bloc de fer au-delà de 3×3) donnent la taille suivante.
 - **Fabrication réglementée** : la console décide qui peut fabriquer quoi (libre, réservé, interdit, recette de remplacement).
 - **Armurerie** : P-9 « Alterra » (9 mm), « Vigile » (.45 ACP), AR-7 « Meridian » (5,56 mm), « Breacher 12 » (calibre 12), LR-338 « Horizon » (.338). À bord, munitions frangibles. Le portique de sécurité sonne sur arme ou boîtier d'intrusion.
 - **Caméras** : image 320×180 avec les vraies textures des blocs (le serveur les demande aux clients connectés et les garde dans le monde ; tant qu'une texture manque, la couleur de carte du bloc la remplace), contours, jusqu'à 20 sur la console ; un boîtier d'intrusion détourne un flux vers sa puce (12 s à côté de la caméra). Caméra portative : flux par code (console ou Mindows › Surveillance).
@@ -297,11 +303,11 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 
 ### Effets visuels et pack de shaders
 
-Le mod installe un pack de shaders **Rebirth** dans `shaderpacks/` : il se choisit dans Iris ou Oculus comme n'importe quel pack (Options › Vidéo › Packs de shaders). Ombres douces et colorées, lampes chaudes, sources lumineuses qui brillent, rayons de lumière, halo, et un éclairage façon raytracing : vrais reflets de la scène sur l'eau, le verre, le métal et les sols polis, ombre des recoins, lumière qui rebondit d'une surface à l'autre ; profils Bas à Ultra ; pas de brouillard (l'espace). Sans Iris, `/effets 1` ou `/effets 2` donne un étalonnage léger (désactivé par défaut).
+Le mod installe un pack de shaders **Rebirth** dans `shaderpacks/` : il se choisit dans Iris ou Oculus comme n'importe quel pack (Options › Vidéo › Packs de shaders). Ombres douces et colorées, lampes chaudes, sources lumineuses qui brillent, rayons de lumière, halo, et un éclairage façon raytracing : vrais reflets de la scène sur l'eau, le verre, le métal et les sols polis, ombre des recoins, lumière qui rebondit d'une surface à l'autre ; profils Bas à Ultra ; pas de brouillard (l'espace) ; « Ambiance des planètes » (options du pack) teinte l'image selon l'air de chaque monde. Sans Iris, `/effets 1` ou `/effets 2` donne un étalonnage léger (désactivé par défaut).
 
 ### Interface
 
-Jauges Rebirth à droite de la barre d'outils (faim, O₂ de combinaison, batterie, lifepack, ergol, souffle, armure), barre d'expérience retirée, barre d'outils toujours visible, messages en widget à gauche du HUD (T : historique et saisie ; / : invite de commande séparé, Maj + Entrée pour le garder ouvert). `/interface` : déplacer jauges et panneau d'environnement, revenir aux jauges classiques, garder les inventaires classiques. Inventaire, établi, coffres et infobulles sont aux couleurs du vaisseau. Dans le vide, les sons deviennent sourds et ne portent plus : on n'entend que ce qu'on touche.
+Jauges Rebirth à droite de la barre d'outils (faim, O₂ de combinaison, batterie, lifepack, ergol, souffle, armure), barre d'expérience retirée, barre d'outils toujours visible, messages en widget à gauche du HUD (T : historique et saisie ; / : invite de commande séparé, Maj + Entrée pour le garder ouvert). `/interface` : déplacer jauges et panneau d'environnement, revenir aux jauges classiques, garder les inventaires classiques. Inventaire, établi, coffres, fours, enclume, table de forge, scie, cartographie, métier à tisser, enchantement, alambic et infobulles sont aux couleurs du vaisseau. Dans le vide, les sons deviennent sourds et ne portent plus : on n'entend que ce qu'on touche.
 
 ### Systèmes de sécurité
 
@@ -336,7 +342,7 @@ Pavés à code, lecteurs biométriques et lecteurs polyvalents verrouillent une 
 
 ### Fiche et carte d'identité
 
-À la première connexion, avant le nom RP : prénom, nom, sexe, âge (18-80), lieu de naissance, taille (150-200 cm) et corpulence (mince, normale, forte). Taille et corpulence changent vraiment la silhouette ; la fiche donne une carte d'identité à montrer.
+À la première connexion, avant le nom RP : prénom, nom, sexe (homme, femme, ou « Autre » avec un mot de 15 caractères au plus), âge (18-80), lieu de naissance, taille (150-200 cm) et corpulence (mince, normale, forte). Taille et corpulence changent vraiment la silhouette ; la fiche donne une carte d'identité à montrer.
 
 ### Volume des alarmes
 
@@ -346,7 +352,7 @@ Chaque joueur règle le volume des alarmes, klaxons et sirènes du bord (50 % pa
 
 - **Chat** : devant chaque message, écusson du service (d'après le métier de la console), écusson d'unité porté, grade (couleur de l'insigne) et métier ; le détail au survol.
 - **Atmosphère** : plus de panneau d'air seul à l'écran ; c'est un widget de la surimpression de la puce (P). Surimpression masquée : un voyant en haut à droite (puce, air dangereux, appel) rappelle la touche.
-- **Sons à travers les cloisons** : voix, machines et portes arrivent assourdis à travers murs, portes fermées et vitres (jusqu'à 4 cloisons).
+- **Sons à travers les cloisons** : voix, machines et portes arrivent assourdis à travers murs, portes fermées et vitres (jusqu'à 4 cloisons). Les voix de Simple Voice Chat suivent la même règle : compréhensibles derrière une cloison, un murmure derrière trois.
 
 ### Survie centrale et électricité (refonte du 21/12)
 
@@ -397,7 +403,8 @@ Tout ce qu'il faut pour repartir d'un monde neuf, rangé dans `rebirth-sauvegard
 
 - **config.dat** : toutes les données Rebirth du monde (pièces nommées et leurs blocs, compartiments, sections, ponts, calage du vaisseau, enveloppe, réserves de survie, réseau électrique et priorités, portes et lecteurs connus, pièces éjectables, avaries, navigation, écrans, diffusion, gravité, éclairage, règles de fabrication…), les réglages de chaque bloc Rebirth du vaisseau (portes, lecteurs, bouches, panneaux, machines, citernes…) et les entités Rebirth (corps…).
 - **joueurs.dat** : chaque joueur tel quel (inventaire, coffre de l'Ender, position, santé localisée, équipement Rebirth, menottes portées et usure déjà faite, identité, fiche, écusson, uniforme, SAFELINE…), plus les identités connues, les comptes des ordinateurs, l'argent, les messages et le fil, les colis en attente, le staff et ses grades.
-- **Monde neuf** : supprimez `world/`, recollez le vaisseau **aux mêmes coordonnées**, posez `config.dat` et `joueurs.dat` dans `rebirth-sauvegardes/a-appliquer/`, démarrez. Les fichiers appliqués partent dans `rebirth-sauvegardes/appliques/`. Les réglages des blocs s'appliquent dès que leur tronçon est chargé, si le bloc est bien là (sinon ignorés, voir le journal du serveur).
+- **Monde neuf** : supprimez `world/`, recollez le vaisseau aux mêmes coordonnées, posez `config.dat` et `joueurs.dat` dans `rebirth-sauvegardes/a-appliquer/`, démarrez. Les fichiers appliqués partent dans `rebirth-sauvegardes/appliques/`. Les réglages des blocs s'appliquent dès que leur tronçon est chargé, si le bloc est bien là (sinon ignorés, voir le journal du serveur).
+- **Vaisseau recollé ailleurs** : démarrez le monde neuf, collez le vaisseau, `/rebirth vaisseau caler`, puis `/rebirth sauvegarde importer tout <dossier>` et redémarrez. Le décalage est calculé et toutes les positions à bord suivent (pièces, portes, réseaux, joueurs, réglages des blocs). À la main : écrivez `dx dy dz` dans `a-appliquer/decalage.txt`.
 - Hors des deux fichiers, déjà à l'abri : la console Meridian (personnes, métiers, groupes, règles d'accès…) vit sur le Worker, et les réglages du mod dans `config/`.
 
 ## Console Meridian
@@ -500,6 +507,8 @@ Le mod ajoute 94 blocs et plus de soixante objets, regroupés ici par système. 
 - **Gravité** : par compartiment, zones orientées, sections pivotées.
 - **Hyperespace** : vidéo de départ, tunnel, compte à rebours ; planètes, Rethium, espace profond.
 - **Gestes** : salut (G), garde-à-vous (H), marche au pas (U).
+- **Ordinateur de bord incarné** : grade, uniforme, corps holographique, diffusion à tous (I).
+- **Fiches des planètes** (`/planetes`).
 - **Puce** : surimpression (P), commandes (O), menu N, fiche médicale (K).
 - **Rations** : toute la nourriture en rations chaudes ou froides, cuisine à la table de craft.
 - **Fabrication réglementée** par la console.

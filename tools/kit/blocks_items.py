@@ -5,7 +5,7 @@ def cross_tex(name, bg, fg):
 cross_tex("x_red", "#eef1f3", "#d8322f"); cross_tex("x_white", "teal", "#ffffff"); cross_tex("x_grn", "#eef1f3", "#1f9a5a")
 def striped(name, a, b, n=4):
     im = Image.new("RGBA", (64, 64), h(a)); d = ImageDraw.Draw(im); [d.rectangle([0, y, 63, y + n // 2 - 1], fill=h(b)) for y in range(0, 64, n)]; AT.put(name, im)
-striped("gauze", "#f3efe6", "#d9d2c2"); striped("filt", "#efe6c8", "#c9ba8a", 8); striped("filt_d", "#4a4438", "#241f18", 8); striped("cloth", "#262b33", "#20252c", 6)
+striped("gauze", "#f3efe6", "#d9d2c2"); striped("filt", "#efe6c8", "#c9ba8a", 8); striped("filt_d", "#4a4438", "#241f18", 8); striped("cloth", "#3d4756", "#343d4a", 6)
 for n_, t, bg, fg in (("i_morph", "MORPHINE", "blue", "#ffffff"), ("i_med", "MÉDIC.", "cyan", "#ffffff"), ("i_o", "O NEG", "white", "#c02a2a"), ("i_o2", "O2", "teal", "#ffffff"), ("i_co2", "CO2", "white", "#22282f"), ("i_feu", "CO2", "white", "#c02a2a"), ("i_ln", "LN2", "white", "#2b62b8"), ("i_am", "AM", "char", "#d9a2ff"), ("i_kit", "KIT", "char", "#8dffb0"), ("i_npk", "NPK", "green", "#ffffff"), ("i_man", "MANUEL", "navy", "#e8b524"), ("i_id", "IDENTITÉ", "white", "#22405e")): label(n_, t, bg, fg, 14)
 screen("is_key", "RÉSEAU", "blue", 48, 40, "hex"); screen("is_cam", "REC", "red", 56, 40, "map"); screen("is_link", "LIER", "cyan", 48, 40, "map"); screen("is_kit", "BYPASS", "green", 64, 40, "graph"); screen("is_zone", "ZONE", "orange", 48, 40, "map"); screen("is_rem", "DRONE", "cyan", 64, 40, "map"); screen("is_mot", "MVT", "red", 48, 36, "graph"); screen("is_plan", "BALISE", "cyan", 64, 56, "map"); screen("is_rep", "ANALYSE", "teal", 64, 80, "text") if "teal" in GLOW else screen("is_rep", "ANALYSE", "cyan", 64, 80, "text"); screen("is_door", "PORTE", "orange", 40, 32, "bars")
 
@@ -70,8 +70,8 @@ def fertilizer(m):
 @reg(**S_)
 def carbon(m):
     rr = random.Random(5)
-    for i in range(9): x, y, z = rr.uniform(-4, 4), 4.6 + rr.uniform(0, 2.4) + (1.5 if i > 5 else 0), rr.uniform(-2.6, 2.6); r_ = rr.uniform(1.5, 2.5); m.ball(x, y, z, r_, "black" if i % 3 else "char", 6, 4)
-    m.ball(1, 8, 1.6, 1.2, "iron", 6, 4)
+    for i in range(9): x, y, z = rr.uniform(-4, 4), 4.6 + rr.uniform(0, 2.4) + (1.5 if i > 5 else 0), rr.uniform(-2.6, 2.6); r_ = rr.uniform(1.5, 2.5); m.ball(x, y, z, r_, "char" if i % 3 else "iron", 6, 4)
+    m.ball(1, 8, 1.6, 1.2, "steel", 6, 4)
 @reg(**S_)
 def exotite(m):
     for x, z, H_, r_, a in ((0, 0, 12.5, 2.2, 4), (-3, .6, 8, 1.5, 20), (2.9, .4, 9, 1.6, -18), (.8, 2.4, 6, 1.3, -6), (-1.4, -2, 7, 1.3, 12)):

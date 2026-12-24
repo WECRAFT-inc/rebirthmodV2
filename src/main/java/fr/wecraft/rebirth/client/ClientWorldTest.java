@@ -179,14 +179,14 @@ public final class ClientWorldTest {
             case 483 -> {
                 fr.wecraft.rebirth.space.ClientHyperspace.freezeForTest(-1);
                 fr.wecraft.rebirth.space.ClientHyperspace.clear();
-                MinecraftServer srv = mc.getSingleplayerServer();
-        if (srv != null) srv.execute(() -> { for (var sl : new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) srv.getPlayerList().getPlayers().get(0).setItemSlot(sl, net.minecraft.world.item.ItemStack.EMPTY); });
-        mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
             }
             case 484 -> fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = new Object[]{0.62f, "gravite", 0.45f, "jour"};
-            case 489 -> { capture(mc, "17b_hollows"); lampSeen |= ClientSuit.look(mc.player).lamp(); }
+            case 489 -> capture(mc, "17b_hollows");
             case 492 -> {
-                capture(mc, "17_suit_hud"); lampSeen |= ClientSuit.look(mc.player).lamp();
+                capture(mc, "17_suit_hud");
+                var look = ClientSuit.look(mc.player);
+                if (look.jetpack() && look.lamp()) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK suit"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL suit jetpack={} lamp={}", look.jetpack(), look.lamp());
                 mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
             }
             case 493 -> fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = null;
@@ -230,11 +230,6 @@ public final class ClientWorldTest {
             case 852 -> mc.setScreen(new fr.wecraft.rebirth.client.identity.IdentitySheetScreen(com.google.gson.JsonParser.parseString(
                     "{\"first\":\"Ada\",\"last\":\"Okafor\",\"minCm\":150,\"maxCm\":200,\"minAge\":18,\"maxAge\":80}").getAsJsonObject()));
             case 854 -> ((fr.wecraft.rebirth.client.identity.IdentitySheetScreen) mc.screen).demoOther("Non-binaire");
-            case 520 -> {   // l'état de la tenue arrive du serveur : vérifié un peu après la capture
-                var look = ClientSuit.look(mc.player);
-                if (look.jetpack() && (lampSeen |= look.lamp())) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK suit");
-                else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL suit jetpack={} lamp={}", look.jetpack(), look.lamp());
-            }
             case 856 -> { capture(mc, "25_idsheet"); server.execute(() -> { ServerPlayer p = server.getPlayerList().getPlayers().get(0); p.setGameMode(GameType.CREATIVE); p.setInvulnerable(true); }); }   // la suite se joue sans réserve d'air
             case 858 -> {
                 net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
@@ -307,7 +302,6 @@ public final class ClientWorldTest {
     }
 
     /** Suite des captures : une vue toutes les cinq images du jeu, puis arrêt. Ajouter une ligne suffit. */
-    private static boolean lampSeen;
     private static int late = -1;
     private record Shot(String name, java.util.function.BiConsumer<Minecraft, MinecraftServer> setup, int hold) {}
     private static final java.util.List<Shot> LATE = new java.util.ArrayList<>();

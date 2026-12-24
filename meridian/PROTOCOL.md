@@ -266,3 +266,10 @@ En `GET` : `/api/mod/acl`, `/api/mod/outbox` (commandes en attente), `/api/mod/s
 - **Gestionnaire spécial** : peut verrouiller sa porte et autoriser d'autres personnes à l'ouvrir (portes de cabine).
 - **Garde-fous** : on ne peut pas donner un niveau égal ou supérieur au sien, ni modifier un supérieur. Les éjections exigent deux codes de deux personnes différentes, puis 15 s annulables.
 - **Admin** : toutes les permissions, avaries, révolte de l'ordinateur (toutes les commandes non admin sont refusées avec un message).
+
+## Grade « ordinateur de bord » (`ia_bord`)
+
+- Grade spécial en tête de liste (`AI_GRADE` dans `shared/core.js`), au-dessus du capitaine. Seul le poste admin peut le donner ou le retirer ; il ne peut pas être supprimé.
+- Il vaut accréditation admin : `isAi(person)` ouvre toutes les pages et toutes les portes, et `levelText` renvoie « MAX » à la place du niveau.
+- Uniformes attachés : `ia_bord` (tenue) et `ia_holo` (corps holographique). Le joueur alterne en jeu avec `/uniforme`.
+- Côté mod (`identity/ShipAi.java`) : le grade reçu avec la fiche, ou `/rebirth ia ajouter`, active la touche de diffusion. Paquets : `Cast` (début ou fin), `Move` (posture, 10 fois par seconde), `Look` (tenue). La voix part en canaux statiques Simple Voice Chat vers chaque auditeur.
