@@ -136,7 +136,7 @@ final class VotesPage {
             yy += 21;
         }
         // choix ; à réponses multiples, les pourcentages se lisent sur les votants
-        String names = "";
+        String names = ""; int hy = 0;
         int base = Math.max(1, many ? nv : sum);
         for (int i = 0; i < o.size(); i++) {
             int c = color(v, i), k = res ? n.get(i).getAsInt() : 0, I = i;
@@ -153,12 +153,11 @@ final class VotesPage {
             float cw = res ? boldWidth(cnt, 1) : 0;
             if (res) bold(g, cnt, x + w - 38 - cw, yy + oh / 2 - 4, 1, 0xFFFFFFFF);
             text(g, trim(o.get(i).getAsString(), w - 26 - (res ? 46 + Math.round(cw) : 0)), x + 21, yy + oh / 2 - 4, mine ? 0xFFFFFFFF : TXT);
-            if (hot && i < who.size()) names = o.get(i).getAsString() + " : " + (who.get(i).getAsString().isEmpty() ? "personne" : who.get(i).getAsString());
+            if (hot && i < who.size()) { names = o.get(i).getAsString() + " : " + (who.get(i).getAsString().isEmpty() ? "personne" : who.get(i).getAsString()); hy = yy; }
             if (act) s.hit(x, yy, w, oh, () -> { if (many) { if (!picked.remove(I)) picked.add(I); } else if (!picked.remove(I)) { picked.clear(); picked.add(I); } });
             yy += oh + 2;
         }
-        if (!names.isEmpty()) for (String line : lines(names, w, 0)) { small(g, line, x, yy + 1, MUTED); yy += 9; }
-        else if (!who.isEmpty()) { small(g, "Passez sur un choix pour voir qui l'a pris.", x, yy + 1, FAINT); yy += 9; }
+        if (!who.isEmpty()) { small(g, "Passez sur un choix pour voir qui l'a pris.", x, yy + 1, FAINT); yy += 9; }
         else if (!res) { small(g, "Résultats cachés jusqu'à la clôture.", x, yy + 1, FAINT); yy += 9; }
         s.endList(g, yy - y0 + 2);
 
@@ -193,6 +192,13 @@ final class VotesPage {
                 int ew = smallWidth("Clore maintenant") + 16; rx -= ew + 5;
                 s.btn(g, rx, by, ew, end ? "Confirmer" : "Clore maintenant", AMB, () -> { if (end) { sure = ""; ask("vote.close", id, null); } else sure = "end" + id; });
             }
+        }
+        if (!names.isEmpty()) {                     // qui a choisi quoi : une bulle au-dessus de tout, sous le choix ou au-dessus s'il manque de place
+            List<String> l = lines(names, w - 16, 0);
+            if (l.size() > 6) { l = new ArrayList<>(l.subList(0, 6)); l.set(5, trimSmall(l.get(5) + " …", w - 16)); }
+            int bh = l.size() * 9 + 7, ny = hy + oh + bh + 2 > y + h ? hy - bh - 2 : hy + oh + 2;
+            Gfx.roundRect(g, x, ny, w, bh, 5, 0xFA13232B, 0xFA0B141A); Gfx.roundStroke(g, x, ny, w, bh, 5, hair(), 0xA05FD6E6);
+            for (int i = 0; i < l.size(); i++) small(g, l.get(i), x + 8, ny + 5 + i * 9, TXT);
         }
     }
 
@@ -278,7 +284,7 @@ final class VotesPage {
         yy = pills(s, g, x, yy, lw, KINDS, kind, i -> kind = i);
         if (kind == 2) {
             int cw = (lw - 6) / 2;
-            for (int i = 0; i < 6; i++) s.input(g, "vo" + i, x + i % 2 * (cw + 6), yy + i / 2 * 17, cw, "Choix " + (i + 1) + (i > 1 ? " (facultatif)" : ""), 40, null);
+            for (int i = 0; i < 6; i++) s.input(g, "vo" + i, x + i % 2 * (cw + 6), yy + i / 2 * 17, cw, i < 2 ? "Choix " + (i + 1) : "Facultatif", 40, null);
             yy += 53;
             s.toggle(g, x, yy, lw, "Plusieurs réponses possibles", multi, () -> multi = !multi);
         } else {
