@@ -381,10 +381,35 @@ public final class ClientWorldTest {
         LATE.add(new Shot("86_zoo_flore", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(1, "campanule_froide"), 5));
         LATE.add(new Shot("86_zoo_monde", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(2, "venus"), 5));
         for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), 64));
+        String[] J = {"equipage", "officier", "armee", "armee_officier", "securite", "colon", "ingenieur", "medecin", "pilote", "explorateur", "scientifique", "chercheur", "agronome", "cuisinier", "logistique", "communications", "administration", "accueil", "technicien", "medecin_bord", "infirmier", "pompier", "mineur", "raffineur", "constructeur", "entretien"};
+        for (int i = 0; i < J.length; i += 6) { int k = i; LATE.add(new Shot("97_tenues_" + i / 6, (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), false), 30)); LATE.add(new Shot("97_tenues_" + i / 6 + "_dos", (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), true), 8)); }
+        LATE.add(new Shot("97_manche", (mc, s) -> { for (var m : MANNEQUINS) mc.level.removeEntity(m.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); MANNEQUINS.clear(); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync("{\"" + mc.player.getUUID() + "\":{\"t\":\"officier\",\"k\":\"bar\",\"n\":3,\"c\":\"#e8c04a\",\"nm\":\"\"}}")); s.execute(() -> { var p = s.getPlayerList().getPlayers().get(0); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); }); }, 14));
+        java.util.List<String> AN = java.util.List.of("microscope+", "blood_analyzer+", "incubator+", "assay_bench+", "pharma_synthesizer+", "cooler+", "depressurizer+", "force_field_generator+", "antimatter_tank", "comlink", "helm", "bridge_sensors", "bridge_tactical", "workstation_pilote", "vent");
+        LATE.add(new Shot("99_anim_a", (mc, s) -> {
+            mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); s.execute(() -> gallery(s, 30, AN, 2, 9.5, 1.2, 8f));
+            String err = fr.wecraft.rebirth.client.giant.AnimatedBlocks.selfTest();
+            if (err == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK animations {} états", fr.wecraft.rebirth.client.giant.AnimatedBlocks.size()); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL animations {}", err);
+        }, 60));
+        LATE.add(new Shot("99_anim_b", (mc, s) -> {}, 14));
         LATE.add(new Shot("98_suit_sans_uniforme", (mc, s) -> suitLook(mc, s, "et", null, "none", 0, false), 16));
     }
 
     /** Le joueur en combinaison complète, de face ou de dos ; template null : sans uniforme. */
+    private static final java.util.List<net.minecraft.client.player.RemotePlayer> MANNEQUINS = new java.util.ArrayList<>();
+    /** Six tenues côte à côte, portées par des mannequins. */
+    private static void tenues(Minecraft mc, MinecraftServer server, String[] jobs, boolean back) {
+        mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        for (var m : MANNEQUINS) mc.level.removeEntity(m.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); MANNEQUINS.clear();
+        String[] kinds = {"bar", "star", "chevron"}; StringBuilder js = new StringBuilder("{");
+        for (int i = 0; i < jobs.length; i++) {
+            var id = java.util.UUID.nameUUIDFromBytes(jobs[i].getBytes()); var m = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(id, "?")) { @Override public boolean shouldShowName() { return false; } };
+            m.setId(-88_000 - i); double x = 1402 + i * 1.7; m.moveTo(x, 116, 1400 + 6 * 60 + 4, back ? 180 : 0, 0); m.yBodyRot = m.yBodyRotO = m.yHeadRot = m.yHeadRotO = back ? 150 : -20; m.setYRot(back ? 150 : -20); m.setOldPosAndRot(); mc.level.addEntity(m); MANNEQUINS.add(m);
+            js.append(i == 0 ? "" : ",").append("\"" + id + "\":{\"t\":\"" + jobs[i] + "\",\"k\":\"" + kinds[i % 3] + "\",\"n\":" + (1 + i % 4) + ",\"c\":\"" + (i % 2 == 0 ? "#e8c04a" : "#d8e0e8") + "\",\"nm\":\"Ada Okafor\"}");
+        }
+        fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync(js + "}"));
+        server.execute(() -> { var p = server.getPlayerList().getPlayers().get(0); p.closeContainer(); p.getAbilities().flying = false; p.onUpdateAbilities(); p.teleportTo(server.overworld(), 1406.2, 116, 1400 + 6 * 60 + 11.4, 180f, 4f); });
+    }
+
     /** Un monde : on s'y pose, face à ses habitants. */
     private static void monde(Minecraft mc, MinecraftServer s, String id) {
         mc.setScreen(null); mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
@@ -430,9 +455,10 @@ public final class ClientWorldTest {
         for (int x = x0 - 3; x <= x0 + W; x++) for (int z = z0 - 12; z <= z0 + 16; z++) for (int yy = y - 1; yy <= y + 9; yy++)
             l.setBlock(new net.minecraft.core.BlockPos(x, yy, z), yy == y - 1 ? floor : yy == y + 9 ? ((x + z) % 4 == 0 ? lit : air) : z == (step < 5 ? z0 - 1 : z0 - 12) ? wall : air, 2);
         for (int i = 0; i < ids.size(); i++) {
-            var b = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(RebirthMod.id(ids.get(i))); if (b == net.minecraft.world.level.block.Blocks.AIR) { RebirthMod.LOGGER.warn("REBIRTH_STATE galerie sans {}", ids.get(i)); continue; }
+            boolean on = ids.get(i).endsWith("+"); var b = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(RebirthMod.id(ids.get(i).replace("+", ""))); if (b == net.minecraft.world.level.block.Blocks.AIR) { RebirthMod.LOGGER.warn("REBIRTH_STATE galerie sans {}", ids.get(i)); continue; }
             var at = new net.minecraft.core.BlockPos(x0 + i * step + step / 2, step == 1 ? y + 1 : y, z0); var st = b.defaultBlockState();
             for (var p : st.getProperties()) if (p.getName().equals("facing") && p instanceof net.minecraft.world.level.block.state.properties.DirectionProperty d && d.getPossibleValues().contains(net.minecraft.core.Direction.SOUTH)) st = st.setValue(d, net.minecraft.core.Direction.SOUTH);
+            if (on) for (var p : st.getProperties()) if (p instanceof net.minecraft.world.level.block.state.properties.BooleanProperty q && java.util.List.of("lit", "powered", "active").contains(p.getName())) st = st.setValue(q, true);
             l.setBlock(at, st, 3); if (b instanceof fr.wecraft.rebirth.giant.GiantCoreBlock) b.setPlacedBy(l, at, st, null, net.minecraft.world.item.ItemStack.EMPTY);
         }
         ServerPlayer p = server.getPlayerList().getPlayers().get(0); p.setGameMode(GameType.CREATIVE); p.getAbilities().flying = true; p.onUpdateAbilities();

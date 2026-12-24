@@ -60,7 +60,7 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         }
         ClientUniforms.Spec s = ClientUniforms.get(p.getUUID());
         if (s == null || p.isInvisible()) return;
-        if (HoloSkin.on(p)) { HoloSkin.render(pose, buffers, getParentModel(), p); return; }
+        if (HoloSkin.on(p)) { HoloSkin.render(pose, buffers, getParentModel(), p); HoloSkin.uniform(pose, buffers, getParentModel()); return; }
         String tier = ClientUniforms.tier(p), t = s.template();
         String suit = ClientUniforms.suit(p);
         boolean eva = !suit.isEmpty();
@@ -68,6 +68,13 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         if (eva) {   // combinaison complète : son maillage habille tout le corps
             patches(pose, buffers, light, p, m, s, t);
             SuitGear.render(pose, buffers, light, m, suit, ClientUniforms.accent(s, suit), s.kind(), s.count(), s.color());
+            return;
+        }
+        fr.wecraft.rebirth.client.giant.GiantMesh relief = UniformGear.mesh(t);
+        if (relief != null) {   // uniforme en volume
+            patches(pose, buffers, light, p, m, s, t);
+            UniformGear.backName(pose, buffers, light, m, s);
+            UniformGear.render(pose, buffers, light, m, relief, s, tier);
             return;
         }
         // Pantalon (volume intérieur)
@@ -114,8 +121,9 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         boolean eva = !ClientUniforms.suit(p).isEmpty();
         // en combinaison, ils sont cousus sur la plaque latérale du bras, entre l'épaulière et le poignet : plus petits
         boolean bulky = ClientUniforms.suit(p).equals("eva");   // scaphandre : sur la coque d'épaule, puis sur l'avant-bras
-        float side = bulky ? 4.86f : eva ? 4.12f : (slim ? 2f : 3f) + 0.32f;
-        float k = bulky ? 0.68f : eva ? 0.74f : 1f, top1 = bulky ? -1.1f : eva ? 1.5f : -2 + 7 / 8f, top2 = bulky ? 5.6f : eva ? 5.1f : -2 + 42 / 8f;
+        boolean relief = !eva && UniformGear.mesh(t) != null, ia = relief && t.startsWith("ia_");
+        float side = relief ? UniformGear.side(t) : bulky ? 4.86f : eva ? 4.12f : (slim ? 2f : 3f) + 0.32f;
+        float k = ia ? 0.6f : relief ? 0.92f : bulky ? 0.68f : eva ? 0.74f : 1f, top1 = ia ? -0.9f : bulky ? -1.1f : eva ? 1.5f : -2 + 7 / 8f, top2 = ia ? 2.6f : bulky ? 5.6f : eva ? 5.1f : -2 + 42 / 8f;
         if (m.rightArm.visible) decal(pose, buffers, light, m.rightArm, ClientUniforms.decal("service:" + t), -side, top1, false, k);
         if (m.leftArm.visible) {
             decal(pose, buffers, light, m.leftArm, ClientUniforms.decal("mission"), side, top1, true, k);

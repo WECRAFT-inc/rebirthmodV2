@@ -20,7 +20,7 @@ public final class SuitGear {
     /** Liseré quand on ne connaît pas le métier du porteur. */
     public static final int PLAIN = 0x3FA9B4;
 
-    private static ModelPart limb(HumanoidModel<?> m, int g) {
+    static ModelPart limb(HumanoidModel<?> m, int g) {
         return switch (g) {
             case HEAD -> m.head; case BODY -> m.body; case RARM -> m.rightArm; case LARM -> m.leftArm; case RLEG, RBOOT -> m.rightLeg; default -> m.leftLeg;
         };

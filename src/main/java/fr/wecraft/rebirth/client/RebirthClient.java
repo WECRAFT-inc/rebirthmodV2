@@ -124,6 +124,8 @@ public class RebirthClient {
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.PRESSURE_DOOR.get(), fr.wecraft.rebirth.client.PressureDoorRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.AIRLOCK_CORE.get(), AirlockCoreRenderer::new));
+        modBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, fr.wecraft.rebirth.client.giant.AnimatedBlocks::register);      // avant les rendus propres à un bloc, qui gardent la main
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.giant.AnimatedBlocks::onChunk);
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(DisplayIcons::register));
         if (fr.wecraft.rebirth.compat.RfCompat.loaded())
             modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(RfClientHook::bind));

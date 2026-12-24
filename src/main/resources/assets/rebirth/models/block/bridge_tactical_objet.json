@@ -1,0 +1,132 @@
+{
+ "loader": "neoforge:composite",
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "rebirth:block/kit_particle"
+ },
+ "children": {
+  "corps": {
+   "loader": "neoforge:obj",
+   "model": "rebirth:models/block/kit/bridge_tactical_objet.obj",
+   "automatic_culling": false,
+   "shade_quads": true,
+   "emissive_ambient": true,
+   "ambientocclusion": false,
+   "render_type": "minecraft:cutout",
+   "textures": {
+    "particle": "rebirth:block/kit_particle"
+   }
+  },
+  "vitres": {
+   "loader": "neoforge:obj",
+   "model": "rebirth:models/block/kit/bridge_tactical_objet_glass.obj",
+   "automatic_culling": false,
+   "shade_quads": true,
+   "emissive_ambient": true,
+   "ambientocclusion": false,
+   "render_type": "minecraft:translucent",
+   "textures": {
+    "particle": "rebirth:block/kit_particle"
+   }
+  }
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    212,
+    0
+   ],
+   "translation": [
+    -0.267,
+    -2.571,
+    0.0
+   ],
+   "scale": [
+    0.523,
+    0.523,
+    0.523
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -2.619,
+    0.0
+   ],
+   "scale": [
+    0.485,
+    0.485,
+    0.485
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.261,
+    0.261,
+    0.261
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.28,
+    0.28,
+    0.28
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    215,
+    0
+   ],
+   "translation": [
+    0,
+    1,
+    0
+   ],
+   "scale": [
+    0.261,
+    0.261,
+    0.261
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    145,
+    0
+   ],
+   "translation": [
+    0,
+    1,
+    0
+   ],
+   "scale": [
+    0.261,
+    0.261,
+    0.261
+   ]
+  }
+ }
+}

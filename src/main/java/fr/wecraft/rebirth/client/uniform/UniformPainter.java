@@ -125,6 +125,17 @@ public final class UniformPainter {
         }
     }
 
+    /** Bande patronymique : nom de famille en blanc sur toile sombre, liserés piqués. */
+    public static Img nameTag(String name) {
+        String[] parts = clean(name).trim().split("\\s+");
+        String nm = fitText(parts[parts.length - 1], 12);
+        int sc = textWidth(nm) * 2 + 6 <= 58 ? 2 : 1, w = Math.max(30, textWidth(nm) * sc + 8), h = 5 * sc + 6;
+        Img im = new Img(w, h);
+        for (int x = 0; x < w; x++) for (int y = 0; y < h; y++) { boolean e = x == 0 || y == 0 || x == w - 1 || y == h - 1; im.set(x, y, e ? 0xFF0B0E12 : (y == 1 || y == h - 2) && x % 2 == 0 ? 0xFF39424E : (x + y) % 3 == 0 ? 0xFF1B212A : 0xFF161B22); }
+        text(im, (w - textWidth(nm) * sc) / 2, 3, nm, 0xFFE9EDF0, sc);
+        return im;
+    }
+
     /** Métiers qui portent leur nom au dos. */
     public static boolean backName(String t) {
         return switch (t) { case "equipage", "armee", "securite", "pilote", "ingenieur", "explorateur", "logistique", "communications", "chercheur",

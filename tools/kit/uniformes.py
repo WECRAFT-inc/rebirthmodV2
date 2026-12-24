@@ -339,7 +339,7 @@ def mannequin():
         elif g == "body": m.box((-4, -12, -2), (4, 0, 2), "peau")
     return cuire(m)
 if __name__ == "__main__":
-    only = sys.argv[1].split(",") if len(sys.argv) > 1 else None; AT.reset(2048, 1024); decals(); os.makedirs("/tmp/kit", exist_ok=True); V = []; D = metiers()
+    only = sys.argv[1].split(",") if len(sys.argv) > 1 else None; AT.reset(2048, 512); decals(); os.makedirs("/tmp/kit", exist_ok=True); V = []; D = metiers()
     etoffe("nacre", "#d9e0ea", "tissu", sh=(.86, .72, .58, .46)); etoffe("perle", "#a9b8c9", "tissu"); etoffe("encre", "#222c3e", "tissu", **SO); etoffe("acierc", "#8fa0b2", "cuir")
     man = mannequin(); grd, GN = grades(); cuire(grd); (None if only else grd.rbm())
     if not only: print("grades", len(GN), "groupes")
@@ -355,5 +355,5 @@ if __name__ == "__main__":
         w = dict(rarm=-22, larm=18, rleg=16, lleg=-16, rboot=16, lboot=-16)
         bm = [np.concatenate([posee(man, a_), posee(m, a_)]) for a_ in (None, w)]; b_ = (np.array((-9, -.5, -8.)), np.array((9, 35.5, 8.)))
         V += [m.render(26, 12, 620, a=bm[0], bounds=b_), m.render(-152, 14, 620, a=bm[1], bounds=b_)]
-    if not only: AT.im.crop((0, 0, 2048, 1024)).save(os.path.join(ROOT, "textures", "giant", "uniforme.png"))
+    if not only: AT.im.save(os.path.join(ROOT, "textures", "giant", "uniforme.png"))
     tile(V, "/tmp/kit/uniformes.png", 10 if not only else 4)

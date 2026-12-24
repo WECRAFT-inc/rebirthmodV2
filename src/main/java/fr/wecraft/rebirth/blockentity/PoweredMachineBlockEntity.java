@@ -73,7 +73,21 @@ public abstract class PoweredMachineBlockEntity extends BlockEntity implements f
         int space = be.energy.getMaxEnergyStored() - be.energy.getEnergyStored();
         be.wantFe = Math.max(0, Math.min(Math.min(space, be.maxIntake()), (int) Math.ceil(be.usedEma * 1.1) + Math.min(space, TRICKLE)));
         if (wasActive != be.active) be.setChanged();
+        // Les joueurs voient les rotors tourner : on ne prévient qu'aux vrais changements, pas à chaque hoquet d'un cycle.
+        if (be.active) be.repos = 0; else if (be.repos < 30) be.repos++;
+        boolean m = be.active || be.repos < 30 && be.marche;
+        if (m != be.marche) { be.marche = m; level.sendBlockUpdated(pos, state, state, 2); }
     }
+
+    private int repos = 30;
+    private boolean marche;
+    /** Vu des joueurs : la machine tourne (sert aux animations). */
+    public boolean marche() { return marche; }
+
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider r) { CompoundTag t = new CompoundTag(); t.putBoolean("marche", marche); return t; }
+    @Override public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket() { return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this); }
+    @Override public void handleUpdateTag(CompoundTag t, HolderLookup.Provider r) { marche = t.getBoolean("marche"); }
+    @Override public void onDataPacket(net.minecraft.network.Connection c, net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket p, HolderLookup.Provider r) { if (p.getTag() != null) marche = p.getTag().getBoolean("marche"); }
 
     /** Travail d'un tick ; renvoie vrai si la machine a fonctionné. */
     protected boolean tickServer(ServerLevel level) {

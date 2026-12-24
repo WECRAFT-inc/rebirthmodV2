@@ -27,7 +27,7 @@ import java.util.List;
  * Poste de passerelle : astrogation, machines, capteurs, communications, alerte, fauteuil du commandant. Posé face au
  * joueur (l'opérateur se tient du côté où il était en le posant). Clic : ouvre l'écran du poste.
  */
-public class BridgeStationBlock extends HorizontalDirectionalBlock {
+public class BridgeStationBlock extends HorizontalDirectionalBlock implements fr.wecraft.rebirth.block.VivantBlockEntity.Porteur {
     public static final MapCodec<BridgeStationBlock> CODEC = simpleCodec(p -> new BridgeStationBlock(BridgeStation.NAVIGATION, p));
     public final BridgeStation station;
 

@@ -19,6 +19,13 @@ public abstract class HoloPlayerMixin {
         if (HoloSkin.on(p)) cir.setReturnValue(HoloSkin.texture(cir.getReturnValue()));
     }
 
+    /** Manche de l'uniforme ou de la combinaison sur le bras vu à la première personne. */
+    @Inject(method = "renderHand", at = @At("TAIL"))
+    private void rebirth$sleeve(com.mojang.blaze3d.vertex.PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, int light, AbstractClientPlayer p, net.minecraft.client.model.geom.ModelPart arm, net.minecraft.client.model.geom.ModelPart sleeve, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        var m = ((PlayerRenderer) (Object) this).getModel();
+        fr.wecraft.rebirth.client.uniform.UniformGear.hand(ps, buf, light, m, p, arm == m.rightArm);
+    }
+
     @Redirect(method = "renderHand", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/AbstractClientPlayer;getSkin()Lnet/minecraft/client/resources/PlayerSkin;"))
     private PlayerSkin rebirth$hand(AbstractClientPlayer p) { return HoloSkin.on(p) ? HoloSkin.skin(p.getSkin()) : p.getSkin(); }
 }

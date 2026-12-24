@@ -51,9 +51,11 @@ def grille(m, tr, closed):
     m.box((-5, 3, 4), (5, 13, 4.1), "black", faces=("south",)); m.cbox((-7.4, 1, 7.9), (7.4, 2, 8.05), c, .05, axis="z"); m.box((-6.2, 14.2, 8), (3.6, 14.8, 8.06), c, faces=("south",)); m.box((5, 14, 8), (6.6, 15, 8.12), "led_red" if closed else "led_" + g, glow=True)
     for x in (-6.6, 6.6): m.cyl(x, 3.6 + .4, 8, .5, .3, "steel", "z", 6); m.cyl(x, 12, 8, .5, .3, "steel", "z", 6)
     m.box((-5, 12.7, 4), (5, 13, 7.8), "char"); m.box((-5, 3, 4), (5, 3.3, 7.8), "char"); m.box((-5, 3, 4), (-4.7, 13, 7.8), "char"); m.box((4.7, 3, 4), (5, 13, 7.8), "char")
+    if not closed:                                                                    # ventilateur derrière la grille
+        with m.group("", (0, 8, 4.7), "z", 1.6 if tr else 2.2): m.cyl(0, 8, 4.75, .9, .7, c, "z", 8); [pale(m, 0, 8, 4.7, 4.4, a, "steel", "z", 1) for a in range(0, 360, 60)]
     if tr:
         if closed: m.cbox((-4.7, 3.3, 5.6), (4.7, 12.7, 6.6), "steel_p", .4, axis="z"); m.box((-4.7, 7.4, 6.6), (4.7, 8.6, 6.7), "hazard", faces=("south",))
-        else: m.box((-4.7, 3.3, 4.6), (4.7, 12.7, 4.7), "led_blue", glow=True, faces=("south",)) if False else m.box((-4.7, 3.3, 4.6), (4.7, 12.7, 4.7), "fan_c", faces=("south",))
+        else: m.box((-4.7, 3.3, 4.6), (4.7, 12.7, 4.7), "led_blue", glow=True, faces=("south",)) if False else None
         for i in range(-1, 2): m.box((i * 2.4 - .3, 3.3, 6.6), (i * 2.4 + .3, 12.7, 7.4), "steel"); m.box((-4.7, 8 + i * 2.4 - .3, 6.7), (4.7, 8 + i * 2.4 + .3, 7.3), "steel")
     else:
         for i in range(5):

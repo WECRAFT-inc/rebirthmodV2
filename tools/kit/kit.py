@@ -120,10 +120,10 @@ class Model:
         def __init__(s, m, i): s.m, s.i = m, i
         def __enter__(s): s.o = s.m.grp; s.m.grp = s.i
         def __exit__(s, *a): s.m.grp = s.o
-    def group(s, name, pivot=(0, 0, 0), axis="y", speed=1, bob=0, pulse=0):
+    def group(s, name, pivot=(0, 0, 0), axis="y", speed=1, bob=0, pulse=0, dir=None):
         """Partie animée. pivot : dans le repère courant ; speed : tours relatifs ; bob : amplitude du flottement ; pulse : respiration de l'échelle."""
         p = s.M @ np.array(pivot, float) + s.O
-        s.groups.append(dict(name=name, pivot=tuple(p), axis=axis, speed=speed, bob=bob, pulse=pulse)); return s._G(s, len(s.groups) - 1)
+        s.groups.append(dict(name=name, pivot=tuple(p), axis=axis, speed=speed, bob=bob, pulse=pulse, dir=None if dir is None else tuple(s.M @ np.array(dir, float)))); return s._G(s, len(s.groups) - 1)
     # ---- primitives
     def add(s, P, mat, glow=0, alpha=1, stretch=False, tint=None, deco=False):
         """Enregistre un contour plan (sens direct vu de l'extérieur, premier côté = bas de l'image)."""
@@ -374,8 +374,9 @@ class Model:
     def bounds(s): p = s.a[:, :12].reshape(-1, 3); return p.min(0), p.max(0)
     def rbm(s):
         """Fichier binaire : groupes puis quadrilatères (positions au 1/64, UV sur 16 bits, normale, couleurs)."""
-        out = [b"RBM2", struct.pack("<HI", len(s.groups), len(s.a))]
-        for g in s.groups: out.append(struct.pack("<3fBfff", *g["pivot"], "xyz".index(g["axis"]), g["speed"], g.get("bob", 0), g.get("pulse", 0)))
+        v3 = any(g.get("dir") for g in s.groups)          # RBM3 : le flottement suit une direction propre au groupe
+        out = [b"RBM3" if v3 else b"RBM2", struct.pack("<HI", len(s.groups), len(s.a))]
+        for g in s.groups: out.append(struct.pack("<3fBfff", *g["pivot"], "xyz".index(g["axis"]), g["speed"], g.get("bob", 0), g.get("pulse", 0)) + (struct.pack("<3f", *(g.get("dir") or (0, 1, 0))) if v3 else b""))
         for q, g in zip(s.a, s.g):
             fl = (1 if q[35] > 0 else 0) | (2 if q[36] < .99 else 0) | (4 if q[23] < 0 else 0)
             out.append(struct.pack("<BBB3b", int(g), fl, int(round(q[36] * 255)), *[int(round(v * 127)) for v in q[20:23]]))

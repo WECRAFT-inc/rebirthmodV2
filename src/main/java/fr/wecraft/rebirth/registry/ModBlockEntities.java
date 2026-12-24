@@ -127,6 +127,9 @@ public final class ModBlockEntities {
             () -> java.util.List.of(ModBlocks.MERIDIAN_LOCKER.get(), ModBlocks.MERIDIAN_RELAY.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.GravityCore>> GRAVITY_CORE = be("gravity_core", fr.wecraft.rebirth.giant.GravityCore::new, () -> java.util.List.of(ModBlocks.GRAVITY_CORE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.climate.ClimateBlockEntity>> CLIMATE = be("climate", fr.wecraft.rebirth.climate.ClimateBlockEntity::new, () -> java.util.List.of(ModBlocks.HEATER.get(), ModBlocks.COOLER.get()));
+    /** Pièces mobiles des blocs sans données. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.block.VivantBlockEntity>> VIVANT = be("vivant", fr.wecraft.rebirth.block.VivantBlockEntity::new,
+            () -> java.util.List.of(ModBlocks.ANTIMATTER_TANK.get(), ModBlocks.HELM.get(), ModBlocks.BRIDGE_NAVIGATION.get(), ModBlocks.BRIDGE_ENGINES.get(), ModBlocks.BRIDGE_SENSORS.get(), ModBlocks.BRIDGE_COMMS.get(), ModBlocks.BRIDGE_TACTICAL.get()));
     /** Types des cœurs de machines géantes (pour le rendu). */
     public static java.util.List<DeferredHolder<BlockEntityType<?>, ? extends BlockEntityType<? extends fr.wecraft.rebirth.giant.GiantCoreBlockEntity>>> giants() {
         return java.util.List.of(RELAY_POINT, DISTRESS_BEACON, FUSION_REACTOR, FUEL_CELL, BATTERY_BANK, INDUSTRIAL_ELECTROLYZER, ATMO_RECYCLER, HVAC, WATER_TANK, JUMP_DRIVE, ANTIMATTER_SYNTH, WASTE_COMPACTOR, BIOMASS_TANK, AMMONIA_CRACKER, GRAVITY_CORE);
