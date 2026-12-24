@@ -30,7 +30,7 @@ import net.minecraft.resources.ResourceLocation;
  * Les faces sont rangées de la plus grande à la plus petite : de loin, on ne dessine que celles qui se voient.
  */
 public final class GiantMesh {
-    private static final ResourceLocation MACHINES = RebirthMod.id("textures/giant/kit.png"), SUITS = RebirthMod.id("textures/giant/armure.png"), BEASTS = RebirthMod.id("textures/giant/bete.png"), CLOTHES = RebirthMod.id("textures/giant/uniforme.png");
+    private static final ResourceLocation MACHINES = RebirthMod.id("textures/giant/kit.png"), SUITS = RebirthMod.id("textures/giant/armure.png"), BEASTS = RebirthMod.id("textures/giant/bete.png"), CLOTHES = RebirthMod.id("textures/giant/uniforme.png"), BLOCKS = RebirthMod.id("textures/block/kit.png");
     private static final int V = 9, Q = V * 4 + 3;
 
     private static final class Part {
@@ -97,7 +97,7 @@ public final class GiantMesh {
                 for (int i = 0; i < l.size(); i++) { System.arraycopy(l.get(i), 0, f, i * Q, Q); ar[i] = l.get(i)[Q]; }
                 ps[g].quads[k] = f; ps[g].area[k] = ar;
             }
-            return new GiantMesh(ps, id.startsWith("armure") ? SUITS : id.startsWith("bete") ? BEASTS : id.startsWith("uniforme") ? CLOTHES : MACHINES);
+            return new GiantMesh(ps, id.startsWith("armure") ? SUITS : id.startsWith("bete") ? BEASTS : id.startsWith("uniforme") ? CLOTHES : id.startsWith("anim_") ? BLOCKS : MACHINES);
         } catch (Exception ex) {
             RebirthMod.LOGGER.error("Maillage de machine illisible ({}) : {}", id, ex.toString());
             return NONE;

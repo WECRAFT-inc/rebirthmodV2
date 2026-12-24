@@ -185,14 +185,24 @@ Séquence, environ 32 s : alarme et lumières rouges clignotantes dans la pièce
 
 ### Sortir en EVA
 
-1. Combinaison EVA complète (casque, torse, jambes, bottes) et un Lifepack (12 mol d'O₂, ≈ 13 min ; recharge au compresseur LIFEPACK).
+1. Combinaison EVA complète (casque, torse, jambes, bottes) : 10 minutes d'air en réserve. Un Lifepack au dos (12 mol d'O₂, ≈ 13 min) s'y ajoute ; les deux se rechargent au compresseur LIFEPACK.
 2. Dans le sas, s'attacher : clic avec un câble SAFELINE sur une poignée SAFELINE (câble de 6 blocs).
 3. Cycler le sas vers l'extérieur.
 4. Dehors, l'extincteur à CO₂ sert de propulseur : visez derrière vous et maintenez le clic.
 5. **Batterie** de la combinaison (≈ 25 min dehors) : régulation thermique, communications et **lampe de casque** (touche V, visible des autres). Recharge au compresseur LIFEPACK. Batterie vide : le froid gagne et les appels sont coupés.
 6. **Jetpack Rebirth** au dos (emplacement du LIFEPACK) : Espace en l'air pour pousser (suivant le regard en apesanteur, Maj freine), ergol (clic sur une cuve d'ergol pour le plein, ≈ 100 s de poussée).
 
-Les combinaisons EVA et hazmat se voient en relief sur le joueur. Leurs liserés prennent la couleur du métier ; les bandes (casque, bras, jambes, sac) et l'insigne de poitrine donnent le grade ; les écussons sont cousus sur les bras.
+**Les trois combinaisons** (il faut les quatre pièces) :
+
+| | EVA | E.T (Exploration de Terrain) | Hazmat |
+| --- | --- | --- | --- |
+| Vide spatial | tient | s'use et se perce en 5 min | s'use et se perce en 4 min |
+| Air en réserve | 10 min, partout | 20 min, sur une planète | aucun sans LIFEPACK |
+| Microbes arrêtés (neuve) | 70 % | 50 % | 90 % |
+
+L'usure rend une combinaison perméable aux microbes. Durées d'air réglables : `evaMinutes` et `etMinutes` dans la configuration.
+
+Les combinaisons se voient en relief sur le joueur. Leurs liserés prennent la couleur du métier ; les bandes (casque, bras, jambes, sac) et l'insigne de poitrine donnent le grade ; les écussons sont cousus sur les bras.
 
 ## Avaries et réparations
 
@@ -252,7 +262,7 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
 - **Rethium** : beaucoup de planètes non habitables en ont ; une navette qui n'en sort pas en 15 s explose.
 - **Fiches des planètes** : `/planetes`, table holographique (accroupi + clic droit) ou bouton « Fiche » du poste d'astrogation. Globe, température, gravité, pression, air, équipement à prévoir, et les lignes de la carte cochées « visible » dans la console. Au sol, la jauge de température du HUD affiche celle de la fiche.
 - **Liaison com** : balise posée sur une navette, visible en direct sur la carte stellaire de la console.
-- **Mondes des planètes** : les 13 planètes connues ont chacune leur monde à relief ; les 107 planètes envahies de Rethium mènent à un même vide noyé de brume violette, où l'on arrive en haut (chute ralentie).
+- **Mondes des planètes** : 30 planètes ont chacune leur monde (voir « Les trente mondes ») ; les 107 planètes envahies de Rethium mènent à un même vide noyé de brume violette, où l'on arrive en haut (chute ralentie).
 - **Entrée atmosphérique** : une navette qui plonge vers une planète chauffe 3 s avant de basculer ; les gens à bord voient la cinématique (plasma, tremblement, éclair, atmosphère qui s'ouvre).
 - **Bouclier** : le générateur de champ de force (220 kW) tient un bouclier hexagonal autour du Meridian ; il arrête les projectiles, s'use aux impacts et s'effondre 20 s s'il est vidé. Il entoure tout le vaisseau construit (enveloppe apprise au chargement des tronçons) ; `/rebirth bouclier recalculer` la remesure, et une zone de vol réglée (`/rebirth nav vol zone`) a priorité.
 - **Se rendre près d'une planète** : `/rebirth nav tp <planète>` (op), au-dessus de l'atmosphère d'une planète du système en cours.
@@ -260,6 +270,50 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
 - **Forme du vaisseau** : le « à bord » suit la forme du schematic du Meridian. Calage automatique, ou `/rebirth vaisseau caler` près de la coque (`caler <x y z>` avec une origine approximative, `fixer <x y z>` pour l'origine exacte). `/rebirth vaisseau abord` dit si l'on est à bord.
 - **Simuler une entrée ou une sortie** (assis dans un vaisseau Create) : `/rebirth nav simuler entree rethium` ou `entree planete` joue la descente (cinématique, avec ou sans Rethium) ; `/rebirth nav simuler sortie` la remontée.
 - **Temps des astres** : `/rebirth temps vitesse <facteur>` (op) accélère orbites, rotation et ciel des planètes (3600 = une heure par seconde, 0 = figé) ; `avance <heures>` fait un saut dans le temps ; `normal` remet l'horloge à la vitesse réelle.
+
+### Les trente mondes
+
+Chaque monde a son relief, ses blocs (134 en tout), ses plantes, ses bêtes et **une loi** : une règle du lieu, expliquée par le carton d'arrivée et suivie par la jauge en haut de l'écran. Les joueurs n'ont rien à demander au staff. Les lois ne touchent ni le créatif ni les spectateurs. `/rebirth nav tp <planète>` mène au-dessus de l'une d'elles.
+
+| Planète | Monde | Ce qui tue | Comment y vivre |
+| --- | --- | --- | --- |
+| Mars | Le Silence rouge | La jauge de silence monte quand personne n'est à moins de vingt blocs. Pleine, elle appelle des voix, puis le noir. | Restez à deux. La pierre sourde coupe le bourdonnement : adossez-vous-y. |
+| Proxima b (AUBE) | La ligne du matin | Trop à l'est, la chaleur ; trop à l'ouest, le gel. Les éruptions de l'étoile brûlent quiconque voit le ciel. | Suivez la flèche du terminateur. Pendant une éruption, mettez un toit au-dessus de vous. |
+| Ross 128 b | La nuit vivante | Dans le noir, l'ombre s'épaissit autour de vous et finit par mordre. | Marchez sur la mousse-lueur : elle s'allume sous vos pas. Gardez une lampe. |
+| Teegarden b | Le réseau | Les vesses-de-loup éclatent au contact et vous lancent dans un nuage de spores. | Accroupissez-vous sur un nœud rose : le réseau vous dépose au nœud suivant, dans la direction de votre regard. |
+| Gliese 581 c | Les miroirs | Pendant l'éclat, qui voit le ciel sans baisser les yeux est aveuglé, puis brûlé. | Comptez les secondes avant l'éclat ; mettez-vous sous un toit, ou accroupi, le regard au sol. |
+| TRAPPIST-1 b | La croûte | La croûte cède une seconde après votre passage. | Accroupi, vous ne pesez rien : elle tient. Debout, ne vous arrêtez jamais. |
+| TRAPPIST-1 e (CENDRILLON) | Minuit | Entre deux minuits, les tempêtes de cendre ramènent la vue à quelques pas. | À minuit, cueillez les roses de verre : au dernier coup, elles se brisent toutes. |
+| TRAPPIST-1 g | Les geysers | Un geyser vous projette à vingt blocs ; sans combinaison, l'eau gèle sur vous. | Montez sur un évent quand il siffle : c'est l'ascenseur vers les plateaux. |
+| LHS 1140 b (THALASSA) | L'œil d'eau | Plus on plonge, plus l'eau serre ; seule la combinaison EVA tient au fond. | Un évent d'oxygène remplit vos réserves : reliez-les comme des pierres de gué. |
+| TOI-700 d | Le jardin carnivore | Une gueule refermée serre plus fort chaque fois que vous vous débattez. | Immobile et accroupi, elle vous relâche. Un équipier peut aussi la frapper. |
+| K2-18 b | Le ciel qui brûle | Un coup de feu, une torche, un joueur en flammes, et l'air s'embrase autour de vous. | Rangez les torches et les armes. Les poches d'hydrogène se cassent à la main, doucement. |
+| HD 188753 Ab | La pluie de verre | La pluie de verre traverse les combinaisons de qui reste à découvert. | Un plafond d'un bloc suffit. Après l'averse, ramassez les éclats plantés. |
+| Kepler-442b | Les géants | Un coup de feu ou une course trop près d'eux, et tout le troupeau charge. | Approchez au pas. À l'arrêt, ils vous oublient, et se laissent photographier. |
+| Mercure | Les ombres longues | Au soleil la combinaison cuit ; la nuit, elle gèle. Le changement prend trois minutes. | Le jour, d'ombre en ombre. La nuit, restez près d'une pierre encore chaude, au soleil d'hier. |
+| Vénus | L'enclume | Plus vous descendez, plus la combinaison s'écrase ; l'acide fait le reste. | Vivez sur les îles. Les plongées au sol se comptent en dizaines de secondes. |
+| Gliese 667 Cc | Les marées de gravité | À marée basse on saute par-dessus les arches ; à marée haute, une chute de trois blocs casse une jambe. | Regardez la jauge avant de sauter. La pierre de lest garde un poids normal à qui s'y tient. |
+| Tau Ceti e | Le désert statique | À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami. | Touchez un paratonnerre pour vous vider : l'éclair recharge la batterie de la combinaison. |
+| Tau Ceti f | La chair | Creuser le blesse. Il se referme, puis il envoie ses anticorps. | Prenez peu, loin des autres. Une glande donnée au sol le calme. |
+| Wolf 1061 c | Le canyon des vents | Une rafale emporte un homme debout par-dessus la corniche. | Quand les orgues chantent, vous avez quatre secondes : accroupi sur une racine-ancre, ou derrière un mur. |
+| Gliese 1061 d | Le tambour | Au coup, tout ce qui est posé saute. Sur l'os, on tombe ; sur la membrane, on vole. | Sautez de membrane en membrane, en mesure : c'est le seul chemin vers les plateaux. |
+| Luyten b | Le marais bleu | La dose monte près de l'uranite et ne redescend que lentement. | Quatre blocs de distance suffisent. Le plomb natif, tenu en main ou posé entre vous et la source, protège. |
+| Kepler-186 f | Les stèles | Une réponse fausse referme la stèle et réveille ses gardiens. | Regardez la stèle s'allumer, puis touchez ses faces dans le même ordre. Quatre manches ouvrent la cache. |
+| Kepler-62 e | Les tapis | Un tapis porte trois secondes, puis coule avec vous. | Ne vous arrêtez que sur les nénuphars durs et les îles de tourbe. |
+| Kepler-62 f | La boucle | Toutes les deux minutes, la boucle vous ramène dix secondes en arrière, où que vous soyez. | Une ancre chronale vous garde dans le présent. Un cristal chronal, touché, vous rend aussi la santé d'il y a quinze secondes. |
+| Kepler-1649 c | La ruche | Casser la cire donne l'alarme : l'essaim arrive en dix secondes. | Frottez-vous à une fleur-phéromone : pendant une minute, vous êtes de la famille. |
+| Kepler-22 b | Les sables liquides | Qui s'arrête s'enfonce. | Courez d'une roche-île à l'autre. Pris au piège, sautez sans cesse, ou lancez un câble. |
+| Kepler-452 b | Les collines aimantées | Le fer que vous portez vous traîne vers la magnétite, et la carte ne marche plus. | Laissez armures et outils en fer à la navette. Le cuivre, l'or et les combinaisons ne craignent rien. |
+| 55 Cancri e | Le monde de carbone | La foudre tombe toutes les trente secondes, sur le point le plus haut. | Plantez une pointe de graphite et éloignez-vous : là où l'éclair frappe, le charbon devient diamant. |
+| WASP-12 b | L'arrachement | Pendant l'arrachement, il n'y a plus de poids et tout monte vers le ciel. | Accrochez-vous à un crampon naturel, ou à un câble SAFELINE, avant la fin du compte à rebours. |
+| GJ 1214 b | La vapeur | On se perd avant de se fatiguer, et ce qui vit ici vous entend. | Accroupissez-vous d'un coup : votre sonar dessine ce qui vit alentour. Les pierres d'écho portent quatre fois plus loin. |
+
+### Bestiaire
+
+- 33 espèces animales, plus les plantes et roches rares. Appli **Bestiaire** de la puce : onglets Faune, Flore, Mondes.
+- Une espèce entre au bestiaire quand quelqu'un la photographie avec la puce (elle doit être dans le cadre, assez grande). La première observation est signée et payée : config `primeDecouverte` (250 par défaut, un cinquième pour une plante ou une roche, 0 pour rien).
+- La deuxième photo, de n'importe qui, révèle le comportement de l'animal.
+- Les photos du bestiaire ne s'effacent pas avec l'âge.
 
 ### Passerelle
 
@@ -282,6 +336,7 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 ### Uniformes, grades et gestes
 
 - La tenue vient de l'ordinateur de bord : le commandement donne un grade, le grade porte un modèle d'uniforme et des insignes (écusson d'unité). L'uniforme se dessine par-dessus l'armure ; seule la ceinture trahit le matériau porté.
+- 26 tenues en relief (poches, col, épaulettes, outils du métier), grade sur les épaules et nom brodé sur la poitrine. Le pack de ressources « uniformes_basiques » remet les anciennes textures plates.
 - **Ordinateur de bord (joueur)** : un grade au-dessus du capitaine, pour incarner l'IA du vaisseau. Accréditation affichée « niveau MAX », tous les droits à bord et dans la console ; pas les commandes d'opérateur de Minecraft. Attribué par un admin seulement : poste admin de la console, ou `/rebirth ia ajouter <joueur>` (et `retirer`). `/uniforme` fait défiler l'uniforme de l'ordinateur, le corps holographique (bleu transparent, rayons de lumière, même en combinaison) et la tenue civile.
 - **Diffusion de l'IA** (touche **I**, ou `/ia diffuser`) : l'image du joueur apparaît en haut à gauche chez tous ceux qui sont à bord ou dans l'overworld et refait ses gestes en direct (marche, accroupi, bras, tête) ; sa voix (Simple Voice Chat) les atteint partout, avec un très léger timbre de machine. Touche I encore : fin.
 - **G** : salut militaire. **H** : garde-à-vous (rompu en bougeant). **U** : marche au pas. `/repos` arrête.
@@ -291,7 +346,16 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 
 - Blessures localisées (tête, torse, bras, jambes), fractures, saignements ; **K** ouvre la fiche médicale.
 - Soins : bandage, attelle, trousse de soins, morphine, poche de sang.
-- Maladies planétaires : seringue → microscope → analyseur sanguin → synthétiseur pharmaceutique (3 doses). Tenue de protection sanitaire contre la contagion (pas contre le vide).
+- **Maladies** : 18, dont 7 qui naissent à bord. Le labo suit cinq étapes, et chaque appareil affiche la suivante (« À faire ») :
+  1. **Prélever** : seringue sur un malade, écouvillon sur un bloc ou dans l'air d'une planète.
+  2. **Observer** (microscope) : reconnaître la famille, parmi six images.
+  3. **Cultiver** (incubateur) : le milieu dépend de la famille.
+  4. **Essayer** (banc d'essais) : trouver trois agents dans le bon ordre, comme un code secret. Chaque essai répond.
+  5. **Produire** (synthétiseur) : traitements et vaccins.
+- La formule est propre à chaque monde ; une souche qui circule beaucoup mute et rend la recherche au labo.
+- **Foyers à bord** : ils se déclarent seuls selon l'état du vaisseau (pièces bondées, air vicié, corps sans sépulture…). Config `foyersParHeure` (1 par défaut, 0 pour aucun) et `foyersJoueursMin` (3 joueurs hors créatif). Jamais plus d'un quart de l'équipage à la fois.
+- **Commandes du staff** : `/maladie liste` (avec les formules), `/maladie foyer [maladie]`, `/maladie infecter <joueur> <maladie>`, `/maladie guerir <joueur>`.
+- Combinaison hazmat contre la contagion (90 % neuve), pas contre le vide.
 - **Morts** : le corps reste avec son inventaire ; housse mortuaire, morgue, funérailles par le sas. **Table d'autopsie** (deux blocs de long) : 45 s, rapport signé (identité génétique, cause et heure du décès, lésions, toxicologie).
 
 ### Vie à bord
@@ -476,7 +540,7 @@ Estimation à vérifier en session de test (fuites et repressurisations non comp
 
 ## Inventaire du mod
 
-Le mod ajoute 94 blocs et plus de soixante objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
+Le mod ajoute 94 blocs d'équipement, 134 blocs de planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
 
 | Système | Blocs et objets |
 | --- | --- |
@@ -488,7 +552,7 @@ Le mod ajoute 94 blocs et plus de soixante objets, regroupés ici par système. 
 | Azote | Compacteur de déchets, Cuve à biomasse, Craqueur d'ammoniac, Déchets biologiques compactés ; objet : Engrais azoté |
 | Carburant et saut | Cuve de matière noire pressurisée, Minerai d'exotite ; objets : Capsule de matière noire, Cristal d'exotite |
 | Coque, portes, sas | Porte pressurisée (17 tailles), Panneau de sas, Plaque de colmatage ; objet : Pièces de rechange |
-| EVA et survie | Poignée SAFELINE, Compresseur LIFEPACK ; objets : Câble SAFELINE, Lifepack, Casque, Combinaison (torse, jambes), Bottes EVA |
+| EVA et survie | Poignée SAFELINE, Compresseur LIFEPACK ; objets : Câble SAFELINE, Lifepack, combinaison EVA (4 pièces), combinaison E.T (4 pièces) |
 | Incendie | Foyer d'incendie, Détecteur incendie, Diffuseur anti-incendie (azote) ; objet : Extincteur à CO₂ |
 | Ordinateur et écrans | Ordinateur de bord, Écran, Écran plat, Écran transparent, Relais écran, Haut-parleur, Micro de bord, Toile suspendue ; objet : Configurateur d'écrans |
 | Postes de travail | Bureau, Console et Terminal mural pour 9 métiers : ingénierie, médical, pilotage, sécurité, recherche, commandement, logistique, communications, agronomie |
@@ -497,10 +561,11 @@ Le mod ajoute 94 blocs et plus de soixante objets, regroupés ici par système. 
 | Livraison et drones | Meridian Locker, Meridian Relay ; objets : Drone, Télécommande de drone |
 | Construction | Objets : Marqueur de zone (staff), Découpeur d'ingénieur |
 | Identité et uniformes | Objets : Puce d'identité, Écusson d'unité, Manuel de bord ; uniformes et insignes attribués par grade depuis la console |
-| Santé | Microscope, Analyseur sanguin, Synthétiseur pharmaceutique ; objets : Bandage, Attelle, Trousse de soins, Morphine, Poche de sang, Seringue, Prélèvement sanguin, Traitement, Rapport d'analyse, tenue de protection sanitaire (4 pièces) |
+| Santé | Microscope, Analyseur sanguin, Incubateur, Banc d'essais, Synthétiseur pharmaceutique ; objets : Bandage, Attelle, Trousse de soins, Morphine, Poche de sang, Seringue, Écouvillon, Prélèvements, Culture, Vaccin, Traitement, Rapport d'analyse, tenue de protection sanitaire (4 pièces) |
 | Morts | Table d'autopsie, Tiroirs de morgue ; objet : Housse mortuaire |
 | Armement | 5 armes, 9 munitions (9 mm, .45 ACP et leurs frangibles, 5,56 mm et perforantes, calibre 12 chevrotine et balle, .338 Lapua), cellule d'énergie ; pièces : canon, canon long, mécanisme, carcasse, crosse, lunette |
 | Éclairage et fenêtres | Éclairage de bord, Interrupteur, Rideau extérieur à lamelles |
+| Mondes | 134 blocs et plantes des trente planètes (onglet créatif « Rebirth : les trente mondes ») |
 
 ### Systèmes sans bloc propre
 
@@ -510,7 +575,9 @@ Le mod ajoute 94 blocs et plus de soixante objets, regroupés ici par système. 
 - **Hyperespace** : vidéo de départ, tunnel, compte à rebours ; planètes, Rethium, espace profond.
 - **Gestes** : salut (G), garde-à-vous (H), marche au pas (U).
 - **Ordinateur de bord incarné** : grade, uniforme, corps holographique, diffusion à tous (I).
-- **Fiches des planètes** (`/planetes`).
+- **Fiches des planètes** (`/planetes`), **lois des mondes** et **bestiaire**.
+- **Maladies**, foyers à bord et recherche partagée du labo.
+- **Pièces mobiles** sur 60 petits blocs : ventilateurs, rotors, pistons, paraboles, balayage des écrans.
 - **Puce** : surimpression (P), commandes (O), menu N, fiche médicale (K).
 - **Rations** : toute la nourriture en rations chaudes ou froides, cuisine à la table de craft.
 - **Fabrication réglementée** par la console.

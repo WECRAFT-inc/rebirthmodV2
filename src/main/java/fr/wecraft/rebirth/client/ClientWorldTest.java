@@ -380,19 +380,21 @@ public final class ClientWorldTest {
         LATE.add(new Shot("86_zoo_inconnue", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(0, "crabe_diamant"), 5));
         LATE.add(new Shot("86_zoo_flore", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(1, "campanule_froide"), 5));
         LATE.add(new Shot("86_zoo_monde", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(2, "venus"), 5));
-        for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), 64));
+        for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), id.equals("mars") || id.equals("trappist_1b") || id.equals("kepler_22_b") ? 130 : 76));
         var BETES = new java.util.ArrayList<>(fr.wecraft.rebirth.monde.Mondes.ESPECES.keySet());
-        for (int i = 0; i < BETES.size(); i += 6) { int k = i; LATE.add(new Shot("96_betes_" + i / 6, (mc, s) -> { mc.options.hideGui = true; s.execute(() -> betes(s, 31 + k / 6, BETES.subList(k, Math.min(BETES.size(), k + 6)))); }, 34)); }
+        for (int i = 0; i < BETES.size(); i += 6) { int k = i; LATE.add(new Shot("96_betes_" + i / 6, (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(48); s.execute(() -> betes(s, 31 + k / 6, BETES.subList(k, Math.min(BETES.size(), k + 6)))); }, 34)); }
         String[] J = {"equipage", "officier", "armee", "armee_officier", "securite", "colon", "ingenieur", "medecin", "pilote", "explorateur", "scientifique", "chercheur", "agronome", "cuisinier", "logistique", "communications", "administration", "accueil", "technicien", "medecin_bord", "infirmier", "pompier", "mineur", "raffineur", "constructeur", "entretien"};
         for (int i = 0; i < J.length; i += 6) { int k = i; LATE.add(new Shot("97_tenues_" + i / 6, (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), false), 30)); LATE.add(new Shot("97_tenues_" + i / 6 + "_dos", (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), true), 8)); }
-        LATE.add(new Shot("97_manche", (mc, s) -> { for (var m : MANNEQUINS) mc.level.removeEntity(m.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); MANNEQUINS.clear(); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync("{\"" + mc.player.getUUID() + "\":{\"t\":\"officier\",\"k\":\"bar\",\"n\":3,\"c\":\"#e8c04a\",\"nm\":\"\"}}")); s.execute(() -> { var p = s.getPlayerList().getPlayers().get(0); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); }); }, 14));
+        LATE.add(new Shot("97_manche", (mc, s) -> { mc.options.fov().set(70); for (var m : MANNEQUINS) mc.level.removeEntity(m.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); MANNEQUINS.clear(); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync("{\"" + mc.player.getUUID() + "\":{\"t\":\"officier\",\"k\":\"bar\",\"n\":3,\"c\":\"#e8c04a\",\"nm\":\"\"}}")); s.execute(() -> { var p = s.getPlayerList().getPlayers().get(0); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); }); }, 14));
         java.util.List<String> AN = java.util.List.of("microscope+", "blood_analyzer+", "incubator+", "assay_bench+", "pharma_synthesizer+", "cooler+", "depressurizer+", "force_field_generator+", "antimatter_tank", "comlink", "helm", "bridge_sensors", "bridge_tactical", "workstation_pilote", "vent");
         LATE.add(new Shot("99_anim_a", (mc, s) -> {
-            mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); s.execute(() -> gallery(s, 30, AN, 2, 9.5, 1.2, 8f));
+            mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.fov().set(44); s.execute(() -> gallery(s, 30, AN.subList(0, 8), 2, 10.5, 1.4, 6f));
             String err = fr.wecraft.rebirth.client.giant.AnimatedBlocks.selfTest();
             if (err == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK animations {} états", fr.wecraft.rebirth.client.giant.AnimatedBlocks.size()); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL animations {}", err);
         }, 60));
         LATE.add(new Shot("99_anim_b", (mc, s) -> {}, 14));
+        LATE.add(new Shot("99_anim_c", (mc, s) -> s.execute(() -> gallery(s, 40, AN.subList(8, 15), 2, 9.5, 1.6, 4f)), 60));
+        LATE.add(new Shot("99_anim_d", (mc, s) -> {}, 14));
         LATE.add(new Shot("98_suit_sans_uniforme", (mc, s) -> suitLook(mc, s, "et", null, "none", 0, false), 16));
     }
 
@@ -400,7 +402,7 @@ public final class ClientWorldTest {
     private static final java.util.List<net.minecraft.client.player.RemotePlayer> MANNEQUINS = new java.util.ArrayList<>();
     /** Six tenues côte à côte, portées par des mannequins. */
     private static void tenues(Minecraft mc, MinecraftServer server, String[] jobs, boolean back) {
-        mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.fov().set(38);
         for (var m : MANNEQUINS) mc.level.removeEntity(m.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); MANNEQUINS.clear();
         String[] kinds = {"bar", "star", "chevron"}; StringBuilder js = new StringBuilder("{");
         for (int i = 0; i < jobs.length; i++) {
@@ -447,7 +449,7 @@ public final class ClientWorldTest {
     }
 
     private static void suitLook(Minecraft mc, MinecraftServer server, String suit, String template, String kind, int n, boolean back) {
-        mc.setScreen(null); mc.options.hideGui = true;
+        mc.setScreen(null); mc.options.hideGui = true; mc.options.fov().set(70);
         fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync(template == null ? "{}" : "{\"" + mc.player.getUUID() + "\":{\"t\":\"" + template + "\",\"k\":\"" + kind + "\",\"n\":" + n + ",\"c\":\"#e8c04a\",\"nm\":\"\"}}"));
         mc.options.setCameraType(back ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
         server.execute(() -> {

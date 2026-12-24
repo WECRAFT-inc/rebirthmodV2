@@ -321,7 +321,7 @@ public final class Lois {
                     if (s.j > 0.5 && sec) { effet(p, MobEffects.HUNGER, 60, 0); if (s.j > 0.75) effet(p, MobEffects.WEAKNESS, 60, 0); }
                     if (s.j >= 1 && p.tickCount % 60 == 0) { mal(p, 3); effet(p, MobEffects.CONFUSION, 160, 0); }
                 }
-                jauge(p, s, "Dose reçue", s.j, s.debit < 10 ? "Débit faible, elle baisse lentement" : "Débit " + Math.round(s.debit) + " mSv/h : reculez de quatre blocs", s.debit < 10 ? s.j < 0.5 ? CALME : VIF : s.j < 0.5 ? VIF : DANGER, s.j > 0.75 ? 2 : 0);
+                jauge(p, s, "Dose reçue", s.j, s.debit < 10 ? "Débit faible, elle baisse lentement" : "Débit " + Math.round(s.debit) + " mSv/h : reculez de 4 blocs", s.debit < 10 ? s.j < 0.5 ? CALME : VIF : s.j < 0.5 ? VIF : DANGER, s.j > 0.75 ? 2 : 0);
             }
             case "monolithes" -> Steles.jauge(p, l, (a, b, x, k) -> jauge(p, s, a, b, x, k, 0));
             case "tapis" -> {
@@ -596,6 +596,7 @@ public final class Lois {
                 if (n > note) { note = n; mieux = new Vec3(x + 0.5, y + 0.1, z + 0.5); }
                 if (n >= 24) break;
             }
+            if (mieux != null && (i > 8 && note >= 17 || i > 20)) break;      // chaque essai peut faire naître du terrain : on ne cherche pas la perfection
         }
         return mieux != null ? mieux : repli == null ? pos : repli;
     }
