@@ -161,6 +161,13 @@ public final class ClientWorldTest {
                 // Tunnel d'hyperespace (faux saut côté client, en pleine boucle) et jauges Rebirth
                 fr.wecraft.rebirth.space.ClientHyperspace.update(new fr.wecraft.rebirth.space.HyperspacePayload(true, 60, 12000, net.minecraft.core.Direction.SOUTH));
                 mc.player.setYRot(0f); mc.player.setXRot(-10f);
+                // vitre teintée devant le trou de ver : on doit le voir au travers
+                server.execute(() -> {
+                    var sp = server.getPlayerList().getPlayers().get(0);
+                    var w = fr.wecraft.rebirth.window.WindowItem.place(sp.serverLevel(), sp.blockPosition().offset(-1, 1, 4), fr.wecraft.rebirth.window.WindowKind.HEX_3,
+                            net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.UP);
+                    if (w != null) w.setTint(0x3AB3DA);
+                });
             }
             case 474 -> capture(mc, "16_hyperspace");
             // Trou de ver : formation puis approche (temps du saut figé pour la capture)
@@ -203,6 +210,7 @@ public final class ClientWorldTest {
                 server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.overworld(), 910.5, 119, 695.5, 135.0F, 18.0F));
             }
             case 588 -> server.execute(() -> server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.SURVIVAL));
+            case 587 -> server.execute(() -> { var f = server.getPlayerList().getPlayers().get(0).getFoodData(); f.setFoodLevel(15); f.setSaturation(9f); });
             case 589 -> fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = new Object[]{0.3f, "batterie", 0.8f, "nuit"};
             case 591 -> { capture(mc, "17c_hollows"); fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = null; }
             case 592 -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
@@ -359,6 +367,11 @@ public final class ClientWorldTest {
         fr.wecraft.rebirth.door.PressureDoorBlockEntity d = fr.wecraft.rebirth.door.Doors.placeForTest(lvl, new net.minecraft.core.BlockPos(898, y, z), 4, 3,
                 net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP);
         d.setOpen(true);
+        // plaque de porte à droite, sur un mur qui avance d'un bloc devant le cadre
+        var plate = fr.wecraft.rebirth.sign.SignData.of(fr.wecraft.rebirth.sign.SignData.Kind.NOM);
+        plate.title = "Ada Okafor"; plate.sub = "Officier de pont"; plate.side = 1;
+        d.setPlate(plate, null);
+        for (int yy = y; yy <= y + 2; yy++) for (int x = 896; x <= 897; x++) lvl.setBlock(new net.minecraft.core.BlockPos(x, yy, z + 1), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 3);
         lvl.setBlock(new net.minecraft.core.BlockPos(904, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
         fr.wecraft.rebirth.door.Doors.placeForTest(lvl, new net.minecraft.core.BlockPos(904, y, z), 1, 1,
                 net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.UP);

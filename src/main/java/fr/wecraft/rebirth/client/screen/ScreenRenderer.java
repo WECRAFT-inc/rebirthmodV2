@@ -60,7 +60,7 @@ public class ScreenRenderer implements BlockEntityRenderer<ScreenBlockEntity> {
             double k = Math.min(1.0, Math.min((double) MAX_PX / pw, (double) MAX_PX / ph));
             ResourceLocation tex = McefSupport.screenTexture(be.id(), url + "&screen=" + be.id(), kind == ScreenBlock.Kind.TRANSPARENT, (int) (pw * k), (int) (ph * k));
             if (tex != null) {
-                VertexConsumer vc = buffers.getBuffer(RenderType.text(tex));
+                VertexConsumer vc = buffers.getBuffer(kind == ScreenBlock.Kind.TRANSPARENT ? fr.wecraft.rebirth.client.ClearTypes.screen(tex) : RenderType.text(tex));
                 int full = LightTexture.FULL_BRIGHT;
                 vc.addVertex(m, x0, y0, z).setColor(255, 255, 255, 255).setUv(0, 1).setLight(full);
                 vc.addVertex(m, x1, y0, z).setColor(255, 255, 255, 255).setUv(1, 1).setLight(full);

@@ -171,23 +171,48 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
         if (d == null) return;
         int w = be.width(), h = be.height();
         float W = 0.78f, H = fr.wecraft.rebirth.client.sign.SignPainter.height(d);
-        float x = d.side == 0 ? w + 0.1f : d.side == 1 ? -0.1f - W : w / 2f - W / 2f;
-        float y = d.side == 2 ? h + 0.1f : Math.min(1.45f, h - H - 0.1f);
-        if (d.side == 2 && h >= 3) y = h + 0.06f;
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
         pose.mulPose(new Matrix4f(r.getStepX(), r.getStepY(), r.getStepZ(), 0, u.getStepX(), u.getStepY(), u.getStepZ(), 0,
                 n.getStepX(), n.getStepY(), n.getStepZ(), 0, 0, 0, 0, 1));
         pose.translate(-0.5, -0.5, -0.5);
-        int light = light(be, d.side == 1 ? 0 : w - 1, 1);
         for (int side = 0; side < 2; side++) {
             pose.pushPose();
             if (side == 1) { pose.translate(w / 2f, 0, 0.5f); pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180)); pose.translate(-w / 2f, 0, -0.5f); }
-            pose.translate(x, y, 1.012f);
-            fr.wecraft.rebirth.client.sign.SignPainter.draw(pose, buffers, d, W, H, light);
+            float[] at = plateSpot(be, d.side, side == 1, w, h, W, H, r, u, side == 0 ? n : n.getOpposite());
+            pose.translate(at[0], at[1], at[2]);
+            fr.wecraft.rebirth.client.sign.SignPainter.draw(pose, buffers, d, W, H, (int) at[3]);
             pose.popPose();
         }
         pose.popPose();
+    }
+
+    /**
+     * Emplacement de la plaque sur une face de la porte {x, y, z, lumière}. Le mur n'est pas toujours au ras du cadre : on
+     * avance jusqu'à sa surface (trois blocs au plus), sinon la plaque restait noyée dedans. Sans mur du côté choisi, elle
+     * passe de l'autre côté, puis au-dessus, puis sur le linteau de la porte.
+     */
+    private static float[] plateSpot(PressureDoorBlockEntity be, int want, boolean back, int w, int h, float W, float H, Direction r, Direction u, Direction out) {
+        var l = be.getLevel();
+        int[] order = want == 2 ? new int[]{2, 0, 1} : want == 1 ? new int[]{1, 0, 2} : new int[]{0, 1, 2};
+        for (int side : order) {
+            float x = side == 0 ? w + 0.1f : side == 1 ? -0.1f - W : w / 2f - W / 2f, y = side == 2 ? h + 0.1f : Math.min(1.45f, h - H - 0.1f);
+            // case du monde derrière le centre de la plaque (repère de la face avant)
+            float mx = x + W / 2f, my = y + H / 2f;
+            int bx = (int) Math.floor(back ? w - mx : mx), by = (int) Math.floor(my);
+            var pos = be.getBlockPos().relative(r, bx).relative(u, by);
+            if (l == null) return new float[]{x, y, 1.012f, LightTexture.FULL_BRIGHT};
+            int k = 0;
+            while (k < 3 && wall(l, pos.relative(out, k + 1))) k++;
+            if (k >= 3 || !wall(l, pos.relative(out, k))) continue;
+            return new float[]{x, y, k + 1.012f, LevelRenderer.getLightColor(l, pos.relative(out, k + 1))};
+        }
+        return new float[]{w / 2f - W / 2f, h - H - 0.06f, 1.03f, l == null ? LightTexture.FULL_BRIGHT : LevelRenderer.getLightColor(l, be.getBlockPos().relative(u, h - 1).relative(out))};
+    }
+
+    private static boolean wall(net.minecraft.world.level.Level l, net.minecraft.core.BlockPos p) {
+        var s = l.getBlockState(p);
+        return !(l.getBlockEntity(p) instanceof PressureDoorBlockEntity) && s.isCollisionShapeFullBlock(l, p);
     }
 
     /**
@@ -367,6 +392,6 @@ public class PressureDoorRenderer implements BlockEntityRenderer<PressureDoorBlo
 
     @Override
     public AABB getRenderBoundingBox(PressureDoorBlockEntity be) {
-        return be.box().inflate(be.ntm() != null ? 6 : be.plate() != null ? 1.5 : 1);   // battants 3D et plaques sortent du cadre
+        return be.box().inflate(be.ntm() != null ? 6 : be.plate() != null ? 4 : 1);   // battants 3D et plaques sortent du cadre
     }
 }

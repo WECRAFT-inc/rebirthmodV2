@@ -1,7 +1,6 @@
 package fr.wecraft.rebirth.client;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -10,36 +9,33 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import fr.wecraft.rebirth.RebirthMod;
 import fr.wecraft.rebirth.shield.ShieldPayload;
 import fr.wecraft.rebirth.space.ClientHyperspace;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
-import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bouclier du Meridian vu du client : ellipsoïde en alvéoles hexagonales cyan, presque invisible de face et
- * soulignée sur les bords (effet de Fresnel), qui s'allume alvéole par alvéole à la montée en charge. Chaque impact
+ * Bouclier du Meridian vu du client : ellipsoïde pavé d'alvéoles cyan (ShieldMesh), discrètes de face et
+ * soulignées sur les bords (effet de Fresnel), qui s'allume alvéole par alvéole à la montée en charge. Chaque impact
  * fait flamber les alvéoles autour du point touché ; en hyperespace, les éclairs du tunnel viennent s'y briser.
  */
 public final class ShieldRenderer {
     private ShieldRenderer() {}
 
-    private static final ResourceLocation HEX = RebirthMod.id("dynamic/shield_hex");
-    private static boolean texReady;
+    /** Nombre d'alvéoles : une trentaine de blocs de large chacune sur le Meridian. */
+    private static final int CELLS = 1500;
+    private static volatile List<ShieldMesh.Cell> mesh = List.of();
+    private static Vec3 meshFor;
     private static String dim = "";
     private static float charge, strength, shownCharge;
     private static boolean overload;
-    private static AABB box;
+    private static Vec3 center, radii;
     /** Impacts : x, y, z, instant (ms). */
     private static final List<double[]> hits = new ArrayList<>();
     private static boolean lastFlash;
@@ -50,7 +46,8 @@ public final class ShieldRenderer {
         strength = p.strength();
         overload = p.overload();
         double[] q = p.box();
-        box = q[3] - q[0] < 1 ? null : new AABB(q[0], q[1], q[2], q[3], q[4], q[5]);
+        center = q[3] < 1 ? null : new Vec3(q[0], q[1], q[2]);
+        radii = new Vec3(q[3], q[4], q[5]);
         long now = System.currentTimeMillis();
         for (float[] h : p.hits()) hits.add(new double[]{h[0], h[1], h[2], now});
     }
@@ -58,22 +55,21 @@ public final class ShieldRenderer {
     public static boolean up() { return charge > 0.05f; }
     public static String debug() {
         var mc = Minecraft.getInstance();
-        return "dim=" + dim + " level=" + (mc.level == null ? "-" : mc.level.dimension().location()) + " box=" + box + " shown=" + shownCharge + " drawn=" + drawn;
+        return "dim=" + dim + " level=" + (mc.level == null ? "-" : mc.level.dimension().location()) + " centre=" + center + " rayons=" + radii + " alveoles=" + mesh.size() + " shown=" + shownCharge + " drawn=" + drawn;
     }
     private static int drawn;
 
     public static void onRender(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) return;
+        // Sans pack de shaders : avant les écrans et les vitres, qui passent par-dessus sans le découper
+        if (e.getStage() != (ClearTypes.shaderPack() ? RenderLevelStageEvent.Stage.AFTER_WEATHER : RenderLevelStageEvent.Stage.AFTER_ENTITIES)) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !mc.level.dimension().location().toString().equals(dim)) return;
-        AABB z = box;
-        if (z == null) return;
+        Vec3 c = center, r = radii;
+        if (c == null) return;
         long now = System.currentTimeMillis();
         hits.removeIf(h -> now - h[3] > 1400);
         shownCharge += (charge - shownCharge) * 0.08f;
         if (Math.abs(charge - shownCharge) < 0.004f) shownCharge = charge;
-        Vec3 c = z.getCenter();
-        Vec3 r = new Vec3(z.getXsize() * 0.72 + 6, z.getYsize() * 0.72 + 6, z.getZsize() * 0.72 + 6);
         // Éclairs du tunnel d'hyperespace : ils frappent le bouclier par le haut
         float flash = ClientHyperspace.isActive() ? HyperspaceTunnel.lightning(ClientHyperspace.elapsed() / 1000f) : 0f;
         if (flash > 0.5f && !lastFlash && up()) {
@@ -82,7 +78,12 @@ public final class ShieldRenderer {
         }
         lastFlash = flash > 0.5f;
         if (shownCharge < 0.01f && hits.isEmpty()) return;
-        ensureTexture();
+        if (!r.equals(meshFor)) {   // nouvelle forme : pavage recalculé à part (une demi-seconde), l'ancien reste en attendant
+            meshFor = r;
+            Thread th = new Thread(() -> { var m = ShieldMesh.build(r.x, r.y, r.z, CELLS, 25); if (r.equals(meshFor)) mesh = m; }, "rebirth-bouclier");
+            th.setDaemon(true);
+            th.start();
+        }
 
         Vec3 cam = e.getCamera().getPosition();
         PoseStack ps = e.getPoseStack();
@@ -95,43 +96,50 @@ public final class ShieldRenderer {
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0, HEX);
-        mc.getTextureManager().getTexture(HEX).bind();
-        RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
-        RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
 
         float t = (now % 100000L) / 1000f;
         float flick = overload ? 0.5f + 0.5f * (float) Math.abs(Math.sin(t * 31)) : 1f;
-        int LAT = 28, LON = 56;
-        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        for (int i = 0; i < LAT; i++) for (int j = 0; j < LON; j++) {
-            for (int k = 0; k < 4; k++) {
-                int ii = i + (k == 1 || k == 2 ? 1 : 0), jj = j + (k >= 2 ? 1 : 0);
-                double th = Math.PI * ii / LAT, ph = 2 * Math.PI * jj / LON;
-                double ux = Math.sin(th) * Math.cos(ph), uy = Math.cos(th), uz = Math.sin(th) * Math.sin(ph);
-                double x = ux * r.x, y = uy * r.y, zz = uz * r.z;
-                // normale de l'ellipsoïde et direction de vue → Fresnel
-                double nx = ux / r.x, ny = uy / r.y, nz = uz / r.z, nl = Math.sqrt(nx * nx + ny * ny + nz * nz);
-                double vx = c.x + x - cam.x, vy = c.y + y - cam.y, vz = c.z + zz - cam.z, vl = Math.sqrt(vx * vx + vy * vy + vz * vz) + 1e-6;
-                double fres = 1 - Math.abs((nx * vx + ny * vy + nz * vz) / (nl * vl));
-                // montée en charge : les alvéoles s'allument une à une, du bas vers le haut
-                float cell = hash((float) Math.floor(ph / (2 * Math.PI) * 14) * 7.1f + (float) Math.floor(th / Math.PI * 9) * 3.3f);
-                // seuils entre 0 et 0,85 : à pleine charge, toutes les alvéoles sont allumées
-                float at = (cell * 0.8f + (float) (th / Math.PI) * 0.2f) * 0.75f;
-                float reveal = shownCharge >= 0.995f ? 1f : smooth(at - 0.05f, at + 0.1f, shownCharge);
-                float wave = 0.5f + 0.5f * (float) Math.sin(th * 7 - t * 1.6);
-                float a = shownCharge * reveal * flick * (0.1f + 0.7f * (float) Math.pow(fres, 2.2) + 0.08f * wave * wave);
-                float hot = 0;
-                for (double[] h : hits) {
-                    double age = (now - h[3]) / 1000.0, dx = c.x + x - h[0], dy = c.y + y - h[1], dz = c.z + zz - h[2];
-                    double d2 = dx * dx + dy * dy + dz * dz, rad = 6 + age * 22;
-                    hot += (float) (Math.exp(-d2 / (rad * rad)) * Math.max(0, 1 - age / 1.4) * 1.6);
-                }
-                a += hot;
-                float wr = Math.min(1f, 0.3f + hot * 0.7f), wg = Math.min(1f, 0.85f + hot * 0.15f);
-                b.addVertex(mv, (float) x, (float) y, (float) zz).setUv((float) (jj * 6.0 / LON), (float) (ii * 3.0 / LAT))
-                        .setColor(wr, wg, 1f, Math.min(1f, a));
+        // au-delà du plan lointain, tout serait coupé (un trou ovale au loin) : on ramène ces points le long du regard
+        double far = mc.gameRenderer.getDepthFar() * 0.92;
+        double pxl = mc.getWindow().getHeight() / (2 * Math.tan(Math.toRadians(mc.options.fov().get() / 2.0)));   // pixels par bloc à 1 bloc
+        double ox = cam.x - c.x, oy = cam.y - c.y, oz = cam.z - c.z;
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        int id = 0;
+        for (ShieldMesh.Cell cell : mesh) {
+            id++;
+            double x = cell.c()[0], y = cell.c()[1], zz = cell.c()[2];
+            double vx = x - ox, vy = y - oy, vz = zz - oz, vl = Math.sqrt(vx * vx + vy * vy + vz * vz) + 1e-6;
+            double fres = 1 - Math.abs((cell.n()[0] * vx + cell.n()[1] * vy + cell.n()[2] * vz) / vl);
+            // montée en charge : les alvéoles s'allument une à une, du bas vers le haut
+            float up = (float) (0.5 - 0.5 * y / r.y), at = (hash(id * 7.13f) * 0.6f + (1 - up) * 0.4f) * 0.8f;
+            float reveal = shownCharge >= 0.995f ? 1f : smooth(at - 0.04f, at + 0.08f, shownCharge);
+            float just = shownCharge >= 0.995f ? 0 : reveal * (1 - smooth(at + 0.08f, at + 0.3f, shownCharge));   // éclat à l'allumage
+            float wave = 0.5f + 0.5f * (float) Math.sin(x * 0.02 - t * 1.4 + y * 0.03);
+            float hot = 0;
+            for (double[] h : hits) {
+                double age = (now - h[3]) / 1000.0, dx = c.x + x - h[0], dy = c.y + y - h[1], dz = c.z + zz - h[2];
+                double d2 = dx * dx + dy * dy + dz * dz, rad = 22 + age * 60;
+                hot += (float) (Math.exp(-d2 / (rad * rad)) * Math.max(0, 1 - age / 1.4) * 1.5);
+            }
+            float f2 = (float) (fres * fres);
+            float a = shownCharge * reveal * flick * (0.26f + 0.6f * f2 + 0.1f * wave) + just * 0.35f + hot;
+            if (a < 0.01f) continue;
+            float wr = Math.min(1f, 0.28f + (hot + just) * 0.6f), wg = Math.min(1f, 0.84f + hot * 0.16f);
+            double[] q = cell.corners();
+            int n = q.length / 3;
+            double half = 0;
+            for (int k = 0; k < n; k++) half += Math.sqrt(sq(q[k * 3] - x) + sq(q[k * 3 + 1] - y) + sq(q[k * 3 + 2] - zz)) / n;
+            // liseré d'épaisseur constante de près, jamais plus fin que 1,5 pixel de loin (sinon il scintille)
+            double rim = Math.min(0.45, Math.max(0.035, 1.5 * Math.min(vl, far) / pxl / half * (vl > far ? vl / far : 1)));
+            double in = 1 - 0.012 - rim, deep = Math.max(0.1, in - 0.34);
+            float edge = Math.min(1f, a), glow = Math.min(1f, a * 0.34f), core = Math.min(1f, a * 0.05f + hot * 0.25f);
+            for (int k = 0; k < n; k++) {
+                int m = (k + 1) % n;
+                double ax = q[k * 3] - x, ay = q[k * 3 + 1] - y, az = q[k * 3 + 2] - zz, bx = q[m * 3] - x, by = q[m * 3 + 1] - y, bz = q[m * 3 + 2] - zz;
+                ring(b, mv, x, y, zz, ax, ay, az, bx, by, bz, 0.988, in, wr, wg, edge, edge, ox, oy, oz, far);
+                ring(b, mv, x, y, zz, ax, ay, az, bx, by, bz, in, deep, wr, wg, glow, core, ox, oy, oz, far);
+                if (core > 0.004f) ring(b, mv, x, y, zz, ax, ay, az, bx, by, bz, deep, 0, wr, wg, core, core, ox, oy, oz, far);
             }
         }
         MeshData data = b.build();
@@ -143,34 +151,22 @@ public final class ShieldRenderer {
         ps.popPose();
     }
 
-    /** Alvéoles hexagonales (tuile raccordable 128×128) : bords lumineux, intérieur très léger. */
-    private static void ensureTexture() {
-        if (texReady) return;
-        texReady = true;
-        int n = 128;
-        NativeImage img = new NativeImage(n, n, false);
-        // Deux réseaux décalés (astuce classique) ; période 32 × 64 px, hexagones très légèrement étirés pour raccorder
-        double rx = n / 4.0, ry = n / 2.0, sq = Math.sqrt(3);
-        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
-            double px = x + 0.5, py = (y + 0.5) * (rx * sq / ry);
-            double ryy = rx * sq;
-            double ax = mod(px, rx) - rx / 2, ay = mod(py, ryy) - ryy / 2;
-            double bx = mod(px - rx / 2, rx) - rx / 2, by = mod(py - ryy / 2, ryy) - ryy / 2;
-            double gx, gy;
-            if (ax * ax + ay * ay < bx * bx + by * by) { gx = ax; gy = ay; } else { gx = bx; gy = by; }
-            gx = Math.abs(gx); gy = Math.abs(gy);
-            double d = Math.max(gx * 0.5 + gy * sq / 2, gx);      // distance hexagonale (bord à rx/2)
-            double edge = Math.abs(d - rx / 2 * 0.98);
-            float line = (float) Math.max(0, 1 - edge / 2.4), glow = (float) Math.max(0, 1 - edge / 10) * 0.45f;
-            int a = (int) (255 * Math.min(1, 0.1f + line + glow));
-            img.setPixelRGBA(x, y, (a << 24) | 0xFFFFFF);
-        }
-        DynamicTexture tex = new DynamicTexture(img);
-        tex.setFilter(true, false);
-        Minecraft.getInstance().getTextureManager().register(HEX, tex);
+    private static double sq(double v) { return v * v; }
+
+    /** Un côté d'alvéole entre deux rapports au centre (o vers l'extérieur, i vers l'intérieur). */
+    private static void ring(BufferBuilder b, Matrix4f mv, double x, double y, double z, double ax, double ay, double az, double bx, double by, double bz,
+                             double o, double i, float cr, float cg, float ao, float ai, double ox, double oy, double oz, double far) {
+        vert(b, mv, x + ax * o, y + ay * o, z + az * o, cr, cg, ao, ox, oy, oz, far);
+        vert(b, mv, x + bx * o, y + by * o, z + bz * o, cr, cg, ao, ox, oy, oz, far);
+        vert(b, mv, x + bx * i, y + by * i, z + bz * i, cr, cg, ai, ox, oy, oz, far);
+        vert(b, mv, x + ax * i, y + ay * i, z + az * i, cr, cg, ai, ox, oy, oz, far);
     }
 
-    private static double mod(double a, double m) { return a - m * Math.floor(a / m); }
+    private static void vert(BufferBuilder b, Matrix4f mv, double x, double y, double z, float cr, float cg, float a, double ox, double oy, double oz, double far) {
+        double dx = x - ox, dy = y - oy, dz = z - oz, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (d > far) { double k = far / d; x = ox + dx * k; y = oy + dy * k; z = oz + dz * k; }
+        b.addVertex(mv, (float) x, (float) y, (float) z).setColor(cr, cg, 1f, a);
+    }
 
     private static float smooth(float a, float b, float x) {
         float t = Math.max(0, Math.min(1, (x - a) / (b - a)));

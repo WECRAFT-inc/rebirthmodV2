@@ -61,15 +61,55 @@ public final class ForceField {
         return e != null ? e : ShipMotion.zone(srv);
     }
 
-    /** Demi-axes de l'ellipsoïde autour de la zone du vaisseau. */
-    public static Vec3 radii(AABB z) {
-        return new Vec3(z.getXsize() * 0.72 + 6, z.getYsize() * 0.72 + 6, z.getZsize() * 0.72 + 6);
+    /** Forme du bouclier : centre et demi-axes de l'ellipsoïde. */
+    public record Shape(Vec3 c, Vec3 r) {
+        public boolean inside(Vec3 p) {
+            double x = (p.x - c.x) / r.x, y = (p.y - c.y) / r.y, z = (p.z - c.z) / r.z;
+            return x * x + y * y + z * z <= 1;
+        }
     }
 
-    public static boolean inside(AABB z, Vec3 p) {
-        Vec3 c = z.getCenter(), r = radii(z);
-        double x = (p.x - c.x) / r.x, y = (p.y - c.y) / r.y, zz = (p.z - c.z) / r.z;
-        return x * x + y * y + zz * zz <= 1;
+    /** Ellipsoïde ajusté à la coque réelle, en coordonnées du schematic : {cx, cy, cz, rx, ry, rz}. */
+    private static double[] fitted;
+
+    /**
+     * Plus petit ellipsoïde qui contient la coque : la boîte du vaisseau est surtout vide en haut (mâts, dérives), s'y fier
+     * donnait un dôme bien trop haut. La hauteur compte un peu plus que le reste dans le choix, pour rester bas.
+     */
+    private static double[] fit(fr.wecraft.rebirth.ship.ShipHull hull) {
+        if (fitted != null) return fitted;
+        int n = hull.samples.length / 3;
+        double[] lo = {1e9, 1e9, 1e9}, hi = {-1e9, -1e9, -1e9};
+        for (int i = 0; i < n; i++) for (int k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], hull.samples[i * 3 + k]); hi[k] = Math.max(hi[k], hull.samples[i * 3 + k]); }
+        double cx = (lo[0] + hi[0]) / 2, cz = (lo[2] + hi[2]) / 2, hx = (hi[0] - lo[0]) / 2 + 1, hz = (hi[2] - lo[2]) / 2 + 1, best = Double.MAX_VALUE;
+        double[] out = {cx, (lo[1] + hi[1]) / 2, cz, hx * 1.5, (hi[1] - lo[1]) * 0.75, hz * 1.5};
+        for (int q = 0; q <= 20; q++) {
+            double cy = lo[1] + (hi[1] - lo[1]) * q / 20;
+            for (double kx = 1.03; kx < 1.5; kx += 0.05) for (double kz = 1.03; kz < 1.6; kz += 0.05) {
+                double rx = hx * kx, rz = hz * kz, ry = 0;
+                for (int i = 0; i < n && ry < 1e8; i++) {
+                    double dx = (hull.samples[i * 3] - cx) / rx, dz = (hull.samples[i * 3 + 2] - cz) / rz, d = 1 - dx * dx - dz * dz;
+                    ry = d <= 1e-4 ? 1e9 : Math.max(ry, Math.abs(hull.samples[i * 3 + 1] - cy) / Math.sqrt(d));
+                }
+                double score = rx * rz * Math.pow(ry, 1.4);
+                if (ry < 1e8 && score < best) { best = score; out = new double[]{cx, cy, cz, rx, ry, rz}; }
+            }
+        }
+        for (int k = 3; k < 6; k++) out[k] += 8;   // marge autour de la coque
+        return fitted = out;
+    }
+
+    /** Forme actuelle : ajustée à la coque quand le vaisseau est calé, sinon tirée de la zone. */
+    @javax.annotation.Nullable
+    public static Shape shape(MinecraftServer srv) {
+        var hull = fr.wecraft.rebirth.ship.ShipHull.meridian();
+        var pl = fr.wecraft.rebirth.ship.ShipPlacement.get(srv);
+        if (!ShipMotion.zoneIsSet() && hull != null && pl.set) {
+            double[] f = fit(hull);
+            return new Shape(new Vec3(pl.x + f[0], pl.y + f[1], pl.z + f[2]), new Vec3(f[3], f[4], f[5]));
+        }
+        AABB z = hull(srv);
+        return z == null ? null : new Shape(z.getCenter(), new Vec3(z.getXsize() * 0.72 + 6, z.getYsize() * 0.6 + 6, z.getZsize() * 0.72 + 6));
     }
 
     public static void tick(MinecraftServer srv) {
@@ -80,13 +120,13 @@ public final class ForceField {
         // Montée en charge ~6 s, extinction ~1,5 s ; solidité : +4 %/s quand le bouclier tient
         charge = powered ? Math.min(1f, charge + 1f / 80f) : Math.max(0f, charge - 1f / 30f);
         if (powered && charge >= 1f) strength = Math.min(1f, strength + 0.04f / 20f);
-        AABB z = hull(srv);
+        Shape z = shape(srv);
         if (up() && z != null) {
-            Vec3 r = radii(z);
-            AABB outer = new AABB(z.getCenter(), z.getCenter()).inflate(r.x + 4, r.y + 4, r.z + 4);
+            Vec3 r = z.r();
+            AABB outer = new AABB(z.c(), z.c()).inflate(r.x + 4, r.y + 4, r.z + 4);
             for (Entity e : space.getEntities((Entity) null, outer, en -> en instanceof Projectile)) {
                 Vec3 p = e.position(), prev = p.subtract(e.getDeltaMovement());
-                if (inside(z, p) && !inside(z, prev)) {
+                if (z.inside(p) && !z.inside(prev)) {
                     hit(srv, space, p, 0.08f);
                     e.discard();
                 }
@@ -99,7 +139,7 @@ public final class ForceField {
         }
         if (--sendCooldown <= 0 || !pendingHits.isEmpty()) {
             sendCooldown = 10;
-            double[] bx = z == null ? new double[6] : new double[]{z.minX, z.minY, z.minZ, z.maxX, z.maxY, z.maxZ};
+            double[] bx = z == null ? new double[6] : new double[]{z.c().x, z.c().y, z.c().z, z.r().x, z.r().y, z.r().z};
             PacketDistributor.sendToAllPlayers(new ShieldPayload(space.dimension().location().toString(), charge, strength, now < overloadUntil, new ArrayList<>(pendingHits), bx));
             pendingHits.clear();
         }
