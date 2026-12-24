@@ -187,9 +187,6 @@ public final class ClientWorldTest {
             case 489 -> capture(mc, "17b_hollows");
             case 492 -> {
                 capture(mc, "17_suit_hud");
-                var look = ClientSuit.look(mc.player);
-                if (look.jetpack() && look.lamp()) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK suit");
-                else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL suit jetpack={} lamp={}", look.jetpack(), look.lamp());
                 mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
             }
             case 493 -> fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = null;
@@ -233,7 +230,12 @@ public final class ClientWorldTest {
             case 852 -> mc.setScreen(new fr.wecraft.rebirth.client.identity.IdentitySheetScreen(com.google.gson.JsonParser.parseString(
                     "{\"first\":\"Ada\",\"last\":\"Okafor\",\"minCm\":150,\"maxCm\":200,\"minAge\":18,\"maxAge\":80}").getAsJsonObject()));
             case 854 -> ((fr.wecraft.rebirth.client.identity.IdentitySheetScreen) mc.screen).demoOther("Non-binaire");
-            case 856 -> capture(mc, "25_idsheet");
+            case 520 -> {   // l'état de la tenue arrive du serveur : vérifié un peu après la capture
+                var look = ClientSuit.look(mc.player);
+                if (look.jetpack() && look.lamp()) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK suit");
+                else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL suit jetpack={} lamp={}", look.jetpack(), look.lamp());
+            }
+            case 856 -> { capture(mc, "25_idsheet"); server.execute(() -> { ServerPlayer p = server.getPlayerList().getPlayers().get(0); p.setGameMode(GameType.CREATIVE); p.setInvulnerable(true); }); }   // la suite se joue sans réserve d'air
             case 858 -> {
                 net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
                 t.putString("first", "Ada"); t.putString("last", "Okafor"); t.putString("sex", "A"); t.putString("sexText", "Non-binaire"); t.putInt("age", 34);
