@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " F ",
+    "IZI",
+    "IDI"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:redstone_block"
+    },
+    "F": {
+      "item": "rebirth:flatscreen"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "Z": {
+      "item": "minecraft:blaze_powder"
+    }
+  },
+  "result": {
+    "id": "rebirth:bridge_engines",
+    "count": 1
+  }
+}

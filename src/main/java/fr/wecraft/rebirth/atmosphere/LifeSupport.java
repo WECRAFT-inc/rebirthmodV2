@@ -86,7 +86,7 @@ public final class LifeSupport {
                         "Combinaison EVA : O₂ %d %% — regagnez un sas.", Math.round(f * 100))).withStyle(net.minecraft.ChatFormatting.RED), true);
         }
 
-        PacketDistributor.sendToPlayer(player, EnvironmentPayload.of(env, gravity));
+        PacketDistributor.sendToPlayer(player, EnvironmentPayload.of(env, gravity, player.serverLevel()));
     }
 
     /** Air respirable sans assistance : assez d'O₂ et de pression. */

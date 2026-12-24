@@ -24,11 +24,16 @@ public final class IdentitySheet {
     private IdentitySheet() {}
 
     public static final String TAG = "rebirth_idsheet";
-    public static final int MIN_CM = 150, MAX_CM = 200, MIN_AGE = 18, MAX_AGE = 80;
+    public static final int MIN_CM = 150, MAX_CM = 200, MIN_AGE = 18, MAX_AGE = 80, SEX_MAX = 15;
     private static final ResourceLocation HEIGHT_MOD = fr.wecraft.rebirth.RebirthMod.id("identity_height");
 
     public static boolean has(ServerPlayer p) { return p.getPersistentData().contains(TAG); }
     public static CompoundTag get(ServerPlayer p) { return p.getPersistentData().getCompound(TAG); }
+
+    /** Mention portée sur les papiers : H, F, ou le texte choisi. */
+    public static String sexLabel(CompoundTag t) {
+        return switch (t.getString("sex")) { case "F" -> "F"; case "A" -> t.getString("sexText").isEmpty() ? "Autre" : t.getString("sexText"); default -> "H"; };
+    }
 
     /** Taille → échelle du joueur (le modèle de base fait 1,80 m). */
     public static double scale(int cm) { return Math.max(MIN_CM, Math.min(MAX_CM, cm)) / 180.0; }
@@ -78,11 +83,13 @@ public final class IdentitySheet {
         int age = Math.max(MIN_AGE, Math.min(MAX_AGE, o.get("age").getAsInt()));
         int cm = Math.max(MIN_CM, Math.min(MAX_CM, o.get("height").getAsInt()));
         int build = Math.max(0, Math.min(2, o.get("build").getAsInt()));
-        boolean female = o.has("sex") && "F".equals(o.get("sex").getAsString());
+        String sex = o.has("sex") ? o.get("sex").getAsString() : "H", other = clean(o, "sexText", SEX_MAX);
+        sex = "F".equals(sex) || "A".equals(sex) && !other.isEmpty() ? sex : "H";
         boolean firstTime = !has(p);
         CompoundTag t = new CompoundTag();
         t.putString("first", first); t.putString("last", last); t.putString("place", place);
-        t.putInt("age", age); t.putInt("height", cm); t.putInt("build", build); t.putString("sex", female ? "F" : "H");
+        t.putInt("age", age); t.putInt("height", cm); t.putInt("build", build); t.putString("sex", sex);
+        if (sex.equals("A")) t.putString("sexText", other);
         int number = has(p) ? get(p).getInt("number") : 100000 + p.getRandom().nextInt(900000);
         t.putInt("number", number);
         t.putString("issued", java.time.LocalDate.now().toString());

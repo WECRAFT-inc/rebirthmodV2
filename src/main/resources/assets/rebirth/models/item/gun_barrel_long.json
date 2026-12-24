@@ -1,6 +1,118 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "rebirth:item/gun_barrel_long"
+ "loader": "neoforge:obj",
+ "model": "rebirth:models/block/kit/gun_barrel_long.obj",
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rebirth:block/kit_particle"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    18,
+    250,
+    0
+   ],
+   "translation": [
+    -0.076,
+    -0.09,
+    0.0
+   ],
+   "scale": [
+    0.985,
+    0.985,
+    0.985
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.248,
+    0.0
+   ],
+   "scale": [
+    0.828,
+    0.828,
+    0.828
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.446,
+    0.446,
+    0.446
+   ]
+  },
+  "thirdperson_righthand": {
+   "translation": [
+    0,
+    2.2,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "thirdperson_lefthand": {
+   "translation": [
+    0,
+    2.2,
+    0
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    4,
+    0
+   ],
+   "translation": [
+    0,
+    2.6,
+    0
+   ],
+   "scale": [
+    0.605,
+    0.605,
+    0.605
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    4,
+    0
+   ],
+   "translation": [
+    0,
+    2.6,
+    0
+   ],
+   "scale": [
+    0.605,
+    0.605,
+    0.605
+   ]
   }
+ }
 }

@@ -62,7 +62,7 @@ public class IdCardItem extends Item {
     public void appendHoverText(ItemStack st, TooltipContext c, List<Component> tip, TooltipFlag f) {
         CompoundTag t = data(st);
         if (!t.contains("number")) { tip.add(Component.literal("Vierge.").withStyle(ChatFormatting.DARK_GRAY)); return; }
-        tip.add(Component.literal("N° " + t.getInt("number") + " · " + ("F".equals(t.getString("sex")) ? "F" : "H") + " · " + t.getInt("age") + " ans").withStyle(ChatFormatting.GRAY));
+        tip.add(Component.literal("N° " + t.getInt("number") + " · " + IdentitySheet.sexLabel(t) + " · " + t.getInt("age") + " ans").withStyle(ChatFormatting.GRAY));
         tip.add(Component.literal(String.format(java.util.Locale.FRANCE, "%.2f m · %s", t.getInt("height") / 100.0, new String[]{"mince", "moyenne", "forte"}[Math.max(0, Math.min(2, t.getInt("build")))])).withStyle(ChatFormatting.GRAY));
         tip.add(Component.literal("Clic droit : regarder la carte.").withStyle(ChatFormatting.DARK_GRAY));
     }

@@ -69,6 +69,7 @@
     "client.ItemPickupParticleMixin",
     "client.ScreenBackdropMixin",
     "client.ContainerBgMixin",
+    "client.MachineBgMixin",
     "client.LocalPlayerEntityMixin",
     "client.PlayerRendererMixin",
     "client.RemotePlayerEntityMixin",
@@ -81,7 +82,9 @@
     "client.CreativeSlotWrapperAccessor",
     "client.ParticleGravityMixin",
     "client.ChannelMuffleMixin",
-    "client.InventoryScreenBgMixin"
+    "client.InventoryScreenBgMixin",
+    "client.HoloPlayerMixin",
+    "client.HoloRenderTypeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -34,6 +34,7 @@ public class HoloTableBlock extends BridgeStationBlock implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide && player.isShiftKeyDown() && player instanceof net.minecraft.server.level.ServerPlayer sp) { fr.wecraft.rebirth.nav.PlanetSheets.open(sp, ""); return InteractionResult.CONSUME; }
         if (!level.isClientSide) {
             int z = (state.getValue(ZOOM) + 1) % 3;
             level.setBlock(pos, state.setValue(ZOOM, z), 3);

@@ -1,1 +1,118 @@
-{"parent": "minecraft:item/handheld", "textures": {"layer0": "rebirth:item/door_tool"}}
+{
+ "loader": "neoforge:obj",
+ "model": "rebirth:models/block/kit/door_tool.obj",
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rebirth:block/kit_particle"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    18,
+    250,
+    0
+   ],
+   "translation": [
+    -0.746,
+    0.071,
+    0.0
+   ],
+   "scale": [
+    0.942,
+    0.942,
+    0.942
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.258,
+    0.0
+   ],
+   "scale": [
+    0.793,
+    0.793,
+    0.793
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.427,
+    0.427,
+    0.427
+   ]
+  },
+  "thirdperson_righthand": {
+   "translation": [
+    0,
+    2.2,
+    0
+   ],
+   "scale": [
+    0.549,
+    0.549,
+    0.549
+   ]
+  },
+  "thirdperson_lefthand": {
+   "translation": [
+    0,
+    2.2,
+    0
+   ],
+   "scale": [
+    0.549,
+    0.549,
+    0.549
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    4,
+    0
+   ],
+   "translation": [
+    0,
+    2.6,
+    0
+   ],
+   "scale": [
+    0.579,
+    0.579,
+    0.579
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    4,
+    0
+   ],
+   "translation": [
+    0,
+    2.6,
+    0
+   ],
+   "scale": [
+    0.579,
+    0.579,
+    0.579
+   ]
+  }
+ }
+}

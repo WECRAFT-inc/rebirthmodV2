@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "IVI",
+    "RER",
+    "ITI"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "T": {
+      "item": "minecraft:comparator"
+    },
+    "V": {
+      "item": "minecraft:glass_pane"
+    }
+  },
+  "result": {
+    "id": "rebirth:biometric_reader",
+    "count": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "rebirth:pressure_door_13x12"
+    },
+    {
+      "item": "rebirth:pressure_door_13x12"
+    },
+    {
+      "item": "minecraft:iron_block"
+    },
+    {
+      "item": "minecraft:piston"
+    }
+  ],
+  "result": {
+    "id": "rebirth:pressure_door_26x24",
+    "count": 1
+  }
+}

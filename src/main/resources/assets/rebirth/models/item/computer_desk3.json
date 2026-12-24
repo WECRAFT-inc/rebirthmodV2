@@ -1,1 +1,1 @@
-{"parent": "rebirth:block/ntm/triple_monitor_setup_item_desk3"}
+{"parent": "rebirth:block/ntm/triple_monitor_setup_item_desk3", "display": {"gui": {"rotation": [18, 197, 0], "translation": [0.0, 3.12, 0], "scale": [0.868, 0.868, 0.868]}}}

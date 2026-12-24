@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "rebirth:keypad"
+    },
+    {
+      "item": "rebirth:biometric_reader"
+    },
+    {
+      "item": "rebirth:card_reader_unlinked"
+    }
+  ],
+  "result": {
+    "id": "rebirth:multi_reader",
+    "count": 1
+  }
+}

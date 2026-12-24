@@ -57,12 +57,13 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, float limbSwing, float limbAmount,
                        float partial, float age, float yaw, float pitch) {
-        if (!p.isInvisible()) {
+        if (!p.isInvisible() && !HoloSkin.on(p)) {
             fr.wecraft.rebirth.client.ClientSuit.Look look = fr.wecraft.rebirth.client.ClientSuit.look(p);
             if (look.jetpack() || look.lamp()) SuitGear.renderExtras(pose, buffers, light, getParentModel(), look.lamp(), look.jetpack(), look.thrusting(), age);
         }
         ClientUniforms.Spec s = ClientUniforms.get(p.getUUID());
         if (s == null || p.isInvisible()) return;
+        if (HoloSkin.on(p)) { HoloSkin.render(pose, buffers, getParentModel(), p); return; }
         String tier = ClientUniforms.tier(p), t = s.template();
         String suit = ClientUniforms.suit(p);
         boolean eva = !suit.isEmpty();
@@ -86,9 +87,10 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         outer.body.visible = true; outer.rightLeg.visible = true; outer.leftLeg.visible = true;
         draw(pose, buffers, light, outer, right);
         // Pièces en relief
-        var vc = buffers.getBuffer(RenderType.armorCutoutNoCull(ClientUniforms.texture(s, tier, suit, ClientUniforms.Part.PARTS)));
         int ov = OverlayTexture.NO_OVERLAY;
+        // écussons d'abord : ils ouvrent d'autres tampons, qui fermeraient celui des pièces en relief
         patches(pose, buffers, light, p, m, s, t);
+        var vc = buffers.getBuffer(RenderType.armorCutoutNoCull(ClientUniforms.texture(s, tier, suit, ClientUniforms.Part.PARTS)));
         if (eva) {
             helmet.copyFrom(m.head); helmet.render(pose, vc, light, ov);
             plss.copyFrom(m.body); plss.render(pose, vc, light, ov);

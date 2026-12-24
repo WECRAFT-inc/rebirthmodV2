@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FI",
+    "IR"
+  ],
+  "key": {
+    "F": {
+      "item": "rebirth:flatscreen"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "rebirth:computer_wall",
+    "count": 1
+  }
+}

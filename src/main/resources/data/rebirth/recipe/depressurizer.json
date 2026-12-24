@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "IVI",
+    "PRP",
+    "IYI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "V": {
+      "item": "minecraft:glass_pane"
+    },
+    "Y": {
+      "item": "rebirth:gas_pipe"
+    }
+  },
+  "result": {
+    "id": "rebirth:depressurizer",
+    "count": 1
+  }
+}

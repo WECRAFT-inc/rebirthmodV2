@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "F F",
+    "III",
+    "I I"
+  ],
+  "key": {
+    "F": {
+      "item": "rebirth:flatscreen"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "rebirth:computer_desk2",
+    "count": 1
+  }
+}

@@ -8,6 +8,7 @@ const bool colortex0MipmapEnabled = true;
 uniform sampler2D colortex0;
 uniform float viewWidth;
 uniform float viewHeight;
+uniform vec3 fogColor;
 varying vec2 texcoord;
 
 vec3 aces(vec3 x) {
@@ -30,6 +31,13 @@ void main() {
     col = aces(col * 1.1);
     float l = luma(col);
     col = mix(vec3(l), col, SATURATION);
+#if PLANET_MOOD > 0
+    // Ambiance du lieu : l'air de chaque planète teinte l'image (Mars rousse, Rethium violet) ; rien dans l'espace, où l'air est noir
+    float air = max(fogColor.r, max(fogColor.g, fogColor.b));
+    vec3 tint = fogColor / max(air, 0.001);
+    tint /= max(luma(tint), 0.2);
+    col = mix(col, col * tint, smoothstep(0.12, 0.45, air) * float(PLANET_MOOD) * 0.16 * (1.0 - l * 0.5));
+#endif
 #if VIGNETTE == 1
     vec2 d = texcoord - 0.5;
     col *= 1.0 - dot(d, d) * 0.55;

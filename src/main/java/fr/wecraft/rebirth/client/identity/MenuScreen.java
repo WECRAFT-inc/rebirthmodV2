@@ -239,7 +239,7 @@ public class MenuScreen extends MeridianPanel {
                 int col = x + w / 2;
                 row(g, "Poste", first("role", "job") + (data.has("group") ? " · " + data.get("group").getAsString() : ""), x, ty, w - 44);
                 row(g, "Grade", first("rank"), x, ty + 14, w / 2 - 50);
-                row(g, "Accès", data.has("level") ? "niveau " + data.get("level").getAsInt() : "—", col, ty + 14, w / 2 - 44);
+                row(g, "Accès", data.has("ai") ? "niveau MAX" : data.has("level") ? "niveau " + data.get("level").getAsInt() : "—", col, ty + 14, w / 2 - 44);
                 float hp = data.has("hp") ? data.get("hp").getAsFloat() : 0, max = data.has("maxHp") ? data.get("maxHp").getAsFloat() : 20;
                 g.drawString(font, "Santé", x, ty + 28, MU, false);
                 int bx = x + 44, bw = w - 44 - (data.has("cuffed") && data.get("cuffed").getAsBoolean() ? 80 : 0);

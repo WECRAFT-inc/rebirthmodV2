@@ -140,6 +140,8 @@ public final class SelfTest {
     /** Sauvegarde hors monde : config.dat et joueurs.dat écrits et relisibles, avec des données Rebirth. */
     private static void checkBackup(net.minecraft.server.MinecraftServer srv) {
         try {
+            String bad = fr.wecraft.rebirth.backup.Shift.check();
+            if (bad != null) RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL décalage de sauvegarde : {}", bad); else RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK décalage de sauvegarde");
             String sum = fr.wecraft.rebirth.backup.SaveTransfer.export(srv, true, true);
             java.nio.file.Path root = srv.getServerDirectory().resolve(fr.wecraft.rebirth.backup.SaveTransfer.DIR);
             java.nio.file.Path last;

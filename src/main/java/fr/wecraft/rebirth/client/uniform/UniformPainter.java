@@ -324,6 +324,7 @@ public final class UniformPainter {
     public static String servicePatch(String template) {
         return switch (template) {
             case "officier" -> "commandement";
+            case "ia_bord", "ia_holo" -> "ia";
             case "armee", "armee_officier", "securite" -> "securite";
             case "colon" -> "colons";
             case "ingenieur" -> "ingenierie";
@@ -345,7 +346,7 @@ public final class UniformPainter {
     }
 
     public static boolean cap(String t) { return t.equals("officier") || t.equals("armee_officier") || t.equals("securite"); }
-    public static boolean epaulettes(String t) { return t.equals("equipage") || t.equals("officier") || t.equals("armee_officier") || t.equals("securite") || t.equals("pilote") || t.equals("communications") || t.equals("administration") || t.equals("medecin_bord") || t.equals("accueil"); }
+    public static boolean epaulettes(String t) { return t.equals("equipage") || t.equals("officier") || t.equals("armee_officier") || t.equals("securite") || t.equals("pilote") || t.equals("communications") || t.equals("administration") || t.equals("medecin_bord") || t.equals("accueil") || t.equals("ia_bord"); }
     public static boolean holster(String t) { return t.equals("armee") || t.equals("armee_officier") || t.equals("securite"); }
     public static boolean pouch(String t) { return t.equals("ingenieur") || t.equals("explorateur") || t.equals("armee") || t.equals("colon") || t.equals("agronome") || t.equals("logistique") || t.equals("technicien") || t.equals("mineur") || t.equals("constructeur") || t.equals("entretien") || t.equals("pompier"); }
     public static boolean pack(String t) { return t.equals("explorateur"); }

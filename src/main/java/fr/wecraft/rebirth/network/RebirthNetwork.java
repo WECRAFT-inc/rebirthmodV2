@@ -107,6 +107,11 @@ public final class RebirthNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.scorch(payload)));
         registrar.playToClient(fr.wecraft.rebirth.damage.DamagePayloads.Panels.TYPE, fr.wecraft.rebirth.damage.DamagePayloads.Panels.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.damagePanels(payload)));
+        registrar.playToServer(fr.wecraft.rebirth.nav.PlanetSheets.Ask.TYPE, fr.wecraft.rebirth.nav.PlanetSheets.Ask.CODEC, (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.nav.PlanetSheets.open(sp, p.focus()); }));
+        registrar.playToClient(fr.wecraft.rebirth.nav.PlanetSheets.Open.TYPE, fr.wecraft.rebirth.nav.PlanetSheets.Open.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.planetSheets(p)));
+        registrar.playToClient(fr.wecraft.rebirth.identity.ShipAi.Cast.TYPE, fr.wecraft.rebirth.identity.ShipAi.Cast.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.aiCast(p)));
+        registrar.playToClient(fr.wecraft.rebirth.identity.ShipAi.Move.TYPE, fr.wecraft.rebirth.identity.ShipAi.Move.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.aiMove(p)));
+        registrar.playToClient(fr.wecraft.rebirth.identity.ShipAi.Look.TYPE, fr.wecraft.rebirth.identity.ShipAi.Look.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.aiLook(p)));
         registrar.playToClient(fr.wecraft.rebirth.identity.Emotes.Sync.TYPE, fr.wecraft.rebirth.identity.Emotes.Sync.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.emote(payload)));
         registrar.playToServer(fr.wecraft.rebirth.weapon.Weapons.Fire.TYPE, fr.wecraft.rebirth.weapon.Weapons.Fire.CODEC,
@@ -211,6 +216,11 @@ public final class RebirthNetwork {
         static void damagePanels(fr.wecraft.rebirth.damage.DamagePayloads.Panels p) {
             fr.wecraft.rebirth.client.damage.ClientPanels.onSync(p.json());
         }
+
+        static void planetSheets(fr.wecraft.rebirth.nav.PlanetSheets.Open p) { fr.wecraft.rebirth.client.PlanetScreen.open(p); }
+        static void aiCast(fr.wecraft.rebirth.identity.ShipAi.Cast p) { fr.wecraft.rebirth.client.uniform.AiCast.on(p); }
+        static void aiMove(fr.wecraft.rebirth.identity.ShipAi.Move p) { fr.wecraft.rebirth.client.uniform.AiCast.on(p); }
+        static void aiLook(fr.wecraft.rebirth.identity.ShipAi.Look p) { fr.wecraft.rebirth.client.uniform.AiCast.on(p); }
 
         static void emote(fr.wecraft.rebirth.identity.Emotes.Sync p) {
             fr.wecraft.rebirth.client.emote.ClientEmotes.onSync(p);

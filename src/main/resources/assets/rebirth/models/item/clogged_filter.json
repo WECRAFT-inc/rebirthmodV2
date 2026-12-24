@@ -1,6 +1,118 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "rebirth:item/clogged_filter"
+ "loader": "neoforge:obj",
+ "model": "rebirth:models/block/kit/clogged_filter.obj",
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rebirth:block/kit_particle"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    212,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.105,
+    1.105,
+    1.105
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.5,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "thirdperson_righthand": {
+   "translation": [
+    0,
+    2.8,
+    0.6
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "thirdperson_lefthand": {
+   "translation": [
+    0,
+    2.8,
+    0.6
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    6,
+    196,
+    0
+   ],
+   "translation": [
+    0.6,
+    3.4,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    6,
+    196,
+    0
+   ],
+   "translation": [
+    0.6,
+    3.4,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
   }
+ }
 }

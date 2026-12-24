@@ -27,7 +27,7 @@ public final class UpdateClient {
             for (var t : fr.wecraft.rebirth.registry.ModBlockEntities.giants()) register(e, t.get());
         });
         modBus.addListener((RegisterClientReloadListenersEvent e) ->
-                e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> fr.wecraft.rebirth.client.giant.BoxModel.clear()));
+                e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> { fr.wecraft.rebirth.client.giant.BoxModel.clear(); fr.wecraft.rebirth.client.giant.GiantMesh.clear(); }));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.PLAYER_HEALTH, RebirthMod.id("body"), new fr.wecraft.rebirth.client.health.BodyHud()));
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(BODY_KEY));
         NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Pre e) -> {

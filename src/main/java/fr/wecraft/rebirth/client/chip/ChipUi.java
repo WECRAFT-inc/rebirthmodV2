@@ -23,8 +23,8 @@ public final class ChipUi {
     static void accent(int rgb) { CY = 0xFF000000 | rgb; CY_DIM = Gfx.mix(CY, 0xFF10181C, 0.4f); }
 
     public static Font font() { return fr.wecraft.rebirth.client.ui.UiFont.get(); }
-    static float hair() { return Math.max(1f, Gfx.scale() * 0.4f); }
-    static int al(int c, int a) { return (c & 0xFFFFFF) | (a << 24); }
+    public static float hair() { return Math.max(1f, Gfx.scale() * 0.4f); }
+    public static int al(int c, int a) { return (c & 0xFFFFFF) | (a << 24); }
 
     /** Panneau de verre arrondi, filet teinté et reflet en haut. */
     public static void panel(GuiGraphics g, int x, int y, int w, int h, int accent) {
@@ -58,7 +58,7 @@ public final class ChipUi {
     public static int capsWidth(String s) { return Math.round(Gfx.measure(Minecraft.getInstance().font, s.toUpperCase(java.util.Locale.ROOT), true, 0.72f)); }
 
     public static void text(GuiGraphics g, String s, int x, int y, int color) { Gfx.text(g, Minecraft.getInstance().font, s, x, y, color, false); }
-    static void bold(GuiGraphics g, String s, float x, float y, float k, int color) { scaled(g, s, x, y, k, color, true); }
+    public static void bold(GuiGraphics g, String s, float x, float y, float k, int color) { scaled(g, s, x, y, k, color, true); }
     static float boldWidth(String s, float k) { return Gfx.measure(Minecraft.getInstance().font, s, true, k); }
 
     public static void small(GuiGraphics g, String s, int x, int y, int color) { scaled(g, s, x, y - 0.5f, 0.8f, color, false); }

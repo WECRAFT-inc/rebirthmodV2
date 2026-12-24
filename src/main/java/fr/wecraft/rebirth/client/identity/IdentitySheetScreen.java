@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 
 import fr.wecraft.rebirth.client.ui.TextField;
 import fr.wecraft.rebirth.client.ui.Ui;
+import fr.wecraft.rebirth.identity.IdentitySheet;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -30,9 +31,10 @@ public class IdentitySheetScreen extends Screen {
 
     private final JsonObject init;
     private final int minCm, maxCm, minAge, maxAge;
-    private final TextField first, last, age, place;
-    private final List<TextField> fields;
-    private boolean female;
+    private final TextField first, last, age, place, other;
+    private List<TextField> fields;
+    /** 0 homme, 1 femme, 2 autre (précisé dans le champ). */
+    private int sex;
     private int build = 1;
     private double height01;
     private boolean dragging;
@@ -42,6 +44,8 @@ public class IdentitySheetScreen extends Screen {
 
     // Mise en page (coordonnées de la fiche)
     private static final int L = 22, COL = 256, GAP = 10, HALF = (COL - GAP) / 2, R0 = 290, R1 = W - 22;
+    /** Sexe : deux cases, puis « Autre », assez large pour écrire dedans ; l'âge prend le reste. */
+    private static final int SEX_W = 190, SEX_C = 47, AGE_X = L + SEX_W + GAP;
     private static final int Y_NAME = 80, Y_SEX = 126, Y_HEIGHT = 172, Y_BUILD = 228, Y_PLACE = 274, FIELD_H = 24;
 
     public IdentitySheetScreen(JsonObject o) {
@@ -54,16 +58,26 @@ public class IdentitySheetScreen extends Screen {
         height01 = (175.0 - minCm) / (maxCm - minCm);
         first = new TextField(L, Y_NAME, HALF, FIELD_H, Ui.UI);
         last = new TextField(L + HALF + GAP, Y_NAME, HALF, FIELD_H, Ui.UI);
-        age = new TextField(L + HALF + GAP, Y_SEX, HALF, FIELD_H, Ui.UI);
+        age = new TextField(AGE_X, Y_SEX, COL - SEX_W - GAP, FIELD_H, Ui.UI);
+        other = new TextField(L + 2 + 2 * SEX_C, Y_SEX + 2, SEX_W - 4 - 2 * SEX_C, FIELD_H - 4, Ui.UI);
         place = new TextField(L, Y_PLACE, COL, FIELD_H, Ui.UI);
-        first.max = 20; last.max = 24; place.max = 40; age.max = 2;
+        first.max = 20; last.max = 24; place.max = 40; age.max = 2; other.max = IdentitySheet.SEX_MAX;
         age.allow = Character::isDigit;
-        first.placeholder = "Prénom"; last.placeholder = "Nom"; age.placeholder = minAge + " à " + maxAge + " ans"; place.placeholder = "Station, colonie, planète…";
+        first.placeholder = "Prénom"; last.placeholder = "Nom"; age.placeholder = minAge + " à " + maxAge; other.placeholder = "Précisez…"; place.placeholder = "Station, colonie, planète…";
         first.set(o.has("first") ? o.get("first").getAsString() : "");
         last.set(o.has("last") ? o.get("last").getAsString() : "");
         age.set("30");
         first.focused = true;
-        fields = List.of(first, last, age, place);
+        layout();
+    }
+
+    /** Champs actifs, dans l'ordre de la touche Tab. */
+    private void layout() { fields = sex == 2 ? List.of(first, last, other, age, place) : List.of(first, last, age, place); }
+
+    private void sex(int v) {
+        sex = v;
+        if (v != 2) { other.focused = false; other.error = false; problem = ""; }
+        layout();
     }
 
     private int cm() { return (int) Math.round(minCm + height01 * (maxCm - minCm)); }
@@ -105,10 +119,10 @@ public class IdentitySheetScreen extends Screen {
         // colonne de gauche
         label(g, "PRÉNOM", first.x, Y_NAME - 11);
         label(g, "NOM", last.x, Y_NAME - 11);
-        for (TextField f : fields) f.render(g, FIELD, FIELD_EDGE, FOCUS, ERR, TEXT, MUTED);
+        for (TextField f : fields) if (f != other) f.render(g, FIELD, FIELD_EDGE, FOCUS, ERR, TEXT, MUTED);
         label(g, "SEXE", L, Y_SEX - 11);
         label(g, "ÂGE", age.x, Y_SEX - 11);
-        segmented(g, L, Y_SEX, HALF, new String[]{"Homme", "Femme"}, female ? 1 : 0, x, y);
+        sexes(g, x, y);
         label(g, "TAILLE", L, Y_HEIGHT - 11);
         slider(g, x, y);
         label(g, "CORPULENCE", L, Y_BUILD - 11);
@@ -119,8 +133,12 @@ public class IdentitySheetScreen extends Screen {
         int ny = Y_PLACE + FIELD_H + 8;
         Ui.rbox(g, L, ny, R1, ny + 22, 7, 0xFF0E192A, 0xFF1E2C42);
         docIcon(g, L + 10, ny + 5);
-        Ui.text(g, problem.isEmpty() ? "Tout figurera sur votre carte d'identité et vos papiers. Une fois enregistré, cela ne se change plus." : problem,
-                L + 26, ny + 7.5f, problem.isEmpty() ? 0xFFB6C2D2 : ERR, Ui.UI);
+        String note = problem.isEmpty() ? "Tout figurera sur votre carte d'identité et vos papiers. Une fois enregistré, cela ne se change plus." : problem;
+        float nk = Math.min(1, (R1 - L - 36) / Ui.width(note, Ui.UI, 0));
+        g.pose().pushPose();
+        g.pose().translate(L + 26, ny + 7.5f + 4 * (1 - nk), 0); g.pose().scale(nk, nk, 1);
+        Ui.text(g, note, 0, 0, problem.isEmpty() ? 0xFFB6C2D2 : ERR, Ui.UI);
+        g.pose().popPose();
         int by0 = H - 36, by1 = H - 12;
         Ui.rrect(g, L, by0 + 2, R1, by1 + 2, 8, 0x40000000);
         Ui.rbox(g, L, by0, R1, by1, 8, hov ? 0xFF3767DA : BLUE, BLUE_HI);
@@ -138,6 +156,20 @@ public class IdentitySheetScreen extends Screen {
     }
 
     private void label(GuiGraphics g, String s, float x, float y) { Ui.text(g, s, x, y, LABEL, Ui.LABEL, 1.1f); }
+
+    private void sexes(GuiGraphics g, double mx, double my) {
+        int y = Y_SEX;
+        Ui.rbox(g, L, y, L + SEX_W, y + FIELD_H, 6, FIELD, FIELD_EDGE);
+        String[] opts = {"Homme", "Femme", "Autre"};
+        for (int i = 0; i < 3; i++) {
+            int a = L + 2 + i * SEX_C, b = i == 2 ? L + SEX_W - 2 : a + SEX_C;
+            boolean on = i == sex, hov = mx >= a && mx < b && my >= y && my < y + FIELD_H;
+            if (i == 2 && on) { other.render(g, SEL, BLUE_HI, FOCUS, ERR, 0xFFEAF0FF, 0xFF9DB4D8); continue; }
+            if (on) Ui.rbox(g, a, y + 2, b, y + FIELD_H - 2, 5, SEL, BLUE_HI);
+            else if (hov) Ui.rrect(g, a, y + 2, b, y + FIELD_H - 2, 5, 0xFF111D30);
+            Ui.centered(g, opts[i], (a + b) / 2f, y + 8, on ? 0xFFEAF0FF : 0xFFA3B1C4, on ? Ui.SEMI : Ui.UI, 0);
+        }
+    }
 
     private void segmented(GuiGraphics g, int x, int y, int w, String[] opts, int sel, double mx, double my) {
         Ui.rbox(g, x, y, x + w, y + FIELD_H, 6, FIELD, FIELD_EDGE);
@@ -234,7 +266,12 @@ public class IdentitySheetScreen extends Screen {
         double x = vx(mx), y = vy(my);
         for (TextField f : fields) { f.focused = f.inside(x, y); if (f.focused) f.click(x); }
         // sexe
-        if (y >= Y_SEX && y < Y_SEX + FIELD_H && x >= L && x < L + HALF) { female = x >= L + HALF / 2.0; click(); return true; }
+        if (y >= Y_SEX && y < Y_SEX + FIELD_H && x >= L && x < L + SEX_W) {
+            int v = (int) Math.min(2, Math.max(0, (x - L - 2) / SEX_C));
+            if (v != sex) { sex(v); click(); }
+            if (v == 2) { other.focused = true; other.click(x); }
+            return true;
+        }
         // corpulence
         if (y >= Y_BUILD && y < Y_BUILD + FIELD_H && x >= L && x < L + COL) { build = (int) Math.min(2, (x - L) / (COL / 3.0)); click(); return true; }
         // taille
@@ -294,12 +331,15 @@ public class IdentitySheetScreen extends Screen {
         int a;
         try { a = Integer.parseInt(age.value); } catch (NumberFormatException e) { a = -1; }
         age.error = a < minAge || a > maxAge;
+        other.error = sex == 2 && other.value.isBlank();
         if (first.error || last.error) { problem = "Indiquez un prénom et un nom."; return; }
+        if (other.error) { problem = "Précisez le sexe (" + IdentitySheet.SEX_MAX + " caractères au plus)."; return; }
         if (age.error) { problem = "L'âge doit être compris entre " + minAge + " et " + maxAge + " ans."; return; }
         JsonObject o = ClientIdentity.act("idsheet");
         o.addProperty("first", first.value.trim());
         o.addProperty("last", last.value.trim());
-        o.addProperty("sex", female ? "F" : "H");
+        o.addProperty("sex", sex == 2 ? "A" : sex == 1 ? "F" : "H");
+        if (sex == 2) o.addProperty("sexText", other.value.trim());
         o.addProperty("age", a);
         o.addProperty("height", cm());
         o.addProperty("build", build);
@@ -307,6 +347,9 @@ public class IdentitySheetScreen extends Screen {
         ClientIdentity.send(o);
         if (minecraft != null) minecraft.setScreen(null);
     }
+
+    /** Capture de contrôle : « Autre » choisi et rempli. */
+    public void demoOther(String text) { sex(2); other.set(text); }
 
     @Override
     public boolean shouldCloseOnEsc() { return false; }

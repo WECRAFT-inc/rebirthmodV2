@@ -21,14 +21,20 @@ public record EnvironmentPayload(boolean managed, boolean inCompartment, int sta
             StreamCodec.ofMember(EnvironmentPayload::write, EnvironmentPayload::read);
 
     /** @param gravity vecteur gravité en g, ou null si non géré */
-    public static EnvironmentPayload of(Environment env, @Nullable Vec3 gravity) {
+    public static EnvironmentPayload of(Environment env, @Nullable Vec3 gravity, net.minecraft.server.level.ServerLevel level) {
         Compartment c = env.compartment();
         boolean managed = env.managed() || gravity != null;
         float g = gravity == null ? 1f : (float) gravity.length();
         String dir = gravity == null || gravity.lengthSqr() < 1e-9 ? "" : GravityZone.label(gravity.normalize());
         return new EnvironmentPayload(managed, c != null,
                 c != null ? c.status().ordinal() : -1, c != null ? c.volume() : 0,
-                (float) env.o2KPa(), (float) env.n2KPa(), (float) env.co2KPa(), g, dir, c != null ? (float) c.temperature() : Float.NaN);
+                (float) env.o2KPa(), (float) env.n2KPa(), (float) env.co2KPa(), g, dir, c != null ? (float) c.temperature() : outside(level));
+    }
+
+    /** Température au sol de la planète (fiche de navigation), NaN ailleurs : le client applique alors le vide ou le climat du lieu. */
+    private static float outside(net.minecraft.server.level.ServerLevel level) {
+        var e = fr.wecraft.rebirth.nav.PlanetEnv.of(level);
+        return e == null ? Float.NaN : (float) e.t;
     }
 
     public float pressureKPa() {

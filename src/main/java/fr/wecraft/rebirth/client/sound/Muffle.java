@@ -44,6 +44,27 @@ public final class Muffle {
         return n;
     }
 
+    /** Voix de Simple Voice Chat : même calcul, mais filtre propre à son contexte audio (autre fil, autre périphérique). */
+    private static final ThreadLocal<int[]> VOICE = ThreadLocal.withInitial(() -> new int[]{-1, 0});
+
+    public static void applyVoice(int source, double sx, double sy, double sz) {
+        int[] f = VOICE.get();
+        if (f[1] != 0) return;
+        try {
+            float a = air; int w = walls(sx, sy, sz);
+            if (a >= 0.999f && w == 0) { if (f[0] > 0) AL10.alSourcei(source, EXTEfx.AL_DIRECT_FILTER, EXTEfx.AL_FILTER_NULL); return; }
+            if (f[0] < 0 || !EXTEfx.alIsFilter(f[0])) { AL10.alGetError(); f[0] = EXTEfx.alGenFilters(); EXTEfx.alFilteri(f[0], EXTEfx.AL_FILTER_TYPE, EXTEfx.AL_FILTER_LOWPASS); }
+            // la voix reste compréhensible derrière une cloison ; au-delà de deux, un murmure
+            EXTEfx.alFilterf(f[0], EXTEfx.AL_LOWPASS_GAIN, Math.max(0.08f, (0.6f + 0.4f * a) * (float) Math.pow(0.7, w)));
+            EXTEfx.alFilterf(f[0], EXTEfx.AL_LOWPASS_GAINHF, Math.max(0.03f, a * a * (float) Math.pow(0.32, w)));
+            AL10.alSourcei(source, EXTEfx.AL_DIRECT_FILTER, f[0]);
+            if (AL10.alGetError() != AL10.AL_NO_ERROR) throw new IllegalStateException("erreur OpenAL");
+        } catch (Throwable t) {
+            f[1] = 1;
+            RebirthMod.LOGGER.warn("Voix : filtre des cloisons indisponible ({})", t.toString());
+        }
+    }
+
     public static void apply(int source, boolean relative) { apply(source, relative, Double.NaN, 0, 0); }
 
     public static void apply(int source, boolean relative, double sx, double sy, double sz) {

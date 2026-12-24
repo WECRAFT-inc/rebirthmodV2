@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "rebirth:bridge_engines"
+    },
+    {
+      "item": "rebirth:bridge_engines"
+    }
+  ],
+  "result": {
+    "id": "rebirth:bridge_engines_wide",
+    "count": 1
+  }
+}

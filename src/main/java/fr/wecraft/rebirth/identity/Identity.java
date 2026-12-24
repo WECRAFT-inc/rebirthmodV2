@@ -529,6 +529,7 @@ public final class Identity {
             }
             if (me != null && me.has("level") && me.get("level").isJsonPrimitive()) o.addProperty("level", me.get("level").getAsInt());
         }
+        if (ShipAi.is(p)) { o.addProperty("ai", true); if (!o.has("rank")) o.addProperty("rank", "Ordinateur de bord"); }
         o.addProperty("hp", p.getHealth()); o.addProperty("maxHp", p.getMaxHealth());
         o.addProperty("cuffed", fr.wecraft.rebirth.restraint.Restraint.cuffed(p));
         if (w != null) {

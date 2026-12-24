@@ -36,7 +36,7 @@ public final class ContainerStyle {
 
     /** Cache les titres d'origine (on dessine les nôtres, en capitales cyan). */
     public static void onInit(net.neoforged.neoforge.client.event.ScreenEvent.Init.Post e) {
-        if (!enabled() || !(e.getScreen() instanceof AbstractContainerScreen<?> s) || !styled(s)) return;
+        if (!enabled() || !(e.getScreen() instanceof AbstractContainerScreen<?> s) || !styled(s) && !fr.wecraft.rebirth.client.ui.MachineStyle.handles(s)) return;
         try {
             for (String f : new String[]{"titleLabelY", "inventoryLabelY"}) {
                 var fld = AbstractContainerScreen.class.getDeclaredField(f);

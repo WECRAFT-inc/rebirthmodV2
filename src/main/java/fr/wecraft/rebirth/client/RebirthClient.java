@@ -39,6 +39,10 @@ public class RebirthClient {
     public static final net.minecraft.client.KeyMapping MARCH_KEY = new net.minecraft.client.KeyMapping(
             "key.rebirth.march", org.lwjgl.glfw.GLFW.GLFW_KEY_U, "key.categories.rebirth");
 
+    /** Ordinateur de bord : ouvrir ou couper sa diffusion (I). Sans effet pour les autres. */
+    public static final net.minecraft.client.KeyMapping CAST_KEY = new net.minecraft.client.KeyMapping(
+            "key.rebirth.ai_cast", org.lwjgl.glfw.GLFW.GLFW_KEY_I, "key.categories.rebirth");
+
     public RebirthClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, RebirthClientConfig.SPEC);
         ShaderPackInstaller.install();
@@ -90,7 +94,7 @@ public class RebirthClient {
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent e) -> {
             e.register(ClientSuit.LAMP_KEY);
             e.register(MANUAL_KEY); e.register(MENU_KEY); e.register(ADMIN_KEY); e.register(ACCEPT_KEY);
-            e.register(SALUTE_KEY); e.register(ATTENTION_KEY); e.register(MARCH_KEY);
+            e.register(SALUTE_KEY); e.register(ATTENTION_KEY); e.register(MARCH_KEY); e.register(CAST_KEY);
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderNameTagEvent e) -> fr.wecraft.rebirth.client.identity.ClientIdentity.onNameTag(e));
         // Accroupi + clic droit main vide sur quelqu'un : menu d'identité (se présenter, demander, fouiller…)
@@ -136,6 +140,8 @@ public class RebirthClient {
             RebirthHud.tick();
             HyperspaceSounds.tick();
             fr.wecraft.rebirth.client.emote.ClientEmotes.tick();
+            fr.wecraft.rebirth.client.uniform.AiCast.tick();
+            while (CAST_KEY.consumeClick()) if (mc.screen == null && mc.player != null && fr.wecraft.rebirth.client.uniform.ClientUniforms.canCast(mc)) mc.player.connection.sendCommand("ia diffuser");
             while (SALUTE_KEY.consumeClick()) if (mc.screen == null && mc.player != null) mc.player.connection.sendCommand("geste salut");
             while (ATTENTION_KEY.consumeClick()) if (mc.screen == null && mc.player != null) mc.player.connection.sendCommand("geste gardeavous");
             while (MARCH_KEY.consumeClick()) if (mc.screen == null && mc.player != null) mc.player.connection.sendCommand("geste marche");
@@ -179,6 +185,7 @@ public class RebirthClient {
             fr.wecraft.rebirth.client.emote.ClientEmotes.clear();
             fr.wecraft.rebirth.client.pa.ClientVoice.clear();
             fr.wecraft.rebirth.client.uniform.ClientUniforms.clear();
+            fr.wecraft.rebirth.client.uniform.AiCast.clear();
         });
         SafelineRenderer.init();
         ClientRestraint.init();
@@ -205,6 +212,7 @@ public class RebirthClient {
         event.registerAboveAll(RebirthMod.id("hotbar"), new fr.wecraft.rebirth.client.hud.HotbarHud());
         event.registerAboveAll(RebirthMod.id("vitals"), new fr.wecraft.rebirth.client.hud.VitalsHud());
         event.registerAboveAll(RebirthMod.id("gauges"), new RebirthHud());
+        event.registerAboveAll(RebirthMod.id("ai_cast"), fr.wecraft.rebirth.client.uniform.AiCast::hud);
         event.registerAboveAll(RebirthMod.id("atmo_entry"), new EntryCinematic());
         event.registerAboveAll(RebirthMod.id("hyperspace_timer"), new HyperspaceHud());
         event.registerAboveAll(RebirthMod.id("star_hazard"), new StarHud());

@@ -40,7 +40,7 @@ import fr.wecraft.rebirth.damage.Damage;
 public final class Machines {
     private Machines() {}
 
-    public static final GiantSpec FUSION = new GiantSpec("fusion_reactor", 5, 5, 5);
+    public static final GiantSpec FUSION = new GiantSpec("fusion_reactor", 7, 5, 7);
     public static final GiantSpec FUEL_CELL = new GiantSpec("fuel_cell", 3, 3, 2);
     public static final GiantSpec BATTERY = new GiantSpec("battery_bank", 3, 3, 2);
     public static final GiantSpec ELECTROLYZER = new GiantSpec("industrial_electrolyzer", 3, 4, 3);

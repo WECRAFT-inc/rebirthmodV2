@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "rebirth:safe"
+    },
+    {
+      "item": "rebirth:biometric_reader"
+    }
+  ],
+  "result": {
+    "id": "rebirth:safe_biometric",
+    "count": 1
+  }
+}

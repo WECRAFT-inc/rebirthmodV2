@@ -1,1 +1,1 @@
-{"parent": "rebirth:block/ntm/monitor_setup_item"}
+{"parent": "rebirth:block/ntm/monitor_setup_item", "display": {"gui": {"rotation": [18, 197, 0], "translation": [0.0, -0.0, 0], "scale": [0.868, 0.868, 0.868]}}}

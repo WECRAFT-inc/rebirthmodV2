@@ -80,11 +80,15 @@ public class IdCardScreen extends Screen {
         Ui.text(g, name, tx, ty + 11, INK, Ui.width(name, Ui.TITLE, 0.2f) > W - tx - 14 ? Ui.BIG : Ui.TITLE, 0.2f);
         int r2 = ty + 34;
         lbl(g, "N° RNB", tx, r2); val(g, number(), tx, r2 + 9, Ui.BIG);
-        lbl(g, "SEXE", tx + 74, r2); val(g, "F".equals(t.getString("sex")) ? "F" : "H", tx + 74, r2 + 9, Ui.BIG);
-        lbl(g, "ÂGE", tx + 108, r2); val(g, t.getInt("age") + " ans", tx + 108, r2 + 9, Ui.BIG);
+        // sexe précisé en toutes lettres : il prend la place de l'âge, qui descend à côté du lieu de naissance
+        boolean other = "A".equals(t.getString("sex"));
+        lbl(g, "SEXE", tx + (other ? 62 : 74), r2);
+        if (other) fit(g, fr.wecraft.rebirth.identity.IdentitySheet.sexLabel(t), tx + 62, r2 + 9, 84);
+        else val(g, fr.wecraft.rebirth.identity.IdentitySheet.sexLabel(t), tx + 74, r2 + 9, Ui.BIG);
         lbl(g, "TAILLE", tx + 154, r2); val(g, String.format(Locale.FRANCE, "%.2f m", t.getInt("height") / 100.0), tx + 154, r2 + 9, Ui.BIG);
         int r3 = r2 + 28;
-        lbl(g, "NÉ(E) À", tx, r3); fit(g, t.getString("place").isEmpty() ? "—" : t.getString("place"), tx, r3 + 9, 146);
+        lbl(g, "ÂGE", tx + 108, other ? r3 : r2); val(g, t.getInt("age") + " ans", tx + 108, (other ? r3 : r2) + 9, other ? Ui.SEMI : Ui.BIG);
+        lbl(g, "NÉ(E) À", tx, r3); fit(g, t.getString("place").isEmpty() ? "—" : t.getString("place"), tx, r3 + 9, other ? 100 : 146);
         lbl(g, "CORPULENCE", tx + 154, r3); val(g, new String[]{"Mince", "Moyenne", "Forte"}[Math.max(0, Math.min(2, t.getInt("build")))], tx + 154, r3 + 9, Ui.SEMI);
         int r4 = r3 + 24;
         lbl(g, "FONCTION", tx, r4);

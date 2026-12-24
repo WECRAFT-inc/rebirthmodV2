@@ -186,8 +186,7 @@ public final class ClientWorldTest {
             case 492 -> {
                 capture(mc, "17_suit_hud");
                 var look = ClientSuit.look(mc.player);
-                if (look.jetpack() && look.lamp()) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK suit");
-                else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL suit jetpack={} lamp={}", look.jetpack(), look.lamp());
+                if (look.jetpack() && look.lamp()) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK suit"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL suit jetpack={} lamp={}", look.jetpack(), look.lamp());
                 mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
             }
             case 493 -> fr.wecraft.rebirth.client.hud.VitalsHud.testHollows = null;
@@ -230,10 +229,11 @@ public final class ClientWorldTest {
             case 850 -> capture(mc, "24_entry_open");
             case 852 -> mc.setScreen(new fr.wecraft.rebirth.client.identity.IdentitySheetScreen(com.google.gson.JsonParser.parseString(
                     "{\"first\":\"Ada\",\"last\":\"Okafor\",\"minCm\":150,\"maxCm\":200,\"minAge\":18,\"maxAge\":80}").getAsJsonObject()));
-            case 856 -> capture(mc, "25_idsheet");
+            case 854 -> ((fr.wecraft.rebirth.client.identity.IdentitySheetScreen) mc.screen).demoOther("Non-binaire");
+            case 856 -> { capture(mc, "25_idsheet"); server.execute(() -> { ServerPlayer p = server.getPlayerList().getPlayers().get(0); p.setGameMode(GameType.CREATIVE); p.setInvulnerable(true); }); }   // la suite se joue sans réserve d'air
             case 858 -> {
                 net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
-                t.putString("first", "Ada"); t.putString("last", "Okafor"); t.putString("sex", "F"); t.putInt("age", 34);
+                t.putString("first", "Ada"); t.putString("last", "Okafor"); t.putString("sex", "A"); t.putString("sexText", "Non-binaire"); t.putInt("age", 34);
                 t.putInt("height", 168); t.putInt("build", 0); t.putString("place", "Station Hélios"); t.putInt("number", 230588);
                 t.putString("issued", "2026-12-15");
                 if (mc.player != null) t.putUUID("owner", mc.player.getUUID());
@@ -286,11 +286,12 @@ public final class ClientWorldTest {
             case 967 -> chipShot(mc, "GALLERY");
             case 984 -> {
                 capture(mc, "55_gallery");
-                int n = fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(3);
-                if (n > 0) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK photo {}", n); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL photo non prise");
                 fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(4); mc.setScreen(null);
             }
-            case 996 -> { capture(mc, "56_overlay"); fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(5); }
+            case 996 -> {   // la photo est enregistrée en tâche de fond : on lui laisse le temps
+                int n = fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(3);
+                if (n > 0) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK photo {}", n); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL photo non prise");
+                capture(mc, "56_overlay"); fr.wecraft.rebirth.client.chip.ChipScreen.testPhoto(5); }
             case 998 -> { mc.setScreen(null); if (!net.neoforged.fml.ModList.get().isLoaded("iris")) late = 0; }
             case 1001 -> capture(mc, "19_airlock_late");
             case 1003 -> server.execute(() -> buildLightScene(server));
@@ -320,17 +321,72 @@ public final class ClientWorldTest {
             fr.wecraft.rebirth.client.ClientJump.on(json("{'left':187,'to':'Kepler-22','out':true}"));
             s.execute(() -> {
                 buildScreens(s);
-                var l = s.overworld(); var p = s.getPlayerList().getPlayers().get(0);
+                var l = s.overworld(); var p = s.getPlayerList().getPlayers().get(0); p.setGameMode(GameType.CREATIVE); p.setInvulnerable(true); p.getInventory().armor.clear(); p.getAbilities().flying = true; p.onUpdateAbilities();
                 var at = net.minecraft.core.BlockPos.containing(p.getX() + 2, p.getY(), p.getZ() - 3); var b = fr.wecraft.rebirth.registry.ModBlocks.DISTRESS_BEACON.get();
                 l.setBlock(at.below(), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 2);
                 var st = b.defaultBlockState().setValue(fr.wecraft.rebirth.giant.GiantCoreBlock.FACING, net.minecraft.core.Direction.SOUTH); l.setBlock(at, st, 3); b.setPlacedBy(l, at, st, null, net.minecraft.world.item.ItemStack.EMPTY);
             });
         }, 30));
+        LATE.add(new Shot("77_ai_uniform", (mc, s) -> { fr.wecraft.rebirth.client.ClientJump.clear(); aiLook(mc, "ia_bord"); }, 8));
+        LATE.add(new Shot("78_ai_holo", (mc, s) -> aiLook(mc, "ia_holo"), 8));
+        LATE.add(new Shot("79_ai_cast", (mc, s) -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.AiCast.forTest(mc.player, "A.T.L.A.S."); }, 14));
         LATE.add(new Shot("76_stranded", (mc, s) -> { fr.wecraft.rebirth.client.ClientJump.clear(); fr.wecraft.rebirth.client.identity.ClientIdentity.onPanel("stranded", "{\"system\":\"Kepler-22\",\"place\":\"Vespera\"}"); }, 5));
         LATE.add(new Shot("64_mod_flags", (mc, s) -> mod(mc, "flags"), 5));
         LATE.add(new Shot("65_mod_convs", (mc, s) -> mod(mc, "convs"), 5));
         LATE.add(new Shot("66_mod_words", (mc, s) -> mod(mc, "words"), 5));
         LATE.add(new Shot("67_mod_staff", (mc, s) -> mod(mc, "staff"), 5));
+        LATE.add(new Shot("80_planet_sheet", (mc, s) -> { mc.setScreen(null); s.execute(() -> fr.wecraft.rebirth.nav.PlanetSheets.open(s.getPlayerList().getPlayers().get(0), "mars")); }, 12));
+        LATE.add(new Shot("81_planet_sheet", (mc, s) -> { for (int i = 0; i < 3; i++) mc.screen.keyPressed(264, 0, 0); }, 6));
+        var none = net.minecraft.world.inventory.ContainerLevelAccess.NULL;
+        java.util.Map<String, java.util.function.Function<net.minecraft.world.entity.player.Inventory, net.minecraft.client.gui.screens.Screen>> vanilla = new java.util.LinkedHashMap<>();
+        vanilla.put("furnace", v -> new net.minecraft.client.gui.screens.inventory.FurnaceScreen(new net.minecraft.world.inventory.FurnaceMenu(0, v), v, net.minecraft.network.chat.Component.literal("Four")));
+        vanilla.put("anvil", v -> new net.minecraft.client.gui.screens.inventory.AnvilScreen(new net.minecraft.world.inventory.AnvilMenu(0, v), v, net.minecraft.network.chat.Component.literal("Enclume")));
+        vanilla.put("smithing", v -> new net.minecraft.client.gui.screens.inventory.SmithingScreen(new net.minecraft.world.inventory.SmithingMenu(0, v), v, net.minecraft.network.chat.Component.literal("Table de forge")));
+        vanilla.put("stonecutter", v -> new net.minecraft.client.gui.screens.inventory.StonecutterScreen(new net.minecraft.world.inventory.StonecutterMenu(0, v, none), v, net.minecraft.network.chat.Component.literal("Scie à pierre")));
+        vanilla.put("enchant", v -> new net.minecraft.client.gui.screens.inventory.EnchantmentScreen(new net.minecraft.world.inventory.EnchantmentMenu(0, v), v, net.minecraft.network.chat.Component.literal("Enchanter")));
+        vanilla.put("brewing", v -> new net.minecraft.client.gui.screens.inventory.BrewingStandScreen(new net.minecraft.world.inventory.BrewingStandMenu(0, v), v, net.minecraft.network.chat.Component.literal("Alambic")));
+        vanilla.put("loom", v -> new net.minecraft.client.gui.screens.inventory.LoomScreen(new net.minecraft.world.inventory.LoomMenu(0, v), v, net.minecraft.network.chat.Component.literal("Métier à tisser")));
+        vanilla.put("cartography", v -> new net.minecraft.client.gui.screens.inventory.CartographyTableScreen(new net.minecraft.world.inventory.CartographyTableMenu(0, v), v, net.minecraft.network.chat.Component.literal("Cartographie")));
+        vanilla.forEach((n, f) -> LATE.add(new Shot("82_" + n, (mc, s) -> mc.setScreen(f.apply(mc.player.getInventory())), 4)));
+        // galerie des modèles : machines centrales à l'arrêt puis en marche, petits blocs, appareils muraux, objets
+        String[][] big = {{"fusion_reactor", "gravity_core", "jump_drive"}, {"antimatter_synth", "industrial_electrolyzer", "ammonia_cracker"}, {"water_tank", "biomass_tank", "waste_compactor"}, {"atmo_recycler", "hvac", "battery_bank", "fuel_cell"}};
+        for (int k = 0; k < big.length; k++) {
+            int n = k; LATE.add(new Shot("9" + k + "_giants", (mc, s) -> { mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.AiCast.clear(); s.execute(() -> gallery(s, n, java.util.List.of(big[n]), n == 0 ? 9 : n == 3 ? 5 : 7, n == 0 ? 9.5 : 7.5, 4.2, 16)); }, 34));
+            LATE.add(new Shot("9" + k + "_giants_on", (mc, s) -> { for (var p : net.minecraft.core.BlockPos.betweenClosed(mc.player.blockPosition().offset(-24, -8, -24), mc.player.blockPosition().offset(24, 8, 4))) if (mc.level.getBlockEntity(p) instanceof fr.wecraft.rebirth.giant.GiantCoreBlockEntity g) g.demo(); }, 40));
+        }
+        String[] small = {"compressor condenser bottler ergol_catalyst lifepack_compressor", "centrifuge depressurizer gas_tank cryo_tank antimatter_tank", "microscope blood_analyzer pharma_synthesizer morgue biowaste", "comlink screen_relay toolkit safe safe_biometric force_field_generator",
+                "bridge_command_chair bridge_navigation bridge_engines bridge_sensors helm", "bridge_comms bridge_tactical bridge_holotable workstation_ingenieur workstation_medecin_console", "camera card_reader_unlinked card_reader_managed light_switch ship_light fire_detector fire_suppressor", "speaker microphone power_panel deck_meter fe_converter workstation_pilote_wall", "heater cooler airlock_panel vent transfer_grille gas_pipe"};
+        for (int k = 0; k < small.length; k++) { int n = k; boolean wall = k >= 6; LATE.add(new Shot("95_" + (char) ('a' + k) + "_blocks", (mc, s) -> s.execute(() -> gallery(s, 6 + n, java.util.List.of(small[n].split(" ")), wall ? 1 : 2, wall ? 3.6 : 5.2, wall ? 0.4 : 1.1, wall ? 6 : 20)), 26)); }
+        LATE.add(new Shot("99_items", (mc, s) -> { mc.options.hideGui = false;
+            var box = new net.minecraft.world.SimpleContainer(54); int i = 0;
+            for (var it : fr.wecraft.rebirth.registry.ModItems.ITEMS.getEntries()) { String id = it.getId().getPath(); if (i >= 54) break; if (id.matches("(window|pressure_door|ammo|workstation|giant|exterior|airlock_g|door_p|ship_sign|memorial).*") || it.get() instanceof net.minecraft.world.item.BlockItem) continue; box.setItem(i++, new net.minecraft.world.item.ItemStack(it.get())); }
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(0, mc.player.getInventory(), box), mc.player.getInventory(), net.minecraft.network.chat.Component.literal("Objets")));
+        }, 8));
+        for (String id : new String[]{"ar7", "medkit", "hull_cutter", "extinguisher", "id_card"})
+            LATE.add(new Shot("99_hand_" + id, (mc, s) -> { mc.setScreen(null); var it = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(id))); s.execute(() -> s.getPlayerList().getPlayers().get(0).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, it)); }, 14));
+    }
+
+    /** Salle d'exposition n° k : les blocs demandés alignés contre un mur, façade vers le joueur. */
+    private static void gallery(MinecraftServer server, int k, java.util.List<String> ids, int step, double back, double up, float pitch) {
+        var l = server.overworld(); int y = 116, z0 = 1400 + k * 60, x0 = 1400, W = ids.size() * step + 4;
+        var floor = net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(); var wall = net.minecraft.world.level.block.Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(); var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(); var lit = net.minecraft.world.level.block.Blocks.SEA_LANTERN.defaultBlockState();
+        for (int x = x0 - 3; x <= x0 + W; x++) for (int z = z0 - 12; z <= z0 + 16; z++) for (int yy = y - 1; yy <= y + 9; yy++)
+            l.setBlock(new net.minecraft.core.BlockPos(x, yy, z), yy == y - 1 ? floor : yy == y + 9 ? ((x + z) % 4 == 0 ? lit : air) : z == (step < 5 ? z0 - 1 : z0 - 12) ? wall : air, 2);
+        for (int i = 0; i < ids.size(); i++) {
+            var b = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(RebirthMod.id(ids.get(i))); if (b == net.minecraft.world.level.block.Blocks.AIR) { RebirthMod.LOGGER.warn("REBIRTH_STATE galerie sans {}", ids.get(i)); continue; }
+            var at = new net.minecraft.core.BlockPos(x0 + i * step + step / 2, step == 1 ? y + 1 : y, z0); var st = b.defaultBlockState();
+            for (var p : st.getProperties()) if (p.getName().equals("facing") && p instanceof net.minecraft.world.level.block.state.properties.DirectionProperty d && d.getPossibleValues().contains(net.minecraft.core.Direction.SOUTH)) st = st.setValue(d, net.minecraft.core.Direction.SOUTH);
+            l.setBlock(at, st, 3); if (b instanceof fr.wecraft.rebirth.giant.GiantCoreBlock) b.setPlacedBy(l, at, st, null, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        ServerPlayer p = server.getPlayerList().getPlayers().get(0); p.setGameMode(GameType.CREATIVE); p.getAbilities().flying = true; p.onUpdateAbilities();
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); p.teleportTo(l, x0 + ids.size() * step / 2.0, y + up, z0 + back, 180f, pitch);
+    }
+
+    /** Le joueur vu de face, en tenue d'ordinateur de bord. */
+    private static void aiLook(Minecraft mc, String template) {
+        mc.setScreen(null);
+        fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync("{\"" + mc.player.getUUID() + "\":{\"t\":\"" + template + "\",\"k\":\"star\",\"n\":3,\"c\":\"#40dcff\",\"nm\":\"\",\"ai\":true}}"));
+        mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
     }
 
     private static void late(Minecraft mc, MinecraftServer server) {

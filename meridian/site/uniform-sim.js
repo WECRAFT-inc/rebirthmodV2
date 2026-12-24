@@ -208,10 +208,10 @@ const UP = (() => {
       if (inn) im.set(x, y, y < cy ? shade(c, 1.2) : c);
     }
   }
-  const SERVICE = { officier: "commandement", armee: "securite", armee_officier: "securite", securite: "securite", colon: "colons", ingenieur: "ingenierie", medecin: "medical", pilote: "pilotage", explorateur: "exploration", scientifique: "sciences", chercheur: "recherche", agronome: "colons", cuisinier: "intendance", logistique: "intendance", communications: "communications", administration: "administration", accueil: "administration", technicien: "ingenierie", medecin_bord: "medical", infirmier: "medical", pompier: "secours", mineur: "travaux", raffineur: "travaux", constructeur: "travaux", entretien: "travaux" };
+  const SERVICE = { ia_bord: "ia", officier: "commandement", armee: "securite", armee_officier: "securite", securite: "securite", colon: "colons", ingenieur: "ingenierie", medecin: "medical", pilote: "pilotage", explorateur: "exploration", scientifique: "sciences", chercheur: "recherche", agronome: "colons", cuisinier: "intendance", logistique: "intendance", communications: "communications", administration: "administration", accueil: "administration", technicien: "ingenierie", medecin_bord: "medical", infirmier: "medical", pompier: "secours", mineur: "travaux", raffineur: "travaux", constructeur: "travaux", entretien: "travaux" };
   const servicePatch = (t) => SERVICE[t] || "alterra";
   const cap = (t) => ["officier", "armee_officier", "securite"].includes(t);
-  const epaulettes = (t) => ["equipage", "officier", "armee_officier", "securite", "pilote", "communications", "administration", "medecin_bord", "accueil"].includes(t);
+  const epaulettes = (t) => ["equipage", "officier", "armee_officier", "securite", "pilote", "communications", "administration", "medecin_bord", "accueil", "ia_bord"].includes(t);
   const holster = (t) => ["armee", "armee_officier", "securite"].includes(t);
   const pouch = (t) => ["ingenieur", "explorateur", "armee", "colon", "agronome", "logistique", "technicien", "mineur", "constructeur", "entretien", "pompier"].includes(t);
   const pack = (t) => t === "explorateur";
@@ -280,6 +280,7 @@ function simSpec(template) {
 /* Les quatre textures composées, exactement comme ClientUniforms.texture. */
 async function simCompose(s) {
   if (s.t === "civil") return null;
+  if (s.t === "ia_holo") return { t: s.t, holo: true };
   let t = s.t;
   if (!(await simBase(t + "_1"))) t = "equipage";
   const [l1, l2, parts, svc, mission] = await Promise.all([simBase(t + "_1"), simBase(t + "_2"), simBase("parts/" + t), simBase("patch/" + UP.servicePatch(t)), simBase("patch/mission")]);
@@ -308,8 +309,21 @@ function simCube(group, tex, tw, th, P, O, S, g, uv, mirror) {
   const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.1, side: THREE.DoubleSide }));
   m.position.set(px + ox + w / 2, 24 - (py + oy + h / 2), -(pz + oz + d / 2)); group.add(m);
 }
+/* Skin holographique : bleu translucide et lignes de balayage (en jeu, les rais défilent). */
+function simHoloSkin(sk) {
+  const k = 8, c = document.createElement("canvas"); c.width = sk.width * k; c.height = sk.height * k;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingEnabled = false; x.drawImage(sk, 0, 0, c.width, c.height);
+  const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 10) continue;
+    const l = Math.pow((d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255, 0.75), y = Math.floor(i / 4 / c.width), s = y % 6 === 0 ? 1.35 : 1;
+    d[i] = Math.min(255, (24 + 150 * l * l) * s); d[i + 1] = Math.min(255, (78 + 178 * l) * s); d[i + 2] = Math.min(255, (150 + 127 * l) * s); d[i + 3] = 150 + 60 * l;
+  }
+  x.putImageData(id, 0, 0);
+  return c;
+}
 function simModel(tx) {
-  const grp = new THREE.Group(), sk = simSkinImg(), legacy = sk.height === 32, S = simTex(sk), aw = SIM.slim ? 3 : 4;
+  const grp = new THREE.Group(), sk = tx && tx.holo ? simHoloSkin(simSkinImg()) : simSkinImg(), legacy = sk.height * 2 === sk.width, S = simTex(sk), aw = SIM.slim ? 3 : 4;
   const C = (...a) => simCube(grp, S, 64, legacy ? 32 : 64, ...a);
   C([0, 0, 0], [-4, -8, -4], [8, 8, 8], 0, [0, 0]); C([0, 0, 0], [-4, 0, -2], [8, 12, 4], 0, [16, 16]);
   C([-5, 2, 0], [-(aw - 1), -2, -2], [aw, 12, 4], 0, [40, 16]);
@@ -321,7 +335,7 @@ function simModel(tx) {
     C([0, 0, 0], [-4, 0, -2], [8, 12, 4], 0.25, [16, 32]); C([-5, 2, 0], [-(aw - 1), -2, -2], [aw, 12, 4], 0.25, [40, 32]); C([5, 2, 0], [-1, -2, -2], [aw, 12, 4], 0.25, [48, 48]);
     C([-1.9, 12, 0], [-2, 0, -2], [4, 12, 4], 0.25, [0, 32]); C([1.9, 12, 0], [-2, 0, -2], [4, 12, 4], 0.25, [0, 48]);
   }
-  if (tx) {
+  if (tx && !tx.holo) {
     const R = simTex(tx.R), L = simTex(tx.L), T2 = tx.L2 ? simTex(tx.L2) : null, P = tx.P ? simTex(tx.P) : null;
     if (T2) {
       simCube(grp, T2, 64, 32, [0, 0, 0], [-4, 0, -2], [8, 12, 4], 0.5, [16, 16]);

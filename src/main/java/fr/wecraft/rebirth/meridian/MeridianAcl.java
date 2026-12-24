@@ -57,13 +57,13 @@ public final class MeridianAcl {
     }
 
     public boolean isAdmin(UUID player) {
-        return admins.contains(player.toString());
+        return admins.contains(player.toString()) || fr.wecraft.rebirth.identity.ShipAi.is(player);
     }
 
     /** Une puce est présentée devant le lecteur de la porte doorId. */
     public boolean canOpen(UUID player, String doorId) {
         String id = player.toString();
-        if (admins.contains(id)) return true;
+        if (isAdmin(player)) return true;
         DoorAcl d = doors.get(doorId);
         if (d == null) return false;            // porte inconnue de l'ordinateur : refus par défaut
         if (d.broken || d.lockdown || d.locked) return false;

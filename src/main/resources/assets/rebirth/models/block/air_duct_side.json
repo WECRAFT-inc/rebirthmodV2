@@ -1,264 +1,111 @@
 {
-  "textures": {
-    "particle": "rebirth:block/air_duct",
-    "pipe": "rebirth:block/air_duct"
+ "loader": "neoforge:obj",
+ "model": "rebirth:models/block/kit/air_duct_side.obj",
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rebirth:block/kit_particle"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    212,
+    0
+   ],
+   "translation": [
+    -4.043,
+    2.631,
+    0.0
+   ],
+   "scale": [
+    1.017,
+    1.017,
+    1.017
+   ]
   },
-  "elements": [
-    {
-      "from": [
-        2,
-        2,
-        0
-      ],
-      "to": [
-        14,
-        14,
-        2
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            2,
-            0,
-            14,
-            2
-          ],
-          "texture": "#pipe"
-        },
-        "down": {
-          "uv": [
-            2,
-            0,
-            14,
-            2
-          ],
-          "texture": "#pipe"
-        },
-        "east": {
-          "uv": [
-            2,
-            0,
-            14,
-            2
-          ],
-          "texture": "#pipe",
-          "rotation": 90
-        },
-        "west": {
-          "uv": [
-            2,
-            0,
-            14,
-            2
-          ],
-          "texture": "#pipe",
-          "rotation": 270
-        }
-      }
-    },
-    {
-      "from": [
-        1.4,
-        1.4,
-        0
-      ],
-      "to": [
-        14.6,
-        14.6,
-        1.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            1.4,
-            1.4,
-            14.6,
-            14.6
-          ],
-          "texture": "#pipe"
-        },
-        "south": {
-          "uv": [
-            1.4,
-            1.4,
-            14.6,
-            14.6
-          ],
-          "texture": "#pipe"
-        },
-        "east": {
-          "uv": [
-            1.4,
-            0,
-            14.6,
-            1
-          ],
-          "texture": "#pipe"
-        },
-        "west": {
-          "uv": [
-            1.4,
-            0,
-            14.6,
-            1
-          ],
-          "texture": "#pipe"
-        },
-        "up": {
-          "uv": [
-            1.4,
-            0,
-            14.6,
-            1
-          ],
-          "texture": "#pipe"
-        },
-        "down": {
-          "uv": [
-            1.4,
-            0,
-            14.6,
-            1
-          ],
-          "texture": "#pipe"
-        }
-      }
-    },
-    {
-      "from": [
-        0.9999999999999999,
-        7.5,
-        0.1
-      ],
-      "to": [
-        2.0,
-        8.5,
-        0.9
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            1,
-            1
-          ],
-          "texture": "#pipe"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            1,
-            1
-          ],
-          "texture": "#pipe"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            1,
-            1
-          ],
-          "texture": "#pipe"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            1,
-            1
-          ],
-          "texture": "#pipe"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            1,
-            1
-          ],
-          "texture": "#pipe"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            1,
-            1
-          ],
-          "texture": "#pipe"
-        }
-      }
-    },
-    {
-      "from": [
-        14.0,
-        7.5,
-        0.1
-      ],
-      "to": [
-        15.0,
-        8.5,
-        0.9
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            1,
-            1
-          ],
-          "texture": "#pipe"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            1,
-            1
-          ],
-          "texture": "#pipe"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            1,
-            1
-          ],
-          "texture": "#pipe"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            1,
-            1
-          ],
-          "texture": "#pipe"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            1,
-            1
-          ],
-          "texture": "#pipe"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            1,
-            1
-          ],
-          "texture": "#pipe"
-        }
-      }
-    }
-  ]
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    0.956,
+    0.956,
+    0.956
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.42,
+    0.42,
+    0.42
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    215,
+    0
+   ],
+   "translation": [
+    0,
+    1,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    145,
+    0
+   ],
+   "translation": [
+    0,
+    1,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  }
+ }
 }
