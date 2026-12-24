@@ -32,7 +32,7 @@ import static fr.wecraft.rebirth.client.chip.ChipUi.*;
 public class ChipScreen extends GlassScreen {
     public enum App {
         HOME("Accueil", Icon.CHIP, 0), CALLS("Appels", Icon.PHONE, 0x3FBF77), MSG("Messages", Icon.MSG, 0x3E8EF0), CONTACTS("Contacts", Icon.USER, 0x8A97A6), GPS("GPS", Icon.PIN, 0xE0564E),
-        CHANNELS("Canaux", Icon.CHAT, 0x2FA7A0), ALERTS("Alertes", Icon.ALERT, 0xD9822B), FEED("Fil", Icon.FEED, 0x7A5CD0), PHOTO("Photo", Icon.PHOTO, 0x5A6672), GALLERY("Galerie", Icon.GALLERY, 0xC9568E), BESTIARY("Bestiaire", Icon.PAW, 0x4E9A4A),
+        CHANNELS("Canaux", Icon.CHAT, 0x2FA7A0), ALERTS("Alertes", Icon.ALERT, 0xD9822B), FEED("Fil", Icon.FEED, 0x7A5CD0), VOTES("Votes", Icon.VOTE, 0xB08A2E), PHOTO("Photo", Icon.PHOTO, 0x5A6672), GALLERY("Galerie", Icon.GALLERY, 0xC9568E), BESTIARY("Bestiaire", Icon.PAW, 0x4E9A4A),
         BANK("Banque", Icon.BANK, 0x2E9E6B), STORE("Store", Icon.STORE, 0x3569C9), CALC("Calculette", Icon.CALC, 0x6E7B3A), CAMS("Caméras", Icon.CAM, 0x8A3A3A), SETTINGS("Réglages", Icon.GEAR, 0x4B5661);
         final String label; final Icon icon; final int color;
         App(String l, Icon i, int c) { label = l; icon = i; color = c; }
@@ -62,6 +62,7 @@ public class ChipScreen extends GlassScreen {
     /** Auto-test : composition d'une publication avec la dernière photo prise ; demande au staff. */
     public void testCompose() { compose = true; draft = ChipPhotos.gallery().isEmpty() ? null : ChipPhotos.gallery().get(0); draftSong = "minecraft:otherside"; }
     public void testStoreTab(int k) { storeTab = k; }
+    public static void testVotes(String id, boolean closed, boolean create) { VotesPage.test(id, closed, create); }
     public void testTicket() { ticket = true; }
 
     /** Auto-test : 0 ouvre le viseur, 1 prend la photo, 2 le ferme, 3 compte la galerie, 4 et 5 montrent et cachent la surimpression. */
@@ -79,7 +80,7 @@ public class ChipScreen extends GlassScreen {
     /** Dit au serveur quelle appli est ouverte (il n'envoie que celle-là). */
     private void subscribe() {
         if (demo) return;
-        String k = switch (app) { case BANK -> "bank"; case STORE -> "store"; case MSG -> "msg"; case FEED -> "feed"; case BESTIARY -> "bestiaire"; default -> ""; };
+        String k = switch (app) { case BANK -> "bank"; case STORE -> "store"; case MSG -> "msg"; case FEED -> "feed"; case BESTIARY -> "bestiaire"; case VOTES -> "votes"; default -> ""; };
         JsonObject a = act("app.open");
         a.addProperty("app", k); a.addProperty("with", app == App.MSG ? with : app == App.FEED ? seen : "");
         ClientChip.send(a);
@@ -91,6 +92,7 @@ public class ChipScreen extends GlassScreen {
         app = t; pixels = 0; confirm = ""; transferFor = t == App.CONTACTS ? tf : null;
         photo = null; picking = false; ticket = false;
         if (t != App.FEED) ChipMusic.stop();
+        VotesPage.leave();
         clearInputs();
         subscribe();
     }
@@ -118,6 +120,7 @@ public class ChipScreen extends GlassScreen {
                 case CAMS -> cams(g, cx, cy, cw, ch);
                 case MSG -> messages(g, cx, cy, cw, ch, top);
                 case FEED -> feed(g, cx, cy, cw, ch, top);
+                case VOTES -> VotesPage.draw(this, g, cx, cy, cw, ch, top);
                 case GALLERY -> gallery(g, cx, cy, cw, ch, top);
                 case BESTIARY -> bestiary(g, cx, cy, cw, ch, top, pt);
                 case BANK -> bank(g, cx, cy, cw, ch);
@@ -190,6 +193,7 @@ public class ChipScreen extends GlassScreen {
             case CALLS -> { int n = 0; for (JsonElement e : ClientChip.arr("calls")) if ("in".equals(ChipData.str(e.getAsJsonObject(), "state", ""))) n++; yield n + ClientChip.arr("board").size(); }
             case ALERTS -> { int n = 0; for (JsonElement e : ClientChip.arr("mob")) if (!ChipData.bool(e.getAsJsonObject(), "acked")) n++; yield n; }
             case MSG -> (int) lng(ClientChip.data, "unread");
+            case VOTES -> (int) lng(ClientChip.data, "votes");
             case BANK -> (int) lng(ClientChip.data, "bills");
             case STORE -> (int) lng(ClientChip.data, "parc");
             default -> 0;
@@ -1167,7 +1171,7 @@ public class ChipScreen extends GlassScreen {
         endClip(g, rx, top, rw, bh, log.size() * 25);
     }
 
-    private int tabPill(GuiGraphics g, int x, int y, String label, boolean sel, int col, Runnable r) {
+    int tabPill(GuiGraphics g, int x, int y, String label, boolean sel, int col, Runnable r) {
         int w = smallWidth(label) + 14;
         boolean hot = over(x, y, w, 14);
         Gfx.roundRect(g, x, y, w, 14, 7, sel ? al(col, 0x88) : hot ? 0x48BFE4EC : 0x20BFE4EC, sel ? al(col, 0x60) : hot ? 0x38BFE4EC : 0x18BFE4EC);

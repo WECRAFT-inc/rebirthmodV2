@@ -1635,6 +1635,35 @@
       ]
     },
     {
+      "id": "votes",
+      "category": "Équipage",
+      "title": "Votes et sondages",
+      "item": "rebirth:chip",
+      "text": [
+        "= L'équipage décide par la puce : appli Votes. Une identité, une voix, comptée par le vaisseau.",
+        "# Pas à pas",
+        "@ rebirth:chip | Voter : puce (O), appli Votes, choisissez un vote à gauche, une réponse à droite, puis « Voter ».",
+        "@ minecraft:clock | Vous pouvez changer ou retirer votre vote jusqu'à la clôture.",
+        "@ minecraft:writable_book | Ouvrir un vote : bouton vert en haut à droite, si votre accréditation le permet (niveau 4 au départ).",
+        "@ minecraft:bell | À la clôture, le résultat s'affiche chez toutes les personnes concernées et entre au journal de bord.",
+        "",
+        "# Trois sortes",
+        "- Pour / Contre / Abstention : le vote officiel. Adopté si les Pour dépassent les Contre ; à égalité, non adopté.",
+        "- Oui / Non : une question simple.",
+        "- Choix libres : de 2 à 6 réponses, une seule ou plusieurs par personne.",
+        "",
+        "# Réglages",
+        "- Durée : 5 min, 15 min, 1 h, 24 h ou sans limite (l'auteur clôt lui-même).",
+        "- Qui vote : tout l'équipage, un niveau minimum, ou votre service.",
+        "- Participation minimale (quorum) : en dessous, le vote ne compte pas.",
+        "- Secret : personne ne peut savoir qui a voté quoi, même après. Sinon, passez la souris sur une réponse pour voir les noms.",
+        "- En direct : les résultats se suivent pendant le vote. Sinon ils sortent à la clôture.",
+        "",
+        "Les inscrits sont les personnes concernées qui sont passées à bord pendant le vote.",
+        "Sans réseau (puce abîmée, serveur en panne), on ne vote pas."
+      ]
+    },
+    {
       "id": "rations",
       "category": "Équipage",
       "title": "Rations et cuisine",
