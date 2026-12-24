@@ -201,7 +201,7 @@ Worker → mod (commandes `cmd`, acquittées comme les autres) :
 | `nav.call.cancel` | `by` | Annule le départ annoncé. |
 | `nav.set` | `system` | Arrivée immédiate, sans animation. |
 | `nav.fuel` | `mode` (`tanks`\|`manual`), `value` | Antimatière calculée depuis les cuves ou fixée. |
-| `nav.catalog` | `catalog` (objet complet) | Remplace le catalogue. Seul le dernier en attente est conservé. `version` : 5 depuis les trente mondes. Un catalogue plus ancien, du côté du mod comme de la console, est complété à la lecture (`navAdopt`) : les planètes connues reçoivent leur monde, leur loi et leurs lignes de fiche, vos réglages restent. |
+| `nav.catalog` | `catalog` (objet complet) | Remplace le catalogue. Seul le dernier en attente est conservé. `version` : 5 depuis les trente mondes. Un catalogue plus ancien, du côté du mod comme de la console, est complété à la lecture (`navAdopt`) : trente planètes reprennent la fiche d'origine (dimension, air, température, lignes, style) ; les systèmes ajoutés et les règles de saut restent. |
 | `comlink.rename` | `id`, `name` | Renomme une liaison com (le bloc prend le nom). |
 
 Après chaque commande de navigation, le mod renvoie un message `nav` pour que la console se recale sur l'état réel.
