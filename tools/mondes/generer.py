@@ -90,6 +90,7 @@ def surface(w):
     id = w["id"]; s, r = w["blocs"][0][0], w["blocs"][1][0]
     seq = [cond({"type": "minecraft:vertical_gradient", "random_name": "minecraft:bedrock_floor", "true_at_and_below": {"above_bottom": 0}, "false_at_and_above": {"above_bottom": 5}}, blk("minecraft:bedrock"))]
     if id == "venus": seq += [cond(above(160), cond(floor(0), cond(thr("minecraft:surface", .45), blk("coussin_de_gaz"))), blk("ecume_dure"))]
+    if id == "trappist_1b": seq += [cond(floor(0, True), cond(thr("minecraft:surface", .22), blk("scorie")))]          # îlots de roche ferme dans la croûte
     if id == "trappist_1b": seq += [cond({"type": "minecraft:not", "invert": {"type": "minecraft:steep"}}, cond(floor(0), blk(s)), cond(floor(2), blk("minecraft:lava")))]
     if id == "kepler_22_b": seq += [cond(floor(7), blk(s))]
     if id == "lhs_1140_b" or id == "kepler_62_e": seq += [cond(floor(0), cond({"type": "minecraft:not", "invert": above(w["mer"][1] - 2)}, blk(r)))]

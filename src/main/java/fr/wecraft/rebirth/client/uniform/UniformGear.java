@@ -90,7 +90,7 @@ public final class UniformGear {
         };
         float k = s.template().equals("explorateur") ? 0.85f : 1f, w = d.w() / 16f * k, h = d.h() / 16f * k;
         pose.pushPose(); m.body.translateAndRotate(pose); pose.scale(1 / 16f, 1 / 16f, 1 / 16f); var e = pose.last(); VertexConsumer vc = buf.getBuffer(RenderType.entityCutoutNoCull(d.id())); float z = at[1], y0 = at[0] - h, y1 = at[0] + h;
-        vert(vc, e, w, y0, z, 1, 0, light); vert(vc, e, -w, y0, z, 0, 0, light); vert(vc, e, -w, y1, z, 0, 1, light); vert(vc, e, w, y1, z, 1, 1, light);
+        vert(vc, e, w, y0, z, 0, 0, light); vert(vc, e, -w, y0, z, 1, 0, light); vert(vc, e, -w, y1, z, 1, 1, light); vert(vc, e, w, y1, z, 0, 1, light);
         pose.popPose();
     }
     private static void vert(VertexConsumer vc, PoseStack.Pose e, float x, float y, float z, float u, float v, int light) { vc.addVertex(e, x, y, z).setColor(-1).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(e, 0, 0, 1); }

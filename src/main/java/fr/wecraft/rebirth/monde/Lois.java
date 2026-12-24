@@ -173,7 +173,7 @@ public final class Lois {
                 else if (sec && s.j > 0.5) use(p, 1.0 / 900);
                 if (c.actif(t)) { if (sec && !toit) { mal(p, combi(p) ? 1 : 3); use(p, 0.02); if (!exempt(p) && !combi(p)) p.setRemainingFireTicks(40); } jauge(p, s, "Éruption de Proxima", 1 - c.part(t), toit ? "À l'abri" : "Mettez un toit au-dessus de vous", toit ? BON : DANGER, 2); }
                 else if (c.annonce(t)) { if (sec) son(p, SoundEvents.NOTE_BLOCK_BIT.value(), 0.6f, 0.6f); jauge(p, s, "Éruption dans " + sec(c.avant(t)), 1 - c.avant(t) / 400.0, "Trouvez un toit ou du verre solaire", VIF, 1); }
-                else jauge(p, s, nuit ? "Côté nuit" : "Côté jour", Math.abs(a), ex < 0.05 ? "La bande du matin" : nuit ? "Le froid gagne, marchez vers la lumière" : "La chaleur gagne, marchez vers l'ombre", ex < 0.05 ? BON : ex < 0.6 ? VIF : DANGER, ex > 0.6 ? 2 : 0);
+                else jauge(p, s, nuit ? "Côté nuit" : "Côté jour", Math.abs(a), ex < 0.05 ? "La bande du matin" : nuit ? "Le froid gagne : allez vers le jour" : "La chaleur gagne : allez vers l'ombre", ex < 0.05 ? BON : ex < 0.6 ? VIF : DANGER, ex > 0.6 ? 2 : 0);
             }
             case "nuit" -> {
                 boolean lampe = Suit.lampOn(p) && Suit.power(p) > 0;
@@ -189,19 +189,19 @@ public final class Lois {
                 s.j = n && t > s.repos ? borne(s.j + 1.0 / 28) : 0;
                 if (n && p.tickCount % 5 == 0) l.sendParticles(ParticleTypes.CRIMSON_SPORE, p.getX(), p.getY() + 0.2, p.getZ(), 14, 0.5, 0.2, 0.5, 0.02);
                 if (s.j >= 1) { s.j = 0; s.repos = t + 60; voyage(p, l); }
-                jauge(p, s, "Réseau", s.j, n ? "Le réseau vous prend" : xs.equals("noeud") ? "Accroupissez-vous et regardez où aller" : "Cherchez un nœud rose", xs.equals("noeud") ? BON : CALME, 0);
+                jauge(p, s, "Réseau", s.j, n ? "Le réseau vous prend" : xs.equals("noeud") ? "Accroupi, visez le nœud suivant" : "Cherchez un nœud rose", xs.equals("noeud") ? BON : CALME, 0);
             }
             case "miroirs" -> {
                 if (c.actif(t)) {
                     boolean ok = Mondes.couvert(l, p) || p.isCrouching() && p.getXRot() > 30;
                     if (p.tickCount % 10 == 0 && !ok) { effet(p, MobEffects.BLINDNESS, 70, 0); mal(p, Mondes.proche(l, pied, 4, "miroir") != null ? 3 : 1.5f); use(p, 0.006); }
-                    jauge(p, s, "Éclat", 1 - c.part(t), ok ? "Ne levez pas les yeux" : "À couvert, ou accroupi le regard au sol", ok ? BON : DANGER, 2);
+                    jauge(p, s, "Éclat", 1 - c.part(t), ok ? "Ne levez pas les yeux" : "Un toit, ou accroupi, regard au sol", ok ? BON : DANGER, 2);
                 } else if (c.annonce(t)) { if (sec) son(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 0.7f + (float) (1 - c.avant(t) / 240.0)); jauge(p, s, "Éclat dans " + sec(c.avant(t)), 1 - c.avant(t) / 240.0, "Un toit, ou accroupi le regard au sol", VIF, 1); }
                 else jauge(p, s, "Prochain éclat", 1 - c.avant(t) / 2800.0, sec(c.avant(t)), CALME, 0);
             }
             case "croute" -> {
                 boolean sur = xs.equals("croute");
-                jauge(p, s, "Croûte", sur ? p.isShiftKeyDown() ? 0.15 : Math.min(1, s.immobile / 16.0) : 0, !sur ? "Sol ferme" : p.isShiftKeyDown() ? "Elle vous porte" : "Accroupissez-vous, ou ne vous arrêtez pas", !sur || p.isShiftKeyDown() ? BON : DANGER, 0);
+                jauge(p, s, "Croûte", sur ? p.isShiftKeyDown() ? 0.15 : Math.min(1, s.immobile / 16.0) : 0, !sur ? "Sol ferme" : p.isShiftKeyDown() ? "Elle vous porte" : "Accroupi, ou toujours en marche", !sur || p.isShiftKeyDown() ? BON : DANGER, 0);
             }
             case "minuit" -> {
                 boolean m0 = c.actif(t);
@@ -236,7 +236,7 @@ public final class Lois {
                     if (s.j >= 1) { s.j = 0; if (feu != null) l.removeBlock(feu, false); embraser(l, feu != null ? feu : pied, 3f); }
                     s.gueule = feu;
                 }
-                jauge(p, s, s.j > 0 ? "Embrasement" : "Air inflammable", s.j, s.j > 0 ? "Une flamme brûle tout près : éteignez-la" : "Ni torche, ni coup de feu", s.j > 0 ? DANGER : CALME, s.j > 0 ? 2 : 0);
+                jauge(p, s, s.j > 0 ? "Embrasement" : "Air inflammable", s.j, s.j > 0 ? "Une flamme tout près : éteignez-la" : "Ni torche, ni coup de feu", s.j > 0 ? DANGER : CALME, s.j > 0 ? 2 : 0);
             }
             case "pluie_verre" -> {
                 boolean toit = Mondes.couvert(l, p);
@@ -265,7 +265,7 @@ public final class Lois {
                 double v = SuitKind.worn(p) == SuitKind.EVA && combi(p) ? 900 : combi(p) ? 500 : 80;
                 s.j = borne(s.j + (abri ? -1.0 / 120 : 1.0 / v));
                 if (s.j >= 1 && sec) { mal(p, 2); use(p, 0.02); if (!jour) p.setTicksFrozen(Math.max(p.getTicksFrozen(), 200)); }
-                jauge(p, s, jour ? "Chaleur" : "Gel", s.j, jour ? abri ? "À l'ombre" : "430 °C : passez à l'ombre" : abri ? "La pierre vous réchauffe" : "Cherchez une pierre d'ombre encore chaude", abri ? BON : s.j < 0.6 ? VIF : DANGER, s.j > 0.6 && !abri ? 2 : 0);
+                jauge(p, s, jour ? "Chaleur" : "Gel", s.j, jour ? abri ? "À l'ombre" : "430 °C : passez à l'ombre" : abri ? "La pierre vous réchauffe" : "Restez près d'une pierre encore chaude", abri ? BON : s.j < 0.6 ? VIF : DANGER, s.j > 0.6 && !abri ? 2 : 0);
             }
             case "enclume" -> {
                 double prof = borne((158 - p.getY()) / 95);
@@ -287,16 +287,16 @@ public final class Lois {
                 if (demi && s.j > 0.12 && Mondes.proche(l, pied, 2, "paratonnerre") != null) decharger(p, pied);
                 if (demi && s.j > 0.5) l.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), (int) (s.j * 10), 0.35, 0.7, 0.35, 0.05);
                 if (s.j >= 1) { s.j = 0; foudre(p, l); }
-                jauge(p, s, "Charge", s.j, s.j < 0.4 ? "Le sable vous charge" : s.j < 0.75 ? "Vos cheveux se dressent" : "Touchez un paratonnerre, éloignez-vous des autres", s.j < 0.4 ? CALME : s.j < 0.75 ? VIF : DANGER, s.j > 0.75 ? 2 : 0);
+                jauge(p, s, "Charge", s.j, s.j < 0.4 ? "Le sable vous charge" : s.j < 0.75 ? "Vos cheveux se dressent" : "Paratonnerre, vite, et loin des autres", s.j < 0.4 ? CALME : s.j < 0.75 ? VIF : DANGER, s.j > 0.75 ? 2 : 0);
             }
             case "chair" -> {
                 s.j = borne(s.j - 1.0 / 1800);
                 if (p.tickCount % 60 == 0) son(p, SoundEvents.WARDEN_HEARTBEAT, 0.25f + (float) s.j, 0.5f + (float) s.j * 0.5f);
-                jauge(p, s, "Douleur du sol", s.j, s.j < 0.05 ? "Il dort" : s.j < 0.6 ? "Il vous sent : arrêtez de creuser" : "Il envoie ses anticorps · une glande le calme", s.j < 0.05 ? BON : s.j < 0.6 ? VIF : DANGER, s.j > 0.6 ? 2 : 0);
+                jauge(p, s, "Douleur du sol", s.j, s.j < 0.05 ? "Il dort" : s.j < 0.6 ? "Il vous sent : arrêtez de creuser" : "Ses anticorps arrivent : une glande", s.j < 0.05 ? BON : s.j < 0.6 ? VIF : DANGER, s.j > 0.6 ? 2 : 0);
             }
             case "vents" -> {
                 boolean ok = Mondes.couvert(l, p) || p.isShiftKeyDown() && xs.equals("ancre") || abrite(l, p, t);
-                if (c.actif(t)) { if (!ok) amorti(p, 0); jauge(p, s, "Rafale", 1 - c.part(t), ok ? "Vous tenez" : "Accroupi sur une racine-ancre, ou derrière un mur", ok ? BON : DANGER, 2); }
+                if (c.actif(t)) { if (!ok) amorti(p, 0); jauge(p, s, "Rafale", 1 - c.part(t), ok ? "Vous tenez" : "Racine-ancre, ou derrière un mur", ok ? BON : DANGER, 2); }
                 else if (c.annonce(t)) { if (c.avant(t) == 79) orgue(p, l); jauge(p, s, "Rafale dans " + sec(c.avant(t)), 1 - c.avant(t) / 80.0, "Les orgues chantent : agrippez-vous", VIF, 1); }
                 else jauge(p, s, "Prochaine rafale", 1 - c.avant(t) / 500.0, sec(c.avant(t)), CALME, 0);
             }
@@ -363,7 +363,7 @@ public final class Lois {
             case "magnetite" -> {
                 int fe = fer(p);
                 if (sec) { if (fe > 0) s.gueule = Mondes.proche(l, pied, 9, "aimant"); else s.gueule = null; }
-                jauge(p, s, "Fer porté", Math.min(1, fe / 12.0), fe == 0 ? "Rien à craindre · boussole hors service" : s.gueule != null ? "La magnétite vous tire" : "Armure et outils en fer : laissez-les", fe == 0 ? BON : s.gueule != null ? DANGER : VIF, s.gueule != null ? 1 : 0);
+                jauge(p, s, "Fer porté", Math.min(1, fe / 12.0), fe == 0 ? "Rien à craindre · boussole hors service" : s.gueule != null ? "La magnétite vous tire" : "Fer porté : armure, outils", fe == 0 ? BON : s.gueule != null ? DANGER : VIF, s.gueule != null ? 1 : 0);
                 if (demi) PacketDistributor.sendToPlayer(p, new MondePayloads.Signal("aimant", s.gueule == null ? BlockPos.ZERO : s.gueule, s.gueule == null ? 0 : fe));
             }
             case "carbone" -> {
@@ -373,7 +373,7 @@ public final class Lois {
             case "arrachement" -> {
                 boolean tient = tient(l, p), toit = Mondes.couvert(l, p);
                 if (c.actif(t)) { if (!tient) amorti(p, 40); if (sec && p.getY() > 300) mal(p, 6); jauge(p, s, "Arrachement", 1 - c.part(t), tient ? "Vous tenez" : toit ? "Le plafond vous retient" : "L'étoile vous prend", tient ? BON : toit ? VIF : DANGER, 2); }
-                else if (c.annonce(t)) { if (sec) son(p, SoundEvents.BEACON_DEACTIVATE, 0.9f, 0.5f); jauge(p, s, "Arrachement dans " + sec(c.avant(t)), 1 - c.avant(t) / 300.0, tient ? "Accroché" : "Un crampon naturel, un câble, ou un plafond", tient ? BON : VIF, 1); }
+                else if (c.annonce(t)) { if (sec) son(p, SoundEvents.BEACON_DEACTIVATE, 0.9f, 0.5f); jauge(p, s, "Arrachement dans " + sec(c.avant(t)), 1 - c.avant(t) / 300.0, tient ? "Accroché" : "Un crampon, un câble ou un plafond", tient ? BON : VIF, 1); }
                 else jauge(p, s, "Prochain arrachement", 1 - c.avant(t) / 4500.0, sec(c.avant(t)), CALME, 0);
             }
             case "vapeur" -> {
