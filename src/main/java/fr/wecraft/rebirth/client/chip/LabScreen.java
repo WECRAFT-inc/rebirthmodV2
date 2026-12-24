@@ -319,14 +319,14 @@ public final class LabScreen extends GlassScreen {
         if (tight) { btn(g, x + w - 58, y - 1, 58, "Reprendre", MUTED, () -> send(act("eject"))); }
         yy += 11;
         int dh = tight ? 24 : 30, rh = tight ? 16 : 17;
-        int sw = (lw - 12) / 3;
+        int gap = tight ? 3 : 6, sw = (lw - 2 * gap) / 3;
         JsonArray f = ChipData.arr(t, "formula");
         for (int i = 0; i < 3; i++) {
-            int X = x + i * (sw + 6), a = solved ? f.get(i).getAsInt() : pick[i], k = i;
+            int X = x + i * (sw + gap), a = solved ? f.get(i).getAsInt() : pick[i], k = i;
             Gfx.roundRect(g, X, yy, sw, dh, 6, a < 0 ? 0x50060B0F : al(AG[a], 0x90), a < 0 ? 0x50060B0F : al(AG[a], 0x50));
             Gfx.roundStroke(g, X, yy, sw, dh, 6, hair(), a < 0 ? 0x50BFE4EC : AG[a]);
             String n = new String[]{"1re dose", "2e dose", "3e dose"}[i], s = a < 0 ? "?" : MedBase.AGENTS[a];
-            small(g, n, X + (sw - smallWidth(n)) / 2, yy + (tight ? 3 : 5), a < 0 ? FAINT : 0xD0FFFFFF); s = trimSmall(s, sw - 4); small(g, s, X + (sw - smallWidth(s)) / 2, yy + (tight ? 13 : 17), 0xFFFFFFFF);
+            small(g, n, X + (sw - smallWidth(n)) / 2, yy + (tight ? 3 : 5), a < 0 ? FAINT : 0xD0FFFFFF); s = trimSmall(s, sw - 2); small(g, s, X + (sw - smallWidth(s)) / 2, yy + (tight ? 13 : 17), 0xFFFFFFFF);
             if (!solved && !busy) hit(X, yy, sw, dh, () -> pick[k] = -1);
         }
         yy += dh + (tight ? 6 : 8);
@@ -337,7 +337,7 @@ public final class LabScreen extends GlassScreen {
                 boolean used = pick[0] == i || pick[1] == i || pick[2] == i;
                 Gfx.roundRect(g, X, Y, aw, 14, 7, al(AG[i], used ? 0x28 : over(X, Y, aw, 14) ? 0x90 : 0x58), al(AG[i], used ? 0x18 : 0x38));
                 Gfx.roundRect(g, X + 4, Y + 4, 6, 6, 3, AG[i], AG[i]);
-                small(g, trimSmall(MedBase.AGENTS[i], aw - 24), X + 14, Y + 4, used ? FAINT : TXT);
+                small(g, trimSmall(MedBase.AGENTS[i], aw - (lead == i ? 23 : 15)), X + 12, Y + 4, used ? FAINT : TXT);
                 if (lead == i) icon(g, Icon.CHECK, X + aw - 11, Y + 3, 8, used ? FAINT : 0xFFFFFFFF);
                 if (over(X, Y, aw, 14)) hint = lead == i ? MedBase.AGENTS[i] + " agit sur toute cette famille : il est forcément dans la formule." : MedBase.AGENTS[i] + " : essayez-le, le journal dira s'il fait partie de la formule.";
                 if (!used && !busy) hit(X, Y, aw, 14, () -> { for (int q = 0; q < 3; q++) if (pick[q] < 0) { pick[q] = k; break; } });

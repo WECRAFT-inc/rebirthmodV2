@@ -336,7 +336,7 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 ### Uniformes, grades et gestes
 
 - La tenue vient de l'ordinateur de bord : le commandement donne un grade, le grade porte un modèle d'uniforme et des insignes (écusson d'unité). L'uniforme se dessine par-dessus l'armure ; seule la ceinture trahit le matériau porté.
-- 26 tenues en relief (poches, col, épaulettes, outils du métier), grade sur les épaules et nom brodé sur la poitrine. Le pack de ressources « uniformes_basiques » remet les anciennes textures plates.
+- 26 tenues en relief (poches, col, épaulettes, outils du métier), grade sur les manches et les épaules, nom dans le dos sur les 15 tenues de terrain. Le pack de ressources « uniformes_basiques » remet les anciennes textures plates.
 - **Ordinateur de bord (joueur)** : un grade au-dessus du capitaine, pour incarner l'IA du vaisseau. Accréditation affichée « niveau MAX », tous les droits à bord et dans la console ; pas les commandes d'opérateur de Minecraft. Attribué par un admin seulement : poste admin de la console, ou `/rebirth ia ajouter <joueur>` (et `retirer`). `/uniforme` fait défiler l'uniforme de l'ordinateur, le corps holographique (bleu transparent, rayons de lumière, même en combinaison) et la tenue civile.
 - **Diffusion de l'IA** (touche **I**, ou `/ia diffuser`) : l'image du joueur apparaît en haut à gauche chez tous ceux qui sont à bord ou dans l'overworld et refait ses gestes en direct (marche, accroupi, bras, tête) ; sa voix (Simple Voice Chat) les atteint partout, avec un très léger timbre de machine. Touche I encore : fin.
 - **G** : salut militaire. **H** : garde-à-vous (rompu en bougeant). **U** : marche au pas. `/repos` arrête.
