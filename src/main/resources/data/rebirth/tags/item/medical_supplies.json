@@ -1,11 +1,16 @@
 {
- "values": [
-  "rebirth:bandage",
-  "rebirth:splint",
-  "rebirth:medkit",
-  "rebirth:morphine",
-  "rebirth:blood_bag",
-  "rebirth:syringe",
-  "rebirth:medicine"
- ]
+  "values": [
+    "rebirth:bandage",
+    "rebirth:splint",
+    "rebirth:medkit",
+    "rebirth:morphine",
+    "rebirth:blood_bag",
+    "rebirth:syringe",
+    "rebirth:medicine",
+    "rebirth:swab",
+    "rebirth:swab_sample",
+    "rebirth:culture",
+    "rebirth:reagent",
+    "rebirth:vaccine"
+  ]
 }

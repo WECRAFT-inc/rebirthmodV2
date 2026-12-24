@@ -339,6 +339,8 @@ public final class ClientWorldTest {
         LATE.add(new Shot("65_mod_convs", (mc, s) -> mod(mc, "convs"), 5));
         LATE.add(new Shot("66_mod_words", (mc, s) -> mod(mc, "words"), 5));
         LATE.add(new Shot("67_mod_staff", (mc, s) -> mod(mc, "staff"), 5));
+        for (String[] q : new String[][]{{"MICROSCOPE", "legionelle_cuves"}, {"MICROSCOPE", "grippe_quart"}, {"INCUBATOR", "legionelle_cuves"}, {"BENCH", "ver_cultures"}, {"SYNTHESIZER", "grippe_quart"}})
+            LATE.add(new Shot("85_lab_" + q[0].toLowerCase(java.util.Locale.ROOT) + "_" + q[1], (mc, s) -> labShot(mc, q[0], q[1]), 6));
         LATE.add(new Shot("80_planet_sheet", (mc, s) -> { mc.setScreen(null); s.execute(() -> fr.wecraft.rebirth.nav.PlanetSheets.open(s.getPlayerList().getPlayers().get(0), "mars")); }, 12));
         LATE.add(new Shot("81_planet_sheet", (mc, s) -> { for (int i = 0; i < 3; i++) mc.screen.keyPressed(264, 0, 0); }, 6));
         var none = net.minecraft.world.inventory.ContainerLevelAccess.NULL;
@@ -358,7 +360,7 @@ public final class ClientWorldTest {
             int n = k; LATE.add(new Shot("9" + k + "_giants", (mc, s) -> { mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.AiCast.clear(); s.execute(() -> gallery(s, n, java.util.List.of(big[n]), n == 0 ? 9 : n == 3 ? 5 : 7, n == 0 ? 9.5 : 7.5, 4.2, 16)); }, 34));
             LATE.add(new Shot("9" + k + "_giants_on", (mc, s) -> { for (var p : net.minecraft.core.BlockPos.betweenClosed(mc.player.blockPosition().offset(-24, -8, -24), mc.player.blockPosition().offset(24, 8, 4))) if (mc.level.getBlockEntity(p) instanceof fr.wecraft.rebirth.giant.GiantCoreBlockEntity g) g.demo(); }, 40));
         }
-        String[] small = {"compressor condenser bottler ergol_catalyst lifepack_compressor", "centrifuge depressurizer gas_tank cryo_tank antimatter_tank", "microscope blood_analyzer pharma_synthesizer morgue biowaste", "comlink screen_relay toolkit safe safe_biometric force_field_generator",
+        String[] small = {"incubator assay_bench compressor condenser bottler ergol_catalyst lifepack_compressor", "centrifuge depressurizer gas_tank cryo_tank antimatter_tank", "microscope blood_analyzer pharma_synthesizer morgue biowaste", "comlink screen_relay toolkit safe safe_biometric force_field_generator",
                 "bridge_command_chair bridge_navigation bridge_engines bridge_sensors helm", "bridge_comms bridge_tactical bridge_holotable workstation_ingenieur workstation_medecin_console", "camera card_reader_unlinked card_reader_managed light_switch ship_light fire_detector fire_suppressor", "speaker microphone power_panel deck_meter fe_converter workstation_pilote_wall", "heater cooler airlock_panel vent transfer_grille gas_pipe"};
         for (int k = 0; k < small.length; k++) { int n = k; boolean wall = k >= 6; LATE.add(new Shot("95_" + (char) ('a' + k) + "_blocks", (mc, s) -> s.execute(() -> gallery(s, 6 + n, java.util.List.of(small[n].split(" ")), wall ? 1 : 2, wall ? 3.6 : 5.2, wall ? 0.4 : 1.1, wall ? 6 : 20)), 26)); }
         LATE.add(new Shot("99_items", (mc, s) -> { mc.options.hideGui = false;
@@ -378,6 +380,18 @@ public final class ClientWorldTest {
     }
 
     /** Le joueur en combinaison complète, de face ou de dos ; template null : sans uniforme. */
+    /** Écran d'un appareil de labo, avec une base médicale d'exemple. */
+    private static void labShot(Minecraft mc, String kind, String target) {
+        String base = "[{'id':'grippe_quart','name':'Grippe de quart','look':'virus','seed':" + "grippe_quart".hashCode() + ",'known':true,'cult':true,'solved':true,'vac':true,'variant':1,'next':'Formule connue : produisez traitements et vaccins au synthétiseur.','by':'Ada Okafor','tries':[],'formula':[0,3,5],'desc':'Court d un quart à l autre dès que l air se renouvelle mal. Bénigne, mais elle vide les postes.','cases':17,'sick':2,'lethal':false,'trans':'très contagieuse d une personne à l autre, naît dans une pièce bondée','sym':['Fièvre','Toux','Fatigue']},"
+                + "{'id':'ver_cultures','name':'Ver des cultures','look':'parasite','seed':" + "ver_cultures".hashCode() + ",'known':true,'cult':true,'solved':false,'vac':false,'variant':0,'next':'Placez une culture au banc d essais et cherchez les trois agents.','by':'Noé Brun','tries':[[0,3,1,1,0],[2,3,4,1,1],[4,3,5,2,0]],'desc':'','cases':3,'sick':1,'lethal':false,'trans':'','sym':[]},"
+                + "{'id':'legionelle_cuves','name':'Agent inconnu PX-03','look':'bactérie','seed':" + "legionelle_cuves".hashCode() + ",'known':false,'cult':false,'solved':false,'vac':false,'variant':0,'next':'Mettez un prélèvement au microscope et reconnaissez sa famille.','by':'','tries':[]}]";
+        String label = switch (kind) { case "MICROSCOPE" -> "Microscope"; case "INCUBATOR" -> "Incubateur"; case "BENCH" -> "Banc d essais"; default -> "Synthétiseur pharmaceutique"; };
+        var sc = fr.wecraft.rebirth.client.chip.LabScreen.forTest(json("{'k':'" + kind + "','label':'" + label + "','link':true,'on':true,'busy':" + kind.equals("INCUBATOR") + ",'p':0.6,'left':14,'note':'','target':'" + target + "','job':'" + (kind.equals("INCUBATOR") ? "1" : "") + "','charges':3,"
+                + (kind.equals("SYNTHESIZER") ? "" : "'in':{'item':'rebirth:" + (kind.equals("BENCH") ? "culture" : "swab_sample") + "','who':'Réserve d eau','inf':['" + target + "']},") + "'inv':[],'reagents':8,'bottles':3,'cultures':1,'base':" + base + "}"));
+        if (kind.equals("BENCH")) sc.testPick(1, 3, -1);
+        mc.setScreen(sc);
+    }
+
     private static void suitLook(Minecraft mc, MinecraftServer server, String suit, String template, String kind, int n, boolean back) {
         mc.setScreen(null); mc.options.hideGui = true;
         fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync(template == null ? "{}" : "{\"" + mc.player.getUUID() + "\":{\"t\":\"" + template + "\",\"k\":\"" + kind + "\",\"n\":" + n + ",\"c\":\"#e8c04a\",\"nm\":\"\"}}"));

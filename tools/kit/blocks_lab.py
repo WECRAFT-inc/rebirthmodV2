@@ -1,7 +1,7 @@
 # ================================================================ laboratoire et médical : blanc clinique, turquoise, rouge
 label("t_lab", "LABO", "teal", "#ffffff", 14); label("t_sang", "ANALYSE", "red", "#ffffff", 13); label("t_pharma", "SYNTHÈSE", "teal", "#ffffff", 13); label("t_morgue", "MORGUE", "navy", "#ffffff", 14)
 for i in range(1, 5): label(f"n_{i}", f"0{i}", "white", "#22282f", 14, 24, 18)
-screen("s_micro", "X400", "cyan", 56, 48, "map"); screen("s_blood", "HÉMATO", "red", 72, 48, "graph", "A+"); screen("s_blood0", "PRÊT", "cyan", 72, 48, "text"); screen("s_pharma", "DOSE", "green", 64, 48, "hex", "12"); screen("s_centri", "TOURS", "amber", 64, 40, "graph", "9000"); screen("s_auto", "SCAN", "cyan", 96, 56, "map")
+screen("s_micro", "X400", "cyan", 56, 48, "map"); screen("s_incub", "ÉTUVE", "amber", 72, 26, "graph", "37"); screen("s_essai", "ESSAI", "violet", 40, 48, "hex", "3"); screen("s_blood", "HÉMATO", "red", 72, 48, "graph", "A+"); screen("s_blood0", "PRÊT", "cyan", 72, 48, "text"); screen("s_pharma", "DOSE", "green", 64, 48, "hex", "12"); screen("s_centri", "TOURS", "amber", 64, 40, "graph", "9000"); screen("s_auto", "SCAN", "cyan", 96, 56, "map")
 def cell_slide(name):
     im = Image.new("RGBA", (32, 32), h("#dff5ff")); d = ImageDraw.Draw(im); rr = random.Random(2)
     for _ in range(9): x, y, r = rr.randrange(4, 28), rr.randrange(4, 28), rr.randrange(2, 5); d.ellipse([x - r, y - r, x + r, y + r], fill=h("#e77aa0"), outline=h("#a83a66")); d.point((x, y), fill=h("#5a1a3a"))
@@ -50,6 +50,30 @@ def pharma(m, on):
     for i, c in enumerate(("cyan", "magenta", "amber", "green")):
         x = -5.1 + i * 3.4; m.cyl(x, 16.2, -4.9, 1.15, 3.2, "plasma_" + (c if c != "amber" else "orange"), n=10, glow=1 if on else 0); m.cyl(x, 16.2, -4.9, 1.3, 3.4, "glass", n=10, alpha=.25); m.cyl(x, 18.1, -4.9, 1.4, .6, "white", n=10); m.cyl(x, 14.7, -4.9, 1.45, .7, "steel", n=10); m.cable([(x, 18.3, -4.9), (x * .85, 17.4, -2.8), (x * .7, 14.2, -1.4)], .2, ("cyan", "rasp", "amber", "green")[i])
     m.cbox((-6.2, 1.8, 5.4), (0, 5, 7), "char", .5, .5); m.box((-5.4, 2.4, 7), (-.8, 3.6, 7.1), "dark", faces=("south",)); m.box((-5, 2.7, 7), (-1.2, 3.0, 7.5), "steel"); scr(m, 3.4, 3.7, 6.8, 4.8, 3.4, "s_pharma", glow=True); dec(m, -3.1, 4.4, 7.06, 3.6, 1, "t_pharma")
+def incubator(m, on):
+    """Étuve à porte vitrée : trois plateaux de boîtes de Petri, ventilateur en haut, afficheur de température."""
+    m.cbox((-7, 0, -6.6), (7, 1.4, 6), "dark", 1.2); m.cbox((-6.8, 1.2, -6.6), (6.8, 14.6, 4.4), "white_p", 1.4, .8); m.box((-5.2, 2.6, 4.2), (5.2, 11.2, 4.6), "black"); m.box((-5, 2.8, -4), (5, 11, 4.5), "led_amber" if on else "dark", glow=on, skip=("south",))
+    for i, y in enumerate((3.2, 5.9, 8.6)):
+        m.box((-5, y - .3, -3.6), (5, y, 4.4), "steel")
+        for q in range(3): m.cyl(-3.2 + q * 3.2, y + .35, 2.2, 1.35, .7, "white", n=10); m.cyl(-3.2 + q * 3.2, y + .75, 2.2, 1.15, .12, ("teal", "amber", "rasp", "green", "violet", "sand", "teal", "red", "green")[i * 3 + q], n=10)
+    m.box((-5.4, 2.4, 4.6), (5.4, 11.4, 5), "glass", faces=("south",), alpha=.25); [m.box(a, b, "char") for a, b in (((-6, 1.8, 4.4), (-5.2, 12, 5.4)), ((5.2, 1.8, 4.4), (6, 12, 5.4)), ((-6, 11.2, 4.4), (6, 12, 5.4)), ((-6, 1.8, 4.4), (6, 2.6, 5.4)))]
+    m.cyl(5.6, 7, 5.9, .45, 4.4, "steel", n=8); [m.box((5.2, y, 5.2), (6, y + .8, 6), "teal") for y in (4.8, 8.4)]
+    scr(m, -2.4, 13.2, 4.9, 5, 1.7, "s_incub" if on else "s_blood0", d=.8, lip=.35); [knob(m, 2.6 + q * 2, 13.2, 4.7, .7, ("amber", "steel")[q]) for q in range(2)]
+    m.cbox((-4, 14.4, -5), (4, 15.4, 2.6), "char", .8); m.cyl(0, 15.5, -1.2, 2.6, .5, "steel", n=14, cap="fan_s" if "fan_s" in AT.gen else "ribs_d"); [m.box((q * 6.9 - .2, 3, -4), (q * 6.9 + .2, 11, 1.6), "ribs_w") for q in (-1, 1)]
+REG["incubator"] = (lambda m: incubator(m, False), {}); REG["incubator_on"] = (lambda m: incubator(m, True), dict(item=False))
+def assay_bench(m, on):
+    """Banc d'essais : portique à trois pipettes au-dessus d'une plaque à puits, six flacons d'agents en couleur."""
+    C6 = ("blue", "green", "amber", "red", "violet", "pearl")
+    m.cbox((-7.8, 0, -6.8), (7.8, 1.2, 6.8), "dark", 1.2); m.cbox((-7.4, 1, -6.6), (7.4, 4.6, 6.4), "white_p", 1, .8); m.box((-7.45, 2.4, -5.4), (7.45, 3.1, 5.4), "teal")
+    m.cbox((-4.6, 4.6, -1), (4.6, 5.4, 5), "char", .5)
+    for i in range(6):
+        for j in range(3): m.cyl(-3.4 + i * 1.36, 5.55, .4 + j * 1.6, .5, .4, C6[(i + j * 2) % 6] if on or (i + j) % 3 == 0 else "steel", n=6, glow=1 if on and (i * 3 + j) % 5 == 0 else 0)
+    [m.cbox((q * 6.6 - .8, 4.4, -.6), (q * 6.6 + .8, 13.4, 1.4), "steel", .3) for q in (-1, 1)]; m.cbox((-7.4, 12, -1), (7.4, 13.8, 1.8), "white_p", .5, axis="z"); m.box((-6.4, 12.4, 1.8), (6.4, 13.2, 2), "hazard")
+    x0 = 1.4 if on else -1.2; m.cbox((x0 - 2.4, 11, -.4), (x0 + 2.4, 13, 2.8), "char", .4); [(m.cyl(x0 - 1.4 + q * 1.4, 10.2, 1.4, .4, 2, "white", n=6), m.cyl(x0 - 1.4 + q * 1.4, 8.6, 1.4, .2, 1.6, C6[q], n=5)) for q in range(3)]
+    m.cbox((-7, 4.6, -6.2), (7, 6, -2.6), "steel", .4)
+    for i, c in enumerate(C6): x = -5.6 + i * 2.24; m.cyl(x, 7.4, -4.4, .85, 3, "glass", n=8, alpha=.35); m.cyl(x, 7, -4.4, .7, 2.1, c, n=8, glow=1 if on else 0); m.cyl(x, 9.2, -4.4, .6, .8, "char", n=8); m.hose([(x, 9.6, -4.4), (x * .8, 11.4, -4), (x * .5, 12.4, -1.6)], .28, "hose_s", collar="steel")
+    scr(m, 5.6, 7, 5.6, 2.8, 3.4, "s_essai" if on else "s_blood0", rx=-16, d=.8, lip=.4); [m.box((-6.8 + q * 1.3, 4.6, 5.2), (-5.9 + q * 1.3, 5.1, 6), ("red", "green", "amber")[q]) for q in range(3)]
+REG["assay_bench"] = (lambda m: assay_bench(m, False), {}); REG["assay_bench_on"] = (lambda m: assay_bench(m, True), dict(item=False))
 REG["pharma_synthesizer"] = (lambda m: pharma(m, False), {}); REG["pharma_synthesizer_on"] = (lambda m: pharma(m, True), dict(item=False))
 
 @reg()

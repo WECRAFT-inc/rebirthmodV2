@@ -842,5 +842,14 @@
   "item.rebirth.et_boots": "E.T boots",
   "item.rebirth.suit_patch": "Suit patch",
   "rebirth.configuration.evaMinutes": "EVA suit air (min)",
-  "rebirth.configuration.etMinutes": "E.T suit air (min)"
+  "rebirth.configuration.etMinutes": "E.T suit air (min)",
+  "block.rebirth.incubator": "Incubator",
+  "block.rebirth.assay_bench": "Assay bench",
+  "item.rebirth.swab": "Swab",
+  "item.rebirth.swab_sample": "Swab sample",
+  "item.rebirth.culture": "Culture dish",
+  "item.rebirth.reagent": "Lab reagents",
+  "item.rebirth.vaccine": "Vaccine",
+  "rebirth.configuration.foyersParHeure": "Outbreaks per hour",
+  "rebirth.configuration.foyersJoueursMin": "Players aboard for an outbreak"
 }

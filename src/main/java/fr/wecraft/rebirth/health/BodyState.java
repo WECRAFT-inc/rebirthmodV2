@@ -26,14 +26,19 @@ public class BodyState implements INBTSerializable<CompoundTag> {
     public int morphine;
     public final Map<String, Infection> infections = new LinkedHashMap<>();
     public final Set<String> immune = new HashSet<>();
+    /** Souche la plus récente contre laquelle on est protégé (absente : la première). */
+    public final Map<String, Integer> immuneVar = new java.util.HashMap<>();
+    public int immuneTo(String id) { return immuneVar.getOrDefault(id, 0); }
+    public void immunize(String id, int variant) { immune.add(id); if (variant > 0) immuneVar.merge(id, variant, Math::max); }
     /** Modifié depuis le dernier envoi au client. */
     public transient boolean dirty = true;
 
     public static final class Infection {
-        public int stage, seconds, treated, cureProgress;
-        public boolean diagnosed;
-        CompoundTag save() { CompoundTag t = new CompoundTag(); t.putInt("st", stage); t.putInt("s", seconds); t.putInt("tr", treated); t.putInt("cp", cureProgress); t.putBoolean("dg", diagnosed); return t; }
-        static Infection load(CompoundTag t) { Infection i = new Infection(); i.stage = t.getInt("st"); i.seconds = t.getInt("s"); i.treated = t.getInt("tr"); i.cureProgress = t.getInt("cp"); i.diagnosed = t.getBoolean("dg"); return i; }
+        public int stage, seconds, treated, cureProgress, variant;
+        /** weak : traitement d'une souche plus ancienne, deux fois moins efficace. */
+        public boolean diagnosed, weak;
+        CompoundTag save() { CompoundTag t = new CompoundTag(); t.putInt("st", stage); t.putInt("s", seconds); t.putInt("tr", treated); t.putInt("cp", cureProgress); t.putBoolean("dg", diagnosed); t.putInt("v", variant); t.putBoolean("w", weak); return t; }
+        static Infection load(CompoundTag t) { Infection i = new Infection(); i.stage = t.getInt("st"); i.seconds = t.getInt("s"); i.treated = t.getInt("tr"); i.cureProgress = t.getInt("cp"); i.diagnosed = t.getBoolean("dg"); i.variant = t.getInt("v"); i.weak = t.getBoolean("w"); return i; }
     }
 
     public BodyState() { for (BodyPart p : BodyPart.VALUES) hp[p.ordinal()] = p.max; }
@@ -58,6 +63,7 @@ public class BodyState implements INBTSerializable<CompoundTag> {
         for (var e : infections.entrySet()) inf.put(e.getKey(), e.getValue().save());
         t.put("inf", inf);
         ListTag im = new ListTag(); for (String s : immune) im.add(StringTag.valueOf(s)); t.put("immune", im);
+        CompoundTag iv = new CompoundTag(); immuneVar.forEach(iv::putInt); t.put("immuneVar", iv);
         return t;
     }
 
@@ -75,6 +81,8 @@ public class BodyState implements INBTSerializable<CompoundTag> {
         for (String k : inf.getAllKeys()) infections.put(k, Infection.load(inf.getCompound(k)));
         immune.clear();
         for (Tag x : t.getList("immune", Tag.TAG_STRING)) immune.add(x.getAsString());
+        immuneVar.clear();
+        CompoundTag iv = t.getCompound("immuneVar"); for (String k : iv.getAllKeys()) immuneVar.put(k, iv.getInt(k));
         dirty = true;
     }
 }

@@ -217,6 +217,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> AIRLOCK_PANEL = ITEMS.registerSimpleBlockItem("airlock_panel", ModBlocks.AIRLOCK_PANEL);
     public static final DeferredItem<BlockItem> MICROSCOPE = ITEMS.registerSimpleBlockItem("microscope", ModBlocks.MICROSCOPE);
     public static final DeferredItem<BlockItem> BLOOD_ANALYZER = ITEMS.registerSimpleBlockItem("blood_analyzer", ModBlocks.BLOOD_ANALYZER);
+    public static final DeferredItem<BlockItem> INCUBATOR = ITEMS.registerSimpleBlockItem("incubator", ModBlocks.INCUBATOR);
+    public static final DeferredItem<BlockItem> ASSAY_BENCH = ITEMS.registerSimpleBlockItem("assay_bench", ModBlocks.ASSAY_BENCH);
     public static final DeferredItem<BlockItem> PHARMA_SYNTHESIZER = ITEMS.registerSimpleBlockItem("pharma_synthesizer", ModBlocks.PHARMA_SYNTHESIZER);
     public static final DeferredItem<BlockItem> WORKSTATION_INGENIEUR = ITEMS.registerSimpleBlockItem("workstation_ingenieur", ModBlocks.WORKSTATION_INGENIEUR);
     public static final DeferredItem<BlockItem> WORKSTATION_MEDECIN = ITEMS.registerSimpleBlockItem("workstation_medecin", ModBlocks.WORKSTATION_MEDECIN);
@@ -279,6 +281,11 @@ public final class ModItems {
     public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> BLOOD_SAMPLE = ITEMS.registerItem("blood_sample", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(1), fr.wecraft.rebirth.health.MedicalItem.Kind.BLOOD_SAMPLE));
     public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> MEDICINE = ITEMS.registerItem("medicine", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(8), fr.wecraft.rebirth.health.MedicalItem.Kind.MEDICINE));
     public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> ANALYSIS_REPORT = ITEMS.registerItem("analysis_report", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(1), fr.wecraft.rebirth.health.MedicalItem.Kind.REPORT));
+    public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> SWAB = ITEMS.registerItem("swab", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(16), fr.wecraft.rebirth.health.MedicalItem.Kind.SWAB));
+    public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> SWAB_SAMPLE = ITEMS.registerItem("swab_sample", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(1), fr.wecraft.rebirth.health.MedicalItem.Kind.SWAB_SAMPLE));
+    public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> CULTURE = ITEMS.registerItem("culture", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(4), fr.wecraft.rebirth.health.MedicalItem.Kind.CULTURE));
+    public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> REAGENT = ITEMS.registerItem("reagent", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(32), fr.wecraft.rebirth.health.MedicalItem.Kind.REAGENT));
+    public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> VACCINE = ITEMS.registerItem("vaccine", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(8), fr.wecraft.rebirth.health.MedicalItem.Kind.VACCINE));
     public static final DeferredItem<fr.wecraft.rebirth.health.HazmatSuitItem> HAZMAT_HOOD = ITEMS.registerItem("hazmat_hood",
             p -> new fr.wecraft.rebirth.health.HazmatSuitItem(ModArmorMaterials.HAZMAT, net.minecraft.world.item.ArmorItem.Type.HELMET, p));
     public static final DeferredItem<fr.wecraft.rebirth.health.HazmatSuitItem> HAZMAT_SUIT = ITEMS.registerItem("hazmat_suit",

@@ -126,6 +126,7 @@ public class RebirthMod {
         fr.wecraft.rebirth.staff.Moderation.init();
         fr.wecraft.rebirth.parcel.Parcels.init();
         fr.wecraft.rebirth.zone.Protected.init();
+        fr.wecraft.rebirth.health.Outbreaks.init();
         SelfTest.init();
 
         container.registerConfig(ModConfig.Type.COMMON, RebirthConfig.SPEC);

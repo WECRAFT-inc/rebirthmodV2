@@ -107,7 +107,7 @@ public final class ModCreativeTabs {
                 // Santé et laboratoire
                 out.accept(ModItems.BANDAGE.get()); out.accept(ModItems.SPLINT.get()); out.accept(ModItems.MEDKIT.get());
                 out.accept(ModItems.MORPHINE.get()); out.accept(ModItems.BLOOD_BAG.get()); out.accept(ModItems.SYRINGE.get());
-                out.accept(ModItems.MICROSCOPE.get()); out.accept(ModItems.BLOOD_ANALYZER.get()); out.accept(ModItems.PHARMA_SYNTHESIZER.get());
+                out.accept(ModItems.MICROSCOPE.get()); out.accept(ModItems.BLOOD_ANALYZER.get()); out.accept(ModItems.INCUBATOR.get()); out.accept(ModItems.ASSAY_BENCH.get()); out.accept(ModItems.PHARMA_SYNTHESIZER.get()); out.accept(ModItems.SWAB.get()); out.accept(ModItems.REAGENT.get());
                 out.accept(ModItems.HAZMAT_HOOD.get()); out.accept(ModItems.HAZMAT_SUIT.get()); out.accept(ModItems.HAZMAT_LEGGINGS.get()); out.accept(ModItems.HAZMAT_BOOTS.get());
                 out.accept(ModItems.EXTINGUISHER.get());
                 out.accept(ModItems.INTRUSION_KIT.get());

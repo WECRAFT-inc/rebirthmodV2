@@ -44,6 +44,8 @@ public final class Diseases {
 
     public static final class Def {
         public String id, name = "", pathogen = "virus", morphology = "", description = "";
+        /** Ce qui la fait naître à bord : promiscuite, eau, air, nourriture, serre, cryo, cadavre ; vide : seulement sur ses planètes. */
+        public String bord = "";
         public final List<String> planets = new ArrayList<>();
         /** Chances : par blessure d'un être vivant de la planète, par minute d'air respiré sans protection, par contact. */
         public double wound = 0.1, air = 0.02, contact = 1;
@@ -52,6 +54,22 @@ public final class Diseases {
         public boolean lethal;
         /** Secondes de traitement pour guérir. */
         public int cure = 300;
+
+        /** Comment on l'attrape, en clair. */
+        public String transmission() {
+            List<String> l = new ArrayList<>();
+            double c = 0;
+            for (Stage s : stages) c = Math.max(c, s.contagion * contact);
+            if (c >= 0.06) l.add("très contagieuse d'une personne à l'autre"); else if (c >= 0.02) l.add("contagieuse au contact"); else l.add("ne passe pas d'une personne à l'autre");
+            if (air > 0) l.add("dans l'air de sa planète");
+            if (wound > 0) l.add("par morsure ou griffure");
+            switch (bord) {
+                case "promiscuite" -> l.add("naît dans une pièce bondée"); case "eau" -> l.add("naît dans l'eau des réserves"); case "air" -> l.add("naît dans l'air vicié et les gaines");
+                case "nourriture" -> l.add("naît des repas mal conservés"); case "serre" -> l.add("naît dans les cultures"); case "cryo" -> l.add("naît d'un mauvais réveil de cryogénie");
+                case "cadavre" -> l.add("naît près des corps sans sépulture"); default -> {}
+            }
+            return String.join(", ", l);
+        }
     }
 
     /** Symptômes reconnus et leur libellé. */
@@ -60,7 +78,10 @@ public final class Diseases {
         SYMPTOMS.put("toux", "Toux"); SYMPTOMS.put("fievre", "Fièvre"); SYMPTOMS.put("fatigue", "Fatigue");
         SYMPTOMS.put("faiblesse", "Faiblesse musculaire"); SYMPTOMS.put("nausee", "Nausées"); SYMPTOMS.put("vertiges", "Vertiges");
         SYMPTOMS.put("hemorragie", "Hémorragies"); SYMPTOMS.put("douleur", "Douleurs"); SYMPTOMS.put("hallucinations", "Hallucinations");
-        SYMPTOMS.put("dyspnee", "Essoufflement"); SYMPTOMS.put("eruption", "Éruption cutanée"); SYMPTOMS.put("mort", "Défaillance");
+        SYMPTOMS.put("dyspnee", "Essoufflement"); SYMPTOMS.put("eruption", "Éruption cutanée");
+        SYMPTOMS.put("frissons", "Frissons"); SYMPTOMS.put("somnolence", "Somnolence"); SYMPTOMS.put("crampes", "Crampes"); SYMPTOMS.put("acouphenes", "Bourdonnements d'oreille");
+        SYMPTOMS.put("luminescence", "Peau luminescente"); SYMPTOMS.put("rouille", "Peau qui se métallise"); SYMPTOMS.put("euphorie", "Euphorie"); SYMPTOMS.put("cecite", "Vue voilée"); SYMPTOMS.put("faim", "Faim insatiable");
+        SYMPTOMS.put("mort", "Défaillance");
     }
 
     private static volatile Map<String, Def> defs = defaults();
@@ -68,15 +89,15 @@ public final class Diseases {
     public static Def def(String id) { return defs.get(id); }
     public static Map<String, Def> all() { return defs; }
 
-    /** Définitions poussées par le site ; sans définitions, les deux maladies par défaut. */
+    /** Définitions poussées par le site : elles s'ajoutent aux maladies intégrées et remplacent celles du même nom. */
     public static void configure(JsonObject o) {
         JsonObject d = o.has("defs") && o.get("defs").isJsonObject() ? o.getAsJsonObject("defs") : o;
-        Map<String, Def> next = new LinkedHashMap<>();
+        Map<String, Def> next = new LinkedHashMap<>(defaults());
         for (Map.Entry<String, JsonElement> e : d.entrySet()) {
             if (!e.getValue().isJsonObject()) continue;
             try { next.put(e.getKey(), parse(e.getKey(), e.getValue().getAsJsonObject())); } catch (RuntimeException ignored) {}
         }
-        defs = next.isEmpty() ? defaults() : next;
+        defs = next;
     }
 
     static Def parse(String id, JsonObject j) {
@@ -85,6 +106,7 @@ public final class Diseases {
         d.name = str(j, "name", id); d.pathogen = str(j, "pathogen", "virus"); d.morphology = str(j, "morphology", ""); d.description = str(j, "description", "");
         if (j.has("planets")) j.getAsJsonArray("planets").forEach(x -> d.planets.add(x.getAsString()));
         d.wound = num(j, "wound", 0.1); d.air = num(j, "air", 0.02); d.contact = num(j, "contact", 1);
+        d.bord = str(j, "bord", "");
         d.lethal = j.has("lethal") && j.get("lethal").getAsBoolean();
         d.cure = (int) num(j, "cure", 300);
         if (j.has("stages")) for (JsonElement se : j.getAsJsonArray("stages")) {
@@ -101,25 +123,12 @@ public final class Diseases {
     private static String str(JsonObject o, String k, String def) { return o.has(k) && !o.get(k).isJsonNull() ? o.get(k).getAsString() : def; }
     private static double num(JsonObject o, String k, double def) { return o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsDouble() : def; }
 
+    /** Maladies intégrées (data/rebirth/maladies.json, écrit par tools/maladies.py). */
     static Map<String, Def> defaults() {
         Map<String, Def> m = new LinkedHashMap<>();
-        m.put("fievre_kepler", parse("fievre_kepler", JsonParser.parseString("""
-            {"name":"Fièvre de Kepler","pathogen":"virus","morphology":"Virions icosaédriques de 80 nm, inclusions dans les globules blancs.",
-             "description":"Transmise par les morsures et griffures de la faune de Kepler-442b.","planets":["kepler_442b"],
-             "wound":0.25,"air":0.0,"contact":0.6,"lethal":false,"cure":240,
-             "stages":[{"name":"Incubation","duration":900,"symptoms":[],"contagion":0},
-                       {"name":"Phase fébrile","duration":1200,"symptoms":["fievre","fatigue"],"contagion":0.04},
-                       {"name":"Phase aiguë","duration":1500,"symptoms":["fievre","nausee","vertiges","faiblesse"],"contagion":0.08},
-                       {"name":"Convalescence","duration":900,"symptoms":["fatigue"],"contagion":0}]}""").getAsJsonObject()));
-        m.put("toux_grise", parse("toux_grise", JsonParser.parseString("""
-            {"name":"Toux grise de Trappist","pathogen":"champignon","morphology":"Spores grises septées, filaments ramifiés dans les sécrétions bronchiques.",
-             "description":"Spores en suspension dans l'air de Trappist-1e : à ne respirer qu'avec un casque.","planets":["trappist_1e"],
-             "wound":0.05,"air":0.06,"contact":1.0,"lethal":true,"cure":420,
-             "stages":[{"name":"Colonisation","duration":1200,"symptoms":[],"contagion":0},
-                       {"name":"Toux sèche","duration":1800,"symptoms":["toux"],"contagion":0.06},
-                       {"name":"Atteinte pulmonaire","duration":2400,"symptoms":["toux","dyspnee","fatigue","fievre"],"contagion":0.12},
-                       {"name":"Détresse respiratoire","duration":1200,"symptoms":["toux","dyspnee","hemorragie","faiblesse","vertiges"],"contagion":0.15},
-                       {"name":"Défaillance","duration":300,"symptoms":["dyspnee","hallucinations","mort"],"contagion":0.1}]}""").getAsJsonObject()));
+        try (var in = Diseases.class.getResourceAsStream("/data/rebirth/maladies.json"); var r = new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)) {
+            for (Map.Entry<String, JsonElement> e : JsonParser.parseReader(r).getAsJsonObject().entrySet()) m.put(e.getKey(), parse(e.getKey(), e.getValue().getAsJsonObject()));
+        } catch (Exception ex) { fr.wecraft.rebirth.RebirthMod.LOGGER.error("Maladies intégrées illisibles : {}", ex.toString()); }
         return m;
     }
 
@@ -137,9 +146,16 @@ public final class Diseases {
     public static boolean infect(ServerPlayer p, String id, String how) {
         BodyState b = Health.body(p);
         Def d = defs.get(id);
-        if (d == null || b.infections.containsKey(id) || b.immune.contains(id)) return false;
-        b.infections.put(id, new BodyState.Infection());
+        if (d == null || b.infections.containsKey(id)) return false;
+        MedBase base = MedBase.get(p.server);
+        int v = base.entry(id).variant;
+        // immunisé (guérison ou vaccin) contre une souche plus ancienne : la protection n'est plus que de moitié
+        if (b.immune.contains(id) && (b.immuneTo(id) >= v || p.getRandom().nextBoolean())) return false;
+        BodyState.Infection inf = new BodyState.Infection();
+        inf.variant = v;
+        b.infections.put(id, inf);
         b.dirty = true;
+        if (base.infected(id)) MedBase.news(p.serverLevel(), p.blockPosition(), "La souche de " + base.name(id) + " a muté : le traitement actuel n'agit plus qu'à moitié.");
         fr.wecraft.rebirth.RebirthMod.LOGGER.info("[Santé] {} contracte {} ({}).", p.getGameProfile().getName(), d.name, how);
         return true;
     }
@@ -180,19 +196,22 @@ public final class Diseases {
             Stage st = d.stages.get(Math.min(inf.stage, d.stages.size() - 1));
             // Traitement : la maladie n'avance plus, puis recule
             if (inf.treated > 0) {
-                inf.treated--; inf.cureProgress++;
+                inf.treated--; if (!inf.weak || p.tickCount % 40 == 0) inf.cureProgress++;
                 if (inf.cureProgress >= d.cure) {
-                    it.remove(); b.immune.add(d.id); b.dirty = true;
+                    it.remove(); b.immunize(d.id, inf.variant); b.dirty = true;
                     p.displayClientMessage(Component.literal("Vous vous sentez guéri.").withStyle(ChatFormatting.GREEN), false);
                     continue;
                 }
             } else if (++inf.seconds >= st.duration) {
                 inf.seconds = 0;
-                if (inf.stage + 1 < d.stages.size()) { inf.stage++; b.dirty = true; }
+                if (inf.stage + 1 < d.stages.size()) {
+                    inf.stage++; b.dirty = true;
+                    if (st.symptoms.isEmpty() && !d.stages.get(inf.stage).symptoms.isEmpty()) p.displayClientMessage(Component.literal("Vous ne vous sentez pas bien. L'infirmerie peut vous examiner.").withStyle(ChatFormatting.GOLD), false);
+                }
                 else if (d.lethal && st.symptoms.contains("mort")) {
                     p.hurt(p.damageSources().source(DamageTypes.WITHER), Float.MAX_VALUE);
                     return;
-                } else { it.remove(); b.immune.add(d.id); b.dirty = true; continue; }
+                } else { it.remove(); b.immunize(d.id, inf.variant); b.dirty = true; continue; }
             }
             boolean eased = inf.treated > 0;
             for (String sym : st.symptoms) symptom(p, b, sym, r, eased);
@@ -201,9 +220,16 @@ public final class Diseases {
         }
     }
 
+    /** Contagion : proches, et plus faiblement toute la pièce (l'air y circule). */
     static void spread(ServerPlayer src, Def d, double chance, double radius) {
+        var cm = fr.wecraft.rebirth.atmosphere.CompartmentManager.get(src.serverLevel());
+        var room = cm.at(src.blockPosition());
         for (ServerPlayer o : src.serverLevel().players()) {
-            if (o == src || o.distanceToSqr(src) > radius * radius || o.isCreative()) continue;
+            if (o == src || o.isCreative() || o.isSpectator()) continue;
+            if (o.distanceToSqr(src) > radius * radius) {
+                if (room != null && d.contact > 0 && o.distanceToSqr(src) < 24 * 24 && cm.at(o.blockPosition()) == room && o.getRandom().nextDouble() < chance * d.contact * 0.2 * leak(o, true)) infect(o, d.id, "air de la pièce");
+                continue;
+            }
             if (o.getRandom().nextDouble() < chance * d.contact * leak(o, true)) infect(o, d.id, "contagion");
         }
     }
@@ -234,6 +260,17 @@ public final class Diseases {
             }
             case "dyspnee" -> { p.setSprinting(false); if (!eased) Health.effect(p, MobEffects.MOVEMENT_SLOWDOWN, 0); if (r.nextFloat() < 0.1f) p.setAirSupply(Math.max(0, p.getAirSupply() - 40)); }
             case "eruption" -> { if (r.nextFloat() < 0.03f) p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.CRIMSON_SPORE, p.getX(), p.getY() + 1, p.getZ(), 6, 0.25, 0.4, 0.25, 0); }
+            case "frissons" -> { if (r.nextFloat() < 0.5f * k) p.setTicksFrozen(Math.min(p.getTicksRequiredToFreeze() - 5, p.getTicksFrozen() + 50)); }
+            case "somnolence" -> { if (r.nextFloat() < 0.03f * k) { Health.effect(p, MobEffects.DARKNESS, 0, 90); Health.effect(p, MobEffects.MOVEMENT_SLOWDOWN, 3, 60); } }
+            case "crampes" -> { if (r.nextFloat() < 0.05f * k) { p.setSprinting(false); Health.effect(p, MobEffects.MOVEMENT_SLOWDOWN, 4, 30); p.displayClientMessage(Component.literal("Une crampe vous cloue sur place.").withStyle(ChatFormatting.GRAY), true); } }
+            case "acouphenes" -> { if (r.nextFloat() < 0.06f * k) p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvents.BEACON_AMBIENT),
+                    SoundSource.AMBIENT, p.getX() + r.nextInt(7) - 3, p.getEyeY(), p.getZ() + r.nextInt(7) - 3, 0.7f, 0.5f + r.nextFloat() * 0.3f, r.nextLong())); }
+            case "luminescence" -> { if (!eased) Health.effect(p, MobEffects.GLOWING, 0, 60); if (r.nextFloat() < 0.2f) p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.GLOW, p.getX(), p.getY() + 1, p.getZ(), 3, 0.3, 0.5, 0.3, 0); }
+            case "rouille" -> { Health.effect(p, MobEffects.MOVEMENT_SLOWDOWN, eased ? 0 : 1); if (!eased) Health.effect(p, MobEffects.DAMAGE_RESISTANCE, 0);
+                if (r.nextFloat() < 0.05f) p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.COPPER_STEP, SoundSource.PLAYERS, 0.8f, 0.6f); }
+            case "euphorie" -> { Health.effect(p, MobEffects.MOVEMENT_SPEED, 0); Health.effect(p, MobEffects.JUMP, 0); p.causeFoodExhaustion(0.25f * k); }
+            case "cecite" -> { if (r.nextFloat() < 0.10f * k) Health.effect(p, MobEffects.DARKNESS, 0, 100); if (r.nextFloat() < 0.03f * k) Health.effect(p, MobEffects.BLINDNESS, 0, 50); }
+            case "faim" -> { p.causeFoodExhaustion(0.35f * k); Health.effect(p, MobEffects.HUNGER, eased ? 0 : 1); }
             default -> {}
         }
     }
@@ -271,7 +308,7 @@ public final class Diseases {
         switch (c.get("type").getAsString()) {
             case "disease.cure" -> { if (id.isEmpty()) b.infections.clear(); else b.infections.remove(id); }
             case "disease.infect" -> { if (!infect(p, id, "ordre du site")) return "Maladie inconnue, déjà présente ou joueur immunisé"; }
-            case "disease.immunity" -> b.immune.remove(id);
+            case "disease.immunity" -> { b.immune.remove(id); b.immuneVar.remove(id); }
             default -> { return "Commande inconnue"; }
         }
         b.dirty = true;

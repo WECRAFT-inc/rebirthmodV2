@@ -114,6 +114,8 @@
     "rebirth:window",
     "rebirth:meridian_locker",
     "rebirth:meridian_relay",
-    "rebirth:distress_beacon"
+    "rebirth:distress_beacon",
+    "rebirth:incubator",
+    "rebirth:assay_bench"
   ]
 }

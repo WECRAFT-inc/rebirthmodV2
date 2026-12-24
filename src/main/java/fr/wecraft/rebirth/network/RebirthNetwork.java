@@ -60,6 +60,9 @@ public final class RebirthNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.securityOpen(payload)));
         registrar.playToServer(fr.wecraft.rebirth.security.SecurityPayloads.Action.TYPE, fr.wecraft.rebirth.security.SecurityPayloads.Action.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.security.SecurityService.handle(payload, ctx.player())));
+        registrar.playToClient(fr.wecraft.rebirth.health.LabPayloads.State.TYPE, fr.wecraft.rebirth.health.LabPayloads.State.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.lab(payload)));
+        registrar.playToServer(fr.wecraft.rebirth.health.LabPayloads.Act.TYPE, fr.wecraft.rebirth.health.LabPayloads.Act.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.health.LabBlockEntity.onAct(sp, payload); }));
         registrar.playToClient(fr.wecraft.rebirth.shield.ShieldPayload.TYPE, fr.wecraft.rebirth.shield.ShieldPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.wecraft.rebirth.client.ShieldRenderer.update(payload)));
         registrar.playToClient(fr.wecraft.rebirth.nav.NavClock.Payload.TYPE, fr.wecraft.rebirth.nav.NavClock.Payload.CODEC,
@@ -162,6 +165,7 @@ public final class RebirthNetwork {
     private static final class ClientHooks {
         static void restraint(fr.wecraft.rebirth.restraint.RestraintPayloads.State p) { fr.wecraft.rebirth.client.ClientRestraint.update(p); }
         static void securityOpen(fr.wecraft.rebirth.security.SecurityPayloads.Open p) { fr.wecraft.rebirth.client.security.ClientSecurity.open(p); }
+        static void lab(fr.wecraft.rebirth.health.LabPayloads.State p) { fr.wecraft.rebirth.client.chip.LabScreen.on(p); }
         static void suitState(fr.wecraft.rebirth.suit.SuitPayloads.State p) { fr.wecraft.rebirth.client.ClientSuit.state(p); }
         static void shipPose(fr.wecraft.rebirth.nav.ShipPosePayload p) { fr.wecraft.rebirth.client.ClientShipPose.update(p); }
         static void droneView(fr.wecraft.rebirth.drone.DronePilots.View p) { fr.wecraft.rebirth.client.drone.DroneView.on(p.entity()); }

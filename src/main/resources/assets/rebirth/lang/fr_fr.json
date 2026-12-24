@@ -842,5 +842,14 @@
   "item.rebirth.et_boots": "Bottes E.T",
   "item.rebirth.suit_patch": "Rustine de combinaison",
   "rebirth.configuration.evaMinutes": "Air d'une combinaison EVA (min)",
-  "rebirth.configuration.etMinutes": "Air d'une combinaison E.T (min)"
+  "rebirth.configuration.etMinutes": "Air d'une combinaison E.T (min)",
+  "block.rebirth.incubator": "Incubateur",
+  "block.rebirth.assay_bench": "Banc d'essais",
+  "item.rebirth.swab": "Écouvillon",
+  "item.rebirth.swab_sample": "Prélèvement",
+  "item.rebirth.culture": "Culture en boîte",
+  "item.rebirth.reagent": "Réactifs de laboratoire",
+  "item.rebirth.vaccine": "Vaccin",
+  "rebirth.configuration.foyersParHeure": "Foyers de maladie par heure",
+  "rebirth.configuration.foyersJoueursMin": "Joueurs à bord pour un foyer"
 }

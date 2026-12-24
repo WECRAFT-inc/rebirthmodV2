@@ -236,6 +236,13 @@ public final class Gfx {
         }
     }
 
+    /** Quadrilatère en unités d'interface : bord haut (a, b) puis bas (c, d), une couleur pour chacun. */
+    public static void quad2(GuiGraphics g, float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy, int top, int bottom) {
+        float s = begin(g);
+        poly(g, new float[]{ax * s, bx * s, cx * s, dx * s}, new float[]{ay * s, by * s, cy * s, dy * s}, new int[]{top, top, bottom, bottom});
+        end(g);
+    }
+
     /** Ligne droite (unités d'interface) d'épaisseur px. */
     public static void line(GuiGraphics g, float x0, float y0, float x1, float y1, float px, int c0, int c1) {
         float s = begin(g);
