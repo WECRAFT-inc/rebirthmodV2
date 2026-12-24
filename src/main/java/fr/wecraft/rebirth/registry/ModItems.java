@@ -141,6 +141,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SPEAKER = ITEMS.registerSimpleBlockItem("speaker", ModBlocks.SPEAKER);
     public static final DeferredItem<BlockItem> FIRE_DETECTOR = ITEMS.registerSimpleBlockItem("fire_detector", ModBlocks.FIRE_DETECTOR);
     public static final DeferredItem<BlockItem> FIRE_SUPPRESSOR = ITEMS.registerSimpleBlockItem("fire_suppressor", ModBlocks.FIRE_SUPPRESSOR);
+    public static final DeferredItem<Item> DRONE = ITEMS.registerItem("drone", p -> new fr.wecraft.rebirth.drone.DroneItem(p.stacksTo(1)));
+    public static final DeferredItem<Item> DRONE_REMOTE = ITEMS.registerItem("drone_remote", p -> new fr.wecraft.rebirth.drone.DroneRemoteItem(p.stacksTo(1)));
     public static final DeferredItem<Item> PORTABLE_CAMERA = ITEMS.registerItem("portable_camera", p -> new fr.wecraft.rebirth.camera.PortableCameraItem(p.stacksTo(1)));
     public static final DeferredItem<Item> INTRUSION_KIT = ITEMS.registerItem("intrusion_kit", p -> new fr.wecraft.rebirth.identity.IntrusionKitItem(p.stacksTo(1)));
     public static final DeferredItem<Item> EXTINGUISHER = ITEMS.registerItem("extinguisher", p -> new fr.wecraft.rebirth.fire.ExtinguisherItem(p.stacksTo(1)));
@@ -248,6 +250,8 @@ public final class ModItems {
     public static final DeferredItem<net.minecraft.world.item.BoneMealItem> FERTILIZER = ITEMS.registerItem("fertilizer", net.minecraft.world.item.BoneMealItem::new);
     public static final DeferredItem<BlockItem> HEATER = ITEMS.registerSimpleBlockItem("heater", ModBlocks.HEATER);
     public static final DeferredItem<BlockItem> COOLER = ITEMS.registerSimpleBlockItem("cooler", ModBlocks.COOLER);
+    public static final DeferredItem<BlockItem> MERIDIAN_LOCKER = ITEMS.registerItem("meridian_locker", p -> new BlockItem(ModBlocks.MERIDIAN_LOCKER.get(), p.stacksTo(1)));
+    public static final DeferredItem<BlockItem> MERIDIAN_RELAY = ITEMS.registerItem("meridian_relay", p -> new BlockItem(ModBlocks.MERIDIAN_RELAY.get(), p.stacksTo(1)));
     public static final DeferredItem<BlockItem> GRAVITY_CORE = ITEMS.registerItem("gravity_core", p -> new BlockItem(ModBlocks.GRAVITY_CORE.get(), p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
     public static java.util.List<DeferredItem<BlockItem>> giants() { return java.util.List.of(GRAVITY_CORE, FUSION_REACTOR, FUEL_CELL, BATTERY_BANK, INDUSTRIAL_ELECTROLYZER, ATMO_RECYCLER, HVAC, WATER_TANK, JUMP_DRIVE, ANTIMATTER_SYNTH, WASTE_COMPACTOR, BIOMASS_TANK, AMMONIA_CRACKER); }
     public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> BANDAGE = ITEMS.registerItem("bandage", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(16), fr.wecraft.rebirth.health.MedicalItem.Kind.BANDAGE));

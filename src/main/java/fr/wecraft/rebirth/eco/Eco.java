@@ -7,6 +7,7 @@ import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import fr.wecraft.rebirth.chip.ChipData;
 import fr.wecraft.rebirth.identity.Identity;
+import fr.wecraft.rebirth.parcel.Parcels;
 import fr.wecraft.rebirth.work.Work;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -99,7 +100,7 @@ public final class Eco {
 
     static String pid(ServerPlayer p) { UUID u = Identity.shipIdentity(p); return u == null ? null : u.toString(); }
 
-    static ServerPlayer online(MinecraftServer s, String id) {
+    public static ServerPlayer online(MinecraftServer s, String id) {
         for (ServerPlayer p : s.getPlayerList().getPlayers()) if (id.equals(pid(p))) return p;
         return null;
     }
@@ -118,12 +119,12 @@ public final class Eco {
         if (good) p.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.4f, 1.6f);
     }
 
-    static void give(ServerPlayer p, ItemStack s) {
+    public static void give(ServerPlayer p, ItemStack s) {
         ItemStack c = s.copy();
         if (!p.getInventory().add(c) || !c.isEmpty()) if (!c.isEmpty()) p.drop(c, false);
     }
 
-    static void describe(JsonObject o, ItemStack s) {
+    public static void describe(JsonObject o, ItemStack s) {
         o.addProperty("item", BuiltInRegistries.ITEM.getKey(s.getItem()).toString());
         o.addProperty("count", s.getCount());
         if (s.has(DataComponents.CUSTOM_NAME)) o.addProperty("label", s.getHoverName().getString());
@@ -192,7 +193,10 @@ public final class Eco {
             JsonObject x = new JsonObject();
             x.addProperty("id", str(a, "id")); x.addProperty("price", a.get("price").getAsLong()); x.addProperty("x", str(a, "x")); x.addProperty("t", a.get("t").getAsLong());
             x.addProperty("by", str(a, "group").isEmpty() ? nameOf(s, str(a, "by")) : str(a, "gname"));
-            x.addProperty("mine", str(a, "by").equals(id));
+            boolean mine = str(a, "by").equals(id), coming = a.has("from") && a.get("from").getAsLong() > System.currentTimeMillis();
+            if (coming && !mine) continue;   // le drone n'est pas encore passé prendre l'objet
+            x.addProperty("mine", mine);
+            if (coming) x.addProperty("coming", true);
             describe(x, g);
             ads.add(x);
         }
@@ -200,6 +204,7 @@ public final class Eco {
         ItemStack h = p.getMainHandItem();
         if (!h.isEmpty()) { JsonObject x = new JsonObject(); describe(x, h); o.add("hand", x); }
         o.add("groups", Work.treasuries(p));
+        o.add("parcels", Parcels.list(s, id, null));
         return o;
     }
 
@@ -221,9 +226,13 @@ public final class Eco {
         int n = 0;
         for (JsonElement e : EcoData.get(p.server).bills()) if (str(e.getAsJsonObject(), "to").equals(id)) n++;
         o.addProperty("bills", n);
+        o.addProperty("parc", Parcels.ready(p.server, id));
     }
 
     /* ============================================================ actions (appli) */
+
+    /** Phrase à afficher après la dernière opération réussie du Store (fil du serveur). */
+    public static String note = "";
 
     /** Renvoie null si l'opération a réussi, sinon la raison du refus. */
     public static String onAction(ServerPlayer p, String id, String op, JsonObject a) {
@@ -295,6 +304,7 @@ public final class Eco {
                 Item it = item(ar.item());
                 if (it == Items.AIR) return "Article introuvable.";
                 if (left(d, i, j, ar) == 0) return "Rupture de stock.";
+                if (Parcels.full(s, id)) return "Trop de colis en attente : retirez-les d'abord.";
                 ItemStack st = new ItemStack(it, ar.count());
                 if (ar.price() > 0 && !add(s, id, -ar.price(), sh.name() + " · " + ar.count() + " × " + st.getHoverName().getString())) return "Solde insuffisant.";
                 if (ar.stock() >= 0) {
@@ -302,7 +312,7 @@ public final class Eco {
                     d.stock().addProperty(key, (d.stock().has(key) ? d.stock().get(key).getAsInt() : 0) + 1);
                     d.setDirty();
                 }
-                give(p, st);
+                note = Parcels.ship(p, id, st, sh.name());
                 return null;
             }
             case "shop.sell" -> {
@@ -321,7 +331,11 @@ public final class Eco {
                 String ad = d.nextId("A");
                 x.addProperty("id", ad); x.addProperty("by", id); x.addProperty("price", v); x.addProperty("x", clip(str(a, "x"), 80)); x.addProperty("t", System.currentTimeMillis());
                 if (!group.isEmpty()) { x.addProperty("group", group); x.addProperty("gname", Work.groupName(s, group)); }
+                x.addProperty("from", System.currentTimeMillis() + EcoConfig.delivery * 500L);
                 d.goods.put(ad, h.copy());
+                Parcels.collect(p, h);
+                fr.wecraft.rebirth.staff.Moderation.check(p, "annonce du Store", "", "", str(x, "x"));
+                note = "Un drone vient chercher l'objet ; l'annonce paraît dès son passage.";
                 p.getInventory().setItem(p.getInventory().selected, ItemStack.EMPTY);
                 d.ads().add(x);
                 d.setDirty();
@@ -337,6 +351,8 @@ public final class Eco {
                     long v = x.get("price").getAsLong();
                     String what = g.getCount() + " × " + g.getHoverName().getString();
                     boolean mine = by.equals(id);
+                    if (Parcels.full(s, id)) return "Trop de colis en attente : retirez-les d'abord.";
+                    if (!mine && x.has("from") && x.get("from").getAsLong() > System.currentTimeMillis()) return "L'objet n'est pas encore au Store.";
                     if (!mine && a.has("price") && amount(a, "price") != v) return "Le prix a changé : regardez l'annonce.";
                     if (!mine) {
                         if (balance(s, id) < v) return "Solde insuffisant.";
@@ -350,7 +366,7 @@ public final class Eco {
                     d.goods.remove(str(x, "id"));
                     d.ads().remove(i);
                     d.setDirty();
-                    give(p, g);
+                    note = Parcels.ship(p, id, g, mine ? "Annonce retirée" : "Annonce de " + (group.isEmpty() ? nameOf(s, by) : str(x, "gname")));
                     return null;
                 }
                 return "Annonce déjà partie.";

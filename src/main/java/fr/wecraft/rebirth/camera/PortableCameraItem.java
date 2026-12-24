@@ -35,7 +35,7 @@ public class PortableCameraItem extends Item {
 
     private static void put(ItemStack st, CompoundTag t) { st.set(DataComponents.CUSTOM_DATA, CustomData.of(t)); }
 
-    static String ensureCode(ItemStack st, net.minecraft.util.RandomSource r) {
+    public static String ensureCode(ItemStack st, net.minecraft.util.RandomSource r) {
         String c = code(st);
         if (c.length() == 5) return c;
         StringBuilder sb = new StringBuilder();

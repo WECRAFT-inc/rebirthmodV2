@@ -22,7 +22,7 @@ public final class ChipUi {
 
     static void accent(int rgb) { CY = 0xFF000000 | rgb; CY_DIM = Gfx.mix(CY, 0xFF10181C, 0.4f); }
 
-    static Font font() { return fr.wecraft.rebirth.client.ui.UiFont.get(); }
+    public static Font font() { return fr.wecraft.rebirth.client.ui.UiFont.get(); }
     static float hair() { return Math.max(1f, Gfx.scale() * 0.4f); }
     static int al(int c, int a) { return (c & 0xFFFFFF) | (a << 24); }
 

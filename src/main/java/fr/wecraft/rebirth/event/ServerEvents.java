@@ -92,6 +92,7 @@ public class ServerEvents {
         if (event.getEntity() instanceof ServerPlayer sp) fr.wecraft.rebirth.suit.Suit.logout(sp);
         if (event.getEntity() instanceof ServerPlayer player) {
             LifeSupport.clear(player);
+            fr.wecraft.rebirth.drone.DronePilots.forget(player);
             fr.wecraft.rebirth.safeline.Safeline.onLeave(player);
         }
     }

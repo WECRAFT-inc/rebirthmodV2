@@ -125,6 +125,7 @@ public class RebirthMod {
         fr.wecraft.rebirth.compat.RfCompat.init(modBus);
         ZoneGravityLink.init();
         fr.wecraft.rebirth.staff.Moderation.init();
+        fr.wecraft.rebirth.parcel.Parcels.init();
         SelfTest.init();
 
         container.registerConfig(ModConfig.Type.COMMON, RebirthConfig.SPEC);

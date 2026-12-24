@@ -72,10 +72,13 @@ public final class Cameras {
         if (id.startsWith("pc:")) {
             // Caméra portative : l'œil du porteur, un peu en avant pour ne pas filmer sa propre tête.
             net.minecraft.server.level.ServerPlayer h = PortableCams.holder(e.getServer(), id.substring(3));
-            if (h == null) return;
-            ServerLevel l = h.serverLevel();
-            net.minecraft.world.phys.Vec3 eye = h.getEyePosition().add(h.getLookAngle().scale(0.45));
-            px = CameraRender.render(l, eye, h.getYRot(), -h.getXRot(), 75, fr.wecraft.rebirth.atmosphere.CompartmentManager.isVacuumDimension(l));
+            fr.wecraft.rebirth.drone.DroneEntity dr = h == null ? fr.wecraft.rebirth.drone.DroneEntity.byCode(id.substring(3)) : null;
+            if (h == null && dr == null) return;
+            // Drone : même code à 5 caractères, l'objectif est sous le nez de l'appareil.
+            net.minecraft.world.entity.Entity src = h != null ? h : dr;
+            ServerLevel l = (ServerLevel) src.level();
+            net.minecraft.world.phys.Vec3 eye = src.getEyePosition().add(src.getLookAngle().scale(0.45));
+            px = CameraRender.render(l, eye, src.getYRot(), -src.getXRot(), 75, fr.wecraft.rebirth.atmosphere.CompartmentManager.isVacuumDimension(l));
         } else {
             CameraBlockEntity c = find(id);
             if (c == null) return;

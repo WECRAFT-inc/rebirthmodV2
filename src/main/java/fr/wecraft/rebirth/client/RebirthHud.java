@@ -81,6 +81,8 @@ public final class RebirthHud implements LayeredDraw.Layer {
             if (n.equals(RebirthMod.id("chip"))) fr.wecraft.rebirth.client.chip.ChipPhotos.finder(e.getGuiGraphics());
             e.setCanceled(true); return;
         }
+        // aux commandes d'un drone : seul son affichage de vol reste (et la discussion)
+        if (fr.wecraft.rebirth.client.drone.DroneView.active() && !n.equals(fr.wecraft.rebirth.client.drone.DroneView.LAYER) && !n.equals(VanillaGuiLayers.CHAT) && !n.equals(VanillaGuiLayers.OVERLAY_MESSAGE)) { e.setCanceled(true); return; }
         // écrans de verre : les jauges et bandeaux du jeu ne transparaissent plus derrière
         if (scr instanceof fr.wecraft.rebirth.client.chip.ChipScreen || scr instanceof fr.wecraft.rebirth.client.identity.MeridianPanel || scr instanceof BridgeScreen || scr instanceof HelmScreen
                 || scr instanceof AirlockKitScreen || scr instanceof fr.wecraft.rebirth.client.wiki.WikiScreen || scr instanceof fr.wecraft.rebirth.client.sound.AlarmVolumeScreen) { e.setCanceled(true); return; }

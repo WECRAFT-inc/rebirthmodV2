@@ -320,6 +320,7 @@ public final class ChipApps {
             case "dnd" -> { if (ChipData.bool(a, "on")) DND.add(p.getUUID()); else DND.remove(p.getUUID()); return true; }
             case "msg.send" -> { err = send(p, id, str(a, "to"), str(a, "x"), photo); if (err == null && photo != null) done = "Photo envoyée."; }
             case "feed.post" -> { err = post(p, id, str(a, "x"), photo, str(a, "s"), a.has("r") ? a.get("r").getAsInt() : 178); if (err == null) done = "Publié sur le fil."; }
+            case "parcel.take" -> err = fr.wecraft.rebirth.parcel.Parcels.take(p, id, a);
             case "msg.group", "msg.add", "msg.leave" -> { err = group(p, id, op, a); if (err == null && op.equals("msg.group")) done = "Groupe créé."; }
             case "feed.com" -> err = comment(p, id, str(a, "id"), str(a, "x"));
             case "feed.like", "feed.del", "feed.save", "feed.follow", "feed.comdel" -> {
@@ -356,7 +357,7 @@ public final class ChipApps {
                 err = Eco.onAction(p, id, op, a);
                 if (err == null) done = switch (op) {
                     case "bank.pay" -> "Virement effectué."; case "bank.ask" -> "Demande envoyée."; case "bank.bill" -> ChipData.bool(a, "ok") ? "Demande réglée." : "Demande refusée.";
-                    case "bank.group" -> "Caisse mise à jour."; case "shop.buy", "shop.ad" -> "C'est dans votre inventaire."; case "shop.sell" -> "Annonce publiée."; default -> null; };
+                    case "bank.group" -> "Caisse mise à jour."; case "shop.buy", "shop.ad", "shop.sell" -> Eco.note; default -> null; };
             }
         }
         if (err != null) toast(p, err, false); else if (done != null) toast(p, done, true);

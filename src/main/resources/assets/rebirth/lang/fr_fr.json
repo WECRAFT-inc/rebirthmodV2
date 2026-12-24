@@ -826,5 +826,10 @@
   "info.rebirth.vent.mode.drain": "Bouche : VIDAGE (l'air de la pièce repart en réserve) · accroupi + clic droit pour changer",
   "info.rebirth.vent.mode.fill": "Bouche : REMPLISSAGE RAPIDE · accroupi + clic droit pour changer",
   "rebirth.configuration.fusionOverdriveFaultsPerHour": "Pannes du réacteur en surrégime (par heure)",
-  "itemGroup.rebirth.legacy_machines": "Rebirth · Déco : anciennes machines à gaz"
+  "itemGroup.rebirth.legacy_machines": "Rebirth · Déco : anciennes machines à gaz",
+  "block.rebirth.meridian_locker": "Meridian Locker (point relais)",
+  "block.rebirth.meridian_relay": "Meridian Relay (point relais)",
+  "item.rebirth.drone": "Drone",
+  "item.rebirth.drone_remote": "Télécommande de drone",
+  "entity.rebirth.drone": "Drone"
 }

@@ -61,6 +61,7 @@ public class ChipScreen extends GlassScreen {
 
     /** Auto-test : composition d'une publication avec la dernière photo prise ; demande au staff. */
     public void testCompose() { compose = true; draft = ChipPhotos.gallery().isEmpty() ? null : ChipPhotos.gallery().get(0); draftSong = "minecraft:otherside"; }
+    public void testStoreTab(int k) { storeTab = k; }
     public void testTicket() { ticket = true; }
 
     /** Auto-test : 0 ouvre le viseur, 1 prend la photo, 2 le ferme, 3 compte la galerie, 4 et 5 montrent et cachent la surimpression. */
@@ -189,6 +190,7 @@ public class ChipScreen extends GlassScreen {
             case ALERTS -> { int n = 0; for (JsonElement e : ClientChip.arr("mob")) if (!ChipData.bool(e.getAsJsonObject(), "acked")) n++; yield n; }
             case MSG -> (int) lng(ClientChip.data, "unread");
             case BANK -> (int) lng(ClientChip.data, "bills");
+            case STORE -> (int) lng(ClientChip.data, "parc");
             default -> 0;
         };
     }
@@ -412,8 +414,9 @@ public class ChipScreen extends GlassScreen {
     /* ------------------------------------------------------------ GPS */
     private void gps(GuiGraphics g, int x, int y, int w, int h, float pt) {
         int lw = Math.min(170, w / 3);
-        input(g, "gps", x, y, lw, "Chercher une pièce…", 60, null);
-        int ly = y + 20;
+        btn(g, x, y, lw, "Point relais le plus proche", ClientChip.gpsTarget.startsWith("Meridian ") || ClientChip.gpsTarget.equals("Point relais") ? AMB : CY, () -> { JsonObject a = act("gps"); a.addProperty("relay", true); ClientChip.send(a); ClientChip.overlay = true; });
+        input(g, "gps", x, y + 18, lw, "Chercher une pièce…", 60, null);
+        int ly = y + 38;
         List<JsonObject> rooms = new ArrayList<>();
         String q = val("gps").toLowerCase();
         for (JsonElement e : Ship3D.rooms) {
@@ -1131,10 +1134,10 @@ public class ChipScreen extends GlassScreen {
         String bal = money(lng(d, "bal")) + " " + sym();
         text(g, bal, x + w - font.width(bal), top + 3, GREEN);
         JsonArray shops = ChipData.arr(d, "shops");
-        int n = shops.size() + 2, tx = x;
+        int n = shops.size() + 3, tx = x;
         storeTab = Math.max(0, Math.min(storeTab, n - 1));
         for (int i = 0; i < n; i++) {
-            String s = i < shops.size() ? str(shops.get(i).getAsJsonObject(), "n") : i == shops.size() ? "Petites annonces" : "Vendre";
+            String s = i < shops.size() ? str(shops.get(i).getAsJsonObject(), "n") : i == shops.size() ? "Petites annonces" : i == shops.size() + 1 ? "Vendre" : "Mes colis" + (d.has("parcels") && !ChipData.arr(d, "parcels").isEmpty() ? " (" + ChipData.arr(d, "parcels").size() + ")" : "");
             int tw = Math.min(130, smallWidth(s) + 16);
             boolean sel = i == storeTab, hot = over(tx, y, tw, 15);
             Gfx.roundRect(g, tx, y, tw, 15, 7, sel ? al(CY, 0x80) : hot ? 0x48BFE4EC : 0x20BFE4EC, sel ? al(CY, 0x58) : hot ? 0x38BFE4EC : 0x18BFE4EC);
@@ -1145,6 +1148,7 @@ public class ChipScreen extends GlassScreen {
         }
         y += 21; h -= 21;
         if (storeTab == shops.size() + 1) { sell(g, x, y, w, h, d); return; }
+        if (storeTab == shops.size() + 2) { parcels(g, x, y, w, h, d); return; }
         boolean ads = storeTab == shops.size();
         JsonArray items = ads ? ChipData.arr(d, "ads") : ChipData.arr(shops.get(storeTab).getAsJsonObject(), "items");
         if (items.isEmpty()) { empty(g, x, y, w, h, Icon.STORE, ads ? "Aucune annonce. Prenez un objet en main et ouvrez « Vendre »." : "Rien en rayon."); return; }
@@ -1166,7 +1170,7 @@ public class ChipScreen extends GlassScreen {
             if (ads) small(g, trimSmall(str(o, "by") + (str(o, "x").isEmpty() ? "" : " · " + str(o, "x")), cw - 12), cx + 6, cy + 32, MUTED);
             else if (lng(o, "left") > 0) { String s = "reste " + lng(o, "left"); small(g, s, cx + cw - 6 - smallWidth(s), cy + 19, FAINT); }
             String id = ads ? str(o, "id") : str(o, "k"), key = "buy" + id;
-            btn(g, cx + 6, cy + ch - 17, cw - 12, out ? "Épuisé" : mine ? "Retirer l'annonce" : confirm.equals(key) ? "Confirmer l'achat" : "Acheter", out || poor ? FAINT : mine ? AMB : confirm.equals(key) ? GREEN : CY, () -> {
+            btn(g, cx + 6, cy + ch - 17, cw - 12, out ? "Épuisé" : mine ? ChipData.bool(o, "coming") ? "Drone en route · annuler" : "Retirer l'annonce" : confirm.equals(key) ? "Confirmer l'achat" : "Acheter", out || poor ? FAINT : mine ? AMB : confirm.equals(key) ? GREEN : CY, () -> {
                 if (out) return;
                 if (poor) { ClientChip.toast("Solde insuffisant.", false); return; }
                 if (!mine && !confirm.equals(key)) { confirm = key; return; }
@@ -1176,20 +1180,47 @@ public class ChipScreen extends GlassScreen {
         endClip(g, x, y, w, h, (items.size() + cols - 1) / cols * (ch + gap));
     }
 
-    private static ItemStack stack(JsonObject o) {
+    static ItemStack stack(JsonObject o) {
         ResourceLocation r = ResourceLocation.tryParse(str(o, "item"));
         return r == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.get(r), (int) Math.max(1, lng(o, "count")));
     }
-    private static String label(JsonObject o, ItemStack s) { return str(o, "label").isEmpty() ? s.getHoverName().getString() : str(o, "label"); }
+    static String label(JsonObject o, ItemStack s) { return str(o, "label").isEmpty() ? s.getHoverName().getString() : str(o, "label"); }
 
-    private void slot(GuiGraphics g, ItemStack s, int x, int y) {
+    static void slot(GuiGraphics g, ItemStack s, int x, int y) {
         Gfx.roundRect(g, x, y, 22, 22, 4, 0x70060B0F, 0x70060B0F);
         g.flush();
         g.renderItem(s, x + 3, y + 3);
-        g.renderItemDecorations(font, s, x + 3, y + 3);
+        g.renderItemDecorations(font(), s, x + 3, y + 3);
     }
 
     private static String sellAs = "";
+
+    /** Colis commandés : où ils en sont, et le chemin vers le point relais. */
+    private void parcels(GuiGraphics g, int x, int y, int w, int h, JsonObject d) {
+        JsonArray l = ChipData.arr(d, "parcels");
+        btn(g, x, y, 170, "GPS vers le point relais", CY, () -> { JsonObject a = act("gps"); a.addProperty("relay", true); ClientChip.send(a); ClientChip.overlay = true; go(App.GPS); });
+        small(g, "Vos achats arrivent par drone au point relais le plus proche.", x + 180, y + 5, FAINT);
+        y += 21; h -= 21;
+        if (l.isEmpty()) { empty(g, x, y, w, h, Icon.PARCEL, "Aucun colis en attente."); return; }
+        beginClip(g, x, y, w, h);
+        float yy = y - pixels, y0 = yy;
+        for (JsonElement e : l) {
+            JsonObject o = e.getAsJsonObject();
+            int Y = Math.round(yy);
+            boolean ready = ChipData.bool(o, "ready");
+            row(g, x, Y, w, 28, ready ? GREEN : CY, false);
+            ItemStack st = stack(o);
+            slot(g, st, x + 7, Y + 3);
+            text(g, trim(label(o, st), w - 170), x + 36, Y + 5, TXT);
+            small(g, trimSmall(str(o, "from"), w - 170), x + 36, Y + 17, FAINT);
+            long left = Math.max(0, (lng(o, "eta") - System.currentTimeMillis()) / 1000);
+            String a = ready ? "À retirer" : left > 0 ? "En route · " + left + " s" : "En route", b = str(o, "pt");
+            small(g, a, x + w - 28 - smallWidth(a), Y + 7, ready ? GREEN : CY); small(g, b, x + w - 28 - smallWidth(b), Y + 17, MUTED);
+            icon(g, ready ? Icon.PARCEL : Icon.DRONE, x + w - 22, Y + 7, 14, ready ? GREEN : CY);
+            yy += 31;
+        }
+        endClip(g, x, y, w, h, yy - y0);
+    }
 
     private void sell(GuiGraphics g, int x, int y, int w, int h, JsonObject d) {
         JsonObject o = ChipData.obj(d, "hand");
@@ -1212,7 +1243,7 @@ public class ChipScreen extends GlassScreen {
         small(g, "L'argent ira à :", bx + 12, y + 69, MUTED);
         btn(g, bx + 106, y + 65, bw - 118, as.get(k)[1] + (as.size() > 1 ? "  ›" : ""), CY, () -> sellAs = as.get(next)[0]);
         final String group = as.get(k)[0];
-        small(g, "L'objet quitte votre inventaire ; vous pouvez retirer l'annonce à tout moment.", bx + 12, y + 90, FAINT);
+        small(g, "Un drone vient chercher l'objet où que vous soyez. Annonce retirable à tout moment.", bx + 12, y + 90, FAINT);
         btn(g, bx + 12, y + 108, bw - 24, "Publier l'annonce", typed("price") > 0 ? GREEN : FAINT, () -> {
             JsonObject a = act("shop.sell"); a.addProperty("a", val("price")); a.addProperty("x", val("note")); a.addProperty("group", group); ClientChip.send(a); set("price", ""); set("note", ""); storeTab--; });
     }

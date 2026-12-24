@@ -19,6 +19,9 @@ public final class RebirthNetwork {
         PayloadRegistrar registrar = event.registrar("1").optional();
         registerUpdate(registrar);
         // Le gestionnaire ne touche qu'à une classe de données commune : sûr sur serveur dédié.
+        registrar.playToServer(fr.wecraft.rebirth.drone.DronePilots.Input.TYPE, fr.wecraft.rebirth.drone.DronePilots.Input.CODEC,
+                (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.drone.DronePilots.input(sp, p); }));
+        registrar.playToClient(fr.wecraft.rebirth.drone.DronePilots.View.TYPE, fr.wecraft.rebirth.drone.DronePilots.View.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.droneView(p)));
         registrar.playToClient(fr.wecraft.rebirth.chip.ChipPayloads.Sync.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.Sync.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.chipSync(p)));
         registrar.playToClient(fr.wecraft.rebirth.chip.ChipPayloads.Model.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.Model.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.chipModel(p)));
         registrar.playToClient(fr.wecraft.rebirth.chip.ChipPayloads.Path.TYPE, fr.wecraft.rebirth.chip.ChipPayloads.Path.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.chipPath(p)));
@@ -154,6 +157,7 @@ public final class RebirthNetwork {
         static void securityOpen(fr.wecraft.rebirth.security.SecurityPayloads.Open p) { fr.wecraft.rebirth.client.security.ClientSecurity.open(p); }
         static void suitState(fr.wecraft.rebirth.suit.SuitPayloads.State p) { fr.wecraft.rebirth.client.ClientSuit.state(p); }
         static void shipPose(fr.wecraft.rebirth.nav.ShipPosePayload p) { fr.wecraft.rebirth.client.ClientShipPose.update(p); }
+        static void droneView(fr.wecraft.rebirth.drone.DronePilots.View p) { fr.wecraft.rebirth.client.drone.DroneView.on(p.entity()); }
         static void chipSync(fr.wecraft.rebirth.chip.ChipPayloads.Sync p) { fr.wecraft.rebirth.client.chip.ClientChip.onSync(p.json()); }
         static void chipModel(fr.wecraft.rebirth.chip.ChipPayloads.Model p) { fr.wecraft.rebirth.client.chip.ClientChip.onModel(p.json()); }
         static void chipPath(fr.wecraft.rebirth.chip.ChipPayloads.Path p) { fr.wecraft.rebirth.client.chip.ClientChip.onPath(p); }

@@ -122,10 +122,12 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Nitrogen.Compactor>> WASTE_COMPACTOR = be("waste_compactor", fr.wecraft.rebirth.giant.Nitrogen.Compactor::new, () -> java.util.List.of(ModBlocks.WASTE_COMPACTOR.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Nitrogen.Digester>> BIOMASS_TANK = be("biomass_tank", fr.wecraft.rebirth.giant.Nitrogen.Digester::new, () -> java.util.List.of(ModBlocks.BIOMASS_TANK.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Nitrogen.Cracker>> AMMONIA_CRACKER = be("ammonia_cracker", fr.wecraft.rebirth.giant.Nitrogen.Cracker::new, () -> java.util.List.of(ModBlocks.AMMONIA_CRACKER.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.parcel.RelayPoint>> RELAY_POINT = be("relay_point", fr.wecraft.rebirth.parcel.RelayPoint::new,
+            () -> java.util.List.of(ModBlocks.MERIDIAN_LOCKER.get(), ModBlocks.MERIDIAN_RELAY.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.GravityCore>> GRAVITY_CORE = be("gravity_core", fr.wecraft.rebirth.giant.GravityCore::new, () -> java.util.List.of(ModBlocks.GRAVITY_CORE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.climate.ClimateBlockEntity>> CLIMATE = be("climate", fr.wecraft.rebirth.climate.ClimateBlockEntity::new, () -> java.util.List.of(ModBlocks.HEATER.get(), ModBlocks.COOLER.get()));
     /** Types des cœurs de machines géantes (pour le rendu). */
     public static java.util.List<DeferredHolder<BlockEntityType<?>, ? extends BlockEntityType<? extends fr.wecraft.rebirth.giant.GiantCoreBlockEntity>>> giants() {
-        return java.util.List.of(FUSION_REACTOR, FUEL_CELL, BATTERY_BANK, INDUSTRIAL_ELECTROLYZER, ATMO_RECYCLER, HVAC, WATER_TANK, JUMP_DRIVE, ANTIMATTER_SYNTH, WASTE_COMPACTOR, BIOMASS_TANK, AMMONIA_CRACKER, GRAVITY_CORE);
+        return java.util.List.of(RELAY_POINT, FUSION_REACTOR, FUEL_CELL, BATTERY_BANK, INDUSTRIAL_ELECTROLYZER, ATMO_RECYCLER, HVAC, WATER_TANK, JUMP_DRIVE, ANTIMATTER_SYNTH, WASTE_COMPACTOR, BIOMASS_TANK, AMMONIA_CRACKER, GRAVITY_CORE);
     }
 }
