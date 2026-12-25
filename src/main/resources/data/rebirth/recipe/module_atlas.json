@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "rebirth:atlas_core"
+    },
+    {
+      "item": "rebirth:couronne_atlas"
+    },
+    {
+      "item": "rebirth:bobine_tesla"
+    },
+    {
+      "item": "rebirth:baie_memoire"
+    },
+    {
+      "item": "rebirth:ventilateur_geant"
+    },
+    {
+      "item": "rebirth:interrupteur_lame"
+    },
+    {
+      "item": "rebirth:paroi_bord_eclairee"
+    },
+    {
+      "item": "rebirth:paroi_bord"
+    },
+    {
+      "item": "rebirth:passerelle"
+    }
+  ],
+  "result": {
+    "id": "rebirth:module_atlas",
+    "count": 1
+  }
+}

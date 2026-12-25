@@ -4,6 +4,11 @@
     "#minecraft:leaves",
     "minecraft:iron_bars",
     "minecraft:scaffolding",
-    "minecraft:chain"
+    "minecraft:chain",
+    "rebirth:passerelle",
+    "rebirth:passerelle_escalier",
+    "rebirth:chemin_de_cables",
+    "rebirth:cables_pendants",
+    "rebirth:plaque_module"
   ]
 }

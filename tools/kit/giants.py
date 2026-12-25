@@ -90,14 +90,14 @@ def fusion_reactor():
 ALL = {}
 def reg(f): ALL[f.__name__] = f; return f
 reg(fusion_reactor)
-if os.path.exists(os.path.join(HERE, "giants2.py")): exec(open(os.path.join(HERE, "giants2.py")).read())
+for f_ in ("giants2.py", "giants3.py"): exec(compile(open(os.path.join(HERE, f_)).read(), f_, "exec"))
 
 if __name__ == "__main__":
-    names = [n for n in sys.argv[1:] if n in ALL] or list(ALL); AT.reset(3072, 4096)
+    names = [n for n in sys.argv[1:] if n in ALL] or list(ALL); AT.reset(3072, 5120)
     for n in names:
         m = ALL[n]().bake(14); lo, hi = m.bounds(); q = m.rbm()
         if n not in PIECES and n not in ICONE: flat(m, n, (24, 214), 64)
         tile([m.render(24, 16, 800), m.render(-35, 32, 800), m.render(0, 4, 800), m.render(180, 20, 800)], f"/tmp/kit/{n}.png"); print(n, q, "faces", lo.round(1), hi.round(1))
     save_atlas(); print("atlas", AT.cur)
     for n in names:
-        if n in ICONE: AT.reset(3072, 4096); m = ICONE[n]().bake(14); flat(m, n, (24, 214), 64)
+        if n in ICONE: AT.reset(3072, 5120); m = ICONE[n]().bake(14); flat(m, n, (24, 214), 64)

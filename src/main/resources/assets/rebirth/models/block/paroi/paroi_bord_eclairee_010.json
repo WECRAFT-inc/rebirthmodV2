@@ -1,0 +1,97 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "north": "rebirth:block/paroi/p_eclairee_21",
+  "south": "rebirth:block/paroi/p_eclairee_01",
+  "east": "rebirth:block/paroi/p_eclairee_21",
+  "west": "rebirth:block/paroi/p_eclairee_01",
+  "up": "rebirth:block/paroi/p_02",
+  "down": "rebirth:block/paroi/p_00",
+  "particle": "rebirth:block/paroi/p_eclairee_11",
+  "north_l": "rebirth:block/paroi/p_eclairee_l_21",
+  "south_l": "rebirth:block/paroi/p_eclairee_l_01",
+  "east_l": "rebirth:block/paroi/p_eclairee_l_21",
+  "west_l": "rebirth:block/paroi/p_eclairee_l_01"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#north",
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#south",
+     "cullface": "south"
+    },
+    "east": {
+     "texture": "#east",
+     "cullface": "east"
+    },
+    "west": {
+     "texture": "#west",
+     "cullface": "west"
+    },
+    "up": {
+     "texture": "#up",
+     "cullface": "up"
+    },
+    "down": {
+     "texture": "#down",
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15,
+    "ambient_occlusion": false
+   },
+   "faces": {
+    "north": {
+     "texture": "#north_l",
+     "cullface": "north",
+     "tintindex": 0
+    },
+    "south": {
+     "texture": "#south_l",
+     "cullface": "south",
+     "tintindex": 0
+    },
+    "east": {
+     "texture": "#east_l",
+     "cullface": "east",
+     "tintindex": 0
+    },
+    "west": {
+     "texture": "#west_l",
+     "cullface": "west",
+     "tintindex": 0
+    }
+   }
+  }
+ ],
+ "render_type": "minecraft:cutout"
+}

@@ -638,5 +638,49 @@
         "name": "rebirth:ntm/door_transition_seal_94"
       }
     ]
+  },
+  "salle.lame_course": {
+    "subtitle": "subtitles.rebirth.salle.lame_course",
+    "sounds": [
+      {
+        "name": "rebirth:salle/lame_course",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "salle.lame_ferme": {
+    "subtitle": "subtitles.rebirth.salle.lame_ferme",
+    "sounds": [
+      {
+        "name": "rebirth:salle/lame_ferme",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "salle.lame_ouvre": {
+    "subtitle": "subtitles.rebirth.salle.lame_ouvre",
+    "sounds": [
+      {
+        "name": "rebirth:salle/lame_ouvre",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "salle.arc": {
+    "subtitle": "subtitles.rebirth.salle.arc",
+    "sounds": [
+      {
+        "name": "rebirth:salle/arc1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rebirth:salle/arc2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "rebirth:salle/arc3",
+        "attenuation_distance": 16
+      }
+    ]
   }
 }

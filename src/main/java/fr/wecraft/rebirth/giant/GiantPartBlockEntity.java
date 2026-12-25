@@ -28,6 +28,7 @@ public class GiantPartBlockEntity extends BlockEntity implements GasNode {
     }
 
     @Nullable public BlockPos core() { return core; }
+    public int lx() { return lx; } public int ly() { return ly; } public int lz() { return lz; }
 
     @Nullable public GiantCoreBlockEntity coreBe() {
         return core != null && level != null && level.getBlockEntity(core) instanceof GiantCoreBlockEntity c ? c : null;

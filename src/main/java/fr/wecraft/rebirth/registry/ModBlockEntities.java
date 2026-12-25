@@ -127,6 +127,12 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.parcel.RelayPoint>> RELAY_POINT = be("relay_point", fr.wecraft.rebirth.parcel.RelayPoint::new,
             () -> java.util.List.of(ModBlocks.MERIDIAN_LOCKER.get(), ModBlocks.MERIDIAN_RELAY.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.monde.Colonie>> COEUR_COLONIE = be("coeur_colonie", fr.wecraft.rebirth.monde.Colonie::new, () -> java.util.List.of(ModBlocks.COEUR_COLONIE.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Accessoires.Interrupteur>> INTERRUPTEUR_LAME = be("interrupteur_lame", fr.wecraft.rebirth.giant.Accessoires.Interrupteur::new, () -> java.util.List.of(ModBlocks.INTERRUPTEUR_LAME.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Accessoires.Bobine>> BOBINE_TESLA = be("bobine_tesla", fr.wecraft.rebirth.giant.Accessoires.Bobine::new, () -> java.util.List.of(ModBlocks.BOBINE_TESLA.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Accessoires.Armoire>> ARMOIRE_ELECTRIQUE = be("armoire_electrique", fr.wecraft.rebirth.giant.Accessoires.Armoire::new, () -> java.util.List.of(ModBlocks.ARMOIRE_ELECTRIQUE.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Accessoires.Baie>> BAIE_MEMOIRE = be("baie_memoire", fr.wecraft.rebirth.giant.Accessoires.Baie::new, () -> java.util.List.of(ModBlocks.BAIE_MEMOIRE.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Accessoires.Soufflerie>> VENTILATEUR_GEANT = be("ventilateur_geant", fr.wecraft.rebirth.giant.Accessoires.Soufflerie::new, () -> java.util.List.of(ModBlocks.VENTILATEUR_GEANT.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Accessoires.Couronne>> COURONNE_ATLAS = be("couronne_atlas", fr.wecraft.rebirth.giant.Accessoires.Couronne::new, () -> java.util.List.of(ModBlocks.COURONNE_ATLAS.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.GravityCore>> GRAVITY_CORE = be("gravity_core", fr.wecraft.rebirth.giant.GravityCore::new, () -> java.util.List.of(ModBlocks.GRAVITY_CORE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.climate.ClimateBlockEntity>> CLIMATE = be("climate", fr.wecraft.rebirth.climate.ClimateBlockEntity::new, () -> java.util.List.of(ModBlocks.HEATER.get(), ModBlocks.COOLER.get()));
     /** Pièces mobiles des blocs sans données. */
@@ -134,6 +140,7 @@ public final class ModBlockEntities {
             () -> java.util.List.of(ModBlocks.ANTIMATTER_TANK.get(), ModBlocks.HELM.get(), ModBlocks.BRIDGE_NAVIGATION.get(), ModBlocks.BRIDGE_ENGINES.get(), ModBlocks.BRIDGE_SENSORS.get(), ModBlocks.BRIDGE_COMMS.get(), ModBlocks.BRIDGE_TACTICAL.get()));
     /** Types des cœurs de machines géantes (pour le rendu). */
     public static java.util.List<DeferredHolder<BlockEntityType<?>, ? extends BlockEntityType<? extends fr.wecraft.rebirth.giant.GiantCoreBlockEntity>>> giants() {
-        return java.util.List.of(RELAY_POINT, DISTRESS_BEACON, FUSION_REACTOR, FUEL_CELL, BATTERY_BANK, INDUSTRIAL_ELECTROLYZER, ATMO_RECYCLER, HVAC, WATER_TANK, JUMP_DRIVE, ANTIMATTER_SYNTH, WASTE_COMPACTOR, BIOMASS_TANK, AMMONIA_CRACKER, GRAVITY_CORE, COEUR_COLONIE);
+        return java.util.List.of(RELAY_POINT, DISTRESS_BEACON, FUSION_REACTOR, FUEL_CELL, BATTERY_BANK, INDUSTRIAL_ELECTROLYZER, ATMO_RECYCLER, HVAC, WATER_TANK, JUMP_DRIVE, ANTIMATTER_SYNTH, WASTE_COMPACTOR, BIOMASS_TANK, AMMONIA_CRACKER, GRAVITY_CORE, COEUR_COLONIE,
+                INTERRUPTEUR_LAME, ARMOIRE_ELECTRIQUE, BAIE_MEMOIRE, VENTILATEUR_GEANT, COURONNE_ATLAS);
     }
 }

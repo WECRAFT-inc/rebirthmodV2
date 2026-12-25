@@ -61,6 +61,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GUN_BOLT = reg("gun.bolt");
     public static final DeferredHolder<SoundEvent, SoundEvent> GATE_ALARM = reg("gate.alarm");
 
+    // Salles des machines : interrupteur à cadre et arcs électriques
+    public static final DeferredHolder<SoundEvent, SoundEvent> LAME_COURSE = SOUNDS.register("salle.lame_course", () -> SoundEvent.createVariableRangeEvent(RebirthMod.id("salle.lame_course")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> LAME_FERME = SOUNDS.register("salle.lame_ferme", () -> SoundEvent.createVariableRangeEvent(RebirthMod.id("salle.lame_ferme")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> LAME_OUVRE = SOUNDS.register("salle.lame_ouvre", () -> SoundEvent.createVariableRangeEvent(RebirthMod.id("salle.lame_ouvre")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> ARC = SOUNDS.register("salle.arc", () -> SoundEvent.createVariableRangeEvent(RebirthMod.id("salle.arc")));
+
     public static final DeferredHolder<SoundEvent, SoundEvent> COUGH = SOUNDS.register("health.cough", () -> SoundEvent.createVariableRangeEvent(RebirthMod.id("health.cough")));
     public static final DeferredHolder<SoundEvent, SoundEvent> BREAKER_TRIP = SOUNDS.register("power.trip", () -> SoundEvent.createVariableRangeEvent(RebirthMod.id("power.trip")));
 }

@@ -408,7 +408,8 @@ public final class ClientWorldTest {
         LATE.add(new Shot("86_zoo_inconnue", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(0, "crabe_diamant"), 5));
         LATE.add(new Shot("86_zoo_flore", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(1, "campanule_froide"), 5));
         LATE.add(new Shot("86_zoo_monde", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(2, "venus"), 5));
-        for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), id.equals("mars") || id.equals("trappist_1b") || id.equals("kepler_22_b") ? 130 : 76));
+        salles();
+        for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), id.equals("mars") || id.equals("trappist_1b") || id.equals("kepler_22_b") || id.equals("kepler_1649_c") ? 150 : 76));
         // formes de vie rangées par encombrement : autant qu'il en tient dans douze blocs, de près
         for (int i = 0; i < 12; i++) { int k = i; LATE.add(new Shot("96_betes_" + i, (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(48); var r = rangees(); if (k < r.size()) { var l = r.get(k); s.execute(() -> betes(s, 31 + k, l)); } }, 34)); }
         String[] J = {"equipage", "officier", "armee", "armee_officier", "securite", "colon", "ingenieur", "medecin", "pilote", "explorateur", "scientifique", "chercheur", "agronome", "cuisinier", "logistique", "communications", "administration", "accueil", "technicien", "medecin_bord", "infirmier", "pompier", "mineur", "raffineur", "constructeur", "entretien"};
@@ -461,6 +462,52 @@ public final class ClientWorldTest {
         }
     }
 
+    /* ---- salles préfabriquées : les quatre, montées l'une à côté de l'autre, vues de l'intérieur ; l'aperçu du module ; l'interrupteur */
+    private static BlockPos salleO(int i) { return new BlockPos(5000 + 60 * i, 150, 5000); }
+    private static void salleVue(Minecraft mc, MinecraftServer s, int i, double[] c, double[] v, int fov) {
+        mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.fov().set(fov);
+        s.execute(() -> {
+            var l = s.overworld(); BlockPos o = salleO(i); var ch = fr.wecraft.rebirth.salle.Chantiers.de(l); var plan = fr.wecraft.rebirth.salle.Salle.de(fr.wecraft.rebirth.salle.Salle.IDS.get(i));
+            if (ch.a(o.offset(0, 1, -3)) == null) ch.finir(l, ch.commencer(l, plan, new fr.wecraft.rebirth.salle.Salle.Lieu(o, net.minecraft.core.Direction.NORTH), false, "essai", new java.util.UUID(1, 1)));
+            var p = s.getPlayerList().getPlayers().get(0); p.closeContainer(); p.setGameMode(GameType.CREATIVE); p.getInventory().clearContent(); p.getAbilities().flying = true; p.onUpdateAbilities();
+            double dx = v[0] - c[0], dy = v[1] - c[1], dz = v[2] - c[2]; p.teleportTo(l, o.getX() + c[0], o.getY() + c[1] - 1.62, o.getZ() + c[2], (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+        });
+    }
+    /** Toutes les machines alentour en marche, comme si le bord avait tout son courant. */
+    private static void enMarche(Minecraft mc) { for (var b : fr.wecraft.rebirth.giant.GiantCoreBlockEntity.CHARGEES) if (b.getLevel() == mc.level && b.getBlockPos().closerThan(mc.player.blockPosition(), 48)) b.demo(); }
+    private static void salles() {
+        double[][][][] V = {{{{.5, 1.7, .4}, {.5, 2.4, -9}}, {{-4.5, 1.7, -2.6}, {2, 2, -9}}, {{-5.6, 1.8, -13.6}, {3, 2.2, -5}}, {{5.5, 6.6, -2.5}, {-1, 1.5, -10}}, {{-3.4, -1.9, -4.4}, {3, -1.2, -12}}},
+                {{{.5, 1.7, .4}, {.5, 2.6, -11}}, {{.5, 7.8, -2.2}, {.5, 3.5, -13}}, {{-8.5, 7.8, -19}, {4, 3, -8}}, {{8.2, 1.7, -4}, {-2, 3, -12}}}, {{{.5, 1.7, .4}, {.5, 3, -12}}, {{-7.6, 5.8, -8}, {4, 2.6, -17}}, {{7.6, 5.8, -22.6}, {-3, 3, -10}}},
+                {{{.5, 1.7, .4}, {.5, 2, -10}}, {{7.5, 1.8, -2.2}, {-4, 1.8, -10}}}};
+        for (int i = 0; i < V.length; i++) for (int k = 0; k < V[i].length; k++) {
+            int a = i, b = k; String n = "S_" + fr.wecraft.rebirth.salle.Salle.IDS.get(i) + "_" + k;
+            LATE.add(new Shot(n + "_repos", (mc, s) -> salleVue(mc, s, a, V[a][b][0], V[a][b][1], 84), k == 0 ? 110 : 34)); if (k == 0 && i > 0) LATE.add(new Shot(n + "_marche0", (mc, s) -> enMarche(mc), 40)); LATE.add(new Shot(n + "_marche", (mc, s) -> enMarche(mc), k == 0 ? 60 : 26));
+        }
+        // l'interrupteur du réacteur : fermé, en main, ouvert
+        LATE.add(new Shot("S_lame_ferme", (mc, s) -> salleVue(mc, s, 1, new double[]{-2.2, 1.5, -.6}, new double[]{-3.6, 1.0, -3.2}, 60), 30));
+        LATE.add(new Shot("S_lame_course", (mc, s) -> s.execute(() -> lame(s, false)), 5));
+        LATE.add(new Shot("S_lame_ouvre", (mc, s) -> s.execute(() -> lame(s, true)), 16));
+        // le module en main devant un mur
+        LATE.add(new Shot("S_apercu", (mc, s) -> { mc.options.hideGui = false; mc.options.fov().set(90); s.execute(() -> {
+            var l = s.overworld(); BlockPos o = new BlockPos(5300, 150, 5000); for (int x = -14; x <= 14; x++) for (int y = -1; y <= 6; y++) for (int z = 0; z <= 9; z++) l.setBlock(o.offset(x, y, z), y == -1 ? fr.wecraft.rebirth.registry.ModBlocks.PLANCHER_BORD.get().defaultBlockState().setValue(fr.wecraft.rebirth.salle.Habillage.PX, Math.floorMod(x, 3)).setValue(fr.wecraft.rebirth.salle.Habillage.PZ, z % 3) : z == 0 && y < 5 ? Blocks.SMOOTH_QUARTZ.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            var p = s.getPlayerList().getPlayers().get(0); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, fr.wecraft.rebirth.registry.ModItems.MODULE_ATLAS.get().getDefaultInstance()); p.teleportTo(l, 5300.5, 150, 5004.6, 180, 2); });
+        }, 50));
+        LATE.add(new Shot("S_chantier", (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(84); s.execute(() -> { var l = s.overworld(); var ch = fr.wecraft.rebirth.salle.Chantiers.de(l); ch.commencer(l, fr.wecraft.rebirth.salle.Salle.de("reacteur"), new fr.wecraft.rebirth.salle.Salle.Lieu(new BlockPos(5400, 150, 5000), net.minecraft.core.Direction.NORTH), false, "essai", new java.util.UUID(1, 1)); var p = s.getPlayerList().getPlayers().get(0); p.getInventory().clearContent(); p.getAbilities().flying = true; p.onUpdateAbilities(); p.teleportTo(l, 5418, 166, 5010, 140, 34); }); }, 46));
+        LATE.add(new Shot("S_dehors", (mc, s) -> {}, 90));
+        // compagnons d'épaule, de face, de dos, apeurés, endormis
+        String[] A = fr.wecraft.rebirth.monde.Mondes.ESPECES.values().stream().filter(e -> !e.ami.isEmpty()).map(e -> e.id).toArray(String[]::new);
+        for (int i = 0; i < A.length; i++) { int k = i; LATE.add(new Shot("E_" + A[i], (mc, s) -> { suitLook(mc, s, "et", "explorateur", "star", 2, k % 3 == 2); fr.wecraft.rebirth.client.monde.EpauleLayer.montrer(mc.player.getId(), A[k], k == 4 ? 1 : k == 5 ? 3 : k == 6 ? 2 : 0); }, k == 0 ? 30 : 18)); }
+        LATE.add(new Shot("G_mondes", (mc, s) -> { fr.wecraft.rebirth.client.monde.EpauleLayer.vider(); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.hideGui = true; mc.options.fov().set(60); s.execute(() -> gallery(s, 5, java.util.List.of("coeur_colonie", "couronne_atlas"), 6, 7.2, 1.7, 6)); }, 60));
+        LATE.add(new Shot("G_salles", (mc, s) -> s.execute(() -> gallery(s, 6, java.util.List.of("interrupteur_lame", "bobine_tesla", "armoire_electrique", "baie_memoire", "passerelle", "passerelle_escalier", "chemin_de_cables", "cables_pendants"), 2, 8.4, 1.7, 6)), 50));
+        LATE.add(new Shot("G_objets", (mc, s) -> { mc.options.hideGui = false; var box = new net.minecraft.world.SimpleContainer(54); int i = 0;
+            for (var it : fr.wecraft.rebirth.registry.ModItems.objetsDesMondes()) box.setItem(i++, new net.minecraft.world.item.ItemStack(it.get())); i = 9; for (var it : fr.wecraft.rebirth.registry.ModItems.modules()) box.setItem(i++, new net.minecraft.world.item.ItemStack(it.get())); i = 18; for (var it : fr.wecraft.rebirth.registry.ModItems.SALLES) box.setItem(i++, new net.minecraft.world.item.ItemStack(it.get()));
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(0, mc.player.getInventory(), box), mc.player.getInventory(), net.minecraft.network.chat.Component.literal("Salles et mondes"))); }, 10));
+    }
+    private static void lame(MinecraftServer s, boolean fin) {
+        var l = s.overworld(); var p = s.getPlayerList().getPlayers().get(0); BlockPos at = salleO(1).offset(-4, 0, -3);
+        if (l.getBlockEntity(at) instanceof fr.wecraft.rebirth.giant.Accessoires.Interrupteur i) { if (fin && i.machine() != null) i.basculer(l, i.machine(), false, "l'essai"); else i.use(p); }
+    }
+
     /** Un point de vue de promeneur près de ce lieu : plutôt haut, dégagé devant, avec un lointain. Renvoie x, y, z et cap. */
     private static double[] belvedere(net.minecraft.server.level.ServerLevel l, String id, Vec3 o) {
         var p = fr.wecraft.rebirth.monde.terrain.Planete.de(id); boolean haut = id.equals("venus"); java.util.List<double[]> r = new java.util.ArrayList<>();
@@ -475,7 +522,7 @@ public final class ClientWorldTest {
         r.sort(java.util.Comparator.comparingDouble(q -> -q[4]));
         // la note vient du terrain nu ; les arbres et les cristaux, eux, se voient dans les vrais blocs : on veut le ciel au-dessus et vingt blocs libres devant
         for (int i = 0; i < Math.min(60, r.size()); i++) {
-            double[] q = r.get(i); net.minecraft.core.BlockPos b = net.minecraft.core.BlockPos.containing(q[0], q[1] + 1.6, q[2]); l.getChunk(b); if (!l.getBlockState(b).isAir() || !id.equals("trappist_1f") && l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, b.getX(), b.getZ()) > b.getY()) continue;
+            double[] q = r.get(i); net.minecraft.core.BlockPos b = net.minecraft.core.BlockPos.containing(q[0], q[1] + 1.6, q[2]); l.getChunk(b); if (!l.getBlockState(b).isAir() || !java.util.Set.of("trappist_1f", "kepler_1649_c").contains(id) && l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, b.getX(), b.getZ()) > b.getY()) continue;
             boolean libre = true; for (int k = -1; k <= 1 && libre; k++) { double t = Math.toRadians(q[3] + 90 + k * 24); Vec3 e = new Vec3(q[0], q[1] + 1.6, q[2]), f = e.add(Math.cos(t) * (k == 0 ? 22 : 11), -0.6, Math.sin(t) * (k == 0 ? 22 : 11)); for (int c = 0; c <= 22; c += 8) l.getChunk(net.minecraft.core.BlockPos.containing(e.lerp(f, c / 22.0))); libre = l.clip(new net.minecraft.world.level.ClipContext(e, f, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() == net.minecraft.world.phys.HitResult.Type.MISS; }
             if (libre) return q;
         }
@@ -837,7 +884,7 @@ public final class ClientWorldTest {
                 }
             }
             double luminance = count == 0 ? 0 : sum / (double) count;
-            boolean mustBeLit = !name.startsWith("2_") && !name.startsWith("94_moi") && !name.startsWith("75_") && !name.startsWith("77_") && !name.startsWith("78_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
+            boolean mustBeLit = !name.startsWith("2_") && !name.startsWith("94_moi") && !name.startsWith("75_") && !name.startsWith("77_") && !name.startsWith("78_") && !name.startsWith("S_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
                     && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack") && !name.contains("visuals_off") && !name.contains("work") && !name.contains("hollows");
             if (mustBeLit && luminance < (name.startsWith("M_") ? 12 : 25)) {   // des mondes de charbon et de nuit : sombres, mais pas noirs
                 lit = false;

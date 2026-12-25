@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "PTP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "rebirth:paroi_bord"
+    },
+    "T": {
+      "item": "minecraft:iron_bars"
+    }
+  },
+  "result": {
+    "id": "rebirth:paroi_bord_ventilee",
+    "count": 8
+  }
+}

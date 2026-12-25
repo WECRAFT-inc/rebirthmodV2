@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_trappe_222"
+  }
+ }
+}

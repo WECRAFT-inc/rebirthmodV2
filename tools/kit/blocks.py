@@ -74,7 +74,7 @@ def dec(m, x, y, z, w, hh, tex, glow=0, ry=0, rx=0):
 def knob(m, x, y, z, r, c="steel", axis="z", L=.8): m.cyl(x, y, z, r, L, c, axis, 8)
 def lamp(m, x, y, z, c, r=.6, axis="z", L=.6): m.cyl(x, y, z, r * 1.35, L * .6, "dark", axis, 8); m.cyl(x + (L * .4 if axis == "x" else 0), y + (L * .4 if axis == "y" else 0), z + (L * .4 if axis == "z" else 0), r, L, "led_" + c, axis, 8, glow=1)
 import armures as AR
-for f in ("blocks_lab.py", "blocks_bridge.py", "blocks_wall.py", "blocks_floor.py", "blocks_pipe.py", "blocks_items.py", "blocks_guns.py"):
+for f in ("blocks_lab.py", "blocks_bridge.py", "blocks_wall.py", "blocks_floor.py", "blocks_pipe.py", "blocks_items.py", "blocks_guns.py", "blocks_salles.py"):
     if os.path.exists(os.path.join(HERE, f)): exec(open(os.path.join(HERE, f)).read())
 
 FIXES = ("power_panel", "deck_meter", "biowaste", "bridge_command_chair", "computer_desk", "toolkit", "meridian_model", "security_gate", "bridge_holotable", "card_reader")   # sans entité de bloc, ou déjà animés

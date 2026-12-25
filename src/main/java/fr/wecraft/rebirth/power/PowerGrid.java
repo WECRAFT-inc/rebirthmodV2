@@ -466,6 +466,7 @@ public final class PowerGrid extends SavedData {
             BlockPos pos = posOf(k);
             if (lv == null || !lv.isLoaded(pos) || !(lv.getBlockEntity(pos) instanceof PowerNode n)) continue;
             if (dmg.at(k) != null) continue;
+            if (cut.contains(k)) { n.powerResult(0, 0, 0); continue; }      // interrupteur de salle levé : rien ne sort
             if (n.powerOffer() > 0) { offer += n.powerOffer(); gens.add(n); }
             if (n.batteryDischarge() > 0 || n.batteryCharge() > 0) {
                 battDis += n.batteryDischarge(); battCh += n.batteryCharge(); batts.add(n);
@@ -625,6 +626,7 @@ public final class PowerGrid extends SavedData {
     }
 
     private void event(MinecraftServer server, String text) {
+        fr.wecraft.rebirth.salle.Journal.ajouter(server, text);
         events.add(text);
         if (events.size() > 20) events.remove(0);
         var svc = fr.wecraft.rebirth.meridian.MeridianService.get();

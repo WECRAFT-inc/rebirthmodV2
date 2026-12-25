@@ -674,6 +674,7 @@ public final class Damage extends SavedData {
     }
 
     public static void event(MinecraftServer server, String text, String kind) {
+        fr.wecraft.rebirth.salle.Journal.ajouter(server, text);
         var svc = fr.wecraft.rebirth.meridian.MeridianService.get();
         if (svc != null && svc.link() != null) svc.link().event("A.T.L.A.S.", text, kind);
     }

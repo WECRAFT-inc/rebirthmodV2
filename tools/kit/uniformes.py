@@ -287,27 +287,48 @@ def metiers():
     return D
 
 def ia(m, g):
-    """Ordinateur de bord : tunique blanche à pans, plaques nacrées, cœur lumineux dont partent les circuits. Rien d'un vêtement de travail."""
-    B, C = m.box, m.cbox; W, P, N, K = "u_nacre", "u_perle", "u_encre", "led_cyan"; L = lambda a, b: B(a, b, K, glow=True)
+    """L'ordinateur de bord s'habille comme un homme, d'après tous les portraits qu'il a lus : redingote ivoire, gilet de nuit, cravate, gants,
+    une fleur à la boutonnière, une montre. Rien ne dépasse, et c'est ce qui le trahit : un fil de lumière au col, un autre aux poignets."""
+    B, C = m.box, m.cbox; F, R, V_, K = "u_ia_drap", "u_ia_revers", "u_ia_gilet", "led_cyan"; J = dict(f=F, p="u_ia_pant", fm=F, poignet=R, gant="u_ia_gant", blouse=9.3, bas=R, botte="u_ia_soulier", semelle="u_cuir_n", revers_b="u_ia_pant", bout="u_ia_soulier", tige=10.3, lacet="u_cuir_n", ourlet=0); J["liseré"] = R
+    L = lambda a, b: B(a, b, K, glow=True)
     if g == "body":
-        B((-4.55, -12, -2.55), (4.55, .12, 2.55), N); C((-4.9, -4.9, -2.9), (4.9, .5, 3.1), W, 1); C((-4.5, -8.6, -2.75), (4.5, -4.7, 2.85), P, .8)
+        B((-4.5, -12, -2.5), (4.5, .1, 2.5), F); B((-1.7, -5, 2.2), (1.7, .2, 2.62), "u_chemise")
+        # gilet croisé, six boutons de nacre
+        C((-2.7, -10.6, 2.3), (2.7, -4.4, 2.95), V_, .4)
         for q in (-1, 1):
-            a = lambda x: q * x
-            with m.at(a(2.7), -3.6, 2.9, rz=q * -14): C((-1.75, -4.8, -.2), (1.75, 4.1, .85), W, .5, axis="z"); B((q * 1.35 - .2, -4.2, .75), (q * 1.35 + .2, 3.4, 1.02), K, glow=True)
-            with m.at(a(3.2), .3, .2, rz=q * -10): B((-1.6, -.4, -2.9), (1.4, 1.5, 3), W); B((-1.5, 1.45, -2.8), (1.3, 1.7, 2.9), K, glow=True)
-            B((a(4.3), -9.4, -2.2), (a(5), -5, 2.2), W); L((a(4.95), -8.8, -.25), (a(5.1), -5.4, .25)); m.sweep([(a(.9), -4.6, 3.3), (a(2.2), -6, 3.2), (a(2.4), -8.2, 3.1), (a(4), -9.6, 3)], .28, "u_encre", 4)
-            C((a(.35), -12.4, 2.4), (a(4.8), -9.2, 3.4), W, .5); C((a(.35), -12.4, -3.4), (a(4.8), -9.2, -2.4), W, .5); L((a(.6), -12.1, 3.38), (a(4.4), -11.8, 3.55))
-        m.cyl(0, -3.9, 3.3, 2.3, 1.5, "u_acierc", axis="z", n=8); m.cyl(0, -3.9, 3.85, 1.75, .9, "u_encre", axis="z", n=8); m.cyl(0, -3.9, 4.15, 1.2, .8, K, axis="z", n=8, glow=1); m.torus(0, -3.9, 4.05, 1.75, .26, "u_nacre", axis="z")
-        B((-1.1, -9.2, 2.6), (1.1, -6.2, 3.1), N); [L((-.6, y, 3), (.6, y + .32, 3.25)) for y in (-6.9, -7.7, -8.5)]
-        C((-3.6, -.2, -3.6), (3.6, 2.6, -1.9), W, .6); [B((q * 2.7, -.2, -3), (q * 4, 2.3, .8), W) for q in (-1, 1)]; L((-3.4, 2.55, -3.5), (3.4, 2.8, -2)); L((-.35, -8.8, -3.25), (.35, -.4, -2.9)); [L((q * .4, y, -3.2), (q * (2.6 - i * .5), y + .32, -2.95)) for q in (-1, 1) for i, y in enumerate((-2.2, -4.2, -6.2))]
+            with m.at(q * 1.35, -3.9, 2.6, rz=q * -19): B((-.75, -1.6, -.2), (.75, 1.9, .38), V_)
+            with m.at(q * 1.5, -10.7, 2.6, rz=q * 12): B((-1.4, -.7, -.3), (1.3, .5, .34), V_)
+            for i_ in range(3): B((q * .75 - .26, -6 - i_ * 1.5 - .26, 2.9), (q * .75 + .26, -6 - i_ * 1.5 + .26, 3.16), "u_ia_nacre")
+        # cravate, épingle ronde
+        B((-.7, -1.9, 2.5), (.7, -.7, 3.3), "u_ia_cravate"); B((-.58, -5.2, 2.5), (.58, -1.8, 3.02), "u_ia_cravate"); B((-.24, -3.3, 3), (.24, -2.85, 3.2), K, glow=True)
+        # col cassé de la chemise, et sous le col, l'anneau de lumière
+        B((-3, -.2, -2.9), (3, 1.5, -1.6), "u_chemise"); [B((q * 2, -.3, -2.2), (q * 3.25, 1.45, 1.9), "u_chemise") for q in (-1, 1)]
+        for q in (-1, 1):
+            with m.at(q * 1.6, .1, 2.6, rz=q * 30, rx=-12): B((-1.4, -1.1, -.25), (1.3, .8, .5), "u_chemise")
+        L((-3.05, 1.42, -2.95), (3.05, 1.62, -1.7)); [L((q * 1.95, 1.38, -1.8), (q * 3.3, 1.58, 1.7)) for q in (-1, 1)]
+        # redingote : devants ouverts, grands revers, col rabattu, taille pincée
+        for q in (-1, 1):
+            B((q * 2.5, -12, 2.2), (q * 4.75, -.1, 3.1), F); B((q * 4.35, -12, -2.7), (q * 4.82, .05, 2.9), F)
+            with m.at(q * 2.85, -3.5, 3.0, rz=q * -13): C((-1.15, -4.2, -.2), (1.2, 3.3, .52), R, .35, axis="z"); B((q * .75 - .1, -4, .5), (q * .75 + .1, 3, .62), F)
+            with m.at(q * 3.3, .35, -.2, rz=q * -9): B((-1.15, -.5, -2.7), (1.05, .85, 2.8), R)
+            B((q * 3.5 - 1.05, -9.2, 3), (q * 3.5 + 1.05, -8.5, 3.45), F); [B((q * 2.9 - .34, y - .34, 3), (q * 2.9 + .34, y + .34, 3.42), "u_ia_nacre") for y in (-8, -10.2)]
+        B((-3.4, -.25, -3.2), (3.4, 1.15, -2.35), R)
+        # dos : martingale, deux boutons, couture médiane où passe un fil de lumière
+        B((-4.6, -12, -2.95), (4.6, .05, -2.35), F); B((-3.6, -9.4, -3.3), (3.6, -8.3, -2.8), R); [B((q * 2.7 - .36, -9.2, -3.55), (q * 2.7 + .36, -8.5, -3.2), "u_ia_nacre") for q in (-1, 1)]; B((-.22, -8.2, -3.1), (.22, -.3, -2.85), R); L((-.09, -4.6, -3.16), (.09, -.5, -3.02)); B((-.3, -12.1, -3.08), (.3, -9.5, -2.85), "u_ia_pant")
+        # la fleur et la montre : ce que font les hommes
+        x, y, z = -3.35, -2.5, 3.66; [B((x + dx - .34, y + dy - .34, z - .1), (x + dx + .34, y + dy + .34, z + .16), "u_ia_nacre") for dx, dy in ((.5, 0), (-.5, 0), (0, .5), (0, -.5))]; B((x - .24, y - .24, z), (x + .24, y + .24, z + .3), K, glow=True); B((x - .1, y - 1.6, z - .15), (x + .1, y - .4, z + .02), "green")
+        for i_ in range(6): t = i_ / 5; B((.75 + 1.3 * t - .13, -7.45 - 1.1 * math.sin(t * 2.4) - .13, 2.95), (.75 + 1.3 * t + .13, -7.45 - 1.1 * math.sin(t * 2.4) + .13, 3.2), "laiton")
+        m.cyl(2.15, -8.3, 3.05, .62, .4, "laiton", axis="z", n=8); m.cyl(2.15, -8.3, 3.27, .4, .16, K, axis="z", n=8, glow=1)
     elif g in ("rarm", "larm"):
         with cote(m, g):
-            B((-3.35, -9.8, -2.35), (1.3, 2.2, 2.35), N); C((-3.9, -1.9, -2.9), (1.6, 2.9, 2.9), W, 1); C((-4.4, .5, -2.5), (.8, 3.4, 2.5), P, .8); L((-4.0, -2.1, -2.95), (1.65, -1.75, 2.95)); B((-3.7, -6, -2.6), (1.5, -2.6, 2.6), P); L((-3.85, -5.6, -.3), (-3.6, -2.8, .3)); C((-3.9, -10.1, -2.8), (1.7, -6.6, 2.8), W, .6); L((-3.95, -7.4, -2.85), (1.72, -7.05, 2.85)); B((-3, -9.8, 2.7), (.8, -7.8, 3.1), N); [L((-2.6 + i * 1.1, -9.3, 3), (-1.9 + i * 1.1, -8.3, 3.25)) for i in range(3)]
+            B((-3.35, -8.9, -2.35), (1.32, 2.3, 2.35), F); C((-3.6, .4, -2.55), (1.4, 2.75, 2.55), F, .6); B((-3.55, -8.9, -2.52), (1.46, -6.9, 2.52), R); [B((-3.75, -8.4 + i_ * .62, -1.5), (-3.45, -8 + i_ * .62, -1.1), "u_ia_nacre") for i_ in range(2)]
+            B((-3.42, -9.45, -2.4), (1.36, -8.7, 2.4), "u_chemise"); L((-3.3, -9.62, -2.3), (1.28, -9.42, 2.3)); B((-3.24, -10.5, -2.24), (1.22, -9.55, 2.24), "u_ia_gant"); [B((-2.6 + i_ * 1.15, -10.3, 2.2), (-2.35 + i_ * 1.15, -9.7, 2.42), R) for i_ in range(3)]
     elif g in ("rleg", "lleg"):
-        with cote(m, g):
-            B((-2.42, -9.6, -2.42), (2.34, -.05, 2.42), N); C((-3.1, -6.6, -2.95), (-1.9, .4, 2.9), W, .5); C((-3, -7.4, -3.2), (2.1, .4, -2.3), W, .5); C((-3, -5.2, 2.3), (.2, .4, 3.2), W, .5); L((-3.05, -6.9, -3.25), (2.1, -6.6, -2.4)); L((-3.0, -4.9, 2.4), (.2, -4.6, 3.3)); L((-3.25, -6.1, -.25), (-3.0, -.6, .25)); C((-1.7, -7.8, 2.1), (1.7, -5.8, 3), P, .4); L((-.3, -7.4, 2.95), (.3, -6.2, 3.15))
+        jambes(m, J, g)
+        with cote(m, g): B((-.14, -9.5, 2.36), (.1, -.2, 2.58), "u_ia_pant"); B((-3.12, -9.2, -.7), (-2.85, -8.2, -.1), "u_ia_nacre")
     elif g in ("rboot", "lboot"):
-        with cote(m, g): C((-2.85, -12.1, -2.85), (2.7, -8.2, 2.85), W, .6); B((-2.5, -12.1, 2.6), (2.4, -10.2, 4), W); L((-2.9, -8.6, -2.9), (2.75, -8.25, 2.9)); B((-3, -12.4, -3), (2.85, -11.8, 4.2), N); L((-2.0, -11.4, 3.95), (1.9, -11.05, 4.1)); B((-1.4, -10.4, 2.7), (1.3, -8.8, 3.3), P)
+        bottes(m, J, g)
+        with cote(m, g): B((-2.5, -10.15, -2.7), (2.4, -9.8, 2.75), "u_ia_revers")
 def tenue(m, J, g):
     if g == "head":
         if J.get("casquette"): casquette(m, J)
@@ -390,7 +411,7 @@ def mannequin():
     return cuire(m)
 if __name__ == "__main__":
     only = sys.argv[1].split(",") if len(sys.argv) > 1 else None; AT.reset(4096, 1024); decals(); os.makedirs("/tmp/kit", exist_ok=True); V = []; D = metiers()
-    etoffe("nacre", "#d9e0ea", "tissu", sh=(.86, .72, .58, .46)); etoffe("perle", "#a9b8c9", "tissu"); etoffe("encre", "#222c3e", "tissu", **SO); etoffe("acierc", "#8fa0b2", "cuir")
+    CL = dict(sh=(.88, .75, .62, .50)); etoffe("ia_drap", "#e9e4d8", "tissu", **CL); etoffe("ia_revers", "#cfc7b6", "tissu", **CL); etoffe("ia_gilet", "#2b3a60"); etoffe("ia_pant", "#2a303f"); etoffe("ia_cravate", "#1a2646", "cuir"); etoffe("ia_gant", "#f4f1ea", "cuir", **CL); etoffe("ia_soulier", "#1d1b20", "cuir"); etoffe("ia_nacre", "#f6f2ee", "cuir", **CL)
     man = mannequin(); grd, GN = grades(); cuire(grd); (None if only else grd.rbm())
     if not only: print("grades", len(GN), "groupes")
     for n, J in D.items():
@@ -399,7 +420,7 @@ if __name__ == "__main__":
         def grp(g, f, name=None): m.grp = len(m.groups); m.groups.append(dict(name=name or g, pivot=(0, 0, 0), axis="y", speed=0, bob=0)); f()
         for g in G8: grp(g, (lambda: ia(m, g)) if J is None else lambda: tenue(m, J, g))
         if J: J.setdefault("cz", 2.95 if J.get("gilet") else 2.86)
-        grp("body", (lambda: ceinture(m, J)) if J else lambda: m.box((-4.7, -10.6, -2.7), (4.7, -9.9, 2.7), "tint"))
+        grp("body", (lambda: ceinture(m, J)) if J else lambda: (m.box((2.3, -4.7, 3.3), (4, -4.2, 3.72), "tint"), m.box((2.6, -4.3, 3.3), (3.6, -3.6, 3.68), "tint")))   # l'IA : la pochette porte la couleur du service
         for g in ("rarm", "larm"): grp(g, (lambda: patte_liseré(m, J, g)) if J else lambda: None)
         cuire(m); nb = m.rbm(); m.accent = (.30, .22, .16) if J else (.25, .8, .95); print(n, nb, "faces", "atlas", AT.cur)
         w = dict(rarm=-22, larm=18, rleg=16, lleg=-16, rboot=16, lboot=-16)

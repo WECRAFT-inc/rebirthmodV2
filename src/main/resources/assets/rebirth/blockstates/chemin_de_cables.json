@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "rebirth:block/chemin_de_cables"
+    },
+    "axis=z": {
+      "model": "rebirth:block/chemin_de_cables",
+      "y": 90
+    }
+  }
+}

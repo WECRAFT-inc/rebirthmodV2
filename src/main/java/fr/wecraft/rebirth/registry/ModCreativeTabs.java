@@ -96,6 +96,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.FORCE_FIELD_GENERATOR.get());
                 out.accept(ModItems.WATER_PIPE.get());
                 ModItems.giants().forEach(g -> out.accept(g.get()));
+                ModItems.modules().forEach(g -> out.accept(g.get()));
                 out.accept(ModItems.EXOTITE_ORE.get());
                 out.accept(ModItems.EXOTITE.get());
                 out.accept(ModItems.AIRLOCK_PANEL.get());
@@ -191,6 +192,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.TRANSPARENT_SCREEN.get());
                 out.accept(ModItems.MERIDIAN_MODEL.get());
                 ModItems.COMPUTER_SETUPS.values().forEach(d -> out.accept(d.get()));
+                ModItems.modules().forEach(g -> out.accept(g.get())); ModItems.SALLES.forEach(g -> out.accept(g.get()));
                 out.accept(ModItems.BRIDGE_COMMAND_CHAIR.get());
                 out.accept(ModItems.BRIDGE_HOLOTABLE.get());
                 out.accept(ModItems.BRIDGE_NAVIGATION_WIDE.get()); out.accept(ModItems.BRIDGE_ENGINES_WIDE.get()); out.accept(ModItems.BRIDGE_SENSORS_WIDE.get());

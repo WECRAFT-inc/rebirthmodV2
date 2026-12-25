@@ -44,6 +44,11 @@ public abstract class GiantCoreBlockEntity extends net.minecraft.world.level.blo
 
     protected GiantCoreBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) { super(type, pos, state); }
 
+    /** Machines chargées, côté serveur comme côté client : les accessoires d'une salle y trouvent la leur. */
+    public static final java.util.Set<GiantCoreBlockEntity> CHARGEES = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    @Override public void onLoad() { super.onLoad(); CHARGEES.add(this); }
+    @Override public void setRemoved() { super.setRemoved(); CHARGEES.remove(this); }
+
     public abstract GiantSpec spec();
     public Direction facing() { return getBlockState().getValue(GiantCoreBlock.FACING); }
     public boolean running() { return running; }
