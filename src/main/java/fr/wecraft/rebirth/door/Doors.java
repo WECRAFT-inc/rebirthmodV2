@@ -115,6 +115,7 @@ public final class Doors {
 
     /** Droit d'ouvrir : sans ordinateur de bord, ou pour une porte qu'il ne connaît pas encore, tout le monde peut. */
     public static boolean canOpen(ServerPlayer p, String id) {
+        if (fr.wecraft.rebirth.atlas.Atlas.down()) return true;   // ordinateur éteint : portes en manuel
         MeridianService svc = MeridianService.get();
         MeridianLink link = svc == null ? null : svc.link();
         if (link == null || !link.online() || !link.acl().knows(id)) return true;
@@ -128,6 +129,7 @@ public final class Doors {
     /** Porte que n'importe qui peut ouvrir à la main : ni verrou, ni scellé, ni sas, ni lecteur, et publique pour l'ordinateur de bord. */
     public static boolean everyone(PressureDoorBlockEntity d) {
         if (d.isLocked() || d.isLockedDown() || !d.gate().isEmpty() || d.hasReaders()) return false;
+        if (fr.wecraft.rebirth.atlas.Atlas.down()) return true;
         MeridianService svc = MeridianService.get();
         MeridianLink link = svc == null ? null : svc.link();
         return link == null || !link.online() || !link.acl().knows(d.doorId()) || link.acl().isPublic(d.doorId());

@@ -116,6 +116,7 @@ public final class ShipAi {
     static int toggle(ServerPlayer p) {
         if (!is(p)) { p.displayClientMessage(Component.literal("Réservé à l'ordinateur de bord.").withStyle(ChatFormatting.GOLD), true); return 0; }
         if (LIVE.contains(p.getUUID())) stop(p.server, p.getUUID());
+        else if (fr.wecraft.rebirth.atlas.Atlas.frozen(p.getUUID())) return 0;
         else {
             Live l = new Live(); l.x = p.getX(); l.z = p.getZ();
             LIVES.put(p.getUUID(), l); LIVE.add(p.getUUID()); listeners(p.server);
@@ -130,6 +131,9 @@ public final class ShipAi {
         Live l = LIVES.remove(id);
         if (l != null) for (UUID u : l.seen) { ServerPlayer q = srv.getPlayerList().getPlayer(u); if (q != null) PacketDistributor.sendToPlayer(q, new Cast(id, "", false)); }
     }
+
+    /** Coupe sa diffusion (ordinateur éteint). */
+    public static void silence(ServerPlayer p) { if (LIVE.contains(p.getUUID())) stop(p.server, p.getUUID()); }
 
     private static boolean receives(MinecraftServer srv, ServerPlayer q) {
         return q.level().dimension() == Level.OVERWORLD || ShipMotion.aboard(srv, q.serverLevel(), q.position());

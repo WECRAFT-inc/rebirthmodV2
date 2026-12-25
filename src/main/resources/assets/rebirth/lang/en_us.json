@@ -553,6 +553,8 @@
   "item.rebirth.body_bag": "Body bag",
   "entity.rebirth.corpse": "Body",
   "block.rebirth.camera": "Security camera",
+  "item.rebirth.hull_module": "Hull Module",
+  "block.rebirth.atlas_core": "A.T.L.A.S. Core",
   "item.rebirth.repair_parts": "Spare Parts",
   "block.rebirth.waste_compactor": "Waste Compactor",
   "block.rebirth.biomass_tank": "Biomass Digester",

@@ -115,6 +115,7 @@ public class RebirthVoicePlugin implements VoicechatPlugin, PaVoice {
     private void cast(UUID who, byte[] data) {
         if (data == null || data.length == 0) return;
         Robot r = robots.computeIfAbsent(who, k -> { Robot n = new Robot(); n.dec = api.createDecoder(); n.enc = api.createEncoder(); return n; });
+        r.filter.fade = fr.wecraft.rebirth.atlas.Atlas.fading();
         byte[] out = r.enc.encode(r.filter.process(r.dec.decode(data)));
         fr.wecraft.rebirth.identity.ShipAi.voice(who, r.filter.level);
         for (UUID to : fr.wecraft.rebirth.identity.ShipAi.hearers()) {
@@ -132,6 +133,7 @@ public class RebirthVoicePlugin implements VoicechatPlugin, PaVoice {
         VoicechatConnection con = e.getSenderConnection();
         if (con == null) return;
         UUID who = con.getPlayer().getUuid();
+        if (fr.wecraft.rebirth.atlas.Atlas.frozen(who)) { e.cancel(); return; }   // ordinateur de bord éteint
         if (fr.wecraft.rebirth.identity.ShipAi.live(who)) {
             try { cast(who, e.getPacket().getOpusEncodedData()); } catch (Exception ex) { castChannels.keySet().removeIf(k -> k.startsWith(who + ">")); }
             e.cancel();   // sinon ses voisins l'entendraient deux fois

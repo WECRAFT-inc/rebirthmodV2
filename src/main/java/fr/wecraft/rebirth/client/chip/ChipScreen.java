@@ -722,7 +722,7 @@ public class ChipScreen extends GlassScreen {
 
     /* ============================================================ fil */
 
-    private static final String[] TABS = {"Pour vous", "Mes suivis", "Enregistrés", "Trouver quelqu'un", "Mon profil"};
+    private static final String[] TABS = {"Pour vous", "Mes suivis", "Enregistrés", "Rechercher", "Mon profil"};
     /** Profil ouvert dans le fil (nom affiché) ; vide : aucun. */
     private String who = "";
     private static int feedTab;
@@ -789,7 +789,7 @@ public class ChipScreen extends GlassScreen {
             posts.add(p);
         }
         if (posts.isEmpty()) {
-            empty(g, cx, y, cw + 12 + rw, h, ic[feedTab], feedTab == 1 ? "Vous ne suivez personne. « Trouver quelqu'un » montre qui suivre." : feedTab == 2 ? "Le signet sous une publication la range ici." : "Aucune publication pour l'instant.");
+            empty(g, cx, y, cw + 12 + rw, h, ic[feedTab], feedTab == 1 ? "Vous ne suivez personne. « Rechercher » montre qui suivre." : feedTab == 2 ? "Le signet sous une publication la range ici." : "Aucune publication pour l'instant.");
             ChipMusic.want("");
             return;
         }
@@ -939,8 +939,8 @@ public class ChipScreen extends GlassScreen {
         if (me) {
             boolean has = !ClientChip.face(n).isEmpty();
             int bw = Math.min(96, (w - s - 12 - 10) / 3);
-            btn(g, tx, by, bw, "Se prendre en photo", CY, () -> { shareTo = "profil"; go(App.PHOTO); });
-            btn(g, tx + bw + 5, by, bw, "Photo de la galerie", CY, () -> { shareTo = "profil"; go(App.GALLERY); });
+            btn(g, tx, by, bw, "Photo", CY, () -> { shareTo = "profil"; go(App.PHOTO); });
+            btn(g, tx + bw + 5, by, bw, "Galerie", CY, () -> { shareTo = "profil"; go(App.GALLERY); });
             if (has) btn(g, tx + 2 * (bw + 5), by, bw, "Retirer", MUTED, () -> ClientChip.send("face.clear"));
         } else followBtn(g, tx + 74, by, 74, n, follows(d, n));
         int top = y + s + 10, bh = h - s - 10;

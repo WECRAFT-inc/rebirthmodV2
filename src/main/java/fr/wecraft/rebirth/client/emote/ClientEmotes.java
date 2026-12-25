@@ -118,6 +118,13 @@ public final class ClientEmotes {
             m.head.xRot = 0;
             posed = true;
         }
+        if (Emotes.OFF.equals(st.stance)) {
+            set(m.rightLeg, 0, 0, 0); set(m.leftLeg, 0, 0, 0);
+            set(m.rightArm, -0.22f, 0, 0.06f); set(m.leftArm, -0.22f, 0, -0.06f);
+            m.body.xRot = 0; m.body.yRot = 0;
+            m.head.xRot = 0.85f; m.head.yRot = 0.12f; m.head.zRot = 0.10f;
+            posed = true;
+        }
         if (!Float.isNaN(st.saluteStart)) {
             float t = age - st.saluteStart;
             if (t > SALUTE_TICKS || t < 0) {

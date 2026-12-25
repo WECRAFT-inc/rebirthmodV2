@@ -249,6 +249,8 @@ public final class ModBlocks {
     public static final DeferredBlock<fr.wecraft.rebirth.climate.ClimateBlock> COOLER = BLOCKS.register("cooler", () -> new fr.wecraft.rebirth.climate.ClimateBlock(machine(), true));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> DISTRESS_BEACON = BLOCKS.register("distress_beacon",
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.nav.DistressBeacon.SPEC, () -> ModBlockEntities.DISTRESS_BEACON.get(), fr.wecraft.rebirth.nav.DistressBeacon::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> ATLAS_CORE = BLOCKS.register("atlas_core",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.atlas.AtlasCore.SPEC, () -> ModBlockEntities.ATLAS_CORE.get(), fr.wecraft.rebirth.atlas.AtlasCore::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> MERIDIAN_LOCKER = BLOCKS.register("meridian_locker",
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.parcel.RelayPoint.LOCKER, () -> ModBlockEntities.RELAY_POINT.get(), fr.wecraft.rebirth.parcel.RelayPoint::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> MERIDIAN_RELAY = BLOCKS.register("meridian_relay",

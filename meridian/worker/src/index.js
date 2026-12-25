@@ -287,7 +287,13 @@ export class Ship extends DurableObject {
       case "player.reset": { C.resetPerson(s, m.uuid, now); await this.changed({ access: true }); return { ok: true }; }
       case "job.set": { const r = C.applyJobSet(s, m, now); if (r.ok) await this.changed({ access: true }); return r; }
       case "player.register": { const p = C.registerPlayer(s, m, now); await this.changed({ access: true }); return { ok: true, person: p && { id: p.id, level: p.level, role: p.role } }; }
-      case "ack": this.outbox = this.outbox.filter(c => c.id !== m.id); if (m.ok === false) C.log(s, "SYSTÈME", `Le mod a refusé une commande : ${m.msg || "sans motif"}.`, "sys", now); this.saveSoon(); return { ok: true };
+      case "ack": {
+        const sent = this.outbox.find(c => c.id === m.id); this.outbox = this.outbox.filter(c => c.id !== m.id);
+        if (m.ok === false && sent && sent.cmd && sent.cmd.type === "fault" && sent.cmd.on && C.faultRefused(s, sent.cmd.id, m.msg)) await this.changed();
+        if (m.ok === false) C.log(s, "SYSTÈME", `Le mod a refusé une commande : ${m.msg || "sans motif"}.`, "sys", now); this.saveSoon(); return { ok: true };
+      }
+      case "fault.done": if (C.faultDone(s, m, now)) await this.changed(); return { ok: true };
+      case "atlas": C.applyAtlas(s, m); await this.changed({ access: true }); return { ok: true };
       case "door.check": { const d = s.doors[m.door], p = s.people[m.uuid]; const r = C.canOpenDoor(s, p, d); if (m.log !== false && d) C.log(s, p ? p.name : "Inconnu", `${r.ok ? "ouvre" : "se voit refuser"} ${d.name} (${r.why}).`, "badge", now); this.broadcast(); return { type: "door.decision", reqId: m.reqId, allow: r.ok, why: r.why }; }
       case "speakers": C.applySpeakers(s, m, now); await this.changed({ important: false }); return { ok: true };
       case "screens": {

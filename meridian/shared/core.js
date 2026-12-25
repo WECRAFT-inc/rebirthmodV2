@@ -238,8 +238,7 @@ export const defaultPerms = () => Object.fromEntries(Object.entries(ACTIONS).map
 export const FAULTS = [
   ["Énergie", [
     ["power.surge", "Surtension", "room", "Court-circuit sur une machine de la pièce : le plomb saute, pièces de rechange requises"],
-    ["reactor.heat", "Réacteur en surchauffe", "ship", "Purge du refroidissement, puissance réduite"],
-    ["power.backup", "Batteries de secours vides", "ship", "L’éclairage de secours tombe"],
+    ["reactor.heat", "Réacteur en surchauffe", "ship", "La température monte et la puissance baisse. Ouvrir au moins deux des quatre vannes de purge autour de la dalle (clic droit maintenu, elles se referment au bout de 50 s). Sans purge : rupture et incendie après six minutes"],
     ["power.breaker", "Plomb de pièce qui saute", "room", "Le plomb du compteur de la pièce saute sans surcharge : à réarmer"],
     ["power.deck", "Plomb de pont qui saute", "room", "Le plomb du pont de cette pièce saute : tout le pont passe en survie jusqu’au réarmement"],
     ["power.fire", "Incendie électrique", "room", "Un compteur prend feu dans la pièce : éteindre, puis réparer le compteur (trousse + pièces)"],
@@ -249,7 +248,7 @@ export const FAULTS = [
     ["hull.breach", "Brèche", "room", "Un bloc de paroi donnant sur le vide est arraché : décompression. Reboucher le trou, puis repressuriser"],
     ["hull.crack", "Fuite de coque", "room", "Trou visible dans une paroi, l’air fuit vers l’extérieur (aussi au hasard) ; colmatage à la trousse (1 lot de pièces)"],
     ["struct.beam", "Structure endommagée", "room", "Panneau extérieur à réparer en EVA ; des fissures apparaissent autour en attendant"],
-    ["airlock.open", "Sas mal verrouillé", "door", "Alarme automatique, risque de décompression"]]],
+    ["airlock.open", "Sas mal verrouillé", "door", "Le verrou lâche : la porte s’ouvre seule par à-coups, alarme et risque de décompression. La sceller en attendant, puis resserrer à la trousse (accroupi, 3 passes, 1 lot de pièces)"]]],
   ["Support vie", [
     ["o2.drop", "Chute d’oxygène", "room", "CO₂ qui monte, cuves à réparer"],
     ["vent.fail", "Ventilation en panne", "room", "Les bouches de la pièce restent fermées : l’air ne se renouvelle plus, le CO₂ monte. Bouche qui fume à réparer à la trousse (1 lot de pièces)"],
@@ -265,20 +264,18 @@ export const FAULTS = [
   ["Informatique", [
     ["perms.corrupt", "Permissions corrompues", "door", "Badges refusés sur cette porte"],
     ["alarm.false", "Fausse alarme", "room", "Alarme sans cause réelle"],
-    ["computer.reboot", "Redémarrage de l’ordinateur", "ship", "Consoles hors ligne, mode manuel"]]],
+    ["computer.reboot", "Ordinateur de bord hors de contrôle", "ship", "À jouer par l’ordinateur de bord. L’équipage peut l’éteindre en retirant les six modules de son noyau (bloc « Noyau A.T.L.A.S. ») : il lui reste alors 3 minutes, puis consoles muettes et portes en manuel pendant le redémarrage"]]],
   ["Communications", [
     ["comms.jam", "Brouillage réseau", "ship", "Appels hachés, coupés, un appel sur deux n’aboutit pas. Aussi provoqué par un boîtier d’intrusion (repéré au bout d’une minute)"],
     ["comms.down", "Panne réseau", "ship", "Plus aucun appel ni communication de puce possible"],
     ["comms.anomaly", "Anomalie réseau", "ship", "Les appels se mélangent : mauvais correspondant, conversations entendues par d’autres"],
     ["comms.shuttle", "Perte de liaison navette", "ship", "Plus d’appel avec les équipages hors du vaisseau (navettes, autres planètes)"]]],
   ["Anneaux", [
-    ["ring.hull", "Module de coque endommagé", "room", "Kit de réparation fabriqué à l’atelier"],
+    ["ring.hull", "Dommage à la coque", "room", "Paroi enfoncée sur trois blocs, forte fuite. Module de coque à fabriquer à l’atelier, posé à la trousse. Laissée neuf minutes, elle cède et devient une brèche"],
     ["ring.crack", "Fissure d’anneau", "room", "Panneau extérieur de l’anneau à réparer en EVA ; fissures en attendant"],
     ["ring.mount", "Fixation d’anneau endommagée", "room", "Panneau extérieur à réparer en EVA ; gravité instable autour"]]],
   ["Santé", [
-    ["bio.pathogen", "Pathogène à bord", "room", "Quarantaine"],
-    ["bio.food", "Intoxication alimentaire", "ship", "Cantine suspectée"],
-    ["bio.crops", "Contamination des serres", "room", "Récoltes perdues"]]]
+    ["bio.pathogen", "Virus à bord", "room", "La première personne présente ou qui entre dans la pièce contracte un virus, qui passe ensuite de l’un à l’autre. Isoler, analyser au laboratoire, soigner"]]]
 ];
 export const FAULT_INDEX = Object.fromEntries(FAULTS.flatMap(([cat, l]) => l.map(f => [f[0], { key: f[0], name: f[1], target: f[2], effect: f[3], cat }])));
 
@@ -563,6 +560,8 @@ export function log(state, who, text, kind = "info", now = Date.now()) {
 /* Ordinateur de bord incarné par un joueur : au-dessus du capitaine, mêmes droits que le poste admin. Il reste un membre
    d'équipage ordinaire dans le registre (contrairement à « admin », qui en est absent). */
 export const AI_GRADE = "ia_bord", AI_OUTFITS = ["ia_bord", "ia_holo"];
+/* Ordinateur de bord éteint (avarie jouée en jeu) : consoles muettes jusqu’au redémarrage. La marge couvre un mod qui se serait arrêté entre-temps. */
+export const atlasOff = (state, now = Date.now()) => !!state.atlas && state.atlas.phase === "off" && now < state.atlas.until + 60000;
 export const isAi = (p) => !!p && p.grade === AI_GRADE;
 /* Niveau affiché : « MAX » pour l'ordinateur de bord. */
 export const levelText = (p) => isAi(p) ? "MAX" : String(p ? p.level | 0 : 0);
@@ -570,6 +569,7 @@ export function levelOf(p) { return p ? (p.admin || isAi(p) ? 99 : (p.level | 0)
 
 export function can(state, actor, action, term) {
   if (!actor) return false;
+  if (atlasOff(state) && (isAi(actor) || !actor.admin)) return false;
   if (actor.admin) return true;
   if (state.computer.refuse) return false;
   const meta = ACTIONS[action];
@@ -1206,6 +1206,7 @@ const ERR = (error) => ({ ok: false, error, cmds: [] });
 export function apply(state, actor, a, ctx = {}) {
   const now = ctx.now || Date.now(), term = ctx.term || null;
   if (!actor) return ERR("Session inconnue.");
+  if (atlasOff(state, now) && (isAi(actor) || !actor.admin)) return ERR(`Ordinateur de bord éteint : redémarrage dans ${Math.max(1, Math.ceil((state.atlas.until - now) / 1000))} s.`);
   if (isAi(actor) && !actor.admin) actor = Object.assign({}, actor, { admin: true });
   if (!a || !a.type) return ERR("Action vide.");
   if (state.computer.refuse && !actor.admin) return ERR(state.computer.message || "A.T.L.A.S. : commande refusée.");
@@ -1866,6 +1867,26 @@ export function apply(state, actor, a, ctx = {}) {
   } catch (e) { return ERR(e.message); }
   ensureOfficerCodes(state);
   return { ok: true, cmds };
+}
+
+/* Avarie réglée en jeu (réparée, purgée…) : la plus récente encore active de ce type est close. key : une ou plusieurs clés séparées par « | ». */
+export function faultDone(state, m, now = Date.now()) {
+  const keys = String(m.key || "").split("|"), act = state.faults.filter(f => f.active && keys.includes(f.key));
+  const f = act.find(x => m.target && x.target && x.target.id === m.target) || (m.target ? null : act[0]);
+  if (!f) return false;
+  f.active = false; f.done = clean(m.how, 80); faultEffect(state, f, false);
+  log(state, "A.T.L.A.S.", `avarie « ${FAULT_INDEX[f.key]?.name} » : ${f.done || "réglée en jeu"}.`, "power", now);
+  return true;
+}
+/* Commande d’avarie refusée par le mod : elle n’a pas eu lieu. */
+export function faultRefused(state, id, why) {
+  const f = state.faults.find(x => x.id === id); if (!f || !f.active) return false;
+  f.active = false; f.refused = clean(why, 140); faultEffect(state, f, false); return true;
+}
+/* Ordinateur de bord hors de contrôle, compte à rebours, éteint ou rétabli : m = { phase, until, modules }. */
+export function applyAtlas(state, m) {
+  const phase = ["hostile", "countdown", "off"].includes(m.phase) ? m.phase : "ok";
+  state.atlas = phase === "ok" ? null : { phase, until: +m.until || 0, modules: Math.max(0, Math.min(6, m.modules | 0)) };
 }
 
 function faultEffect(state, f, on) {

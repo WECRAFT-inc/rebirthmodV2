@@ -39,7 +39,8 @@ public final class Outbreaks {
     private static int ticks;
 
     public static void onTick(ServerTickEvent.Post e) {
-        if (++ticks % 1200 != 0) return;
+        if (++ticks % 20 == 0 && (!HOT.isEmpty() || !WATCH.isEmpty())) hotTick(e.getServer());
+        if (ticks % 1200 != 0) return;
         MinecraftServer s = e.getServer();
         double rate = RebirthConfig.OUTBREAKS_PER_HOUR.get();
         List<ServerPlayer> crew = crew(s);
@@ -80,6 +81,47 @@ public final class Outbreaks {
             if (src.equals("air") && foul != null) victim = foul; else if (src.equals("cadavre")) victim = dead; else if (src.equals("promiscuite") && crowd.size() > 4) victim = crowd.get(r.nextInt(crowd.size()));
         }
         return Diseases.infect(victim, id, "foyer") ? Diseases.def(id).name + " : " + fr.wecraft.rebirth.identity.Identity.shipName(victim) + " vient de la contracter." : "Personne déjà malade ou immunisée, rien ne s'est déclaré.";
+    }
+
+    /* ---- « Virus à bord » (console) : une pièce contaminée, la première personne qui s'y trouve ou y entre l'attrape */
+    private record Hot(java.util.UUID room, String disease) {}
+    private static final List<Hot> HOT = new ArrayList<>();
+    /** Maladies ouvertes par la console : la console apprend quand plus personne n'est malade. */
+    private static final java.util.Set<String> WATCH = new java.util.HashSet<>();
+
+    /** Contamine une pièce d'un virus pris au hasard (on), ou guérit tout le monde de ces virus. Renvoie un refus, ou null. */
+    @javax.annotation.Nullable
+    public static String virus(MinecraftServer s, @javax.annotation.Nullable Compartment room, boolean on) {
+        if (!on) {
+            HOT.clear();
+            for (ServerPlayer p : s.getPlayerList().getPlayers()) if (Health.body(p).infections.keySet().removeAll(WATCH)) { Health.body(p).dirty = true; Health.sync(p); }
+            WATCH.clear();
+            return null;
+        }
+        if (room == null) return "Choisissez une pièce.";
+        List<String> l = new ArrayList<>();
+        for (Diseases.Def d : Diseases.all().values()) if (d.pathogen.equals("virus") && !d.bord.isEmpty() && !WATCH.contains(d.id)) l.add(d.id);
+        if (l.isEmpty()) for (Diseases.Def d : Diseases.all().values()) if (d.pathogen.equals("virus")) l.add(d.id);
+        if (l.isEmpty()) return "Aucun virus au catalogue.";
+        String id = l.get(s.overworld().random.nextInt(l.size()));
+        HOT.add(new Hot(room.id, id)); WATCH.add(id);
+        return null;
+    }
+
+    private static void hotTick(MinecraftServer s) {
+        HOT.removeIf(h -> {
+            for (ServerPlayer p : crew(s)) {
+                Compartment c = CompartmentManager.get(p.serverLevel()).at(p.blockPosition());
+                if (c != null && c.id.equals(h.room()) && Diseases.infect(p, h.disease(), "virus à bord")) return true;
+            }
+            return false;
+        });
+        if (WATCH.isEmpty()) return;
+        java.util.Set<String> live = new java.util.HashSet<>();
+        for (Hot h : HOT) live.add(h.disease());
+        for (ServerPlayer p : s.getPlayerList().getPlayers()) live.addAll(Health.body(p).infections.keySet());
+        if (s.getPlayerList().getPlayers().isEmpty()) return;
+        if (WATCH.removeIf(d -> !live.contains(d))) fr.wecraft.rebirth.damage.ConsoleFaults.done(s, "bio.pathogen", null, "plus personne n'est contaminé");
     }
 
     private static String pick(Map<String, Double> w, RandomSource r) {

@@ -72,6 +72,10 @@ public class WorkstationBlock extends BaseEntityBlock {
             sp.displayClientMessage(Component.literal("Poste hors tension.").withStyle(ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
         }
+        if (fr.wecraft.rebirth.atlas.Atlas.down() && !fr.wecraft.rebirth.identity.ShipAi.is(sp) && !sp.hasPermissions(2)) {
+            sp.displayClientMessage(Component.literal("[MERIDIAN] Ordinateur de bord éteint : redémarrage en cours.").withStyle(ChatFormatting.RED), true);
+            return InteractionResult.CONSUME;
+        }
         MeridianService svc = MeridianService.get();
         MeridianLink link = svc == null ? null : svc.link();
         if (link == null || !link.online()) {

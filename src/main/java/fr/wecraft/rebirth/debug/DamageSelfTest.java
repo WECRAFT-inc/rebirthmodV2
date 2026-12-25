@@ -35,7 +35,10 @@ final class DamageSelfTest {
                 case 140 -> { checkLeak(); exterior(); }
                 case 145 -> { scorch(); ventFault(); breachForVent(); }
                 case 200 -> checkVentLock();
-                case 210 -> { finish(); return true; }
+                case 205 -> build();
+                case 250 -> hull();
+                case 254 -> give();
+                case 285 -> { checkGive(); virus(); finish(); return true; }
                 default -> {}
             }
         } catch (Throwable t) {
@@ -99,6 +102,30 @@ final class DamageSelfTest {
         Damage.fault(level.getServer(), "vent.fail", null, false, room());
         if (Damage.ventStopped(level, room())) fail("ventilation non rétablie"); else report.append("ventilation=ok ");
         d.setDirty();
+    }
+
+    private BlockPos hull;
+
+    /** Module de coque enfoncé : grosse fuite, puis la paroi cède si personne ne la remplace. */
+    private void hull() {
+        Damage d = Damage.get(level.getServer());
+        if (room() == null) { fail("coque : pièce perdue"); return; }
+        String err = Damage.fault(level.getServer(), "ring.hull", null, true, room());
+        if (err != null || !d.any(Damage.Kind.HULL)) { fail("coque non enfoncée : " + err); return; }
+        for (var f : d.telemetry()) { var o = f.getAsJsonObject(); if ("hull".equals(o.get("kind").getAsString())) hull = new BlockPos(o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt()); }
+    }
+
+    private void give() { if (hull != null) Damage.get(level.getServer()).at(level, hull).area = 1; }
+
+    private void checkGive() {
+        if (hull == null) return;
+        if (Damage.get(level.getServer()).any(Damage.Kind.HULL) || !level.getBlockState(hull).isAir()) fail("la coque n'a pas cédé"); else report.append("coque=ok ");
+    }
+
+    private void virus() {
+        String a = fr.wecraft.rebirth.health.Outbreaks.virus(level.getServer(), null, true), b = room() == null ? null : fr.wecraft.rebirth.health.Outbreaks.virus(level.getServer(), room(), true);
+        fr.wecraft.rebirth.health.Outbreaks.virus(level.getServer(), null, false);
+        if (a == null || b != null) fail("virus : " + a + " / " + b); else report.append("virus=ok ");
     }
 
     private void scorch() {

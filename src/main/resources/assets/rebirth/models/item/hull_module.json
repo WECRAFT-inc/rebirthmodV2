@@ -1,0 +1,118 @@
+{
+ "loader": "neoforge:obj",
+ "model": "rebirth:models/block/kit/hull_module.obj",
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rebirth:block/kit_particle"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    212,
+    0
+   ],
+   "translation": [
+    -0.772,
+    -0.11,
+    0.0
+   ],
+   "scale": [
+    1.067,
+    1.067,
+    1.067
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    0.807,
+    0.807,
+    0.807
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.435,
+    0.435,
+    0.435
+   ]
+  },
+  "thirdperson_righthand": {
+   "translation": [
+    0,
+    2.8,
+    0.6
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "thirdperson_lefthand": {
+   "translation": [
+    0,
+    2.8,
+    0.6
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    6,
+    196,
+    0
+   ],
+   "translation": [
+    0.6,
+    3.4,
+    0
+   ],
+   "scale": [
+    0.348,
+    0.348,
+    0.348
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    6,
+    196,
+    0
+   ],
+   "translation": [
+    0.6,
+    3.4,
+    0
+   ],
+   "scale": [
+    0.348,
+    0.348,
+    0.348
+   ]
+  }
+ }
+}

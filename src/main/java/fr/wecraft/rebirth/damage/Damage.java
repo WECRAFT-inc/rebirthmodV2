@@ -51,6 +51,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *       usure, choc (explosion), incendie.</li>
  *   <li><b>Fissure de coque</b> : un bloc de paroi fissuré laisse fuir l'air vers l'espace (petit débit, sifflement,
  *       filet de gaz). Elle s'élargit lentement si on la laisse.</li>
+ *   <li><b>Module de coque enfoncé</b> : grosse fuite, paroi froissée ; il faut un module neuf. Laissé neuf minutes, il cède.</li>
  *   <li><b>Fuite de conduite</b> : un tuyau de gaz percé vide son réseau dans la pièce (ou dans le vide).</li>
  *   <li><b>Avaries extérieures</b> (anneau, moteur, structure) : un panneau de coque à ouvrir en EVA (clic droit à la
  *       trousse), puis à réparer. Anneau : gravité instable autour ; moteur : saut impossible ; structure : des fissures
@@ -62,13 +63,15 @@ public final class Damage extends SavedData {
 
     public enum Kind {
         SHORT("short", "Court-circuit"), BURNT("burnt", "Grillé (surcharge)"), WORN("worn", "Panne d'usure"), IMPACT("impact", "Endommagé par un choc"),
-        CRACK("crack", "Fuite de coque"), LEAK("leak", "Fuite de conduite"), FUEL("fuel", "Fuite de matière noire"),
+        CRACK("crack", "Fuite de coque"), HULL("hull", "Module de coque enfoncé"), LEAK("leak", "Fuite de conduite"), FUEL("fuel", "Fuite de matière noire"),
         RING("ring", "Fixation d'anneau endommagée"), ENGINE("engine", "Moteur endommagé"), STRUCT("struct", "Structure endommagée"),
         VENT("vent", "Ventilation en panne"), FOUL("foul", "Ventilation encrassée");
         public final String id, label;
         Kind(String id, String label) { this.id = id; this.label = label; }
         static Kind of(String s) { for (Kind k : values()) if (k.id.equals(s)) return k; return WORN; }
         public boolean exterior() { return this == RING || this == ENGINE || this == STRUCT; }
+        /** Paroi qui fuit, dessinée sur la face côté pièce. */
+        public boolean wall() { return this == CRACK || this == HULL; }
         public boolean machine() { return this == SHORT || this == BURNT || this == WORN || this == IMPACT; }
     }
 
@@ -88,7 +91,7 @@ public final class Damage extends SavedData {
         public long openedAt;
         long lastSpawn;
         Fault(String key) { this.key = key; }
-        public boolean needsParts() { return kind != Kind.WORN; }
+        public boolean needsParts() { return kind != Kind.WORN && kind != Kind.HULL; }
         public int parts() { return kind.exterior() ? 2 : 1; }
         public BlockPos pos() { String[] p = key.split("\\|"); return new BlockPos(Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])); }
         public String dim() { return key.split("\\|")[0]; }
@@ -141,9 +144,11 @@ public final class Damage extends SavedData {
         f.kind = kind; f.cause = cause; f.since = System.currentTimeMillis(); f.repair = 0; f.face = face; f.open = false;
         f.lastSpawn = level.getGameTime();
         if (kind == Kind.CRACK) f.area = 0.004 + level.random.nextDouble() * 0.01;
+        if (kind == Kind.HULL) f.area = HULL_START;
         BlockState st = level.getBlockState(pos);
         BlockEntity be = level.getBlockEntity(pos);
         f.label = switch (kind) {
+            case HULL -> "Module de coque";
             case CRACK -> "Paroi (" + st.getBlock().getName().getString() + ")";
             case RING -> "Panneau de fixation d'anneau";
             case FUEL -> "Cuve de matière noire";
@@ -152,15 +157,16 @@ public final class Damage extends SavedData {
             case VENT, FOUL -> "Bouche d'aération";
             default -> be instanceof PowerNode n ? n.powerLabel() : st.getBlock().getName().getString();
         };
-        BlockPos inside = kind == Kind.CRACK && face >= 0 ? pos.relative(Direction.from3DDataValue(face)) : pos;
+        BlockPos inside = kind.wall() && face >= 0 ? pos.relative(Direction.from3DDataValue(face)) : pos;
         try { f.room = fr.wecraft.rebirth.power.ShipPlace.of(level, inside).room(); } catch (RuntimeException ignored) {}
         if (kind.exterior()) f.room = "coque extérieure";
         faults.put(key, f);
         setDirty();
-        if (kind.exterior() || kind == Kind.CRACK) panelsDirty = true;
+        if (kind.exterior() || kind.wall()) panelsDirty = true;
         double x = pos.getX() + .5, y = pos.getY() + .8, z = pos.getZ() + .5;
         switch (kind) {
             case SHORT, RING, ENGINE, STRUCT -> level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 20, .3, .3, .3, .05);
+            case HULL -> { level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 1.2f, .6f); level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 1.2f, .4f); level.sendParticles(ParticleTypes.CRIT, x, y, z, 40, .8, .8, .8, .3); }
             case CRACK -> level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, .6f, .5f);
             case LEAK -> level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, .8f, 1.6f);
             default -> level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 20, .3, .3, .3, .05);
@@ -168,7 +174,7 @@ public final class Damage extends SavedData {
         if (kind == Kind.SHORT) level.playSound(null, pos, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.BLOCKS, .5f, 1.8f);
         if (kind.machine() && kind != Kind.SHORT) level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, .8f, .7f);
         event(level.getServer(), String.format(Locale.ROOT, "Avarie : %s · %s (%s, %d %d %d) — %s.", f.label, kind.label.toLowerCase(Locale.ROOT), f.room,
-                pos.getX(), pos.getY(), pos.getZ(), cause), kind == Kind.CRACK || kind == Kind.LEAK || kind == Kind.SHORT ? "crit" : "power");
+                pos.getX(), pos.getY(), pos.getZ(), cause), kind.wall() || kind == Kind.LEAK || kind == Kind.SHORT ? "crit" : "power");
         return f;
     }
 
@@ -176,8 +182,8 @@ public final class Damage extends SavedData {
         Fault f = faults.remove(key);
         if (f == null) return;
         setDirty();
-        if (f.kind.exterior() || f.kind == Kind.CRACK) panelsDirty = true;
-        if (f.kind == Kind.CRACK && cachedServer != null) {
+        if (f.kind.exterior() || f.kind.wall()) panelsDirty = true;
+        if (f.kind.wall() && cachedServer != null) {
             ServerLevel lv = level(cachedServer, f);
             if (lv != null) lv.destroyBlockProgress(breakerId(f), f.pos(), -1);
         }
@@ -195,6 +201,11 @@ public final class Damage extends SavedData {
             if (countParts(p) < need) return need > 1 ? "Il faut " + need + " lots de pièces de rechange." : "Il faut un lot de pièces de rechange.";
             takeParts(p, need);
         }
+        if (f.repair <= 0 && f.kind == Kind.HULL && !p.getAbilities().instabuild) {
+            int s = p.getInventory().findSlotMatchingItem(new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.HULL_MODULE.get()));
+            if (s < 0) return "Il faut un module de coque (à fabriquer à l'atelier).";
+            p.getInventory().getItem(s).shrink(1);
+        }
         f.repair = Math.min(1, f.repair + (f.kind == Kind.WORN ? 0.34 : f.kind.exterior() ? 0.125 : 0.2));
         level.sendParticles(f.kind == Kind.CRACK ? ParticleTypes.WAX_ON : ParticleTypes.CRIT, pos.getX() + .5, pos.getY() + .7, pos.getZ() + .5, 6, .25, .2, .25, .1);
         level.playSound(null, pos, f.kind == Kind.CRACK ? SoundEvents.HONEY_BLOCK_PLACE : SoundEvents.ANVIL_USE, SoundSource.BLOCKS, .35f, f.kind == Kind.CRACK ? .8f : 1.6f);
@@ -203,6 +214,8 @@ public final class Damage extends SavedData {
             if (f.kind.exterior()) { f.open = false; f.openedAt = level.getGameTime(); panelsDirty = true; }
             clear(f.key);
             done[0] = true;
+            String con = consoleKey(f.kind);
+            if (con != null) ConsoleFaults.done(level.getServer(), con, null, "réparé par " + fr.wecraft.rebirth.identity.Identity.shipName(p));
             level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, .7f, .9f);
             event(level.getServer(), f.label + " (" + f.room + ") " + (f.kind == Kind.CRACK ? "colmaté" : "réparé") + " par " + p.getGameProfile().getName() + ".", "power");
             return f.label + (f.kind == Kind.CRACK ? " colmatée." : " réparé.");
@@ -429,7 +442,7 @@ public final class Damage extends SavedData {
                 case BURNT -> lv.sendParticles(ParticleTypes.SMOKE, x, y, z, 3, .2, .1, .2, .01);
                 case IMPACT -> { lv.sendParticles(ParticleTypes.SMOKE, x, y, z, 2, .25, .1, .25, .01); if (rnd.nextInt(4) == 0) lv.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 3, .3, .2, .3, .2); }
                 case WORN -> { if (rnd.nextInt(3) == 0) lv.sendParticles(ParticleTypes.SMOKE, x, y, z, 1, .15, .05, .15, .005); }
-                case CRACK -> crackTick(lv, d, f, pos, rnd);
+                case CRACK, HULL -> crackTick(lv, d, f, pos, rnd);
                 case LEAK -> leakTick(lv, f, pos, rnd);
                 case RING, ENGINE, STRUCT -> panelTick(lv, d, f, pos, rnd);
                 case VENT, FOUL -> ventTick(lv, f, pos, rnd);
@@ -489,9 +502,14 @@ public final class Damage extends SavedData {
     private static void crackTick(ServerLevel lv, Damage d, Fault f, BlockPos pos, RandomSource rnd) {
         Direction in = f.dir();
         if (in == null) return;
-        if (lv.getGameTime() % 200 < 20) lv.destroyBlockProgress(breakerId(f), pos, Math.min(9, 5 + (int) (f.area / 0.012)));
-        // s'élargit lentement (+10 % toutes les 10 minutes, jusqu'à 0,05 m²)
-        f.area = Math.min(0.05, f.area * Math.pow(1.1, 1.0 / 600));
+        if (lv.getGameTime() % 200 < 20) lv.destroyBlockProgress(breakerId(f), pos, f.kind == Kind.HULL ? 9 : Math.min(9, 5 + (int) (f.area / 0.012)));
+        // s'élargit lentement (+10 % toutes les 10 minutes, jusqu'à 0,05 m²) ; un module enfoncé quadruple en 9 minutes, puis cède
+        if (f.kind == Kind.HULL) {
+            if (f.repair <= 0) f.area *= Math.pow(4, 1.0 / 540);
+            if (rnd.nextInt(6) == 0) lv.playSound(null, pos, SoundEvents.WARDEN_DIG, SoundSource.BLOCKS, .8f, .5f);
+            if (rnd.nextInt(3) == 0) lv.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + .5 + in.getStepX() * .7, pos.getY() + .5 + in.getStepY() * .7, pos.getZ() + .5 + in.getStepZ() * .7, 4, .6, .6, .6, .1);
+            if (f.area >= HULL_START * 4) { hullGives(lv, d, f, pos, in); return; }
+        } else f.area = Math.min(0.05, f.area * Math.pow(1.1, 1.0 / 600));
         CompartmentManager cm = CompartmentManager.get(lv);
         Compartment c = cm.at(pos.relative(in));
         double p = 0;
@@ -519,6 +537,54 @@ public final class Damage extends SavedData {
             for (int i = 0; i < n; i++) lv.sendParticles(ParticleTypes.CLOUD, ext.x, ext.y, ext.z, 0, jet.x + (rnd.nextDouble() - .5) * .05, jet.y + (rnd.nextDouble() - .5) * .05, jet.z + (rnd.nextDouble() - .5) * .05, 1);
             if (rnd.nextInt(2) == 0) lv.playSound(null, pos.relative(in), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.12f + (float) Math.min(.3, p / 400), 1.7f + rnd.nextFloat() * .2f);
         }
+    }
+
+    private static final double HULL_START = 0.02;
+
+    /** Avarie de la console à laquelle répond cette panne (plusieurs clés possibles, séparées par « | »). */
+    @Nullable
+    private static String consoleKey(Kind k) {
+        return switch (k) {
+            case CRACK -> "hull.crack"; case HULL -> "ring.hull"; case LEAK -> "pipe.leak"; case STRUCT -> "struct.beam|ring.crack"; case RING -> "ring.mount"; case ENGINE -> "engine.damage";
+            case VENT -> "vent.fail"; case FOUL -> "vent.foul"; case FUEL -> "fuel.leak"; case SHORT -> "machine.short|power.surge"; case WORN -> "machine.fail"; default -> null;
+        };
+    }
+
+    /** Module de coque : enfonce un pan de paroi de la pièce. */
+    public boolean hull(ServerLevel lv, Compartment c, String cause) {
+        Object[] s = null;
+        // de préférence au milieu d'un pan plein : la déformation couvre trois blocs sur trois
+        for (int t = 0; t < 14; t++) {
+            Object[] k = crackSpot(lv, c, lv.random);
+            if (k == null) break;
+            if (broken(lv, (BlockPos) k[0])) continue;
+            if (s == null) s = k;
+            Direction in = (Direction) k[1]; int n = 0;
+            if (in.getAxis().isVertical()) continue;
+            for (int u = -1; u < 2; u++) for (int v = -1; v < 2; v++) { BlockPos q = ((BlockPos) k[0]).relative(in.getClockWise(), u).above(v); if (!lv.getBlockState(q).getCollisionShape(lv, q).isEmpty() && lv.getBlockState(q.relative(in)).getCollisionShape(lv, q.relative(in)).isEmpty()) n++; }
+            if (n == 9) { s = k; break; }
+        }
+        if (s == null) return false;
+        inflict(lv, (BlockPos) s[0], Kind.HULL, cause, ((Direction) s[1]).get3DDataValue());
+        return true;
+    }
+
+    /** Laissé trop longtemps, le module cède : trou en croix, sur toute l'épaisseur. */
+    private static void hullGives(ServerLevel lv, Damage d, Fault f, BlockPos pos, Direction in) {
+        d.clear(f.key);
+        Direction out = in.getOpposite();
+        List<BlockPos> hit = new ArrayList<>(List.of(pos));
+        for (Direction k : Direction.values()) if (k.getAxis() != in.getAxis()) hit.add(pos.relative(k));
+        for (BlockPos p : hit) for (int t = 0; t < 5; t++) {
+            BlockPos q = p.relative(out, t);
+            if (lv.getBlockState(q).getCollisionShape(lv, q).isEmpty() || lv.getBlockEntity(q) != null) break;
+            lv.levelEvent(2001, q, net.minecraft.world.level.block.Block.getId(lv.getBlockState(q)));
+            lv.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        }
+        lv.playSound(null, pos, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 3f, 1.1f);
+        lv.sendParticles(ParticleTypes.EXPLOSION, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, 5, .8, .8, .8, 0);
+        event(lv.getServer(), String.format(Locale.ROOT, "Le module de coque a cédé (%s, %d %d %d) : brèche. Reboucher le trou.", f.room, pos.getX(), pos.getY(), pos.getZ()), "crit");
+        ConsoleFaults.done(lv.getServer(), "ring.hull", null, "le module a cédé : brèche à reboucher");
     }
 
     /** Conduite percée : son réseau se vide dans la pièce autour (ou dans le vide). */
@@ -607,7 +673,7 @@ public final class Damage extends SavedData {
         }
     }
 
-    static void event(MinecraftServer server, String text, String kind) {
+    public static void event(MinecraftServer server, String text, String kind) {
         var svc = fr.wecraft.rebirth.meridian.MeridianService.get();
         if (svc != null && svc.link() != null) svc.link().event("A.T.L.A.S.", text, kind);
     }
@@ -620,6 +686,7 @@ public final class Damage extends SavedData {
     public static String fault(MinecraftServer server, String key, @Nullable JsonObject target, boolean on, @Nullable Compartment room) {
         Kind kind = switch (key) {
             case "hull.crack" -> Kind.CRACK;
+            case "ring.hull" -> Kind.HULL;
             case "pipe.leak" -> Kind.LEAK;
             case "ring.crack", "struct.beam" -> Kind.STRUCT;
             case "ring.mount" -> Kind.RING;
@@ -640,13 +707,14 @@ public final class Damage extends SavedData {
         if (room != null) for (ServerLevel l : server.getAllLevels()) if (CompartmentManager.get(l).all().contains(room)) { lv = l; break; }
         boolean ok = switch (kind) {
             case CRACK -> room != null && d.crack(lv, room, "avarie déclenchée");
+            case HULL -> room != null && d.hull(lv, room, "choc extérieur");
             case LEAK -> room != null && d.leak(lv, room, "avarie déclenchée");
             case VENT, FOUL -> room != null && d.vent(lv, room, kind, "avarie déclenchée");
             default -> d.exterior(lv, room == null ? null : centerOf(room), kind, "avarie déclenchée");
         };
         if (ok) return null;
         return switch (kind) {
-            case CRACK -> room == null ? "Choisissez une pièce." : "Aucune paroi de cette pièce ne donne sur l'espace.";
+            case CRACK, HULL -> room == null ? "Choisissez une pièce." : "Aucune paroi de cette pièce ne donne sur l'espace.";
             case VENT, FOUL -> room == null ? "Choisissez une pièce." : "Aucune bouche d'aération en état dans cette pièce.";
             case LEAK -> room == null ? "Choisissez une pièce." : "Aucun tuyau de gaz ne longe cette pièce.";
             default -> "Coque extérieure introuvable autour de ce point.";
@@ -668,8 +736,9 @@ public final class Damage extends SavedData {
             j.addProperty("repair", Math.round(f.repair * 100));
             j.addProperty("parts", f.needsParts() ? f.parts() : 0);
             j.addProperty("ext", f.kind.exterior());
+            if (f.kind == Kind.HULL) j.addProperty("need", "1 module de coque");
             if (f.kind.exterior()) j.addProperty("open", f.open);
-            if (f.kind == Kind.CRACK) j.addProperty("area", Math.round(f.area * 10000) / 10000.0);
+            if (f.kind.wall()) j.addProperty("area", Math.round(f.area * 10000) / 10000.0);
             j.addProperty("x", p.getX()); j.addProperty("y", p.getY()); j.addProperty("z", p.getZ());
             a.add(j);
         }
@@ -679,7 +748,7 @@ public final class Damage extends SavedData {
     /** Panneaux extérieurs : pour l'affichage côté client. */
     List<Fault> panels(String dim) {
         List<Fault> out = new ArrayList<>();
-        for (Fault f : faults.values()) if ((f.kind.exterior() || f.kind == Kind.CRACK) && f.dim().equals(dim)) out.add(f);
+        for (Fault f : faults.values()) if ((f.kind.exterior() || f.kind.wall()) && f.dim().equals(dim)) out.add(f);
         return out;
     }
 

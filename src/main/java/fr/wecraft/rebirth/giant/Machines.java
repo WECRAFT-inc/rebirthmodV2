@@ -18,6 +18,7 @@ import fr.wecraft.rebirth.gasnet.GasHolder;
 import fr.wecraft.rebirth.gasnet.Holders;
 import fr.wecraft.rebirth.power.PowerGrid;
 import fr.wecraft.rebirth.registry.ModBlockEntities;
+import fr.wecraft.rebirth.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -69,6 +70,144 @@ public final class Machines {
         double spool; // 0..1
         /** Consigne de puissance (0..1,2). */
         double throttle = 1.0;
+
+        /* ---- surchauffe : la boucle de refroidissement a lâché, il faut purger par les quatre vannes de la dalle */
+        /** Vannes de purge, repère de la machine en pixels : x, z, et l'angle de leur face. */
+        public static final int[][] VALVES = {{-29, -3, 0}, {49, -48, 90}, {0, -97, 180}, {-49, -48, -90}};
+        public static final String[] VALVE_NAMES = {"Avant", "Droite", "Arrière", "Gauche"};
+        private static final int VALVE_TICKS = 40, VALVE_OPEN = 1000;
+        boolean hot;
+        /** Température au-dessus de la normale : 0 → 1 (rupture). */
+        double heat;
+        /** Ticks d'ouverture restants de chaque vanne. */
+        final int[] valve = new int[4];
+        /** Manœuvre en cours, par joueur : vanne, premier et dernier clic. */
+        private final java.util.Map<java.util.UUID, int[]> hands = new java.util.HashMap<>();
+        /** Client : volant de chaque vanne, 0 fermée, 1 ouverte. */
+        public final float[] wheel = new float[4], wheelO = new float[4];
+        private int openMask; public float clientHeat;
+        public boolean hot() { return hot; }
+        public double heat() { return heat; }
+
+        /** Depuis la console : le refroidissement lâche (on) ou revient. */
+        @Nullable
+        public static String overheat(net.minecraft.server.MinecraftServer s, boolean on) {
+            Fusion f = null;
+            for (Fusion x : LOADED) if (!x.isRemoved() && (f == null || x.spool > f.spool)) f = x;
+            if (!on) { for (Fusion x : LOADED) if (x.hot) x.cooled(); return null; }
+            if (f == null) return "Aucun réacteur à fusion posé (ou chargé) à bord.";
+            f.hot = true; f.heat = Math.max(f.heat, 0.3); java.util.Arrays.fill(f.valve, 0); f.sync();
+            f.level.playSound(null, f.at(0, 2, -3), net.minecraft.sounds.SoundEvents.WARDEN_SONIC_CHARGE, net.minecraft.sounds.SoundSource.BLOCKS, 3f, 0.5f);
+            Damage.event(s, "Réacteur en surchauffe : refroidissement perdu. Ouvrir les vannes de purge autour de la dalle.", "crit");
+            return null;
+        }
+        /** Auto-test : la chaleur monte sans purge, une vanne ne suffit pas, quatre l'éteignent ; laissé seul, il se rompt. */
+        public static String heatTest(ServerLevel l, BlockPos p) {
+            var b = fr.wecraft.rebirth.registry.ModBlocks.FUSION_REACTOR.get();
+            l.setBlock(p, b.defaultBlockState(), 2);
+            if (!(l.getBlockEntity(p) instanceof Fusion f)) return "pas de réacteur";
+            f.hot = true; f.heat = .3;
+            for (int i = 0; i < 40; i++) { f.ticks = i * 20; f.heatTick(l); }
+            double h = f.heat;
+            if (!f.hot || h <= .3) return "ne chauffe pas " + h;
+            for (int i = 0; i < 4000 && f.hot; i++) { f.ticks = i; for (int k = 0; k < 4; k++) f.valve[k] = 50; f.heatTick(l); }
+            if (f.hot || f.heat != 0) return "ne refroidit pas " + f.heat;
+            f.hot = true; f.heat = .995;
+            for (int i = 0; i < 10 && f.hot; i++) { f.ticks = i * 20; f.heatTick(l); }
+            boolean broke = Damage.get(l.getServer()).broken(l, p);
+            Damage.get(l.getServer()).forget(l, p); l.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            return f.hot || !broke ? "pas de rupture" : null;
+        }
+        private void sync() { setChanged(); if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2); }
+        private void cooled() { hot = false; heat = 0; java.util.Arrays.fill(valve, 0); sync(); hud(true); }
+        private int open() { int n = 0; for (int v : valve) if (v > 0) n++; return n; }
+
+        /** Point du monde, en pixels dans le repère de la machine. */
+        private net.minecraft.world.phys.Vec3 px(double x, double y, double z) {
+            var f = facing(); var r = f.getCounterClockWise();
+            return net.minecraft.world.phys.Vec3.atBottomCenterOf(worldPosition).add((r.getStepX() * x + f.getStepX() * z) / 16, y / 16, (r.getStepZ() * x + f.getStepZ() * z) / 16);
+        }
+
+        private void heatTick(ServerLevel l) {
+            for (int i = 0; i < 4; i++) if (valve[i] > 0) {
+                valve[i]--;
+                var o = px(VALVES[i][0], 33, VALVES[i][1]); double a = Math.toRadians(VALVES[i][2]);
+                var f = facing(); var r = f.getCounterClockWise(); double lx = Math.sin(a), lz = Math.cos(a), wx = r.getStepX() * lx + f.getStepX() * lz, wz = r.getStepZ() * lx + f.getStepZ() * lz;
+                for (int k = 0; k < 2; k++) l.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, o.x + wx * .5, o.y, o.z + wz * .5, 0, wx * .3 + (l.random.nextDouble() - .5) * .08, .34, wz * .3 + (l.random.nextDouble() - .5) * .08, 1);
+                if (ticks % 8 == 0) l.playSound(null, o.x, o.y, o.z, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS, .7f, .5f + l.random.nextFloat() * .15f);
+                if (valve[i] == 0) { l.playSound(null, o.x, o.y, o.z, net.minecraft.sounds.SoundEvents.IRON_TRAPDOOR_CLOSE, net.minecraft.sounds.SoundSource.BLOCKS, 1.2f, .5f); sync(); }
+            }
+            hands.values().removeIf(h -> ticks - h[2] > 9);
+            if (ticks % 20 == 0) {
+                double unit = 0.7 / RebirthConfig.REACTOR_MELTDOWN.get(); int n = open();
+                heat += unit * (n == 0 ? 1 : n == 1 ? .3 : n == 2 ? -1.2 : n == 3 ? -2.6 : -4);
+                Thermal.addJoules(l, worldPosition, heat * 60_000);
+                setChanged();
+                if (heat > .75) l.sendParticles(net.minecraft.core.particles.ParticleTypes.LAVA, at(0, 3, -3).getX() + .5, at(0, 3, -3).getY(), at(0, 3, -3).getZ() + .5, 6, 1.8, .4, 1.8, 0);
+                if (ticks % (heat > .75 ? 20 : 60) == 0) l.playSound(null, at(0, 2, 0), ModSounds.GATE_ALARM.get(), net.minecraft.sounds.SoundSource.BLOCKS, 1.4f, heat > .75 ? 1.2f : .9f);
+            }
+            if (heat <= 0) {
+                cooled(); Damage.event(l.getServer(), "Réacteur refroidi : température normale, vannes refermées.", "power");
+                fr.wecraft.rebirth.damage.ConsoleFaults.done(l.getServer(), "reactor.heat", null, "purgé");
+                l.playSound(null, at(0, 2, 0), net.minecraft.sounds.SoundEvents.BEACON_POWER_SELECT, net.minecraft.sounds.SoundSource.BLOCKS, 1.6f, .8f);
+            } else if (heat >= 1) meltdown(l);
+            else if (ticks % 10 == 0) { hud(false); if (ticks % 40 == 0) sync(); }
+        }
+
+        /** Personne n'a purgé : arrêt d'urgence, plasma relâché, feux autour, réacteur à réparer. */
+        private void meltdown(ServerLevel l) {
+            var c = px(0, 38, -48);
+            cooled(); spool = 0; intensity = 0; running = false;
+            l.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 3, 1.5, .6, 1.5, 0); l.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, c.x, c.y, c.z, 160, 2.2, .8, 2.2, .18);
+            l.playSound(null, c.x, c.y, c.z, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(), net.minecraft.sounds.SoundSource.BLOCKS, 4f, .6f);
+            for (net.minecraft.server.level.ServerPlayer p : l.players()) if (p.position().distanceToSqr(c) < 64) { p.igniteForSeconds(4); p.hurt(l.damageSources().onFire(), 5); }
+            Damage.get(l.getServer()).inflict(l, worldPosition, Damage.Kind.BURNT, "surchauffe, rupture du confinement");
+            Compartment room = null;
+            for (int[] v : VALVES) { var q = px(v[0] * 1.4, 20, v[1] == -48 ? -48 : v[1] * 1.25 + 8); if (room == null) room = fr.wecraft.rebirth.atmosphere.CompartmentManager.get(l).at(BlockPos.containing(q)); }
+            if (room != null) fr.wecraft.rebirth.fire.ShipFires.ignite(l, room, 5);
+            Damage.event(l.getServer(), "Rupture au réacteur : arrêt d'urgence, incendie. Le réparer à la trousse avant de le relancer.", "crit");
+            fr.wecraft.rebirth.damage.ConsoleFaults.done(l.getServer(), "reactor.heat", null, "rupture : réacteur grillé, à réparer");
+        }
+
+        /** Tableau affiché aux joueurs proches : température et vannes. */
+        private void hud(boolean end) {
+            if (!(level instanceof ServerLevel l)) return;
+            com.google.gson.JsonObject o = new com.google.gson.JsonObject(); com.google.gson.JsonArray a = new com.google.gson.JsonArray();
+            for (int v : valve) a.add(v);
+            o.addProperty("on", !end); o.addProperty("heat", Math.round(heat * 1000) / 1000.0); o.add("v", a); o.addProperty("full", VALVE_OPEN);
+            var c = px(0, 20, -48);
+            for (net.minecraft.server.level.ServerPlayer p : l.players()) {
+                if (p.position().distanceToSqr(c) > 26 * 26) continue;
+                int[] h = hands.get(p.getUUID());
+                o.addProperty("hand", h == null || h[3] == 1 ? -1 : h[0]); o.addProperty("k", h == null ? 0 : Math.min(1, (h[2] - h[1]) / (double) VALVE_TICKS));
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new fr.wecraft.rebirth.chip.ChipPayloads.App("reactor", o.toString()));
+            }
+        }
+
+        /** Surchauffe : clic droit maintenu près d'une vanne pour l'ouvrir ; ailleurs, l'état de la machine. */
+        @Override
+        public InteractionResult use(Player player) {
+            if (!hot || level == null || level.isClientSide || !(player instanceof net.minecraft.server.level.ServerPlayer p)) return super.use(player);
+            var hit = p.pick(6, 1, false).getLocation(); int best = -1; double bd = 1.9 * 1.9;
+            for (int i = 0; i < 4; i++) { double d = px(VALVES[i][0], 0, VALVES[i][1]).multiply(1, 0, 1).distanceToSqr(hit.multiply(1, 0, 1)); if (d < bd) { bd = d; best = i; } }
+            if (best < 0) { p.displayClientMessage(Component.literal("Surchauffe : ouvrez les vannes rouges autour de la dalle, clic droit maintenu.").withStyle(ChatFormatting.GOLD), true); return InteractionResult.CONSUME; }
+            if (valve[best] > VALVE_OPEN - 60) return InteractionResult.CONSUME;
+            int[] h = hands.get(p.getUUID());
+            if (h == null || h[0] != best || ticks - h[2] > 9) h = new int[]{best, ticks, ticks, 0};
+            h[2] = ticks; hands.put(p.getUUID(), h);
+            if (h[3] == 1) return InteractionResult.CONSUME;
+            int held = ticks - h[1]; var o = px(VALVES[best][0], 15, VALVES[best][1]);
+            if (held % 8 == 0) level.playSound(null, o.x, o.y, o.z, net.minecraft.sounds.SoundEvents.CHAIN_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1f, .6f + held * .012f);
+            if (held >= VALVE_TICKS) { h[3] = 1; valve[best] = VALVE_OPEN; sync(); level.playSound(null, o.x, o.y, o.z, net.minecraft.sounds.SoundEvents.IRON_TRAPDOOR_OPEN, net.minecraft.sounds.SoundSource.BLOCKS, 1.2f, .6f); }
+            hud(false);
+            return InteractionResult.CONSUME;
+        }
+
+        @Override protected void saveClient(CompoundTag t) { int m = 0; for (int i = 0; i < 4; i++) if (valve[i] > 0) m |= 1 << i; t.putBoolean("hot", hot); t.putByte("vm", (byte) m); t.putFloat("heat", (float) heat); }
+        @Override protected void loadClient(CompoundTag t) { hot = t.getBoolean("hot"); if (t.contains("vm")) openMask = t.getByte("vm"); clientHeat = t.getFloat("heat"); }
+        /** Captures : surchauffe et vannes imposées. */
+        public void demoHeat(int mask) { hot = true; clientHeat = .7f; openMask = mask; for (int i = 0; i < 4; i++) wheel[i] = wheelO[i] = mask >> i & 1; }
+        @Override protected void clientTick() { super.clientTick(); for (int i = 0; i < 4; i++) { wheelO[i] = wheel[i]; wheel[i] += ((openMask >> i & 1) - wheel[i]) * .12f; } }
         public double throttle() { return throttle; }
         public void setThrottle(double t) { throttle = Math.max(0, Math.min(1.2, t)); setChanged(); }
         public double spool() { return spool; }
@@ -82,6 +221,7 @@ public final class Machines {
         boolean fuel() { return level != null && level.getServer() != null && ShipStores.get(level.getServer()).h2 > 0.5; }
         @Override protected void serverTick(ServerLevel level) {
             if (h2.gas().get(Substance.H2) > 0) { ShipStores.get(level.getServer()).put(Substance.H2, h2.gas().get(Substance.H2)); h2.gas().clear(); }
+            if (hot) heatTick(level);
             boolean on = fuel() && throttle > 0.01 && !Damage.get(level.getServer()).broken(level, worldPosition);
             spool = Math.max(0, Math.min(1, spool + (on ? 1.0 / 400 : -1.0 / 200)));
             if (ticks % 20 == 0) {
@@ -91,7 +231,7 @@ public final class Machines {
                     Damage.get(level.getServer()).inflict(level, worldPosition, Damage.Kind.BURNT, "perte de confinement en surrégime");
             }
         }
-        @Override public double powerOffer() { return fuel() ? rated() * spool * throttle : 0; }
+        @Override public double powerOffer() { return fuel() ? rated() * spool * throttle * (hot ? 1 - heat * .6 : 1) : 0; }
         @Override public void powerResult(double fr, double producedW, double b) {
             double mol = producedW * 0.5 * molPerJ();
             if (level != null && level.getServer() != null) ShipStores.get(level.getServer()).take(Substance.H2, mol);
@@ -102,12 +242,13 @@ public final class Machines {
         @Override public String runSound() { return "giant.fusion"; }
         @Override protected void info(List<Component> l) {
             l.add(Component.literal(f("Consigne %.0f %% · régime %.0f %% · production %s / %s", throttle * 100, spool * 100, w(intensity * rated()), w(rated() * throttle))));
+            if (hot) l.add(Component.literal(f("SURCHAUFFE %.0f %% : ouvrir les vannes de purge", heat * 100)).withStyle(ChatFormatting.RED));
             double st = level != null && level.getServer() != null ? ShipStores.get(level.getServer()).h2 : 0;
             l.add(Component.literal(f("Deutérium (réserve d'H₂) : %.0f mol", st)).withStyle(st < 100 ? ChatFormatting.RED : ChatFormatting.GRAY));
             l.add(Component.literal("Consigne : tableau électrique, console ou /rebirth reacteur <0-120>.").withStyle(ChatFormatting.DARK_GRAY));
         }
-        @Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); saveBuf(t, "h2", h2); t.putDouble("spool", spool); t.putDouble("throttle", throttle); }
-        @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) { super.loadAdditional(t, r); loadBuf(t, "h2", h2); spool = t.getDouble("spool"); throttle = t.contains("throttle") ? t.getDouble("throttle") : 1.0; }
+        @Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); saveBuf(t, "h2", h2); t.putDouble("spool", spool); t.putDouble("throttle", throttle); if (hot) { t.putBoolean("hot", true); t.putDouble("heatD", heat); } }
+        @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) { super.loadAdditional(t, r); loadBuf(t, "h2", h2); spool = t.getDouble("spool"); throttle = t.contains("throttle") ? t.getDouble("throttle") : 1.0; hot = t.getBoolean("hot"); heat = t.getDouble("heatD"); }
         /** Réacteurs chargés (consigne de puissance depuis le tableau, la console ou une commande). */
         public static final java.util.Set<Fusion> LOADED = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
         @Override public void onLoad() { super.onLoad(); if (level instanceof ServerLevel sl) { PowerGrid.get(sl.getServer()).addSource(sl, worldPosition); LOADED.add(this); } }

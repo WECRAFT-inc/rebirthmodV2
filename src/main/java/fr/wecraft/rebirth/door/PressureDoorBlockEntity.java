@@ -140,6 +140,45 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         return "Porte " + doorId + " réparée : battants remontés, serrure neuve.";
     }
 
+    /** Sas mal verrouillé (avarie) : le verrou lâche et la porte s'entrouvre seule de temps en temps, jusqu'à resserrage. */
+    private boolean loose;
+    private int looseIn, tight;
+    public boolean loose() { return loose; }
+    public void setLoose(boolean v) {
+        if (loose == v) return;
+        loose = v; tight = 0; looseIn = 60;
+        if (!v && open) setOpen(false);
+        sync();
+    }
+
+    private void looseTick(net.minecraft.server.level.ServerLevel l) {
+        Vec3 c = box().getCenter();
+        AABB b = box();
+        if (l.getGameTime() % 7 == 0) l.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, c.x, b.maxY - .15, c.z, 2, b.getXsize() * .3, .04, b.getZsize() * .3, .06);
+        if (lockdown || --looseIn > 0) return;   // scellée, elle tient : on peut la condamner en attendant
+        if (open) { setOpen(false); looseIn = 300 + l.random.nextInt(400); return; }
+        l.playSound(null, c.x, c.y, c.z, ModSounds.GATE_ALARM.get(), SoundSource.BLOCKS, 1.2f, 1.1f);
+        l.playSound(null, c.x, c.y, c.z, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 1f, .5f);
+        for (int i = 0; i < 24; i++) l.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, b.minX + l.random.nextDouble() * b.getXsize(), b.minY + l.random.nextDouble() * b.getYsize(), b.minZ + l.random.nextDouble() * b.getZsize(), 0, normal.getStepX() * .12, .05, normal.getStepZ() * .12, 1);
+        locked = false;
+        setOpen(true);
+        looseIn = 70 + l.random.nextInt(60);
+    }
+
+    /** Une passe de resserrage à la trousse. Renvoie le message à afficher. */
+    public String tighten(ServerPlayer p) {
+        if (tight == 0 && !fr.wecraft.rebirth.damage.Damage.takeParts(p, 1)) return "Il faut un lot de pièces de rechange.";
+        if (level != null) level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, .6f, 1.4f);
+        if (++tight < 3) { sync(); return "Verrou de la porte " + doorId + " : " + tight + " passe" + (tight > 1 ? "s" : "") + " sur 3"; }
+        setLoose(false);
+        if (level != null && level.getServer() != null) {
+            String who = fr.wecraft.rebirth.identity.Identity.shipName(p);
+            fr.wecraft.rebirth.damage.Damage.event(level.getServer(), "Verrou de la porte " + doorId + " resserré par " + who + ".", "power");
+            fr.wecraft.rebirth.damage.ConsoleFaults.done(level.getServer(), "airlock.open", doorId, "réparé par " + who);
+        }
+        return "Verrou de la porte " + doorId + " resserré.";
+    }
+
     /** La personne passerait-elle les lecteurs de cette porte ? (détecteur de mouvement) */
     private boolean motionAllowed(ServerPlayer p) {
         if (lockdown || locked) return false;
@@ -463,6 +502,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         }
         if (!be.open && be.progress == 0 && state.getValue(PressureDoorBlock.OPEN)) be.setPartsOpen(false);
         if (before != be.progress) be.ntmTickSounds(before, be.progress);
+        if (be.loose && level instanceof net.minecraft.server.level.ServerLevel sl) be.looseTick(sl);
         if (be.motion && level.getGameTime() % 5 == 0) be.motionTick();
     }
 
@@ -517,6 +557,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         tag.putBoolean("locked", locked);
         tag.putBoolean("breached", breached); tag.putInt("repair", repair);
         tag.putBoolean("lockdown", lockdown);
+        if (loose) { tag.putBoolean("loose", true); tag.putInt("tight", tight); }
         tag.putFloat("progress", progress);
         if (style >= 0) tag.putInt("style", style);
         if (!ntm.isEmpty()) { tag.putString("ntm", ntm); tag.putInt("skin", skin); }
@@ -550,6 +591,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         locked = tag.getBoolean("locked");
         breached = tag.getBoolean("breached"); repair = tag.getInt("repair");
         lockdown = tag.getBoolean("lockdown");
+        loose = tag.getBoolean("loose"); tight = tag.getInt("tight");
         style = tag.contains("style") ? tag.getInt("style") : -1;
         ntm = tag.getString("ntm");
         motion = tag.getBoolean("motion");

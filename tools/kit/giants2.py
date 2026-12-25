@@ -383,3 +383,123 @@ def distress_beacon():
     [B((x - .25, 25.8, z - .25), (x + .25, 29.8, z + .25), "iron") for x in (-1.9, 1.9) for z in (-1.9, 1.9)]; B((-2.2, 29.6, -2.2), (2.2, 30.6, 2.2), "char"); B((-.5, 30.6, -.5), (.5, 31.2, .5), "steel")
     with m.at(0, 21.6, 1.6, rx=62): m.lathe([(.6, 0), (2.4, 1), (3.6, 2.6)], "white", 8); m.lathe([(3.5, 2.6), (2.3, 1.2), (.5, .3)], "pearl", 8); m.cyl(0, 1.8, 0, .3, 3, "steel", n=4); B((-.5, 3, -.5), (.5, 3.8, .5), "led_amber", glow=True)
     return m
+
+
+# ================================================================ noyau A.T.L.A.S. (3 × 3 × 2) : armoire, module mémoire, œil, pale d'iris
+label("n_atlas", "A . T . L . A . S", "char", "#bff4ff", 22); label("t_mem", "MÉMOIRE", "char", "#dfe9ee", 12); label("t_noyau", "NOYAU CENTRAL", "char", "#ffc65a", 12)
+screen("s_atl1", "INTÉGRITÉ", "cyan", 84, 44, "graph", "99.9 %"); screen("s_atl2", "MODULES", "amber", 84, 44, "bars")
+ATL = [(-17, 36), (17, 36), (-17, 25), (17, 25), (-17, 14), (17, 14)]
+def iris_img(n=96):
+    """Œil de l'ordinateur, en gris clair : anneaux, crans et fibres peints au pixel ; la couleur vient du jeu."""
+    a = np.zeros((n, n, 4), np.uint8); rr = random.Random(7); fib = [rr.random() for _ in range(48)]
+    for y in range(n):
+        for x in range(n):
+            dx, dy = (x + .5) / n * 2 - 1, (y + .5) / n * 2 - 1; r = math.hypot(dx, dy); t = (math.atan2(dy, dx) / math.pi + 1) / 2
+            if r > .985: continue
+            if r > .9: v = 235 if int(t * 48) % 2 else 120
+            elif r > .84: v = 40
+            elif r > .5: q = fib[int(t * 48) % 48]; v = 70 + 120 * q * (1 - abs(r - .67) / .2) + (60 if abs(r - .52) < .025 else 0)
+            elif r > .44: v = 250
+            elif r > .3: v = 95 + 60 * (.44 - r) / .14
+            else: v = 255
+            if .5 < r < .84 and int(t * 12 + .5) % 3 == 0 and abs((t * 12 + .5) % 1 - .5) < .06: v = 245
+            v = max(0, min(255, int(v))); a[y, x] = (v, v, v, 255)
+    return Image.fromarray(a)
+AT.put("iris", iris_img())
+@reg
+def atlas_core():
+    m = Model("atlas_core"); B, C = m.box, m.cbox
+    # socle à gradins, corps, montants et corniche
+    C((-24, 0, -24), (24, 2.4, 8), "dark", 1.4, .6); C((-23.2, 2.4, -23.2), (23.2, 5.6, 7.2), "char_p", 1, 1); B((-20, 3.4, 7.2), (20, 4.4, 7.45), "hazard", faces=("south",))
+    C((-21.4, 5.6, -21.6), (21.4, 44, 2.6), "iron", 1); B((-20.6, 6.4, 2.6), (20.6, 43.4, 2.7), "dark", faces=("south",))
+    for q in (-1, 1):
+        for z0, z1 in ((-23.4, -17.4), (-1.6, 6.6)): C((min(q * 20.6, q * 23.8), 5.6, z0), (max(q * 20.6, q * 23.8), 44.6, z1), "char_p", .8); C((min(q * 20.4, q * 24), 9, z0 - .2), (max(q * 20.4, q * 24), 11, z1 + .2), "steel", .5); C((min(q * 20.4, q * 24), 40, z0 - .2), (max(q * 20.4, q * 24), 42, z1 + .2), "steel", .5)
+        # flancs : ailettes, grille, gaine tressée, coffret
+        for i in range(7): B((min(q * 21.4, q * 23), 13 + i * 3.6, -16.6), (max(q * 21.4, q * 23), 14.6 + i * 3.6, -3), "steel")
+        B((min(q * 21.4, q * 22), 12, -16.8), (max(q * 21.4, q * 22), 39, -2.4), "ribs_d")
+    C((-24, 43.8, -23.8), (24, 46.4, 7), "char_p", 1, 1.2); C((-21.6, 46.4, -21), (21.6, 48, 4), "dark", 1, .6)
+    for i in range(6): B((-17.6 + i * 6.6, 46.4, -18), (-14.4 + i * 6.6, 48.6, -4), "ribs")
+    B((-19, 45.2, 7), (19, 45.8, 7.25), "led_cyan", glow=True, faces=("south",))
+    # enseigne, façade centrale
+    plate(m, 0, 41.2, 4.4, "n_atlas", 17, 3.6, lamp=False)
+    C((-9.6, 6.4, 2.4), (9.6, 13.4, 5), "char_p", .8); B((-8.6, 8, 5), (-.4, 12.6, 5.1), "dark", faces=("south",), front={"south": "s_atl1"}); B((.4, 8, 5), (8.6, 12.6, 5.1), "dark", faces=("south",), front={"south": "s_atl2"})
+    # logement de l'œil : trois bagues, colliers, boulons
+    m.tube(0, 26, 2.6, 13.2, 9, 3.4, "char", "z", 16); m.tube(0, 26, 6, 12, 8.9, 1.6, "steel", "z", 16); m.tube(0, 26, 7.4, 10.8, 8.7, .8, "amber", "z", 16); m.cyl(0, 26, 2.9, 9.2, .5, "dark", "z", 16)
+    m.bolts(0, 26, 6.9, 11.4, 8, "z", .7, "iron")
+    for a_ in range(0, 360, 90):
+        with m.at(0, 26, 0, rz=a_ + 45): C((-2.2, 11, 2.6), (2.2, 15.4, 6.8), "iron", .7, axis="z"); B((-1.2, 12.4, 6.8), (1.2, 14.2, 7), "led_amber", glow=True, faces=("south",))
+    # six logements de module : cadre, glissières, connecteurs au fond
+    for x, y in ATL:
+        q = 1 if x > 0 else -1
+        for s_ in (-1, 1): B((x - 7, y + s_ * 5.1 - .5, 2.6), (x + 7, y + s_ * 5.1 + .5, 7), "steel"); B((x - 6.4, y + s_ * 4.4 - .25, 2.8), (x + 6.4, y + s_ * 4.4 + .25, 7.2), "copper")
+        B((x + q * 7 - .5, y - 5.4, 2.6), (x + q * 7 + .5, y + 5.4, 7), "char"); B((x - 5.6, y - 3.4, 2.7), (x + 5.6, y + 3.4, 2.85), "port", faces=("south",))
+        B((x + q * 7.05, y - 1.4, 7), (x + q * 6.2, y + 1.4, 7.3), "amber")
+    # dessus : bouquet de câbles vers le plafond et le dos
+    for i, c_ in enumerate(("cyan", "red", "amber", "steel")): m.cable([(-6 + i * 4, 47.4, -14), (-7 + i * 4.4, 50, -18), (-8 + i * 5, 49, -23), (-8 + i * 5, 40, -24.4), (-7 + i * 4.4, 28, -24.4), (-6 + i * 4, 18.6, -23.4)], .7, c_)
+    # dos : deux ventilateurs, coffret haute tension
+    with m.at(0, 0, -21.8, ry=180):
+        for x in (-10.5, 10.5): m.tube(x, 33, 0, 8.4, 7.2, 1.6, "steel", "z", 14); m.cyl(x, 33, .1, 7.2, .6, "dark", "z", 14, cap="fan_c")
+        C((-16, 8, 0), (16, 20, 1.8), "char_p", .8); B((-14, 10, 1.8), (-2, 18, 1.9), "ribs_d", faces=("south",)); m.face(((1, 11.4, 1.86), (14, 11.4, 1.86), (14, 16.4, 1.86), (1, 16.4, 1.86)), "t_noyau", stretch=True)
+    return m
+@reg
+def atlas_module():
+    """Module mémoire : tiroir à glissières, poignée, voyant teinté par le jeu ; la carte se voit quand il sort."""
+    m = Model("atlas_module"); B, C = m.box, m.cbox
+    B((-5.6, -3, -7), (5.6, -2.2, 5.6), "steel"); B((-5.2, -2.2, -6.6), (5.2, -1.6, 5.4), "green", front={"up": "keys2"}); [B((-4.4 + i * 3, -1.6, -5), (-2.2 + i * 3, .8, -.4), "dark") for i in range(3)]; [B((-4.2 + i * 3, .8, -4.6), (-2.4 + i * 3, 1.1, -.8), "gold") for i in range(3)]
+    [B((q * 5.6 - .4, -3, -7), (q * 5.6 + .4, 2.6, 5.6), "copper") for q in (-1, 1)]; [B((-4.6 + i * 1.6, -2.4, -7.6), (-3.8 + i * 1.6, -1.2, -6.8), "gold") for i in range(6)]
+    B((-3.6, -1.6, 1), (3.6, 2.2, 4.6), "iron"); B((-3.2, 2.2, 1.4), (3.2, 2.6, 4.2), "ribs")
+    C((-6.1, -3.9, 5.4), (6.1, 3.9, 7.6), "white_p", .7, axis="z"); B((-5, .9, 7.6), (1.4, 3.1, 7.75), "dark", faces=("south",)); m.face(((-4.8, 1, 7.8), (1.2, 1, 7.8), (1.2, 3, 7.8), (-4.8, 3, 7.8)), "t_mem", stretch=True)
+    B((2.2, .8, 7.6), (5.2, 3.2, 7.9), "dark"); B((2.6, 1.2, 7.9), (4.8, 2.8, 8.15), "tint", glow=True)
+    # poignée
+    for q in (-1, 1): B((q * 4 - .6, -2.9, 7.6), (q * 4 + .6, -1.3, 9.6), "iron")
+    C((-4.8, -2.9, 9.2), (4.8, -1.3, 10.4), "amber", .4, axis="x"); B((-3, -.6, 7.6), (3, -.1, 7.8), "ribs_d")
+    return m
+@reg
+def atlas_eye():
+    m = Model("atlas_eye")
+    for r, z in ((8.6, 3.4),): m.face(((-r, -r, z), (r, -r, z), (r, r, z), (-r, r, z)), "iris", 1, stretch=True)
+    m.cyl(0, 0, 4, 2.7, 1.4, "led_white", "z", 10, glow=1); m.torus(0, 0, 4.2, 4.3, .38, "led_white", "z", n=16, m=4, glow=1)
+    with m.group("conduits", (0, 0, 0), "y", 0):
+        for x, y in ATL:
+            q = 1 if x > 0 else -1; dy = y - 26; m.box((min(q * 9.4, q * 10.6), dy - .5, 2.75), (max(q * 9.4, q * 10.6), dy + .5, 3.4), "led_white", glow=True)
+        for q in (-1, 1): m.box((q * 10.1 - .35, -16.6, 2.75), (q * 10.1 + .35, 14.6, 3.1), "led_white", glow=True)
+    return m
+@reg
+def atlas_blade():
+    """Une des huit pales de l'iris : pointe au centre, talon au bord (l'échelle verticale la fait avancer)."""
+    m = Model("atlas_blade"); P = [(-.35, -9.3), (.9, -9.3), (4.3, -.2), (-3.4, .1)]
+    for z, mt in ((6.2, "iron"),): m.poly([(x, y, z - .5) for x, y in P], [(x, y, z) for x, y in P], "steel", caps=(None, mt))
+    return m
+
+# ================================================================ vanne de purge du réacteur : borne, échappement ; volant à part
+label("t_purge", "PURGE", "red", "#ffffff", 13); dial("dial_t", "red")
+@reg
+def reactor_valve():
+    m = Model("reactor_valve"); B, C = m.box, m.cbox
+    C((-5, 0, -4.4), (5, 1.4, 4.4), "iron", 1.2, .5); m.bolts(0, 1.5, 0, 4, 4, "y", .7, "steel", .5); m.pipe([(0, 1, 0), (0, 21, 0)], 2.5, "steel_p", 2, 8); m.cyl(0, 6, 0, 3.2, 1.6, "hazard", n=8)
+    C((-3.8, 11, -3.4), (3.8, 18.4, 3.2), "red", 1, 1); m.cyl(0, 14.6, 3.6, 2.6, 1, "steel", "z", 10); m.cyl(0, 14.6, 5, 1, 3, "steel", "z", 8)
+    m.pipe([(0, 21, 0), (0, 25.4, 0), (0, 28, 3.6)], 2.2, "steel_p", 2, 8); m.lathe([(2.6, 24), (2.6, 25.2)], "amber", 8)
+    with m.at(0, 28.2, 4, rx=54): m.lathe([(2.3, -1), (3.3, 2.2)], "iron", 8, (None, "port"))
+    # manomètre et plaque
+    m.sweep([(3.6, 16, 0), (6.2, 16.6, .6), (6.4, 19, 1)], .5, "copper", 4); m.cyl(6.4, 20.6, 1.4, 2.4, 1.4, "white", "z", 12, cap="dial_t")
+    with m.at(0, 8.6, 2.7): B((-3.6, -1.5, 0), (3.6, 1.5, .5), "dark"); m.face(((-3.3, -1.2, .55), (3.3, -1.2, .55), (3.3, 1.2, .55), (-3.3, 1.2, .55)), "t_purge", stretch=True)
+    return m
+@reg
+def reactor_wheel():
+    m = Model("reactor_wheel"); m.torus(0, 0, 6.4, 4.4, .62, "amber", "z", n=12, m=4); m.cyl(0, 0, 6.2, 1.3, 1.4, "iron", "z", 8); m.cyl(0, 0, 7, .7, .4, "steel", "z", 6)
+    for a_ in range(0, 360, 60):
+        with m.at(rz=a_): m.box((-.42, 1, 5.9), (.42, 4.2, 6.7), "amber")
+    return m
+
+PIECES = ("atlas_module", "atlas_eye", "atlas_blade", "reactor_valve", "reactor_wheel")
+def atlas_full(col=(.35, .9, 1)):
+    """Noyau garni de ses modules et de son œil, pour l'icône."""
+    m = atlas_core()
+    def add(src, dx, dy):
+        for q in src.q:
+            q = list(q); q[0] = [p + np.array((dx, dy, 0.)) for p in q[0]]; q[5] = 0
+            if q[1] in ("tint", "iris") or q[1] == "led_white": q[7] = col
+            m.q.append(q)
+    for x, y in ATL: add(atlas_module(), x, y)
+    add(atlas_eye(), 0, 26); return m
+ICONE = {"atlas_core": atlas_full}

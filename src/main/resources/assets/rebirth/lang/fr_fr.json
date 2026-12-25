@@ -553,6 +553,8 @@
   "item.rebirth.body_bag": "Housse mortuaire",
   "entity.rebirth.corpse": "Corps",
   "block.rebirth.camera": "Caméra de surveillance",
+  "item.rebirth.hull_module": "Module de coque",
+  "block.rebirth.atlas_core": "Noyau A.T.L.A.S.",
   "item.rebirth.repair_parts": "Pièces de rechange",
   "block.rebirth.waste_compactor": "Compacteur de déchets",
   "block.rebirth.biomass_tank": "Cuve à biomasse",
