@@ -597,8 +597,8 @@ public final class Lois {
         t.sort(java.util.Comparator.comparingInt(k -> -k.n()));
         for (int i = 0; i < Math.min(14, t.size()); i++) {
             Lieu k = t.get(i); l.getChunk(k.x() >> 4, k.z() >> 4); BlockPos p = new BlockPos(k.x(), k.y(), k.z()); BlockState b = l.getBlockState(p.below()); String c = Mondes.x(b);
-            boolean net = b.isFaceSturdy(l, p.below(), net.minecraft.core.Direction.UP) && !List.of("fluide", "gueule", "vesse", "tapis", "croute", "geyser", "fusion", "resine").contains(c); for (int j = 0; j < 3 && net; j++) net = l.getBlockState(p.above(j)).getCollisionShape(l, p.above(j)).isEmpty() && l.getFluidState(p.above(j)).isEmpty();
-            if (net) return new Vec3(k.x() + 0.5, k.y() + 0.1, k.z() + 0.5);
+            boolean bon = b.isFaceSturdy(l, p.below(), net.minecraft.core.Direction.UP) && !List.of("fluide", "gueule", "vesse", "tapis", "croute", "geyser", "fusion", "resine").contains(c); for (int j = 0; j < 3 && bon; j++) bon = l.getBlockState(p.above(j)).getCollisionShape(l, p.above(j)).isEmpty() && l.getFluidState(p.above(j)).isEmpty();
+            if (bon) return new Vec3(k.x() + 0.5, k.y() + 0.1, k.z() + 0.5);
         }
         int x = Mth.floor(pos.x), z = Mth.floor(pos.z); l.getChunk(x >> 4, z >> 4); return new Vec3(x + 0.5, Math.max(8, l.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z)) + 0.1, z + 0.5);
     }
