@@ -116,3 +116,4 @@ def fabrication():
 if __name__ == "__main__":
     import sys
     E.publier([E.palette(), blocs()]); catalogue(None if "blocs" in sys.argv else dimensions()); fabrication()
+    import lumiere, palette as P; lumiere.ecrire(W, [(id, g, l) for id, nom, g, c, l in P.blocs()])

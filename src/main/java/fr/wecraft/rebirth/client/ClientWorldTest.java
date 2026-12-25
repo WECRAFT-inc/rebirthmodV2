@@ -300,7 +300,11 @@ public final class ClientWorldTest {
             case 1001 -> capture(mc, "19_airlock_late");
             case 1003 -> server.execute(() -> buildLightScene(server));
             case 1100 -> capture(mc, "20_rt_scene");
-            case 1110 -> { hangWatch(); mc.stop(); }
+            case 1104 -> {   // avec le pack de shaders : une vingtaine de mondes et les salles
+                java.util.Set<String> V = java.util.Set.of("alpha_centauri", "proxima_b", "ross_128_b", "teegarden_b", "teegarden_c", "trappist_1b", "trappist_1f", "kepler_1649_b", "gliese_1061_c", "k2_18_b", "tau_ceti_e", "cancri_55_f", "lhs_1140_c", "lhs_1140_b", "mercure", "kepler_62_f", "wasp_12_b", "luyten_b", "kepler_186_d", "kepler_442b", "toi_700_e", "wolf_1061_d");
+                shots(); LATE.removeIf(x -> !(x.name.startsWith("M_") && V.contains(x.name.substring(2)) || x.name.matches("S_(atlas|reacteur|saut|vie)_[02]_.*")));
+                LATE.replaceAll(x -> new Shot(x.name, x.setup, x.hold * 3 / 2)); late = 0;
+            }
             default -> {}
         }
     }

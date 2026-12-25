@@ -17,7 +17,8 @@ for n in (*GEANTS, *BLOCS):
     if n == "plaque_module": continue
     j(os.path.join(D, "rebirth", "loot_table", "blocks", n + ".json"), {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"rebirth:{n}"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 for n in GEANTS: j(os.path.join(A, "models", "item", n + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"rebirth:item/{n}"}})
-for n in MODULES: j(os.path.join(A, "models", "item", n + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"rebirth:item/{n}"}})
+TENU = {k + "_" + m: {"rotation": [0, -90 if m == "righthand" else 90, 25 if m == "righthand" else -25] if k[0] == "f" else [0, 0, 0], "translation": [1.4, 4.4, .6] if k[0] == "f" else [0, 3, 1], "scale": [e] * 3} for k, e in (("firstperson", .42), ("thirdperson", .4)) for m in ("righthand", "lefthand")}   # une maquette tenue au bout des doigts, pas un mur devant les yeux
+for n in MODULES: j(os.path.join(A, "models", "item", n + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"rebirth:item/{n}"}, "display": TENU})
 j(os.path.join(A, "models", "item", "passerelle_escalier.json"), json.load(open(os.path.join(A, "models", "item", "passerelle_escalier_objet.json")))); 
 L = os.path.join(A, "lang", "fr_fr.json"); l = json.load(open(L)); l.update({f"block.rebirth.{k}": v for k, v in {**GEANTS, **BLOCS}.items()}); l.update({f"item.rebirth.{k}": v for k, v in MODULES.items()})
 l.update({"subtitles.rebirth.salle.lame_course": "Un cadre d'interrupteur grince", "subtitles.rebirth.salle.lame_ferme": "Le courant passe", "subtitles.rebirth.salle.lame_ouvre": "Le courant est coupé", "subtitles.rebirth.salle.arc": "Un arc électrique claque"}); json.dump(l, open(L, "w"), indent=2, ensure_ascii=False)

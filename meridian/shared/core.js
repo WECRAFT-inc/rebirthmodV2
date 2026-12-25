@@ -258,7 +258,7 @@ export const FAULTS = [
     ["gravity.fault", "Gravité déréglée", "room", "Varie au hasard entre 0 et 3 g, avec des pics très brefs à 4 g"],
     ["gravity.off", "Gravité coupée", "room", "Plus de gravité du tout dans la pièce"]]],
   ["Propulsion et navigation", [
-    ["fuel.leak", "Fuite de carburant", "ship", "Une cuve d’antimatière fuit : le compteur baisse sans cause visible. Trouver la cuve qui siffle, réparer à la trousse"],
+    ["fuel.leak", "Fuite de carburant", "ship", "Une cuve de matière noire fuit : le compteur baisse sans cause visible. Trouver la cuve qui siffle, réparer à la trousse"],
     ["engine.damage", "Moteur endommagé", "ship", "Panneau extérieur près du moteur à réparer en EVA ; saut impossible d’ici là"],
     ["sensor.lie", "Capteur menteur", "room", "Valeurs fausses affichées sur la console"]]],
   ["Informatique", [
@@ -348,7 +348,7 @@ export function navReach(state, id) {
     why = "Le Rethium ferme le passage." + (via.length ? ` Passez par ${via.join(" ou ")}.` : " Aucun couloir ne mène à ce système depuis ici.");
   }
   else if (dist > (J.maxLy ?? 12) + 1e-6) why = `Hors de portée : ${dist.toFixed(1)} al (saut maximal ${J.maxLy ?? 12} al).`;
-  else if ((n.fuel || 0) + 1e-9 < fuel) why = `Antimatière insuffisante : ${fuel.toFixed(2)} g requis, ${(+n.fuel || 0).toFixed(2)} g disponibles.`;
+  else if ((n.fuel || 0) + 1e-9 < fuel) why = `Matière noire insuffisante : ${fuel.toFixed(2)} g requis, ${(+n.fuel || 0).toFixed(2)} g disponibles.`;
   return { ok: !why, why, dist, fuel, seconds };
 }
 /* Message « nav » du mod : position réelle du vaisseau. */
@@ -817,10 +817,10 @@ export function compileUniforms(state) {
 /* =========================== Inventaire automatique ===========================
    Le mod compte les coffres et réservoirs du vaisseau. Les objets (vivres, médical, pièces) peuvent être mal comptés :
    une erreur apparaît de temps en temps et reste jusqu’au recompte d’un magasinier ou du chef de soute. Les réservoirs
-   (eau, ergols, O₂, antimatière) sont jaugés : jamais d’erreur. */
+   (eau, ergols, O₂, matière noire) sont jaugés : jamais d’erreur. */
 export const INV_RES = {
   food: ["Vivres", "pts", true], meds: ["Fournitures médicales", "u.", true], parts: ["Pièces de rechange", "u.", true],
-  water: ["Eau", "m³", false], fuel: ["Ergols (carburant)", "m³", false], o2: ["Oxygène en cuves", "kg", false], am: ["Antimatière", "g", false]
+  water: ["Eau", "m³", false], fuel: ["Ergols (carburant)", "m³", false], o2: ["Oxygène en cuves", "kg", false], am: ["Matière noire", "g", false]
 };
 export const INV_REF = { food: 4000, meds: 80, parts: 300, water: 256, fuel: 64, o2: 600, am: 100 };
 const INV_ERR_P = 30 / 5400;   // ≈ une erreur par ressource toutes les 1 h 30 de jeu
@@ -1755,7 +1755,7 @@ export function apply(state, actor, a, ctx = {}) {
         state.nav.jump = { to: to.id, seconds: r.seconds, startAt: now, pending: true };
         if (state.nav.fuelMode === "manual" || state.ship.demo) state.nav.fuel = Math.max(0, state.nav.fuel - r.fuel);
         cmds.push({ type: "nav.jump", system: to.id, by: who });
-        L(`ordonne le saut vers ${to.name} (${r.dist.toFixed(1)} al, ${r.fuel.toFixed(2)} g d’antimatière).`, "nav"); break;
+        L(`ordonne le saut vers ${to.name} (${r.dist.toFixed(1)} al, ${r.fuel.toFixed(2)} g de matière noire).`, "nav"); break;
       }
       case "nav.call": {
         need("nav.jump"); const c = state.nav.call; if (!c) throw new Error("Aucun départ annoncé.");

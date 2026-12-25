@@ -39,7 +39,8 @@ public final class ClientSalle {
         boolean libre = nb == 0; float r = libre ? 0.35f : 1f, v = libre ? 0.9f : 0.55f, b = libre ? 1f : 0.25f;
         Vec3 cam = e.getCamera().getPosition(); PoseStack pose = e.getPoseStack(); pose.pushPose(); pose.translate(-cam.x, -cam.y, -cam.z);
         var buf = mc.renderBuffers().bufferSource();
-        dessiner(pose, buf.getBuffer(ClearTypes.TRAITS), s, g, r, v, b, 0.42f); buf.endBatch(ClearTypes.TRAITS);                                                                                     // au travers du mur, en retrait
+        dessiner(pose, buf.getBuffer(ClearTypes.TRAITS), s, g, r, v, b, 0.42f);                                                                                     // au travers du mur, en retrait
+        com.mojang.blaze3d.systems.RenderSystem.disableDepthTest(); buf.endBatch(ClearTypes.TRAITS); com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();   // NO_DEPTH_TEST ne coupe pas le test, il le laisse en l'état
         dessiner(pose, buf.getBuffer(RenderType.lines()), s, g, r, v, b, 1f); pose.popPose(); buf.endBatch(RenderType.lines());
     }
     private static void dessiner(PoseStack pose, VertexConsumer vc, Salle s, Salle.Lieu g, float r, float v, float b, float k) {

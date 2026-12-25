@@ -20,6 +20,7 @@ option.EMISSIVE_STRENGTH=Éclat des sources
 option.GODRAYS=Rayons de lumière
 option.GODRAYS_STRENGTH=Intensité des rayons
 option.WATER_WAVES=Vagues
+option.PLANT_SWAY=Plantes des mondes qui ondulent
 option.EXPOSURE=Exposition
 option.SATURATION=Saturation
 option.BLOOM_STRENGTH=Halo lumineux

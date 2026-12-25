@@ -20,6 +20,7 @@ option.EMISSIVE_STRENGTH=Light source glow
 option.GODRAYS=Light shafts
 option.GODRAYS_STRENGTH=Light shaft strength
 option.WATER_WAVES=Waves
+option.PLANT_SWAY=Swaying plants on planets
 option.EXPOSURE=Exposure
 option.SATURATION=Saturation
 option.BLOOM_STRENGTH=Bloom
