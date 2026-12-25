@@ -60,6 +60,10 @@ public final class MondeClient {
     private static final Map<BlockPos, long[]> FACES = new HashMap<>();   // stèle → {face, fin}
     @Nullable private static Mirage mirage; private static int mirageVu;
     private static long sonarAt = -1; private static int sonarR; private static Vec3 sonarO = Vec3.ZERO;
+    /** Ce qui tombe du ciel : pierres de l'anneau (traînée oblique) ou aiguilles de la voûte (à pic). */
+    private record Chute(boolean pic, BlockPos but, long depuis, int duree, float a) {}
+    private static final List<Chute> CHUTES = new ArrayList<>();
+    private static String lieu = ""; private static long lieuAt = -1;
 
     public static void init(IEventBus mod) {
         mod.addListener((RegisterParticleProvidersEvent e) -> e.registerSpriteSet(fr.wecraft.rebirth.registry.ModParticles.BRIN.get(), s -> { Brin.sprites = s; return (t, l, x, y, z, vx, vy, vz) -> new Brin(l, x, y, z, vx, vy, vz, 0, 0xFFFFFF, 0.06f, 60, false, 1); }));
@@ -69,15 +73,17 @@ public final class MondeClient {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true, MondeClient::brume);
         NeoForge.EVENT_BUS.addListener(MondeClient::faces);
+        NeoForge.EVENT_BUS.addListener(MondeClient::ciel);
+        NeoForge.EVENT_BUS.addListener((ViewportEvent.ComputeFogColor e) -> { Minecraft mc = Minecraft.getInstance(); Mondes.Monde m = mc.level == null ? null : Mondes.de(mc.level); if (m != null && m.loi.equals("gaz")) { float k = noye(mc, m); if (k > 0) { e.setRed(Mth.lerp(k, e.getRed(), 0.30f)); e.setGreen(Mth.lerp(k, e.getGreen(), 0.30f)); e.setBlue(Mth.lerp(k, e.getBlue(), 0.12f)); } } });
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> clear());
     }
-    private static void clear() { jauge = MondePayloads.Jauge.VIDE; arrivee = null; aimant = prise = null; FACES.clear(); mirage = null; sonarAt = -1; }
+    private static void clear() { jauge = MondePayloads.Jauge.VIDE; arrivee = null; aimant = prise = null; FACES.clear(); mirage = null; sonarAt = -1; CHUTES.clear(); lieu = ""; EpauleLayer.vider(); }
 
     /* ==================================================== messages */
     public static void onJauge(MondePayloads.Jauge j) { if (jauge.titre().isEmpty()) vue = j.v(); jauge = j; jaugeAt = System.currentTimeMillis(); }
     /** Captures : sans le carton d'arrivée. */
     public static boolean muet;
-    public static void onArrivee(MondePayloads.Arrivee a) { arrivee = Mondes.MONDES.get(a.monde()); arriveeAt = System.currentTimeMillis(); prise = aimant = null; }
+    public static void onArrivee(MondePayloads.Arrivee a) { arrivee = Mondes.MONDES.get(a.monde()); arriveeAt = System.currentTimeMillis(); prise = aimant = null; jauge = MondePayloads.Jauge.VIDE; CHUTES.clear(); }
     public static void onSignal(MondePayloads.Signal s) {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return; long t = mc.level.getGameTime();
         switch (s.k()) {
@@ -87,6 +93,7 @@ public final class MondeClient {
             case "aimant" -> { aimant = s.n() > 0 ? s.pos() : null; fer = s.n(); }
             case "stele" -> FACES.put(s.pos(), new long[]{s.n(), System.currentTimeMillis() + 420});
             case "sonar" -> { sonarAt = t; sonarR = s.n(); sonarO = mc.player.getEyePosition(); }
+            case "meteore", "pic" -> CHUTES.add(new Chute(s.k().equals("pic"), s.pos(), t, Math.max(1, s.n()), mc.level.random.nextFloat() * 6.28f));
             case "rembobine" -> { flashAt = System.currentTimeMillis(); flashK = s.n(); }
             default -> {}
         }
@@ -102,6 +109,8 @@ public final class MondeClient {
         if (!base) { air(mc, mc.level, m, t); pousser(mc.player, mc.level, m, t); }
         if (mirage != null) suivre(mc);
         if (sonarAt >= 0) sonar(mc, t);
+        chutes(mc, t);
+        if (t % 20 == 0) { var k = mc.level.getBiome(mc.player.blockPosition()).unwrapKey().orElse(null); String n = k == null ? "" : m.biomes.getOrDefault(k.location().getPath().replace("planet_" + m.id + "_", ""), ""); if (!n.isEmpty() && !n.equals(lieu)) { lieu = n; lieuAt = System.currentTimeMillis(); } }
     }
 
     /** Forces du lieu sur le joueur : le mouvement est calculé ici, comme tout déplacement du joueur. */
@@ -117,7 +126,7 @@ public final class MondeClient {
             case "tambour" -> { if (c.avant(t) == 0 && p.onGround()) { if (xs.equals("membrane")) p.setDeltaMovement(v.x * 1.5, 1.28, v.z * 1.5); else if (!p.isShiftKeyDown()) p.setDeltaMovement(v.x, 0.42, v.z); } }
             case "arrachement" -> { if (c.actif(t) && !Lois.tient(l, p) && !fr.wecraft.rebirth.safeline.ClientSafelines.TETHERS.containsKey(p.getId())) { p.setDeltaMovement(v.x * 0.98, Math.min(0.42, v.y + 0.035), v.z * 0.98); p.resetFallDistance(); } }
             case "magnetite" -> { if (aimant != null && fer > 0) { Vec3 d = Vec3.atCenterOf(aimant).subtract(p.position().add(0, 0.9, 0)); double n = d.length(); if (n > 1.7) { double k = Math.min(0.055, 0.011 * fer) * (1 - n / 12) * (p.onGround() ? 1.6 : 0.8); p.setDeltaMovement(v.add(d.scale(Math.max(0, k) / n))); } } }
-            case "carnivore" -> { if (prise != null) { if (t - priseAt > 12) { prise = null; break; } Vec3 d = Vec3.atBottomCenterOf(prise).add(0, 1, 0).subtract(p.position()); double n = d.length(); p.setDeltaMovement(d.scale(n > 0.05 ? 0.42 : 0).multiply(1, 0.8, 1).add(v.x * 0.35, Math.min(0, v.y) * 0.2, v.z * 0.35)); } }
+            case "carnivore", "resine" -> { if (prise != null) { if (t - priseAt > 12) { prise = null; break; } Vec3 d = Vec3.atBottomCenterOf(prise).add(0, 1, 0).subtract(p.position()); double n = d.length(); p.setDeltaMovement(d.scale(n > 0.05 ? 0.42 : 0).multiply(1, 0.8, 1).add(v.x * 0.35, Math.min(0, v.y) * 0.2, v.z * 0.35)); } }
             case "sables" -> { if (Minecraft.getInstance().options.keyJump.isDown() && Mondes.x(l.getBlockState(p.blockPosition())).equals("fluide")) p.setDeltaMovement(v.x, Math.max(v.y, p.getGravity() + 0.11), v.z); }
             default -> {}
         }
@@ -154,6 +163,17 @@ public final class MondeClient {
             default -> {}
         }
         if (m.loi.equals("enclume") && mc.player.getY() < 150) semer(mc, l, 4 * q, 14, 1, 0xC8C8D4, 0.08f, 0.01, -0.05, 0.01, false, 0.9f, 80);
+        switch (m.loi) {
+            case "aurore" -> { if (on) { semer(mc, l, 26 * q, 15, 4, t % 40 < 20 ? 0x7CFFC8 : 0xC88CFF, 0.10f, 0.16, 0.05, 0.05, true, 0.95f, 26); if (t % 30 == 0) mc.player.playSound(SoundEvents.ELYTRA_FLYING, 0.35f, 0.5f); } }
+            case "gaz" -> { double h = Mondes.nappe(m.mer, t); Vec3 o = mc.gameRenderer.getMainCamera().getPosition(); if (Math.abs(h - o.y) < 22) for (int i = 0; i < 3 * q; i++) { double x = o.x + (r.nextDouble() * 2 - 1) * 26, z = o.z + (r.nextDouble() * 2 - 1) * 26; if (l.getBlockState(BlockPos.containing(x, h, z)).isAir()) mc.particleEngine.add(new Brin(l, x, h + r.nextGaussian() * 0.5, z, r.nextGaussian() * 0.01, Mondes.nappeMonte(t) ? 0.012 : -0.012, r.nextGaussian() * 0.01, 7, 0xC8C060, 2.2f, 120, false, 0.22f)); } }
+            case "debris" -> { semer(mc, l, 2 * q, 15, 1, 0xD8D0C0, 0.06f, 0.02, -0.03, 0.01, false, 0.8f, 90); if (t % (c.actif(t) || c.annonce(t) ? 26 : 150) == 0) { Vec3 o = mc.gameRenderer.getMainCamera().getPosition(); double a = r.nextDouble() * 6.283, d = 90 + r.nextDouble() * 60; CHUTES.add(new Chute(false, BlockPos.containing(o.x + Math.cos(a) * d, o.y - 6, o.z + Math.sin(a) * d), t, 44, r.nextFloat() * 6.28f)); } }
+            case "resine" -> semer(mc, l, 1.6 * q, 13, 0, 0xFFC860, 0.05f, 0.004, -0.03, 0.002, true, 0.8f, 80);
+            case "fournaise" -> semer(mc, l, 2 * q, 14, 7, 0xFFE0B0, 1.1f, 0.01, 0.05, 0.01, false, 0.10f, 60);
+            case "nef" -> semer(mc, l, 1.4 * q, 14, 4, 0xC8F0FF, 0.07f, 0.004, -0.012, 0.004, true, 0.8f, 90);
+            case "sommeil" -> semer(mc, l, 1.2 * q, 12, 4, 0xE0B8FF, 0.07f, 0.004, 0.010, 0.004, true, 0.7f, 90);
+            case "bulles_d_air" -> semer(mc, l, 0.8 * q, 16, 5, 0xE8E0FF, 0.12f, 0.003, 0.012, 0.003, false, 0.6f, 120);
+            default -> {}
+        }
         if (m.loi.equals("terminateur") && on) semer(mc, l, 14 * q, 15, 4, 0xFFB060, 0.10f, 0.08, -0.05, 0.02, true, 0.9f, 30);
     }
 
@@ -180,7 +200,8 @@ public final class MondeClient {
         Mondes.Monde m = Mondes.de(mc.level); if (m == null) return;
         float far = mc.gameRenderer.getRenderDistance(), end; long t = mc.level.getGameTime(); Mondes.Cycle c = Mondes.cycle(m.loi); double y = mc.gameRenderer.getMainCamera().getPosition().y;
         switch (m.loi) {
-            case "vapeur" -> end = sonarAt >= 0 && t - sonarAt < 60 ? 26 : 15; case "minuit" -> end = c.actif(t) ? 110 : 34 + 26 * (float) Math.sin(t * 0.0017); case "silence" -> end = 130; case "pluie_verre" -> end = c.actif(t) ? 48 : 170; case "carbone" -> end = 110; case "enclume" -> end = y < 150 ? 58 : 180;
+            case "vapeur" -> end = sonarAt >= 0 && t - sonarAt < 60 ? 60 : 32; case "minuit" -> end = c.actif(t) ? 130 : 82 + 30 * (float) Math.sin(t * 0.0017);
+            case "gaz" -> end = Mth.lerp(noye(mc, m), 190, 13); case "meute" -> end = Mondes.nuit(mc.level) ? 96 : 230; case "resine" -> end = 150; case "nef" -> end = 120; case "sommeil" -> end = 150; case "aurore" -> end = c.actif(t) ? 70 : 170; case "debris" -> end = c.actif(t) ? 110 : 220; case "silence" -> end = 130; case "pluie_verre" -> end = c.actif(t) ? 48 : 170; case "carbone" -> end = 110; case "enclume" -> end = y < 150 ? 58 : 180;
             case "chair" -> end = 130; case "hydrogene" -> end = 140; case "carnivore" -> end = 105; case "nuit" -> end = 84; case "radiation" -> end = 110; case "mycelium" -> end = 130; case "croute" -> end = 120; case "arrachement" -> end = 170; case "ombre" -> end = 1000; default -> end = far * 0.92f;
         }
         end = Math.min(end, far * (m.loi.equals("ombre") ? 1.3f : 0.95f)); boolean ciel = e.getMode() == net.minecraft.client.renderer.FogRenderer.FogMode.FOG_SKY;
@@ -226,6 +247,74 @@ public final class MondeClient {
         }
     }
 
+    /* ==================================================== gaz, aurore, chutes : ce qui se dessine dans le ciel */
+    /** Part de la vue noyée dans le gaz lourd. */
+    private static float noye(Minecraft mc, Mondes.Monde m) { double h = Mondes.nappe(m.mer, mc.level.getGameTime()) - mc.gameRenderer.getMainCamera().getPosition().y; return Mth.clamp((float) h * 0.8f + 0.4f, 0, 1); }
+
+    private static void chutes(Minecraft mc, long t) {
+        if (CHUTES.isEmpty()) return; ClientLevel l = mc.level;
+        for (Chute q : new ArrayList<>(CHUTES)) {
+            long d = t - q.depuis(); if (d > q.duree()) { CHUTES.remove(q); continue; } if (Brin.sprites == null || q.pic()) continue;
+            Vec3 p = ou(q, d); for (int i = 0; i < 3; i++) mc.particleEngine.add(new Brin(l, p.x + l.random.nextGaussian() * 0.3, p.y + l.random.nextGaussian() * 0.3, p.z + l.random.nextGaussian() * 0.3, 0, 0.02, 0, 0, i == 0 ? 0xFFE0A0 : 0xFF8A40, 0.28f, 26, true, 0.9f));
+            mc.particleEngine.add(new Brin(l, p.x, p.y, p.z, 0, 0.01, 0, 7, 0x6A5A50, 1.6f, 70, false, 0.35f));
+            if (d == q.duree() - 14 && mc.player.position().distanceToSqr(Vec3.atCenterOf(q.but())) < 1600) l.playLocalSound(q.but(), SoundEvents.FIREWORK_ROCKET_LAUNCH, net.minecraft.sounds.SoundSource.AMBIENT, 1.4f, 0.5f, false);
+        }
+    }
+    /** Place d'une chute après d ticks. */
+    private static Vec3 ou(Chute q, double d) { double k = 1 - Math.min(1, d / q.duree()); Vec3 b = Vec3.atBottomCenterOf(q.but()); return q.pic() ? b.add(0, 22 * k * k * (2 - k), 0) : b.add(Math.cos(q.a()) * 74 * k, 96 * k, Math.sin(q.a()) * 74 * k); }
+
+    private static void ciel(RenderLevelStageEvent e) {
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return; Minecraft mc = Minecraft.getInstance(); if (mc.level == null) return; Mondes.Monde m = Mondes.de(mc.level); if (m == null) return;
+        boolean aurore = m.loi.equals("aurore"), gaz = m.loi.equals("gaz"); if (!aurore && !gaz && CHUTES.isEmpty()) return;
+        float pt = e.getPartialTick().getGameTimeDeltaPartialTick(false); double t = mc.level.getGameTime() + pt; Vec3 c = e.getCamera().getPosition(); PoseStack ps = e.getPoseStack(); var buf = mc.renderBuffers().bufferSource();
+        if (aurore || gaz || CHUTES.stream().anyMatch(q -> !q.pic())) {
+            VertexConsumer vc = buf.getBuffer(RenderType.lightning()); var p = ps.last().pose();
+            if (aurore) rideaux(vc, p, c, t, m);
+            if (gaz) { double h = Mondes.nappe(m.mer, (long) t) - c.y; for (int n = 0; n < 3; n++) nappe(vc, p, c, t, (float) h - n * 1.1f, n); }
+            for (Chute q : CHUTES) if (!q.pic()) trainee(vc, p, c, q, t - q.depuis());
+            buf.endBatch(RenderType.lightning());
+        }
+        for (Chute q : CHUTES) if (q.pic()) {   // une aiguille de glace, pointe en bas
+            Vec3 o = ou(q, t - q.depuis()).subtract(c); ps.pushPose(); ps.translate(o.x, o.y + 0.9, o.z); ps.scale(1.5f, 2.2f, 1.5f); ps.translate(-0.5, -0.5, -0.5);
+            BlockState s = Mondes.etat("chandelle"); if (s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING)) s = s.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.DOWN);
+            mc.getBlockRenderer().renderSingleBlock(s, ps, buf, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY); ps.popPose();
+        }
+        if (!CHUTES.isEmpty()) buf.endBatch();
+    }
+    private static void coin(VertexConsumer vc, org.joml.Matrix4f p, double x, double y, double z, int r, int g, int b, float a) { vc.addVertex(p, (float) x, (float) y, (float) z).setColor(r, g, b, Mth.clamp((int) (a * 255), 0, 255)); }
+    /** Un quadrilatère vu des deux côtés, transparent en haut. */
+    private static void voile(VertexConsumer vc, org.joml.Matrix4f p, double x0, double z0, double x1, double z1, double y0, double y1, int c0, int c1, float a0, float a1) {
+        for (int k = 0; k < 2; k++) { double xa = k == 0 ? x0 : x1, za = k == 0 ? z0 : z1, xb = k == 0 ? x1 : x0, zb = k == 0 ? z1 : z0; float u = k == 0 ? a0 : a1, v = k == 0 ? a1 : a0; coin(vc, p, xa, y0, za, c0 >> 16 & 255, c0 >> 8 & 255, c0 & 255, u); coin(vc, p, xb, y0, zb, c0 >> 16 & 255, c0 >> 8 & 255, c0 & 255, v); coin(vc, p, xb, y1, zb, c1 >> 16 & 255, c1 >> 8 & 255, c1 & 255, 0); coin(vc, p, xa, y1, za, c1 >> 16 & 255, c1 >> 8 & 255, c1 & 255, 0); }
+    }
+    /** Aurores : sept rubans hauts dans le ciel ; pendant l'orage, l'un d'eux descend et balaie la plaine. */
+    private static void rideaux(VertexConsumer vc, org.joml.Matrix4f p, Vec3 c, double t, Mondes.Monde m) {
+        Mondes.Cycle y = Mondes.cycle("aurore"); long T = (long) t; float vif = y.actif(T) ? 1 : y.annonce(T) ? 0.6f + 0.4f * (1 - y.avant(T) / 300f) : 0.55f;
+        for (int n = 0; n < 7; n++) {
+            boolean bas = n == 6; if (bas && !y.actif(T)) continue; double g = bas ? (y.part(T) - 0.5) * 230 : (n - 2.5) * 46 + Math.sin(t * 0.0009 + n) * 22, h = bas ? -34 : 62 + 13 * Math.sin(n * 2.1), H = bas ? 120 : 58 + 24 * Math.sin(n * 1.7 + 1), px = 0, pz = 0; float pa = 0; int bc = n % 3 == 1 ? 0xB070FF : n % 3 == 2 ? 0x40E0FF : 0x3CFFA0, hc = n % 3 == 0 ? 0x6A40FF : 0xFF50C0;
+            for (int i = 0; i <= 64; i++) {
+                double u = (i - 32) * 7.5, w = g + 15 * Math.sin(u * 0.021 + t * 0.0042 + n * 1.9) + 6 * Math.sin(u * 0.063 - t * 0.0085 + n) + 2.2 * Math.sin(u * 0.17 + t * 0.021); double x = bas ? w : u, z = bas ? u : w;
+                float a = vif * (bas ? 0.55f : 0.34f) * (float) (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(u * 0.047 + t * 0.013 + n * 3.1), 2)) * (float) Math.min(1, (240 - Math.abs(u)) / 80.0) * (0.75f + 0.25f * (float) Math.sin(u * 0.55 + t * 0.09));
+                if (i > 0) { double y0 = h + 5 * Math.sin(u * 0.03 + n); voile(vc, p, px, pz, x, z, y0, y0 + H, bc, hc, pa, a); voile(vc, p, px, pz, x, z, y0, y0 + H * 0.16, 0xE8FFF4, bc, pa * 0.55f, a * 0.55f); }
+                px = x; pz = z; pa = a;
+            }
+        }
+    }
+    /** La nappe de gaz : trois surfaces qui ondulent, plus denses au loin. */
+    private static void nappe(VertexConsumer vc, org.joml.Matrix4f p, Vec3 c, double t, float h, int n) {
+        int N = 22; double s = 9; double ox = -Mth.positiveModulo(c.x, s), oz = -Mth.positiveModulo(c.z, s);
+        for (int i = -N; i < N; i++) for (int k = -N; k < N; k++) {
+            double x0 = ox + i * s, z0 = oz + k * s, d = Math.hypot(x0 + s / 2, z0 + s / 2); if (d > N * s) continue; float a = 0.055f * (float) Math.min(1, d / 26 + 0.25) * (float) Math.min(1, (N * s - d) / 50);
+            double[] hy = new double[4]; for (int q = 0; q < 4; q++) { double X = c.x + x0 + (q == 1 || q == 2 ? s : 0), Z = c.z + z0 + (q > 1 ? s : 0); hy[q] = h + 0.55 * Math.sin(X * 0.09 + t * 0.012 + n) + 0.45 * Math.sin(Z * 0.11 - t * 0.009 + n * 2); }
+            for (int f = 0; f < 2; f++) for (int q = 0; q < 4; q++) { int r = f == 0 ? q : 3 - q; coin(vc, p, x0 + (r == 1 || r == 2 ? s : 0), hy[r], z0 + (r > 1 ? s : 0), 200, 190, 80, a); }
+        }
+    }
+    /** Traînée d'une pierre qui tombe : un ruban tourné vers l'œil. */
+    private static void trainee(VertexConsumer vc, org.joml.Matrix4f p, Vec3 c, Chute q, double d) {
+        if (d < 0 || d > q.duree()) return; Vec3 a = ou(q, d).subtract(c), b = ou(q, Math.max(0, d - 13)).subtract(c), n = a.subtract(b); if (n.lengthSqr() < 1e-4) return; n = n.normalize().cross(a.normalize()).normalize(); double dist = a.length(), w = 0.55 + dist * 0.006;
+        for (int k = 0; k < 2; k++) { double L = k == 0 ? w * 2.6 : w; int cr = 255, cg = k == 0 ? 120 : 236, cb = k == 0 ? 40 : 190; float al = k == 0 ? 0.42f : 0.95f; Vec3 u = n.scale(L);
+            for (int f = -1; f <= 1; f += 2) { Vec3 v = u.scale(f); coin(vc, p, a.x - v.x, a.y - v.y, a.z - v.z, cr, cg, cb, al); coin(vc, p, a.x + v.x, a.y + v.y, a.z + v.z, cr, cg, cb, al); coin(vc, p, b.x + v.x * 0.2, b.y + v.y * 0.2, b.z + v.z * 0.2, cr, cg, cb, 0); coin(vc, p, b.x - v.x * 0.2, b.y - v.y * 0.2, b.z - v.z * 0.2, cr, cg, cb, 0); } }
+    }
+
     /* ==================================================== faces de stèle */
     private static void faces(RenderLevelStageEvent e) {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || FACES.isEmpty()) return;
@@ -248,12 +337,18 @@ public final class MondeClient {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return; Mondes.Monde m = Mondes.de(mc.level); if (m == null) return; int W = g.guiWidth(), H = g.guiHeight(); long t = mc.level.getGameTime();
         if (m.loi.equals("miroirs") && Mondes.cycle("miroirs").actif(t)) { float k = Mondes.cycle("miroirs").part(t), a = Math.min(1, Math.min(k * 9, (1 - k) * 5)) * (Mondes.couvert(mc.level, mc.player) ? 0.16f : 0.62f * Math.max(0.25f, 1 - Math.max(0, mc.player.getXRot()) / 70f)); g.fill(0, 0, W, H, (int) (a * 255) << 24 | 0xFFFBF0); }
         long f = System.currentTimeMillis() - flashAt; if (flashAt > 0 && f < 700) { float a = 1 - f / 700f; g.fill(0, 0, W, H, (int) (a * 150) << 24 | (flashK == 1 ? 0xFFB4DC : 0xD8C8FF)); for (int i = 0; i < 7; i++) { int y = (int) ((i * 97 + f * 0.9) % H); g.fill(0, y, W, y + 1, (int) (a * 200) << 24 | 0xFFFFFF); } }
+        if (m.loi.equals("resine") && prise != null) g.fill(0, 0, W, H, 0x66D88A20);
+        if (m.loi.equals("gaz")) { int al = (int) (noye(mc, m) * 60); if (al > 2) g.fill(0, 0, W, H, al << 24 | 0xB0A840); }
+        if (m.loi.equals("sommeil") && jauge.titre().length() > 0 && vue > 0.55f) {   // les paupières
+            float k = (vue - 0.55f) / 0.45f, q = k * (0.55f + 0.45f * (float) Math.sin(System.currentTimeMillis() * 0.0013)); int h = (int) (H * 0.52f * Math.max(k > 0.98f ? 0.8f : 0, q));
+            for (int i = 0; i < h; i += 2) { int c = (int) (235 * Math.min(1, (h - i) / (H * 0.16f))) << 24; g.fill(0, i, W, i + 2, c); g.fill(0, H - i - 2, W, H - i, c); }
+        }
         if (jauge.alerte() == 2 && jauge.couleur() == 0xFFFF5B5B) { float p = 0.55f + 0.45f * (float) Math.sin(System.currentTimeMillis() * 0.007); int n = H / 7; for (int i = 0; i < n; i += 2) { int c = (int) (70 * p * (1 - i / (float) n)) << 24 | 0xFF3A2A; g.fill(0, i, W, i + 2, c); g.fill(0, H - i - 2, W, H - i, c); } }
     }
 
     private static void hud(GuiGraphics g) {
         if (cache()) return; int W = g.guiWidth(), H = g.guiHeight();
-        carton(g, W, H);
+        carton(g, W, H); lieu(g, W, H);
         if (jauge.titre().isEmpty() || System.currentTimeMillis() - jaugeAt > 6000) return;
         vue += (jauge.v() - vue) * 0.18f;
         int w = 176, x = Math.max(6, Math.min((W - w) / 2, W - 176 - w)), y = 5, h = 27, c = jauge.couleur(); boolean vif = jauge.alerte() > 0; float p = vif ? 0.6f + 0.4f * (float) Math.sin(System.currentTimeMillis() * (jauge.alerte() == 2 ? 0.012 : 0.007)) : 1;
@@ -264,6 +359,14 @@ public final class MondeClient {
         int n = 12; float bx = x + 9, bw = w - 18, cw = (bw - (n - 1) * 1.6f) / n, by = y + 13.5f;
         for (int i = 0; i < n; i++) { float k = Math.max(0, Math.min(1, vue * n - i)), X = bx + i * (cw + 1.6f); Gfx.para(g, X, by, cw, 2.6f, 0.9f, 0x38BFE4EC, 0x28BFE4EC); if (k > 0.02f) Gfx.para(g, X, by, cw * k, 2.6f, 0.9f * k, Gfx.mix(c, 0xFFFFFFFF, 0.2f), c); }
         ChipUi.small(g, ChipUi.trimSmall(jauge.texte(), w - 18), x + 9, y + 19, 0xFFD6E4E9);
+    }
+
+    /** Nom de la région où l'on entre : une ligne qui s'ouvre, puis s'efface. */
+    private static void lieu(GuiGraphics g, int W, int H) {
+        if (muet || lieu.isEmpty() || lieuAt < 0 || arrivee != null) return; float s = (System.currentTimeMillis() - lieuAt) / 1000f; if (s > 4.6f) { lieuAt = -1; return; }
+        float a = Math.min(1, Math.min(s / 0.5f, (4.6f - s) / 0.9f)), o = 1 - (float) Math.pow(1 - Math.min(1, s / 0.9f), 3); if (a <= 0.03f) return; float k = 1.7f, w = ChipUi.font().width(lieu) * k, x = W / 2f - w / 2, y = H * 0.20f;
+        g.pose().pushPose(); g.pose().translate(x, y, 0); g.pose().scale(k, k, 1); g.drawString(ChipUi.font(), lieu, 0, 0, Gfx.a(0xFFFFFFFF, a), true); g.pose().popPose();
+        float L = (w * 0.5f + 16) * o, h = 1.5f * ChipUi.hair(); Gfx.quad(g, W / 2f - L, y + 17, W / 2f, y + 17, W / 2f, y + 17 + h, W / 2f - L, y + 17 + h, 0x0062E6F2, Gfx.a(0xFF62E6F2, a), Gfx.a(0xFF62E6F2, a), 0x0062E6F2); Gfx.quad(g, W / 2f, y + 17, W / 2f + L, y + 17, W / 2f + L, y + 17 + h, W / 2f, y + 17 + h, Gfx.a(0xFF62E6F2, a), 0x0062E6F2, 0x0062E6F2, Gfx.a(0xFF62E6F2, a));
     }
 
     /** Carton d'arrivée : le nom du monde, sa loi, comment y survivre. */

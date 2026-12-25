@@ -96,6 +96,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.FORCE_FIELD_GENERATOR.get());
                 out.accept(ModItems.WATER_PIPE.get());
                 ModItems.giants().forEach(g -> out.accept(g.get()));
+                ModItems.modules().forEach(g -> out.accept(g.get()));
                 out.accept(ModItems.EXOTITE_ORE.get());
                 out.accept(ModItems.EXOTITE.get());
                 out.accept(ModItems.AIRLOCK_PANEL.get());
@@ -191,6 +192,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.TRANSPARENT_SCREEN.get());
                 out.accept(ModItems.MERIDIAN_MODEL.get());
                 ModItems.COMPUTER_SETUPS.values().forEach(d -> out.accept(d.get()));
+                ModItems.modules().forEach(g -> out.accept(g.get())); ModItems.SALLES.forEach(g -> out.accept(g.get()));
                 out.accept(ModItems.BRIDGE_COMMAND_CHAIR.get());
                 out.accept(ModItems.BRIDGE_HOLOTABLE.get());
                 out.accept(ModItems.BRIDGE_NAVIGATION_WIDE.get()); out.accept(ModItems.BRIDGE_ENGINES_WIDE.get()); out.accept(ModItems.BRIDGE_SENSORS_WIDE.get());
@@ -254,11 +256,19 @@ public final class ModCreativeTabs {
             })
             .build());
 
-    /** Les trente mondes : sols, roches, plantes et blocs à effet. */
+    /** Les quarante mondes : sols, roches, plantes et blocs à effet. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MONDES = TABS.register("mondes", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rebirth.mondes"))
             .icon(() -> new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.monde.Mondes.bloc("cristal_chronal")))
             .withTabsBefore(ARMORY.getId())
-            .displayItems((params, out) -> { for (var b : fr.wecraft.rebirth.monde.Mondes.blocs()) out.accept(b.get()); })
+            .displayItems((params, out) -> { for (var o : ModItems.objetsDesMondes()) out.accept(o.get()); for (var b : fr.wecraft.rebirth.monde.Mondes.blocs()) out.accept(b.get()); })
+            .build());
+
+    /** Matières communes aux planètes : quinze teintes, huit formes. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MATIERES = TABS.register("matieres", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.rebirth.matieres"))
+            .icon(() -> net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id("cristal_turquoise")).getDefaultInstance())
+            .withTabsBefore(MONDES.getId())
+            .displayItems((params, out) -> { for (var b : fr.wecraft.rebirth.monde.Mondes.matieres()) out.accept(b.get()); })
             .build());
 }

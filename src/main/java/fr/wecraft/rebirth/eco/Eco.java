@@ -306,7 +306,7 @@ public final class Eco {
                 if (left(d, i, j, ar) == 0) return "Rupture de stock.";
                 if (Parcels.full(s, id)) return "Trop de colis en attente : retirez-les d'abord.";
                 ItemStack st = new ItemStack(it, ar.count());
-                if (ar.price() > 0 && !add(s, id, -ar.price(), sh.name() + " · " + ar.count() + " × " + st.getHoverName().getString())) return "Solde insuffisant.";
+                if (ar.price() > 0 && !add(s, id, -ar.price(), sh.name() + " · " + ar.count() + " × " + fr.wecraft.rebirth.util.Noms.de(st))) return "Solde insuffisant.";
                 if (ar.stock() >= 0) {
                     String key = sh.name() + "|" + ar.item() + "|" + j;
                     d.stock().addProperty(key, (d.stock().has(key) ? d.stock().get(key).getAsInt() : 0) + 1);
@@ -349,7 +349,7 @@ public final class Eco {
                     if (g == null) return "Annonce introuvable.";
                     String by = str(x, "by"), group = str(x, "group");
                     long v = x.get("price").getAsLong();
-                    String what = g.getCount() + " × " + g.getHoverName().getString();
+                    String what = g.getCount() + " × " + fr.wecraft.rebirth.util.Noms.de(g);
                     boolean mine = by.equals(id);
                     if (Parcels.full(s, id)) return "Trop de colis en attente : retirez-les d'abord.";
                     if (!mine && x.has("from") && x.get("from").getAsLong() > System.currentTimeMillis()) return "L'objet n'est pas encore au Store.";

@@ -1,0 +1,36 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 3834064,
+    "fog_color": 14216436,
+    "water_color": 1739432,
+    "water_fog_color": 401962,
+    "grass_color": 4894880,
+    "foliage_color": 4894880,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "rebirth:monde"
+    ]
+  ]
+}

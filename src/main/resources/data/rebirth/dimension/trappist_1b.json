@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet_12700",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_trappist_1b",
+    "type": "rebirth:genese",
+    "monde": "trappist_1b",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_trappist_1b"
+      "type": "rebirth:genese",
+      "monde": "trappist_1b",
+      "biomes": [
+        "rebirth:planet_trappist_1b_croute",
+        "rebirth:planet_trappist_1b_orgues_noires",
+        "rebirth:planet_trappist_1b_soufriere"
+      ]
     }
   }
 }

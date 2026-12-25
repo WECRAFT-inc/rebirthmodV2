@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/sable_fluide"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/sable_fluide"}, {"model": "rebirth:block/monde/sable_fluide_b"}]}}

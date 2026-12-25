@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_gliese_1061_d",
+    "type": "rebirth:genese",
+    "monde": "gliese_1061_d",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_gliese_1061_d"
+      "type": "rebirth:genese",
+      "monde": "gliese_1061_d",
+      "biomes": [
+        "rebirth:planet_gliese_1061_d_tambours",
+        "rebirth:planet_gliese_1061_d_ossuaire",
+        "rebirth:planet_gliese_1061_d_cordes"
+      ]
     }
   }
 }

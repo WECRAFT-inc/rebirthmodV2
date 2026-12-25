@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_kepler_452_b",
+    "type": "rebirth:genese",
+    "monde": "kepler_452_b",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_kepler_452_b"
+      "type": "rebirth:genese",
+      "monde": "kepler_452_b",
+      "biomes": [
+        "rebirth:planet_kepler_452_b_collines_noires",
+        "rebirth:planet_kepler_452_b_plaine_de_limaille",
+        "rebirth:planet_kepler_452_b_canyon_de_fer"
+      ]
     }
   }
 }

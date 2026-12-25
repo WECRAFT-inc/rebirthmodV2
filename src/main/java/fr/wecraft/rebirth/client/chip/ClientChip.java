@@ -67,8 +67,8 @@ public final class ClientChip {
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(RebirthMod.id("chip"), new ChipHud()));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(fr.wecraft.rebirth.client.ClientJump.LAYER, fr.wecraft.rebirth.client.ClientJump::hud));
         modBus.addListener((RegisterColorHandlersEvent.Block e) -> e.register((state, level, pos, tint) ->
-                tint == 0 && state.hasProperty(ShipLightBlock.AMBIANCE) ? state.getValue(ShipLightBlock.AMBIANCE).color : -1, fr.wecraft.rebirth.registry.ModBlocks.SHIP_LIGHT.get()));
-        modBus.addListener((RegisterColorHandlersEvent.Item e) -> e.register((stack, tint) -> tint == 0 ? 0xFFF2F6FF : -1, fr.wecraft.rebirth.registry.ModItems.SHIP_LIGHT.get()));
+                tint == 0 && state.hasProperty(ShipLightBlock.AMBIANCE) ? state.getValue(ShipLightBlock.AMBIANCE).color : -1, fr.wecraft.rebirth.registry.ModBlocks.SHIP_LIGHT.get(), fr.wecraft.rebirth.registry.ModBlocks.PAROI_BORD_ECLAIREE.get()));
+        modBus.addListener((RegisterColorHandlersEvent.Item e) -> e.register((stack, tint) -> tint == 0 ? 0xFFF2F6FF : -1, fr.wecraft.rebirth.registry.ModItems.SHIP_LIGHT.get(), fr.wecraft.rebirth.registry.ModBlocks.PAROI_BORD_ECLAIREE.get()));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
             ChipPrefs.load();

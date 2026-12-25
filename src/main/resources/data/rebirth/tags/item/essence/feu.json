@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "rebirth:aiguille_de_sel",
+    "rebirth:aiguilles_de_soufre",
+    "rebirth:crampon_naturel",
+    "rebirth:cristal_de_soufre",
+    "rebirth:diamant_brut",
+    "rebirth:eclat_d_anneau",
+    "rebirth:epines_d_etain",
+    "rebirth:etincelle_figee",
+    "rebirth:fleur_d_acide",
+    "rebirth:fulgurite",
+    "rebirth:larme_batavique",
+    "rebirth:larme_de_feu",
+    "rebirth:metal_meteorique",
+    "rebirth:miroir_de_sel",
+    "rebirth:neige_de_plomb",
+    "rebirth:paratonnerre",
+    "rebirth:roche_vitrifiee",
+    "rebirth:soufre_en_fleur"
+  ]
+}

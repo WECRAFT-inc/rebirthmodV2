@@ -12,7 +12,13 @@ varying vec4 shadowClip;
 varying float blockId;
 
 uniform mat4 gbufferModelView;
+#ifdef VSH
 uniform mat4 gbufferModelViewInverse;
+#else
+#include "/lib/sky.glsl"
+uniform float fogStart;
+uniform float fogEnd;
+#endif
 uniform mat4 shadowModelView;
 uniform mat4 shadowProjection;
 uniform vec3 cameraPosition;
@@ -20,6 +26,8 @@ uniform vec3 cameraPosition;
 #ifdef VSH
 attribute vec4 mc_Entity;
 attribute vec4 at_tangent;
+attribute vec4 mc_midTexCoord;
+uniform float frameTimeCounter;
 
 void main() {
     gl_Position = ftransform();
@@ -31,6 +39,17 @@ void main() {
     vec3 playerPos = (gbufferModelViewInverse * vec4(viewPos, 1.0)).xyz;
     worldPos = playerPos + cameraPosition;
     blockId = mc_Entity.x;
+#ifdef TERRAIN
+  #if PLANT_SWAY == 1
+    // Plantes des mondes : le haut de chaque brin ondule, le pied reste planté
+    if (blockId > 10029.5 && blockId < 10031.5) {
+        float haut = step(gl_MultiTexCoord0.y, mc_midTexCoord.y), t = frameTimeCounter;
+        vec3 d = vec3(sin(t * 1.15 + worldPos.x * 0.7 + worldPos.z * 0.4) * 0.05 + sin(t * 2.7 + worldPos.x * 1.9) * 0.014, 0.0, cos(t * 0.95 + worldPos.z * 0.8 + worldPos.x * 0.3) * 0.05) * haut;
+        playerPos += d; viewPos += mat3(gbufferModelView) * d;
+        gl_Position = gl_ProjectionMatrix * vec4(viewPos, 1.0);
+    }
+  #endif
+#endif
     // Décalage le long de la normale : évite l'acné d'ombre
     vec3 wn = mat3(gbufferModelViewInverse) * normal;
     vec3 sp = playerPos + wn * (0.03 + 0.0025 * length(playerPos));
@@ -44,12 +63,8 @@ uniform sampler2DShadow shadowtex0;
 uniform sampler2DShadow shadowtex1;
 uniform sampler2D shadowcolor0;
 uniform vec3 shadowLightPosition;
-uniform vec3 sunPosition;
-uniform vec3 skyColor;
-uniform float sunAngle;
 uniform float rainStrength;
 uniform float nightVision;
-uniform float frameTimeCounter;
 uniform vec4 entityColor;
 uniform int isEyeInWater;
 
@@ -85,12 +100,15 @@ vec3 shadowLight(float NdotL) {
 #endif
 }
 
-vec3 lighting(vec3 albedo, vec3 n, vec2 lm, float emissive) {
+/** surcouche : couche lumineuse posée à pleine lumière par le modèle, elle garde sa couleur ; feuille : part de lumière qui traverse. */
+vec3 lighting(vec3 albedo, vec3 n, vec2 lm, float emissive, float surcouche, float feuille) {
     float s = sin(sunAngle * 6.2831853);
     float dayF = smoothstep(-0.06, 0.08, s);
     float low = 1.0 - smoothstep(0.0, 0.35, abs(s));
     vec3 sunCol = vec3(1.0, 0.93, 0.84) * 1.5;
     sunCol = mix(sunCol, vec3(1.0, 0.55, 0.28) * 1.5, low * dayF);
+    vec3 teinte = fogColor / max(max(fogColor.r, max(fogColor.g, fogColor.b)), 0.001);
+    sunCol *= mix(vec3(1.0), teinte / max(luma(teinte), 0.4), 0.35 * airDuLieu());   // le soleil prend la couleur de l'air qu'il traverse
     vec3 moonCol = vec3(0.22, 0.30, 0.48) * 0.22;
     vec3 directCol = mix(moonCol, sunCol, dayF) * (1.0 - rainStrength * 0.85);
 
@@ -99,6 +117,7 @@ vec3 lighting(vec3 albedo, vec3 n, vec2 lm, float emissive) {
     float NdotL = 0.6;
 #else
     float NdotL = max(dot(n, L), 0.0);
+    NdotL = mix(NdotL, 0.35 + 0.45 * abs(dot(n, L)), feuille);
 #endif
     float skyL = lm.y * lm.y;
     vec3 skyTint = toLinear(skyColor);
@@ -109,7 +128,7 @@ vec3 lighting(vec3 albedo, vec3 n, vec2 lm, float emissive) {
     vec3 blockCol = warm * (pow(bl, 4.0) * 2.0 + pow(bl, 1.6) * 0.22);
     vec3 amb = vec3(0.03) + vec3(nightVision * 0.6);
     vec3 direct = directCol * NdotL * shadowLight(NdotL) * smoothstep(0.0, 0.3, lm.y);
-    vec3 light = amb + skyAmb + blockCol + direct;
+    vec3 light = mix(amb + skyAmb + blockCol + direct, vec3(0.55), surcouche);
     return albedo * light * EXPOSURE + albedo * emissive * EMISSIVE_STRENGTH;
 }
 
@@ -136,7 +155,17 @@ void main() {
     vec2 lm = clamp((lmcoord - 1.0 / 32.0) * 16.0 / 15.0, 0.0, 1.0);
     vec3 albedo = toLinear(c.rgb);
     vec3 n = normalize(normal);
-    float emissive = 0.0;
+    float emissive = 0.0, surcouche = 0.0, feuille = 0.0;
+#if defined TERRAIN || defined WATER
+    if (blockId > 10010.5 && blockId < 10012.5 || abs(blockId - 10031.0) < 0.5) {
+        // Lumières des mondes : la couche à 15/15 brille franchement, le reste du bloc par ses seuls pixels clairs
+        float l = luma(c.rgb), m = max(c.r, max(c.g, c.b));
+        surcouche = step(0.985, lm.x) * step(0.985, lm.y);
+        emissive = mix(smoothstep(0.55, 0.95, m) * (blockId < 10011.5 ? 0.35 : 0.22), 0.25 + 0.75 * m * m, surcouche);
+        if (abs(blockId - 10012.0) < 0.5) emissive += 0.35 * pow(1.0 - abs(dot(n, normalize(viewPos))), 3.0) * m;
+    }
+    if (blockId > 10029.5 && blockId < 10031.5) feuille = 0.75;
+#endif
 #if defined TERRAIN
     if (abs(blockId - 10010.0) < 0.5) {
         // Sources de lumière : les pixels clairs de la texture brillent
@@ -144,7 +173,7 @@ void main() {
         emissive = smoothstep(0.35, 0.85, l);
     }
 #endif
-    vec3 col = lighting(albedo, n, lm, emissive);
+    vec3 col = lighting(albedo, n, lm, emissive, surcouche, feuille);
     float alpha = c.a;
     float material = 0.0;
     // Brillance : métaux et sols polis reflètent la scène (colortex2.r)
@@ -153,6 +182,7 @@ void main() {
     if (abs(blockId - 10020.0) < 0.5) gloss = 0.45;
     else if (abs(blockId - 10021.0) < 0.5) gloss = 0.1;
     else if (abs(blockId - 10022.0) < 0.5) gloss = 0.35;
+    else if (abs(blockId - 10012.0) < 0.5) gloss = 0.25;
 #endif
 #ifdef BLOCK_ENTITY
     gloss = 0.0;
@@ -178,6 +208,16 @@ void main() {
         col = col * (1.0 - fres) + sky * fres + sunCol * spec * shadowLight(1.0);
         alpha = mix(0.55, 0.95, fres) * c.a;
         if (isEyeInWater == 1) alpha = 0.4;
+    }
+#endif
+#if PLANET_FOG == 1
+    // Brume du monde : la distance rend à chacun la couleur du ciel derrière lui. Rien dans le vide.
+    float air = airDuLieu(), loin = length(viewPos);
+    if (air > 0.0 && isEyeInWater == 0 && fogEnd > 1.0 && fogEnd < 4096.0) {
+        float f = smoothstep(fogStart, fogEnd, loin); f = max(f, (1.0 - exp(-loin * 0.0022)) * 0.8) * air;
+        vec3 dir = normalize(mat3(gbufferModelViewInverse) * viewPos); dir.y = clamp(dir.y, -0.05, 0.6);
+        col = mix(col, airCiel(normalize(dir), false), f * (1.0 - emissive * 0.45));
+        gloss *= 1.0 - f;
     }
 #endif
     /* DRAWBUFFERS:012 */

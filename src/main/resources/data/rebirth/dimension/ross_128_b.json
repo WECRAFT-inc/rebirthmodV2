@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet_18000",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_ross_128_b",
+    "type": "rebirth:genese",
+    "monde": "ross_128_b",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_ross_128_b"
+      "type": "rebirth:genese",
+      "monde": "ross_128_b",
+      "biomes": [
+        "rebirth:planet_ross_128_b_bois_lanterne",
+        "rebirth:planet_ross_128_b_champs_de_lueur",
+        "rebirth:planet_ross_128_b_gouffre"
+      ]
     }
   }
 }

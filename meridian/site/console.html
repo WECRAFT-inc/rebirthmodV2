@@ -126,6 +126,10 @@ footer .tk span{margin-right:42px}
 .mapctl button{width:34px;height:34px;border:1px solid var(--ln2);background:rgba(3,10,15,.85);color:var(--cy);font:600 17px/1 "IBM Plex Mono",monospace;cursor:pointer}
 .mapctl button:hover{border-color:var(--cy)}
 .mapctl button.w{width:auto;padding:0 9px;font-size:11px;letter-spacing:.08em}
+.mapbox>.galc{position:absolute;inset:0;width:100%;height:100%}.mapbox>.galc~svg{position:relative}
+.gw{border-top:1px solid var(--ln);padding:9px 0 10px}.gw-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.gw-h b{font-weight:600}.gw-t{display:block;color:var(--cy);font-size:12.5px;margin-top:1px}.gw p{margin:5px 0 7px;color:var(--mu);font-size:13px;line-height:1.45}
+.gw-n{display:inline-flex;gap:3px;flex:none}.gw-n i{width:13px;height:5px;background:var(--ln2);transform:skewX(-20deg)}.gw-n i.on{background:var(--ok)}
+.gw dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:13px}.gw dt{color:var(--ok)}.gw dt.no{color:var(--amb)}.gw dd{margin:0;color:var(--tx)}
 .maphint{position:absolute;left:10px;bottom:8px;font:11px "IBM Plex Mono",monospace;color:var(--dim);pointer-events:none}
 .stack{display:flex;flex-direction:column;gap:14px;min-width:0}
 @media (max-width:1180px){.g-ov{grid-template-columns:1fr 1fr}.g-ov>.center{grid-column:1/-1;order:-1}}
@@ -600,7 +604,7 @@ const PAGE_WORDS = {
   avaries: "panne avarie reparation fissure fuite eva panneau trousse pieces", crew: "equipage personnel personne grade affectation puce vitaux sante",
   medical: "medical dossier malade blessure soin traitement analyse", procs: "procedure manuel aide ejection ejecter larguer code officier urgence mode d emploi",
   pa: "diffusion annonce haut-parleur alerte generale signal quart", chat: "discussion message atlas ordinateur parler",
-  starmap: "carte stellaire planete navette liaison com systeme", galaxy: "saut hyperespace interstellaire voyage antimatiere carburant",
+  starmap: "carte stellaire planete navette liaison com systeme", galaxy: "saut hyperespace interstellaire voyage matiere noire antimatiere carburant",
   log: "journal historique evenement", structure: "structure ponts pieces sections noms niveaux permissions terminaux",
   bord: "vie de bord canaux mobilisation", stocks: "reserve soute stock eau rations medicaments pieces carburant inventaire",
   screens: "ecran affichage relais", orga: "ressources organisation manuel uniforme simulateur skin grade insigne ecusson inventaire blocs", craft: "fabrication recette craft", branding: "identite visuelle logo", admin: "ordinateur de bord admin avarie declencher", diseases: "maladie pathogene"
@@ -1852,7 +1856,7 @@ PAGE.starmap = () => {
   const f = s && ui.field ? (s.fields || []).find(x => x.id === ui.field) : null;
   let side = panel("Système " + (s ? s.name : "inconnu"), "SYS." + (s ? s.id.toUpperCase() : "?"),
     kv("Étoile", esc(s ? s.star || "—" : "—")) + kv("Planètes", s ? s.planets.length + (s.planets.some(x => x.rethium) ? ` <span class="vio">(${s.planets.filter(x => x.rethium).length} à Rethium)</span>` : "") : "—") +
-    kv("Antimatière", fmtG(n.fuel)) + (s && s.description ? `<p class="note">${esc(s.description)}</p>` : "") +
+    kv("Matière noire", fmtG(n.fuel)) + (s && s.description ? `<p class="note">${esc(s.description)}</p>` : "") +
     (adm && s ? `<div class="btns" style="margin-top:10px">${btn("Ajouter une planète", null, { fn: "editPlanet", arg: "", cls: "sm" })}${btn("Ajouter un champ de météorites", null, { fn: "editField", arg: "", cls: "sm ghost" })}</div>` : ""));
   if (p) {
     const pp = MC.planetPos(p, MC.navTime(n)), dist = Math.hypot(pp[0] - ship.x, pp[1] - ship.y, pp[2] - ship.z);
@@ -1877,73 +1881,155 @@ PAGE.starmap = () => {
   return `${jumpBanner()}<div class="grid g-map"><div class="stack">${panel("Carte stellaire · " + (s ? s.name : "?"), "NAV.MAP", `${starMap(s)}<div class="row" style="justify-content:center;gap:16px;margin-top:8px;flex-wrap:wrap"><span class="st ok">Navette (liaison com)</span><span class="st warn">Champ de météorites</span><span class="st vac">Planète à Rethium</span><span class="st" style="color:#ffd27a">Étoile (cercle rouge : danger)</span><span class="st" style="color:var(--cy)">Vaisseau</span></div>`)}</div><div class="stack">${side}</div></div>`;
 };
 
+/* ==================== Carte interstellaire : le filtre R-1 ====================
+   Tout le ciel connu, puis le filtre passe : une onde part du vaisseau, le Rethium apparaît, les étoiles noyées s'éteignent, et il ne
+   reste que les zones sans Rethium et les couloirs qui les relient. Le dessin est sur une toile ; par-dessus, des zones à cliquer. */
+const GAL = { t0: 0, raf: 0, last: 0, fog: null, fogKey: "", sky: null, state: "" };
+const GAL_D = { sky: 1500, wave: 5200, roads: 1500 };
+const galRand = (n) => { let s = n >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
+const GAL_NOMS = "Véga,Altaïr,Sirius,Procyon,Arcturus,Capella,Aldébaran,Bételgeuse,Rigel,Deneb,Antarès,Spica,Pollux,Fomalhaut,Régulus,Castor,Achernar,Canopus,Mizar,Alcor,Alphard,Ankaa,Algol,Mira,Kochab,Alhena,Dubhé,Merak,Alnitak,Saïph,Bellatrix,Alkaïd,Markab,Schéat,Alphératz,Hamal,Menkar,Diphda,Gacrux,Mimosa,Hadar,Atria,Peacock,Alnaïr".split(",");
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function galBox(cat) { const X = cat.systems.map(s => s.x), Y = cat.systems.map(s => s.y); return { x0: Math.min(...X) - 11, x1: Math.max(...X) + 11, y0: Math.min(...Y) - 9, y1: Math.max(...Y) + 10 }; }
+function galEdges(cat) { return (cat.routes || []).map(r => [MC.navSystem(cat, r[0]), MC.navSystem(cat, r[1])]).filter(e => e[0] && e[1]); }
+/* Distance d'un point au plus proche couloir ou système : c'est là que le Rethium n'est pas. */
+function galClear(cat) {
+  const E = galEdges(cat).map(([a, b]) => { const dx = b.x - a.x, dy = b.y - a.y; return [a.x, a.y, dx, dy, dx * dx + dy * dy || 1]; }), S = cat.systems;
+  return (x, y) => { let m = 1e9; for (const e of E) { const u = x - e[0], v = y - e[1], t = Math.max(0, Math.min(1, (u * e[2] + v * e[3]) / e[4])), p = u - t * e[2], q = v - t * e[3], d = Math.sqrt(p * p + q * q) + 1.4; if (d < m) m = d; } for (const s of S) { const d = Math.hypot(x - s.x, y - s.y) * .82; if (d < m) m = d; } return m; };
+}
+function galNoise(seed) {
+  const T = new Float32Array(65536), r = galRand(seed); for (let i = 0; i < 65536; i++) T[i] = r();
+  const n = (x, y) => { const i = Math.floor(x), k = Math.floor(y), f = x - i, g = y - k, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => T[((a & 255) << 8 | b & 255)]; return (h(i, k) * (1 - u) + h(i + 1, k) * u) * (1 - v) + (h(i, k + 1) * (1 - u) + h(i + 1, k + 1) * u) * v; };
+  return (x, y, o) => { let a = .5, s = 0, t = 0; for (let i = 0; i < o; i++) { s += a * n(x, y); t += a; a *= .52; x = x * 2.03 + 17.3; y = y * 2.03 + 9.1; } return s / t; };
+}
+/* La mer de Rethium, calculée une fois : pourpre au large, incandescente sur les bords des couloirs. */
+function galFog(cat) {
+  const key = cat.systems.map(s => s.id + s.x + s.y).join() + (cat.routes || []).length; if (GAL.fogKey === key) return GAL.fog;
+  const b = galBox(cat), m = 60, X0 = b.x0 - m, Y0 = b.y0 - m * .75, W = b.x1 - b.x0 + 2 * m, H = b.y1 - b.y0 + 1.5 * m, w = 760, h = Math.round(w * H / W), c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"), im = g.createImageData(w, h), D = im.data, N = galNoise(1851), free = galClear(cat);
+  for (let j = 0, o = 0; j < h; j++) for (let i = 0; i < w; i++, o += 4) {
+    const x = X0 + (i + .5) / w * W, y = Y0 + (j + .5) / h * H, wx = N(x * .06 + 3, y * .06, 3) - .5, wy = N(x * .06, y * .06 + 31, 3) - .5, d = free(x + wx * 9, y + wy * 9);
+    const nap = N(x * .055 + wx * 1.6, y * .075 + wy * 1.6, 5), fil = 1 - Math.abs(N(x * .11 + wx * 2.5 + 50, y * .13 + wy * 2.5, 4) - .5) * 5.2, mur = smooth(2.6, 7.2, d + (nap - .5) * 6), bord = Math.exp(-(((d + (nap - .5) * 6 - 5.2) / 1.7) ** 2)), corps = .34 + .9 * smooth(.32, .72, nap), F = Math.max(0, fil) ** 3;
+    const L = 1 - .5 * smooth(12, 34, d); D[o] = Math.min(255, 22 + (78 * corps * .62 + 84 * F * corps + 92 * bord) * L); D[o + 1] = Math.min(255, 4 + (9 * corps + 20 * F * corps + 15 * bord) * L); D[o + 2] = Math.min(255, 20 + (40 * (1 - corps) + 26 * F + 30 * bord) * L); D[o + 3] = 255 * Math.min(.97, mur * (.58 + .38 * corps) + bord * mur * .25);
+  }
+  g.putImageData(im, 0, 0); GAL.fogKey = key; return (GAL.fog = { c, x: X0, y: Y0, w: W, h: H });
+}
+/* Le ciel : neuf cents étoiles sans nom, quelques-unes que tout le monde connaît, et les systèmes réels que le Rethium a pris. */
+function galSky(cat) {
+  if (GAL.sky) return GAL.sky; const b = galBox(cat), r = galRand(2851), free = galClear(cat), S = [], P = [];
+  for (let i = 0; i < 900; i++) { const x = b.x0 - 34 + r() * (b.x1 - b.x0 + 68), y = b.y0 - 26 + r() * (b.y1 - b.y0 + 52), k = r(); S.push({ x, y, m: .25 + k * k * k * 1.1, c: k > .93 ? "#ffd9a8" : k > .86 ? "#a9c8ff" : "#dfe9f2", q: r() * 6.28, noye: free(x, y) > 4.6 }); }
+  const noms = [...(MC.NAV_DEFAULT.perdus || []).map(p => p[1]), ...GAL_NOMS];
+  for (const nom of noms) { let best = null; for (let i = 0; i < 40; i++) { const x = b.x0 - 4 + r() * (b.x1 - b.x0 + 8), y = b.y0 - 2 + r() * (b.y1 - b.y0 + 4), d = Math.min(free(x, y), ...P.map(p => Math.hypot((p.x - x) * .62, (p.y - y) * 1.7))); if (d > 5.6 && (!best || d > best.d)) { best = { x, y, d }; if (d > 9) break; } } if (best) P.push({ x: best.x, y: best.y, nom, q: r() * 6.28 }); }
+  return (GAL.sky = { S, P });
+}
+function galStart() {
+  if (GAL.raf || ui.page !== "galaxy") return; const doux = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if (!GAL.t0) GAL.t0 = doux ? -1e9 : performance.now() + 250;
+  const pas = (t) => { GAL.raf = 0; const cv = document.querySelector("canvas[data-gal]"); if (!cv || ui.page !== "galaxy") return; if (t - GAL.last > 30) { GAL.last = t; try { galDraw(cv, t); } catch (e) { console.error(e); } } GAL.raf = requestAnimationFrame(pas); };
+  GAL.raf = requestAnimationFrame(pas);
+}
+const galFini = () => GAL.t0 && performance.now() - GAL.t0 > GAL_D.sky + GAL_D.wave + GAL_D.roads;
+FN.galReplay = () => { GAL.t0 = performance.now(); galStart(); };
+FN.galSkip = () => { GAL.t0 = performance.now() - 1e6; };
+
+function galDraw(cv, now) {
+  const box = cv.closest(".mapbox"), svg = box.querySelector("svg"), vb = svg.viewBox.baseVal, dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(box.clientWidth * dpr), H = Math.round(box.clientHeight * dpr); if (!W || !H) return;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const n = NAVS(), cat = n.catalog, cur = curSys(), c = cv.getContext("2d"), k = Math.min(W / vb.width, H / vb.height), ox = W / 2 - (vb.x + vb.width / 2) * k, oy = H / 2 - (vb.y + vb.height / 2) * k, X = (x) => ox + x * k, Y = (y) => oy + y * k, u = dpr * Math.max(.8, Math.min(1.5, k / dpr / 9)), T = now / 1000;
+  const t = now - GAL.t0, src = cur || cat.systems[0] || { x: 0, y: 0 }, far = Math.max(...cat.systems.map(s => Math.hypot(s.x - src.x, s.y - src.y))) + 40, q = Math.max(0, Math.min(1, (t - GAL_D.sky) / GAL_D.wave)), front = t < GAL_D.sky ? -1 : far * (q < 1 ? q * q * (1.7 - .7 * q) : 1), fini = q >= 1, voies = smooth(0, 1, (t - GAL_D.sky - GAL_D.wave) / GAL_D.roads), vu = (x, y) => front < 0 ? 0 : fini ? 1 : smooth(0, 9, front - Math.hypot(x - src.x, y - src.y));
+  const mono = '"IBM Plex Mono",monospace', disp = getComputedStyle(document.body).fontFamily;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
+  const fond = c.createLinearGradient(0, 0, W * .6, H); fond.addColorStop(0, "#050b16"); fond.addColorStop(.55, "#040812"); fond.addColorStop(1, "#070716"); c.fillStyle = fond; c.fillRect(0, 0, W, H);
+  const sky = galSky(cat), fog = galFog(cat);
+  // étoiles sans nom
+  for (const s of sky.S) { const x = X(s.x), y = Y(s.y); if (x < -5 || y < -5 || x > W + 5 || y > H + 5) continue; const v = s.noye ? vu(s.x, s.y) : 0, a = (.35 + .5 * s.m) * (.75 + .25 * Math.sin(T * 1.3 + s.q)) * (1 - .93 * v); if (a < .02) continue; c.globalAlpha = Math.min(1, a); c.fillStyle = v > .02 && v < .9 ? "#ff6a78" : s.c; const r = (.55 + s.m * .9) * dpr; c.fillRect(x - r / 2, y - r / 2, r, r); }
+  c.globalAlpha = 1;
+  // la mer de Rethium, derrière l'onde
+  if (front >= 0) {
+    c.save(); if (!fini) { c.beginPath(); c.arc(X(src.x), Y(src.y), front * k, 0, 7); c.clip(); }
+    const dx = Math.sin(T * .05) * .8, dy = Math.cos(T * .043) * .6; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+    c.globalAlpha = .96; c.drawImage(fog.c, X(fog.x), Y(fog.y), fog.w * k, fog.h * k); c.globalCompositeOperation = "lighter"; c.globalAlpha = .13 + .05 * Math.sin(T * .7); c.drawImage(fog.c, X(fog.x + dx * 2), Y(fog.y + dy * 2), fog.w * k, fog.h * k); c.restore();
+    if (!fini) { for (const [r, a, w] of [[front, .9, 1.6], [front - 1.2, .28, 7], [front - 3.4, .10, 22]]) { if (r <= 0) continue; c.beginPath(); c.arc(X(src.x), Y(src.y), r * k, 0, 7); c.strokeStyle = `rgba(255,120,134,${a})`; c.lineWidth = w * dpr; c.stroke(); } }
+  }
+  c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; c.textBaseline = "middle";
+  // étoiles connues, perdues une à une
+  c.font = `${10 * u}px ${mono}`; c.textAlign = "left";
+  for (const p of sky.P) {
+    const x = X(p.x), y = Y(p.y); if (x < -90 * dpr || y < -9 || x > W + 9 || y > H + 9) continue; const v = vu(p.x, p.y), a = v < .02 ? .62 : v < .75 ? .95 : .26 * (1 - smooth(.75, 1, v) * .45); c.globalAlpha = a; c.fillStyle = v < .02 ? "#cfe0ec" : "#ff6a78";
+    c.beginPath(); c.arc(x, y, (v < .02 ? 1.7 : 1.3) * u, 0, 7); c.fill(); let nom = p.nom; if (v > .02 && v < .75) nom = [...nom].map((l, i) => l === " " ? l : (Math.sin(T * 41 + i * 9 + p.q) > .1 ? "▒#/+×"[(i + Math.floor(T * 22)) % 5] : l)).join("");
+    c.fillText(nom, x + 6 * u, y); if (v >= .75) { c.lineWidth = dpr; c.strokeStyle = "#ff6a78"; c.beginPath(); c.moveTo(x + 6 * u, y); c.lineTo(x + 6 * u + c.measureText(nom).width, y); c.stroke(); }
+  }
+  c.globalAlpha = 1;
+  // couloirs
+  const E = galEdges(cat), por = Math.min((cat.jump || {}).maxLy ?? 12, (+n.fuel || 0) / ((cat.jump || {}).fuelPerLy || .5)), vis = n.visited || [];
+  if (voies > 0) for (const [a, b] of E) {
+    const ici = cur && (a.id === cur.id || b.id === cur.id), A = ici && b.id === cur.id ? b : a, Z = A === a ? b : a, d = MC.navDistance(A, Z), ok = ici && d <= por, x0 = X(A.x), y0 = Y(A.y), x1 = X(Z.x), y1 = Y(Z.y), L = Math.hypot(x1 - x0, y1 - y0) || 1, r0 = 15 * u, ex = (x1 - x0) / L, ey = (y1 - y0) / L, m = L - 2 * r0; if (m <= 0) continue;
+    const fin = r0 + m * voies; c.setLineDash([]); c.lineWidth = 6 * u; c.strokeStyle = ici ? (ok ? "rgba(67,217,168,.10)" : "rgba(245,168,58,.10)") : "rgba(140,190,210,.05)"; c.beginPath(); c.moveTo(x0 + ex * r0, y0 + ey * r0); c.lineTo(x0 + ex * fin, y0 + ey * fin); c.stroke();
+    const fait = vis.includes(a.id) && vis.includes(b.id) && Math.abs(vis.indexOf(a.id) - vis.indexOf(b.id)) === 1; c.lineWidth = (fait ? 2 : ici ? 1.6 : 1) * u; c.strokeStyle = fait ? "#62e6f2" : ici ? (ok ? "#43d9a8" : "#f5a83a") : "rgba(150,190,205,.34)"; if (!fait) { c.setLineDash(ici ? [7 * u, 6 * u] : [2 * u, 6 * u]); c.lineDashOffset = ici ? -T * 16 * u : 0; } c.stroke(); c.setLineDash([]);
+    if (ici && voies >= 1) { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, tx = fmtLy(d); c.font = `500 ${10.5 * u}px ${mono}`; const w = c.measureText(tx).width + 12 * u; c.fillStyle = "rgba(4,9,16,.86)"; c.fillRect(mx - w / 2, my - 8 * u, w, 16 * u); c.fillStyle = ok ? "#7ff0cc" : "#ffc877"; c.textAlign = "center"; c.fillText(tx, mx, my + .5 * u); c.textAlign = "left"; }
+  }
+  // systèmes : l'étoile, ses mondes qui tournent, son nom
+  for (const s of cat.systems) {
+    const x = X(s.x), y = Y(s.y); if (x < -120 * dpr || y < -60 * dpr || x > W + 120 * dpr || y > H + 60 * dpr) continue;
+    const v = vu(s.x, s.y), ici = cur && s.id === cur.id, but = cat.goal === s.id, sel = ui.system === s.id, prop = s.planets.filter(p => !p.rethium), connu = V.me.admin || MC.navKnown(n, s.id), co = s.color || "#ffd080", R = 3.6 * u;
+    const g = c.createRadialGradient(x, y, 0, x, y, R * (3.4 + v)); g.addColorStop(0, co + "cc"); g.addColorStop(.3, co + "44"); g.addColorStop(1, co + "00"); c.fillStyle = g; c.globalAlpha = .45 + .55 * v; c.beginPath(); c.arc(x, y, R * 4.4, 0, 7); c.fill(); c.globalAlpha = 1; c.fillStyle = "#fff"; c.beginPath(); c.arc(x, y, R * .62, 0, 7); c.fill();
+    if (!fini && v > .02 && v < 1) { c.strokeStyle = `rgba(140,255,220,${.9 * (1 - v)})`; c.lineWidth = 1.6 * u; c.beginPath(); c.arc(x, y, (8 + 34 * v) * u, 0, 7); c.stroke(); }
+    if (v > .3) s.planets.slice(0, 9).forEach((p, i) => { const r = (9.5 + i * 2.2) * u, a = T * (.34 / (1 + i * .5)) + i * 2.4 + s.x, w = smooth(.3, 1, v); c.globalAlpha = .13 * w; c.strokeStyle = "#cfe6ee"; c.lineWidth = .7 * dpr; c.beginPath(); c.ellipse(x, y, r, r * .46, -.32, 0, 7); c.stroke(); c.globalAlpha = w; const px = Math.cos(a) * r, py = Math.sin(a) * r * .46, ca = Math.cos(-.32), sa = Math.sin(-.32); c.fillStyle = p.rethium ? "#ff4a62" : "#8dffd6"; c.beginPath(); c.arc(x + px * ca - py * sa, y + px * sa + py * ca, (p.rethium ? 1.4 : 2.3) * u, 0, 7); c.fill(); });
+    c.globalAlpha = 1; const nx = Math.min(9, s.planets.length), ry = (but ? 47 : sel ? 38 : (9.5 + nx * 2.2) * .62 + 10) * u;
+    if (but && v > .6) { c.save(); c.translate(x, y); c.rotate(T * .16); c.strokeStyle = "#ffd27a"; c.lineWidth = 1.5 * u; c.setLineDash([12 * u, 7 * u]); c.beginPath(); c.arc(0, 0, (31 + 1.5 * Math.sin(T * 1.6)) * u, 0, 7); c.stroke(); c.rotate(-T * .4); c.globalAlpha = .4; c.setLineDash([3 * u, 9 * u]); c.beginPath(); c.arc(0, 0, 37 * u, 0, 7); c.stroke(); c.restore(); }
+    if (ici) { const f = (T * .5) % 1; c.strokeStyle = "#62e6f2"; c.lineWidth = 1.4 * u; c.globalAlpha = 1 - f; c.beginPath(); c.arc(x, y, (14 + 24 * f) * u, 0, 7); c.stroke(); c.globalAlpha = 1; }
+    if (sel) { const r = 29 * u, l = 7 * u; c.strokeStyle = "#fff"; c.lineWidth = 1.5 * u; c.beginPath(); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.moveTo(x + a * r, y + b * (r - l)); c.lineTo(x + a * r, y + b * r); c.lineTo(x + a * (r - l), y + b * r); } c.stroke(); }
+    c.textAlign = "center"; c.font = `600 ${(ici || but || sel ? 13 : 11.5) * u}px ${disp}`; const nm = s.name.replace(/^Étoile de /, "").replace("Système solaire", "Soleil"); c.lineWidth = 3.5 * u; c.lineJoin = "round"; c.strokeStyle = "rgba(3,7,13,.82)"; c.globalAlpha = .5 + .5 * v; c.strokeText(nm, x, y + ry); c.fillStyle = v < .3 ? "#9fb4c4" : ici ? "#8ff3fb" : but ? "#ffdf9c" : connu ? "#f4fafc" : "#a9bcc7"; c.fillText(nm, x, y + ry);
+    if (v > .9 && (ici || but || voies >= 1 && connu)) { c.font = `500 ${9.2 * u}px ${mono}`; const nb = prop.length, l2 = ici ? "VOUS ÊTES ICI" : but ? "DESTINATION" : `${nb} monde${nb > 1 ? "s" : ""} où se poser`; c.strokeText(l2, x, y + ry + 13 * u); c.fillStyle = ici ? "#62e6f2" : but ? "#ffd27a" : "#86dcbe"; c.fillText(l2, x, y + ry + 13 * u); }
+    c.globalAlpha = 1;
+  }
+  // légende du filtre
+  const tot = sky.S.length + sky.P.length + cat.systems.length, reste = !fini ? sky.P.filter(p => vu(p.x, p.y) < .5).length + sky.S.filter(s => !s.noye || vu(s.x, s.y) < .5).length + cat.systems.length : cat.systems.length;
+  c.textAlign = "left"; const lx = 16 * dpr, ly = 22 * dpr; c.font = `600 ${12.5 * dpr}px ${disp}`; c.fillStyle = "#dcebf2"; const phase = t < GAL_D.sky ? "Relevé complet du ciel" : !fini ? "Filtre R-1 : recherche des zones sans Rethium" : "Zones sans Rethium";
+  if (t < GAL_D.sky + GAL_D.wave + GAL_D.roads + 2600) {
+    c.globalAlpha = 1 - smooth(GAL_D.sky + GAL_D.wave + GAL_D.roads + 1200, GAL_D.sky + GAL_D.wave + GAL_D.roads + 2600, t); c.fillText(phase, lx, ly); c.font = `${11 * dpr}px ${mono}`; c.fillStyle = "#8fa9b6"; c.fillText(`${reste.toLocaleString("fr-FR")} étoiles sur ${tot.toLocaleString("fr-FR")}`, lx, ly + 17 * dpr);
+    c.fillStyle = "rgba(255,255,255,.12)"; c.fillRect(lx, ly + 30 * dpr, 210 * dpr, 2 * dpr); c.fillStyle = fini ? "#43d9a8" : "#ff6a78"; c.fillRect(lx, ly + 30 * dpr, 210 * dpr * q, 2 * dpr); c.globalAlpha = 1;
+  }
+}
+
 function galaxyMap() {
-  const n = NAVS(), cat = n.catalog, J = cat.jump || {}, sys = cat.systems || [], cur = curSys();
-  if (!sys.length) return `<p class="empty">Aucun système au catalogue.</p>`;
-  /* Projection radiale logarithmique centrée sur le vaisseau : les voisins proches restent lisibles, les étoiles
-     lointaines (Kepler, WASP…) gardent leur direction réelle et une distance graduée. */
-  const c0 = cur || sys[0], dmax = Math.max(10, ...sys.map(s => MC.navDistance(c0, s))), R = 100;
-  const rad = (d) => R * Math.log(1 + d / 3) / Math.log(1 + dmax / 3);
-  const place = (s) => { const dx = s.x - c0.x, dy = s.y - c0.y, d = Math.hypot(dx, dy); if (d < 1e-9) return [0, 0]; const f = rad(MC.navDistance(c0, s)) / d; return [dx * f, dy * f]; };
-  const v = mapView("gal", -R * 1.12, -R * 1.12, R * 1.12, R * 1.12);
-  const x0 = v.x0, x1 = v.x1, y0 = v.y0, y1 = v.y1, W = v.w, H = v.h, FW = v.fw, FH = FW / (MAPV.asp.gal || 1.5);
-  const span = Math.min(W, H), fs = span / 46, mx = v.fcx, my = v.fcy;
-  let g = `<rect x="${x0 - W}" y="${y0 - H}" width="${W * 3}" height="${H * 3}" fill="#02060a"/>`;
-  for (let i = 0; i < 160; i++) { const rx = mx - FW + ((i * 7919) % 997) / 997 * FW * 2, ry = my - FH + ((i * 104729) % 991) / 991 * FH * 2; g += `<circle cx="${rx}" cy="${ry}" r="${fs * .05}" fill="#fff" fill-opacity="${.15 + (i % 5) * .1}"/>`; }
-  // Cercles de distance
-  for (const d of [5, 10, 25, 50, 100, 250, 500, 1000, 2000, 5000]) {
-    if (d > dmax * 1.05) break;
-    const r = rad(d);
-    g += `<circle cx="0" cy="0" r="${r}" fill="none" stroke="var(--ln)" stroke-width="${fs * .05}"/><text x="${r * .707 + fs * .2}" y="${-r * .707 - fs * .2}" fill="var(--dim)" font-size="${fs * .6}" font-family="IBM Plex Mono,monospace">${d} al</text>`;
-  }
-  const fr = Math.min(J.maxLy ?? 12, (+n.fuel || 0) / (J.fuelPerLy || 0.5));
-  if (cur) {
-    g += `<circle cx="0" cy="0" r="${rad(Math.min(J.maxLy ?? 12, dmax * 1.1))}" fill="none" stroke="var(--cy)" stroke-opacity=".5" stroke-dasharray="${fs * .4} ${fs * .3}" stroke-width="${fs * .08}"/>`;
-    if (fr > 0) g += `<circle cx="0" cy="0" r="${rad(fr)}" fill="var(--ok)" fill-opacity=".07" stroke="var(--ok)" stroke-opacity=".6" stroke-width="${fs * .08}"/>`;
-  }
-  if (n.jump && cur) { const t = MC.navSystem(cat, n.jump.to); if (t) { const [bx, by] = place(t); g += `<line x1="0" y1="0" x2="${bx}" y2="${by}" stroke="var(--amb)" stroke-width="${fs * .15}" stroke-dasharray="${fs * .5} ${fs * .3}"/>`; } }
-  // Étiquettes : on n'écrit pas un nom qui chevaucherait un nom déjà posé (survol et clic donnent tous les noms)
-  const labels = [], order = [...sys].sort((a, b) => (b.id === (cur && cur.id)) - (a.id === (cur && cur.id)) || (ui.system === b.id) - (ui.system === a.id) || b.planets.length - a.planets.length);
-  const placed = new Map(order.map(s => [s.id, place(s)]));
-  for (const s of order) {
-    const [x, y] = placed.get(s.id), isCur = cur && s.id === cur.id, r = MC.navReach(V, s.id), sel = ui.system === s.id, rad0 = fs * (0.4 + Math.min(0.45, s.planets.length * 0.06));
-    const col = isCur ? "var(--cy)" : r.ok ? "var(--ok)" : "var(--mu)";
-    g += `<g class="hit" data-fn="selSys" data-arg="${esc(s.id)}"><circle cx="${x}" cy="${y}" r="${rad0 * 2.2}" fill="${esc(s.color || "#ffd080")}" fill-opacity=".12"/><circle cx="${x}" cy="${y}" r="${rad0}" fill="${esc(s.color || "#ffd080")}" stroke="${sel ? "#fff" : col}" stroke-width="${fs * (sel ? .22 : .12)}"/>`;
-    if (isCur) g += `<circle cx="${x}" cy="${y}" r="${rad0 * 2.6}" fill="none" stroke="var(--cy)" stroke-width="${fs * .1}"><animate attributeName="r" values="${rad0 * 2};${rad0 * 3.2};${rad0 * 2}" dur="2.4s" repeatCount="indefinite"/></circle>`;
-    const lw = s.name.length * fs * .5, ly = y + rad0 + fs * 1.05, box = [x - lw / 2, ly - fs * .8, x + lw / 2, ly + fs * .2];
-    if (isCur || sel || !labels.some(b => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3])) {
-      labels.push(box);
-      g += `<text x="${x}" y="${ly}" fill="${col}" font-size="${fs * .85}" text-anchor="middle">${esc(s.name)}</text>`;
-    }
-    if (isCur) g += `<text x="${x}" y="${y - rad0 - fs * .6}" fill="var(--cy)" font-size="${fs * .65}" text-anchor="middle" font-family="IBM Plex Mono,monospace">VOUS ÊTES ICI</text>`;
-    g += `<title>${esc(s.name)} · ${fmtLy(MC.navDistance(c0, s))}${r.ok ? " · atteignable" : r.why ? " · " + esc(r.why) : ""}</title></g>`;
-  }
-  return mapBox("gal", v, `<svg ${svgAttrs(v, "Carte interstellaire")}>${g}</svg>`);
+  const n = NAVS(), cat = n.catalog, sys = cat.systems || []; if (!sys.length) return `<p class="empty">Aucun système au catalogue.</p>`;
+  const b = galBox(cat), v = mapView("gal", b.x0, b.y0, b.x1, b.y1); let g = "";
+  for (const s of sys) { const r = MC.navReach(V, s.id); g += `<g class="hit" data-fn="selSys" data-arg="${esc(s.id)}"><circle cx="${s.x}" cy="${s.y + 1}" r="4.4" fill="#fff" fill-opacity="0"/><title>${esc(s.name)}${r.why ? " · " + esc(r.why) : ` · ${fmtLy(r.dist)}`}</title></g>`; }
+  queueMicrotask(galStart);
+  return mapBox("gal", v, `<canvas class="galc" data-gal aria-hidden="true"></canvas><svg ${svgAttrs(v, "Carte interstellaire : systèmes atteignables et couloirs sans Rethium")}>${g}</svg>`, `<button class="w" data-fn="galReplay" title="Rejouer le passage du filtre">FILTRE R-1</button>`);
+}
+
+/* Ce qu'un système promet : par monde, le prix à payer pour s'y installer, ce que le sol donne, ce qui manque. */
+function galWorlds(s) {
+  const n = NAVS(), sain = s.planets.filter(p => !p.rethium), pris = s.planets.length - sain.length, connu = V.me.admin || MC.navKnown(n, s.id);
+  const rouge = pris ? `<p class="note" style="margin:8px 0 0"><span class="red">${pris} monde${pris > 1 ? "s" : ""} pris par le Rethium</span> : ${esc(s.planets.filter(p => p.rethium).map(p => p.name).join(", "))}</p>` : "";
+  if (!connu) return `<div class="lbl">Mondes</div><p class="note" style="margin-top:0">${sain.length} monde${sain.length > 1 ? "s" : ""} sans Rethium, mais trop loin pour en savoir plus. Approchez d'un saut, ou lancez une sonde de relevé.</p>${rouge}`;
+  return `<div class="lbl">Où se poser</div>` + sain.map(p => { const f = p.fiche; return `<div class="gw"><div class="gw-h"><b>${esc(p.name)}</b>${f ? `<span class="gw-n" title="Habitabilité : ${f.note} sur 5">${[0, 1, 2, 3, 4].map(i => `<i class="${i < f.note ? "on" : ""}"></i>`).join("")}</span>` : ""}</div>${f ? `<span class="gw-t">${esc(f.titre)}${f.vie ? " · vie" : ""}</span><p>${esc(f.prix)}</p><dl><dt>Abonde</dt><dd>${esc(f.abonde)}</dd><dt class="no">Manque</dt><dd>${esc(f.manque)}</dd></dl>` : ""}</div>`; }).join("") + rouge;
 }
 
 PAGE.galaxy = () => {
   const n = NAVS(), cat = n.catalog, J = cat.jump || {}, cur = curSys(), adm = V.me.admin;
   const range = Math.min(J.maxLy ?? 12, (+n.fuel || 0) / (J.fuelPerLy || 0.5));
-  let side = panel("État de la navigation", "NAV.STAT", kv("Système actuel", esc(cur ? cur.name : "?")) + kv("Antimatière", fmtG(n.fuel) + ` <span class="dim" style="font-size:12px">${n.fuelMode === "manual" ? "fixée par l’ordinateur" : n.tanks + " cuve(s)"}</span>`) +
+  let side = panel("État de la navigation", "NAV.STAT", kv("Système actuel", esc(cur ? cur.name : "?")) + kv("Matière noire", fmtG(n.fuel) + ` <span class="dim" style="font-size:12px">${n.fuelMode === "manual" ? "fixée par l’ordinateur" : n.tanks + " cuve(s)"}</span>`) +
     kv("Portée actuelle", fmtLy(range) + ` <span class="dim" style="font-size:12px">max ${J.maxLy ?? 12} al par saut</span>`) + kv("Consommation", fmtG(J.fuelPerLy ?? .5) + " par année-lumière") +
     (n.jump ? kv("Saut en cours", `<span class="amb">→ ${esc((MC.navSystem(cat, n.jump.to) || {}).name || n.jump.to)}</span>`) : ""));
   const s = ui.system && MC.navSystem(cat, ui.system);
   if (s) {
     const r = MC.navReach(V, s.id), isCur = cur && cur.id === s.id;
     let b = (s.description ? `<p class="note" style="margin-top:0">${esc(s.description)}</p>` : "") + kv("Étoile", esc(s.star || "—")) +
-      (isCur ? kv("Position", `<span class="cy">le vaisseau est ici</span>`) : kv("Distance", fmtLy(r.dist)) + kv("Antimatière nécessaire", fmtG(r.fuel)) + kv("Durée du saut", `${r.seconds} s`));
-    b += `<div class="lbl">Planètes · ${s.planets.length}</div>` + (s.planets.map(p => `<span class="pill${p.rethium ? " vio" : ""}"${p.rethium ? ` style="color:var(--vio);border-color:var(--vio)"` : ""}>${esc(p.name)}${p.rethium ? " ⚠" : ""}</span>`).join("") || `<span class="dim">Aucune</span>`);
-    if (!isCur) b += (r.ok ? "" : `<p class="note amb">${esc(r.why)}</p>`) + `<div class="btns" style="margin-top:10px">${btn("Sauter vers " + s.name, { type: "nav.jump", system: s.id }, { perm: "nav.jump", cls: "solid", disabled: !r.ok, confirm: `Lancer le saut vers ${s.name} ? ${fmtG(r.fuel)} d’antimatière, ${r.seconds} s d’hyperespace.` })}</div>`;
+      (s.real ? kv("Distance réelle au Soleil", fmtLy(s.real)) : "") + (isCur ? kv("Position", `<span class="cy">le vaisseau est ici</span>`) : kv("Longueur du saut", fmtLy(r.dist)) + kv("Matière noire nécessaire", fmtG(r.fuel)) + kv("Durée du saut", r.seconds < 90 ? r.seconds + " s" : Math.floor(r.seconds / 60) + " min" + (r.seconds % 60 ? " " + r.seconds % 60 + " s" : "")));
+    b += galWorlds(s);
+    if (!isCur) b += (r.ok ? "" : `<p class="note amb">${esc(r.why)}</p>`) + `<div class="btns" style="margin-top:10px">${btn("Sauter vers " + s.name, { type: "nav.jump", system: s.id }, { perm: "nav.jump", cls: "solid", disabled: !r.ok, confirm: `Lancer le saut vers ${s.name} ? ${fmtG(r.fuel)} de matière noire, ${r.seconds} s d’hyperespace.` })}</div>`;
     if (adm) b += `<div class="lbl">Poste admin</div><div class="f2"><label class="f">Durée forcée (s)<input type="number" id="fj-s" min="1" placeholder="${r.seconds || 30}"></label><label class="f">Direction<select id="fj-d"><option value="">auto</option>${["north", "south", "east", "west", "up", "down"].map(d => `<option>${d}</option>`).join("")}</select></label></div><div class="btns">${btn("Saut forcé", null, { fn: "forceJump", arg: s.id, cls: "amb sm" })}${btn("Arrivée immédiate", { type: "admin.nav.set", system: s.id }, { cls: "ghost sm", confirm: `Placer le vaisseau dans ${s.name} sans animation ?` })}${btn("Modifier", null, { fn: "editSystem", arg: s.id, cls: "ghost sm" })}${isCur ? "" : btn("Supprimer", { type: "admin.nav.system.delete", id: s.id }, { cls: "red sm", confirm: `Supprimer le système ${s.name} et ses planètes ?` })}</div>`;
     side += panel(s.name, "SYS." + s.id.toUpperCase().slice(0, 12), b);
   } else side += panel("Système", "SYS", `<p class="empty">Cliquez sur un système de la carte.</p>`);
   if (adm) {
-    side += panel("Carburant", "FUEL.ADM", `<div class="f2"><label class="f">Mode<select id="fu-m"><option value="tanks"${n.fuelMode !== "manual" ? " selected" : ""}>Somme des cuves à antimatière</option><option value="manual"${n.fuelMode === "manual" ? " selected" : ""}>Valeur fixée</option></select></label><label class="f">Antimatière (g)<input type="number" id="fu-v" min="0" step="0.1" value="${(+n.fuel || 0).toFixed(2)}"></label></div><div class="btns">${btn("Appliquer", null, { fn: "setFuel", cls: "sm" })}</div>`) +
-      panel("Règles de saut", "JUMP.ADM", `<div class="f2"><label class="f">Saut maximal (al)<input type="number" id="jr-max" step="0.5" value="${J.maxLy ?? 12}"></label><label class="f">Antimatière par al (g)<input type="number" id="jr-fuel" step="0.05" value="${J.fuelPerLy ?? .5}"></label><label class="f">Durée de base (s)<input type="number" id="jr-base" value="${J.baseSeconds ?? 300}"></label><label class="f">Secondes par al<input type="number" id="jr-per" step="0.5" value="${J.secondsPerLy ?? 120}"></label><label class="f">Durée maximale d’un saut (s)<input type="number" id="jr-maxs" value="${J.maxSeconds ?? 3600}"></label></div><p class="note">Par défaut : 5 min + 2 min par année-lumière, plafonné à 1 h. Un saut de 10 al dure environ 25 min, un saut interrompu par la fin de session reprend à la session suivante.</p><div class="btns">${btn("Enregistrer", null, { fn: "saveRules", cls: "sm" })}${btn("Nouveau système", null, { fn: "editSystem", arg: "", cls: "sm ghost" })}</div>`) +
+    side += panel("Carburant", "FUEL.ADM", `<div class="f2"><label class="f">Mode<select id="fu-m"><option value="tanks"${n.fuelMode !== "manual" ? " selected" : ""}>Somme des cuves de matière noire</option><option value="manual"${n.fuelMode === "manual" ? " selected" : ""}>Valeur fixée</option></select></label><label class="f">Matière noire (g)<input type="number" id="fu-v" min="0" step="0.1" value="${(+n.fuel || 0).toFixed(2)}"></label></div><div class="btns">${btn("Appliquer", null, { fn: "setFuel", cls: "sm" })}</div>`) +
+      panel("Règles de saut", "JUMP.ADM", `<div class="f2"><label class="f">Saut maximal (al)<input type="number" id="jr-max" step="0.5" value="${J.maxLy ?? 12}"></label><label class="f">Matière noire par al (g)<input type="number" id="jr-fuel" step="0.05" value="${J.fuelPerLy ?? .5}"></label><label class="f">Durée de base (s)<input type="number" id="jr-base" value="${J.baseSeconds ?? 300}"></label><label class="f">Secondes par al<input type="number" id="jr-per" step="0.5" value="${J.secondsPerLy ?? 120}"></label><label class="f">Durée maximale d’un saut (s)<input type="number" id="jr-maxs" value="${J.maxSeconds ?? 3600}"></label></div><p class="note">Par défaut : 5 min + 2 min par année-lumière, plafonné à 1 h. Un saut de 10 al dure environ 25 min, un saut interrompu par la fin de session reprend à la session suivante.</p><div class="btns">${btn("Enregistrer", null, { fn: "saveRules", cls: "sm" })}${btn("Nouveau système", null, { fn: "editSystem", arg: "", cls: "sm ghost" })}</div>`) +
       panel("Catalogue", "CAT.JSON", `<p class="note" style="margin-top:0">Systèmes, planètes et champs de météorites au format JSON (même format que le mod). Copiez-le pour le sauvegarder ou collez-en un autre pour le remplacer.</p><div class="btns">${btn("Exporter / importer", null, { fn: "catalogJson", cls: "sm" })}${btn("Catalogue par défaut", { type: "admin.nav.reset" }, { cls: "sm red", confirm: "Remplacer tout le catalogue par celui d’origine ?" })}</div>`);
   }
   queueMicrotask(mapMeasure);
-  return `${jumpBanner()}<div class="grid g-map"><div class="stack">${panel("Carte interstellaire", "NAV.GAL", `${galaxyMap()}<div class="row" style="justify-content:center;gap:16px;margin-top:8px;flex-wrap:wrap"><span class="st" style="color:var(--cy)">Vaisseau</span><span class="st ok">Atteignable</span><span class="st gone">Hors de portée</span></div><p class="note" style="text-align:center;margin-inline:auto">Cercle pointillé : saut maximal. Disque vert : portée avec l’antimatière à bord. Échelle logarithmique centrée sur le vaisseau : chaque étoile est dans sa vraie direction, les cercles donnent la distance.</p>`)}</div><div class="stack">${side}</div></div>`;
+  return `${jumpBanner()}<div class="grid g-map"><div class="stack">${panel("Carte interstellaire", "NAV.GAL", `${galaxyMap()}<div class="row" style="justify-content:center;gap:16px;margin-top:8px;flex-wrap:wrap"><span class="st" style="color:var(--cy)">Vaisseau et route faite</span><span class="st ok">Saut possible</span><span class="st warn">Matière noire insuffisante</span><span class="st" style="color:#ffd27a">Destination</span><span class="st" style="color:#ff6a78">Rethium</span></div><p class="note" style="text-align:center;margin-inline:auto">Le direct est fermé : la destination est tout près du départ, mais une mer de Rethium les sépare. Un saut suit un couloir ; les distances sont celles des couloirs.</p>`)}</div><div class="stack">${side}</div></div>`;
 };
 
 
@@ -1966,8 +2052,8 @@ Object.assign(FN, {
   },
   editSystem(el) {
     const s = el.dataset.arg ? MC.navSystem(NAVS().catalog, el.dataset.arg) : null;
-    openModal(() => `<h3>${s ? "Modifier " + esc(s.name) : "Nouveau système"}</h3><div class="f2">${s ? "" : `<label class="f">Identifiant<input type="text" id="sy-id" maxlength="40" placeholder="ross_154"></label>`}<label class="f">Nom<input type="text" id="sy-n" maxlength="60" value="${esc(s ? s.name : "")}"></label><label class="f">X (al)<input type="number" id="sy-x" step="0.5" value="${s ? s.x : 0}"></label><label class="f">Y (al)<input type="number" id="sy-y" step="0.5" value="${s ? s.y : 0}"></label><label class="f">Étoile<input type="text" id="sy-st" maxlength="60" value="${esc(s ? s.star || "" : "")}"></label><label class="f">Couleur<input type="color" id="sy-c" value="${esc(s ? s.color || "#ffd080" : "#ffd080")}"></label></div><label class="f">Description<textarea id="sy-d" rows="3" maxlength="400">${esc(s ? s.description || "" : "")}</textarea></label><p class="note">Les systèmes sont placés les uns par rapport aux autres, en années-lumière.</p>${mfoot()}`,
-      () => { act({ type: "admin.nav.system.save", sys: { id: s ? s.id : val("sy-id"), name: val("sy-n"), x: +val("sy-x"), y: +val("sy-y"), star: val("sy-st"), color: val("sy-c"), description: val("sy-d") } }, "Système enregistré."); return true; });
+    openModal(() => `<h3>${s ? "Modifier " + esc(s.name) : "Nouveau système"}</h3><div class="f2">${s ? "" : `<label class="f">Identifiant<input type="text" id="sy-id" maxlength="40" placeholder="ross_154"></label>`}<label class="f">Nom<input type="text" id="sy-n" maxlength="60" value="${esc(s ? s.name : "")}"></label><label class="f">X (al)<input type="number" id="sy-x" step="0.5" value="${s ? s.x : 0}"></label><label class="f">Y (al)<input type="number" id="sy-y" step="0.5" value="${s ? s.y : 0}"></label><label class="f">Étoile<input type="text" id="sy-st" maxlength="60" value="${esc(s ? s.star || "" : "")}"></label><label class="f">Couleur<input type="color" id="sy-c" value="${esc(s ? s.color || "#ffd080" : "#ffd080")}"></label></div><label class="f">Description<textarea id="sy-d" rows="3" maxlength="400">${esc(s ? s.description || "" : "")}</textarea></label><label class="f">Couloirs sans Rethium (identifiants, séparés par des virgules)<input type="text" id="sy-r" value="${esc(s ? MC.navNeighbours(NAVS().catalog, s.id).join(", ") : "")}" placeholder="${esc(NAVS().catalog.systems.slice(0, 3).map(q => q.id).join(", "))}"></label><p class="note">Les systèmes sont placés les uns par rapport aux autres, en années-lumière.</p>${mfoot()}`,
+      () => { act({ type: "admin.nav.system.save", sys: { id: s ? s.id : val("sy-id"), name: val("sy-n"), x: +val("sy-x"), y: +val("sy-y"), star: val("sy-st"), color: val("sy-c"), description: val("sy-d"), routes: val("sy-r").split(",").map(q => q.trim()).filter(Boolean) } }, "Système enregistré."); return true; });
   },
   editField(el) {
     const s = curSys(); if (!s) return; const f = el.dataset.arg ? (s.fields || []).find(x => x.id === el.dataset.arg) : null; const ship = NAVS().catalog.ship || { x: 0, z: 0 };
@@ -3126,7 +3212,7 @@ PAGE.avaries = () => {
   const help = panel("Interventions", "DMG.AIDE", `<ul class="note" style="margin:0;padding-left:18px;line-height:1.6">
 <li><b>Fuite de coque</b> : un trou sombre dans une paroi, l’air s’échappe vers l’espace (sifflement, filet de gaz). Elle s’élargit avec le temps. Trousse à outils, accroupi + clic droit sur le bloc percé, 1 lot de pièces de rechange.</li>
 <li><b>Brèche</b> : la paroi est arrachée, la pièce se vide. Fermer les portes, reboucher le trou avec des blocs (ou accroupi + clic droit à la trousse sur le bord : plaque de colmatage, 1 lot), puis repressuriser.</li>
-<li><b>Fuite de carburant</b> : une cuve d’antimatière perd 0,5 % par minute. Seul un léger sifflement la trahit : la trouver, puis accroupi + clic droit à la trousse (1 lot).</li>
+<li><b>Fuite de carburant</b> : une cuve de matière noire perd 0,5 % par minute. Seul un léger sifflement la trahit : la trouver, puis accroupi + clic droit à la trousse (1 lot).</li>
 <li><b>Gravité déréglée ou coupée</b> : la gravité de la pièce saute entre 0 et 3 g avec des pics à 4 g, ou tombe à 0. Pas de réparation à bord : l’avarie est levée par l’organisation.</li>
 <li><b>Communications</b> : brouillage (appels hachés, un sur deux échoue ; un brouilleur porté est localisé au bout d’une minute), panne réseau (plus aucun appel), anomalie (mauvais correspondant, écoutes parasites), perte de liaison navette (plus d’appel avec ceux qui sont hors du vaisseau).</li>
 <li><b>Fuite de conduite</b> : le tuyau vide son réseau dans la pièce (gaz parfois dangereux). Même réparation que la fissure.</li>
@@ -3223,7 +3309,7 @@ FN.camName = (el) => { const id = el.dataset.arg, c = V.cameras[id]; openModal((
 
 /* ----------------------------------------------------------------- Réserves (inventaire automatique) */
 function stockBars() {
-  const rows = V.inv ? [["Antimatière", "am"], ["Ergols", "fuel"], ["Eau", "water"], ["Oxygène en cuves", "o2"], ["Vivres", "food"], ["Médical", "meds"], ["Pièces de rechange", "parts"]]
+  const rows = V.inv ? [["Matière noire", "am"], ["Ergols", "fuel"], ["Eau", "water"], ["Oxygène en cuves", "o2"], ["Vivres", "food"], ["Médical", "meds"], ["Pièces de rechange", "parts"]]
     : [["Carburant", "fuel"], ["Eau", "water"], ["Vivres", "food"], ["Oxygène en cuves", "o2"], ["Pièces de rechange", "parts"]];
   return rows.map(([l, k]) => { const v = +V.stocks[k] || 0; return `<div class="kv" style="border:0;padding:2px 0"><span>${l}</span><b>${n0(v)} %</b></div>${bar(v, v < 25 ? "crit" : v < 50 ? "warn" : "")}`; }).join("");
 }
@@ -3238,7 +3324,7 @@ PAGE.stocks = () => {
 <span class="m" style="min-width:150px;text-align:right">${n0(c[k])} ${esc(unit)}${cap ? ` <span class="mu">/ ${n0(cap)}</span>` : ""}${err ? `<br><span class="st warn">écart caché · réel ${n0(I.real[k])}</span>` : ""}</span>
 ${items ? btn("Recompter", { type: "stock.recount", res: k }, { cls: "sm ghost", disabled: !I.recount, title: I.recount ? "Recompte manuel (corrige un éventuel écart)" : "Réservé au magasinier et au chef de soute" }) : `<span style="min-width:96px"></span>`}</div>`;
   }).join("");
-  const refs = adm ? panel("Références (100 %)", "STK.REF", `<div class="f2">${Object.entries(MC.INV_RES).filter(([k]) => !["water", "fuel", "am"].includes(k)).map(([k, [l, u]]) => `<label class="f">${esc(l)} (${esc(u)})<input type="number" min="1" id="ref-${k}" value="${n0(I.ref[k])}"></label>`).join("")}</div><div class="btns">${btn("Enregistrer", null, { fn: "stockRef", cls: "sm" })}</div><p class="note">Eau, ergols et antimatière se rapportent à la capacité réelle des réservoirs.</p>`) : "";
+  const refs = adm ? panel("Références (100 %)", "STK.REF", `<div class="f2">${Object.entries(MC.INV_RES).filter(([k]) => !["water", "fuel", "am"].includes(k)).map(([k, [l, u]]) => `<label class="f">${esc(l)} (${esc(u)})<input type="number" min="1" id="ref-${k}" value="${n0(I.ref[k])}"></label>`).join("")}</div><div class="btns">${btn("Enregistrer", null, { fn: "stockRef", cls: "sm" })}</div><p class="note">Eau, ergols et matière noire se rapportent à la capacité réelle des réservoirs.</p>`) : "";
   return `<div class="stack">${panel("Inventaire automatique", "STK.AUTO", `<p class="note">${c.containers} stockage(s) et ${n0(c.rations)} ration(s) recensés dans les pièces du vaisseau · dernier balayage ${new Date(I.t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}. Les comptages de coffres peuvent dériver : un magasinier ou le chef de soute les recompte.</p>${rows}`)}${refs}</div>`;
 };
 FN.stockRef = () => { const ref = {}; for (const k of Object.keys(MC.INV_RES)) { const e = document.getElementById("ref-" + k); if (e) ref[k] = +e.value; } act({ type: "stock.ref", ref }, "Références enregistrées."); };

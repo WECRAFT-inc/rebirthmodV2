@@ -254,11 +254,37 @@ public final class Navigation {
         return (int) Math.round(Math.min(j.maxSeconds > 0 ? j.maxSeconds : 3600, j.baseSeconds + j.secondsPerLy * distanceTo(to)));
     }
 
+    /** Le vaisseau est là : on s'en souvient, la carte trace la route parcourue. */
+    private static void visit() { if (state != null && state.current != null && state.visited.add(state.current)) { state.setDirty(); MeridianNav.markDirty(); } }
+    static java.util.Set<String> visited() { return state == null ? java.util.Set.of() : state.visited; }
+    static java.util.Set<String> probed() { return state == null ? java.util.Set.of() : state.probed; }
+    /** Systèmes qu'une sonde lancée d'ici irait relever : ceux qui sont à deux couloirs et dont on ne sait rien. */
+    public static List<NavCatalog.StarSystem> probeTargets() {
+        List<NavCatalog.StarSystem> r = new ArrayList<>(); NavCatalog.StarSystem s = currentSystem(); if (state == null || s == null) return r;
+        java.util.Set<String> pres = new java.util.LinkedHashSet<>(catalog().neighbours(s.id)); for (String v : state.visited) pres.addAll(catalog().neighbours(v));
+        for (String a : catalog().neighbours(s.id)) for (String b : catalog().neighbours(a)) if (!b.equals(s.id) && !pres.contains(b) && !state.visited.contains(b) && !state.probed.contains(b)) { NavCatalog.StarSystem t = catalog().system(b); if (t != null && !r.contains(t)) r.add(t); }
+        return r;
+    }
+    /** Lance une sonde ; elle revient après ce temps, même si le serveur redémarre entre-temps. */
+    public static void probe(MinecraftServer s, List<String> ids, int ticks) { if (state == null) return; state.probing = String.join(",", ids); state.probeAt = s.overworld().getGameTime() + ticks; state.setDirty(); }
+    /** Ticks avant le retour de la sonde ; 0 : aucune en route. */
+    public static long probeLeft(MinecraftServer s) { return state == null || state.probing.isEmpty() ? 0 : Math.max(1, state.probeAt - s.overworld().getGameTime()); }
+    private static void tickProbe(MinecraftServer s) {
+        if (state == null || state.probing.isEmpty() || s.overworld().getGameTime() < state.probeAt) return;
+        List<String> ids = List.of(state.probing.split(",")); state.probing = ""; state.probed.addAll(ids); state.setDirty(); MeridianNav.changed();
+        String noms = String.join(", ", ids.stream().map(q -> catalog().system(q)).filter(java.util.Objects::nonNull).map(q -> q.name).toList());
+        s.getPlayerList().broadcastSystemMessage(net.minecraft.network.chat.Component.literal("Relevé reçu : " + noms + ". Voir la carte interstellaire.").withStyle(net.minecraft.ChatFormatting.AQUA), false);
+    }
+
     /** Raison pour laquelle ce système n'est pas atteignable, ou null. */
     @Nullable
     public static String unreachable(NavCatalog.StarSystem to) {
         if (to == currentSystem()) return "Vous êtes déjà dans ce système.";
-        double d = distanceTo(to);
+        double d = distanceTo(to); NavCatalog.StarSystem from = currentSystem();
+        if (from != null && !catalog().linked(from.id, to.id)) {
+            List<String> via = new ArrayList<>(); for (String q : catalog().neighbours(from.id)) if (catalog().neighbours(q).contains(to.id) && catalog().system(q) != null) via.add(catalog().system(q).name);
+            return "Le Rethium ferme le passage." + (via.isEmpty() ? " Aucun couloir ne mène à ce système depuis ici." : " Passez par " + String.join(" ou ", via) + ".");
+        }
         if (d > catalog().jump.maxLy + 1e-6) {
             return String.format(Locale.ROOT, "Hors de portée : %.1f al (saut maximal %.0f al).", d, catalog().jump.maxLy);
         }
@@ -390,7 +416,7 @@ public final class Navigation {
 
     /** Arrivée immédiate (admin, sans animation). */
     public static void setSystem(String systemId) {
-        state.current = systemId;
+        state.current = systemId; visit();
         state.jumpTo = null;
         state.setDirty();
         syncAll();
@@ -448,7 +474,7 @@ public final class Navigation {
         NavCatalog.StarSystem to = catalog().system(state.jumpTo);
         NavCatalog.StarSystem from = catalog().system(state.jumpFrom);
         boolean detoured = state.jumpAnnounced != null && !state.jumpAnnounced.equals(state.jumpTo);
-        state.current = to != null ? to.id : state.current;
+        state.current = to != null ? to.id : state.current; visit();
         state.jumpTo = null;
         state.jumpFrom = null;
         state.jumpAnnounced = null;
@@ -607,11 +633,6 @@ public final class Navigation {
             }
         }
         NavCatalog def = NavCatalog.loadDefault();
-        if (c != null && c.version == 4 && def.version == 5) {
-            RebirthMod.LOGGER.info("Catalogue de navigation : {} mondes ont maintenant leur propre sol", c.adoptWorlds(def));
-            state.catalogJson = c.toJson();
-            state.setDirty();
-        }
         if (c != null && c.version < def.version) {
             // Nouvelle version du catalogue d'origine (étoiles, orbites…) : on remplace l'ancienne copie.
             RebirthMod.LOGGER.info("Catalogue de navigation : passage de la version {} à {} (catalogue d'origine)", c.version, def.version);
@@ -657,6 +678,7 @@ public final class Navigation {
 
     @SubscribeEvent
     public void onTick(ServerTickEvent.Post e) {
+        if (e.getServer().getTickCount() % 20 == 7) tickProbe(e.getServer());
         if (state == null) return;
         MinecraftServer srv = e.getServer();
         long now = srv.getTickCount();

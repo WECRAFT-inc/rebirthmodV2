@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet_vide",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_mercure",
+    "type": "rebirth:genese",
+    "monde": "mercure",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_mercure"
+      "type": "rebirth:genese",
+      "monde": "mercure",
+      "biomes": [
+        "rebirth:planet_mercure_regolithe",
+        "rebirth:planet_mercure_fonderie",
+        "rebirth:planet_mercure_ombre"
+      ]
     }
   }
 }

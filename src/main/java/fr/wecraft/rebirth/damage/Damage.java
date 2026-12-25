@@ -149,13 +149,13 @@ public final class Damage extends SavedData {
         BlockEntity be = level.getBlockEntity(pos);
         f.label = switch (kind) {
             case HULL -> "Module de coque";
-            case CRACK -> "Paroi (" + st.getBlock().getName().getString() + ")";
+            case CRACK -> "Paroi (" + fr.wecraft.rebirth.util.Noms.de(st) + ")";
             case RING -> "Panneau de fixation d'anneau";
             case FUEL -> "Cuve de matière noire";
             case ENGINE -> "Panneau moteur";
             case STRUCT -> "Panneau de structure";
             case VENT, FOUL -> "Bouche d'aération";
-            default -> be instanceof PowerNode n ? n.powerLabel() : st.getBlock().getName().getString();
+            default -> be instanceof PowerNode n ? n.powerLabel() : fr.wecraft.rebirth.util.Noms.de(st);
         };
         BlockPos inside = kind.wall() && face >= 0 ? pos.relative(Direction.from3DDataValue(face)) : pos;
         try { f.room = fr.wecraft.rebirth.power.ShipPlace.of(level, inside).room(); } catch (RuntimeException ignored) {}
@@ -674,6 +674,7 @@ public final class Damage extends SavedData {
     }
 
     public static void event(MinecraftServer server, String text, String kind) {
+        fr.wecraft.rebirth.salle.Journal.ajouter(server, text);
         var svc = fr.wecraft.rebirth.meridian.MeridianService.get();
         if (svc != null && svc.link() != null) svc.link().event("A.T.L.A.S.", text, kind);
     }

@@ -300,7 +300,11 @@ public final class ClientWorldTest {
             case 1001 -> capture(mc, "19_airlock_late");
             case 1003 -> server.execute(() -> buildLightScene(server));
             case 1100 -> capture(mc, "20_rt_scene");
-            case 1110 -> { hangWatch(); mc.stop(); }
+            case 1104 -> {   // avec le pack de shaders : une vingtaine de mondes et les salles
+                java.util.Set<String> V = java.util.Set.of("alpha_centauri", "proxima_b", "ross_128_b", "teegarden_b", "teegarden_c", "trappist_1b", "trappist_1f", "kepler_1649_b", "gliese_1061_c", "k2_18_b", "tau_ceti_e", "cancri_55_f", "lhs_1140_c", "lhs_1140_b", "mercure", "kepler_62_f", "wasp_12_b", "luyten_b", "kepler_186_d", "kepler_442b", "toi_700_e", "wolf_1061_d", "gj_1214_b", "hd_188753_ab", "venus", "tau_ceti_f");
+                shots(); LATE.removeIf(x -> !(x.name.startsWith("M_") && V.contains(x.name.substring(2)) || x.name.matches("S_(atlas|reacteur|saut|vie)_[02]_.*")));
+                LATE.replaceAll(x -> new Shot(x.name, x.setup, x.hold * 3 / 2)); late = 0;
+            }
             default -> {}
         }
     }
@@ -408,9 +412,10 @@ public final class ClientWorldTest {
         LATE.add(new Shot("86_zoo_inconnue", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(0, "crabe_diamant"), 5));
         LATE.add(new Shot("86_zoo_flore", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(1, "campanule_froide"), 5));
         LATE.add(new Shot("86_zoo_monde", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(2, "venus"), 5));
-        for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), id.equals("mars") || id.equals("trappist_1b") || id.equals("kepler_22_b") ? 130 : 76));
+        salles();
+        for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), id.equals("mars") || id.equals("trappist_1b") || id.equals("kepler_22_b") || id.equals("kepler_1649_c") ? 150 : 76));
         // formes de vie rangées par encombrement : autant qu'il en tient dans douze blocs, de près
-        for (int i = 0; i < 12; i++) { int k = i; LATE.add(new Shot("96_betes_" + i, (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(48); var r = rangees(); if (k < r.size()) { var l = r.get(k); s.execute(() -> betes(s, 31 + k, l)); } }, 34)); }
+        for (int i = 0; i < 12; i++) { int k = i; LATE.add(new Shot("96_betes_" + i, (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(48); var r = rangees(); if (k < r.size()) { var l = r.get(k); s.execute(() -> betes(s, 31 + k, l)); } }, i == 0 ? 110 : 34)); }
         String[] J = {"equipage", "officier", "armee", "armee_officier", "securite", "colon", "ingenieur", "medecin", "pilote", "explorateur", "scientifique", "chercheur", "agronome", "cuisinier", "logistique", "communications", "administration", "accueil", "technicien", "medecin_bord", "infirmier", "pompier", "mineur", "raffineur", "constructeur", "entretien"};
         for (int i = 0; i < J.length; i += 6) { int k = i; LATE.add(new Shot("97_tenues_" + i / 6, (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), false), 30)); LATE.add(new Shot("97_tenues_" + i / 6 + "_dos", (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), true), 8)); }
         LATE.add(new Shot("97_manche", (mc, s) -> { mc.options.hideGui = false; mc.options.fov().set(70); for (var m : MANNEQUINS) mc.level.removeEntity(m.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); MANNEQUINS.clear(); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync("{\"" + mc.player.getUUID() + "\":{\"t\":\"officier\",\"k\":\"bar\",\"n\":3,\"c\":\"#e8c04a\",\"nm\":\"\"}}")); s.execute(() -> { var p = s.getPlayerList().getPlayers().get(0); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); }); }, 14));
@@ -461,15 +466,83 @@ public final class ClientWorldTest {
         }
     }
 
+    /* ---- salles préfabriquées : les quatre, montées l'une à côté de l'autre, vues de l'intérieur ; l'aperçu du module ; l'interrupteur */
+    private static BlockPos salleO(int i) { return new BlockPos(5000 + 60 * i, 150, 5000); }
+    private static void salleVue(Minecraft mc, MinecraftServer s, int i, double[] c, double[] v, int fov) {
+        mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.fov().set(fov);
+        s.execute(() -> {
+            var l = s.overworld(); BlockPos o = salleO(i); var ch = fr.wecraft.rebirth.salle.Chantiers.de(l); var plan = fr.wecraft.rebirth.salle.Salle.de(fr.wecraft.rebirth.salle.Salle.IDS.get(i));
+            if (ch.a(o.offset(0, 1, -3)) == null) ch.finir(l, ch.commencer(l, plan, new fr.wecraft.rebirth.salle.Salle.Lieu(o, net.minecraft.core.Direction.NORTH), false, "essai", new java.util.UUID(1, 1)));
+            var p = s.getPlayerList().getPlayers().get(0); p.closeContainer(); p.setGameMode(GameType.CREATIVE); p.getInventory().clearContent(); p.getAbilities().flying = true; p.onUpdateAbilities();
+            double dx = v[0] - c[0], dy = v[1] - c[1], dz = v[2] - c[2]; p.teleportTo(l, o.getX() + c[0], o.getY() + c[1] - 1.62, o.getZ() + c[2], (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+        });
+    }
+    /** Toutes les machines alentour en marche, comme si le bord avait tout son courant. */
+    private static void enMarche(Minecraft mc) { for (var b : fr.wecraft.rebirth.giant.GiantCoreBlockEntity.CHARGEES) if (b.getLevel() == mc.level && b.getBlockPos().closerThan(mc.player.blockPosition(), 48)) b.demo(); }
+    private static void salles() {
+        double[][][][] V = {{{{.5, 1.7, .4}, {.5, 2.4, -9}}, {{-4.5, 1.7, -2.6}, {2, 2, -9}}, {{-5.6, 1.8, -13.6}, {3, 2.2, -5}}, {{5.5, 6.6, -2.5}, {-1, 1.5, -10}}, {{-3.4, -1.9, -4.4}, {3, -1.2, -12}}},
+                {{{.5, 1.7, .4}, {.5, 2.6, -11}}, {{.5, 7.8, -2.2}, {.5, 3.5, -13}}, {{-8.5, 7.8, -19}, {4, 3, -8}}, {{8.2, 1.7, -4}, {-2, 3, -12}}}, {{{.5, 1.7, .4}, {.5, 3, -12}}, {{-7.6, 5.8, -8}, {4, 2.6, -17}}, {{7.6, 5.8, -22.6}, {-3, 3, -10}}},
+                {{{.5, 1.7, .4}, {.5, 2, -10}}, {{7.5, 1.8, -2.2}, {-4, 1.8, -10}}}};
+        for (int i = 0; i < V.length; i++) for (int k = 0; k < V[i].length; k++) {
+            int a = i, b = k; String n = "S_" + fr.wecraft.rebirth.salle.Salle.IDS.get(i) + "_" + k;
+            LATE.add(new Shot(n + "_repos", (mc, s) -> salleVue(mc, s, a, V[a][b][0], V[a][b][1], 84), k == 0 ? 110 : 34)); if (k == 0 && i > 0) LATE.add(new Shot(n + "_marche0", (mc, s) -> enMarche(mc), 40)); LATE.add(new Shot(n + "_marche", (mc, s) -> enMarche(mc), k == 0 ? 60 : 26));
+        }
+        // l'interrupteur du réacteur : fermé, en main, ouvert
+        LATE.add(new Shot("S_lame_ferme", (mc, s) -> salleVue(mc, s, 1, new double[]{-2.2, 1.5, -.6}, new double[]{-3.6, 1.0, -3.2}, 60), 30));
+        LATE.add(new Shot("S_lame_course", (mc, s) -> s.execute(() -> lame(s, false)), 5));
+        LATE.add(new Shot("S_lame_ouvre", (mc, s) -> s.execute(() -> lame(s, true)), 16));
+        // le module en main devant un mur
+        LATE.add(new Shot("S_apercu", (mc, s) -> { mc.options.hideGui = false; mc.options.fov().set(90); s.execute(() -> {
+            var l = s.overworld(); BlockPos o = new BlockPos(5300, 150, 5000); for (int x = -14; x <= 14; x++) for (int y = -1; y <= 6; y++) for (int z = 0; z <= 9; z++) l.setBlock(o.offset(x, y, z), y == -1 ? fr.wecraft.rebirth.registry.ModBlocks.PLANCHER_BORD.get().defaultBlockState().setValue(fr.wecraft.rebirth.salle.Habillage.PX, Math.floorMod(x, 3)).setValue(fr.wecraft.rebirth.salle.Habillage.PZ, z % 3) : z == 0 && y < 5 ? Blocks.SMOOTH_QUARTZ.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            var p = s.getPlayerList().getPlayers().get(0); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, fr.wecraft.rebirth.registry.ModItems.MODULE_ATLAS.get().getDefaultInstance()); p.teleportTo(l, 5300.5, 150, 5004.6, 180, 2); });
+        }, 50));
+        LATE.add(new Shot("S_chantier", (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(84); s.execute(() -> { var l = s.overworld(); var ch = fr.wecraft.rebirth.salle.Chantiers.de(l); ch.commencer(l, fr.wecraft.rebirth.salle.Salle.de("reacteur"), new fr.wecraft.rebirth.salle.Salle.Lieu(new BlockPos(5400, 150, 5000), net.minecraft.core.Direction.NORTH), false, "essai", new java.util.UUID(1, 1)); var p = s.getPlayerList().getPlayers().get(0); p.getInventory().clearContent(); p.getAbilities().flying = true; p.onUpdateAbilities(); p.teleportTo(l, 5418, 166, 5010, 140, 34); }); }, 46));
+        LATE.add(new Shot("S_dehors", (mc, s) -> {}, 90));
+        // compagnons d'épaule, de face, de dos, apeurés, endormis
+        String[] A = fr.wecraft.rebirth.monde.Mondes.ESPECES.values().stream().filter(e -> !e.ami.isEmpty()).map(e -> e.id).toArray(String[]::new);
+        for (int i = 0; i < A.length; i++) { int k = i; LATE.add(new Shot("E_" + A[i], (mc, s) -> { suitLook(mc, s, k % 3 == 0 ? "et" : k % 3 == 1 ? "" : "eva", k % 2 == 0 ? "medecin_bord" : "scientifique", "star", 2, k == 2 || k == 7); mc.options.fov().set(34); fr.wecraft.rebirth.client.monde.EpauleLayer.montrer(mc.player.getId(), A[k], k == 4 ? 1 : k == 5 ? 3 : k == 6 ? 2 : 0); }, k == 0 ? 30 : 18)); }
+        LATE.add(new Shot("E_fouine_dort", (mc, s) -> { suitLook(mc, s, "", "scientifique", "star", 2, true); mc.options.fov().set(34); fr.wecraft.rebirth.client.monde.EpauleLayer.montrer(mc.player.getId(), "fouine_des_dunes", 3); }, 60));
+        LATE.add(new Shot("G_mondes", (mc, s) -> { fr.wecraft.rebirth.client.monde.EpauleLayer.vider(); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.hideGui = true; mc.options.fov().set(60); s.execute(() -> gallery(s, 5, java.util.List.of("coeur_colonie", "couronne_atlas"), 6, 7.2, 1.7, 6)); }, 60));
+        LATE.add(new Shot("G_salles", (mc, s) -> s.execute(() -> gallery(s, 6, java.util.List.of("interrupteur_lame", "bobine_tesla", "armoire_electrique", "baie_memoire", "passerelle", "passerelle_escalier", "chemin_de_cables", "cables_pendants"), 2, 8.4, 1.7, 6)), 50));
+        LATE.add(new Shot("G_objets", (mc, s) -> { mc.options.hideGui = false; var box = new net.minecraft.world.SimpleContainer(54); int i = 0;
+            for (var it : fr.wecraft.rebirth.registry.ModItems.objetsDesMondes()) box.setItem(i++, new net.minecraft.world.item.ItemStack(it.get())); i = 9; for (var it : fr.wecraft.rebirth.registry.ModItems.modules()) box.setItem(i++, new net.minecraft.world.item.ItemStack(it.get())); i = 18; for (var it : fr.wecraft.rebirth.registry.ModItems.SALLES) box.setItem(i++, new net.minecraft.world.item.ItemStack(it.get()));
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(0, mc.player.getInventory(), box), mc.player.getInventory(), net.minecraft.network.chat.Component.literal("Salles et mondes"))); }, 10));
+    }
+    private static void lame(MinecraftServer s, boolean fin) {
+        var l = s.overworld(); var p = s.getPlayerList().getPlayers().get(0); BlockPos at = salleO(1).offset(-4, 0, -3);
+        if (l.getBlockEntity(at) instanceof fr.wecraft.rebirth.giant.Accessoires.Interrupteur i) { if (fin && i.machine() != null) i.basculer(l, i.machine(), false, "l'essai"); else i.use(p); }
+    }
+
+    /** Un point de vue de promeneur près de ce lieu : plutôt haut, dégagé devant, avec un lointain. Renvoie x, y, z et cap. */
+    private static double[] belvedere(net.minecraft.server.level.ServerLevel l, String id, Vec3 o) {
+        var p = fr.wecraft.rebirth.monde.terrain.Planete.de(id); boolean haut = id.equals("venus"); java.util.List<double[]> r = new java.util.ArrayList<>();
+        for (int i = 0; i < 160; i++) {
+            double a = i * 2.4, q = 9 * Math.sqrt(i); int x = (int) Math.floor(o.x + Math.cos(a) * q), z = (int) Math.floor(o.z + Math.sin(a) * q), y = p.sol(x, z, haut); if (y < 10 || y <= p.g.mer + 1 || haut && y < 150) continue;
+            for (int k = 0; k < 12; k++) {
+                double t = Math.toRadians(k * 30 + 90), s = 0;
+                for (int d = 5; d <= 95; d += 6) { int h = p.sol((int) Math.floor(x + Math.cos(t) * d), (int) Math.floor(z + Math.sin(t) * d), haut); double e = (Math.max(h, y - 40) - y - 2.6) / d; s += d < 30 ? e > 0.05 ? -2.2 : e > -0.45 ? 0.35 : 0.1 : e > 0.55 ? -0.6 : e > 0.06 ? 0.75 : 0.25; }
+                r.add(new double[]{x + 0.5, y + 2.4, z + 0.5, k * 30, s - i * 0.004});
+            }
+        }
+        r.sort(java.util.Comparator.comparingDouble(q -> -q[4]));
+        // la note vient du terrain nu ; les arbres et les cristaux, eux, se voient dans les vrais blocs : on veut le ciel au-dessus et vingt blocs libres devant
+        for (int i = 0; i < Math.min(60, r.size()); i++) {
+            double[] q = r.get(i); net.minecraft.core.BlockPos b = net.minecraft.core.BlockPos.containing(q[0], q[1] + 1.6, q[2]); l.getChunk(b); if (!l.getBlockState(b).isAir() || !java.util.Set.of("trappist_1f", "kepler_1649_c").contains(id) && l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, b.getX(), b.getZ()) > b.getY()) continue;
+            boolean libre = true; for (int k = -1; k <= 1 && libre; k++) { double t = Math.toRadians(q[3] + 90 + k * 24); Vec3 e = new Vec3(q[0], q[1] + 1.6, q[2]), f = e.add(Math.cos(t) * (k == 0 ? 22 : 11), -0.6, Math.sin(t) * (k == 0 ? 22 : 11)); for (int c = 0; c <= 22; c += 8) l.getChunk(net.minecraft.core.BlockPos.containing(e.lerp(f, c / 22.0))); libre = l.clip(new net.minecraft.world.level.ClipContext(e, f, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() == net.minecraft.world.phys.HitResult.Type.MISS; }
+            if (libre) return q;
+        }
+        return r.isEmpty() ? new double[]{o.x, o.y + 1.5, o.z, 30, 0} : r.get(0);
+    }
+
     /** Un monde : on s'y pose, face à ses habitants. */
     private static void monde(Minecraft mc, MinecraftServer s, String id) {
-        mc.setScreen(null); mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        mc.setScreen(null); mc.options.hideGui = !java.util.Set.of("mars", "gliese_581c", "luyten_b").contains(id); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
         fr.wecraft.rebirth.client.monde.MondeClient.muet = !java.util.Set.of("mars", "gliese_581c").contains(id);
         s.execute(() -> {
             var l = s.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, RebirthMod.id(id))); if (l == null) { RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL monde absent {}", id); return; }
             long t0 = System.currentTimeMillis(); var p = s.getPlayerList().getPlayers().get(0); p.closeContainer(); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); p.setGameMode(GameType.CREATIVE);
-            Vec3 at = fr.wecraft.rebirth.monde.Lois.arrivee(l, new Vec3(200, 100, 200)); p.teleportTo(l, at.x, at.y + 1.2, at.z, 30f, 7f); p.getAbilities().flying = true; p.onUpdateAbilities();
-            int n = 0; for (var e : fr.wecraft.rebirth.monde.Mondes.ESPECES.values()) if (e.monde.equals(id)) { var b = fr.wecraft.rebirth.registry.ModEntities.BETE.get().create(l); double a = Math.toRadians(30 + 90 + (n % 2 == 0 ? -13 : 15)), d = 7 + e.taille * 3.4 + n * 2; double x = at.x + Math.cos(a) * d, z = at.z + Math.sin(a) * d; int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, (int) Math.floor(x), (int) Math.floor(z)); b.moveTo(x, e.vole() ? Math.max(y, at.y) + 2.6 : y, z, 240 - n * 60, 0); b.espece(e.id); b.setNoAi(true); l.addFreshEntity(b); n++; }
+            Vec3 arr = fr.wecraft.rebirth.monde.Lois.arrivee(l, new Vec3(200, 100, 200)); double[] vu = belvedere(l, id, arr); Vec3 at = new Vec3(vu[0], vu[1], vu[2]); float cap = (float) vu[3]; p.teleportTo(l, at.x, at.y + 1.2, at.z, cap, 6f); p.getAbilities().flying = true; p.onUpdateAbilities();
+            int n = 0; for (var e : fr.wecraft.rebirth.monde.Mondes.ESPECES.values()) if (e.monde.equals(id)) { var b = fr.wecraft.rebirth.registry.ModEntities.BETE.get().create(l); double a = Math.toRadians(cap + 90 + (n % 2 == 0 ? -13 : 15)), d = 7 + e.taille * 3.4 + n * 2; double x = at.x + Math.cos(a) * d, z = at.z + Math.sin(a) * d; int y = fr.wecraft.rebirth.monde.terrain.Planete.de(l).sol((int) Math.floor(x), (int) Math.floor(z), id.equals("venus")); b.moveTo(x, e.vole() ? Math.max(y, at.y) + 2.6 : y, z, 240 - n * 60, 0); b.espece(e.id); b.setNoAi(true); l.addFreshEntity(b); n++; }
             RebirthMod.LOGGER.info("REBIRTH_STATE monde {} en {} ms à {}", id, System.currentTimeMillis() - t0, at);
         });
     }
@@ -494,7 +567,7 @@ public final class ClientWorldTest {
             ServerPlayer p = server.getPlayerList().getPlayers().get(0); p.closeContainer();   // un conteneur resté ouvert ne transmet pas l'armure
             String[] ids = !suit.equals("hazmat") ? new String[]{suit + "_helmet", suit + "_suit", suit + "_leggings", suit + "_boots"} : new String[]{"hazmat_hood", "hazmat_suit", "hazmat_leggings", "hazmat_boots"};
             var slots = new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
-            for (int i = 0; i < 4; i++) p.setItemSlot(slots[i], new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(ids[i]))));
+            for (int i = 0; i < 4; i++) p.setItemSlot(slots[i], suit.isEmpty() ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(ids[i]))));
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(suit.equals("eva") ? "ar7" : "extinguisher"))));
             p.getAbilities().flying = false; p.onUpdateAbilities(); p.teleportTo(server.overworld(), 1406, 116, 1400 + 6 * 60 + 7, back ? 150f : 20f, 6f);
         });
@@ -816,9 +889,9 @@ public final class ClientWorldTest {
                 }
             }
             double luminance = count == 0 ? 0 : sum / (double) count;
-            boolean mustBeLit = !name.startsWith("2_") && !name.startsWith("94_moi") && !name.startsWith("75_") && !name.startsWith("77_") && !name.startsWith("78_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
+            boolean mustBeLit = !name.startsWith("2_") && !name.startsWith("94_moi") && !name.startsWith("75_") && !name.startsWith("77_") && !name.startsWith("78_") && !name.startsWith("S_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
                     && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack") && !name.contains("visuals_off") && !name.contains("work") && !name.contains("hollows");
-            if (mustBeLit && luminance < 25) {
+            if (mustBeLit && luminance < (name.startsWith("M_") ? 12 : 25)) {   // des mondes de charbon et de nuit : sombres, mais pas noirs
                 lit = false;
                 if (soft) RebirthMod.LOGGER.warn("REBIRTH_VIEW {} encore sombre (luminosité {}), nouvel essai plus tard", name, Math.round(luminance));
                 else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL view {} trop sombre (luminosité {})", name, Math.round(luminance));

@@ -1,14 +1,24 @@
 {
   "replace": false,
   "values": [
+    "rebirth:bois_de_cuivre",
     "rebirth:tronc_lanterne",
+    "rebirth:bois_lanterne",
     "rebirth:chair_de_chapeau",
+    "rebirth:bois_de_suie",
     "rebirth:bois_de_veine",
     "rebirth:tige_geante",
+    "rebirth:ecorce_de_tige",
     "rebirth:cartilage",
+    "rebirth:email",
     "rebirth:racine_ancre",
     "rebirth:nenuphar_dur",
+    "rebirth:fibre_verte",
     "rebirth:cire_grise",
-    "rebirth:cire_dure"
+    "rebirth:cire_dure",
+    "rebirth:cire_doree",
+    "rebirth:bois_d_eden",
+    "rebirth:bois_cramoisi",
+    "rebirth:os_geant"
   ]
 }

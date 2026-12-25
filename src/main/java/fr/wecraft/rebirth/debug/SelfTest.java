@@ -158,6 +158,7 @@ public final class SelfTest {
     private DamageSelfTest damageTest;
     private EjectSelfTest ejectTest;
     private AirlockSelfTest prefabTest;
+    private SalleSelfTest salleTest;
 
     @SubscribeEvent
     public void onTick(ServerTickEvent.Post event) {
@@ -171,6 +172,13 @@ public final class SelfTest {
         if (ejectTest != null) {
             if (ejectTest.tick()) {
                 ejectTest = null;
+                salleTest = new SalleSelfTest(event.getServer().overworld());
+            }
+            return;
+        }
+        if (salleTest != null) {
+            if (salleTest.tick()) {
+                salleTest = null;
                 prefabTest = new AirlockSelfTest(event.getServer().overworld());
             }
             return;

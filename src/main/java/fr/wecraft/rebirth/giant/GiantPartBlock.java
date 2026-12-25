@@ -26,6 +26,11 @@ public class GiantPartBlock extends BaseEntityBlock {
     @Override protected float getShadeBrightness(BlockState s, BlockGetter l, BlockPos p) { return 1.0f; }
     @Override protected boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) { return true; }
 
+    @Override protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, net.minecraft.world.phys.shapes.CollisionContext c) {
+        if (l.getBlockEntity(p) instanceof GiantPartBlockEntity b && b.core() != null) { BlockState cs = l.getBlockState(b.core()); if (cs.getBlock() instanceof GiantCoreBlock g) return g.forme(cs, b.lx(), b.ly(), b.lz()); }
+        return net.minecraft.world.phys.shapes.Shapes.block();
+    }
+
     private static BlockPos core(Level level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof GiantPartBlockEntity pb ? pb.core() : null;
     }

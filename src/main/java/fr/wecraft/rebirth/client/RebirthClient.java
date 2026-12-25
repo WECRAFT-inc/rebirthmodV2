@@ -66,8 +66,10 @@ public class RebirthClient {
         // Uniformes : calque ajouté aux deux silhouettes de joueur
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers e) -> {
             for (net.minecraft.client.resources.PlayerSkin.Model skin : e.getSkins()) {
-                if (e.getSkin(skin) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer r)
+                if (e.getSkin(skin) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer r) {
                     r.addLayer(new fr.wecraft.rebirth.client.uniform.UniformLayer(r, e.getEntityModels()));
+                    r.addLayer(new fr.wecraft.rebirth.client.monde.EpauleLayer(r));
+                }
             }
         });
         modBus.addListener(RebirthClient::registerSkies);
@@ -132,7 +134,7 @@ public class RebirthClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
             fr.wecraft.rebirth.client.screen.ClientScreens.tick();
-            ClientAirlock.tick();
+            ClientAirlock.tick(); fr.wecraft.rebirth.client.salle.ClientSalle.tick();
             MouseGuard.tick(mc);
             if (mc.player != null && !mc.isPaused()) {
                 net.minecraft.core.BlockPos tether = fr.wecraft.rebirth.safeline.ClientSafelines.TETHERS.get(mc.player.getId());
@@ -166,6 +168,8 @@ public class RebirthClient {
         NeoForge.EVENT_BUS.addListener(EntryCinematic::onCamera);
         NeoForge.EVENT_BUS.addListener(RebirthClient::planetFog);
         NeoForge.EVENT_BUS.addListener(ClientAirlock::preview);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.salle.ClientSalle::apercu);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> fr.wecraft.rebirth.client.salle.ClientSalle.quitter());
         NeoForge.EVENT_BUS.addListener(RebirthVisuals::onRender);
         NeoForge.EVENT_BUS.addListener(RebirthHud::onLayerPre);
         NeoForge.EVENT_BUS.addListener(ContainerStyle::onBackground);

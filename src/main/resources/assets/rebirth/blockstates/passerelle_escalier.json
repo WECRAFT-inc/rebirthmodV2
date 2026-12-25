@@ -1,0 +1,165 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "rebirth:block/passerelle_escalier"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "north"
+          },
+          {
+            "gauche": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "rebirth:block/passerelle_escalier_g"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "north"
+          },
+          {
+            "droite": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "rebirth:block/passerelle_escalier_d"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "rebirth:block/passerelle_escalier",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "east"
+          },
+          {
+            "gauche": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "rebirth:block/passerelle_escalier_g",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "east"
+          },
+          {
+            "droite": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "rebirth:block/passerelle_escalier_d",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "rebirth:block/passerelle_escalier",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "south"
+          },
+          {
+            "gauche": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "rebirth:block/passerelle_escalier_g",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "south"
+          },
+          {
+            "droite": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "rebirth:block/passerelle_escalier_d",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "rebirth:block/passerelle_escalier",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "west"
+          },
+          {
+            "gauche": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "rebirth:block/passerelle_escalier_g",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "west"
+          },
+          {
+            "droite": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "rebirth:block/passerelle_escalier_d",
+        "y": 270
+      }
+    }
+  ]
+}

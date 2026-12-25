@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "LLL",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "rebirth:paroi_bord"
+    },
+    "L": {
+      "item": "rebirth:ship_light"
+    }
+  },
+  "result": {
+    "id": "rebirth:paroi_bord_eclairee",
+    "count": 6
+  }
+}

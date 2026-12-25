@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "rebirth:block/plaque_module"
+    },
+    "facing=east": {
+      "model": "rebirth:block/plaque_module",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "rebirth:block/plaque_module",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "rebirth:block/plaque_module",
+      "y": 270
+    }
+  }
+}

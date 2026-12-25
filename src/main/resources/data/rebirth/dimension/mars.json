@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_mars",
+    "type": "rebirth:genese",
+    "monde": "mars",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_mars"
+      "type": "rebirth:genese",
+      "monde": "mars",
+      "biomes": [
+        "rebirth:planet_mars_erg",
+        "rebirth:planet_mars_labyrinthe",
+        "rebirth:planet_mars_calotte"
+      ]
     }
   }
 }

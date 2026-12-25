@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "rebirth:atmo_recycler"
+    },
+    {
+      "item": "rebirth:industrial_electrolyzer"
+    },
+    {
+      "item": "rebirth:water_tank"
+    },
+    {
+      "item": "rebirth:hvac"
+    },
+    {
+      "item": "rebirth:interrupteur_lame"
+    },
+    {
+      "item": "rebirth:ventilateur_geant"
+    },
+    {
+      "item": "rebirth:paroi_bord_eclairee"
+    },
+    {
+      "item": "rebirth:paroi_bord"
+    },
+    {
+      "item": "rebirth:passerelle"
+    }
+  ],
+  "result": {
+    "id": "rebirth:module_vie",
+    "count": 1
+  }
+}

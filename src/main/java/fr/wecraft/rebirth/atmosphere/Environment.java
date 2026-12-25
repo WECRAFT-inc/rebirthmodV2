@@ -29,6 +29,9 @@ public record Environment(boolean managed, @Nullable Compartment compartment,
             double o2 = fr.wecraft.rebirth.nav.PlanetEnv.kPa(planet, fr.wecraft.rebirth.chem.Substance.O2);
             double co2 = fr.wecraft.rebirth.nav.PlanetEnv.kPa(planet, fr.wecraft.rebirth.chem.Substance.CO2);
             double other = Math.max(0, fr.wecraft.rebirth.nav.PlanetEnv.pressureKPa(planet) - o2 - co2);
+            if (fr.wecraft.rebirth.monde.Colonie.dans(level, pos)) return new Environment(true, null, Gas.STD_O2_KPA, Gas.STD_N2_KPA, Gas.STD_CO2_KPA, planet.g);
+            double bulle = fr.wecraft.rebirth.monde.LoisNeuves.air(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+            if (bulle >= 0) return new Environment(true, null, Gas.STD_O2_KPA * (0.3 + 0.7 * bulle), Gas.STD_N2_KPA, Gas.STD_CO2_KPA + 5 * (1 - bulle), planet.g);
             return new Environment(true, null, o2, other, co2, planet.g);
         }
         if (CompartmentManager.isVacuumDimension(level)) {

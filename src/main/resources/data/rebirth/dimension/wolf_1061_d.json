@@ -1,0 +1,16 @@
+{
+  "type": "rebirth:planet_1000",
+  "generator": {
+    "type": "rebirth:genese",
+    "monde": "wolf_1061_d",
+    "biome_source": {
+      "type": "rebirth:genese",
+      "monde": "wolf_1061_d",
+      "biomes": [
+        "rebirth:planet_wolf_1061_d_impacts",
+        "rebirth:planet_wolf_1061_d_cimetiere",
+        "rebirth:planet_wolf_1061_d_rayures"
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "rebirth:planet_5000",
+  "generator": {
+    "type": "rebirth:genese",
+    "monde": "trappist_1f",
+    "biome_source": {
+      "type": "rebirth:genese",
+      "monde": "trappist_1f",
+      "biomes": [
+        "rebirth:planet_trappist_1f_nef",
+        "rebirth:planet_trappist_1f_cristallerie",
+        "rebirth:planet_trappist_1f_mer_close",
+        "rebirth:planet_trappist_1f_toit"
+      ]
+    }
+  }
+}

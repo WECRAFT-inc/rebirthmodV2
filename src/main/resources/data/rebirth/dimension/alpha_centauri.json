@@ -1,0 +1,18 @@
+{
+  "type": "rebirth:planet",
+  "generator": {
+    "type": "rebirth:genese",
+    "monde": "alpha_centauri",
+    "biome_source": {
+      "type": "rebirth:genese",
+      "monde": "alpha_centauri",
+      "biomes": [
+        "rebirth:planet_alpha_centauri_vallon_bleu",
+        "rebirth:planet_alpha_centauri_canyon_fauve",
+        "rebirth:planet_alpha_centauri_foret_de_cristal",
+        "rebirth:planet_alpha_centauri_vallee_verte",
+        "rebirth:planet_alpha_centauri_rives_claires"
+      ]
+    }
+  }
+}

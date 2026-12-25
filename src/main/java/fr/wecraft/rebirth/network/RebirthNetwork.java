@@ -24,6 +24,7 @@ public final class RebirthNetwork {
         registrar.playToClient(fr.wecraft.rebirth.monde.MondePayloads.Jauge.TYPE, fr.wecraft.rebirth.monde.MondePayloads.Jauge.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.client.monde.MondeClient.onJauge(p)));
         registrar.playToClient(fr.wecraft.rebirth.monde.MondePayloads.Arrivee.TYPE, fr.wecraft.rebirth.monde.MondePayloads.Arrivee.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.client.monde.MondeClient.onArrivee(p)));
         registrar.playToClient(fr.wecraft.rebirth.monde.MondePayloads.Signal.TYPE, fr.wecraft.rebirth.monde.MondePayloads.Signal.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.client.monde.MondeClient.onSignal(p)));
+        registrar.playToClient(fr.wecraft.rebirth.monde.MondePayloads.Epaule.TYPE, fr.wecraft.rebirth.monde.MondePayloads.Epaule.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.client.monde.EpauleLayer.recevoir(p)));
         registrar.playToClient(fr.wecraft.rebirth.zone.Protected.Sync.TYPE, fr.wecraft.rebirth.zone.Protected.Sync.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.zone.Protected.client = p.zones()));
         registrar.playToClient(fr.wecraft.rebirth.zone.Protected.Placed.TYPE, fr.wecraft.rebirth.zone.Protected.Placed.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.zone.Protected.onPlaced(p)));
         registrar.playToClient(fr.wecraft.rebirth.drone.DronePilots.View.TYPE, fr.wecraft.rebirth.drone.DronePilots.View.CODEC, (p, c) -> c.enqueueWork(() -> ClientHooks.droneView(p)));

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "  P",
+    " PF",
+    "PF "
+  ],
+  "key": {
+    "P": {
+      "item": "rebirth:passerelle"
+    },
+    "F": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "rebirth:passerelle_escalier",
+    "count": 4
+  }
+}

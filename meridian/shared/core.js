@@ -258,7 +258,7 @@ export const FAULTS = [
     ["gravity.fault", "Gravité déréglée", "room", "Varie au hasard entre 0 et 3 g, avec des pics très brefs à 4 g"],
     ["gravity.off", "Gravité coupée", "room", "Plus de gravité du tout dans la pièce"]]],
   ["Propulsion et navigation", [
-    ["fuel.leak", "Fuite de carburant", "ship", "Une cuve d’antimatière fuit : le compteur baisse sans cause visible. Trouver la cuve qui siffle, réparer à la trousse"],
+    ["fuel.leak", "Fuite de carburant", "ship", "Une cuve de matière noire fuit : le compteur baisse sans cause visible. Trouver la cuve qui siffle, réparer à la trousse"],
     ["engine.damage", "Moteur endommagé", "ship", "Panneau extérieur près du moteur à réparer en EVA ; saut impossible d’ici là"],
     ["sensor.lie", "Capteur menteur", "room", "Valeurs fausses affichées sur la console"]]],
   ["Informatique", [
@@ -325,13 +325,15 @@ export function navMigrate(state) {
   if (J && J.baseSeconds === 30 && J.secondsPerLy === 6) Object.assign(J, { baseSeconds: 300, secondsPerLy: 120, maxSeconds: 3600 });
   if (J && !J.maxSeconds) J.maxSeconds = 3600;
 }
-/* Version 5 du catalogue : trente planètes ont leur propre sol. On reprend ces fiches sans toucher aux systèmes ajoutés ni aux règles. */
-export function navAdopt(cat) {
-  const by = {}; for (const s of NAV_JSON.systems) for (const p of s.planets) if (p.env && p.dimension !== RETHIUM_DIM) by[p.id] = p;
-  for (const s of cat.systems || []) for (const p of s.planets || []) { const d = by[p.id]; if (d) for (const k of ["dimension", "rethium", "env", "atmosphere", "style", "info"]) p[k] = clone(d[k]); }
-  cat.version = NAV_JSON.version; return cat;
-}
 export function navSystem(cat, id) { return (cat.systems || []).find(s => s.id === id) || null; }
+/* Couloirs sans Rethium : un saut en suit un. Un système ajouté à la main, sans aucun couloir, n'obéit qu'à la distance. */
+export function navNeighbours(cat, id) { return (cat.routes || []).filter(r => r[0] === id || r[1] === id).map(r => r[0] === id ? r[1] : r[0]); }
+export function navLinked(cat, a, b) { const n = navNeighbours(cat, a); return n.includes(b) || !n.length || !navNeighbours(cat, b).length; }
+/* Ce que l'on sait d'un système : tout de ceux où l'on est passé, de leurs voisins et de ceux qu'une sonde a relevés ; des autres, le nom et le nombre de mondes. */
+export function navKnown(nav, id) {
+  const cat = nav.catalog, vu = [nav.system, ...(nav.visited || [])];
+  return !(cat.routes || []).length || vu.includes(id) || (nav.probed || []).includes(id) || vu.some(v => navNeighbours(cat, v).includes(id)) || !navNeighbours(cat, id).length;
+}
 export function navDistance(a, b) { return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : Infinity; }
 /* Peut-on sauter vers ce système ? { ok, why, dist, fuel, seconds } */
 export function navReach(state, id) {
@@ -341,8 +343,12 @@ export function navReach(state, id) {
   let why = null;
   if (n.jump) why = "Un saut est déjà en cours.";
   else if (from && from.id === to.id) why = "Le vaisseau est déjà dans ce système.";
+  else if (from && !navLinked(cat, from.id, to.id)) {
+    const via = navNeighbours(cat, from.id).filter(q => navNeighbours(cat, q).includes(to.id)).map(q => (navSystem(cat, q) || {}).name).filter(Boolean);
+    why = "Le Rethium ferme le passage." + (via.length ? ` Passez par ${via.join(" ou ")}.` : " Aucun couloir ne mène à ce système depuis ici.");
+  }
   else if (dist > (J.maxLy ?? 12) + 1e-6) why = `Hors de portée : ${dist.toFixed(1)} al (saut maximal ${J.maxLy ?? 12} al).`;
-  else if ((n.fuel || 0) + 1e-9 < fuel) why = `Antimatière insuffisante : ${fuel.toFixed(2)} g requis, ${(+n.fuel || 0).toFixed(2)} g disponibles.`;
+  else if ((n.fuel || 0) + 1e-9 < fuel) why = `Matière noire insuffisante : ${fuel.toFixed(2)} g requis, ${(+n.fuel || 0).toFixed(2)} g disponibles.`;
   return { ok: !why, why, dist, fuel, seconds };
 }
 /* Message « nav » du mod : position réelle du vaisseau. */
@@ -370,6 +376,8 @@ export function applyNav(state, m, now = Date.now()) {
   const n = state.nav || (state.nav = navEmpty());
   if (m.system && navSystem(n.catalog, m.system)) n.system = m.system;
   if (m.fuel !== undefined) n.fuel = +m.fuel;
+  for (const k of ["visited", "probed"]) if (Array.isArray(m[k])) n[k] = m[k].slice(0, 200).map(x => String(x).slice(0, 60));
+  if (n.system && !(n.visited || (n.visited = [])).includes(n.system)) n.visited.push(n.system);
   if (m.fuelMode) n.fuelMode = m.fuelMode;
   if (m.tanks !== undefined) n.tanks = m.tanks | 0;
   n.jump = m.jump ? { to: m.jump.to, seconds: m.jump.seconds | 0, startAt: now - (+m.jump.elapsedMs || 0) } : null;
@@ -392,6 +400,8 @@ function cleanPlanet(p, old) {
     dimension: clean(p.dimension, 80) || RETHIUM_DIM, ring: !!p.ring,
     info: (p.info || []).filter(i => i && (i.k || i.v)).slice(0, 30).map(i => ({ k: clean(i.k, 40), v: clean(i.v, 200), show: i.show !== false }))
   };
+  const fi = p.fiche !== undefined ? p.fiche : old && old.fiche;
+  if (fi && typeof fi === "object") out.fiche = { titre: clean(fi.titre, 60), note: Math.max(0, Math.min(5, num(fi.note, 0))), vie: !!fi.vie, prix: clean(fi.prix, 200), abonde: clean(fi.abonde, 200), manque: clean(fi.manque, 200) };
   out.rethium = out.dimension === RETHIUM_DIM || (p.rethium !== undefined ? !!p.rethium : !!(old && old.rethium));
   const o = p.orbit !== undefined ? p.orbit : old && old.orbit;
   if (o && Array.isArray(o.center)) out.orbit = { center: [0, 1, 2].map(i => num(o.center[i], i === 1 ? 100 : 0)), radius: Math.max(0, num(o.radius, 1000)), periodHours: Math.max(0.01, num(o.periodHours, 48)), phase: num(o.phase, 0), incl: num(o.incl, 0) };
@@ -807,10 +817,10 @@ export function compileUniforms(state) {
 /* =========================== Inventaire automatique ===========================
    Le mod compte les coffres et réservoirs du vaisseau. Les objets (vivres, médical, pièces) peuvent être mal comptés :
    une erreur apparaît de temps en temps et reste jusqu’au recompte d’un magasinier ou du chef de soute. Les réservoirs
-   (eau, ergols, O₂, antimatière) sont jaugés : jamais d’erreur. */
+   (eau, ergols, O₂, matière noire) sont jaugés : jamais d’erreur. */
 export const INV_RES = {
   food: ["Vivres", "pts", true], meds: ["Fournitures médicales", "u.", true], parts: ["Pièces de rechange", "u.", true],
-  water: ["Eau", "m³", false], fuel: ["Ergols (carburant)", "m³", false], o2: ["Oxygène en cuves", "kg", false], am: ["Antimatière", "g", false]
+  water: ["Eau", "m³", false], fuel: ["Ergols (carburant)", "m³", false], o2: ["Oxygène en cuves", "kg", false], am: ["Matière noire", "g", false]
 };
 export const INV_REF = { food: 4000, meds: 80, parts: 300, water: 256, fuel: 64, o2: 600, am: 100 };
 const INV_ERR_P = 30 / 5400;   // ≈ une erreur par ressource toutes les 1 h 30 de jeu
@@ -1745,7 +1755,7 @@ export function apply(state, actor, a, ctx = {}) {
         state.nav.jump = { to: to.id, seconds: r.seconds, startAt: now, pending: true };
         if (state.nav.fuelMode === "manual" || state.ship.demo) state.nav.fuel = Math.max(0, state.nav.fuel - r.fuel);
         cmds.push({ type: "nav.jump", system: to.id, by: who });
-        L(`ordonne le saut vers ${to.name} (${r.dist.toFixed(1)} al, ${r.fuel.toFixed(2)} g d’antimatière).`, "nav"); break;
+        L(`ordonne le saut vers ${to.name} (${r.dist.toFixed(1)} al, ${r.fuel.toFixed(2)} g de matière noire).`, "nav"); break;
       }
       case "nav.call": {
         need("nav.jump"); const c = state.nav.call; if (!c) throw new Error("Aucun départ annoncé.");
@@ -1823,11 +1833,12 @@ export function apply(state, actor, a, ctx = {}) {
             const x = a.sys || {}; let s = x.id && navSystem(cat, x.id);
             if (!s) { s = { id: clean(x.id || x.name || "sys" + state.seq++, 40).replace(/[^a-z0-9_]/gi, "_").toLowerCase(), planets: [], fields: [] }; if (navSystem(cat, s.id)) throw new Error("Identifiant déjà utilisé."); cat.systems.push(s); }
             Object.assign(s, { name: clean(x.name, 60) || s.name || s.id, x: num(x.x, s.x || 0), y: num(x.y, s.y || 0), star: clean(x.star, 60), color: /^#[0-9a-f]{6}$/i.test(x.color || "") ? x.color : (s.color || "#ffd080"), description: clean(x.description, 400) });
+            if (Array.isArray(x.routes)) { const l = [...new Set(x.routes.map(String))].filter(q => q !== s.id && navSystem(cat, q)); cat.routes = (cat.routes || []).filter(q => q[0] !== s.id && q[1] !== s.id).concat(l.map(q => [s.id, q])); }
             log(state, "A.T.L.A.S.", `enregistre le système ${s.name}.`, "admin", now); break;
           }
           case "admin.nav.system.delete": {
             if (a.id === state.nav.system) throw new Error("Impossible de supprimer le système où se trouve le vaisseau.");
-            const s = sysOf(a.id); cat.systems = cat.systems.filter(x => x !== s); if (cat.start === s.id) cat.start = state.nav.system;
+            const s = sysOf(a.id); cat.systems = cat.systems.filter(x => x !== s); cat.routes = (cat.routes || []).filter(q => q[0] !== s.id && q[1] !== s.id); if (cat.start === s.id) cat.start = state.nav.system;
             log(state, "A.T.L.A.S.", `supprime le système ${s.name}.`, "admin", now); break;
           }
           case "admin.nav.planet.save": {

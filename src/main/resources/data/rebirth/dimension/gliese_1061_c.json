@@ -1,0 +1,16 @@
+{
+  "type": "rebirth:planet_11400",
+  "generator": {
+    "type": "rebirth:genese",
+    "monde": "gliese_1061_c",
+    "biome_source": {
+      "type": "rebirth:genese",
+      "monde": "gliese_1061_c",
+      "biomes": [
+        "rebirth:planet_gliese_1061_c_foret_d_ambre",
+        "rebirth:planet_gliese_1061_c_lac_de_resine",
+        "rebirth:planet_gliese_1061_c_coulees"
+      ]
+    }
+  }
+}

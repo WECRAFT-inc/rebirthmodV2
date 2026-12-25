@@ -1,0 +1,16 @@
+{
+  "type": "rebirth:planet_13400",
+  "generator": {
+    "type": "rebirth:genese",
+    "monde": "lhs_1140_c",
+    "biome_source": {
+      "type": "rebirth:genese",
+      "monde": "lhs_1140_c",
+      "biomes": [
+        "rebirth:planet_lhs_1140_c_coulees",
+        "rebirth:planet_lhs_1140_c_soufriere_vive",
+        "rebirth:planet_lhs_1140_c_lac_acide"
+      ]
+    }
+  }
+}

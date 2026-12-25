@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    "MEM",
+    "CCC"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "M": {
+      "item": "rebirth:baie_memoire"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "C": {
+      "item": "rebirth:cables_pendants"
+    }
+  },
+  "result": {
+    "id": "rebirth:couronne_atlas",
+    "count": 1
+  }
+}

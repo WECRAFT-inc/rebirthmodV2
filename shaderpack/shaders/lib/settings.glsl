@@ -7,10 +7,13 @@
 #define EXPOSURE 1.0 // [0.6 0.8 1.0 1.2 1.4 1.6]
 #define SATURATION 1.08 // [0.8 0.9 1.0 1.08 1.2 1.35]
 #define WATER_WAVES 1 // [0 1]
+#define PLANT_SWAY 1 // [0 1]
 #define BLOCKLIGHT_WARMTH 1.0 // [0.0 0.5 1.0 1.5]
 #define EMISSIVE_STRENGTH 2.5 // [1.0 1.5 2.5 4.0]
 #define VIGNETTE 1 // [0 1]
 #define PLANET_MOOD 2 // [0 1 2 3]
+#define PLANET_FOG 1 // [0 1]
+#define SKY_VEILS 1 // [0 1]
 // Éclairage « façon raytracing » (calculé à l'écran)
 #define REFLECTIONS 2 // [0 1 2]
 #define SSAO 1 // [0 1]

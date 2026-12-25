@@ -1,0 +1,18 @@
+{
+  "type": "rebirth:planet_vide",
+  "generator": {
+    "type": "rebirth:genese",
+    "monde": "cancri_55_f",
+    "biome_source": {
+      "type": "rebirth:genese",
+      "monde": "cancri_55_f",
+      "biomes": [
+        "rebirth:planet_cancri_55_f_talc",
+        "rebirth:planet_cancri_55_f_crateres",
+        "rebirth:planet_cancri_55_f_jardin_d_ombelles",
+        "rebirth:planet_cancri_55_f_bosquet",
+        "rebirth:planet_cancri_55_f_etang"
+      ]
+    }
+  }
+}

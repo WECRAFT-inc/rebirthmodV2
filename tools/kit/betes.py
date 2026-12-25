@@ -1,13 +1,13 @@
-"""Formes de vie des trente mondes : trente-trois corps, un par espèce, montés en caissons et peints mèche à mèche (voir vivant.py).
+"""Formes de vie des mondes : quarante-six corps, un par espèce, montés en caissons et peints mèche à mèche (voir vivant.py).
 python3 tools/kit/betes.py [id,id…] : écrit giant/bete_*.rbm, textures/giant/bete.png et des aperçus dans /tmp/kit.
 Avant vers +z, sol à y = 0, seize pixels par bloc. Chaque groupe dit son rôle au rendu : speed = rôle, bob = amplitude, pulse = phase."""
 import os, sys
 from vivant import *
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "mondes"))
-from donnees import F
+import donnees2; from donnees import F
 ESP = {}
 def espece(f): ESP[f.__name__] = f; return f
-for f_ in ("betes_marcheurs.py", "betes_legers.py", "betes_ailes.py", "betes_eaux.py", "betes_carapaces.py", "betes_hauts.py"):
+for f_ in ("betes_marcheurs.py", "betes_legers.py", "betes_ailes.py", "betes_eaux.py", "betes_carapaces.py", "betes_hauts.py", "betes_neuves.py"):
     if os.path.exists(os.path.join(HERE, f_)): exec(compile(open(os.path.join(HERE, f_)).read(), f_, "exec"))
 SOL = ("raie", "meduse", "poisson", "guepe")                    # flottent : pas d'ombre de sol cuite dessous
 def finesse(taille): return min(2.4, max(1.3, 1.6 * taille ** .55))

@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet_1200",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_trappist_1e",
+    "type": "rebirth:genese",
+    "monde": "trappist_1e",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_trappist_1e"
+      "type": "rebirth:genese",
+      "monde": "trappist_1e",
+      "biomes": [
+        "rebirth:planet_trappist_1e_jardin_de_bal",
+        "rebirth:planet_trappist_1e_bois_de_suie",
+        "rebirth:planet_trappist_1e_dunes_grises"
+      ]
     }
   }
 }

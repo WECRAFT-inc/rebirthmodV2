@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/paroi/paroi_bord_ventilee_222"
+  }
+ }
+}

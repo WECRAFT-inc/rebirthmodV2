@@ -246,3 +246,36 @@ def gun_action(m): m.cbox((-1.5, 6.4, -4.4), (1.5, 9.8, 4.4), "iron", .5, axis="
 def gun_scope(m): m.cyl(0, 9, 0, 1.2, 8, "char", "z", 12); m.cyl(0, 9, 4.6, 1.8, 2.4, "char", "z", 14, r2=1.8); m.cyl(0, 9, 5.85, 1.45, .1, "led_cyan", "z", 12, glow=1); m.cyl(0, 9, -4.6, 1.6, 2, "char", "z", 12); m.cyl(0, 9, -5.65, 1.2, .1, "led_red", "z", 12, glow=1); m.cyl(0, 10.6, 0, .8, 1.4, "steel", n=10); m.cyl(1.5, 9, 0, .8, 1.4, "steel", "x", 10); [m.cbox((-1.3, 6.6, z - .6), (1.3, 9.2, z + .6), "iron", .3) for z in (-2, 2)]; m.box((-1, 6.2, -3.4), (1, 6.9, 3.4), "iron")
 @reg(**A_)
 def gun_stock(m): m.cbox((-1.1, 7, -1), (1.1, 9.4, 6), "char", .5, axis="z"); m.cbox((-1.3, 5.6, -5.4), (1.3, 9.8, -.4), "sand", .8, axis="z"); m.cbox((-1.4, 4.4, -6.8), (1.4, 10, -5.2), "rubber", .5); m.cbox((-1, 9.6, -4.6), (1, 10.8, -.6), "char", .4); m.box((-1.35, 6.6, -4), (1.35, 7.4, -1.6), "dark"); m.cyl(0, 8.2, 6.4, .9, 1.2, "steel", "z", 10)
+# ---------------------------------------------------------------- ce que les mondes permettent de fabriquer
+@reg(**S_)
+def sifflet(m):
+    """Sifflet d'os : tube taillé, bague de cuivre, trois trous, cordon et plume."""
+    with m.at(0, 8, 0, rz=-38):
+        m.lathe([(1.3, -6.4), (1.75, -5.4), (1.6, -1), (1.9, 3), (1.7, 6)], ["bone", "sand", "bone", "sand"], 10, ("dark", "dark")); m.cbox((-1.1, 5.4, -1), (1.1, 8.2, .5), "bone", .5); m.box((-.8, 6.4, -1.1), (.8, 7.2, .7), "dark"); [m.cyl(0, y, 1.72, .5, .4, "black", "z", 8) for y in (-3.4, -1.2, 1)]
+        [m.torus(0, y, 0, 1.75, .3, "copper", n=12, m=5) for y in (-4.8, 3.8)]; m.box((-.3, 2, 1.55), (.3, 2.9, 2), "led_cyan", glow=True)
+        m.sweep(m.path([(1.6, 3.8, 0), (4.6, 5, .4), (6, 1.4, .8), (4.8, -3, .6), (5.6, -6.4, .4)], 1.4), .28, "rasp", 5); m.c(5.6, -6.8, .4, 1.3, 1.3, 1.3, "teal")
+        for i, (w, h_, c) in enumerate(((1.1, 3.4, "teal"), (1.7, 2.4, "cyan"), (1, 1.6, "white"))): m.box((5.6 - w / 2, -10.6 + i * 1.1, .2), (5.6 + w / 2, -10.6 + i * 1.1 + h_ * .6, .6), c)
+@reg(**S_)
+def doublure_thermique(m):
+    """Doublure roulée : matelas argenté à losanges, revers cuivré, sangles, étiquette."""
+    m.cyl(0, 6.8, 0, 4.6, 12, "foil_s", "x", 16); m.cyl(0, 6.8, 0, 3.5, 12.3, "copper", "x", 14); m.cyl(0, 6.8, 0, 2.3, 12.6, "foil_s", "x", 12); m.cyl(0, 6.8, 0, 1.1, 12.9, "dark", "x", 10)
+    for x in (-3.8, 3.8): m.cyl(x, 6.8, 0, 4.85, 1.6, "rubber", "x", 16); m.cbox((x - 1, 10.8, -1.1), (x + 1, 12.2, 1.1), "steel", .4)
+    with m.at(0, 3, 3.6, rx=-24): m.cbox((-5.6, -.5, 0), (5.6, .5, 5), "foil_s", .4); m.box((-5.6, -.75, 0), (5.6, -.5, 5), "copper"); [m.box((-5.4 + i * 2.2, .5, .4), (-5 + i * 2.2, .72, 4.6), "steel") for i in range(6)]
+    m.sweep(m.path([(-2.4, 11.4, 0), (-2, 14, 0), (2, 14, 0), (2.4, 11.4, 0)], .9), .5, "rubber", 6); m.box((-1.6, 8.6, 4.2), (1.6, 10.2, 4.75), "orange"); m.box((-1.2, 9.2, 4.75), (.4, 9.6, 4.9), "white", faces=("south",))
+@reg(**S_)
+def sonde_de_releve(m):
+    """Sonde : corps à facettes, antenne en corolle, trois pieds repliés, œil bleu."""
+    with m.at(0, 8.4, 0, rz=-20, rx=8):
+        m.lathe([(1.2, -5.4), (3.2, -3.6), (3.8, 0), (3.2, 2.6), (1.8, 3.8)], ["char", "white_p", "steel", "white_p"], 8, ("dark", "dark")); m.lathe([(3.86, -.7), (3.86, .5)], "orange", 8); m.lathe([(1.5, 3.8), (4.4, 6.2), (5.2, 7.8)], ["steel", "white"], 12, (None, None)); m.lathe([(5, 7.8), (4.2, 6.3), (.1, 4.4)], ["char", "steel"], 12); m.cyl(0, 6.6, 0, .35, 5, "steel", n=6); m.ball(0, 9.4, 0, .9, "led_amber", 8, 5, glow=1)
+        with m.at(0, 0, 0): m.cyl(0, .1, 3.9, 1.9, 1, "char", "z", 12); m.cyl(0, .1, 4.5, 1.4, .6, "led_blue", "z", 12, glow=1); m.cyl(0, .1, 4.9, .5, .4, "led_white", "z", 8, glow=1)
+        def pied(i): m.sweep(m.path([(0, -2.6, 2.8), (0, -4.4, 5), (0, -8, 4.6)], 1.2), .42, "steel", 5); m.cbox((-.9, -8.6, 3.8), (.9, -7.8, 5.6), "orange", .3)
+        m.radial(3, pied, .5); [m.box((q * 3.3 - .3, -2.4, -1.4), (q * 3.3 + .3, 2, 1.4), "blue") for q in (-1, 1)]
+        for q in (-1, 1): m.box((q * 3.7, -.5, -.3), (q * 7.6, 0, .3), "steel"); m.cbox((min(q * 5, q * 9.6), -.4, -2.6), (max(q * 5, q * 9.6), -.1, 2.6), "navy", .1); [m.box((min(q * (5.2 + k_ * 1.45), q * (6.3 + k_ * 1.45)), -.1, -2.3), (max(q * (5.2 + k_ * 1.45), q * (6.3 + k_ * 1.45)), .05, 2.3), "led_blue" if k_ == 1 else "blue", glow=k_ == 1) for k_ in range(3)]
+@reg(**S_)
+def catalyseur_boreal(m):
+    """Cristal boréal serti dans une cage : lueur verte qui vire au violet, bagues d'argent."""
+    m.lathe([(3.4, 1), (3.8, 1.8), (3.2, 3.2), (2, 3.8)], ["char", "steel", "iron"], 8, ("dark", None)); m.lathe([(2, 13.2), (3, 13.8), (2.6, 15)], ["iron", "steel"], 8, (None, "char"))
+    m.lathe([(.8, 3.6), (2.3, 6), (2.1, 10), (.6, 13.4)], ["led_green", "led_cyan", "led_violet"], 6, glow=1); m.lathe([(1.3, 3.8), (3, 6.4), (2.7, 10.4), (1, 13.6)], "glass_c", 6, alpha=.3)
+    m.radial(4, lambda i: (m.sweep(m.path([(0, 3, 3), (0, 6.4, 4.2), (0, 10.6, 3.9), (0, 14, 2.4)], 1.4), .36, "steel", 5), m.cbox((-.7, 7.4, 3.5), (.7, 9.2, 4.7), "iron", .3), m.box((-.35, 7.9, 4.7), (.35, 8.7, 4.85), "led_green", glow=True, faces=("south",)))); m.torus(0, 8.3, 0, 4.2, .26, "copper", n=20, m=5)
+    for x, y, z, rz, h_ in ((2.4, 4, 1.4, -34, 4), (-2.2, 4, -1.6, 30, 3.4), (-1.6, 4, 2, 24, 2.8)):
+        with m.at(x, y, z, rz=rz): m.lathe([(.7, 0), (.9, h_ * .4), (.05, h_)], ["led_green", "led_cyan"], 5, glow=1)

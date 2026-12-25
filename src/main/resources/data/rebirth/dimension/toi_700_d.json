@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet_12500",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_toi_700_d",
+    "type": "rebirth:genese",
+    "monde": "toi_700_d",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_toi_700_d"
+      "type": "rebirth:genese",
+      "monde": "toi_700_d",
+      "biomes": [
+        "rebirth:planet_toi_700_d_jardin_rouge",
+        "rebirth:planet_toi_700_d_marais_digestif",
+        "rebirth:planet_toi_700_d_racines"
+      ]
     }
   }
 }

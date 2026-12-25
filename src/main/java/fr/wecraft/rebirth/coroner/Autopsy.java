@@ -132,7 +132,7 @@ public final class Autopsy {
         List<String> chips = new ArrayList<>();
         for (ItemStack s : belongings.nonEmptyItems()) {
             n++;
-            if (s.is(fr.wecraft.rebirth.registry.ModItems.CHIP.get())) chips.add(s.getHoverName().getString());
+            if (s.is(fr.wecraft.rebirth.registry.ModItems.CHIP.get())) chips.add(fr.wecraft.rebirth.util.Noms.de(s));
         }
         p4.append("\nEffets personnels : ").append(n).append(n > 1 ? " objets" : " objet").append("\n");
         for (String c : chips) p4.append("· Puce : ").append(c).append("\n");

@@ -174,7 +174,7 @@ public final class ModBlocks {
     public static final DeferredBlock<fr.wecraft.rebirth.power.FeConverterBlock> FE_CONVERTER = BLOCKS.register("fe_converter", () -> new fr.wecraft.rebirth.power.FeConverterBlock(machine()));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantPartBlock> GIANT_PART = BLOCKS.register("giant_part",
             () -> new fr.wecraft.rebirth.giant.GiantPartBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(8f, 1200f).sound(SoundType.NETHERITE_BLOCK)
-                    .noOcclusion().noLootTable().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).lightLevel(s -> 0)));
+                    .noOcclusion().dynamicShape().noLootTable().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).lightLevel(s -> 0)));
     public static final DeferredBlock<fr.wecraft.rebirth.water.WaterPipeBlock> WATER_PIPE = BLOCKS.register("water_pipe", () -> new fr.wecraft.rebirth.water.WaterPipeBlock(pipe()));
     public static final DeferredBlock<net.minecraft.world.level.block.DropExperienceBlock> EXOTITE_ORE = BLOCKS.register("exotite_ore",
             () -> new net.minecraft.world.level.block.DropExperienceBlock(net.minecraft.util.valueproviders.UniformInt.of(3, 7),
@@ -255,6 +255,38 @@ public final class ModBlocks {
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.parcel.RelayPoint.LOCKER, () -> ModBlockEntities.RELAY_POINT.get(), fr.wecraft.rebirth.parcel.RelayPoint::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> MERIDIAN_RELAY = BLOCKS.register("meridian_relay",
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.parcel.RelayPoint.RELAY, () -> ModBlockEntities.RELAY_POINT.get(), fr.wecraft.rebirth.parcel.RelayPoint::new));
+    /* ---- salles préfabriquées : parois à grandes plaques, passerelles, câbles, et ce qui entoure les machines */
+    private static BlockBehaviour.Properties paroi() { return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5f, 12f).sound(SoundType.NETHERITE_BLOCK).requiresCorrectToolForDrops(); }
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PAROI_BORD = BLOCKS.register("paroi_bord", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PAROI_BORD_TRAPPE = BLOCKS.register("paroi_bord_trappe", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PAROI_BORD_VENTILEE = BLOCKS.register("paroi_bord_ventilee", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> MONTANT_BORD = BLOCKS.register("montant_bord", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PLANCHER_BORD = BLOCKS.register("plancher_bord", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PLAFOND_BORD = BLOCKS.register("plafond_bord", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.ParoiEclairee> PAROI_BORD_ECLAIREE = BLOCKS.register("paroi_bord_eclairee",
+            () -> new fr.wecraft.rebirth.salle.Habillage.ParoiEclairee(paroi().lightLevel(s -> s.getValue(fr.wecraft.rebirth.chip.ShipLightBlock.AMBIANCE).light)));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.Passerelle> PASSERELLE = BLOCKS.register("passerelle", () -> new fr.wecraft.rebirth.salle.Passerelle(device().strength(3f, 9f).sound(SoundType.CHAIN)));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.EscalierPasserelle> PASSERELLE_ESCALIER = BLOCKS.register("passerelle_escalier", () -> new fr.wecraft.rebirth.salle.EscalierPasserelle(device().strength(3f, 9f).sound(SoundType.CHAIN)));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.CheminDeCables> CHEMIN_DE_CABLES = BLOCKS.register("chemin_de_cables", () -> new fr.wecraft.rebirth.salle.Habillage.CheminDeCables(device().noCollission()));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.CablesPendants> CABLES_PENDANTS = BLOCKS.register("cables_pendants", () -> new fr.wecraft.rebirth.salle.Habillage.CablesPendants(device().strength(0.5f, 1f).noCollission()));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.PlaqueModule> PLAQUE_MODULE = BLOCKS.register("plaque_module", () -> new fr.wecraft.rebirth.salle.PlaqueModule(device().strength(-1f, 3600000f).noCollission().noLootTable()));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> INTERRUPTEUR_LAME = BLOCKS.register("interrupteur_lame",
+            () -> new fr.wecraft.rebirth.giant.Accessoires.LameBlock(giant()));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> BOBINE_TESLA = BLOCKS.register("bobine_tesla",
+            () -> new fr.wecraft.rebirth.giant.Accessoires.BobineBlock(giant()));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> ARMOIRE_ELECTRIQUE = BLOCKS.register("armoire_electrique",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Accessoires.Armoire.SPEC, () -> ModBlockEntities.ARMOIRE_ELECTRIQUE.get(), fr.wecraft.rebirth.giant.Accessoires.Armoire::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> BAIE_MEMOIRE = BLOCKS.register("baie_memoire",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Accessoires.Baie.SPEC, () -> ModBlockEntities.BAIE_MEMOIRE.get(), fr.wecraft.rebirth.giant.Accessoires.Baie::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> VENTILATEUR_GEANT = BLOCKS.register("ventilateur_geant",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Accessoires.Soufflerie.SPEC, () -> ModBlockEntities.VENTILATEUR_GEANT.get(), fr.wecraft.rebirth.giant.Accessoires.Soufflerie::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> COURONNE_ATLAS = BLOCKS.register("couronne_atlas",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Accessoires.Couronne.SPEC, () -> ModBlockEntities.COURONNE_ATLAS.get(), fr.wecraft.rebirth.giant.Accessoires.Couronne::new));
+    public static java.util.List<DeferredBlock<? extends Block>> salles() {
+        return java.util.List.of(PAROI_BORD, PAROI_BORD_TRAPPE, PAROI_BORD_VENTILEE, PAROI_BORD_ECLAIREE, MONTANT_BORD, PLANCHER_BORD, PLAFOND_BORD, PASSERELLE, PASSERELLE_ESCALIER, CHEMIN_DE_CABLES, CABLES_PENDANTS, INTERRUPTEUR_LAME, BOBINE_TESLA, ARMOIRE_ELECTRIQUE, BAIE_MEMOIRE, VENTILATEUR_GEANT, COURONNE_ATLAS);
+    }
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> COEUR_COLONIE = BLOCKS.register("coeur_colonie",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant().lightLevel(s -> 12), fr.wecraft.rebirth.monde.Colonie.SPEC, () -> ModBlockEntities.COEUR_COLONIE.get(), fr.wecraft.rebirth.monde.Colonie::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> GRAVITY_CORE = BLOCKS.register("gravity_core",
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.GravityCore.SPEC, () -> ModBlockEntities.GRAVITY_CORE.get(), fr.wecraft.rebirth.giant.GravityCore::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> ANTIMATTER_SYNTH = BLOCKS.register("antimatter_synth",

@@ -42,7 +42,6 @@ public class MondeBloc extends Block implements Mondes.Vivant {
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(ACTIF); }
     @Override public Mondes.Bloc bloc() { return bloc; }
-    @Override public Mondes.Monde monde() { return monde; }
 
     @Override
     public void stepOn(Level l, BlockPos p, BlockState s, Entity e) {
@@ -53,6 +52,7 @@ public class MondeBloc extends Block implements Mondes.Vivant {
             case "lueur" -> { if (!s.getValue(ACTIF)) sl.setBlock(p, s.setValue(ACTIF, true), 3); if (!sl.getBlockTicks().hasScheduledTick(p, this)) sl.scheduleTick(p, this, 100); }
             case "vesse" -> eclater(sl, p);
             case "gueule" -> { if (e instanceof ServerPlayer pl) Lois.saisir(pl, p); }
+            case "fusion" -> { if (e instanceof LivingEntity v && !e.isSteppingCarefully() && !e.fireImmune() && !(e instanceof Bete) && e.tickCount % 10 == 0) { v.hurt(l.damageSources().hotFloor(), 2); if (e instanceof ServerPlayer pl) Lois.use(pl, 0.004); } }
             default -> {}
         }
     }
@@ -97,6 +97,7 @@ public class MondeBloc extends Block implements Mondes.Vivant {
     /** Sable fluide : on y nage tant qu'on avance, on y coule dès qu'on s'arrête. */
     @Override
     protected void entityInside(BlockState s, Level l, BlockPos p, Entity e) {
+        if (bloc.x.equals("coque")) { if (l.isClientSide && e instanceof Player && l.random.nextInt(3) == 0) { for (int i = 0; i < 4; i++) l.addParticle(ParticleTypes.BUBBLE_POP, e.getRandomX(0.8), e.getRandomY(), e.getRandomZ(0.8), 0, 0.02, 0); if (l.random.nextInt(4) == 0) l.playLocalSound(p, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.8f, 0.7f, false); } return; }
         if (!bloc.x.equals("fluide") || e instanceof Bete || e.isSpectator()) return;
         Vec3 v = e.getDeltaMovement();
         if (e instanceof Player pl && pl.getAbilities().flying) return;
@@ -133,7 +134,11 @@ public class MondeBloc extends Block implements Mondes.Vivant {
     @Override protected void attack(BlockState s, Level l, BlockPos p, Player pl) { if (bloc.x.equals("gueule") && l instanceof ServerLevel sl) Lois.ouvrir(sl, p, pl); }
     @Override public void wasExploded(Level l, BlockPos p, Explosion x) { if (bloc.x.equals("poche") && l instanceof ServerLevel sl) Lois.plusTard(sl, 3 + l.random.nextInt(5), () -> Lois.embraser(sl, p, 2.2f)); }
     @Override protected void onProjectileHit(Level l, BlockState s, BlockHitResult h, Projectile pr) { if (bloc.x.equals("poche") && l instanceof ServerLevel sl) { sl.removeBlock(h.getBlockPos(), false); Lois.embraser(sl, h.getBlockPos(), 2.6f); } }
-    @Override public boolean skipRendering(BlockState s, BlockState n, net.minecraft.core.Direction d) { return bloc.k.equals("verre") && !bloc.x.equals("") && n.is(this) || super.skipRendering(s, n, d); }
+    @Override public boolean skipRendering(BlockState s, BlockState n, net.minecraft.core.Direction d) { return bloc.k.equals("verre") && (bloc.s.equals("verre") || !bloc.x.isEmpty()) && n.is(this) || super.skipRendering(s, n, d); }
+    private boolean clair() { return bloc.k.equals("verre"); }
+    @Override protected net.minecraft.world.phys.shapes.VoxelShape getVisualShape(BlockState s, BlockGetter l, BlockPos p, net.minecraft.world.phys.shapes.CollisionContext c) { return clair() ? net.minecraft.world.phys.shapes.Shapes.empty() : super.getVisualShape(s, l, p, c); }
+    @Override protected float getShadeBrightness(BlockState s, BlockGetter l, BlockPos p) { return clair() ? 1f : super.getShadeBrightness(s, l, p); }
+    @Override protected boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) { return clair() || super.propagatesSkylightDown(s, l, p); }
 
     /** Vie des blocs, côté client. */
     @Override
@@ -153,6 +158,9 @@ public class MondeBloc extends Block implements Mondes.Vivant {
             case "crampon" -> { if (libre && r.nextInt(3) == 0) l.addParticle(ParticleTypes.REVERSE_PORTAL, x, y + 0.4, z, 0, -0.03, 0); }
             case "uranite" -> { if (libre) l.addParticle(ParticleTypes.GLOW, x, y + r.nextDouble() * 0.6, z, 0, 0.01, 0); }
             case "chronal", "ancre_temps" -> { if (libre && r.nextInt(2) == 0) l.addParticle(ParticleTypes.ENCHANT, x, y + 0.8, z, (r.nextDouble() - 0.5) * 0.6, -0.4, (r.nextDouble() - 0.5) * 0.6); }
+            case "voile" -> { if (r.nextInt(26) == 0) l.addParticle(ParticleTypes.GLOW, x, p.getY() + r.nextDouble(), z, 0, 0.02, 0); }
+            case "resine" -> { if (l.getBlockState(p.below()).isAir() && r.nextInt(5) == 0) l.addParticle(ParticleTypes.FALLING_HONEY, x, p.getY() - 0.05, z, 0, 0, 0); }
+            case "fusion" -> { if (libre && r.nextInt(14) == 0) l.addParticle(ParticleTypes.LAVA, x, y, z, 0, 0, 0); }
             case "glande" -> { if (libre && r.nextInt(3) == 0) l.addParticle(ParticleTypes.FALLING_HONEY, x, y + 0.02, z, 0, 0, 0); }
             case "paratonnerre", "pointe" -> { if (libre && r.nextInt(6) == 0) l.addParticle(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, 0.06, 0); }
             case "croute" -> { if (r.nextInt(30) == 0 && libre) l.addParticle(ParticleTypes.LAVA, x, y, z, 0, 0, 0); }

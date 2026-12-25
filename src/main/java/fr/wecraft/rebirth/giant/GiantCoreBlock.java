@@ -52,6 +52,17 @@ public class GiantCoreBlock extends BaseEntityBlock {
         return core.relative(right, lx).above(ly).relative(facing, lz);
     }
 
+    /** Volume solide d'une case de la machine : un cube, sauf pour ce qui est mince. */
+    public net.minecraft.world.phys.shapes.VoxelShape forme(BlockState s, int lx, int ly, int lz) { return net.minecraft.world.phys.shapes.Shapes.block(); }
+    @Override protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState s, net.minecraft.world.level.BlockGetter l, BlockPos p, net.minecraft.world.phys.shapes.CollisionContext c) { return forme(s, 0, 0, 0); }
+    @Override protected BlockState rotate(BlockState s, net.minecraft.world.level.block.Rotation r) { return s.setValue(FACING, r.rotate(s.getValue(FACING))); }
+
+    /** Pose la machine entière, sans joueur (salles préfabriquées). */
+    public void poser(Level level, BlockPos pos, Direction f) {
+        level.setBlock(pos, defaultBlockState().setValue(FACING, f), 3);
+        setPlacedBy(level, pos, level.getBlockState(pos), null, ItemStack.EMPTY);
+    }
+
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         Direction f = ctx.getHorizontalDirection().getOpposite();

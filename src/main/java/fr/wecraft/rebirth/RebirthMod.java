@@ -47,9 +47,11 @@ public class RebirthMod {
         fr.wecraft.rebirth.registry.ModSounds.SOUNDS.register(modBus);
         fr.wecraft.rebirth.registry.ModParticles.PARTICLES.register(modBus);
         ModDataComponents.COMPONENTS.register(modBus);
-        fr.wecraft.rebirth.registry.ModFeatures.FEATURES.register(modBus);
+        fr.wecraft.rebirth.registry.ModFeatures.register(modBus);
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(fr.wecraft.rebirth.registry.ModEntities.BETE.get(), fr.wecraft.rebirth.monde.Bete.attributs().build()));
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.monde.Lois.class);
+        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.monde.Compagnon.class);
+        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.monde.Colonie.class);
         ModFluids.TYPES.register(modBus);
         ModFluids.FLUIDS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
@@ -80,6 +82,8 @@ public class RebirthMod {
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.damage.Damage::onExplosion);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, fr.wecraft.rebirth.coroner.Coroner::onDrops);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.chip.ShipLights::onTick);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.salle.Chantiers::onTick);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.salle.SalleCommandes::enregistrer);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.eject.Ejection::onTick);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.damage.SystemFaults::onTick);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.local.ExteriorShutterBlock::onTick);

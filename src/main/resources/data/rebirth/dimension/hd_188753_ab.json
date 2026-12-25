@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_hd_188753_ab",
+    "type": "rebirth:genese",
+    "monde": "hd_188753_ab",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_hd_188753_ab"
+      "type": "rebirth:genese",
+      "monde": "hd_188753_ab",
+      "biomes": [
+        "rebirth:planet_hd_188753_ab_nuees",
+        "rebirth:planet_hd_188753_ab_silicate",
+        "rebirth:planet_hd_188753_ab_orages"
+      ]
     }
   }
 }

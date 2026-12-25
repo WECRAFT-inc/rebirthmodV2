@@ -13,6 +13,16 @@
    "butin": "pierre_sourde",
    "nuit": false,
    "mer": 0,
+   "vie": false,
+   "note": 1,
+   "habitable": "Le silence, et ce qu'il a déjà fait aux premiers.",
+   "abonde": "Fer, glace de la calotte",
+   "manque": "Air, vivres, bois",
+   "biomes": {
+    "erg": "L'erg rouge",
+    "labyrinthe": "Le labyrinthe",
+    "calotte": "La calotte"
+   },
    "blocs": [
     {
      "id": "poussiere_rouge",
@@ -49,7 +59,7 @@
     },
     {
      "id": "lichen_fer",
-     "nom": "Lichen de fer",
+     "nom": "Rouille dressée",
      "c1": "#8c2f22",
      "c2": "#e0a070",
      "k": "plante",
@@ -57,28 +67,53 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "sable_ride",
+     "nom": "Sable ridé",
+     "c1": "#a8482a",
+     "c2": "#d07a4a",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "hematite",
+     "nom": "Hématite",
+     "c1": "#3c1c1e",
+     "c2": "#a05a50",
+     "k": "plein",
+     "l": 0,
+     "h": 2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "givre_carbonique",
+     "nom": "Givre carbonique",
+     "c1": "#d9c0b8",
+     "c2": "#fff4ee",
+     "k": "plein",
+     "l": 0,
+     "h": 0.3,
+     "s": "neige",
+     "x": ""
+    },
+    {
+     "id": "rose_de_fer",
+     "nom": "Rose de fer",
+     "c1": "#5a1c18",
+     "c2": "#ff9a70",
+     "k": "grappe",
+     "l": 3,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
     }
    ],
-   "deco": [
-    [
-     "rocher",
-     "roche_rouille",
-     "",
-     3
-    ],
-    [
-     "dalle_dressee",
-     "pierre_sourde",
-     "roche_rouille",
-     18
-    ],
-    [
-     "touffes",
-     "lichen_fer",
-     "",
-     2
-    ]
-   ]
+   "deco": []
   },
   {
    "id": "proxima_b",
@@ -92,7 +127,17 @@
    "conseil": "Suivez la flèche du terminateur. Pendant une éruption, mettez un toit au-dessus de vous.",
    "butin": "fleur_du_matin",
    "nuit": false,
-   "mer": 70,
+   "mer": 72,
+   "vie": true,
+   "note": 4,
+   "habitable": "Vivre en marchant : la bande où l'on respire se déplace, et l'étoile a des colères.",
+   "abonde": "Cuivre, bois de cuivre, eau du terminateur",
+   "manque": "Exotite",
+   "biomes": {
+    "lisiere": "La lisière du matin",
+    "glacis": "Le glacis de la nuit",
+    "fournaise": "Le versant du jour"
+   },
    "blocs": [
     {
      "id": "terre_d_aube",
@@ -148,38 +193,58 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "bois_de_cuivre",
+     "nom": "Bois de cuivre",
+     "c1": "#5a2f22",
+     "c2": "#c07a4a",
+     "k": "colonne",
+     "l": 0,
+     "h": 1.5,
+     "s": "bois",
+     "x": ""
+    },
+    {
+     "id": "panneau_noir",
+     "nom": "Panneau noir",
+     "c1": "#120f1a",
+     "c2": "#54406a",
+     "k": "plein",
+     "l": 0,
+     "h": 0.3,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "glace_de_nuit",
+     "nom": "Glace de nuit",
+     "c1": "#24427a",
+     "c2": "#9ac8f0",
+     "k": "verre",
+     "l": 0,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "fil_de_l_aube",
+     "nom": "Fil de l'aube",
+     "c1": "#5a3020",
+     "c2": "#ffb060",
+     "k": "liane",
+     "l": 7,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
     }
    ],
    "deco": [
-    [
-     "arbre",
-     "argile_rose",
-     "herbe_noire",
-     0
-    ],
-    [
-     "arche",
-     "argile_rose",
-     "",
-     26
-    ],
     [
      "aiguille",
      "verre_solaire",
      "",
      24
-    ],
-    [
-     "touffes",
-     "herbe_noire",
-     "",
-     1
-    ],
-    [
-     "touffes",
-     "fleur_du_matin",
-     "",
-     4
     ]
    ]
   },
@@ -195,7 +260,17 @@
    "conseil": "Marchez sur la mousse-lueur : elle s'allume sous vos pas. Gardez une lampe.",
    "butin": "campanule_froide",
    "nuit": true,
-   "mer": 0,
+   "mer": 72,
+   "vie": true,
+   "note": 2,
+   "habitable": "Ne plus jamais voir le jour, ni laisser une lampe s'éteindre.",
+   "abonde": "Bois, matières lumineuses, charbon",
+   "manque": "Métaux",
+   "biomes": {
+    "bois_lanterne": "Le bois-lanterne",
+    "champs_de_lueur": "Les champs de lueur",
+    "gouffre": "Le gouffre aux chutes"
+   },
    "blocs": [
     {
      "id": "terreau_noir",
@@ -251,34 +326,64 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "bois_lanterne",
+     "nom": "Bois-lanterne",
+     "c1": "#101a22",
+     "c2": "#3a5a6a",
+     "k": "colonne",
+     "l": 0,
+     "h": 1.5,
+     "s": "bois",
+     "x": ""
+    },
+    {
+     "id": "chair_lumineuse",
+     "nom": "Chair lumineuse",
+     "c1": "#1a5a8a",
+     "c2": "#8af0ff",
+     "k": "luisant",
+     "l": 11,
+     "h": 0.4,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "cristal_de_nuit",
+     "nom": "Cristal de nuit",
+     "c1": "#1a3a8a",
+     "c2": "#a0f0ff",
+     "k": "grappe",
+     "l": 9,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "pluie_d_etoiles",
+     "nom": "Pluie d'étoiles",
+     "c1": "#1c3a5a",
+     "c2": "#9affff",
+     "k": "liane",
+     "l": 10,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "chute_de_lumiere",
+     "nom": "Chute de lumière",
+     "c1": "#1a6a9a",
+     "c2": "#b0ffff",
+     "k": "chute",
+     "l": 12,
+     "h": 0.1,
+     "s": "verre",
+     "x": "onde"
     }
    ],
-   "deco": [
-    [
-     "champignon",
-     "tronc_lanterne",
-     "mousse_lueur",
-     6
-    ],
-    [
-     "touffes",
-     "campanule_froide",
-     "",
-     2
-    ],
-    [
-     "rocher",
-     "ardoise_nocturne",
-     "",
-     6
-    ],
-    [
-     "nappe",
-     "mousse_lueur",
-     "",
-     2
-    ]
-   ]
+   "deco": []
   },
   {
    "id": "teegarden_b",
@@ -292,7 +397,17 @@
    "conseil": "Accroupissez-vous sur un nœud rose : le réseau vous dépose au nœud suivant, dans la direction de votre regard.",
    "butin": "noeud_mycelien",
    "nuit": false,
-   "mer": 0,
+   "mer": 70,
+   "vie": true,
+   "note": 3,
+   "habitable": "Partager la planète avec un être qui sait toujours où vous êtes.",
+   "abonde": "Vivres (champignons), fibres",
+   "manque": "Métaux, pierre",
+   "biomes": {
+    "chapeaux": "Les grands chapeaux",
+    "voilettes": "Le bal des voilettes",
+    "moisissure": "La moisissure dorée"
+   },
    "blocs": [
     {
      "id": "mycelium_roux",
@@ -348,15 +463,53 @@
      "h": 0.2,
      "s": "mousse",
      "x": "vesse"
+    },
+    {
+     "id": "voilette",
+     "nom": "Voilette",
+     "c1": "#c090a0",
+     "c2": "#fff0f0",
+     "k": "verre",
+     "l": 0,
+     "h": 0.2,
+     "s": "laine",
+     "x": ""
+    },
+    {
+     "id": "moisissure_doree",
+     "nom": "Moisissure dorée",
+     "c1": "#9a6a10",
+     "c2": "#ffd050",
+     "k": "plein",
+     "l": 3,
+     "h": 0.3,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "hyphe",
+     "nom": "Hyphe pendante",
+     "c1": "#a86a50",
+     "c2": "#ffc0e0",
+     "k": "liane",
+     "l": 5,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "tapis_de_spores",
+     "nom": "Tapis de spores",
+     "c1": "#b05a70",
+     "c2": "#ffd0dc",
+     "k": "tapis",
+     "l": 0,
+     "h": 0.1,
+     "s": "mousse",
+     "x": ""
     }
    ],
    "deco": [
-    [
-     "champignon",
-     "tourbe_compacte",
-     "chair_de_chapeau",
-     2
-    ],
     [
      "noeud",
      "noeud_mycelien",
@@ -383,7 +536,17 @@
    "conseil": "Comptez les secondes avant l'éclat ; mettez-vous sous un toit, ou accroupi, le regard au sol.",
    "butin": "miroir_de_sel",
    "nuit": false,
-   "mer": 0,
+   "mer": 84,
+   "vie": false,
+   "note": 0,
+   "habitable": "Baisser les yeux toute sa vie.",
+   "abonde": "Quartz, sel",
+   "manque": "Eau, métaux, vivres",
+   "biomes": {
+    "salar": "Le salar",
+    "roseraie": "La roseraie",
+    "halite": "Les falaises d'halite"
+   },
    "blocs": [
     {
      "id": "sel_blanc",
@@ -420,7 +583,7 @@
     },
     {
      "id": "pousse_de_sel",
-     "nom": "Pousse de sel",
+     "nom": "Pointes de sel",
      "c1": "#e0d0c8",
      "c2": "#ffffff",
      "k": "plante",
@@ -428,28 +591,42 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "halite_rose",
+     "nom": "Halite rose",
+     "c1": "#d08a8a",
+     "c2": "#ffe0d8",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "sel_en_plaques",
+     "nom": "Sel en plaques",
+     "c1": "#d8d0c8",
+     "c2": "#ffffff",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "aiguille_de_sel",
+     "nom": "Aiguilles de sel",
+     "c1": "#b0a8b8",
+     "c2": "#ffffff",
+     "k": "grappe",
+     "l": 2,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
     }
    ],
-   "deco": [
-    [
-     "dalle_dressee",
-     "miroir_de_sel",
-     "sel_gris",
-     8
-    ],
-    [
-     "touffes",
-     "pousse_de_sel",
-     "",
-     3
-    ],
-    [
-     "aiguille",
-     "sel_gris",
-     "",
-     16
-    ]
-   ]
+   "deco": []
   },
   {
    "id": "trappist_1b",
@@ -464,6 +641,16 @@
    "butin": "soufre_en_fleur",
    "nuit": false,
    "mer": 78,
+   "vie": false,
+   "note": 0,
+   "habitable": "Le sol est une croûte sur la lave.",
+   "abonde": "Cuivre, soufre, un peu d'exotite",
+   "manque": "Eau, tout ce qui vit",
+   "biomes": {
+    "croute": "La croûte",
+    "orgues_noires": "Les orgues noires",
+    "soufriere": "La soufrière"
+   },
    "blocs": [
     {
      "id": "croute_mince",
@@ -519,28 +706,42 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "scorie_ardente",
+     "nom": "Scorie ardente",
+     "c1": "#1c1416",
+     "c2": "#ff7a20",
+     "k": "plein",
+     "l": 9,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "cristal_de_soufre",
+     "nom": "Cristal de soufre",
+     "c1": "#a87a10",
+     "c2": "#fff890",
+     "k": "grappe",
+     "l": 5,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "chute_de_feu",
+     "nom": "Chute de feu",
+     "c1": "#c03a0a",
+     "c2": "#ffd060",
+     "k": "chute",
+     "l": 15,
+     "h": 0.1,
+     "s": "verre",
+     "x": "feu"
     }
    ],
-   "deco": [
-    [
-     "aiguille",
-     "basalte_vif",
-     "scorie",
-     10
-    ],
-    [
-     "touffes",
-     "doigt_de_cendre",
-     "",
-     3
-    ],
-    [
-     "rocher",
-     "soufre_en_fleur",
-     "",
-     12
-    ]
-   ]
+   "deco": []
   },
   {
    "id": "trappist_1e",
@@ -555,6 +756,16 @@
    "butin": "rose_de_verre",
    "nuit": false,
    "mer": 0,
+   "vie": false,
+   "note": 2,
+   "habitable": "Une terre morte, où tout serait à refaire.",
+   "abonde": "Charbon, suie, verre",
+   "manque": "Vivres, eau",
+   "biomes": {
+    "jardin_de_bal": "Le jardin de bal",
+    "bois_de_suie": "Le bois de suie",
+    "dunes_grises": "Les dunes grises"
+   },
    "blocs": [
     {
      "id": "cendre_tiede",
@@ -599,28 +810,53 @@
      "h": 0,
      "s": "herbe",
      "x": "rose"
+    },
+    {
+     "id": "bois_de_suie",
+     "nom": "Colonne de suie",
+     "c1": "#201e24",
+     "c2": "#5a5462",
+     "k": "colonne",
+     "l": 0,
+     "h": 1.5,
+     "s": "bois",
+     "x": ""
+    },
+    {
+     "id": "cendre_froide",
+     "nom": "Cendre froide",
+     "c1": "#6e6a78",
+     "c2": "#a6a0b2",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "verre_de_bal",
+     "nom": "Verre de bal",
+     "c1": "#5a6a9a",
+     "c2": "#f0faff",
+     "k": "grappe",
+     "l": 10,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "tapis_de_cendre",
+     "nom": "Voile de cendre",
+     "c1": "#5e5a68",
+     "c2": "#8e889a",
+     "k": "tapis",
+     "l": 0,
+     "h": 0.1,
+     "s": "sable",
+     "x": ""
     }
    ],
-   "deco": [
-    [
-     "arbre_mort",
-     "pierre_de_suie",
-     "",
-     4
-    ],
-    [
-     "semis",
-     "citrouille_petrifiee",
-     "",
-     9
-    ],
-    [
-     "rocher",
-     "pierre_de_suie",
-     "",
-     8
-    ]
-   ]
+   "deco": []
   },
   {
    "id": "trappist_1g",
@@ -634,7 +870,17 @@
    "conseil": "Montez sur un évent quand il siffle : c'est l'ascenseur vers les plateaux.",
    "butin": "glace_ancienne",
    "nuit": false,
-   "mer": 0,
+   "mer": 74,
+   "vie": false,
+   "note": 1,
+   "habitable": "Moins soixante dehors, tous les jours.",
+   "abonde": "Glace : l'eau de cent vaisseaux",
+   "manque": "Métaux, vivres",
+   "biomes": {
+    "plateaux": "Les plateaux bleus",
+    "mer_gelee": "La mer gelée",
+    "dents": "Les dents de givre"
+   },
    "blocs": [
     {
      "id": "neige_bleue",
@@ -679,6 +925,50 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "glace_fissuree",
+     "nom": "Glace fissurée",
+     "c1": "#5c94c4",
+     "c2": "#e0faff",
+     "k": "plein",
+     "l": 4,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "neige_tassee",
+     "nom": "Neige tassée",
+     "c1": "#a4c6e2",
+     "c2": "#eef8ff",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "neige",
+     "x": ""
+    },
+    {
+     "id": "glacon_dresse",
+     "nom": "Glaçon dressé",
+     "c1": "#4a88c8",
+     "c2": "#f4ffff",
+     "k": "grappe",
+     "l": 4,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "eau_figee",
+     "nom": "Eau figée",
+     "c1": "#5a9ad0",
+     "c2": "#e8faff",
+     "k": "chute",
+     "l": 4,
+     "h": 0.1,
+     "s": "verre",
+     "x": ""
     }
    ],
    "deco": [
@@ -687,18 +977,6 @@
      "event_de_glace",
      "glace_ancienne",
      5
-    ],
-    [
-     "aiguille",
-     "glace_ancienne",
-     "",
-     9
-    ],
-    [
-     "touffes",
-     "plume_de_givre",
-     "",
-     4
     ]
    ]
   },
@@ -714,7 +992,18 @@
    "conseil": "Un évent d'oxygène remplit vos réserves : reliez-les comme des pierres de gué.",
    "butin": "corail_tour",
    "nuit": false,
-   "mer": 92,
+   "mer": 122,
+   "vie": true,
+   "note": 2,
+   "habitable": "Vivre sous l'eau, d'évent en évent.",
+   "abonde": "Eau, oxygène, vivres, nacre",
+   "manque": "Sol ferme, métaux",
+   "biomes": {
+    "hauts_fonds": "Les hauts-fonds nacrés",
+    "recif": "Le grand récif",
+    "abysse": "La fosse",
+    "iles_basses": "Les îles basses"
+   },
    "blocs": [
     {
      "id": "vase_nacree",
@@ -770,6 +1059,61 @@
      "h": 0,
      "s": "herbe",
      "x": "eau"
+    },
+    {
+     "id": "nacre",
+     "nom": "Nacre",
+     "c1": "#a8b8c8",
+     "c2": "#fff0f4",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "corail_cerveau",
+     "nom": "Corail-cerveau",
+     "c1": "#b05a80",
+     "c2": "#ffc0d0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "corail_table",
+     "nom": "Corail-table",
+     "c1": "#2a7a9a",
+     "c2": "#90f0e0",
+     "k": "plein",
+     "l": 3,
+     "h": 0.6,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "anemone",
+     "nom": "Anémone",
+     "c1": "#a02a60",
+     "c2": "#ffb0d0",
+     "k": "touffe",
+     "l": 4,
+     "h": 0,
+     "s": "herbe",
+     "x": "eau"
+    },
+    {
+     "id": "perle_noire",
+     "nom": "Grappe de perles",
+     "c1": "#3a4a6a",
+     "c2": "#e0f0ff",
+     "k": "grappe",
+     "l": 5,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
     }
    ],
    "deco": [
@@ -778,18 +1122,6 @@
      "event_oxygene",
      "calcaire_marin",
      5
-    ],
-    [
-     "corail",
-     "corail_tour",
-     "",
-     4
-    ],
-    [
-     "touffes",
-     "algue_ruban",
-     "",
-     2
     ]
    ]
   },
@@ -805,7 +1137,17 @@
    "conseil": "Immobile et accroupi, elle vous relâche. Un équipier peut aussi la frapper.",
    "butin": "gueule_vegetale",
    "nuit": false,
-   "mer": 0,
+   "mer": 76,
+   "vie": true,
+   "note": 1,
+   "habitable": "Tout ce qui pousse a faim.",
+   "abonde": "Bois, fibres, vivres",
+   "manque": "Métaux, sommeil",
+   "biomes": {
+    "jardin_rouge": "Le jardin rouge",
+    "marais_digestif": "Le marais digestif",
+    "racines": "Les gorges aux racines"
+   },
    "blocs": [
     {
      "id": "humus_pourpre",
@@ -861,26 +1203,58 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "chair_vegetale",
+     "nom": "Chair végétale",
+     "c1": "#7a1a30",
+     "c2": "#ff8a80",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "suc_digestif",
+     "nom": "Suc digestif",
+     "c1": "#7a9a10",
+     "c2": "#e8ff70",
+     "k": "verre",
+     "l": 9,
+     "h": 0.4,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "vrille_pendante",
+     "nom": "Vrille pendante",
+     "c1": "#4a1230",
+     "c2": "#ff90a0",
+     "k": "liane",
+     "l": 4,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "cils",
+     "nom": "Cils rouges",
+     "c1": "#6a1028",
+     "c2": "#ffb0a0",
+     "k": "touffe",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
     }
    ],
    "deco": [
-    [
-     "arbre",
-     "bois_de_veine",
-     "feuillage_sang",
-     1
-    ],
     [
      "semis",
      "gueule_vegetale",
      "",
      4
-    ],
-    [
-     "touffes",
-     "vrille",
-     "",
-     1
     ]
    ]
   },
@@ -896,7 +1270,17 @@
    "conseil": "Rangez les torches et les armes. Les poches d'hydrogène se cassent à la main, doucement.",
    "butin": "poche_hydrogene",
    "nuit": false,
-   "mer": 88,
+   "mer": 84,
+   "vie": true,
+   "note": 1,
+   "habitable": "Plus jamais de feu.",
+   "abonde": "Hydrogène, méthane, glace",
+   "manque": "Oxygène, métaux",
+   "biomes": {
+    "banquise": "La banquise",
+    "champs_de_bulles": "Les champs de bulles",
+    "falaises_noires": "Les falaises noires"
+   },
    "blocs": [
     {
      "id": "banquise_grise",
@@ -941,6 +1325,39 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "glace_bulleuse",
+     "nom": "Glace bulleuse",
+     "c1": "#5a7a90",
+     "c2": "#c8e4ee",
+     "k": "verre",
+     "l": 0,
+     "h": 0.7,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "banquise_bleue",
+     "nom": "Banquise bleue",
+     "c1": "#7a9cb0",
+     "c2": "#cfe8f4",
+     "k": "plein",
+     "l": 0,
+     "h": 0.7,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "fleur_de_methane",
+     "nom": "Fleur de méthane",
+     "c1": "#4a5aa0",
+     "c2": "#d0e0ff",
+     "k": "grappe",
+     "l": 7,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
     }
    ],
    "deco": [
@@ -949,18 +1366,6 @@
      "poche_hydrogene",
      "",
      3
-    ],
-    [
-     "aiguille",
-     "glace_noire",
-     "",
-     8
-    ],
-    [
-     "touffes",
-     "voile_de_methane",
-     "",
-     4
     ]
    ]
   },
@@ -977,6 +1382,16 @@
    "butin": "eclat_plante",
    "nuit": false,
    "mer": 0,
+   "vie": false,
+   "note": 0,
+   "habitable": "Pas de sol, mille degrés sous les nuages, et la pluie coupe.",
+   "abonde": "Quartz, améthyste, hydrogène",
+   "manque": "Sol, eau, métaux",
+   "biomes": {
+    "nuees": "Les nuées claires",
+    "silicate": "Les îles de silicate",
+    "orages": "Les nuées d'orage"
+   },
    "blocs": [
     {
      "id": "nuage_dur",
@@ -1013,7 +1428,7 @@
     },
     {
      "id": "barbe_de_nuage",
-     "nom": "Barbe de nuage",
+     "nom": "Barbe de givre",
      "c1": "#e0b890",
      "c2": "#fff4e4",
      "k": "plante",
@@ -1021,28 +1436,53 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "nuage_d_orage",
+     "nom": "Nuage d'orage",
+     "c1": "#5a4a78",
+     "c2": "#a890c0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "laine",
+     "x": ""
+    },
+    {
+     "id": "nuage_clair",
+     "nom": "Nuage clair",
+     "c1": "#e8c8a0",
+     "c2": "#fffaf0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.3,
+     "s": "laine",
+     "x": ""
+    },
+    {
+     "id": "eclat_d_ambre",
+     "nom": "Éclat d'ambre",
+     "c1": "#a85a1a",
+     "c2": "#ffe8b0",
+     "k": "grappe",
+     "l": 6,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "pluie_tombante",
+     "nom": "Pluie de verre figée",
+     "c1": "#5ab0c8",
+     "c2": "#f0ffff",
+     "k": "chute",
+     "l": 5,
+     "h": 0.1,
+     "s": "verre",
+     "x": ""
     }
    ],
-   "deco": [
-    [
-     "champignon",
-     "silicate_souffle",
-     "nuage_dur",
-     5
-    ],
-    [
-     "touffes",
-     "barbe_de_nuage",
-     "",
-     4
-    ],
-    [
-     "arche",
-     "silicate_souffle",
-     "",
-     14
-    ]
-   ]
+   "deco": []
   },
   {
    "id": "kepler_442b",
@@ -1056,7 +1496,17 @@
    "conseil": "Approchez au pas. À l'arrêt, ils vous oublient, et se laissent photographier.",
    "butin": "tige_geante",
    "nuit": false,
-   "mer": 66,
+   "mer": 74,
+   "vie": true,
+   "note": 3,
+   "habitable": "Un masque, et ne jamais courir devant les troupeaux.",
+   "abonde": "Bois, vivres, fibres, charbon",
+   "manque": "Métaux, exotite",
+   "biomes": {
+    "grande_prairie": "La grande prairie",
+    "bois_de_petales": "Le bois de pétales",
+    "roseliere": "La roselière"
+   },
    "blocs": [
     {
      "id": "prairie_haute",
@@ -1112,28 +1562,53 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "ecorce_de_tige",
+     "nom": "Écorce de tige",
+     "c1": "#2f6a2c",
+     "c2": "#8ad068",
+     "k": "colonne",
+     "l": 0,
+     "h": 1.2,
+     "s": "bois",
+     "x": ""
+    },
+    {
+     "id": "petale_pourpre",
+     "nom": "Pétale pourpre",
+     "c1": "#7a2a6a",
+     "c2": "#ff9ae0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.2,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "herbe_haute",
+     "nom": "Herbe haute",
+     "c1": "#5a7a20",
+     "c2": "#d8f080",
+     "k": "touffe",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    },
+    {
+     "id": "vrille_doree",
+     "nom": "Vrille dorée",
+     "c1": "#6a6a18",
+     "c2": "#ffe070",
+     "k": "liane",
+     "l": 3,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
     }
    ],
-   "deco": [
-    [
-     "fleur_geante",
-     "tige_geante",
-     "petale_geant",
-     4
-    ],
-    [
-     "touffes",
-     "foin_dore",
-     "",
-     0
-    ],
-    [
-     "rocher",
-     "terre_de_kepler",
-     "",
-     14
-    ]
-   ]
+   "deco": []
   },
   {
    "id": "mercure",
@@ -1148,6 +1623,16 @@
    "butin": "roche_vitrifiee",
    "nuit": false,
    "mer": 0,
+   "vie": false,
+   "note": 0,
+   "habitable": "Suivre l'ombre sans jamais s'arrêter.",
+   "abonde": "Fer, étain, un peu de glace au fond des cratères",
+   "manque": "Air, tout ce qui vit",
+   "biomes": {
+    "regolithe": "La plaine criblée",
+    "fonderie": "La fonderie",
+    "ombre": "Les murailles d'ombre"
+   },
    "blocs": [
     {
      "id": "regolithe_gris",
@@ -1192,28 +1677,53 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "croute_craquelee",
+     "nom": "Croûte craquelée",
+     "c1": "#4e4842",
+     "c2": "#958a7c",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "coulee_d_etain",
+     "nom": "Coulée d'étain",
+     "c1": "#6a6e78",
+     "c2": "#e0e6ee",
+     "k": "plein",
+     "l": 0,
+     "h": 2,
+     "s": "metal",
+     "x": ""
+    },
+    {
+     "id": "glace_d_ombre",
+     "nom": "Glace d'ombre",
+     "c1": "#3a4a6a",
+     "c2": "#a8c0e0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "epines_d_etain",
+     "nom": "Épines d'étain",
+     "c1": "#5a5e6c",
+     "c2": "#f0f4ff",
+     "k": "grappe",
+     "l": 0,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
     }
    ],
-   "deco": [
-    [
-     "dalle_dressee",
-     "pierre_d_ombre",
-     "roche_vitrifiee",
-     4
-    ],
-    [
-     "rocher",
-     "roche_vitrifiee",
-     "",
-     4
-    ],
-    [
-     "touffes",
-     "epine_de_metal",
-     "",
-     7
-    ]
-   ]
+   "deco": []
   },
   {
    "id": "venus",
@@ -1228,6 +1738,16 @@
    "butin": "neige_de_plomb",
    "nuit": false,
    "mer": 0,
+   "vie": false,
+   "note": 1,
+   "habitable": "Des îles d'écume tièdes, au-dessus d'un enfer.",
+   "abonde": "Pyrite, or, soufre",
+   "manque": "Eau, sol ferme",
+   "biomes": {
+    "crepes": "Les dômes en crêpes",
+    "tesseres": "Les tessères",
+    "iles_d_ecume": "Les îles d'écume"
+   },
    "blocs": [
     {
      "id": "basalte_acide",
@@ -1275,7 +1795,7 @@
     },
     {
      "id": "lys_d_acide",
-     "nom": "Lys d'acide",
+     "nom": "Corolle de soufre",
      "c1": "#a88a20",
      "c2": "#fff080",
      "k": "plante",
@@ -1283,21 +1803,64 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "basalte_en_crepes",
+     "nom": "Basalte en crêpes",
+     "c1": "#7a4418",
+     "c2": "#c8843a",
+     "k": "plein",
+     "l": 0,
+     "h": 1.5,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "pyrite",
+     "nom": "Neige de pyrite",
+     "c1": "#7a6a40",
+     "c2": "#fff0a0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "neige",
+     "x": ""
+    },
+    {
+     "id": "ecume_rose",
+     "nom": "Écume rose",
+     "c1": "#d8a080",
+     "c2": "#ffe8d0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "laine",
+     "x": ""
+    },
+    {
+     "id": "chute_de_soufre",
+     "nom": "Chute de soufre",
+     "c1": "#b87a10",
+     "c2": "#fff080",
+     "k": "chute",
+     "l": 8,
+     "h": 0.1,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "fleur_d_acide",
+     "nom": "Fleur d'acide",
+     "c1": "#8a8a10",
+     "c2": "#f8ff90",
+     "k": "grappe",
+     "l": 7,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
     }
    ],
    "deco": [
-    [
-     "aiguille",
-     "basalte_acide",
-     "neige_de_plomb",
-     9
-    ],
-    [
-     "touffes",
-     "lys_d_acide",
-     "",
-     5
-    ],
     [
      "semis",
      "coussin_de_gaz",
@@ -1318,7 +1881,17 @@
    "conseil": "Regardez la jauge avant de sauter. La pierre de lest garde un poids normal à qui s'y tient.",
    "butin": "lest",
    "nuit": false,
-   "mer": 0,
+   "mer": 70,
+   "vie": false,
+   "note": 2,
+   "habitable": "Un corps qui pèse deux fois trop, puis plus rien, trois fois par heure.",
+   "abonde": "Quartz, eau, pierre légère",
+   "manque": "Vivres, métaux",
+   "biomes": {
+    "arches": "Les grandes arches",
+    "archipel_suspendu": "L'archipel suspendu",
+    "dunes_de_ponce": "Les dunes de ponce"
+   },
    "blocs": [
     {
      "id": "gres_leger",
@@ -1355,7 +1928,7 @@
     },
     {
      "id": "ballon_vegetal",
-     "nom": "Ballon végétal",
+     "nom": "Bulle de ponce",
      "c1": "#a05070",
      "c2": "#ffb0c0",
      "k": "plante",
@@ -1363,26 +1936,58 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "gres_raye",
+     "nom": "Grès rayé",
+     "c1": "#a05a48",
+     "c2": "#f0b898",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "pierre_flottante",
+     "nom": "Pierre flottante",
+     "c1": "#6a5a78",
+     "c2": "#c0a8d0",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "cristal_de_levite",
+     "nom": "Cristal de lévite",
+     "c1": "#7a3a80",
+     "c2": "#ffd0ff",
+     "k": "grappe",
+     "l": 8,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "fil_de_ponce",
+     "nom": "Fil de ponce",
+     "c1": "#6a4a50",
+     "c2": "#ffc0a8",
+     "k": "liane",
+     "l": 4,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
     }
    ],
    "deco": [
-    [
-     "arche",
-     "pierre_ponce",
-     "",
-     6
-    ],
     [
      "semis",
      "lest",
      "",
      9
-    ],
-    [
-     "touffes",
-     "ballon_vegetal",
-     "",
-     4
     ]
    ]
   },
@@ -1399,6 +2004,16 @@
    "butin": "paratonnerre",
    "nuit": false,
    "mer": 0,
+   "vie": false,
+   "note": 1,
+   "habitable": "Porter l'orage sur soi.",
+   "abonde": "Cuivre à foison, un peu d'exotite",
+   "manque": "Eau, vivres",
+   "biomes": {
+    "dunes_chargees": "Les dunes chargées",
+    "bobinier": "Le bobinier",
+    "mesas_foudroyees": "Les mesas foudroyées"
+   },
    "blocs": [
     {
      "id": "sable_statique",
@@ -1435,13 +2050,57 @@
     },
     {
      "id": "cactus_bobine",
-     "nom": "Cactus-bobine",
+     "nom": "Épine-bobine",
      "c1": "#5a7a4a",
      "c2": "#f0a060",
      "k": "plante",
      "l": 2,
      "h": 0,
      "s": "herbe",
+     "x": ""
+    },
+    {
+     "id": "cuivre_natif",
+     "nom": "Cuivre natif",
+     "c1": "#8a3a1a",
+     "c2": "#ffb070",
+     "k": "plein",
+     "l": 0,
+     "h": 2,
+     "s": "metal",
+     "x": ""
+    },
+    {
+     "id": "verre_foudroye",
+     "nom": "Verre foudroyé",
+     "c1": "#6a5a9a",
+     "c2": "#fff0ff",
+     "k": "verre",
+     "l": 8,
+     "h": 0.6,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "etincelle_figee",
+     "nom": "Étincelle figée",
+     "c1": "#8a6a10",
+     "c2": "#ffffc0",
+     "k": "grappe",
+     "l": 11,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "sable_charge",
+     "nom": "Sable chargé",
+     "c1": "#b89030",
+     "c2": "#fff8c0",
+     "k": "plein",
+     "l": 3,
+     "h": 0.5,
+     "s": "sable",
      "x": ""
     }
    ],
@@ -1451,18 +2110,6 @@
      "paratonnerre",
      "",
      8
-    ],
-    [
-     "touffes",
-     "cactus_bobine",
-     "",
-     5
-    ],
-    [
-     "rocher",
-     "gres_foudroye",
-     "",
-     9
     ]
    ]
   },
@@ -1478,7 +2125,17 @@
    "conseil": "Prenez peu, loin des autres. Une glande donnée au sol le calme.",
    "butin": "glande",
    "nuit": false,
-   "mer": 0,
+   "mer": 78,
+   "vie": true,
+   "note": 1,
+   "habitable": "Habiter quelqu'un, et le savoir.",
+   "abonde": "Os (engrais), graisse, vivres",
+   "manque": "Bois, métaux",
+   "biomes": {
+    "peau": "La grande peau",
+    "visceres": "Les viscères",
+    "os_a_nu": "L'os à nu"
+   },
    "blocs": [
     {
      "id": "peau_du_monde",
@@ -1534,26 +2191,69 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "veine",
+     "nom": "Veine battante",
+     "c1": "#5a1a28",
+     "c2": "#ff5a60",
+     "k": "plein",
+     "l": 5,
+     "h": 0.8,
+     "s": "mousse",
+     "x": "chair"
+    },
+    {
+     "id": "graisse",
+     "nom": "Lard",
+     "c1": "#e0b880",
+     "c2": "#fff4d0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "laine",
+     "x": "chair"
+    },
+    {
+     "id": "cils_vibratiles",
+     "nom": "Cils vibratiles",
+     "c1": "#8a3a48",
+     "c2": "#ffd0c0",
+     "k": "touffe",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    },
+    {
+     "id": "tendon",
+     "nom": "Tendon",
+     "c1": "#8a2a38",
+     "c2": "#ffc0a0",
+     "k": "liane",
+     "l": 0,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "email",
+     "nom": "Émail",
+     "c1": "#d8ccb0",
+     "c2": "#fffdf4",
+     "k": "plein",
+     "l": 0,
+     "h": 2,
+     "s": "bois",
+     "x": ""
     }
    ],
    "deco": [
-    [
-     "cotes",
-     "cartilage",
-     "",
-     10
-    ],
     [
      "semis",
      "glande",
      "",
      6
-    ],
-    [
-     "touffes",
-     "poil_dresse",
-     "",
-     1
     ],
     [
      "aiguille",
@@ -1570,12 +2270,22 @@
    "loi": "vents",
    "brume": "#e0b088",
    "brins": "vent",
-   "texte": "Le vent passe toujours aux mêmes heures. La roche a pris sa forme, l'herbe aussi.",
+   "texte": "Le vent passe toujours aux mêmes heures. La roche a fini par prendre sa forme.",
    "danger": "Une rafale emporte un homme debout par-dessus la corniche.",
-   "conseil": "Quand les orgues chantent, vous avez quatre secondes : accroupi sur une racine-ancre, ou derrière un mur.",
+   "conseil": "Quand les orgues chantent, vous avez quatre secondes : accroupi sur une pierre d'ancrage, ou derrière un mur.",
    "butin": "orgue_de_pierre",
    "nuit": false,
    "mer": 0,
+   "vie": false,
+   "note": 2,
+   "habitable": "Tout attacher, à commencer par soi.",
+   "abonde": "Or",
+   "manque": "Eau, bois",
+   "biomes": {
+    "vagues": "Les vagues de grès",
+    "orgues": "Les orgues de pierre",
+    "steppe_couchee": "La steppe d'aiguilles"
+   },
    "blocs": [
     {
      "id": "gres_peigne",
@@ -1601,7 +2311,7 @@
     },
     {
      "id": "racine_ancre",
-     "nom": "Racine-ancre",
+     "nom": "Pierre d'ancrage",
      "c1": "#5a4030",
      "c2": "#a88058",
      "k": "plein",
@@ -1623,10 +2333,54 @@
     },
     {
      "id": "herbe_couchee",
-     "nom": "Herbe couchée",
+     "nom": "Aiguilles couchées",
      "c1": "#8a7040",
      "c2": "#d8c080",
      "k": "plante",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    },
+    {
+     "id": "gres_ondoye",
+     "nom": "Grès ondoyé",
+     "c1": "#a04a28",
+     "c2": "#ffb888",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "gres_creme",
+     "nom": "Grès crème",
+     "c1": "#d8a878",
+     "c2": "#fff0d8",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "orpiment",
+     "nom": "Orpiment",
+     "c1": "#a87a18",
+     "c2": "#ffe890",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "chardon_des_vents",
+     "nom": "Gypse des vents",
+     "c1": "#6a5030",
+     "c2": "#f0d890",
+     "k": "touffe",
      "l": 0,
      "h": 0,
      "s": "herbe",
@@ -1635,22 +2389,10 @@
    ],
    "deco": [
     [
-     "orgues",
-     "orgue_de_pierre",
-     "",
-     8
-    ],
-    [
      "racines",
      "racine_ancre",
      "",
      5
-    ],
-    [
-     "touffes",
-     "herbe_couchee",
-     "",
-     2
     ]
    ]
   },
@@ -1662,15 +2404,25 @@
    "brume": "#c89080",
    "brins": "poussiere",
    "texte": "Toutes les dix secondes, le monde frappe un coup.",
-   "danger": "Au coup, tout ce qui est posé saute. Sur l'os, on tombe ; sur la membrane, on vole.",
-   "conseil": "Sautez de membrane en membrane, en mesure : c'est le seul chemin vers les plateaux.",
+   "danger": "Au coup, tout ce qui est posé saute. Sur l'os, on tombe ; sur la croûte vibrante, on vole.",
+   "conseil": "Sautez de croûte en croûte, en mesure : c'est le seul chemin vers les plateaux.",
    "butin": "membrane",
    "nuit": false,
    "mer": 0,
+   "vie": false,
+   "note": 1,
+   "habitable": "Un coup de tambour toutes les dix secondes, jour et nuit.",
+   "abonde": "Quartz, os",
+   "manque": "Eau, métaux",
+   "biomes": {
+    "tambours": "La plaine aux tambours",
+    "ossuaire": "Les côtes du monde",
+    "cordes": "Le canyon des cordes"
+   },
    "blocs": [
     {
      "id": "peau_tendue",
-     "nom": "Peau tendue",
+     "nom": "Croûte tendue",
      "c1": "#8a5a44",
      "c2": "#b87c60",
      "k": "plein",
@@ -1692,7 +2444,7 @@
     },
     {
      "id": "membrane",
-     "nom": "Membrane",
+     "nom": "Croûte vibrante",
      "c1": "#a04838",
      "c2": "#ffb090",
      "k": "plein",
@@ -1703,13 +2455,46 @@
     },
     {
      "id": "baguette",
-     "nom": "Baguette",
+     "nom": "Baguette de quartz",
      "c1": "#a88860",
      "c2": "#f0dcb0",
      "k": "plante",
      "l": 0,
      "h": 0,
      "s": "herbe",
+     "x": ""
+    },
+    {
+     "id": "cuir_brun",
+     "nom": "Croûte brune",
+     "c1": "#5a3424",
+     "c2": "#a06a4a",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "laine",
+     "x": ""
+    },
+    {
+     "id": "corde",
+     "nom": "Fibre d'amiante",
+     "c1": "#8a6a48",
+     "c2": "#e8d0a0",
+     "k": "colonne",
+     "l": 0,
+     "h": 0.6,
+     "s": "laine",
+     "x": ""
+    },
+    {
+     "id": "dent_de_quartz",
+     "nom": "Dents de quartz",
+     "c1": "#a89888",
+     "c2": "#ffffff",
+     "k": "grappe",
+     "l": 2,
+     "h": 0.8,
+     "s": "verre",
      "x": ""
     }
    ],
@@ -1719,18 +2504,6 @@
      "membrane",
      "",
      2
-    ],
-    [
-     "dalle_dressee",
-     "os_de_monde",
-     "",
-     9
-    ],
-    [
-     "touffes",
-     "baguette",
-     "",
-     5
     ]
    ]
   },
@@ -1746,7 +2519,17 @@
    "conseil": "Quatre blocs de distance suffisent. Le plomb natif, tenu en main ou posé entre vous et la source, protège.",
    "butin": "uranite_bleue",
    "nuit": false,
-   "mer": 80,
+   "mer": 76,
+   "vie": true,
+   "note": 1,
+   "habitable": "Compter chaque heure passée dehors.",
+   "abonde": "Uranium, plomb, eau (à filtrer), un peu d'exotite",
+   "manque": "Vivres sains",
+   "biomes": {
+    "marais": "Le marais Tcherenkov",
+    "mangrove": "La mangrove de plomb",
+    "collines_d_uranite": "Les collines d'uranite"
+   },
    "blocs": [
     {
      "id": "vase_bleue",
@@ -1802,6 +2585,61 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "bois_de_plomb",
+     "nom": "Bois de plomb",
+     "c1": "#2e343e",
+     "c2": "#7a8494",
+     "k": "colonne",
+     "l": 0,
+     "h": 1.8,
+     "s": "metal",
+     "x": ""
+    },
+    {
+     "id": "feuille_de_plomb",
+     "nom": "Feuille de plomb",
+     "c1": "#3a4654",
+     "c2": "#98b0c4",
+     "k": "plein",
+     "l": 0,
+     "h": 0.3,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "cristal_tcherenkov",
+     "nom": "Cristal Tcherenkov",
+     "c1": "#0a3ac0",
+     "c2": "#a0f8ff",
+     "k": "grappe",
+     "l": 13,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "chapelet_bleu",
+     "nom": "Chapelet bleu",
+     "c1": "#1a3a6a",
+     "c2": "#70e0ff",
+     "k": "liane",
+     "l": 9,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "eau_bleue",
+     "nom": "Eau bleue",
+     "c1": "#0a50d0",
+     "c2": "#a0f0ff",
+     "k": "chute",
+     "l": 13,
+     "h": 0.1,
+     "s": "verre",
+     "x": "onde"
     }
    ],
    "deco": [
@@ -1810,18 +2648,6 @@
      "uranite_bleue",
      "",
      5
-    ],
-    [
-     "rocher",
-     "plomb_natif",
-     "",
-     10
-    ],
-    [
-     "touffes",
-     "jonc_phosphore",
-     "",
-     1
     ]
    ]
   },
@@ -1837,7 +2663,17 @@
    "conseil": "Regardez la stèle s'allumer, puis touchez ses faces dans le même ordre. Quatre manches ouvrent la cache.",
    "butin": "monolithe",
    "nuit": false,
-   "mer": 0,
+   "mer": 70,
+   "vie": false,
+   "note": 2,
+   "habitable": "Vivre dans la maison de quelqu'un qui peut revenir.",
+   "abonde": "Cuivre, charbon, pierre taillée",
+   "manque": "Vivres, exotite",
+   "biomes": {
+    "terrasses": "Les terrasses gravées",
+    "cite": "La cité des dalles",
+    "jardin_sec": "Le jardin sec"
+   },
    "blocs": [
     {
      "id": "dalle_ancienne",
@@ -1885,13 +2721,46 @@
     },
     {
      "id": "fougere_seche",
-     "nom": "Fougère sèche",
+     "nom": "Dendrite de cuivre",
      "c1": "#6a6a3a",
      "c2": "#b0b060",
      "k": "plante",
      "l": 0,
      "h": 0,
      "s": "herbe",
+     "x": ""
+    },
+    {
+     "id": "dalle_gravee",
+     "nom": "Dalle gravée",
+     "c1": "#3a3a34",
+     "c2": "#a09a80",
+     "k": "plein",
+     "l": 0,
+     "h": 2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "ligne_de_lumiere",
+     "nom": "Ligne de lumière",
+     "c1": "#4a3a10",
+     "c2": "#ffe890",
+     "k": "luisant",
+     "l": 12,
+     "h": 4,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "bronze_ancien",
+     "nom": "Bronze ancien",
+     "c1": "#4a4a20",
+     "c2": "#b8b070",
+     "k": "plein",
+     "l": 0,
+     "h": 3,
+     "s": "metal",
      "x": ""
     }
    ],
@@ -1901,18 +2770,6 @@
      "monolithe",
      "stele",
      22
-    ],
-    [
-     "touffes",
-     "fougere_seche",
-     "",
-     2
-    ],
-    [
-     "dalle_dressee",
-     "dalle_ancienne",
-     "",
-     9
     ]
    ]
   },
@@ -1928,7 +2785,17 @@
    "conseil": "Ne vous arrêtez que sur les nénuphars durs et les îles de tourbe.",
    "butin": "nenuphar_dur",
    "nuit": false,
-   "mer": 84,
+   "mer": 90,
+   "vie": true,
+   "note": 3,
+   "habitable": "Reconstruire sa maison à chaque marée : le sol dérive et coule.",
+   "abonde": "Eau, vivres, fibres",
+   "manque": "Pierre, métaux",
+   "biomes": {
+    "tapis": "Le grand tapis",
+    "mats": "Les mâts de jonc",
+    "mer_libre": "La mer libre"
+   },
    "blocs": [
     {
      "id": "tapis_flottant",
@@ -1973,22 +2840,64 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "fibre_verte",
+     "nom": "Fibre verte",
+     "c1": "#1e4a30",
+     "c2": "#70c088",
+     "k": "colonne",
+     "l": 0,
+     "h": 1,
+     "s": "bois",
+     "x": ""
+    },
+    {
+     "id": "feuille_flottante",
+     "nom": "Feuille flottante",
+     "c1": "#1a6a48",
+     "c2": "#90e8a0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "roseau_bleu",
+     "nom": "Roseau bleu",
+     "c1": "#1a5a5a",
+     "c2": "#a0f0c8",
+     "k": "touffe",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    },
+    {
+     "id": "lentille",
+     "nom": "Lentilles pendantes",
+     "c1": "#2a6a3a",
+     "c2": "#d0ff90",
+     "k": "liane",
+     "l": 4,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "lotus",
+     "nom": "Lotus",
+     "c1": "#a03a70",
+     "c2": "#ffe0f0",
+     "k": "plante",
+     "l": 6,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
     }
    ],
-   "deco": [
-    [
-     "radeau",
-     "tapis_flottant",
-     "nenuphar_dur",
-     0
-    ],
-    [
-     "touffes",
-     "mat_de_jonc",
-     "",
-     2
-    ]
-   ]
+   "deco": []
   },
   {
    "id": "kepler_62_f",
@@ -2003,6 +2912,16 @@
    "butin": "cristal_chronal",
    "nuit": false,
    "mer": 0,
+   "vie": false,
+   "note": 1,
+   "habitable": "Refaire toujours les dix dernières secondes.",
+   "abonde": "Or, laiton",
+   "manque": "Vivres, eau",
+   "biomes": {
+    "sables": "Les sables suspendus",
+    "cadrans": "La place des cadrans",
+    "foret_arretee": "La forêt arrêtée"
+   },
    "blocs": [
     {
      "id": "sable_d_horloge",
@@ -2050,11 +2969,66 @@
     },
     {
      "id": "fleur_de_seconde",
-     "nom": "Fleur de seconde",
+     "nom": "Cristal de seconde",
      "c1": "#5a4a90",
      "c2": "#f0e0ff",
      "k": "plante",
      "l": 4,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    },
+    {
+     "id": "pierre_de_cadran",
+     "nom": "Pierre de cadran",
+     "c1": "#5a5880",
+     "c2": "#b0acd8",
+     "k": "plein",
+     "l": 0,
+     "h": 1.5,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "laiton_celeste",
+     "nom": "Laiton céleste",
+     "c1": "#7a5a20",
+     "c2": "#ffe8a0",
+     "k": "plein",
+     "l": 0,
+     "h": 3,
+     "s": "metal",
+     "x": ""
+    },
+    {
+     "id": "eclat_d_instant",
+     "nom": "Éclat d'instant",
+     "c1": "#5a3ac0",
+     "c2": "#f8e8ff",
+     "k": "grappe",
+     "l": 10,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "sable_qui_tombe",
+     "nom": "Sable qui tombe",
+     "c1": "#7a70c0",
+     "c2": "#f0e8ff",
+     "k": "chute",
+     "l": 7,
+     "h": 0.1,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "herbe_arretee",
+     "nom": "Aiguilles arrêtées",
+     "c1": "#4a4878",
+     "c2": "#d0ccff",
+     "k": "touffe",
+     "l": 0,
      "h": 0,
      "s": "herbe",
      "x": ""
@@ -2072,12 +3046,6 @@
      "ancre_chronale",
      "",
      11
-    ],
-    [
-     "touffes",
-     "fleur_de_seconde",
-     "",
-     4
     ]
    ]
   },
@@ -2094,6 +3062,16 @@
    "butin": "miel_noir",
    "nuit": false,
    "mer": 0,
+   "vie": true,
+   "note": 2,
+   "habitable": "Vivre chez elles, selon leurs règles.",
+   "abonde": "Vivres (miel), cire",
+   "manque": "Métaux, pierre",
+   "biomes": {
+    "rayons": "Les rayons de cire",
+    "miellat": "Les puits de miellat",
+    "cite_grise": "La ruche morte"
+   },
    "blocs": [
     {
      "id": "cire_grise",
@@ -2138,6 +3116,50 @@
      "h": 0,
      "s": "herbe",
      "x": "pheromone"
+    },
+    {
+     "id": "cire_doree",
+     "nom": "Cire dorée",
+     "c1": "#b8801c",
+     "c2": "#ffe080",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "bois",
+     "x": "cire"
+    },
+    {
+     "id": "miel_clair",
+     "nom": "Miel clair",
+     "c1": "#c87a10",
+     "c2": "#ffe880",
+     "k": "verre",
+     "l": 9,
+     "h": 0.5,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "goutte_de_miel",
+     "nom": "Fil de miel",
+     "c1": "#a85a08",
+     "c2": "#ffd860",
+     "k": "liane",
+     "l": 8,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "coulee_de_miel",
+     "nom": "Coulée de miel",
+     "c1": "#b86a08",
+     "c2": "#ffe070",
+     "k": "chute",
+     "l": 9,
+     "h": 0.1,
+     "s": "verre",
+     "x": ""
     }
    ],
    "deco": [
@@ -2146,12 +3168,6 @@
      "miel_noir",
      "",
      5
-    ],
-    [
-     "touffes",
-     "fleur_pheromone",
-     "",
-     3
     ],
     [
      "aiguille",
@@ -2174,6 +3190,16 @@
    "butin": "roche_ile",
    "nuit": false,
    "mer": 0,
+   "vie": true,
+   "note": 3,
+   "habitable": "Bâtir sur les îles, ne jamais s'arrêter entre deux.",
+   "abonde": "Or, grès, bois des îles",
+   "manque": "Eau",
+   "biomes": {
+    "mer_de_sable": "La mer de sable",
+    "iles_rouges": "Les îles rouges",
+    "cote": "La côte peignée"
+   },
    "blocs": [
     {
      "id": "sable_fluide",
@@ -2218,22 +3244,42 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "sable_mouille",
+     "nom": "Sable mouillé",
+     "c1": "#8a5c34",
+     "c2": "#c89a64",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "gres_rouge",
+     "nom": "Grès rouge",
+     "c1": "#8a3a22",
+     "c2": "#d8784a",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "rose_des_sables",
+     "nom": "Rose des sables",
+     "c1": "#a87848",
+     "c2": "#fff0d0",
+     "k": "grappe",
+     "l": 0,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
     }
    ],
-   "deco": [
-    [
-     "rocher",
-     "roche_ile",
-     "",
-     3
-    ],
-    [
-     "touffes",
-     "roseau_de_sable",
-     "",
-     6
-    ]
-   ]
+   "deco": []
   },
   {
    "id": "kepler_452_b",
@@ -2248,6 +3294,16 @@
    "butin": "magnetite",
    "nuit": false,
    "mer": 0,
+   "vie": false,
+   "note": 2,
+   "habitable": "Vivre sans fer, sur un monde de fer.",
+   "abonde": "Fer à foison, exotite",
+   "manque": "Eau, vivres",
+   "biomes": {
+    "collines_noires": "Les collines noires",
+    "plaine_de_limaille": "La plaine de limaille",
+    "canyon_de_fer": "Les gorges de fer"
+   },
    "blocs": [
     {
      "id": "terre_ferreuse",
@@ -2292,6 +3348,50 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "ferrofluide",
+     "nom": "Ferrofluide figé",
+     "c1": "#08080c",
+     "c2": "#5a5a74",
+     "k": "plein",
+     "l": 0,
+     "h": 3,
+     "s": "metal",
+     "x": ""
+    },
+    {
+     "id": "fer_pur",
+     "nom": "Fer natif",
+     "c1": "#5a5c66",
+     "c2": "#e0e4f0",
+     "k": "plein",
+     "l": 0,
+     "h": 2.5,
+     "s": "metal",
+     "x": ""
+    },
+    {
+     "id": "aiguille_de_magnetite",
+     "nom": "Aiguilles de magnétite",
+     "c1": "#0c0c14",
+     "c2": "#9a9ac0",
+     "k": "grappe",
+     "l": 0,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "limaille_dressee",
+     "nom": "Limaille dressée",
+     "c1": "#1c1c28",
+     "c2": "#a8a8d0",
+     "k": "touffe",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
     }
    ],
    "deco": [
@@ -2300,18 +3400,6 @@
      "magnetite",
      "limaille",
      5
-    ],
-    [
-     "touffes",
-     "herbe_limaille",
-     "",
-     2
-    ],
-    [
-     "rocher",
-     "magnetite",
-     "",
-     8
     ]
    ]
   },
@@ -2328,6 +3416,16 @@
    "butin": "fulgurite",
    "nuit": false,
    "mer": 0,
+   "vie": false,
+   "note": 0,
+   "habitable": "La foudre toutes les trente secondes.",
+   "abonde": "Charbon à foison, diamant, un peu d'exotite",
+   "manque": "Eau, fer",
+   "biomes": {
+    "feuillete": "Les falaises feuilletées",
+    "jardin_de_diamants": "Le champ de diamants",
+    "aiguilles_de_graphite": "Les aiguilles"
+   },
    "blocs": [
     {
      "id": "graphite",
@@ -2383,6 +3481,50 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "graphite_feuillete",
+     "nom": "Graphite feuilleté",
+     "c1": "#1c1c22",
+     "c2": "#5c5c6a",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "pierre",
+     "x": "graphite"
+    },
+    {
+     "id": "anthracite",
+     "nom": "Anthracite",
+     "c1": "#0c0c12",
+     "c2": "#3c3c50",
+     "k": "plein",
+     "l": 0,
+     "h": 1,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "diamant_brut",
+     "nom": "Diamant brut",
+     "c1": "#4a9ac0",
+     "c2": "#ffffff",
+     "k": "grappe",
+     "l": 12,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "braise_eternelle",
+     "nom": "Braise éternelle",
+     "c1": "#120e10",
+     "c2": "#ff5a20",
+     "k": "plein",
+     "l": 8,
+     "h": 0.8,
+     "s": "pierre",
+     "x": ""
     }
    ],
    "deco": [
@@ -2391,18 +3533,6 @@
      "pointe_de_graphite",
      "",
      5
-    ],
-    [
-     "touffes",
-     "filament",
-     "",
-     4
-    ],
-    [
-     "rocher",
-     "graphite",
-     "",
-     7
     ]
    ]
   },
@@ -2419,6 +3549,15 @@
    "butin": "crampon_naturel",
    "nuit": false,
    "mer": 0,
+   "vie": false,
+   "note": 0,
+   "habitable": "La planète n'existera bientôt plus.",
+   "abonde": "Exotite à foison, or",
+   "manque": "Sol, eau, avenir",
+   "biomes": {
+    "croute": "La croûte arrachée",
+    "plasma": "Les îles de plasma"
+   },
    "blocs": [
     {
      "id": "croute_arrachee",
@@ -2463,24 +3602,56 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "roche_en_fuite",
+     "nom": "Roche en fuite",
+     "c1": "#3a1426",
+     "c2": "#d05a50",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "plasma_fige",
+     "nom": "Plasma figé",
+     "c1": "#5a1430",
+     "c2": "#ffc070",
+     "k": "plein",
+     "l": 11,
+     "h": 0.8,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "larme_de_feu",
+     "nom": "Larme de feu",
+     "c1": "#a01c30",
+     "c2": "#ffe0a0",
+     "k": "grappe",
+     "l": 10,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "sang_montant",
+     "nom": "Nappe montante",
+     "c1": "#b02a30",
+     "c2": "#ffd090",
+     "k": "chute",
+     "l": 11,
+     "h": 0.1,
+     "s": "verre",
+     "x": "feu"
     }
    ],
    "deco": [
     [
      "semis",
      "crampon_naturel",
-     "",
-     4
-    ],
-    [
-     "arche",
-     "roche_etiree",
-     "",
-     10
-    ],
-    [
-     "touffes",
-     "larme_montante",
      "",
      4
     ]
@@ -2498,7 +3669,17 @@
    "conseil": "Accroupissez-vous d'un coup : votre sonar dessine ce qui vit alentour. Les pierres d'écho portent quatre fois plus loin.",
    "butin": "pierre_d_echo",
    "nuit": false,
-   "mer": 72,
+   "mer": 80,
+   "vie": true,
+   "note": 2,
+   "habitable": "Quatre-vingt-dix degrés dans la brume, et ce qui écoute.",
+   "abonde": "Eau en quantité, bois, cuivre",
+   "manque": "Lumière, exotite",
+   "biomes": {
+    "vasques": "Les vasques",
+    "sous_bois": "Le sous-bois ruisselant",
+    "cheminees": "Le champ de cheminées"
+   },
    "blocs": [
     {
      "id": "roche_suintante",
@@ -2543,6 +3724,50 @@
      "h": 0,
      "s": "herbe",
      "x": ""
+    },
+    {
+     "id": "mousse_de_vapeur",
+     "nom": "Mousse de vapeur",
+     "c1": "#2a5a50",
+     "c2": "#90d0b0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "concretion",
+     "nom": "Concrétion",
+     "c1": "#6a8a88",
+     "c2": "#d0ece4",
+     "k": "plein",
+     "l": 0,
+     "h": 1,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "cristal_de_vapeur",
+     "nom": "Cristal de vapeur",
+     "c1": "#2a7a88",
+     "c2": "#d8ffff",
+     "k": "grappe",
+     "l": 6,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "cascade_chaude",
+     "nom": "Cascade chaude",
+     "c1": "#7ab0b0",
+     "c2": "#f0ffff",
+     "k": "chute",
+     "l": 3,
+     "h": 0.1,
+     "s": "verre",
+     "x": "onde"
     }
    ],
    "deco": [
@@ -2551,27 +3776,1162 @@
      "pierre_d_echo",
      "",
      7
-    ],
-    [
-     "arche",
-     "roche_suintante",
-     "",
-     9
-    ],
-    [
-     "touffes",
-     "oreille_de_roche",
-     "",
-     3
     ]
    ]
+  },
+  {
+   "id": "alpha_centauri",
+   "planete": "Alpha Centauri Ab",
+   "titre": "Terre promise",
+   "loi": "paix",
+   "brume": "#c8e4f6",
+   "brins": "pollen",
+   "texte": "De l'air, de l'eau, du soleil, et rien qui vous en veuille. Après tout le reste, on ose à peine marcher dessus.",
+   "danger": "Aucun. C'est le seul monde du voyage dont on peut dire cela.",
+   "conseil": "Retirez votre casque. Vous êtes arrivés.",
+   "butin": "prisme_d_alpha",
+   "nuit": false,
+   "mer": 74,
+   "vie": true,
+   "note": 5,
+   "habitable": "Aucun. On peut retirer son casque.",
+   "abonde": "Tout, en quantité raisonnable",
+   "manque": "Rien",
+   "biomes": {
+    "vallon_bleu": "Le vallon bleu",
+    "canyon_fauve": "Le canyon fauve",
+    "foret_de_cristal": "La forêt de cristal",
+    "vallee_verte": "La vallée verte",
+    "rives_claires": "Les rives claires"
+   },
+   "blocs": [
+    {
+     "id": "mousse_verdoyante",
+     "nom": "Mousse verdoyante",
+     "c1": "#4a8a3c",
+     "c2": "#a8e070",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "pierre_d_alpha",
+     "nom": "Pierre d'Alpha",
+     "c1": "#7a7c80",
+     "c2": "#c0c4c4",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "bois_d_eden",
+     "nom": "Bois d'Éden",
+     "c1": "#4a3a30",
+     "c2": "#a8866a",
+     "k": "colonne",
+     "l": 0,
+     "h": 1.5,
+     "s": "bois",
+     "x": ""
+    },
+    {
+     "id": "feuillage_d_eden",
+     "nom": "Feuillage d'Éden",
+     "c1": "#3a7a50",
+     "c2": "#b0f090",
+     "k": "plein",
+     "l": 0,
+     "h": 0.2,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "prisme_d_alpha",
+     "nom": "Prisme d'Alpha",
+     "c1": "#7a5ac0",
+     "c2": "#fff0ff",
+     "k": "grappe",
+     "l": 9,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "fleur_d_alpha",
+     "nom": "Fleur d'Alpha",
+     "c1": "#5a5ab0",
+     "c2": "#fff0c0",
+     "k": "plante",
+     "l": 5,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    },
+    {
+     "id": "liane_d_alpha",
+     "nom": "Liane d'Alpha",
+     "c1": "#2a7a78",
+     "c2": "#ffd890",
+     "k": "liane",
+     "l": 7,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "chute_claire",
+     "nom": "Chute claire",
+     "c1": "#5ab0e8",
+     "c2": "#f4ffff",
+     "k": "chute",
+     "l": 4,
+     "h": 0.1,
+     "s": "verre",
+     "x": "onde"
+    }
+   ],
+   "deco": []
+  },
+  {
+   "id": "toi_700_e",
+   "planete": "TOI-700 e",
+   "titre": "La meute",
+   "loi": "meute",
+   "brume": "#e8c08a",
+   "brins": "pollen",
+   "texte": "Un air parfait, une terre grasse, une rivière à chaque vallon. Et la nuit, des pas tout autour du feu.",
+   "danger": "La meute vous flaire, vous encercle, et rien de ce que vous portez ne l'arrête.",
+   "conseil": "Dormez en hauteur, sur les tours de craie. Une fleur de guet allumée les tient à distance ; ne courez jamais.",
+   "butin": "fleur_de_guet",
+   "nuit": false,
+   "mer": 74,
+   "vie": true,
+   "note": 4,
+   "habitable": "Dormir en hauteur, toutes les nuits, pour toujours : la meute ne renonce pas.",
+   "abonde": "Terre fertile, bois, vivres, craie",
+   "manque": "Métaux, exotite",
+   "biomes": {
+    "savane_d_or": "La savane d'or",
+    "bois_cramoisi": "Le bois cramoisi",
+    "tours_de_craie": "Les tours de craie"
+   },
+   "blocs": [
+    {
+     "id": "herbe_d_or",
+     "nom": "Herbe d'or",
+     "c1": "#a87a1c",
+     "c2": "#f4d060",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "herbe",
+     "x": ""
+    },
+    {
+     "id": "roche_sanguine",
+     "nom": "Roche sanguine",
+     "c1": "#6a3028",
+     "c2": "#b86a50",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "bois_cramoisi",
+     "nom": "Bois cramoisi",
+     "c1": "#4a1a1c",
+     "c2": "#a04a40",
+     "k": "colonne",
+     "l": 0,
+     "h": 1.5,
+     "s": "bois",
+     "x": ""
+    },
+    {
+     "id": "feuillage_cramoisi",
+     "nom": "Feuillage cramoisi",
+     "c1": "#8a1c20",
+     "c2": "#ff8a50",
+     "k": "plein",
+     "l": 0,
+     "h": 0.2,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "craie_du_guet",
+     "nom": "Craie du guet",
+     "c1": "#b8b0a0",
+     "c2": "#fffaf0",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "epi_d_or",
+     "nom": "Épi d'or",
+     "c1": "#9a6a14",
+     "c2": "#ffe890",
+     "k": "touffe",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    },
+    {
+     "id": "fleur_de_guet",
+     "nom": "Fleur de guet",
+     "c1": "#8a2a20",
+     "c2": "#fff0a0",
+     "k": "plante",
+     "l": 8,
+     "h": 0,
+     "s": "herbe",
+     "x": "guet"
+    },
+    {
+     "id": "liane_cramoisie",
+     "nom": "Liane cramoisie",
+     "c1": "#5a1a1c",
+     "c2": "#ffb070",
+     "k": "liane",
+     "l": 4,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
+    }
+   ],
+   "deco": []
+  },
+  {
+   "id": "teegarden_c",
+   "planete": "Teegarden c",
+   "titre": "Le rideau du ciel",
+   "loi": "aurore",
+   "brume": "#122036",
+   "brins": "neige",
+   "texte": "Ici le ciel touche le sol : les aurores descendent jusqu'à la glace et restent plantées comme des rideaux.",
+   "danger": "Quand le rideau balaie la plaine, il boit les batteries : lampe, combinaison, tout s'éteint.",
+   "conseil": "Mettez-vous sous un toit de pierre pendant l'orage. Entre deux orages, le cœur d'un voile recharge ce que l'orage a pris.",
+   "butin": "cristal_boreal",
+   "nuit": true,
+   "mer": 78,
+   "vie": false,
+   "note": 0,
+   "habitable": "Aucune machine ne survit à l'orage.",
+   "abonde": "Exotite à foison, glace",
+   "manque": "Vivres, métaux, énergie",
+   "biomes": {
+    "miroir_noir": "Le miroir noir",
+    "rideaux": "La vallée des rideaux",
+    "dents": "Les dents de givre"
+   },
+   "blocs": [
+    {
+     "id": "glace_d_obsidienne",
+     "nom": "Glace d'obsidienne",
+     "c1": "#0a1020",
+     "c2": "#3a5a80",
+     "k": "plein",
+     "l": 0,
+     "h": 1,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "roche_polaire",
+     "nom": "Roche polaire",
+     "c1": "#1a2436",
+     "c2": "#40587a",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "voile_vert",
+     "nom": "Voile vert",
+     "c1": "#1a8a5a",
+     "c2": "#b0ffd0",
+     "k": "verre",
+     "l": 11,
+     "h": 0.1,
+     "s": "verre",
+     "x": "voile"
+    },
+    {
+     "id": "voile_violet",
+     "nom": "Voile violet",
+     "c1": "#6a2ab0",
+     "c2": "#f0c0ff",
+     "k": "verre",
+     "l": 10,
+     "h": 0.1,
+     "s": "verre",
+     "x": "voile"
+    },
+    {
+     "id": "neige_electrique",
+     "nom": "Neige électrique",
+     "c1": "#8ab0d8",
+     "c2": "#f8ffff",
+     "k": "plein",
+     "l": 0,
+     "h": 0.3,
+     "s": "neige",
+     "x": ""
+    },
+    {
+     "id": "cristal_boreal",
+     "nom": "Cristal boréal",
+     "c1": "#1a7a6a",
+     "c2": "#d0ffe8",
+     "k": "grappe",
+     "l": 12,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "plume_boreale",
+     "nom": "Plume boréale",
+     "c1": "#2a6a9a",
+     "c2": "#c0ffee",
+     "k": "touffe",
+     "l": 5,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": []
+  },
+  {
+   "id": "cancri_55_f",
+   "planete": "Lune de 55 Cancri f",
+   "titre": "Les bulles",
+   "loi": "bulles_d_air",
+   "brume": "#2e2838",
+   "brins": "",
+   "texte": "Un désert sans air, et posées dessus, des bulles de verre avec chacune son jardin.",
+   "danger": "Hors des bulles, il n'y a rien à respirer. Dedans, l'air est bon, mais il n'y en a que pour quelques-uns.",
+   "conseil": "Allez de bulle en bulle. Traverser une coque ne la casse pas : elle se referme derrière vous.",
+   "butin": "coque_irisee",
+   "nuit": false,
+   "mer": 0,
+   "vie": false,
+   "note": 2,
+   "habitable": "De l'air pour quelques-uns seulement : il faudrait choisir qui.",
+   "abonde": "Quartz, air des bulles, terreau",
+   "manque": "Métaux, exotite",
+   "biomes": {
+    "talc": "Le désert de talc",
+    "crateres": "Les cratères blancs",
+    "jardin_d_ombelles": "Sous la bulle : les ombelles",
+    "bosquet": "Sous la bulle : le bosquet",
+    "etang": "Sous la bulle : l'étang"
+   },
+   "blocs": [
+    {
+     "id": "talc_gris",
+     "nom": "Talc gris",
+     "c1": "#8a7e86",
+     "c2": "#d0c4c8",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "roche_de_lune",
+     "nom": "Roche de lune",
+     "c1": "#5a5260",
+     "c2": "#94889a",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "coque_irisee",
+     "nom": "Coque irisée",
+     "c1": "#a0a8e0",
+     "c2": "#ffe8ff",
+     "k": "verre",
+     "l": 0,
+     "h": 2,
+     "s": "verre",
+     "x": "coque"
+    },
+    {
+     "id": "coque_azur",
+     "nom": "Coque azur",
+     "c1": "#70c0e0",
+     "c2": "#f0ffff",
+     "k": "verre",
+     "l": 0,
+     "h": 2,
+     "s": "verre",
+     "x": "coque"
+    },
+    {
+     "id": "coque_rose",
+     "nom": "Coque rose",
+     "c1": "#e090c0",
+     "c2": "#fff0f0",
+     "k": "verre",
+     "l": 0,
+     "h": 2,
+     "s": "verre",
+     "x": "coque"
+    },
+    {
+     "id": "humus_de_bulle",
+     "nom": "Humus de bulle",
+     "c1": "#2a6a4a",
+     "c2": "#80e0a0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "terre",
+     "x": ""
+    },
+    {
+     "id": "ombelle",
+     "nom": "Ombelle de verre",
+     "c1": "#3a8a70",
+     "c2": "#ffe0ff",
+     "k": "plante",
+     "l": 8,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    },
+    {
+     "id": "fil_de_rosee",
+     "nom": "Fil de rosée",
+     "c1": "#2a7a6a",
+     "c2": "#e0ffff",
+     "k": "liane",
+     "l": 7,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "goutte_de_verre",
+     "nom": "Gouttes de verre",
+     "c1": "#7a70c0",
+     "c2": "#ffffff",
+     "k": "grappe",
+     "l": 7,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    }
+   ],
+   "deco": []
+  },
+  {
+   "id": "lhs_1140_c",
+   "planete": "LHS 1140 c",
+   "titre": "Le feu bleu",
+   "loi": "gaz",
+   "brume": "#1c2030",
+   "brins": "braises",
+   "texte": "Le soufre y brûle sans fumée, en bleu. De loin, on dirait une ville la nuit.",
+   "danger": "Un gaz plus lourd que l'air remplit les creux, monte, redescend. Dedans, on s'endort en trois respirations.",
+   "conseil": "Restez au-dessus de la nappe. Quand la jauge monte, montez aussi : elle redescend toujours.",
+   "butin": "aiguilles_de_soufre",
+   "nuit": true,
+   "mer": 76,
+   "vie": false,
+   "note": 0,
+   "habitable": "Un air qui endort, un feu qui ne fume pas.",
+   "abonde": "Soufre à foison, fer, un peu d'exotite",
+   "manque": "Eau, air",
+   "biomes": {
+    "coulees": "Les coulées bleues",
+    "soufriere_vive": "La soufrière vive",
+    "lac_acide": "Le lac acide"
+   },
+   "blocs": [
+    {
+     "id": "croute_noire",
+     "nom": "Croûte noire",
+     "c1": "#121318",
+     "c2": "#3a3c48",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "basalte_bleui",
+     "nom": "Basalte bleui",
+     "c1": "#1a1e2c",
+     "c2": "#3e4a68",
+     "k": "plein",
+     "l": 0,
+     "h": 1.5,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "flamme_bleue",
+     "nom": "Flamme bleue",
+     "c1": "#0c1430",
+     "c2": "#50b0ff",
+     "k": "luisant",
+     "l": 13,
+     "h": 0.8,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "soufre_vif",
+     "nom": "Soufre vif",
+     "c1": "#c8a010",
+     "c2": "#fff880",
+     "k": "plein",
+     "l": 3,
+     "h": 0.8,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "soufre_rouge",
+     "nom": "Soufre rouge",
+     "c1": "#8a2a10",
+     "c2": "#ffa040",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "aiguilles_de_soufre",
+     "nom": "Aiguilles de soufre",
+     "c1": "#b08a10",
+     "c2": "#ffffa0",
+     "k": "grappe",
+     "l": 5,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "cascade_bleue",
+     "nom": "Cascade de feu bleu",
+     "c1": "#0a40e0",
+     "c2": "#c0f0ff",
+     "k": "chute",
+     "l": 15,
+     "h": 0.1,
+     "s": "verre",
+     "x": "feu"
+    },
+    {
+     "id": "fumerolle",
+     "nom": "Fumerolle",
+     "c1": "#5a5a20",
+     "c2": "#fff0a0",
+     "k": "touffe",
+     "l": 3,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": []
+  },
+  {
+   "id": "wolf_1061_d",
+   "planete": "Wolf 1061 d",
+   "titre": "L'anneau tombé",
+   "loi": "debris",
+   "brume": "#b8ae98",
+   "brins": "poussiere",
+   "texte": "La planète avait un anneau. Il est tombé. Des arches de pierre hautes comme des montagnes en sont restées debout.",
+   "danger": "Il en tombe encore : une pluie de blocs, annoncée par une traînée dans le ciel.",
+   "conseil": "Sous un arc, ou sous trois blocs de pierre, on ne risque rien. Après l'averse, les cratères neufs sont pleins de métal.",
+   "butin": "metal_meteorique",
+   "nuit": false,
+   "mer": 0,
+   "vie": false,
+   "note": 0,
+   "habitable": "Vivre sous un toit de trois blocs, l'oreille au ciel.",
+   "abonde": "Métal météorique, fer, or, glace",
+   "manque": "Vivres, air",
+   "biomes": {
+    "impacts": "La plaine des impacts",
+    "cimetiere": "Le cimetière d'anneaux",
+    "rayures": "Les plaines rayées"
+   },
+   "blocs": [
+    {
+     "id": "poudre_d_anneau",
+     "nom": "Poudre d'anneau",
+     "c1": "#8a8478",
+     "c2": "#d8d0c0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "roche_d_anneau",
+     "nom": "Roche d'anneau",
+     "c1": "#54504c",
+     "c2": "#a09888",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "glace_d_anneau",
+     "nom": "Glace d'anneau",
+     "c1": "#7a9ab8",
+     "c2": "#f0faff",
+     "k": "plein",
+     "l": 0,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "metal_meteorique",
+     "nom": "Métal météorique",
+     "c1": "#4a4640",
+     "c2": "#d8ccb8",
+     "k": "plein",
+     "l": 0,
+     "h": 2.5,
+     "s": "metal",
+     "x": ""
+    },
+    {
+     "id": "impact_vitrifie",
+     "nom": "Impact vitrifié",
+     "c1": "#2a2420",
+     "c2": "#ffb060",
+     "k": "plein",
+     "l": 6,
+     "h": 1,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "eclat_d_anneau",
+     "nom": "Éclats d'anneau",
+     "c1": "#8a7a60",
+     "c2": "#ffffff",
+     "k": "grappe",
+     "l": 6,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "poussiere_dressee",
+     "nom": "Poussière dressée",
+     "c1": "#7a7468",
+     "c2": "#f0e8d8",
+     "k": "touffe",
+     "l": 0,
+     "h": 0,
+     "s": "herbe",
+     "x": ""
+    }
+   ],
+   "deco": []
+  },
+  {
+   "id": "gliese_1061_c",
+   "planete": "Gliese 1061 c",
+   "titre": "Le temps de l'ambre",
+   "loi": "resine",
+   "brume": "#d89a48",
+   "brins": "pollen",
+   "texte": "Une forêt entière prise dans la résine, il y a si longtemps que plus rien n'y bouge. Sauf la résine.",
+   "danger": "Elle coule encore, lentement. Qui s'attarde sous les arbres est pris, recouvert, gardé.",
+   "conseil": "Ne vous arrêtez pas sous ce qui goutte. Un équipier pris dans l'ambre se libère à la pioche, et vite.",
+   "butin": "larme_d_ambre",
+   "nuit": false,
+   "mer": 74,
+   "vie": false,
+   "note": 2,
+   "habitable": "Ne jamais s'arrêter sous un arbre.",
+   "abonde": "Charbon, ambre, résine, bois pétrifié",
+   "manque": "Métaux, vivres",
+   "biomes": {
+    "foret_d_ambre": "La forêt d'ambre",
+    "lac_de_resine": "Le lac de résine",
+    "coulees": "Les falaises qui pleurent"
+   },
+   "blocs": [
+    {
+     "id": "litiere_fossile",
+     "nom": "Litière fossile",
+     "c1": "#5a3a1a",
+     "c2": "#b07a38",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "terre",
+     "x": ""
+    },
+    {
+     "id": "bois_petrifie",
+     "nom": "Bois pétrifié",
+     "c1": "#4a3828",
+     "c2": "#9a7a58",
+     "k": "colonne",
+     "l": 0,
+     "h": 1.5,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "ambre",
+     "nom": "Ambre",
+     "c1": "#b85a08",
+     "c2": "#ffc850",
+     "k": "verre",
+     "l": 5,
+     "h": 0.8,
+     "s": "verre",
+     "x": "ambre"
+    },
+    {
+     "id": "ambre_rouge",
+     "nom": "Ambre rouge",
+     "c1": "#8a2408",
+     "c2": "#ff9040",
+     "k": "verre",
+     "l": 4,
+     "h": 0.8,
+     "s": "verre",
+     "x": "ambre"
+    },
+    {
+     "id": "resine",
+     "nom": "Résine fraîche",
+     "c1": "#c87a10",
+     "c2": "#ffe890",
+     "k": "plein",
+     "l": 6,
+     "h": 0.4,
+     "s": "mousse",
+     "x": "resine"
+    },
+    {
+     "id": "larme_d_ambre",
+     "nom": "Larmes d'ambre",
+     "c1": "#a84a08",
+     "c2": "#fff0a0",
+     "k": "grappe",
+     "l": 8,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "fil_de_resine",
+     "nom": "Fil de résine",
+     "c1": "#8a4a08",
+     "c2": "#ffd870",
+     "k": "liane",
+     "l": 8,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "coulee_d_ambre",
+     "nom": "Coulée d'ambre",
+     "c1": "#b86008",
+     "c2": "#ffe080",
+     "k": "chute",
+     "l": 9,
+     "h": 0.1,
+     "s": "verre",
+     "x": ""
+    }
+   ],
+   "deco": [
+    [
+     "semis",
+     "resine",
+     "",
+     4
+    ]
+   ]
+  },
+  {
+   "id": "kepler_1649_b",
+   "planete": "Kepler-1649 b",
+   "titre": "La verrerie",
+   "loi": "fournaise",
+   "brume": "#ffc888",
+   "brins": "braises",
+   "texte": "Des dunes que le soleil a fondues, soufflées, figées en rouleaux de toutes les couleurs.",
+   "danger": "Quatre cents degrés : même la meilleure combinaison s'use à vue d'œil. On y va pour des minutes, pas pour des heures.",
+   "conseil": "Comptez votre intégrité, pas votre oxygène. L'ombre des vagues de verre divise l'usure par trois.",
+   "butin": "larme_batavique",
+   "nuit": false,
+   "mer": 0,
+   "vie": false,
+   "note": 0,
+   "habitable": "Quatre cents degrés. On y passe des minutes.",
+   "abonde": "Quartz, verre, cuivre",
+   "manque": "Eau, temps",
+   "biomes": {
+    "deferlantes": "Les déferlantes",
+    "fours": "Les fours",
+    "jardin_souffle": "Le jardin soufflé"
+   },
+   "blocs": [
+    {
+     "id": "sable_vitreux",
+     "nom": "Sable vitreux",
+     "c1": "#c89858",
+     "c2": "#fff0c0",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "gres_cuit",
+     "nom": "Grès cuit",
+     "c1": "#7a3a20",
+     "c2": "#d08050",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "verre_souffle",
+     "nom": "Verre soufflé",
+     "c1": "#1a8a9a",
+     "c2": "#c0ffe8",
+     "k": "verre",
+     "l": 0,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "verre_de_feu",
+     "nom": "Verre de feu",
+     "c1": "#b03010",
+     "c2": "#ffe070",
+     "k": "verre",
+     "l": 7,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "verre_pourpre",
+     "nom": "Verre pourpre",
+     "c1": "#6a1a6a",
+     "c2": "#ffb0f0",
+     "k": "verre",
+     "l": 0,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "verre_en_fusion",
+     "nom": "Verre en fusion",
+     "c1": "#6a1a08",
+     "c2": "#ffd060",
+     "k": "plein",
+     "l": 13,
+     "h": 0.6,
+     "s": "pierre",
+     "x": "fusion"
+    },
+    {
+     "id": "larme_batavique",
+     "nom": "Larmes de verre",
+     "c1": "#2a6ab0",
+     "c2": "#ffffff",
+     "k": "grappe",
+     "l": 8,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "chute_de_verre",
+     "nom": "Chute de verre",
+     "c1": "#d05a10",
+     "c2": "#fff0b0",
+     "k": "chute",
+     "l": 14,
+     "h": 0.1,
+     "s": "verre",
+     "x": "feu"
+    }
+   ],
+   "deco": [
+    [
+     "semis",
+     "verre_en_fusion",
+     "",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "trappist_1f",
+   "planete": "TRAPPIST-1 f",
+   "titre": "La nef de glace",
+   "loi": "nef",
+   "brume": "#6a9ac8",
+   "brins": "neige",
+   "texte": "La planète est fermée par un toit de glace. Dessous, une nef de soixante mètres, où le jour tombe en colonnes.",
+   "danger": "La voûte écoute. Trop de bruit, et ses aiguilles tombent.",
+   "conseil": "Marchez, ne courez pas ; creusez loin des lustres. Si la glace chante, collez-vous à un pilier.",
+   "butin": "chandelle",
+   "nuit": false,
+   "mer": 66,
+   "vie": false,
+   "note": 2,
+   "habitable": "Vivre à voix basse, sous un toit qui écoute.",
+   "abonde": "Glace, sel, mer sous la glace",
+   "manque": "Métaux, vivres",
+   "biomes": {
+    "nef": "La nef",
+    "cristallerie": "La cristallerie",
+    "mer_close": "La mer close",
+    "toit": "Le toit de glace"
+   },
+   "blocs": [
+    {
+     "id": "plancher_de_givre",
+     "nom": "Plancher de givre",
+     "c1": "#90b4d4",
+     "c2": "#f0faff",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "neige",
+     "x": ""
+    },
+    {
+     "id": "glace_de_nef",
+     "nom": "Glace de nef",
+     "c1": "#2a5a9a",
+     "c2": "#80c0f0",
+     "k": "plein",
+     "l": 0,
+     "h": 1,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "vitrail_de_glace",
+     "nom": "Vitrail de glace",
+     "c1": "#3a8ad0",
+     "c2": "#e0ffff",
+     "k": "verre",
+     "l": 4,
+     "h": 0.6,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "glace_profonde",
+     "nom": "Glace profonde",
+     "c1": "#0c2250",
+     "c2": "#3a6ab0",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "sel_marin",
+     "nom": "Sel marin",
+     "c1": "#a8c8d8",
+     "c2": "#ffffff",
+     "k": "plein",
+     "l": 0,
+     "h": 0.6,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "chandelle",
+     "nom": "Chandelles de glace",
+     "c1": "#2a7ad0",
+     "c2": "#f0ffff",
+     "k": "grappe",
+     "l": 9,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "fil_de_givre",
+     "nom": "Fil de givre",
+     "c1": "#5a9ad8",
+     "c2": "#ffffff",
+     "k": "liane",
+     "l": 6,
+     "h": 0,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "algue_de_verre",
+     "nom": "Ruban de glace",
+     "c1": "#1a5aa0",
+     "c2": "#b0f0ff",
+     "k": "touffe",
+     "l": 4,
+     "h": 0,
+     "s": "herbe",
+     "x": "eau"
+    }
+   ],
+   "deco": []
+  },
+  {
+   "id": "kepler_186_d",
+   "planete": "Kepler-186 d",
+   "titre": "Le cimetière des géants",
+   "loi": "sommeil",
+   "brume": "#b8ac90",
+   "brins": "cendres",
+   "texte": "Des squelettes longs de deux cents mètres, couchés du même côté, comme s'ils regardaient la même chose.",
+   "danger": "Leurs os chantent, très bas. Celui qui se tait assez longtemps finit par s'endormir debout.",
+   "conseil": "Parlez. À la radio, à voix haute, à n'importe qui. Le silence endort, une voix réveille tout le monde à vingt blocs.",
+   "butin": "cristal_de_moelle",
+   "nuit": false,
+   "mer": 72,
+   "vie": false,
+   "note": 1,
+   "habitable": "Parler sans cesse, ou dormir pour de bon.",
+   "abonde": "Os et craie : l'engrais de toute une colonie",
+   "manque": "Métaux, bois",
+   "biomes": {
+    "ossuaire": "L'ossuaire",
+    "dunes_de_craie": "Les dunes de craie",
+    "bois_dormant": "Le bois dormant"
+   },
+   "blocs": [
+    {
+     "id": "poudre_d_os",
+     "nom": "Poudre d'os",
+     "c1": "#b8ac94",
+     "c2": "#f4ecd8",
+     "k": "plein",
+     "l": 0,
+     "h": 0.5,
+     "s": "sable",
+     "x": ""
+    },
+    {
+     "id": "craie_grise",
+     "nom": "Craie grise",
+     "c1": "#7c7668",
+     "c2": "#bcb4a0",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "os_geant",
+     "nom": "Os géant",
+     "c1": "#a89878",
+     "c2": "#f8f0dc",
+     "k": "colonne",
+     "l": 0,
+     "h": 2,
+     "s": "bois",
+     "x": ""
+    },
+    {
+     "id": "moelle",
+     "nom": "Moelle luisante",
+     "c1": "#6a4a8a",
+     "c2": "#e8b0ff",
+     "k": "plein",
+     "l": 9,
+     "h": 0.6,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "mousse_des_morts",
+     "nom": "Efflorescence grise",
+     "c1": "#4a5a48",
+     "c2": "#98a880",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "mousse",
+     "x": ""
+    },
+    {
+     "id": "cristal_de_moelle",
+     "nom": "Cristal de moelle",
+     "c1": "#5a3a8a",
+     "c2": "#ffe0ff",
+     "k": "grappe",
+     "l": 9,
+     "h": 0.8,
+     "s": "verre",
+     "x": ""
+    },
+    {
+     "id": "fleur_de_veille",
+     "nom": "Rose de veille",
+     "c1": "#6a5a7a",
+     "c2": "#f8d8ff",
+     "k": "plante",
+     "l": 7,
+     "h": 0,
+     "s": "herbe",
+     "x": "veille"
+    }
+   ],
+   "deco": []
   }
  ],
  "especes": [
   {
    "id": "marcheur_sourd",
    "nom": "Marcheur sourd",
-   "monde": "mars",
+   "monde": "kepler_22_b",
    "corps": "tortue",
    "teinte": "#b0603a",
    "taille": 1.0,
@@ -2579,7 +4939,7 @@
    "vitesse": 0.12,
    "conduite": "paisible",
    "vu": "Un rocher qui a changé de place depuis hier.",
-   "observe": "Il n'a pas d'ouïe : il vous sent marcher. Immobile, vous n'existez pas."
+   "observe": "Il n'a pas d'ouïe : il vous sent marcher. Il va d'île en île, et ses traces sont le seul chemin sûr."
   },
   {
    "id": "coureur_du_matin",
@@ -2635,29 +4995,29 @@
   },
   {
    "id": "lievre_de_sel",
-   "nom": "Lièvre de sel",
-   "monde": "gliese_581c",
+   "nom": "Lièvre des craies",
+   "monde": "toi_700_e",
    "corps": "coureur",
    "teinte": "#f0e4d8",
    "taille": 0.7,
    "vie": 8,
    "vitesse": 0.38,
    "conduite": "craintif",
-   "vu": "Blanc sur blanc, et déjà parti.",
-   "observe": "Il se couche dix secondes avant l'éclat : faites comme lui."
+   "vu": "Blanc sur la craie, et déjà parti.",
+   "observe": "Il se couche une minute avant que la meute ne sorte : quand il n'y a plus de lièvres, rentrez."
   },
   {
    "id": "salamandre_de_croute",
-   "nom": "Salamandre de croûte",
-   "monde": "trappist_1b",
+   "nom": "Salamandre des sources",
+   "monde": "gj_1214_b",
    "corps": "cloporte",
    "teinte": "#ff7a30",
    "taille": 0.7,
    "vie": 18,
    "vitesse": 0.2,
    "conduite": "paisible",
-   "vu": "Elle court sur la croûte sans la casser.",
-   "observe": "Ses pattes répartissent son poids sur six coussinets. Où elle passe, vous passez accroupi."
+   "vu": "Elle traverse l'eau bouillante comme une flaque.",
+   "observe": "Ses six coussinets ne font aucun bruit : là où elle passe, l'Écouteur n'entend rien."
   },
   {
    "id": "bal_masque",
@@ -2669,21 +5029,21 @@
    "vie": 20,
    "vitesse": 0.18,
    "conduite": "paisible",
-   "vu": "Trois pattes fines, un masque pâle.",
-   "observe": "À minuit, elles se rassemblent et tournent. Personne ne sait pourquoi."
+   "vu": "Trois pattes fines, un masque pâle, et rien dessous.",
+   "observe": "Ce n'est pas vivant : la cendre se lève à minuit, danse, et retombe. Personne ne sait pourquoi."
   },
   {
    "id": "raie_des_neiges",
-   "nom": "Raie des neiges",
-   "monde": "trappist_1g",
+   "nom": "Raie de banquise",
+   "monde": "k2_18_b",
    "corps": "raie",
    "teinte": "#c8e4ff",
    "taille": 1.0,
    "vie": 16,
    "vitesse": 0.16,
    "conduite": "volant",
-   "vu": "Elle plane sur le souffle des geysers.",
-   "observe": "Elle attend au-dessus de l'évent dix secondes avant qu'il ne parte."
+   "vu": "Elle glisse d'une plaque à l'autre sans une ride.",
+   "observe": "Elle se pose toujours sur la glace la plus épaisse. Suivez-la pour traverser."
   },
   {
    "id": "lanterne_des_fonds",
@@ -2739,8 +5099,8 @@
   },
   {
    "id": "faucheur_de_nuages",
-   "nom": "Faucheur de nuages",
-   "monde": "hd_188753_ab",
+   "nom": "Faucheur du terminateur",
+   "monde": "proxima_b",
    "corps": "raie",
    "teinte": "#ffb870",
    "taille": 1.5,
@@ -2748,7 +5108,7 @@
    "vitesse": 0.22,
    "conduite": "volant",
    "vu": "Une aile sans corps, tranchante sur les bords.",
-   "observe": "Il replie ses ailes juste avant la pluie de verre."
+   "observe": "Il replie ses ailes vingt secondes avant l'éruption : c'est l'alarme la plus fiable de la planète."
   },
   {
    "id": "mastodonte",
@@ -2778,21 +5138,21 @@
   },
   {
    "id": "tortue_de_scorie",
-   "nom": "Tortue de scorie",
-   "monde": "mercure",
+   "nom": "Tortue de plomb",
+   "monde": "luyten_b",
    "corps": "tortue",
    "teinte": "#8a8078",
    "taille": 1.2,
    "vie": 40,
    "vitesse": 0.06,
    "conduite": "paisible",
-   "vu": "Elle porte son ombre avec elle.",
-   "observe": "Tenez-vous derrière elle le jour : elle avance d'un bloc toutes les dix secondes."
+   "vu": "Elle porte son abri sur le dos.",
+   "observe": "Sa carapace arrête les radiations. À moins de trois pas d'elle, votre dose ne monte plus."
   },
   {
    "id": "voilier_d_acide",
-   "nom": "Voilier d'acide",
-   "monde": "venus",
+   "nom": "Voilier des lentilles",
+   "monde": "kepler_62_e",
    "corps": "raie",
    "teinte": "#f0d060",
    "taille": 1.2,
@@ -2800,33 +5160,33 @@
    "vitesse": 0.2,
    "conduite": "volant",
    "vu": "Il ne se pose jamais.",
-   "observe": "Il vit entre les îles et le sol, à l'altitude exacte où l'on peut respirer sous masque."
+   "observe": "Il tourne au-dessus des tapis qui vont tenir. Là où il n'y en a pas, il n'y a pas de sol."
   },
   {
    "id": "sauteur_de_maree",
-   "nom": "Sauteur de marée",
-   "monde": "gliese_667_cc",
+   "nom": "Sauteur des prés",
+   "monde": "alpha_centauri",
    "corps": "coureur",
    "teinte": "#e08898",
    "taille": 0.9,
    "vie": 12,
    "vitesse": 0.28,
-   "conduite": "craintif",
+   "conduite": "paisible",
    "vu": "Il saute toujours au même moment que les autres.",
-   "observe": "Il attend la marée basse. S'il se couche, la gravité monte."
+   "observe": "Il ne fuit personne : ici, rien n'a jamais couru après lui."
   },
   {
    "id": "scarabee_dynamo",
    "nom": "Scarabée-dynamo",
-   "monde": "tau_ceti_e",
+   "monde": "ross_128_b",
    "corps": "cloporte",
    "teinte": "#f0b050",
    "taille": 0.9,
    "vie": 18,
    "vitesse": 0.18,
    "conduite": "etincelle",
-   "vu": "Sa carapace crépite.",
-   "observe": "Il se charge comme vous, et se vide sur le premier venu."
+   "vu": "Sa carapace crépite dans le noir.",
+   "observe": "Il se charge toute la nuit et se vide sur le premier venu. Les traqueurs l'évitent."
   },
   {
    "id": "anticorps",
@@ -2843,8 +5203,8 @@
   },
   {
    "id": "cerf_volant",
-   "nom": "Cerf-volant des gorges",
-   "monde": "wolf_1061_c",
+   "nom": "Cerf-volant des vallées",
+   "monde": "alpha_centauri",
    "corps": "raie",
    "teinte": "#f0a878",
    "taille": 0.9,
@@ -2852,20 +5212,20 @@
    "vitesse": 0.24,
    "conduite": "volant",
    "vu": "Il ne bat jamais des ailes.",
-   "observe": "Quand il descend se coller à la roche, comptez jusqu'à quatre : la rafale arrive."
+   "observe": "Il suit les rivières à hauteur d'arbre. On raconte qu'il a reconnu le Meridian."
   },
   {
    "id": "puce_tambour",
    "nom": "Puce-tambour",
-   "monde": "gliese_1061_d",
+   "monde": "teegarden_b",
    "corps": "globule",
    "teinte": "#e09070",
    "taille": 0.7,
    "vie": 10,
    "vitesse": 0.24,
    "conduite": "bondisseur",
-   "vu": "Une boule qui rebondit en rythme.",
-   "observe": "Elle retombe toujours sur une membrane. Suivez-la, elle connaît le chemin."
+   "vu": "Une boule qui rebondit de chapeau en chapeau.",
+   "observe": "Elle ne retombe jamais sur une vesse-de-loup. Suivez-la, elle connaît le chemin."
   },
   {
    "id": "heron_bleu",
@@ -2891,7 +5251,7 @@
    "vitesse": 0.14,
    "conduite": "gardien",
    "vu": "Une pierre taillée qui se lève.",
-   "observe": "Il ne se réveille que si l'on se trompe, et se rendort dès qu'on s'éloigne."
+   "observe": "Une machine, pas une bête. Elle ne se réveille que si l'on se trompe, et se rendort dès qu'on s'éloigne."
   },
   {
    "id": "glisseur_vert",
@@ -2917,7 +5277,7 @@
    "vitesse": 0.12,
    "conduite": "flotteur",
    "vu": "On le voit toujours deux fois.",
-   "observe": "Il vit à rebours : il finit chrysalide."
+   "observe": "Il est mort depuis longtemps : c'est la boucle qui le rejoue."
   },
   {
    "id": "ouvriere",
@@ -2947,21 +5307,21 @@
   },
   {
    "id": "belier_de_fer",
-   "nom": "Bélier de fer",
-   "monde": "kepler_452_b",
+   "nom": "Bélier des tours",
+   "monde": "toi_700_e",
    "corps": "brouteur",
    "teinte": "#6a6a80",
    "taille": 1.0,
    "vie": 34,
    "vitesse": 0.2,
    "conduite": "troupeau",
-   "vu": "Ses cornes pointent toujours vers le nord, ou ce qu'il en reste.",
-   "observe": "Il lèche la magnétite. Ses os sont une boussole qui marche encore."
+   "vu": "Ses cornes pointent toujours vers le nord.",
+   "observe": "Le troupeau dort debout, en haut des tours de craie. Il a une bonne raison."
   },
   {
    "id": "crabe_diamant",
    "nom": "Crabe-diamant",
-   "monde": "cancri_55_e",
+   "monde": "lhs_1140_b",
    "corps": "cloporte",
    "teinte": "#a0f0ff",
    "taille": 1.0,
@@ -2969,20 +5329,20 @@
    "vitesse": 0.12,
    "conduite": "paisible",
    "vu": "Il porte une fortune sur le dos.",
-   "observe": "Il se tient sous les pointes et attend l'éclair, comme vous."
+   "observe": "Il campe sur les évents d'oxygène : un éclat au fond de l'eau, et vous pouvez respirer."
   },
   {
    "id": "larve_celeste",
-   "nom": "Larve céleste",
-   "monde": "wasp_12_b",
+   "nom": "Larve montante",
+   "monde": "tau_ceti_f",
    "corps": "meduse",
    "teinte": "#ff8a70",
    "taille": 1.2,
    "vie": 14,
    "vitesse": 0.05,
    "conduite": "flotteur",
-   "vu": "Elle monte, lentement, vers l'étoile.",
-   "observe": "Elle naît au sol et meurt dans la lumière. L'arrachement est sa naissance."
+   "vu": "Elle sort du sol et monte, lentement.",
+   "observe": "C'est ainsi que la planète respire. En attraper une fait mal à tout le monde."
   },
   {
    "id": "ecouteur",
@@ -2996,6 +5356,193 @@
    "conduite": "ecouteur",
    "vu": "Pas d'yeux, deux oreilles immenses.",
    "observe": "Il attaque ce qui court. Marchez, et il passe à côté de vous."
+  },
+  {
+   "id": "veneur",
+   "nom": "Veneur",
+   "monde": "toi_700_e",
+   "corps": "traqueur",
+   "teinte": "#a83a34",
+   "taille": 1.35,
+   "vie": 160,
+   "vitesse": 0.36,
+   "conduite": "meute",
+   "vu": "Quatre yeux d'ambre, et trois autres paires derrière.",
+   "observe": "Ni balle ni lame ne l'arrêtent vraiment. La fleur de guet, la hauteur et le jour, oui."
+  },
+  {
+   "id": "grand_cerf",
+   "nom": "Grand cerf d'Alpha",
+   "monde": "alpha_centauri",
+   "corps": "echassier",
+   "teinte": "#8fc4c0",
+   "taille": 1.35,
+   "vie": 60,
+   "vitesse": 0.2,
+   "conduite": "paisible",
+   "vu": "Un arbre entier sur la tête, et des lampes au bout des branches.",
+   "observe": "Il vient voir les nouveaux arrivants, les regarde longtemps, puis s'incline."
+  },
+  {
+   "id": "phasme_geant",
+   "nom": "Phasme géant",
+   "monde": "kepler_442b",
+   "corps": "echassier",
+   "teinte": "#86a040",
+   "taille": 1.5,
+   "vie": 40,
+   "vitesse": 0.1,
+   "conduite": "paisible",
+   "vu": "Une branche morte. Puis la branche avance.",
+   "observe": "Les mastodontes ne l'approchent jamais : s'arrêter sous lui, c'est être à l'abri du troupeau."
+  },
+  {
+   "id": "anguille_tcherenkov",
+   "nom": "Anguille Tcherenkov",
+   "monde": "luyten_b",
+   "corps": "poisson",
+   "teinte": "#2f7dff",
+   "taille": 1.5,
+   "vie": 34,
+   "vitesse": 0.5,
+   "conduite": "nageur",
+   "vu": "Un trait bleu sous la surface.",
+   "observe": "Elle chasse ce qui est le plus irradié. Entrez dans l'eau sain, elle passera à côté."
+  },
+  {
+   "id": "lumignon",
+   "nom": "Lumignon",
+   "monde": "alpha_centauri",
+   "corps": "petit",
+   "teinte": "#f6c680",
+   "taille": 0.5,
+   "vie": 10,
+   "vitesse": 0.24,
+   "conduite": "petit",
+   "vu": "Deux yeux énormes, et une lampe au bout de la queue.",
+   "observe": "Sa lampe s'allume quand il est content. Sur une épaule, elle ne s'éteint presque jamais.",
+   "ami": "rebirth:fleur_d_alpha",
+   "petit": true
+  },
+  {
+   "id": "heliote",
+   "nom": "Héliote",
+   "monde": "proxima_b",
+   "corps": "petit",
+   "teinte": "#f0a040",
+   "taille": 0.55,
+   "vie": 10,
+   "vitesse": 0.24,
+   "conduite": "petit",
+   "vu": "Une fleur avec quatre pattes.",
+   "observe": "Sa collerette suit l'étoile. Elle se referme quand une éruption approche.",
+   "ami": "rebirth:fleur_du_matin",
+   "petit": true
+  },
+  {
+   "id": "petit_chapelier",
+   "nom": "Petit chapelier",
+   "monde": "teegarden_b",
+   "corps": "petit",
+   "teinte": "#e2504a",
+   "taille": 0.55,
+   "vie": 10,
+   "vitesse": 0.24,
+   "conduite": "petit",
+   "vu": "Un champignon qui a des bottes.",
+   "observe": "Il s'enfonce sous son chapeau dès qu'une vesse va éclater.",
+   "ami": "rebirth:hyphe",
+   "petit": true
+  },
+  {
+   "id": "noctule_de_verre",
+   "nom": "Noctule de verre",
+   "monde": "ross_128_b",
+   "corps": "petit",
+   "teinte": "#8fd8f0",
+   "taille": 0.55,
+   "vie": 10,
+   "vitesse": 0.24,
+   "conduite": "petit_vol",
+   "vu": "On voit son cœur battre à travers elle.",
+   "observe": "Elle voit les traqueurs dans le noir, et se met à crier quand il en vient un.",
+   "ami": "rebirth:campanule_froide",
+   "petit": true
+  },
+  {
+   "id": "poulpe_de_poche",
+   "nom": "Poulpe de poche",
+   "monde": "lhs_1140_b",
+   "corps": "petit",
+   "teinte": "#f0708a",
+   "taille": 0.5,
+   "vie": 10,
+   "vitesse": 0.24,
+   "conduite": "petit",
+   "vu": "Il se promène avec sa propre mer sur la tête.",
+   "observe": "Il change de couleur quand l'air vient à manquer : le vôtre, pas le sien.",
+   "ami": "rebirth:algue_ruban",
+   "petit": true
+  },
+  {
+   "id": "rainette_lotus",
+   "nom": "Rainette-lotus",
+   "monde": "kepler_62_e",
+   "corps": "petit",
+   "teinte": "#74cc5c",
+   "taille": 0.5,
+   "vie": 10,
+   "vitesse": 0.24,
+   "conduite": "petit",
+   "vu": "Un nénuphar qui cligne des yeux.",
+   "observe": "Elle coasse une seconde avant que le tapis ne cède.",
+   "ami": "rebirth:lotus",
+   "petit": true
+  },
+  {
+   "id": "fouine_des_dunes",
+   "nom": "Fouine des dunes",
+   "monde": "kepler_22_b",
+   "corps": "petit",
+   "teinte": "#e6b878",
+   "taille": 0.55,
+   "vie": 10,
+   "vitesse": 0.24,
+   "conduite": "petit",
+   "vu": "Un long ruban couleur de sable, et deux voiles pour oreilles.",
+   "observe": "Elle dort en écharpe. Si elle se dresse, quelque chose nage sous la dune.",
+   "ami": "rebirth:roseau_de_sable",
+   "petit": true
+  },
+  {
+   "id": "faux_bourdon",
+   "nom": "Faux-bourdon",
+   "monde": "kepler_1649_c",
+   "corps": "petit",
+   "teinte": "#f0a020",
+   "taille": 0.55,
+   "vie": 10,
+   "vitesse": 0.24,
+   "conduite": "petit_vol",
+   "vu": "Trois fois trop gros pour ses ailes.",
+   "observe": "Les ouvrières le tolèrent. Avec lui sur l'épaule, elles vous laissent dix secondes de plus.",
+   "ami": "rebirth:goutte_de_miel",
+   "petit": true
+  },
+  {
+   "id": "oreillard",
+   "nom": "Oreillard",
+   "monde": "gj_1214_b",
+   "corps": "petit",
+   "teinte": "#b4d4d0",
+   "taille": 0.55,
+   "vie": 10,
+   "vitesse": 0.24,
+   "conduite": "petit",
+   "vu": "Tout en oreilles.",
+   "observe": "Il entend l'Écouteur à cent pas, et se blottit contre votre cou.",
+   "ami": "rebirth:oreille_de_roche",
+   "petit": true
   }
  ]
 }

@@ -5,6 +5,7 @@ python3 construire.py  →  meridian/shared/galaxie-reelle.json (base complète)
 import json, math, os, hashlib, shutil
 from donnees import SYSTEMES
 from details import DETAILS
+import route
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "meridian", "shared")
 CRUISE = 40.0
@@ -62,8 +63,9 @@ def build():
             "Les caractéristiques de jeu des fiches détaillées sont des hypothèses cohérentes, signalées comme telles.",
             "echelle": {"ua_blocs": AU, "croisiere_blocs_s": CRUISE, "loi_distance": "a_jeu = a^0,6 UA", "periode_terre_h": 48},
             "systemes": []}
-    cat = {"version": 5, "jump": {"maxLy": 2000, "fuelPerLy": 0.15, "baseSeconds": 300, "secondsPerLy": 3, "maxSeconds": 3600},
-           "ship": {"x": ANCHOR[0], "y": ANCHOR[1], "z": ANCHOR[2], "cruise": CRUISE}, "start": "sol", "systems": []}
+    lieux = route.places(); chemin = [q for l in route.ETAPES for q in l]
+    cat = {"version": 6, "jump": dict(route.SAUTS), "ship": {"x": ANCHOR[0], "y": ANCHOR[1], "z": ANCHOR[2], "cruise": CRUISE}, "start": "sol", "goal": route.ARRIVEE,
+           "routes": [list(e) for e in route.couloirs()], "systems": [], "perdus": []}
     total = detailed = 0
     for (sid, sname, spec, teff, rs, ms, ra, dec, dist, snote), planets in SYSTEMES:
         rar, der = math.radians(ra), math.radians(dec)
@@ -74,7 +76,7 @@ def build():
                   "distance_al": dist, "ad_deg": ra, "dec_deg": dec, "xyz_al": [round(X, 2), round(Y, 2), round(Z, 2)],
                   "note": snote, "planetes": []}
         sys_cat = {"id": sid, "name": sname, "star": spec, "color": star_color(teff), "description": snote or f"Étoile {spec} à {fmt(dist,1)} al.",
-                   "x": round(X, 2), "y": round(Y, 2), "planets": [], "fields": [],
+                   "x": lieux.get(sid, (0, 0))[0], "y": lieux.get(sid, (0, 0))[1], "real": dist, "planets": [], "fields": [],
                    "suns": [{"name": sname if sid != "sol" else "Soleil", "color": star_color(teff), "pos": star_pos, "size": round(star_size)}]}
         for (pid, pname, a, per, m, mmin, r, teq, status, pnote) in planets:
             total += 1
@@ -102,10 +104,10 @@ def build():
             p["pos"] = [round(star_pos[0] + ag * math.cos(math.radians(phase)), 1), star_pos[1], round(star_pos[2] + ag * math.sin(math.radians(phase)), 1)]
             if d:
                 detailed += 1
-                entry.update({"fiche": {k2: v for k2, v in d.items() if k2 not in ("dimension", "style", "couleur", "monde", "loi")}})
+                entry.update({"fiche": {k2: v for k2, v in d.items() if k2 not in ("dimension", "style", "couleur", "monde", "loi", "fiche")}, "installation": d["fiche"]})
                 style = d["style"]
                 p.update({"style": style, "atmosphere": d["couleur"], "dimension": d["dimension"] if d["dimension"] != "rebirth:rethium" else "rebirth:" + pid, "rethium": False,
-                          "env": {"g": d["g"], "t": d["t"], "atm": d["atm"]}})
+                          "env": {"g": d["g"], "t": d["t"], "atm": d["atm"]}, "fiche": d["fiche"]})
                 atm_total = sum(d["atm"].values())
                 info = [{"k": d.get("monde", "Particularité"), "v": d["particularites"][0], "show": True},
                         {"k": "Gravité", "v": fmt(d["g"], 2) + " g", "show": True},
@@ -113,7 +115,7 @@ def build():
                         {"k": "Atmosphère", "v": f"{fmt(atm_total, 1)} kPa · " + ", ".join(k3 for k3 in d["atm"]), "show": True},
                         {"k": "Respirable", "v": d["respirable"], "show": True},
                         {"k": "Zone habitable", "v": d["zone_habitable"], "show": True},
-                        {"k": "Dangers", "v": " ; ".join(d["catastrophes"]), "show": True}] + ([{"k": "Conseil", "v": d["conseil"], "show": True}, {"k": "À rapporter", "v": ", ".join(d["ressources"]), "show": True}] if d.get("conseil") else []) + info
+                        {"k": "Dangers", "v": " ; ".join(d["catastrophes"]), "show": True}, {"k": "Abonde", "v": d["fiche"]["abonde"], "show": True}, {"k": "Manque", "v": d["fiche"]["manque"], "show": True}, {"k": "S'y installer", "v": d["fiche"]["prix"], "show": True}] + ([{"k": "Conseil", "v": d["conseil"], "show": True}, {"k": "À rapporter", "v": ", ".join(d["ressources"]), "show": True}] if d.get("conseil") else []) + info
                 if d.get("lore"): info.insert(0, {"k": "Meridian", "v": d["lore"], "show": True})
             else:
                 p.update({"style": style, "atmosphere": atm_color(style), "dimension": "rebirth:rethium", "rethium": True})
@@ -129,7 +131,9 @@ def build():
             ag = AU * 3.0 ** 0.6
             sys_cat["fields"].append({"id": "ceinture_eps_eri", "name": "Ceinture intérieure", "pos": [round(star_pos[0] - ag), round(star_pos[2])], "radius": 2200, "density": "forte", "show": True})
         base["systemes"].append(sys_db)
-        cat["systems"].append(sys_cat)
+        if sid in lieux: cat["systems"].append(sys_cat)
+        else: cat["perdus"].append([sid, sname])
+    cat["systems"].sort(key=lambda s: chemin.index(s["id"]))
     base["totaux"] = {"systemes": len(SYSTEMES), "planetes": total, "fiches_detaillees": detailed, "envahies_rethium": total - detailed}
     return base, cat
 

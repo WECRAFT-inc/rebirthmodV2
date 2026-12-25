@@ -101,11 +101,11 @@ public final class Lois {
             if (p.tickCount % 100 == 0) Bete.peupler(p, m);
         }
     }
-    @SubscribeEvent public static void onStop(ServerStoppedEvent e) { ETATS.clear(); PLUS.clear(); Steles.clear(); Bete.ALARMES.clear(); }
+    @SubscribeEvent public static void onStop(ServerStoppedEvent e) { ETATS.clear(); PLUS.clear(); Steles.clear(); Bete.ALARMES.clear(); LoisNeuves.oublier(); fr.wecraft.rebirth.monde.terrain.Planete.oublier(); }
 
     private static void arrivee(ServerPlayer p, Etat s, Mondes.Monde m) {
         s.monde = m.id; s.j = 0; s.passe.clear(); s.sante.clear(); s.sent = ""; s.dernier = null; s.immobile = 0; s.gueule = null; s.saisi = s.libre = s.famille = s.sonar = s.amorti = s.repos = 0;
-        PacketDistributor.sendToPlayer(p, new MondePayloads.Arrivee(m.id));
+        PacketDistributor.sendToPlayer(p, MondePayloads.Jauge.VIDE); PacketDistributor.sendToPlayer(p, new MondePayloads.Arrivee(m.id));
         Bestiaire.get(p.server).monde(p, m.id);
     }
 
@@ -119,17 +119,17 @@ public final class Lois {
     static void info(ServerPlayer p, String s) { p.displayClientMessage(Component.literal(s), true); }
     static boolean combi(ServerPlayer p) { return SuitKind.sealed(p); }
     static void use(ServerPlayer p, double part) { if (!exempt(p)) SuitKind.wear(p, part); }
-    private static double borne(double v) { return Math.max(0, Math.min(1, v)); }
+    static double borne(double v) { return Math.max(0, Math.min(1, v)); }
 
     /** Affiche la jauge ; alerte : 0 rien, 1 annonce, 2 en cours. */
-    private static void jauge(ServerPlayer p, Etat s, String titre, double v, String texte, int c, int alerte) {
+    static void jauge(ServerPlayer p, Etat s, String titre, double v, String texte, int c, int alerte) {
         if (p.tickCount % 4 != 0) return;
         String k = titre + Math.round(v * 60) + texte + c + alerte;
         if (k.equals(s.sent) && p.tickCount % 60 != 0) return;
         s.sent = k;
         PacketDistributor.sendToPlayer(p, new MondePayloads.Jauge(titre, (float) borne(v), texte, c, alerte));
     }
-    private static String sec(long ticks) { long q = Math.max(0, (ticks + 19) / 20); return q >= 60 ? q / 60 + " min " + (q % 60 < 10 ? "0" : "") + q % 60 : q + " s"; }
+    static String sec(long ticks) { long q = Math.max(0, (ticks + 19) / 20); return q >= 60 ? q / 60 + " min " + (q % 60 < 10 ? "0" : "") + q % 60 : q + " s"; }
 
     /* ==================================================== la loi, à chaque tick */
     private static void loi(ServerPlayer p, ServerLevel l, Mondes.Monde m, Etat s, long t) {
@@ -149,6 +149,8 @@ public final class Lois {
             jauge(p, s, "À l'abri", s.j, "La loi du monde s'arrête au sas", BON, 0);
             return;
         }
+        if (Colonie.dans(l, pied)) { s.j = borne(s.j - 0.004); s.passe.clear(); s.sante.clear(); jauge(p, s, "Colonie", 1, Colonie.nom(l, pied) + " : ici, la loi, c'est vous", BON, 0); return; }
+        if (sec) LoisNeuves.extreme(p, l, m);
 
         switch (m.loi) {
             case "silence" -> {
@@ -251,6 +253,7 @@ public final class Lois {
                 if (demi) {
                     Bete b = l.getEntitiesOfClass(Bete.class, p.getBoundingBox().inflate(22), q -> q.espece().conduite.equals("troupeau")).stream().min(java.util.Comparator.comparingDouble(q -> q.distanceToSqr(p))).orElse(null);
                     s.j = borne(s.j + (b == null ? -0.05 : p.isSprinting() ? 0.09 : p.isShiftKeyDown() || s.immobile > 10 ? -0.06 : b.distanceToSqr(p) < 49 ? 0.03 : -0.02));
+                    if (!l.getEntitiesOfClass(Bete.class, p.getBoundingBox().inflate(5, 9, 5), q -> q.espece().id.equals("phasme_geant")).isEmpty()) s.j = borne(s.j - 0.12);
                     if (s.j >= 1 && !exempt(p)) { Bete.alarme(l, p.position(), 30, p, 200, "troupeau"); s.j = 0.4; son(l, pied, SoundEvents.RAVAGER_ROAR, 1.6f, 0.6f); }
                 }
                 jauge(p, s, "Troupeau", s.j, s.j < 0.05 ? "Tranquille" : s.j < 0.55 ? "Il vous a remarqué, ralentissez" : "Il va charger : ne bougez plus", s.j < 0.05 ? BON : s.j < 0.55 ? VIF : DANGER, s.j > 0.55 ? 2 : 0);
@@ -282,7 +285,7 @@ public final class Lois {
                 jauge(p, s, "Marée de gravité", v, String.format(java.util.Locale.FRANCE, "%.1f g · ", g) + (lest ? "la pierre de lest vous garde" : monte ? "elle monte" : "elle descend"), lest ? BON : g > 1.4 ? DANGER : g < 0.6 ? CALME : VIF, 0);
             }
             case "statique" -> {
-                if (Mondes.x(sous).equals("statique") || p.onGround() && sous.getBlock() instanceof MondeBloc) s.j = borne(s.j + pas / 160);
+                if (Mondes.x(sous).equals("statique") || p.onGround() && sous.getBlock() instanceof Mondes.Vivant) s.j = borne(s.j + pas / 160);
                 if (l.isRainingAt(pied)) s.j = borne(s.j + 0.001);
                 if (demi && s.j > 0.12 && Mondes.proche(l, pied, 2, "paratonnerre") != null) decharger(p, pied);
                 if (demi && s.j > 0.5) l.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), (int) (s.j * 10), 0.35, 0.7, 0.35, 0.05);
@@ -296,7 +299,7 @@ public final class Lois {
             }
             case "vents" -> {
                 boolean ok = Mondes.couvert(l, p) || p.isShiftKeyDown() && xs.equals("ancre") || abrite(l, p, t);
-                if (c.actif(t)) { if (!ok) amorti(p, 0); jauge(p, s, "Rafale", 1 - c.part(t), ok ? "Vous tenez" : "Racine-ancre, ou derrière un mur", ok ? BON : DANGER, 2); }
+                if (c.actif(t)) { if (!ok) amorti(p, 0); jauge(p, s, "Rafale", 1 - c.part(t), ok ? "Vous tenez" : "Pierre d'ancrage, ou derrière un mur", ok ? BON : DANGER, 2); }
                 else if (c.annonce(t)) { if (c.avant(t) == 79) orgue(p, l); jauge(p, s, "Rafale dans " + sec(c.avant(t)), 1 - c.avant(t) / 80.0, "Les orgues chantent : agrippez-vous", VIF, 1); }
                 else jauge(p, s, "Prochaine rafale", 1 - c.avant(t) / 500.0, sec(c.avant(t)), CALME, 0);
             }
@@ -307,13 +310,14 @@ public final class Lois {
                     if (Mondes.x(sous).isEmpty() && sous.is(Mondes.bloc("os_de_monde")) && !p.isShiftKeyDown() && p.onGround()) { effet(p, MobEffects.MOVEMENT_SLOWDOWN, 50, 2); mal(p, 2); }
                     for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(40), e -> !(e instanceof Player) && e.onGround())) { e.push(0, 0.55, 0); e.hurtMarked = true; }
                 }
-                jauge(p, s, "Battement", 1 - Math.max(0, c.avant(t)) / 194.0, xs.equals("membrane") ? "La membrane va vous lancer" : sous.is(Mondes.bloc("os_de_monde")) ? "Sur l'os, accroupissez-vous" : "Dans " + sec(c.avant(t)), xs.equals("membrane") ? BON : c.annonce(t) ? VIF : CALME, c.annonce(t) ? 1 : 0);
+                jauge(p, s, "Battement", 1 - Math.max(0, c.avant(t)) / 194.0, xs.equals("membrane") ? "La croûte va vous lancer" : sous.is(Mondes.bloc("os_de_monde")) ? "Sur l'os, accroupissez-vous" : "Dans " + sec(c.avant(t)), xs.equals("membrane") ? BON : c.annonce(t) ? VIF : CALME, c.annonce(t) ? 1 : 0);
             }
             case "radiation" -> {
                 if (demi) {
                     double d = 0; int R = 6; boolean plomb = p.getMainHandItem().is(Mondes.bloc("plomb_natif").asItem()) || p.getOffhandItem().is(Mondes.bloc("plomb_natif").asItem());
                     for (BlockPos q : BlockPos.betweenClosed(pied.offset(-R, -R, -R), pied.offset(R, R, R))) if (Mondes.x(l.getBlockState(q)).equals("uranite")) { Vec3 v = Vec3.atCenterOf(q); if (!ecran(l, v, p.getEyePosition())) d += 1 / Math.max(1, v.distanceToSqr(p.getEyePosition())); }
                     if (p.isInWater()) d += 0.12;
+                    if (!l.getEntitiesOfClass(Bete.class, p.getBoundingBox().inflate(3), b -> b.espece().id.equals("tortue_de_scorie")).isEmpty()) d *= 0.05;
                     d *= plomb ? 0.25 : 1; if (SuitKind.worn(p) == SuitKind.HAZMAT && combi(p)) d *= 0.4; else if (combi(p)) d *= 0.7;
                     s.j = borne(s.j + d * 0.030 - 1.0 / 1600);
                     s.debit = d * 1000;
@@ -386,7 +390,7 @@ public final class Lois {
                 s.saisi = on ? 1 : 0;
                 jauge(p, s, "Sonar", 1 - Math.max(0, s.sonar - t) / 80.0, t < s.sonar ? "Il se recharge" : "Accroupissez-vous d'un coup", t < s.sonar ? CALME : BON, 0);
             }
-            default -> {}
+            default -> LoisNeuves.loi(p, l, m, s, t, pas, xs);
         }
     }
 
@@ -395,6 +399,8 @@ public final class Lois {
     /** Une source de lumière en main compte comme une lampe. */
     private static boolean eclaire(ServerPlayer p) { for (ItemStack st : new ItemStack[]{p.getMainHandItem(), p.getOffhandItem()}) if (st.getItem() instanceof net.minecraft.world.item.BlockItem b && b.getBlock().defaultBlockState().getLightEmission() > 7) return true; return false; }
     private static boolean leste(Player p) { return p.level().getBlockState(p.blockPosition().below()).getBlock() instanceof MondeBloc b && b.bloc().x.equals("lest"); }
+    /** On a fait mal à la planète : tous ceux qui sont autour en répondent. */
+    static void douleur(ServerLevel l, BlockPos b, double v) { if (!Mondes.loi(l).equals("chair")) return; for (ServerPlayer p : l.players()) if (p.blockPosition().distSqr(b) < 1600) { Etat s = etat(p); s.j = borne(s.j + v); if (s.j > 0.6) { s.j = 0.35; Bete.appeler(l, "anticorps", p, 3, 9, 1200); info(p, "Le sol envoie ses anticorps."); } } }
     /** Vrai si le joueur est accroché pendant l'arrachement (crampon à portée de main, câble SAFELINE, siège). */
     public static boolean tient(Level l, Player p) { return p.isPassenger() || Mondes.proche(l, p.blockPosition(), 2, "crampon") != null || !l.isClientSide && fr.wecraft.rebirth.safeline.Safeline.isTethered(p); }
     /** Un mur juste au vent arrête la rafale. */
@@ -448,7 +454,7 @@ public final class Lois {
     private static void planter(ServerLevel l, ServerPlayer p, String x) {
         var r = l.random; int px = p.getBlockX() + r.nextInt(33) - 16, pz = p.getBlockZ() + r.nextInt(33) - 16; if (!l.hasChunk(px >> 4, pz >> 4)) return;
         BlockPos q = new BlockPos(px, l.getHeight(Heightmap.Types.WORLD_SURFACE, px, pz), pz);
-        if (l.getBlockState(q).isAir() && l.getBlockState(q.below()).getBlock() instanceof MondeBloc) { l.setBlock(q, Mondes.etat("eclat_plante"), 3); son(l, q, SoundEvents.AMETHYST_CLUSTER_PLACE, 0.8f, 1.6f); }
+        if (l.getBlockState(q).isAir() && l.getBlockState(q.below()).getBlock() instanceof Mondes.Vivant) { l.setBlock(q, Mondes.etat("eclat_plante"), 3); son(l, q, SoundEvents.AMETHYST_CLUSTER_PLACE, 0.8f, 1.6f); }
     }
 
     /* ---------------- gueule végétale */
@@ -490,6 +496,7 @@ public final class Lois {
         if (loi.equals("hydrogene")) { BlockPos b = BlockPos.containing(p.getEyePosition().add(p.getLookAngle().scale(2.5))); plusTard(l, 2, () -> embraser(l, b, 3f)); }
         else if (loi.equals("geants")) Bete.alarme(l, p.position(), 48, p, 260, "troupeau");
         else if (loi.equals("vapeur")) Bete.alarme(l, p.position(), 48, p, 260, "ecouteur");
+        else LoisNeuves.bruit(p, loi.equals("nef") ? 1 : 0.3);
     }
 
     /* ---------------- électricité */
@@ -540,9 +547,12 @@ public final class Lois {
             if (s.j > 0.6) { s.j = 0.35; Bete.appeler(l, "anticorps", p, 3, 9, 1200); info(p, "Le sol envoie ses anticorps."); }
         } else if (x.equals("cire") && loi.equals("ruche")) { if (s.saisi == 0) { s.saisi = l.getGameTime() + 200; son(l, e.getPos(), SoundEvents.BEEHIVE_DRIP, 1.4f, 0.5f); info(p, "L'alarme est donnée : dix secondes."); } }
         else if (loi.equals("hydrogene") && x.equals("poche") && p.isOnFire()) embraser(l, e.getPos(), 3f);
+        else if (loi.equals("nef")) LoisNeuves.bruit(p, e.getState().getSoundType(l, e.getPos(), p) == net.minecraft.world.level.block.SoundType.SNOW ? 0.04 : 0.16);
     }
     public static void calmer(ServerPlayer p, BlockPos b) { etat(p).j = 0; ServerLevel l = p.serverLevel(); l.sendParticles(ParticleTypes.HEART, b.getX() + 0.5, b.getY() + 1.2, b.getZ() + 0.5, 6, 0.4, 0.3, 0.4, 0); son(l, b, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 1f, 0.6f); for (Bete q : l.getEntitiesOfClass(Bete.class, new AABB(b).inflate(24), q -> q.espece().id.equals("anticorps"))) q.discard(); info(p, "Le sol s'apaise."); }
     public static void pheromone(ServerPlayer p) { Etat s = etat(p); s.famille = p.level().getGameTime() + 1200; Bete.pardon(p); info(p, "Vous sentez la ruche : une minute de paix."); }
+    /** Le faux-bourdon parle pour vous : l'essaim attend dix secondes de plus, une fois par alarme. */
+    static void repit(ServerPlayer p) { Etat s = etat(p); if (s.saisi > 0 && s.repos != s.saisi) { s.saisi += 200; s.repos = s.saisi; } }
     public static boolean famille(Player p) { Etat s = ETATS.get(p.getUUID()); return s != null && Mondes.loi(p.level()).equals("ruche") && p.level().getGameTime() < s.famille; }
     private static void essaim(ServerPlayer p, ServerLevel l) { Bete.appeler(l, "ouvriere", p, 4, 12, 700); son(l, p.blockPosition(), SoundEvents.BEE_LOOP_AGGRESSIVE, 1.5f, 0.8f); }
 
@@ -580,38 +590,44 @@ public final class Lois {
         return base;
     }
 
-    /** Où poser quelqu'un qui arrive : sur une île plutôt que dans le gouffre, sur la roche plutôt que dans l'eau. */
+    /**
+     * Où poser quelqu'un qui arrive : un endroit dégagé, au sec, sur une île plutôt que dans le gouffre, sous une bulle quand il n'y a
+     * d'air que là. On juge le relief d'après le générateur, sans faire naître de terrain ; seuls les meilleurs endroits sont chargés.
+     */
     public static Vec3 arrivee(ServerLevel l, Vec3 pos) {
         Mondes.Monde m = Mondes.de(l); if (m == null) return pos;
-        int min = m.loi.equals("enclume") ? 162 : m.loi.equals("pluie_verre") || m.loi.equals("arrachement") ? 92 : 0; Vec3 repli = null, mieux = null; int note = -1;
-        for (int i = 0; i < 48; i++) {
-            double a = i * 2.4, r = i == 0 ? 0 : 14 * Math.sqrt(i); int x = Mth.floor(pos.x + Math.cos(a) * r), z = Mth.floor(pos.z + Math.sin(a) * r);
-            l.getChunk(x >> 4, z >> 4); int y = l.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); BlockPos q = new BlockPos(x, y - 1, z); BlockState b = l.getBlockState(q);
-            while (y > 2 && b.getBlock() instanceof MondePlante) { q = q.below(); y--; b = l.getBlockState(q); }
-            String c = Mondes.x(b); boolean sec = b.getFluidState().isEmpty();
-            if (repli == null || sec && y > repli.y) repli = new Vec3(x + 0.5, y + 0.1, z + 0.5);
-            if (y >= min && sec && !c.equals("fluide") && !c.equals("gueule") && !c.equals("vesse") && !c.equals("tapis") && !c.equals("croute") && !c.equals("geyser") && !b.isAir()) {
-                // on préfère un endroit dégagé : ni au fond d'une crevasse, ni au pied d'une paroi
-                int n = 0; for (int k = 0; k < 16; k++) { double u = k * Math.PI / 4 + (k > 7 ? 0.4 : 0), R = k > 7 ? 13 : 5; int X = Mth.floor(x + Math.cos(u) * R), Z = Mth.floor(z + Math.sin(u) * R); l.getChunk(X >> 4, Z >> 4); int h = l.getHeight(Heightmap.Types.WORLD_SURFACE, X, Z); if (h <= y + (k > 7 ? 5 : 2)) n++; if (Math.abs(h - y) <= 3) n++; }
-                if (n > note) { note = n; mieux = new Vec3(x + 0.5, y + 0.1, z + 0.5); }
-                if (n >= 24) break;
-            }
-            if (mieux != null && (i > 8 && note >= 17 || i > 20)) break;      // chaque essai peut faire naître du terrain : on ne cherche pas la perfection
+        var q = fr.wecraft.rebirth.monde.terrain.Planete.de(m.id); boolean haut = m.loi.equals("enclume"); record Lieu(int x, int y, int z, int n) {}
+        List<Lieu> t = new ArrayList<>();
+        for (int i = 0; i < (haut ? 700 : 90) && (i < 90 || t.size() < 30); i++) {
+            double a = i * 2.4, r = 9 * Math.sqrt(i); int x = Mth.floor(pos.x + Math.cos(a) * r), z = Mth.floor(pos.z + Math.sin(a) * r), y = q.sol(x, z, haut), n = -i / 9; if (y < 8 || y <= q.g.mer + 1 || haut && y < 158) continue;
+            for (int k = 0; k < 16; k++) { double u = k * Math.PI / 4 + (k > 7 ? 0.4 : 0), R = k > 7 ? 13 : 5; int h = q.sol(Mth.floor(x + Math.cos(u) * R), Mth.floor(z + Math.sin(u) * R), haut); if (h <= y + (k > 7 ? 5 : 2)) n++; if (Math.abs(h - y) <= 3) n++; }
+            if (q.g.dansBulle(x + 0.5, y + 1, z + 0.5)) n += 60;
+            t.add(new Lieu(x, y, z, n));
         }
-        return mieux != null ? mieux : repli == null ? pos : repli;
+        t.sort(java.util.Comparator.comparingInt(k -> -k.n()));
+        for (int i = 0; i < Math.min(14, t.size()); i++) {
+            Lieu k = t.get(i); l.getChunk(k.x() >> 4, k.z() >> 4); BlockPos p = new BlockPos(k.x(), k.y(), k.z()); BlockState b = l.getBlockState(p.below()); String c = Mondes.x(b);
+            boolean bon = b.isFaceSturdy(l, p.below(), net.minecraft.core.Direction.UP) && !List.of("fluide", "gueule", "vesse", "tapis", "croute", "geyser", "fusion", "resine").contains(c); for (int j = 0; j < 3 && bon; j++) bon = l.getBlockState(p.above(j)).getCollisionShape(l, p.above(j)).isEmpty() && l.getFluidState(p.above(j)).isEmpty();
+            if (bon) return new Vec3(k.x() + 0.5, k.y() + 0.1, k.z() + 0.5);
+        }
+        int x = Mth.floor(pos.x), z = Mth.floor(pos.z); l.getChunk(x >> 4, z >> 4); return new Vec3(x + 0.5, Math.max(8, l.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z)) + 0.1, z + 0.5);
     }
 
     /** Vérifications sans joueur : horloges, blocs, étiquettes de comportement. */
     public static String selfTest(ServerLevel l) {
-        if (Mondes.MONDES.size() != 30) return "mondes : " + Mondes.MONDES.size();
+        if (Mondes.MONDES.size() != 40) return "mondes : " + Mondes.MONDES.size();
         for (Mondes.Monde m : Mondes.MONDES.values()) {
             for (Mondes.Bloc b : m.blocs) if (Mondes.bloc(b.id) == Blocks.AIR) return "bloc absent : " + b.id;
             var d = l.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, RebirthMod.id(m.id))); if (d == null) return "dimension absente : " + m.id;
+            var pl = fr.wecraft.rebirth.monde.terrain.Planete.de(m.id); pl.etats(); if (!fr.wecraft.rebirth.monde.terrain.Planete.INCONNUS.isEmpty()) return m.id + " : blocs inconnus " + fr.wecraft.rebirth.monde.terrain.Planete.INCONNUS;
+            if (pl.g.biomes.size() != m.biomes.size() || d.getChunkSource().getGenerator().getBiomeSource().possibleBiomes().size() != m.biomes.size()) return "biomes : " + m.id;
             if (fr.wecraft.rebirth.nav.NavCatalog.loadDefault().planetForDimension("rebirth:" + m.id) == null) return "fiche absente : " + m.id;
         }
         for (Mondes.Espece e : Mondes.ESPECES.values()) if (!Mondes.MONDES.containsKey(e.monde)) return "espèce sans monde : " + e.id;
         Mondes.Cycle c = Mondes.cycle("vents"); if (c.avant(0) != 500 || !c.annonce(430) || !c.actif(520) || c.actif(499)) return "horloge des vents";
         if (Math.abs(Mondes.maree(600) - 1.8) > 1e-6 || Math.abs(Mondes.maree(1800) - 0.2) > 1e-6) return "marées";
+        String a = Compagnon.selfTest(); if (a != null) return a;
+        for (Mondes.Monde m : Mondes.MONDES.values()) if (m.vie != Mondes.ESPECES.values().stream().anyMatch(e -> e.monde.equals(m.id) && !java.util.Set.of("bal_masque", "gardien_de_stele", "papillon_d_hier").contains(e.id))) return "vie : " + m.id;
         return null;
     }
 }

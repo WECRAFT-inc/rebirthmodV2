@@ -79,7 +79,7 @@ public class AtlasCore extends GiantCoreBlockEntity {
 
     @Override
     protected void serverTick(ServerLevel l) {
-        running = !Atlas.down(); intensity = running ? 1 : 0;
+        running = !Atlas.down(); intensity = !running ? 0 : fr.wecraft.rebirth.power.PowerGrid.get(l.getServer()).isOn(l, worldPosition) ? 1 : 0.35f;   // interrupteur levé : batteries de secours
         if (ticks % 5 == 0) hands.values().removeIf(h -> { if (l.getServer().getTickCount() - h[2] <= 9) return false; if (h[0] >= 0) Atlas.get(l.getServer()).release(h[0]); return true; });
     }
 

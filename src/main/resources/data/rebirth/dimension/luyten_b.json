@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_luyten_b",
+    "type": "rebirth:genese",
+    "monde": "luyten_b",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_luyten_b"
+      "type": "rebirth:genese",
+      "monde": "luyten_b",
+      "biomes": [
+        "rebirth:planet_luyten_b_marais",
+        "rebirth:planet_luyten_b_mangrove",
+        "rebirth:planet_luyten_b_collines_d_uranite"
+      ]
     }
   }
 }

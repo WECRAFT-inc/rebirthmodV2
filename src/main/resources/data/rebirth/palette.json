@@ -1,0 +1,1474 @@
+{
+"blocs": [
+{
+"id": "roche_jais_1",
+"nom": "Roche de jais sombre",
+"g": "roche",
+"c": "#0f1118",
+"l": 0
+},
+{
+"id": "roche_jais_2",
+"nom": "Roche de jais profonde",
+"g": "roche",
+"c": "#1a1d28",
+"l": 0
+},
+{
+"id": "roche_jais_3",
+"nom": "Roche de jais",
+"g": "roche",
+"c": "#272b39",
+"l": 0
+},
+{
+"id": "roche_jais_4",
+"nom": "Roche de jais claire",
+"g": "roche",
+"c": "#383d4e",
+"l": 0
+},
+{
+"id": "roche_jais_5",
+"nom": "Roche de jais pâle",
+"g": "roche",
+"c": "#4d5367",
+"l": 0
+},
+{
+"id": "velours_jais_1",
+"nom": "Velours de jais sombre",
+"g": "velours",
+"c": "#171a24",
+"l": 0
+},
+{
+"id": "velours_jais_2",
+"nom": "Velours de jais",
+"g": "velours",
+"c": "#252836",
+"l": 0
+},
+{
+"id": "velours_jais_3",
+"nom": "Velours de jais clair",
+"g": "velours",
+"c": "#35394a",
+"l": 0
+},
+{
+"id": "verre_jais",
+"nom": "Verre de jais",
+"g": "verre",
+"c": "#383d4e",
+"l": 0
+},
+{
+"id": "lueur_jais",
+"nom": "Lueur de jais",
+"g": "lueur",
+"c": "#8fa3c8",
+"l": 13
+},
+{
+"id": "liane_jais",
+"nom": "Liane de jais",
+"g": "liane",
+"c": "#383d4e",
+"l": 0
+},
+{
+"id": "lampion_jais",
+"nom": "Lampion de jais",
+"g": "lampion",
+"c": "#8fa3c8",
+"l": 12
+},
+{
+"id": "herbe_jais",
+"nom": "Herbe de jais",
+"g": "herbe",
+"c": "#383d4e",
+"l": 0
+},
+{
+"id": "cristal_jais",
+"nom": "Cristal de jais",
+"g": "cristal",
+"c": "#8fa3c8",
+"l": 6
+},
+{
+"id": "roche_cendre_1",
+"nom": "Roche cendrée sombre",
+"g": "roche",
+"c": "#2f2c2b",
+"l": 0
+},
+{
+"id": "roche_cendre_2",
+"nom": "Roche cendrée profonde",
+"g": "roche",
+"c": "#4c4845",
+"l": 0
+},
+{
+"id": "roche_cendre_3",
+"nom": "Roche cendrée",
+"g": "roche",
+"c": "#6e6863",
+"l": 0
+},
+{
+"id": "roche_cendre_4",
+"nom": "Roche cendrée claire",
+"g": "roche",
+"c": "#958e86",
+"l": 0
+},
+{
+"id": "roche_cendre_5",
+"nom": "Roche cendrée pâle",
+"g": "roche",
+"c": "#c2bab0",
+"l": 0
+},
+{
+"id": "velours_cendre_1",
+"nom": "Velours cendré sombre",
+"g": "velours",
+"c": "#44403e",
+"l": 0
+},
+{
+"id": "velours_cendre_2",
+"nom": "Velours cendré",
+"g": "velours",
+"c": "#68625e",
+"l": 0
+},
+{
+"id": "velours_cendre_3",
+"nom": "Velours cendré clair",
+"g": "velours",
+"c": "#8d867f",
+"l": 0
+},
+{
+"id": "verre_cendre",
+"nom": "Verre cendré",
+"g": "verre",
+"c": "#958e86",
+"l": 0
+},
+{
+"id": "lueur_cendre",
+"nom": "Lueur cendrée",
+"g": "lueur",
+"c": "#e8ddcf",
+"l": 13
+},
+{
+"id": "liane_cendre",
+"nom": "Liane cendrée",
+"g": "liane",
+"c": "#6e6863",
+"l": 0
+},
+{
+"id": "lampion_cendre",
+"nom": "Lampion cendré",
+"g": "lampion",
+"c": "#e8ddcf",
+"l": 12
+},
+{
+"id": "herbe_cendre",
+"nom": "Herbe cendrée",
+"g": "herbe",
+"c": "#958e86",
+"l": 0
+},
+{
+"id": "cristal_cendre",
+"nom": "Cristal cendré",
+"g": "cristal",
+"c": "#e8ddcf",
+"l": 6
+},
+{
+"id": "roche_ivoire_1",
+"nom": "Roche d'ivoire sombre",
+"g": "roche",
+"c": "#7d6c55",
+"l": 0
+},
+{
+"id": "roche_ivoire_2",
+"nom": "Roche d'ivoire profonde",
+"g": "roche",
+"c": "#a8946f",
+"l": 0
+},
+{
+"id": "roche_ivoire_3",
+"nom": "Roche d'ivoire",
+"g": "roche",
+"c": "#cdb88f",
+"l": 0
+},
+{
+"id": "roche_ivoire_4",
+"nom": "Roche d'ivoire claire",
+"g": "roche",
+"c": "#e6d5b0",
+"l": 0
+},
+{
+"id": "roche_ivoire_5",
+"nom": "Roche d'ivoire pâle",
+"g": "roche",
+"c": "#f7ecd2",
+"l": 0
+},
+{
+"id": "velours_ivoire_1",
+"nom": "Velours d'ivoire sombre",
+"g": "velours",
+"c": "#978563",
+"l": 0
+},
+{
+"id": "velours_ivoire_2",
+"nom": "Velours d'ivoire",
+"g": "velours",
+"c": "#c2ae87",
+"l": 0
+},
+{
+"id": "velours_ivoire_3",
+"nom": "Velours d'ivoire clair",
+"g": "velours",
+"c": "#dacaa7",
+"l": 0
+},
+{
+"id": "verre_ivoire",
+"nom": "Verre d'ivoire",
+"g": "verre",
+"c": "#e6d5b0",
+"l": 0
+},
+{
+"id": "lueur_ivoire",
+"nom": "Lueur d'ivoire",
+"g": "lueur",
+"c": "#e6d5b0",
+"l": 13
+},
+{
+"id": "liane_ivoire",
+"nom": "Liane d'ivoire",
+"g": "liane",
+"c": "#cdb88f",
+"l": 0
+},
+{
+"id": "lampion_ivoire",
+"nom": "Lampion d'ivoire",
+"g": "lampion",
+"c": "#e6d5b0",
+"l": 12
+},
+{
+"id": "herbe_ivoire",
+"nom": "Herbe d'ivoire",
+"g": "herbe",
+"c": "#e6d5b0",
+"l": 0
+},
+{
+"id": "cristal_ivoire",
+"nom": "Cristal d'ivoire",
+"g": "cristal",
+"c": "#f7ecd2",
+"l": 6
+},
+{
+"id": "roche_rouille_1",
+"nom": "Roche rouille sombre",
+"g": "roche",
+"c": "#33140f",
+"l": 0
+},
+{
+"id": "roche_rouille_2",
+"nom": "Roche rouille profonde",
+"g": "roche",
+"c": "#56211a",
+"l": 0
+},
+{
+"id": "roche_rouille_3",
+"nom": "Roche rouille",
+"g": "roche",
+"c": "#803426",
+"l": 0
+},
+{
+"id": "roche_rouille_4",
+"nom": "Roche rouille claire",
+"g": "roche",
+"c": "#a94c33",
+"l": 0
+},
+{
+"id": "roche_rouille_5",
+"nom": "Roche rouille pâle",
+"g": "roche",
+"c": "#ce6e4a",
+"l": 0
+},
+{
+"id": "velours_rouille_1",
+"nom": "Velours rouille sombre",
+"g": "velours",
+"c": "#4d1d17",
+"l": 0
+},
+{
+"id": "velours_rouille_2",
+"nom": "Velours rouille",
+"g": "velours",
+"c": "#793124",
+"l": 0
+},
+{
+"id": "velours_rouille_3",
+"nom": "Velours rouille clair",
+"g": "velours",
+"c": "#a04830",
+"l": 0
+},
+{
+"id": "verre_rouille",
+"nom": "Verre rouille",
+"g": "verre",
+"c": "#a94c33",
+"l": 0
+},
+{
+"id": "lueur_rouille",
+"nom": "Lueur rouille",
+"g": "lueur",
+"c": "#a94c33",
+"l": 13
+},
+{
+"id": "liane_rouille",
+"nom": "Liane rouille",
+"g": "liane",
+"c": "#803426",
+"l": 0
+},
+{
+"id": "lampion_rouille",
+"nom": "Lampion rouille",
+"g": "lampion",
+"c": "#a94c33",
+"l": 12
+},
+{
+"id": "herbe_rouille",
+"nom": "Herbe rouille",
+"g": "herbe",
+"c": "#a94c33",
+"l": 0
+},
+{
+"id": "cristal_rouille",
+"nom": "Cristal rouille",
+"g": "cristal",
+"c": "#ce6e4a",
+"l": 6
+},
+{
+"id": "roche_ocre_1",
+"nom": "Roche ocre sombre",
+"g": "roche",
+"c": "#5b3111",
+"l": 0
+},
+{
+"id": "roche_ocre_2",
+"nom": "Roche ocre profonde",
+"g": "roche",
+"c": "#86491a",
+"l": 0
+},
+{
+"id": "roche_ocre_3",
+"nom": "Roche ocre",
+"g": "roche",
+"c": "#b36625",
+"l": 0
+},
+{
+"id": "roche_ocre_4",
+"nom": "Roche ocre claire",
+"g": "roche",
+"c": "#d88737",
+"l": 0
+},
+{
+"id": "roche_ocre_5",
+"nom": "Roche ocre pâle",
+"g": "roche",
+"c": "#efae5c",
+"l": 0
+},
+{
+"id": "velours_ocre_1",
+"nom": "Velours ocre sombre",
+"g": "velours",
+"c": "#784117",
+"l": 0
+},
+{
+"id": "velours_ocre_2",
+"nom": "Velours ocre",
+"g": "velours",
+"c": "#aa6023",
+"l": 0
+},
+{
+"id": "velours_ocre_3",
+"nom": "Velours ocre clair",
+"g": "velours",
+"c": "#cd8034",
+"l": 0
+},
+{
+"id": "verre_ocre",
+"nom": "Verre ocre",
+"g": "verre",
+"c": "#d88737",
+"l": 0
+},
+{
+"id": "lueur_ocre",
+"nom": "Lueur ocre",
+"g": "lueur",
+"c": "#d88737",
+"l": 13
+},
+{
+"id": "liane_ocre",
+"nom": "Liane ocre",
+"g": "liane",
+"c": "#b36625",
+"l": 0
+},
+{
+"id": "lampion_ocre",
+"nom": "Lampion ocre",
+"g": "lampion",
+"c": "#d88737",
+"l": 12
+},
+{
+"id": "herbe_ocre",
+"nom": "Herbe ocre",
+"g": "herbe",
+"c": "#d88737",
+"l": 0
+},
+{
+"id": "cristal_ocre",
+"nom": "Cristal ocre",
+"g": "cristal",
+"c": "#efae5c",
+"l": 6
+},
+{
+"id": "roche_soufre_1",
+"nom": "Roche soufre sombre",
+"g": "roche",
+"c": "#5c4a10",
+"l": 0
+},
+{
+"id": "roche_soufre_2",
+"nom": "Roche soufre profonde",
+"g": "roche",
+"c": "#8c731a",
+"l": 0
+},
+{
+"id": "roche_soufre_3",
+"nom": "Roche soufre",
+"g": "roche",
+"c": "#bd9d27",
+"l": 0
+},
+{
+"id": "roche_soufre_4",
+"nom": "Roche soufre claire",
+"g": "roche",
+"c": "#e0c33c",
+"l": 0
+},
+{
+"id": "roche_soufre_5",
+"nom": "Roche soufre pâle",
+"g": "roche",
+"c": "#f5e172",
+"l": 0
+},
+{
+"id": "velours_soufre_1",
+"nom": "Velours soufre sombre",
+"g": "velours",
+"c": "#7e6717",
+"l": 0
+},
+{
+"id": "velours_soufre_2",
+"nom": "Velours soufre",
+"g": "velours",
+"c": "#b39525",
+"l": 0
+},
+{
+"id": "velours_soufre_3",
+"nom": "Velours soufre clair",
+"g": "velours",
+"c": "#d4b939",
+"l": 0
+},
+{
+"id": "verre_soufre",
+"nom": "Verre soufre",
+"g": "verre",
+"c": "#e0c33c",
+"l": 0
+},
+{
+"id": "lueur_soufre",
+"nom": "Lueur soufre",
+"g": "lueur",
+"c": "#e0c33c",
+"l": 13
+},
+{
+"id": "liane_soufre",
+"nom": "Liane soufre",
+"g": "liane",
+"c": "#bd9d27",
+"l": 0
+},
+{
+"id": "lampion_soufre",
+"nom": "Lampion soufre",
+"g": "lampion",
+"c": "#e0c33c",
+"l": 12
+},
+{
+"id": "herbe_soufre",
+"nom": "Herbe soufre",
+"g": "herbe",
+"c": "#e0c33c",
+"l": 0
+},
+{
+"id": "cristal_soufre",
+"nom": "Cristal soufre",
+"g": "cristal",
+"c": "#f5e172",
+"l": 6
+},
+{
+"id": "roche_olivine_1",
+"nom": "Roche olivine sombre",
+"g": "roche",
+"c": "#262f14",
+"l": 0
+},
+{
+"id": "roche_olivine_2",
+"nom": "Roche olivine profonde",
+"g": "roche",
+"c": "#3f4d1f",
+"l": 0
+},
+{
+"id": "roche_olivine_3",
+"nom": "Roche olivine",
+"g": "roche",
+"c": "#5f712c",
+"l": 0
+},
+{
+"id": "roche_olivine_4",
+"nom": "Roche olivine claire",
+"g": "roche",
+"c": "#87993d",
+"l": 0
+},
+{
+"id": "roche_olivine_5",
+"nom": "Roche olivine pâle",
+"g": "roche",
+"c": "#b3c15c",
+"l": 0
+},
+{
+"id": "velours_olivine_1",
+"nom": "Velours olivine sombre",
+"g": "velours",
+"c": "#38451b",
+"l": 0
+},
+{
+"id": "velours_olivine_2",
+"nom": "Velours olivine",
+"g": "velours",
+"c": "#5a6b29",
+"l": 0
+},
+{
+"id": "velours_olivine_3",
+"nom": "Velours olivine clair",
+"g": "velours",
+"c": "#809139",
+"l": 0
+},
+{
+"id": "verre_olivine",
+"nom": "Verre olivine",
+"g": "verre",
+"c": "#87993d",
+"l": 0
+},
+{
+"id": "lueur_olivine",
+"nom": "Lueur olivine",
+"g": "lueur",
+"c": "#87993d",
+"l": 13
+},
+{
+"id": "liane_olivine",
+"nom": "Liane olivine",
+"g": "liane",
+"c": "#5f712c",
+"l": 0
+},
+{
+"id": "lampion_olivine",
+"nom": "Lampion olivine",
+"g": "lampion",
+"c": "#87993d",
+"l": 12
+},
+{
+"id": "herbe_olivine",
+"nom": "Herbe olivine",
+"g": "herbe",
+"c": "#87993d",
+"l": 0
+},
+{
+"id": "cristal_olivine",
+"nom": "Cristal olivine",
+"g": "cristal",
+"c": "#b3c15c",
+"l": 6
+},
+{
+"id": "roche_malachite_1",
+"nom": "Roche malachite sombre",
+"g": "roche",
+"c": "#0c2a20",
+"l": 0
+},
+{
+"id": "roche_malachite_2",
+"nom": "Roche malachite profonde",
+"g": "roche",
+"c": "#16463a",
+"l": 0
+},
+{
+"id": "roche_malachite_3",
+"nom": "Roche malachite",
+"g": "roche",
+"c": "#226a50",
+"l": 0
+},
+{
+"id": "roche_malachite_4",
+"nom": "Roche malachite claire",
+"g": "roche",
+"c": "#38936a",
+"l": 0
+},
+{
+"id": "roche_malachite_5",
+"nom": "Roche malachite pâle",
+"g": "roche",
+"c": "#6cc08f",
+"l": 0
+},
+{
+"id": "velours_malachite_1",
+"nom": "Velours malachite sombre",
+"g": "velours",
+"c": "#133f34",
+"l": 0
+},
+{
+"id": "velours_malachite_2",
+"nom": "Velours malachite",
+"g": "velours",
+"c": "#20644c",
+"l": 0
+},
+{
+"id": "velours_malachite_3",
+"nom": "Velours malachite clair",
+"g": "velours",
+"c": "#358b64",
+"l": 0
+},
+{
+"id": "verre_malachite",
+"nom": "Verre malachite",
+"g": "verre",
+"c": "#38936a",
+"l": 0
+},
+{
+"id": "lueur_malachite",
+"nom": "Lueur malachite",
+"g": "lueur",
+"c": "#38936a",
+"l": 13
+},
+{
+"id": "liane_malachite",
+"nom": "Liane malachite",
+"g": "liane",
+"c": "#226a50",
+"l": 0
+},
+{
+"id": "lampion_malachite",
+"nom": "Lampion malachite",
+"g": "lampion",
+"c": "#38936a",
+"l": 12
+},
+{
+"id": "herbe_malachite",
+"nom": "Herbe malachite",
+"g": "herbe",
+"c": "#38936a",
+"l": 0
+},
+{
+"id": "cristal_malachite",
+"nom": "Cristal malachite",
+"g": "cristal",
+"c": "#6cc08f",
+"l": 6
+},
+{
+"id": "roche_turquoise_1",
+"nom": "Roche turquoise sombre",
+"g": "roche",
+"c": "#08282f",
+"l": 0
+},
+{
+"id": "roche_turquoise_2",
+"nom": "Roche turquoise profonde",
+"g": "roche",
+"c": "#0f4650",
+"l": 0
+},
+{
+"id": "roche_turquoise_3",
+"nom": "Roche turquoise",
+"g": "roche",
+"c": "#176b74",
+"l": 0
+},
+{
+"id": "roche_turquoise_4",
+"nom": "Roche turquoise claire",
+"g": "roche",
+"c": "#2b9a9c",
+"l": 0
+},
+{
+"id": "roche_turquoise_5",
+"nom": "Roche turquoise pâle",
+"g": "roche",
+"c": "#6bcfc6",
+"l": 0
+},
+{
+"id": "velours_turquoise_1",
+"nom": "Velours turquoise sombre",
+"g": "velours",
+"c": "#0d3f48",
+"l": 0
+},
+{
+"id": "velours_turquoise_2",
+"nom": "Velours turquoise",
+"g": "velours",
+"c": "#15656e",
+"l": 0
+},
+{
+"id": "velours_turquoise_3",
+"nom": "Velours turquoise clair",
+"g": "velours",
+"c": "#289294",
+"l": 0
+},
+{
+"id": "verre_turquoise",
+"nom": "Verre turquoise",
+"g": "verre",
+"c": "#2b9a9c",
+"l": 0
+},
+{
+"id": "lueur_turquoise",
+"nom": "Lueur turquoise",
+"g": "lueur",
+"c": "#2b9a9c",
+"l": 13
+},
+{
+"id": "liane_turquoise",
+"nom": "Liane turquoise",
+"g": "liane",
+"c": "#176b74",
+"l": 0
+},
+{
+"id": "lampion_turquoise",
+"nom": "Lampion turquoise",
+"g": "lampion",
+"c": "#2b9a9c",
+"l": 12
+},
+{
+"id": "herbe_turquoise",
+"nom": "Herbe turquoise",
+"g": "herbe",
+"c": "#2b9a9c",
+"l": 0
+},
+{
+"id": "cristal_turquoise",
+"nom": "Cristal turquoise",
+"g": "cristal",
+"c": "#6bcfc6",
+"l": 6
+},
+{
+"id": "roche_celeste_1",
+"nom": "Roche céleste sombre",
+"g": "roche",
+"c": "#17304c",
+"l": 0
+},
+{
+"id": "roche_celeste_2",
+"nom": "Roche céleste profonde",
+"g": "roche",
+"c": "#274f79",
+"l": 0
+},
+{
+"id": "roche_celeste_3",
+"nom": "Roche céleste",
+"g": "roche",
+"c": "#3d76aa",
+"l": 0
+},
+{
+"id": "roche_celeste_4",
+"nom": "Roche céleste claire",
+"g": "roche",
+"c": "#64a3d3",
+"l": 0
+},
+{
+"id": "roche_celeste_5",
+"nom": "Roche céleste pâle",
+"g": "roche",
+"c": "#a6d5f2",
+"l": 0
+},
+{
+"id": "velours_celeste_1",
+"nom": "Velours céleste sombre",
+"g": "velours",
+"c": "#23476c",
+"l": 0
+},
+{
+"id": "velours_celeste_2",
+"nom": "Velours céleste",
+"g": "velours",
+"c": "#3970a1",
+"l": 0
+},
+{
+"id": "velours_celeste_3",
+"nom": "Velours céleste clair",
+"g": "velours",
+"c": "#5f9ac8",
+"l": 0
+},
+{
+"id": "verre_celeste",
+"nom": "Verre céleste",
+"g": "verre",
+"c": "#64a3d3",
+"l": 0
+},
+{
+"id": "lueur_celeste",
+"nom": "Lueur céleste",
+"g": "lueur",
+"c": "#64a3d3",
+"l": 13
+},
+{
+"id": "liane_celeste",
+"nom": "Liane céleste",
+"g": "liane",
+"c": "#3d76aa",
+"l": 0
+},
+{
+"id": "lampion_celeste",
+"nom": "Lampion céleste",
+"g": "lampion",
+"c": "#64a3d3",
+"l": 12
+},
+{
+"id": "herbe_celeste",
+"nom": "Herbe céleste",
+"g": "herbe",
+"c": "#64a3d3",
+"l": 0
+},
+{
+"id": "cristal_celeste",
+"nom": "Cristal céleste",
+"g": "cristal",
+"c": "#a6d5f2",
+"l": 6
+},
+{
+"id": "roche_lapis_1",
+"nom": "Roche lapis sombre",
+"g": "roche",
+"c": "#0d1338",
+"l": 0
+},
+{
+"id": "roche_lapis_2",
+"nom": "Roche lapis profonde",
+"g": "roche",
+"c": "#17215e",
+"l": 0
+},
+{
+"id": "roche_lapis_3",
+"nom": "Roche lapis",
+"g": "roche",
+"c": "#26358c",
+"l": 0
+},
+{
+"id": "roche_lapis_4",
+"nom": "Roche lapis claire",
+"g": "roche",
+"c": "#3f55be",
+"l": 0
+},
+{
+"id": "roche_lapis_5",
+"nom": "Roche lapis pâle",
+"g": "roche",
+"c": "#7088e6",
+"l": 0
+},
+{
+"id": "velours_lapis_1",
+"nom": "Velours lapis sombre",
+"g": "velours",
+"c": "#141d54",
+"l": 0
+},
+{
+"id": "velours_lapis_2",
+"nom": "Velours lapis",
+"g": "velours",
+"c": "#243285",
+"l": 0
+},
+{
+"id": "velours_lapis_3",
+"nom": "Velours lapis clair",
+"g": "velours",
+"c": "#3b50b4",
+"l": 0
+},
+{
+"id": "verre_lapis",
+"nom": "Verre lapis",
+"g": "verre",
+"c": "#3f55be",
+"l": 0
+},
+{
+"id": "lueur_lapis",
+"nom": "Lueur lapis",
+"g": "lueur",
+"c": "#3f55be",
+"l": 13
+},
+{
+"id": "liane_lapis",
+"nom": "Liane lapis",
+"g": "liane",
+"c": "#26358c",
+"l": 0
+},
+{
+"id": "lampion_lapis",
+"nom": "Lampion lapis",
+"g": "lampion",
+"c": "#3f55be",
+"l": 12
+},
+{
+"id": "herbe_lapis",
+"nom": "Herbe lapis",
+"g": "herbe",
+"c": "#3f55be",
+"l": 0
+},
+{
+"id": "cristal_lapis",
+"nom": "Cristal lapis",
+"g": "cristal",
+"c": "#7088e6",
+"l": 6
+},
+{
+"id": "roche_amethyste_1",
+"nom": "Roche améthyste sombre",
+"g": "roche",
+"c": "#1c1238",
+"l": 0
+},
+{
+"id": "roche_amethyste_2",
+"nom": "Roche améthyste profonde",
+"g": "roche",
+"c": "#32205f",
+"l": 0
+},
+{
+"id": "roche_amethyste_3",
+"nom": "Roche améthyste",
+"g": "roche",
+"c": "#50348c",
+"l": 0
+},
+{
+"id": "roche_amethyste_4",
+"nom": "Roche améthyste claire",
+"g": "roche",
+"c": "#7752bb",
+"l": 0
+},
+{
+"id": "roche_amethyste_5",
+"nom": "Roche améthyste pâle",
+"g": "roche",
+"c": "#a98ae2",
+"l": 0
+},
+{
+"id": "velours_amethyste_1",
+"nom": "Velours améthyste sombre",
+"g": "velours",
+"c": "#2d1c55",
+"l": 0
+},
+{
+"id": "velours_amethyste_2",
+"nom": "Velours améthyste",
+"g": "velours",
+"c": "#4c3185",
+"l": 0
+},
+{
+"id": "velours_amethyste_3",
+"nom": "Velours améthyste clair",
+"g": "velours",
+"c": "#714db1",
+"l": 0
+},
+{
+"id": "verre_amethyste",
+"nom": "Verre améthyste",
+"g": "verre",
+"c": "#7752bb",
+"l": 0
+},
+{
+"id": "lueur_amethyste",
+"nom": "Lueur améthyste",
+"g": "lueur",
+"c": "#7752bb",
+"l": 13
+},
+{
+"id": "liane_amethyste",
+"nom": "Liane améthyste",
+"g": "liane",
+"c": "#50348c",
+"l": 0
+},
+{
+"id": "lampion_amethyste",
+"nom": "Lampion améthyste",
+"g": "lampion",
+"c": "#7752bb",
+"l": 12
+},
+{
+"id": "herbe_amethyste",
+"nom": "Herbe améthyste",
+"g": "herbe",
+"c": "#7752bb",
+"l": 0
+},
+{
+"id": "cristal_amethyste",
+"nom": "Cristal améthyste",
+"g": "cristal",
+"c": "#a98ae2",
+"l": 6
+},
+{
+"id": "roche_orchidee_1",
+"nom": "Roche orchidée sombre",
+"g": "roche",
+"c": "#330f35",
+"l": 0
+},
+{
+"id": "roche_orchidee_2",
+"nom": "Roche orchidée profonde",
+"g": "roche",
+"c": "#571b58",
+"l": 0
+},
+{
+"id": "roche_orchidee_3",
+"nom": "Roche orchidée",
+"g": "roche",
+"c": "#862f82",
+"l": 0
+},
+{
+"id": "roche_orchidee_4",
+"nom": "Roche orchidée claire",
+"g": "roche",
+"c": "#b64fae",
+"l": 0
+},
+{
+"id": "roche_orchidee_5",
+"nom": "Roche orchidée pâle",
+"g": "roche",
+"c": "#de8bd3",
+"l": 0
+},
+{
+"id": "velours_orchidee_1",
+"nom": "Velours orchidée sombre",
+"g": "velours",
+"c": "#4e184f",
+"l": 0
+},
+{
+"id": "velours_orchidee_2",
+"nom": "Velours orchidée",
+"g": "velours",
+"c": "#7f2c7b",
+"l": 0
+},
+{
+"id": "velours_orchidee_3",
+"nom": "Velours orchidée clair",
+"g": "velours",
+"c": "#ac4ba5",
+"l": 0
+},
+{
+"id": "verre_orchidee",
+"nom": "Verre orchidée",
+"g": "verre",
+"c": "#b64fae",
+"l": 0
+},
+{
+"id": "lueur_orchidee",
+"nom": "Lueur orchidée",
+"g": "lueur",
+"c": "#b64fae",
+"l": 13
+},
+{
+"id": "liane_orchidee",
+"nom": "Liane orchidée",
+"g": "liane",
+"c": "#862f82",
+"l": 0
+},
+{
+"id": "lampion_orchidee",
+"nom": "Lampion orchidée",
+"g": "lampion",
+"c": "#b64fae",
+"l": 12
+},
+{
+"id": "herbe_orchidee",
+"nom": "Herbe orchidée",
+"g": "herbe",
+"c": "#b64fae",
+"l": 0
+},
+{
+"id": "cristal_orchidee",
+"nom": "Cristal orchidée",
+"g": "cristal",
+"c": "#de8bd3",
+"l": 6
+},
+{
+"id": "roche_garance_1",
+"nom": "Roche garance sombre",
+"g": "roche",
+"c": "#340b14",
+"l": 0
+},
+{
+"id": "roche_garance_2",
+"nom": "Roche garance profonde",
+"g": "roche",
+"c": "#5b1220",
+"l": 0
+},
+{
+"id": "roche_garance_3",
+"nom": "Roche garance",
+"g": "roche",
+"c": "#8c2031",
+"l": 0
+},
+{
+"id": "roche_garance_4",
+"nom": "Roche garance claire",
+"g": "roche",
+"c": "#be3a48",
+"l": 0
+},
+{
+"id": "roche_garance_5",
+"nom": "Roche garance pâle",
+"g": "roche",
+"c": "#e4707a",
+"l": 0
+},
+{
+"id": "velours_garance_1",
+"nom": "Velours garance sombre",
+"g": "velours",
+"c": "#51101c",
+"l": 0
+},
+{
+"id": "velours_garance_2",
+"nom": "Velours garance",
+"g": "velours",
+"c": "#851e2e",
+"l": 0
+},
+{
+"id": "velours_garance_3",
+"nom": "Velours garance clair",
+"g": "velours",
+"c": "#b43744",
+"l": 0
+},
+{
+"id": "verre_garance",
+"nom": "Verre garance",
+"g": "verre",
+"c": "#be3a48",
+"l": 0
+},
+{
+"id": "lueur_garance",
+"nom": "Lueur garance",
+"g": "lueur",
+"c": "#be3a48",
+"l": 13
+},
+{
+"id": "liane_garance",
+"nom": "Liane garance",
+"g": "liane",
+"c": "#8c2031",
+"l": 0
+},
+{
+"id": "lampion_garance",
+"nom": "Lampion garance",
+"g": "lampion",
+"c": "#be3a48",
+"l": 12
+},
+{
+"id": "herbe_garance",
+"nom": "Herbe garance",
+"g": "herbe",
+"c": "#be3a48",
+"l": 0
+},
+{
+"id": "cristal_garance",
+"nom": "Cristal garance",
+"g": "cristal",
+"c": "#e4707a",
+"l": 6
+},
+{
+"id": "roche_rose_1",
+"nom": "Roche rosée sombre",
+"g": "roche",
+"c": "#5a3236",
+"l": 0
+},
+{
+"id": "roche_rose_2",
+"nom": "Roche rosée profonde",
+"g": "roche",
+"c": "#85504f",
+"l": 0
+},
+{
+"id": "roche_rose_3",
+"nom": "Roche rosée",
+"g": "roche",
+"c": "#b27670",
+"l": 0
+},
+{
+"id": "roche_rose_4",
+"nom": "Roche rosée claire",
+"g": "roche",
+"c": "#d7a096",
+"l": 0
+},
+{
+"id": "roche_rose_5",
+"nom": "Roche rosée pâle",
+"g": "roche",
+"c": "#f1cbc0",
+"l": 0
+},
+{
+"id": "velours_rose_1",
+"nom": "Velours rosé sombre",
+"g": "velours",
+"c": "#774847",
+"l": 0
+},
+{
+"id": "velours_rose_2",
+"nom": "Velours rosé",
+"g": "velours",
+"c": "#a9706a",
+"l": 0
+},
+{
+"id": "velours_rose_3",
+"nom": "Velours rosé clair",
+"g": "velours",
+"c": "#cc988e",
+"l": 0
+},
+{
+"id": "verre_rose",
+"nom": "Verre rosé",
+"g": "verre",
+"c": "#d7a096",
+"l": 0
+},
+{
+"id": "lueur_rose",
+"nom": "Lueur rosée",
+"g": "lueur",
+"c": "#d7a096",
+"l": 13
+},
+{
+"id": "liane_rose",
+"nom": "Liane rosée",
+"g": "liane",
+"c": "#b27670",
+"l": 0
+},
+{
+"id": "lampion_rose",
+"nom": "Lampion rosé",
+"g": "lampion",
+"c": "#d7a096",
+"l": 12
+},
+{
+"id": "herbe_rose",
+"nom": "Herbe rosée",
+"g": "herbe",
+"c": "#d7a096",
+"l": 0
+},
+{
+"id": "cristal_rose",
+"nom": "Cristal rosé",
+"g": "cristal",
+"c": "#f1cbc0",
+"l": 6
+}
+]
+}

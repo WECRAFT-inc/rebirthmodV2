@@ -29,6 +29,10 @@ public final class NavCatalog {
     public Jump jump = new Jump();
     public Ship ship = new Ship();
     public String start = "sol";
+    /** But du voyage : mis en valeur sur la carte. */
+    @Nullable public String goal;
+    /** Couloirs sans Rethium entre systèmes, par paires d'identifiants : un saut en suit un. Vide : seule la distance compte. */
+    public List<List<String>> routes = new ArrayList<>();
     public List<StarSystem> systems = new ArrayList<>();
 
     public static final class Jump {
@@ -50,7 +54,8 @@ public final class NavCatalog {
 
     public static final class StarSystem {
         public String id, name, star, color, description;
-        public double x, y;
+        /** Place sur la carte des sauts (al) ; real : distance vraie au Soleil. */
+        public double x, y, real;
         public List<Planet> planets = new ArrayList<>();
         public List<Field> fields = new ArrayList<>();
         /** Étoile(s) du système : pas de dimension, mortelles de près. */
@@ -81,6 +86,8 @@ public final class NavCatalog {
         @Nullable
         public Env env;
         public List<Info> info = new ArrayList<>();
+        /** Ce qu'on y gagne et ce qu'on y laisse (mondes où l'on peut se poser). */
+        @Nullable public Fiche fiche;
 
         public double x() { return pos[0]; }
         public double y() { return pos[1]; }
@@ -122,6 +129,8 @@ public final class NavCatalog {
         public Map<String, Double> atm = new LinkedHashMap<>();
     }
 
+    public static final class Fiche { public String titre = "", prix = "", abonde = "", manque = ""; public int note; public boolean vie; }
+
     public static final class Info {
         public String k, v;
         /** Visible sur la carte par l'équipage (sinon réservé aux admins). */
@@ -134,19 +143,6 @@ public final class NavCatalog {
         public double[] pos = {0, 0};
         public double radius = 200;
         public boolean show = true;
-    }
-
-    /** Reprend du catalogue d'origine les mondes qui ont désormais leur propre sol, sans toucher au reste (systèmes ajoutés, orbites, règles de saut). */
-    public int adoptWorlds(NavCatalog def) {
-        int n = 0;
-        for (StarSystem s : systems) for (Planet p : s.planets) {
-            Planet d = def.planet(p.id);
-            if (d == null || d.env == null || RETHIUM_DIMENSION.equals(d.dimension)) continue;
-            p.dimension = d.dimension; p.rethium = d.rethium; p.env = d.env; p.atmosphere = d.atmosphere; p.style = d.style; p.info = d.info;
-            n++;
-        }
-        version = def.version;
-        return n;
     }
 
     // ------------------------------------------------------------------ accès
@@ -310,6 +306,15 @@ public final class NavCatalog {
         return best;
     }
 
+    /** Vrai si un couloir sans Rethium relie ces deux systèmes. Un système ajouté à la main, sans aucun couloir, n'obéit qu'à la distance. */
+    public boolean linked(String a, String b) {
+        boolean ka = false, kb = false;
+        for (List<String> r : routes) if (r != null && r.size() == 2) { String u = r.get(0), v = r.get(1); if (u.equals(a) && v.equals(b) || u.equals(b) && v.equals(a)) return true; ka |= u.equals(a) || v.equals(a); kb |= u.equals(b) || v.equals(b); }
+        return !ka || !kb;
+    }
+    /** Systèmes au bout d'un couloir partant de celui-ci. */
+    public java.util.Set<String> neighbours(String a) { java.util.Set<String> n = new java.util.LinkedHashSet<>(); for (List<String> r : routes) if (r != null && r.size() == 2) { if (r.get(0).equals(a)) n.add(r.get(1)); else if (r.get(1).equals(a)) n.add(r.get(0)); } return n; }
+
     public static double distanceLy(StarSystem a, StarSystem b) {
         return Math.hypot(a.x - b.x, a.y - b.y);
     }
@@ -338,6 +343,7 @@ public final class NavCatalog {
         if (jump.baseSeconds == 30 && jump.secondsPerLy == 6) { jump.baseSeconds = 300; jump.secondsPerLy = 120; }
         if (jump.maxSeconds <= 0) jump.maxSeconds = 3600;
         if (ship == null) ship = new Ship();
+        if (routes == null) routes = new ArrayList<>();
         if (systems == null) systems = new ArrayList<>();
         for (StarSystem s : systems) {
             if (s.planets == null) s.planets = new ArrayList<>();
