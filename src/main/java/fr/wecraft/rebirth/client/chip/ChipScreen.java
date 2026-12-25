@@ -1192,7 +1192,7 @@ public class ChipScreen extends GlassScreen {
         var mesh = fr.wecraft.rebirth.client.giant.GiantMesh.get("bete_" + e.id); if (mesh == null) return;
         zooYaw += 0.35f; float t = (System.currentTimeMillis() % 1_000_000) / 50f; g.flush(); g.enableScissor(x + 1, y + 1, x + w - 1, y + h - 1);
         float[] q = mesh.extent(); float haut = q[1] - q[0], tour = q[2] * 2;   // cadrée sur ses vraies dimensions, quelle que soit sa pose pendant le tour
-        float k = Math.min(h * 0.92f / (haut * 0.97f + tour * 0.20f), w * 0.94f / tour); var ps = g.pose(); ps.pushPose(); ps.translate(x + w / 2f, y + h / 2f, 150); ps.scale(k, -k, k);
+        float k = Math.min(h * 0.92f / (haut * 0.97f + tour * 0.12f), w * 0.94f / tour); var ps = g.pose(); ps.pushPose(); ps.translate(x + w / 2f, y + h / 2f, 150); ps.scale(k, -k, k);
         ps.mulPose(com.mojang.math.Axis.XP.rotationDegrees(14)); ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(zooYaw)); ps.translate(0, -(q[0] + q[1]) / 2, 0); com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory(); com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
         fr.wecraft.rebirth.client.monde.BeteRenderer.draw(mesh, ps, g.bufferSource(), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, su ? 0xFFFFFF : 0x0E1A20, t, t * 0.22f, 0.7f, t * 0.16f, 0, 0, 0, e.corps.equals("raie") ? 0.55f : 1);
         g.flush(); com.mojang.blaze3d.platform.Lighting.setupFor3DItems(); ps.popPose(); g.disableScissor();
