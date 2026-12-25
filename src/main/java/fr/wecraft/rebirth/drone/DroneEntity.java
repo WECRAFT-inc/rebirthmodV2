@@ -203,7 +203,7 @@ public class DroneEntity extends Entity {
     }
 
     private void courierTick() {
-        if (tickCount > 20 * 60 * 8 || leg < route.size() - 1 && !((ServerLevel) level()).isPositionEntityTicking(net.minecraft.core.BlockPos.containing(route.get(leg + 1)))) { leaveRoute(); return; }
+        if (tickCount > 20 * 60 * 8 || leg < route.size() - 1 && ((ServerLevel) level()).isPositionEntityTicking(blockPosition()) && !((ServerLevel) level()).isPositionEntityTicking(net.minecraft.core.BlockPos.containing(route.get(leg + 1)))) { leaveRoute(); return; }
         closeBehind(false);
         if (wait > 0) {
             setDeltaMovement(Vec3.ZERO);

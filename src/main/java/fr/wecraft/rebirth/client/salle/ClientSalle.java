@@ -34,7 +34,7 @@ public final class ClientSalle {
         ItemStack st = p.getMainHandItem().getItem() instanceof ModuleItem ? p.getMainHandItem() : p.getOffhandItem();
         if (!(st.getItem() instanceof ModuleItem mi) || !(mc.hitResult instanceof BlockHitResult h) || h.getType() != HitResult.Type.BLOCK) return;
         Salle s = Salle.de(mi.salle); if (s == null) return;
-        Salle.Lieu g = ModuleItem.lieu(h.getBlockPos(), h.getDirection(), p); boolean n = ModuleItem.nue(st); long t = mc.level.getGameTime();
+        Salle.Lieu g = ModuleItem.lieu(h.getBlockPos(), h.getDirection(), p, s); boolean n = ModuleItem.nue(st); long t = mc.level.getGameTime();
         if (!g.equals(lieu) || !id.equals(s.id) || nue != n || t - quand > 20 || t < quand) { lieu = g; id = s.id; nue = n; quand = t; chercher(mc, s, g, n); }
         boolean libre = nb == 0; float r = libre ? 0.35f : 1f, v = libre ? 0.9f : 0.55f, b = libre ? 1f : 0.25f;
         Vec3 cam = e.getCamera().getPosition(); PoseStack pose = e.getPoseStack(); pose.pushPose(); pose.translate(-cam.x, -cam.y, -cam.z);

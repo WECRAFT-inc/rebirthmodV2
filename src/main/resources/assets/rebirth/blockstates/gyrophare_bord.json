@@ -1,0 +1,56 @@
+{
+ "variants": {
+  "allume=true,facing=up": {
+   "model": "rebirth:block/gyrophare_bord"
+  },
+  "allume=true,facing=down": {
+   "model": "rebirth:block/gyrophare_bord",
+   "x": 180
+  },
+  "allume=true,facing=north": {
+   "model": "rebirth:block/gyrophare_bord",
+   "x": 90
+  },
+  "allume=true,facing=east": {
+   "model": "rebirth:block/gyrophare_bord",
+   "y": 90,
+   "x": 90
+  },
+  "allume=true,facing=south": {
+   "model": "rebirth:block/gyrophare_bord",
+   "y": 180,
+   "x": 90
+  },
+  "allume=true,facing=west": {
+   "model": "rebirth:block/gyrophare_bord",
+   "y": 270,
+   "x": 90
+  },
+  "allume=false,facing=up": {
+   "model": "rebirth:block/gyrophare_bord_eteint"
+  },
+  "allume=false,facing=down": {
+   "model": "rebirth:block/gyrophare_bord_eteint",
+   "x": 180
+  },
+  "allume=false,facing=north": {
+   "model": "rebirth:block/gyrophare_bord_eteint",
+   "x": 90
+  },
+  "allume=false,facing=east": {
+   "model": "rebirth:block/gyrophare_bord_eteint",
+   "y": 90,
+   "x": 90
+  },
+  "allume=false,facing=south": {
+   "model": "rebirth:block/gyrophare_bord_eteint",
+   "y": 180,
+   "x": 90
+  },
+  "allume=false,facing=west": {
+   "model": "rebirth:block/gyrophare_bord_eteint",
+   "y": 270,
+   "x": 90
+  }
+ }
+}

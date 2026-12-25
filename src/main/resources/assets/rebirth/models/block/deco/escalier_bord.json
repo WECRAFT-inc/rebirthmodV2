@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/stairs",
+ "textures": {
+  "bottom": "rebirth:block/deco/dalle_bord",
+  "top": "rebirth:block/deco/dalle_bord",
+  "side": "rebirth:block/deco/dalle_bord"
+ }
+}

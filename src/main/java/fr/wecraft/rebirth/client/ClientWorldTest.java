@@ -487,12 +487,65 @@ public final class ClientWorldTest {
             double dx = v[0] - c[0], dy = v[1] - c[1], dz = v[2] - c[2]; p.teleportTo(l, o.getX() + c[0], o.getY() + c[1] - 1.62, o.getZ() + c[2], (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
         });
     }
+    private static void onglet(Minecraft mc, String id) {
+        mc.options.hideGui = false; mc.gameMode.setLocalMode(GameType.CREATIVE);
+        var R = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB; net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(mc.player.connection.enabledFeatures(), true, mc.level.registryAccess());
+        if (id.equals("main")) {
+            Map<net.minecraft.world.item.Item, String> ou = new java.util.HashMap<>(); List<String> doubles = new java.util.ArrayList<>(), hors = new java.util.ArrayList<>(); StringBuilder n = new StringBuilder();
+            for (var e : R.entrySet()) { if (!e.getKey().location().getNamespace().equals(RebirthMod.MODID)) continue; String t = e.getKey().location().getPath(); n.append(t).append('=').append(e.getValue().getDisplayItems().size()).append(' '); for (var st : e.getValue().getDisplayItems()) { String q = ou.put(st.getItem(), t); if (q != null && !q.equals(t)) doubles.add(st.getItem() + ":" + q + "+" + t); } }
+            for (var it : net.minecraft.core.registries.BuiltInRegistries.ITEM) if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it).getNamespace().equals(RebirthMod.MODID) && !ou.containsKey(it)) hors.add(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it).getPath());
+            RebirthMod.LOGGER.info("REBIRTH_ONGLETS {}| doubles {} | sans onglet {}", n, doubles, hors);
+        }
+        try { var f = net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class.getDeclaredField("selectedTab"); f.setAccessible(true); f.set(null, R.get(RebirthMod.id(id))); } catch (ReflectiveOperationException e) { RebirthMod.LOGGER.warn("onglet {}", id, e); }
+        mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), false));
+    }
+    private static void baseMars(Minecraft mc, MinecraftServer s, boolean dedans) {
+        mc.setScreen(null); mc.options.hideGui = true; mc.options.fov().set(80); fr.wecraft.rebirth.client.monde.MondeClient.muet = true;
+        s.execute(() -> {
+            var l = s.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, RebirthMod.id("mars"))); Vec3 a = fr.wecraft.rebirth.monde.Lois.arrivee(l, new Vec3(900, 100, 900)); var P = fr.wecraft.rebirth.monde.terrain.Planete.de(l); int h = 0; for (int x = -20; x <= 20; x += 5) for (int z = -40; z <= 4; z += 4) h = Math.max(h, P.sol((int) a.x + x, (int) a.z + z, false)); BlockPos o = BlockPos.containing(a.x, h + 1, a.z); var ch = fr.wecraft.rebirth.salle.Chantiers.de(l); var N = net.minecraft.core.Direction.NORTH;
+            if (!dedans) { Object[][] B = {{"base_sas", o, N}, {"base_noeud", o.north(7), N}, {"base_habitat", o.north(11).west(4), net.minecraft.core.Direction.WEST}, {"base_serre", o.north(11).east(4), net.minecraft.core.Direction.EAST}, {"base_tunnel", o.north(15), N}, {"base_energie", o.north(22), N}}; for (Object[] b : B) ch.finir(l, ch.commencer(l, fr.wecraft.rebirth.salle.Salle.de((String) b[0]), new fr.wecraft.rebirth.salle.Salle.Lieu((BlockPos) b[1], (net.minecraft.core.Direction) b[2]), false, "essai", new java.util.UUID(1, 1))); }
+            s.overworld().setDayTime(4000); var p = s.getPlayerList().getPlayers().get(0); p.setGameMode(GameType.CREATIVE); p.getInventory().clearContent(); p.getAbilities().flying = true; p.onUpdateAbilities(); if (dedans) p.teleportTo(l, o.getX() + .5, o.getY() + .1, o.getZ() - 7.6, 180, 4); else p.teleportTo(l, o.getX() + 19, o.getY() + 11, o.getZ() + 9, 140, 26);
+        });
+    }
+    /** Déco posée par le code même du jeu (getStateForPlacement), comme à la main. */
+    private static void decoPlanche(Minecraft mc, MinecraftServer s, int k) {
+        mc.setScreen(null); mc.options.hideGui = true; mc.options.fov().set(70);
+        s.execute(() -> {
+            var l = s.overworld(); BlockPos o = new BlockPos(6200, 150, 5000 + 40 * k); var p = s.getPlayerList().getPlayers().get(0); p.setGameMode(GameType.CREATIVE); p.getInventory().clearContent(); p.getAbilities().flying = true; p.onUpdateAbilities(); p.teleportTo(l, o.getX() + 14.5, o.getY() + 6.5, o.getZ() + 15.5, 180, 24);
+            for (int x = -2; x <= 31; x++) for (int z = -10; z <= 12; z++) l.setBlock(o.offset(x, -1, z), fr.wecraft.rebirth.registry.ModBlocks.PLANCHER_BORD.get().defaultBlockState().setValue(fr.wecraft.rebirth.salle.Habillage.PX, Math.floorMod(x, 3)).setValue(fr.wecraft.rebirth.salle.Habillage.PZ, Math.floorMod(z, 3)), 2);
+            var L = new java.util.ArrayList<>(fr.wecraft.rebirth.deco.Deco.TOUS.values()); L.removeIf(b -> k == 0 != java.util.Set.of("mur", "sol", "plafond", "vitre", "guide", "lumineux", "dalle", "escalier").contains(b.g));
+            if (k == 0) {   // une travée de quatre blocs de large par matière, posée du milieu vers les bords
+                for (int i = 0; i < L.size(); i++) { var b = fr.wecraft.rebirth.deco.Deco.BLOCS.get(L.get(i).id).get(); int x0 = (i % 9) * 3 + 1, z0 = -(i / 9) * 4; for (int[] c : new int[][]{{1, 0}, {0, 0}, {2, 0}, {1, 1}, {2, 1}, {0, 1}, {1, 2}, {0, 2}, {2, 2}}) if (z0 > -9 || c[1] < 3) pose(l, p, b, o.offset(x0 + c[0], c[1] + (i / 9) * 3, z0), net.minecraft.core.Direction.NORTH); }
+                return;
+            }
+            int n = (L.size() + 2) / 3; for (int i = (k - 1) * n; i < Math.min(L.size(), k * n); i++) { var b = L.get(i); int j = i - (k - 1) * n, x = (j % 9) * 3 + 1, z = 6 - (j / 9) * 5; var bl = fr.wecraft.rebirth.deco.Deco.BLOCS.get(b.id).get(); boolean mur = b.g.equals("mural") || b.g.equals("rang_mural"), rang = b.g.startsWith("rang") || b.g.equals("tuyau") || b.g.equals("garde");
+                if (mur) for (int q = 0; q < 2; q++) for (int y = 0; y < 2; y++) l.setBlock(o.offset(x + q, y, z - 1), fr.wecraft.rebirth.registry.ModBlocks.PAROI_BORD.get().defaultBlockState(), 2);
+                pose(l, p, bl, o.offset(x, mur ? 1 : 0, z), net.minecraft.core.Direction.NORTH); if (rang) pose(l, p, bl, o.offset(x + 1, mur ? 1 : 0, z), net.minecraft.core.Direction.NORTH); if (b.g.equals("colonne")) { pose(l, p, bl, o.offset(x, 1, z), net.minecraft.core.Direction.NORTH); pose(l, p, bl, o.offset(x, 2, z), net.minecraft.core.Direction.NORTH); } }
+        });
+    }
+    private static void pose(net.minecraft.server.level.ServerLevel l, net.minecraft.server.level.ServerPlayer p, net.minecraft.world.level.block.Block b, BlockPos at, net.minecraft.core.Direction regard) {
+        p.setYRot(regard.toYRot()); var st = new net.minecraft.world.item.ItemStack(b); boolean mural = b.getStateDefinition().getProperty("facing") != null && l.getBlockState(at.north()).isSolid(); var face = mural ? net.minecraft.core.Direction.SOUTH : net.minecraft.core.Direction.UP;
+        var c = new net.minecraft.world.item.context.BlockPlaceContext(l, p, net.minecraft.world.InteractionHand.MAIN_HAND, st, new net.minecraft.world.phys.BlockHitResult(at.getCenter(), face, at, false)) { @Override public BlockPos getClickedPos() { return at; } };
+        BlockState e = b.getStateForPlacement(c); if (e != null) { l.setBlock(at, e, 3); b.setPlacedBy(l, at, e, p, st); }
+    }
     /** Toutes les machines alentour en marche, comme si le bord avait tout son courant. */
     private static void enMarche(Minecraft mc) { for (var b : fr.wecraft.rebirth.giant.GiantCoreBlockEntity.CHARGEES) if (b.getLevel() == mc.level && b.getBlockPos().closerThan(mc.player.blockPosition(), 48)) b.demo(); }
     private static void salles() {
         double[][][][] V = {{{{.5, 1.7, .4}, {.5, 2.4, -9}}, {{-4.5, 1.7, -2.6}, {2, 2, -9}}, {{-5.6, 1.8, -13.6}, {3, 2.2, -5}}, {{5.5, 6.6, -2.5}, {-1, 1.5, -10}}, {{-3.4, -1.9, -4.4}, {3, -1.2, -12}}},
                 {{{.5, 1.7, .4}, {.5, 2.6, -11}}, {{.5, 7.8, -2.2}, {.5, 3.5, -13}}, {{-8.5, 7.8, -19}, {4, 3, -8}}, {{8.2, 1.7, -4}, {-2, 3, -12}}}, {{{.5, 1.7, .4}, {.5, 3, -12}}, {{-7.6, 5.8, -8}, {4, 2.6, -17}}, {{7.6, 5.8, -22.6}, {-3, 3, -10}}},
                 {{{.5, 1.7, .4}, {.5, 2, -10}}, {{7.5, 1.8, -2.2}, {-4, 1.8, -10}}}};
+        // les autres : une vue chacune, deux quand il y a de quoi
+        java.util.Map<String, double[][]> N = new java.util.LinkedHashMap<>();
+        N.put("gravite", new double[][]{{.5, 1.7, 1.2}, {.5, 2.6, -9}}); N.put("energie", new double[][]{{-7.4, 1.8, -5.4}, {4, 1.4, -6.5}}); N.put("matiere_noire", new double[][]{{.5, 1.7, .8}, {.5, 2.2, -9}}); N.put("bouclier", new double[][]{{.5, 1.7, 1.2}, {.5, 3.2, -9}}); N.put("ergols", new double[][]{{.5, 1.7, .8}, {.5, 2, -9}}); N.put("recyclage", new double[][]{{.5, 1.7, .8}, {.5, 1.8, -8}});
+        N.put("mess", new double[][]{{-7.2, 2, -2}, {4, .8, -12.5}}); N.put("quartiers", new double[][]{{.5, 1.7, .5}, {.5, 1.4, -9}}); N.put("infirmerie", new double[][]{{.5, 1.7, .6}, {.5, 1, -9}}); N.put("commandement", new double[][]{{.5, 1.9, .6}, {.5, 1.4, -11}}); N.put("soute", new double[][]{{.5, 1.8, .8}, {.5, 1.8, -12}}); N.put("laboratoire", new double[][]{{.5, 1.7, .5}, {.5, 1, -8}}); N.put("reunion", new double[][]{{.5, 1.8, .4}, {.5, 1, -9}});
+        N.put("securite", new double[][]{{.5, 1.7, .4}, {-1, 1, -8}}); N.put("serre", new double[][]{{.5, 1.8, .4}, {.5, 1, -11}}); N.put("sanitaires", new double[][]{{.5, 1.7, .4}, {.5, 1, -8}}); N.put("couloir", new double[][]{{.5, 1.7, 1.4}, {.5, 1.5, -8}}); N.put("base_sas", new double[][]{{.5, 1.7, 5}, {.5, 1.6, 0}}); N.put("base_habitat", new double[][]{{.5, 1.8, .4}, {.5, 1, -9}}); N.put("base_serre", new double[][]{{.5, 1.8, .4}, {.5, 1.4, -9}}); N.put("base_energie", new double[][]{{.5, 1.8, .4}, {.5, 1.4, -9}});
+        for (var e : N.entrySet()) { int a = fr.wecraft.rebirth.salle.Salle.IDS.indexOf(e.getKey()); boolean m = fr.wecraft.rebirth.salle.Salle.de(e.getKey()) != null && !fr.wecraft.rebirth.salle.Salle.de(e.getKey()).machines.isEmpty(); LATE.add(new Shot("R_" + e.getKey(), (mc, s) -> salleVue(mc, s, a, e.getValue()[0], e.getValue()[1], 88), 80)); if (m) LATE.add(new Shot("R_" + e.getKey() + "_marche", (mc, s) -> enMarche(mc), 50)); }
+        // une base entière sur Mars : sas, nœud, habitat, serre, énergie, vue du dehors puis du nœud
+        LATE.add(new Shot("R_base_mars", (mc, s) -> baseMars(mc, s, false), 160)); LATE.add(new Shot("R_base_mars_dedans", (mc, s) -> baseMars(mc, s, true), 40));
+        // les onglets créatifs : un objet, un onglet
+        for (String t : new String[]{"main", "armory", "portes", "deco", "salles", "branding"}) LATE.add(new Shot("O_" + t, (mc, s) -> onglet(mc, t), 30));
+        // tous les blocs de déco, posés à la main comme un joueur : planches de mobilier, mur prolongé dans les deux sens
+        LATE.add(new Shot("R_deco_0", (mc, s) -> decoPlanche(mc, s, 0), 60)); for (int i = 1; i < 4; i++) { int k = i; LATE.add(new Shot("R_deco_" + i, (mc, s) -> decoPlanche(mc, s, k), 40)); }
         for (int i = 0; i < V.length; i++) for (int k = 0; k < V[i].length; k++) {
             int a = i, b = k; String n = "S_" + fr.wecraft.rebirth.salle.Salle.IDS.get(i) + "_" + k;
             LATE.add(new Shot(n + "_repos", (mc, s) -> salleVue(mc, s, a, V[a][b][0], V[a][b][1], 84), k == 0 ? 110 : 34)); if (k == 0 && i > 0) LATE.add(new Shot(n + "_marche0", (mc, s) -> enMarche(mc), 40)); LATE.add(new Shot(n + "_marche", (mc, s) -> enMarche(mc), k == 0 ? 60 : 26));
@@ -504,7 +557,7 @@ public final class ClientWorldTest {
         // le module en main devant un mur
         LATE.add(new Shot("S_apercu", (mc, s) -> { mc.options.hideGui = false; mc.options.fov().set(90); s.execute(() -> {
             var l = s.overworld(); BlockPos o = new BlockPos(5300, 150, 5000); for (int x = -14; x <= 14; x++) for (int y = -1; y <= 6; y++) for (int z = 0; z <= 9; z++) l.setBlock(o.offset(x, y, z), y == -1 ? fr.wecraft.rebirth.registry.ModBlocks.PLANCHER_BORD.get().defaultBlockState().setValue(fr.wecraft.rebirth.salle.Habillage.PX, Math.floorMod(x, 3)).setValue(fr.wecraft.rebirth.salle.Habillage.PZ, z % 3) : z == 0 && y < 5 ? Blocks.SMOOTH_QUARTZ.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
-            var p = s.getPlayerList().getPlayers().get(0); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, fr.wecraft.rebirth.registry.ModItems.MODULE_ATLAS.get().getDefaultInstance()); p.teleportTo(l, 5300.5, 150, 5004.6, 180, 2); });
+            var p = s.getPlayerList().getPlayers().get(0); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, fr.wecraft.rebirth.registry.ModItems.module("atlas").getDefaultInstance()); p.teleportTo(l, 5300.5, 150, 5004.6, 180, 2); });
         }, 50));
         LATE.add(new Shot("S_chantier", (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(84); s.execute(() -> { var l = s.overworld(); var ch = fr.wecraft.rebirth.salle.Chantiers.de(l); ch.commencer(l, fr.wecraft.rebirth.salle.Salle.de("reacteur"), new fr.wecraft.rebirth.salle.Salle.Lieu(new BlockPos(5400, 150, 5000), net.minecraft.core.Direction.NORTH), false, "essai", new java.util.UUID(1, 1)); var p = s.getPlayerList().getPlayers().get(0); p.getInventory().clearContent(); p.getAbilities().flying = true; p.onUpdateAbilities(); p.teleportTo(l, 5418, 166, 5010, 140, 34); }); }, 46));
         LATE.add(new Shot("S_dehors", (mc, s) -> {}, 90));

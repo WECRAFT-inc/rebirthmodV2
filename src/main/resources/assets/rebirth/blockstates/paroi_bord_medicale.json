@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_medicale_222"
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/extincteur_mural"
+  },
+  "facing=east": {
+   "model": "rebirth:block/extincteur_mural",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/extincteur_mural",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/extincteur_mural",
+   "y": 270
+  }
+ }
+}

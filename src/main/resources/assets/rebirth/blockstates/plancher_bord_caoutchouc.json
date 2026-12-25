@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_caoutchouc_222"
+  }
+ }
+}

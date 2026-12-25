@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "rebirth:paroi_bord"
+ },
+ "result": {
+  "id": "rebirth:tube_lumineux",
+  "count": 1
+ }
+}

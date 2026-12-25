@@ -272,8 +272,8 @@ public final class ModBlocks {
     public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PAROI_BORD_TRAPPE = BLOCKS.register("paroi_bord_trappe", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
     public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PAROI_BORD_VENTILEE = BLOCKS.register("paroi_bord_ventilee", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
     public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> MONTANT_BORD = BLOCKS.register("montant_bord", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
-    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PLANCHER_BORD = BLOCKS.register("plancher_bord", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
-    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PLAFOND_BORD = BLOCKS.register("plafond_bord", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PLANCHER_BORD = BLOCKS.register("plancher_bord", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi(), fr.wecraft.rebirth.salle.Habillage.Pan.SOL));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PLAFOND_BORD = BLOCKS.register("plafond_bord", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi(), fr.wecraft.rebirth.salle.Habillage.Pan.PLAFOND));
     public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.ParoiEclairee> PAROI_BORD_ECLAIREE = BLOCKS.register("paroi_bord_eclairee",
             () -> new fr.wecraft.rebirth.salle.Habillage.ParoiEclairee(paroi().lightLevel(s -> s.getValue(fr.wecraft.rebirth.chip.ShipLightBlock.AMBIANCE).light)));
     public static final DeferredBlock<fr.wecraft.rebirth.salle.Passerelle> PASSERELLE = BLOCKS.register("passerelle", () -> new fr.wecraft.rebirth.salle.Passerelle(device().strength(3f, 9f).sound(SoundType.CHAIN)));

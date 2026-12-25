@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "allume=true,facing=north": {
+   "model": "rebirth:block/suspension_bord"
+  },
+  "allume=true,facing=east": {
+   "model": "rebirth:block/suspension_bord",
+   "y": 90
+  },
+  "allume=true,facing=south": {
+   "model": "rebirth:block/suspension_bord",
+   "y": 180
+  },
+  "allume=true,facing=west": {
+   "model": "rebirth:block/suspension_bord",
+   "y": 270
+  },
+  "allume=false,facing=north": {
+   "model": "rebirth:block/suspension_bord_eteint"
+  },
+  "allume=false,facing=east": {
+   "model": "rebirth:block/suspension_bord_eteint",
+   "y": 90
+  },
+  "allume=false,facing=south": {
+   "model": "rebirth:block/suspension_bord_eteint",
+   "y": 180
+  },
+  "allume=false,facing=west": {
+   "model": "rebirth:block/suspension_bord_eteint",
+   "y": 270
+  }
+ }
+}

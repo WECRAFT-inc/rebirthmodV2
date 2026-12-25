@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_conduites_222"
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "variants": {
+  "px=0,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_lumineux_010"
+  },
+  "px=0,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_lumineux_011"
+  },
+  "px=0,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_lumineux_012"
+  },
+  "px=1,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_lumineux_110"
+  },
+  "px=1,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_lumineux_111"
+  },
+  "px=1,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_lumineux_112"
+  },
+  "px=2,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_lumineux_210"
+  },
+  "px=2,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_lumineux_211"
+  },
+  "px=2,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_lumineux_212"
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "variants": {
+  "facing=north,half=lower": {
+   "model": "rebirth:block/casier_bord"
+  },
+  "facing=north,half=upper": {
+   "model": "rebirth:block/deco_vide"
+  },
+  "facing=east,half=lower": {
+   "model": "rebirth:block/casier_bord",
+   "y": 90
+  },
+  "facing=east,half=upper": {
+   "model": "rebirth:block/deco_vide"
+  },
+  "facing=south,half=lower": {
+   "model": "rebirth:block/casier_bord",
+   "y": 180
+  },
+  "facing=south,half=upper": {
+   "model": "rebirth:block/deco_vide"
+  },
+  "facing=west,half=lower": {
+   "model": "rebirth:block/casier_bord",
+   "y": 270
+  },
+  "facing=west,half=upper": {
+   "model": "rebirth:block/deco_vide"
+  }
+ }
+}

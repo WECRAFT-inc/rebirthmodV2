@@ -1,0 +1,166 @@
+{
+ "variants": {
+  "axis=x,px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x00"
+  },
+  "axis=x,px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x00"
+  },
+  "axis=x,px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x00"
+  },
+  "axis=x,px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x01"
+  },
+  "axis=x,px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x01"
+  },
+  "axis=x,px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x01"
+  },
+  "axis=x,px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x02"
+  },
+  "axis=x,px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x02"
+  },
+  "axis=x,px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x02"
+  },
+  "axis=x,px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x10"
+  },
+  "axis=x,px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x10"
+  },
+  "axis=x,px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x10"
+  },
+  "axis=x,px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x11"
+  },
+  "axis=x,px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x11"
+  },
+  "axis=x,px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x11"
+  },
+  "axis=x,px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x12"
+  },
+  "axis=x,px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x12"
+  },
+  "axis=x,px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x12"
+  },
+  "axis=x,px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x20"
+  },
+  "axis=x,px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x20"
+  },
+  "axis=x,px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x20"
+  },
+  "axis=x,px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x21"
+  },
+  "axis=x,px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x21"
+  },
+  "axis=x,px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x21"
+  },
+  "axis=x,px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x22"
+  },
+  "axis=x,px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x22"
+  },
+  "axis=x,px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_x22"
+  },
+  "axis=z,px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z00"
+  },
+  "axis=z,px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z00"
+  },
+  "axis=z,px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z00"
+  },
+  "axis=z,px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z01"
+  },
+  "axis=z,px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z01"
+  },
+  "axis=z,px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z01"
+  },
+  "axis=z,px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z02"
+  },
+  "axis=z,px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z02"
+  },
+  "axis=z,px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z02"
+  },
+  "axis=z,px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z10"
+  },
+  "axis=z,px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z10"
+  },
+  "axis=z,px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z10"
+  },
+  "axis=z,px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z11"
+  },
+  "axis=z,px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z11"
+  },
+  "axis=z,px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z11"
+  },
+  "axis=z,px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z12"
+  },
+  "axis=z,px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z12"
+  },
+  "axis=z,px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z12"
+  },
+  "axis=z,px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z20"
+  },
+  "axis=z,px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z20"
+  },
+  "axis=z,px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z20"
+  },
+  "axis=z,px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z21"
+  },
+  "axis=z,px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z21"
+  },
+  "axis=z,px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z21"
+  },
+  "axis=z,px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z22"
+  },
+  "axis=z,px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z22"
+  },
+  "axis=z,px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_guide_z22"
+  }
+ }
+}

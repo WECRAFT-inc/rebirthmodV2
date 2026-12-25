@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "rebirth:block/poutre_bord"
+  },
+  "axis=z": {
+   "model": "rebirth:block/poutre_bord",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "rebirth:block/poutre_bord",
+   "y": 90,
+   "x": 90
+  }
+ }
+}

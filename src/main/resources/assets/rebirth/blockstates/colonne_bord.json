@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "bas=false,haut=false": {
+   "model": "rebirth:block/colonne_bord"
+  },
+  "bas=false,haut=true": {
+   "model": "rebirth:block/colonne_bord_h"
+  },
+  "bas=true,haut=false": {
+   "model": "rebirth:block/colonne_bord_b"
+  },
+  "bas=true,haut=true": {
+   "model": "rebirth:block/colonne_bord_m"
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/trappe_visite"
+  },
+  "facing=east": {
+   "model": "rebirth:block/trappe_visite",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/trappe_visite",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/trappe_visite",
+   "y": 270
+  }
+ }
+}

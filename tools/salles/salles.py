@@ -17,7 +17,7 @@ def specs():
                 for m in re.finditer(r'new GiantSpec\("(\w+)", (\d+), (\d+), (\d+)\)', open(os.path.join(d, f)).read()): GEANTS[m[1]] = tuple(int(q) for q in m.groups()[1:])
 specs()
 class Salle:
-    def __init__(s, id, nom, w, d, bas, haut, texte): s.id, s.nom, s.w, s.d, s.bas, s.haut, s.texte, s.c, s.geants, s.lampes = id, nom, w, d, bas, haut, texte, {}, [], []; s.R = w // 2
+    def __init__(s, id, nom, w, d, bas, haut, texte): s.id, s.nom, s.w, s.d, s.bas, s.haut, s.texte, s.c, s.geants, s.lampes = id, nom, w, d, bas, haut, texte, {}, [], []; s.R = w // 2; s.portes = []; s.serie = 'machines'; s.mur_, s.sol_, s.plaf_, s.mont_ = 'paroi_bord', 'plancher_bord', 'plafond_bord', 'montant_bord'
     def set(s, x, y, p, st): s.c[x, y, p] = st if ":" in st else "rebirth:" + st
     def rem(s, x0, x1, y0, y1, p0, p1, st):
         for x in range(min(x0, x1), max(x0, x1) + 1):
@@ -42,14 +42,14 @@ class Salle:
                     b = (x in (-R, R)) + (p in (0, D)); hz = y in (s.bas, s.haut)
                     if not b and not hz: continue
                     s.nue.add((x, y, p)); px, pz = (x + 1) % 3, (s.d // 2 - p + 1) % 3; P3 = lambda n, r: f"{n}[px={px},py={r},pz={pz}]"
-                    if hz: s.set(x, y, p, P3("montant_bord", (y - s.bas) % 3) if b else P3("plancher_bord" if y == s.bas else "plafond_bord", 1)); continue
+                    if hz: s.set(x, y, p, P3(s.mont_, (y - s.bas) % 3) if b else P3(s.sol_ if y == s.bas else s.plaf_, 1)); continue
                     along = p if x in (-R, R) else x + 1000; q = NV[y - s.bas - 1]
-                    if b == 2 or along in montants: s.set(x, y, p, P3("montant_bord", (y - s.bas) % 3))
+                    if b == 2 or along in montants: s.set(x, y, p, P3(s.mont_, (y - s.bas) % 3))
                     elif q == "L": s.set(x, y, p, f"paroi_bord_eclairee[ambiance=jour,facing=down,px={px},pz={pz}]")
                     elif q == "M": s.set(x, y, p, P3("montant_bord", 1))
                     else:
                         n = (s.d // 2 - p + 1) // 3 if x in (-R, R) else (x + 1) // 3; bande = NV[:y - s.bas - 1].count("0") + (q == "0"); mur = "g" if x == -R else "d" if x == R else "a" if p == 0 else "f"
-                        v = motif(mur, n, bande) if motif else None; s.set(x, y, p, P3("paroi_bord" + (f"_{v}" if v else ""), q))
+                        v = motif(mur, n, bande) if motif else None; s.set(x, y, p, P3(v if v and v in DECO else "paroi_bord" + f"_{v}" if v else s.mur_, q))
     def geant(s, id, x, y, p, f="south", **kw):
         """Machine posée : (x, y, p) = milieu de la façade, au sol ; f = direction de la façade."""
         w, h, d = GEANTS[id]; r = dict(south=(1, 0), north=(-1, 0), east=(0, 1), west=(0, -1))[f]; b = dict(south=(0, 1), north=(0, -1), east=(-1, 0), west=(1, 0))[f]
@@ -60,6 +60,34 @@ class Salle:
                     if q in s.c and s.c[q] != "minecraft:air": raise SystemExit(f"{s.id} : {id} heurte {s.c[q]} en {q}")
                     s.c[q] = "#" + id
         s.geants.append((x, y, p, id, f, kw.get("lien", -1)))
+    # ---- mobilier : l'état exact de chaque bloc de déco vient de son genre
+    def m(s, id, x, y, p, f="south", **st):
+        """Un meuble ; f = direction de sa façade (ou face d'appui, pour ce qui se fixe partout)."""
+        g = DECO.get(id, {}).get("g"); st = {k: str(v).lower() for k, v in st.items()}; e = lambda **o: "rebirth:" + id + "[" + ",".join(f"{k}={v}" for k, v in sorted({**o, **st}.items())) + "]"
+        if g in ("meuble", "mural", "libre") and DECO[id].get("inter"): st.setdefault("allume", "true")
+        if (x, y, p) in s.c and s.c[x, y, p].startswith("#"): raise SystemExit(f"{s.id} : {id} dans une machine en {(x, y, p)}")
+        if g == "haut": s.set(x, y, p, e(facing=f, half="lower")); s.set(x, y + 1, p, e(facing=f, half="upper"))
+        elif g == "long": dx, dp = dict(south=(0, 1), north=(0, -1), east=(-1, 0), west=(1, 0))[f]; s.set(x, y, p, e(facing=f, part="foot")); s.set(x + dx, y, p + dp, e(facing=f, part="head"))
+        elif g in ("rang", "rang_mural"): st.setdefault("gauche", "false"); st.setdefault("droite", "false"); s.set(x, y, p, e(facing=f))
+        elif g == "axe": s.set(x, y, p, "rebirth:" + id + f"[axis={f}]")
+        elif g == "colonne": s.set(x, y, p, e())
+        else: s.set(x, y, p, e(facing=f))
+    def rang(s, id, x0, x1, y, p0, p1, f="south"):
+        """Suite de meubles raccordés, le long de x ou de p."""
+        d = dict(south=(1, 0), north=(-1, 0), east=(0, 1), west=(0, -1))[f]; C = [(x, p) for x in range(x0, x1 + 1) for p in range(p0, p1 + 1)]
+        for x, p in C: s.m(id, x, y, p, f, droite=(x + d[0], p + d[1]) in C, gauche=(x - d[0], p - d[1]) in C)
+    def colonne(s, x, p, y0=0, y1=None):
+        y1 = s.haut - 1 if y1 is None else y1; [s.set(x, y, p, f"colonne_bord[bas={'true' if y > y0 else 'false'},haut={'true' if y < y1 else 'false'}]") for y in range(y0, y1 + 1)]
+    def pan(s, n, x0, x1, p0, p1, y=None, py=1):
+        """Morceau de sol ou de plafond d'une autre matière, dans la même trame."""
+        y = s.bas if y is None else y; s.rem(x0, x1, y, y, p0, p1, lambda x, y, p: f"{n}[px={(x + 1) % 3},py={py},pz={(s.d // 2 - p + 1) % 3}" + (",axis=z" if "guide" in n else "") + "]"); [s.nue.add((x, y, p)) for x in range(x0, x1 + 1) for p in range(p0, p1 + 1)]
+    def lum(s, *IJ):
+        """Caissons lumineux de 3 × 3 au plafond ; (i, j) : plaque comptée depuis le centre."""
+        for i, j in IJ:
+            for x in range(3 * i - 1, 3 * i + 2):
+                for p in range(s.d // 2 + 3 * j - 1, s.d // 2 + 3 * j + 2):
+                    if abs(x) < s.R and 0 < p < s.d - 1: s.set(x, s.haut, p, f"plafond_bord_lumineux[ambiance=jour,facing=down,px={(x + 1) % 3},pz={(s.d // 2 - p + 1) % 3}]")
+    def porte(s, x, y, p, w=3, h=3, f="south"): s.portes.append([x, y, p, w, h, f])
     def passerelle(s, x0, x1, p0, p1, y=0):
         for x in range(min(x0, x1), max(x0, x1) + 1):
             for p in range(p0, p1 + 1):
@@ -90,11 +118,12 @@ class Salle:
         for x, y, p, i, c in blocs:
             if R_ and R_[-1][0] == y and R_[-1][1] == p and R_[-1][4] == i and R_[-1][5] == c and R_[-1][2] + R_[-1][3] == x: R_[-1][3] += 1
             else: R_.append([y, p, x, 1, i, c])
-        o = dict(id=s.id, nom=s.nom, texte=s.texte, largeur=s.w, profondeur=s.d, bas=s.bas, haut=s.haut, palette=pal, blocs=R_, machines=[list(g) for g in s.geants])
+        o = dict(id=s.id, nom=s.nom, texte=s.texte, largeur=s.w, profondeur=s.d, bas=s.bas, haut=s.haut, palette=pal, blocs=R_, machines=[list(g) for g in s.geants], serie=s.serie, portes=s.portes, clipse=s.serie == 'base' or s.id in ('couloir', 'carrefour'))
         json.dump(o, open(os.path.join(DATA, s.id + ".json"), "w"), ensure_ascii=False, separators=(",", ":")); print(s.id, f"{s.w} × {s.haut - s.bas + 1} × {s.d}", len(blocs), "blocs,", len(s.geants), "machines,", len(pal), "états,", os.path.getsize(os.path.join(DATA, s.id + ".json")) // 1024, "ko")
+DECO = {b['id']: b for b in json.load(open(os.path.join(DATA, '..', 'deco.json')))}
 SALLES = {}
 def salle(f): SALLES[f.__name__] = f; return f
-exec(compile(open(os.path.join(HERE, "plans.py")).read(), "plans.py", "exec"))
+for f_ in ("plans.py", "plans2.py"): exec(compile(open(os.path.join(HERE, f_)).read(), f_, "exec"))
 def voir(id, noms=()):
     import numpy as np, voir as V
     from PIL import Image, ImageDraw
@@ -117,7 +146,22 @@ def icone(id, n=64):
     al = np.clip(1 - abs(f[0] - f[1]).mean(2) / 170, 0, 1)[..., None]; im = np.concatenate([np.clip((f[0] - (1 - al) * (255, 0, 255)) / np.maximum(al, .02), 0, 255), al * 255], 2)
     ys, xs = np.nonzero(al[..., 0] > .3); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; k = max(y1 - y0, x1 - x0); cy, cx = (y0 + y1) // 2, (x0 + x1) // 2; pad = np.zeros((1024, 1024, 4)); pad[256:768, 256:768] = im; im = pad[cy + 256 - k // 2:cy + 256 - k // 2 + k, cx + 256 - k // 2:cx + 256 - k // 2 + k]
     K.icon(im, n).save(os.path.join(HERE, "..", "..", "src", "main", "resources", "assets", "rebirth", "textures", "item", f"module_{id}.png"))
+# Matériel d'un module : la machine de la salle, s'il y en a une, et ce qui la meuble.
+MATERIEL = dict(gravite=["gravity_core", "bobine_tesla", "passerelle"], energie=["battery_bank", "fuel_cell", "armoire_electrique"], matiere_noire=["antimatter_synth", "antimatter_tank", "baie_memoire"], bouclier=["force_field_generator", "baie_memoire", "ventilateur_geant"], ergols=["ergol_catalyst", "cryo_tank", "gas_tank"], recyclage=["waste_compactor", "biomass_tank", "ammonia_cracker"],
+    mess=["table_mess", "banc_mess", "distributeur_repas", "comptoir_bord"], quartiers=["couchette_bord", "armoire_bord", "bureau_bord"], infirmerie=["lit_medical", "potence_medicale", "pharmacie_murale"], commandement=["helm", "bridge_command_chair", "bridge_holotable"], soute=["rayonnage_bord", "caisse_bord", "palette_bord"], laboratoire=["microscope", "incubator", "assay_bench"], reunion=["table_mess", "chaise_bord", "ecran_bord"], securite=["casier_bord", "ecran_bord", "verriere_bord"],
+    serre=["bac_plantes", "reglette_bord", "mur_vegetal"], sanitaires=["douche_bord", "toilettes_bord", "lavabo_bord"], couloir=["plancher_bord_guide", "paroi_bord_double"], carrefour=["colonne_bord", "banc_mess", "plancher_bord_guide"], base_sas=["casier_bord", "bouteilles_bord", "balise_bord"], base_tunnel=["verriere_bord", "balise_bord"], base_habitat=["couchette_bord", "cuisson_bord", "balise_bord"], base_labo=["microscope", "pupitre_bord", "balise_bord"], base_serre=["bac_plantes", "verriere_bord", "balise_bord"],
+    base_energie=["battery_bank", "fuel_cell", "atmo_recycler", "balise_bord"], base_noeud=["holo_bord", "colonne_bord", "balise_bord"])
+TENUE = {"firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.4, 4.4, 0.6], "scale": [0.42, 0.42, 0.42]}, "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.4, 4.4, 0.6], "scale": [0.42, 0.42, 0.42]}, "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.4, 0.4, 0.4]}, "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.4, 0.4, 0.4]}}
+def objets():
+    """Modèle, nom et recette de chaque module."""
+    A = os.path.join(HERE, "..", "..", "src", "main", "resources"); L = {l: json.load(open(os.path.join(A, "assets", "rebirth", "lang", l + ".json"))) for l in ("fr_fr", "en_us")}
+    for k, f in SALLES.items():
+        s = f(); json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": "rebirth:item/module_" + k}, "display": TENUE}, open(os.path.join(A, "assets", "rebirth", "models", "item", f"module_{k}.json"), "w"), indent=2)
+        if k in MATERIEL:
+            L["fr_fr"][f"item.rebirth.module_{k}"] = ("Module préfabriqué : " + s.nom[0].lower() + s.nom[1:]) if s.serie != "base" else "Module de base : " + s.nom.split(" : ")[1]; L["en_us"][f"item.rebirth.module_{k}"] = "Module: " + k.replace("_", " ")
+            json.dump({"type": "minecraft:crafting_shapeless", "category": "building", "ingredients": [{"item": "rebirth:" + i} for i in MATERIEL[k] + ["paroi_bord", "paroi_bord", "paroi_bord_eclairee", "plancher_bord", "plafond_bord"]][:9], "result": {"id": "rebirth:module_" + k, "count": 1}}, open(os.path.join(A, "data", "rebirth", "recipe", f"module_{k}.json"), "w"), indent=2)
+    for l, d in L.items(): open(os.path.join(A, "assets", "rebirth", "lang", l + ".json"), "w").write(json.dumps(d, ensure_ascii=False, indent=2))
 if __name__ == "__main__":
     if "voir" in sys.argv: a = sys.argv[sys.argv.index("voir") + 1:]; voir(a[0], a[1:])
-    elif "icones" in sys.argv: [icone(k) for k in SALLES]
-    else: [f().finir().ecrire() for f in SALLES.values()]
+    elif "icones" in sys.argv: [icone(k) for k in (sys.argv[sys.argv.index("icones") + 1:] or SALLES)]
+    else: [f().finir().ecrire() for f in SALLES.values()]; objets(); json.dump(list(SALLES), open(os.path.join(DATA, "index.json"), "w"))

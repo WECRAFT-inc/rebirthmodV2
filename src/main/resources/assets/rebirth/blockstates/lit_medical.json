@@ -1,0 +1,31 @@
+{
+ "variants": {
+  "facing=north,part=foot": {
+   "model": "rebirth:block/lit_medical"
+  },
+  "facing=north,part=head": {
+   "model": "rebirth:block/deco_vide"
+  },
+  "facing=east,part=foot": {
+   "model": "rebirth:block/lit_medical",
+   "y": 90
+  },
+  "facing=east,part=head": {
+   "model": "rebirth:block/deco_vide"
+  },
+  "facing=south,part=foot": {
+   "model": "rebirth:block/lit_medical",
+   "y": 180
+  },
+  "facing=south,part=head": {
+   "model": "rebirth:block/deco_vide"
+  },
+  "facing=west,part=foot": {
+   "model": "rebirth:block/lit_medical",
+   "y": 270
+  },
+  "facing=west,part=head": {
+   "model": "rebirth:block/deco_vide"
+  }
+ }
+}

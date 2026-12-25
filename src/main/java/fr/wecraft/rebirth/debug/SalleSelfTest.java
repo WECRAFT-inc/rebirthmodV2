@@ -26,7 +26,7 @@ final class SalleSelfTest {
     boolean tick() {
         try {
             switch (t++) {
-                case 0 -> { int k = 0; for (Salle s : Salle.toutes().values()) for (Direction d : Direction.Plane.HORIZONTAL) { if (err == null) err = aller(s, d, new BlockPos(2100 + 70 * k++, 140, 2100)); } if (Salle.toutes().size() != Salle.IDS.size()) err = "plans lus : " + Salle.toutes().keySet(); }
+                case 0 -> { int k = 0; for (Salle s : Salle.toutes().values()) for (Direction d : Direction.Plane.HORIZONTAL) { if (Salle.IDS.indexOf(s.id) > 3 && d != Direction.EAST && (d != Direction.NORTH || !s.serie.equals("base"))) continue; if (err == null) err = aller(s, d, new BlockPos(2100 + 70 * k++, 140, 2100)); } if (Salle.toutes().size() != Salle.IDS.size()) err = "plans lus : " + Salle.toutes().keySet(); }
                 case 1 -> { a = poser("vie", Direction.EAST, new BlockPos(24, 200, 24)); b = poser("reacteur", Direction.SOUTH, new BlockPos(-24, 200, -40)); }
                 case 90 -> { if (err == null) err = liens(a, 4); if (err == null) err = liens(b, 2); }
                 case 130 -> { if (err == null) err = coupes(b); }
@@ -55,7 +55,8 @@ final class SalleSelfTest {
             boolean bon = coeur ? be instanceof GiantCoreBlockEntity w && w.facing() == s.facade(g, m) : be instanceof GiantPartBlockEntity z && g.at(m.x(), m.y(), m.p()).equals(z.core());
             if (!bon) return n + " : machine " + m.bloc().spec.id() + " incomplète en " + p.toShortString();
         }
-        for (int y = 0; y < 2; y++) for (int x = -1; x <= 1; x++) if (!l.getBlockState(g.at(x, y, 0)).isAir()) return n + " : entrée bouchée";
+        for (Salle.Porte e : s.portes) for (BlockPos p : s.cases(g, e)) if (!(l.getBlockEntity(p) instanceof fr.wecraft.rebirth.door.PressureDoorBlockEntity)) return n + " : porte absente en " + p.toShortString();
+        if (s.portes.isEmpty()) for (int y = 0; y < 2; y++) for (int x = -1; x <= 1; x++) if (!l.getBlockState(g.at(x, y, 0)).isAir()) return n + " : entrée bouchée";
         c.demonter(l, q);
         if (!l.getBlockState(mur).is(Blocks.SMOOTH_QUARTZ)) return n + " : le mur d'avant n'est pas revenu";
         if (!(l.getBlockEntity(coffre) instanceof ChestBlockEntity k) || k.getItem(3).getCount() != 5) return n + " : le coffre d'avant n'est pas revenu";

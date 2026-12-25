@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/moniteur_medical"
+  },
+  "facing=east": {
+   "model": "rebirth:block/moniteur_medical",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/moniteur_medical",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/moniteur_medical",
+   "y": 270
+  }
+ }
+}

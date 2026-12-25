@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "bonus_rolls": 0,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "rebirth:lit_medical"
+    }
+   ],
+   "conditions": [
+    {
+     "condition": "minecraft:survives_explosion"
+    },
+    {
+     "condition": "minecraft:block_state_property",
+     "block": "rebirth:lit_medical",
+     "properties": {
+      "part": "foot"
+     }
+    }
+   ]
+  }
+ ],
+ "random_sequence": "rebirth:blocks/lit_medical"
+}

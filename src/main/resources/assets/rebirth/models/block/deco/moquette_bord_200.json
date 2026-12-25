@@ -1,0 +1,52 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "north": "rebirth:block/deco/moquette_bord_00",
+  "south": "rebirth:block/deco/moquette_bord_20",
+  "east": "rebirth:block/deco/moquette_bord_20",
+  "west": "rebirth:block/deco/moquette_bord_00",
+  "up": "rebirth:block/deco/moquette_bord_22",
+  "down": "rebirth:block/deco/moquette_bord_20",
+  "particle": "rebirth:block/deco/moquette_bord_11"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#north",
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#south",
+     "cullface": "south"
+    },
+    "east": {
+     "texture": "#east",
+     "cullface": "east"
+    },
+    "west": {
+     "texture": "#west",
+     "cullface": "west"
+    },
+    "up": {
+     "texture": "#up",
+     "cullface": "up"
+    },
+    "down": {
+     "texture": "#down",
+     "cullface": "down"
+    }
+   }
+  }
+ ]
+}

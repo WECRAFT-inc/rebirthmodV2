@@ -20,6 +20,7 @@ public class DoorToolItem extends Item {
 
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
+        if (ctx.getLevel().getBlockState(ctx.getClickedPos()).getBlock() instanceof fr.wecraft.rebirth.salle.Habillage.Plaque) return fr.wecraft.rebirth.salle.Habillage.decaler(ctx);
         if (ctx.getLevel().getBlockEntity(ctx.getClickedPos()) instanceof fr.wecraft.rebirth.window.WindowBlockEntity wb) {
             if (ctx.getLevel().isClientSide) return InteractionResult.SUCCESS;
             var c = wb.controller();
@@ -53,5 +54,6 @@ public class DoorToolItem extends Item {
     public void appendHoverText(ItemStack st, TooltipContext c, List<Component> tip, TooltipFlag f) {
         tip.add(Component.literal("Clic sur une porte : variante de couleur du même modèle.").withStyle(ChatFormatting.GRAY));
         tip.add(Component.literal("Accroupi : autre modèle de la même taille. Fenêtre : finition du cadre.").withStyle(ChatFormatting.GRAY));
+        tip.add(Component.literal("Paroi, plancher, plafond de bord : décale les plaques d'un bloc (accroupi : l'autre sens).").withStyle(ChatFormatting.GRAY));
     }
 }

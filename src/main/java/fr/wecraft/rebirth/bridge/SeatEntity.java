@@ -25,11 +25,13 @@ public class SeatEntity extends Entity {
         noPhysics = true;
     }
 
-    public static void sit(Level level, BlockPos pos, Player p, Direction facing) {
+    public static void sit(Level level, BlockPos pos, Player p, Direction facing) { asseoir(level, pos, p, facing, 0.3f); }
+    /** h : hauteur de l'assise au-dessus du bas du bloc. */
+    public static void asseoir(Level level, BlockPos pos, Player p, Direction facing, float h) {
         if (p.isPassenger()) return;
         for (SeatEntity s : level.getEntitiesOfClass(SeatEntity.class, new net.minecraft.world.phys.AABB(pos))) if (s.isVehicle()) return;
         SeatEntity s = new SeatEntity(ModEntities.SEAT.get(), level);
-        s.setPos(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5);
+        s.setPos(pos.getX() + 0.5, pos.getY() + h, pos.getZ() + 0.5);
         s.setYRot(facing.toYRot());
         level.addFreshEntity(s);
         p.setYRot(facing.toYRot());
@@ -52,6 +54,7 @@ public class SeatEntity extends Entity {
         if (level().isClientSide) return;
         BlockPos at = blockPosition();
         boolean chair = level().getBlockState(at).getBlock() instanceof BridgeStationBlock b && b.station == BridgeStation.COMMAND;
+        if (level().getBlockState(at).getBlock() instanceof fr.wecraft.rebirth.deco.Meubles.Siege g && g.assise() > 0) { if (!isVehicle()) discard(); return; }
         if (!isVehicle() || !chair) { ejectPassengers(); discard(); return; }
         if (tickCount % 20 == 0 && getFirstPassenger() instanceof ServerPlayer sp) sp.displayClientMessage(status(), true);
     }

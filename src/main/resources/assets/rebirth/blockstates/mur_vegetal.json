@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/mur_vegetal"
+  },
+  "facing=east": {
+   "model": "rebirth:block/mur_vegetal",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/mur_vegetal",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/mur_vegetal",
+   "y": 270
+  }
+ }
+}

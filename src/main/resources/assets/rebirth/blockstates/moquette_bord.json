@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/moquette_bord_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/moquette_bord_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/moquette_bord_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/moquette_bord_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/moquette_bord_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/moquette_bord_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/moquette_bord_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/moquette_bord_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/moquette_bord_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/moquette_bord_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/moquette_bord_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/moquette_bord_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/moquette_bord_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/moquette_bord_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/moquette_bord_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/moquette_bord_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/moquette_bord_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/moquette_bord_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/moquette_bord_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/moquette_bord_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/moquette_bord_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/moquette_bord_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/moquette_bord_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/moquette_bord_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/moquette_bord_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/moquette_bord_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/moquette_bord_222"
+  }
+ }
+}

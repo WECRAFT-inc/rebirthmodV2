@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "rebirth:block/deco/dalle_plancher_bord"
+  },
+  "type=top": {
+   "model": "rebirth:block/deco/dalle_plancher_bord_haut"
+  },
+  "type=double": {
+   "model": "rebirth:block/deco/dalle_plancher_bord_double"
+  }
+ }
+}
