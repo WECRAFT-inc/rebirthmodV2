@@ -415,7 +415,7 @@ public final class ClientWorldTest {
         salles();
         for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), id.equals("mars") || id.equals("trappist_1b") || id.equals("kepler_22_b") || id.equals("kepler_1649_c") ? 150 : 76));
         // formes de vie rangées par encombrement : autant qu'il en tient dans douze blocs, de près
-        for (int i = 0; i < 12; i++) { int k = i; LATE.add(new Shot("96_betes_" + i, (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(48); var r = rangees(); if (k < r.size()) { var l = r.get(k); s.execute(() -> betes(s, 31 + k, l)); } }, 34)); }
+        for (int i = 0; i < 12; i++) { int k = i; LATE.add(new Shot("96_betes_" + i, (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(48); var r = rangees(); if (k < r.size()) { var l = r.get(k); s.execute(() -> betes(s, 31 + k, l)); } }, i == 0 ? 110 : 34)); }
         String[] J = {"equipage", "officier", "armee", "armee_officier", "securite", "colon", "ingenieur", "medecin", "pilote", "explorateur", "scientifique", "chercheur", "agronome", "cuisinier", "logistique", "communications", "administration", "accueil", "technicien", "medecin_bord", "infirmier", "pompier", "mineur", "raffineur", "constructeur", "entretien"};
         for (int i = 0; i < J.length; i += 6) { int k = i; LATE.add(new Shot("97_tenues_" + i / 6, (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), false), 30)); LATE.add(new Shot("97_tenues_" + i / 6 + "_dos", (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), true), 8)); }
         LATE.add(new Shot("97_manche", (mc, s) -> { mc.options.hideGui = false; mc.options.fov().set(70); for (var m : MANNEQUINS) mc.level.removeEntity(m.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); MANNEQUINS.clear(); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync("{\"" + mc.player.getUUID() + "\":{\"t\":\"officier\",\"k\":\"bar\",\"n\":3,\"c\":\"#e8c04a\",\"nm\":\"\"}}")); s.execute(() -> { var p = s.getPlayerList().getPlayers().get(0); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); }); }, 14));
@@ -536,7 +536,7 @@ public final class ClientWorldTest {
 
     /** Un monde : on s'y pose, face à ses habitants. */
     private static void monde(Minecraft mc, MinecraftServer s, String id) {
-        mc.setScreen(null); mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        mc.setScreen(null); mc.options.hideGui = !java.util.Set.of("mars", "gliese_581c", "luyten_b").contains(id); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
         fr.wecraft.rebirth.client.monde.MondeClient.muet = !java.util.Set.of("mars", "gliese_581c").contains(id);
         s.execute(() -> {
             var l = s.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, RebirthMod.id(id))); if (l == null) { RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL monde absent {}", id); return; }
