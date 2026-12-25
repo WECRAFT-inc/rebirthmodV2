@@ -287,6 +287,8 @@ public final class ModBlocks {
     }
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> COEUR_COLONIE = BLOCKS.register("coeur_colonie",
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant().lightLevel(s -> 12), fr.wecraft.rebirth.monde.Colonie.SPEC, () -> ModBlockEntities.COEUR_COLONIE.get(), fr.wecraft.rebirth.monde.Colonie::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> ANALYSEUR_TERRAIN = BLOCKS.register("analyseur_terrain",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant().strength(2.5f, 30f).lightLevel(s -> 7), fr.wecraft.rebirth.monde.Analyseur.SPEC, () -> ModBlockEntities.ANALYSEUR_TERRAIN.get(), fr.wecraft.rebirth.monde.Analyseur::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> GRAVITY_CORE = BLOCKS.register("gravity_core",
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.GravityCore.SPEC, () -> ModBlockEntities.GRAVITY_CORE.get(), fr.wecraft.rebirth.giant.GravityCore::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> ANTIMATTER_SYNTH = BLOCKS.register("antimatter_synth",

@@ -1864,6 +1864,7 @@ PAGE.starmap = () => {
       kv("Distance du vaisseau", n0(dist) + " blocs") + kv("Diamètre", n0(p.size) + " blocs");
     if (adm) b += kv("Dimension", `<span class="m">${esc(p.dimension)}</span>`) + (p.env ? kv("Environnement", esc(`${p.env.g} g · ${p.env.t} °C · ` + Object.entries(p.env.atm || {}).map(([k, v]) => `${k} ${v}`).join(", ") + " kPa")) : "");
     b += (p.info || []).map(i => kv(i.k, esc(i.v) + (adm && i.show === false ? ` <span class="pill vio" style="color:var(--vio);border-color:var(--vio)">masqué</span>` : ""))).join("") || `<p class="empty">Aucune information transmise.</p>`;
+    if (!p.rethium) { const su = MC.navSurveyed(n, p.id); b += su ? `<p class="note">Relevé de terrain : ${esc(n.analyses[p.id])}.</p>` : `<p class="note amb">Relevé de terrain à faire : posez un analyseur sur ce monde pour savoir ce qu’il en coûterait d’y vivre.</p>`; if (adm) b += `<div class="btns">${btn(su ? "Effacer le relevé" : "Révéler le relevé à l’équipage", { type: "admin.nav.analyse", planet: p.id, on: !su }, { cls: "ghost sm" })}</div>`; }
     const here = (n.comlinks || []).filter(c => c.dim === p.dimension);
     if (here.length) b += `<div class="lbl">Navettes en surface</div>` + here.map(c => `<div class="vrow"><span>${esc(c.name)} <span class="m dim" style="font-size:11px">${esc(c.id)}</span></span><span class="mu" style="font-size:12px">${ago(c.seen)}</span></div>`).join("");
     if (adm) b += `<div class="btns" style="margin-top:10px">${btn("Modifier", null, { fn: "editPlanet", arg: p.id, cls: "sm" })}${btn("Retirer", { type: "admin.nav.planet.delete", system: s.id, id: p.id }, { cls: "sm red", confirm: `Retirer ${p.name} du système ${s.name} ?` })}</div>`;
@@ -1891,9 +1892,12 @@ const GAL_NOMS = "Véga,Altaïr,Sirius,Procyon,Arcturus,Capella,Aldébaran,Béte
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function galBox(cat) { const X = cat.systems.map(s => s.x), Y = cat.systems.map(s => s.y); return { x0: Math.min(...X) - 11, x1: Math.max(...X) + 11, y0: Math.min(...Y) - 9, y1: Math.max(...Y) + 10 }; }
 function galEdges(cat) { return (cat.routes || []).map(r => [MC.navSystem(cat, r[0]), MC.navSystem(cat, r[1])]).filter(e => e[0] && e[1]); }
+/* Le saut du plan de vol, du départ au but ; il reste ouvert tant que le vaisseau n'est pas parti. */
+function galPlan(cat) { const e = (cat.prevu || []).map(q => MC.navSystem(cat, q)); return e.length === 2 && e[0] && e[1] ? e : null; }
+const galOuvert = (cat) => !!galPlan(cat) && !MC.navAdrift(NAVS());
 /* Distance d'un point au plus proche couloir ou système : c'est là que le Rethium n'est pas. */
 function galClear(cat) {
-  const E = galEdges(cat).map(([a, b]) => { const dx = b.x - a.x, dy = b.y - a.y; return [a.x, a.y, dx, dy, dx * dx + dy * dy || 1]; }), S = cat.systems;
+  const E = [...galEdges(cat), ...(galOuvert(cat) ? [galPlan(cat)] : [])].map(([a, b]) => { const dx = b.x - a.x, dy = b.y - a.y; return [a.x, a.y, dx, dy, dx * dx + dy * dy || 1]; }), S = cat.systems;
   return (x, y) => { let m = 1e9; for (const e of E) { const u = x - e[0], v = y - e[1], t = Math.max(0, Math.min(1, (u * e[2] + v * e[3]) / e[4])), p = u - t * e[2], q = v - t * e[3], d = Math.sqrt(p * p + q * q) + 1.4; if (d < m) m = d; } for (const s of S) { const d = Math.hypot(x - s.x, y - s.y) * .82; if (d < m) m = d; } return m; };
 }
 function galNoise(seed) {
@@ -1903,7 +1907,7 @@ function galNoise(seed) {
 }
 /* La mer de Rethium, calculée une fois : pourpre au large, incandescente sur les bords des couloirs. */
 function galFog(cat) {
-  const key = cat.systems.map(s => s.id + s.x + s.y).join() + (cat.routes || []).length; if (GAL.fogKey === key) return GAL.fog;
+  const key = cat.systems.map(s => s.id + s.x + s.y).join() + (cat.routes || []).length + galOuvert(cat); if (GAL.fogKey === key) return GAL.fog;
   const b = galBox(cat), m = 60, X0 = b.x0 - m, Y0 = b.y0 - m * .75, W = b.x1 - b.x0 + 2 * m, H = b.y1 - b.y0 + 1.5 * m, w = 760, h = Math.round(w * H / W), c = document.createElement("canvas"); c.width = w; c.height = h;
   const g = c.getContext("2d"), im = g.createImageData(w, h), D = im.data, N = galNoise(1851), free = galClear(cat);
   for (let j = 0, o = 0; j < h; j++) for (let i = 0; i < w; i++, o += 4) {
@@ -1960,17 +1964,33 @@ function galDraw(cv, now) {
   }
   c.globalAlpha = 1;
   // couloirs
-  const E = galEdges(cat), por = Math.min((cat.jump || {}).maxLy ?? 12, (+n.fuel || 0) / ((cat.jump || {}).fuelPerLy || .5)), vis = n.visited || [];
+  const plan = galPlan(cat), ouvert = galOuvert(cat), CH = MC.navCharge(n, Date.now() + OFF), chaud = ouvert ? smooth(.05, .9, CH.charge) : 1;
+  if (plan && voies > 0) {
+    const [A, Z] = plan, x0 = X(A.x), y0 = Y(A.y), x1 = X(Z.x), y1 = Y(Z.y), L = Math.hypot(x1 - x0, y1 - y0) || 1, ex = (x1 - x0) / L, ey = (y1 - y0) / L, r0 = 16 * u, m = L - 2 * r0;
+    if (ouvert) {   // le plan : un seul saut, qui rougit à mesure que la charge monte
+      const co = CH.charge > .6 ? "#ff5b5b" : CH.charge > .15 ? "#f5a83a" : "#43d9a8", fin = r0 + m * voies; c.setLineDash([]); c.globalAlpha = .16; c.lineWidth = 9 * u; c.strokeStyle = co; c.beginPath(); c.moveTo(x0 + ex * r0, y0 + ey * r0); c.lineTo(x0 + ex * fin, y0 + ey * fin); c.stroke(); c.globalAlpha = 1;
+      c.lineWidth = 2 * u; c.setLineDash([9 * u, 6 * u]); c.lineDashOffset = -T * (16 + 60 * chaud) * u; c.stroke(); c.setLineDash([]);
+      if (voies >= 1) { const tx = CH.monte ? `${Math.floor(CH.reste / 60)}:${String(Math.floor(CH.reste % 60)).padStart(2, "0")}` : "PLAN DE VOL · 1 SAUT", mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - 17 * u; c.font = `600 ${10.5 * u}px ${mono}`; c.textAlign = "center"; const w = c.measureText(tx).width + 14 * u; c.fillStyle = "rgba(4,9,16,.88)"; c.fillRect(mx - w / 2, my - 8.5 * u, w, 17 * u); c.fillStyle = co; c.fillText(tx, mx, my + .5 * u); c.textAlign = "left"; }
+    } else {        // refermé : la ligne s'arrête net, et le saut dévié part à l'autre bout de la carte
+      c.lineWidth = 1.3 * u; c.strokeStyle = "rgba(255,210,122,.42)"; c.setLineDash([3 * u, 6 * u]); for (const [a, b] of [[0, .36], [.64, 1]]) { c.beginPath(); c.moveTo(x0 + ex * (r0 + m * a), y0 + ey * (r0 + m * a)); c.lineTo(x0 + ex * (r0 + m * b), y0 + ey * (r0 + m * b)); c.stroke(); } c.setLineDash([]);
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, k2 = 5 * u; c.strokeStyle = "#ff6a78"; c.lineWidth = 2 * u; c.beginPath(); c.moveTo(mx - k2, my - k2); c.lineTo(mx + k2, my + k2); c.moveTo(mx + k2, my - k2); c.lineTo(mx - k2, my + k2); c.stroke();
+      const vis2 = (n.visited || []).filter(q => q !== A.id), P = MC.navSystem(cat, vis2[0]);
+      if (P) { const px = X(P.x), py = Y(P.y), cx = (x0 + px) / 2 + (py - y0) * .22, cy = (y0 + py) / 2 - Math.abs(px - x0) * .20, q = Math.min(1, voies * 1.2), pt = (t) => [(1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * px, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * py]; c.beginPath(); for (let i = 0; i <= 60; i++) { const t = .06 + .88 * q * i / 60, [a, b] = pt(t), br = Math.sin(i * 2.7) * Math.sin(i * .61) * 5 * u * Math.sin(Math.PI * t); c[i ? "lineTo" : "moveTo"](a, b + br); } c.lineWidth = 6 * u; c.strokeStyle = "rgba(255,90,110,.10)"; c.stroke(); c.lineWidth = 1.7 * u; c.strokeStyle = "#ff6a78"; c.setLineDash([10 * u, 5 * u, 2 * u, 5 * u]); c.lineDashOffset = -T * 9 * u; c.stroke(); c.setLineDash([]);
+        if (voies >= 1) { const [a, b] = pt(.5), tx = "SAUT DÉVIÉ"; c.font = `600 ${9.6 * u}px ${mono}`; c.textAlign = "center"; const w = c.measureText(tx).width + 12 * u; c.fillStyle = "rgba(4,9,16,.86)"; c.fillRect(a - w / 2, b - 17 * u, w, 15 * u); c.fillStyle = "#ff9aa4"; c.fillText(tx, a, b - 9.2 * u); c.textAlign = "left"; } }
+    }
+  }
+  const E = ouvert ? [] : galEdges(cat), por = Math.min((cat.jump || {}).maxLy ?? 12, (+n.fuel || 0) / ((cat.jump || {}).fuelPerLy || .5)), vis = n.visited || [];
   if (voies > 0) for (const [a, b] of E) {
     const ici = cur && (a.id === cur.id || b.id === cur.id), A = ici && b.id === cur.id ? b : a, Z = A === a ? b : a, d = MC.navDistance(A, Z), ok = ici && d <= por, x0 = X(A.x), y0 = Y(A.y), x1 = X(Z.x), y1 = Y(Z.y), L = Math.hypot(x1 - x0, y1 - y0) || 1, r0 = 15 * u, ex = (x1 - x0) / L, ey = (y1 - y0) / L, m = L - 2 * r0; if (m <= 0) continue;
     const fin = r0 + m * voies; c.setLineDash([]); c.lineWidth = 6 * u; c.strokeStyle = ici ? (ok ? "rgba(67,217,168,.10)" : "rgba(245,168,58,.10)") : "rgba(140,190,210,.05)"; c.beginPath(); c.moveTo(x0 + ex * r0, y0 + ey * r0); c.lineTo(x0 + ex * fin, y0 + ey * fin); c.stroke();
     const fait = vis.includes(a.id) && vis.includes(b.id) && Math.abs(vis.indexOf(a.id) - vis.indexOf(b.id)) === 1; c.lineWidth = (fait ? 2 : ici ? 1.6 : 1) * u; c.strokeStyle = fait ? "#62e6f2" : ici ? (ok ? "#43d9a8" : "#f5a83a") : "rgba(150,190,205,.34)"; if (!fait) { c.setLineDash(ici ? [7 * u, 6 * u] : [2 * u, 6 * u]); c.lineDashOffset = ici ? -T * 16 * u : 0; } c.stroke(); c.setLineDash([]);
-    if (ici && voies >= 1) { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, tx = fmtLy(d); c.font = `500 ${10.5 * u}px ${mono}`; const w = c.measureText(tx).width + 12 * u; c.fillStyle = "rgba(4,9,16,.86)"; c.fillRect(mx - w / 2, my - 8 * u, w, 16 * u); c.fillStyle = ok ? "#7ff0cc" : "#ffc877"; c.textAlign = "center"; c.fillText(tx, mx, my + .5 * u); c.textAlign = "left"; }
+    if (ici && voies >= 1 && L > 118 * u) { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, tx = fmtLy(d); c.font = `500 ${10.5 * u}px ${mono}`; const w = c.measureText(tx).width + 12 * u; c.fillStyle = "rgba(4,9,16,.86)"; c.fillRect(mx - w / 2, my - 8 * u, w, 16 * u); c.fillStyle = ok ? "#7ff0cc" : "#ffc877"; c.textAlign = "center"; c.fillText(tx, mx, my + .5 * u); c.textAlign = "left"; }
   }
   // systèmes : l'étoile, ses mondes qui tournent, son nom
   for (const s of cat.systems) {
     const x = X(s.x), y = Y(s.y); if (x < -120 * dpr || y < -60 * dpr || x > W + 120 * dpr || y > H + 60 * dpr) continue;
-    const v = vu(s.x, s.y), ici = cur && s.id === cur.id, but = cat.goal === s.id, sel = ui.system === s.id, prop = s.planets.filter(p => !p.rethium), connu = V.me.admin || MC.navKnown(n, s.id), co = s.color || "#ffd080", R = 3.6 * u;
+    const v = vu(s.x, s.y), depart = plan && plan[0].id === s.id, perdu = depart && !ouvert, hors = ouvert && !depart && cat.goal !== s.id, ici = cur && s.id === cur.id, but = cat.goal === s.id, sel = ui.system === s.id, prop = s.planets.filter(p => !p.rethium), connu = V.me.admin || MC.navKnown(n, s.id), co = s.color || "#ffd080", R = 3.6 * u;
+    if (depart && (perdu || CH.charge > .04)) { const k3 = perdu ? 1 : chaud, rr = (16 + 42 * k3 + 3 * Math.sin(T * (1.5 + 5 * k3))) * u, h = c.createRadialGradient(x, y, 2 * u, x, y, rr); h.addColorStop(0, `rgba(255,60,86,${.62 * k3})`); h.addColorStop(.45, `rgba(190,28,70,${.34 * k3})`); h.addColorStop(1, "rgba(120,10,50,0)"); c.fillStyle = h; c.beginPath(); c.arc(x, y, rr, 0, 7); c.fill(); }
     const g = c.createRadialGradient(x, y, 0, x, y, R * (3.4 + v)); g.addColorStop(0, co + "cc"); g.addColorStop(.3, co + "44"); g.addColorStop(1, co + "00"); c.fillStyle = g; c.globalAlpha = .45 + .55 * v; c.beginPath(); c.arc(x, y, R * 4.4, 0, 7); c.fill(); c.globalAlpha = 1; c.fillStyle = "#fff"; c.beginPath(); c.arc(x, y, R * .62, 0, 7); c.fill();
     if (!fini && v > .02 && v < 1) { c.strokeStyle = `rgba(140,255,220,${.9 * (1 - v)})`; c.lineWidth = 1.6 * u; c.beginPath(); c.arc(x, y, (8 + 34 * v) * u, 0, 7); c.stroke(); }
     if (v > .3) s.planets.slice(0, 9).forEach((p, i) => { const r = (9.5 + i * 2.2) * u, a = T * (.34 / (1 + i * .5)) + i * 2.4 + s.x, w = smooth(.3, 1, v); c.globalAlpha = .13 * w; c.strokeStyle = "#cfe6ee"; c.lineWidth = .7 * dpr; c.beginPath(); c.ellipse(x, y, r, r * .46, -.32, 0, 7); c.stroke(); c.globalAlpha = w; const px = Math.cos(a) * r, py = Math.sin(a) * r * .46, ca = Math.cos(-.32), sa = Math.sin(-.32); c.fillStyle = p.rethium ? "#ff4a62" : "#8dffd6"; c.beginPath(); c.arc(x + px * ca - py * sa, y + px * sa + py * ca, (p.rethium ? 1.4 : 2.3) * u, 0, 7); c.fill(); });
@@ -1979,7 +1999,7 @@ function galDraw(cv, now) {
     if (ici) { const f = (T * .5) % 1; c.strokeStyle = "#62e6f2"; c.lineWidth = 1.4 * u; c.globalAlpha = 1 - f; c.beginPath(); c.arc(x, y, (14 + 24 * f) * u, 0, 7); c.stroke(); c.globalAlpha = 1; }
     if (sel) { const r = 29 * u, l = 7 * u; c.strokeStyle = "#fff"; c.lineWidth = 1.5 * u; c.beginPath(); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.moveTo(x + a * r, y + b * (r - l)); c.lineTo(x + a * r, y + b * r); c.lineTo(x + a * (r - l), y + b * r); } c.stroke(); }
     c.textAlign = "center"; c.font = `600 ${(ici || but || sel ? 13 : 11.5) * u}px ${disp}`; const nm = s.name.replace(/^Étoile de /, "").replace("Système solaire", "Soleil"); c.lineWidth = 3.5 * u; c.lineJoin = "round"; c.strokeStyle = "rgba(3,7,13,.82)"; c.globalAlpha = .5 + .5 * v; c.strokeText(nm, x, y + ry); c.fillStyle = v < .3 ? "#9fb4c4" : ici ? "#8ff3fb" : but ? "#ffdf9c" : connu ? "#f4fafc" : "#a9bcc7"; c.fillText(nm, x, y + ry);
-    if (v > .9 && (ici || but || voies >= 1 && connu)) { c.font = `500 ${9.2 * u}px ${mono}`; const nb = prop.length, l2 = ici ? "VOUS ÊTES ICI" : but ? "DESTINATION" : `${nb} monde${nb > 1 ? "s" : ""} où se poser`; c.strokeText(l2, x, y + ry + 13 * u); c.fillStyle = ici ? "#62e6f2" : but ? "#ffd27a" : "#86dcbe"; c.fillText(l2, x, y + ry + 13 * u); }
+    if (v > .9 && (ici || but || perdu || voies >= 1 && connu && !hors)) { c.font = `500 ${9.2 * u}px ${mono}`; const nb = prop.length, l2 = perdu ? "PERDU · RETHIUM" : depart && CH.monte ? `CHARGE ${Math.round(CH.charge * 100)} %` : ici ? "VOUS ÊTES ICI" : but ? "DESTINATION" : hors ? "" : `${nb} monde${nb > 1 ? "s" : ""} où se poser`; c.strokeText(l2, x, y + ry + 13 * u); c.fillStyle = perdu || depart && CH.monte ? "#ff6a78" : ici ? "#62e6f2" : but ? "#ffd27a" : "#86dcbe"; c.fillText(l2, x, y + ry + 13 * u); }
     c.globalAlpha = 1;
   }
   // légende du filtre
@@ -2004,7 +2024,19 @@ function galWorlds(s) {
   const n = NAVS(), sain = s.planets.filter(p => !p.rethium), pris = s.planets.length - sain.length, connu = V.me.admin || MC.navKnown(n, s.id);
   const rouge = pris ? `<p class="note" style="margin:8px 0 0"><span class="red">${pris} monde${pris > 1 ? "s" : ""} pris par le Rethium</span> : ${esc(s.planets.filter(p => p.rethium).map(p => p.name).join(", "))}</p>` : "";
   if (!connu) return `<div class="lbl">Mondes</div><p class="note" style="margin-top:0">${sain.length} monde${sain.length > 1 ? "s" : ""} sans Rethium, mais trop loin pour en savoir plus. Approchez d'un saut, ou lancez une sonde de relevé.</p>${rouge}`;
-  return `<div class="lbl">Où se poser</div>` + sain.map(p => { const f = p.fiche; return `<div class="gw"><div class="gw-h"><b>${esc(p.name)}</b>${f ? `<span class="gw-n" title="Habitabilité : ${f.note} sur 5">${[0, 1, 2, 3, 4].map(i => `<i class="${i < f.note ? "on" : ""}"></i>`).join("")}</span>` : ""}</div>${f ? `<span class="gw-t">${esc(f.titre)}${f.vie ? " · vie" : ""}</span><p>${esc(f.prix)}</p><dl><dt>Abonde</dt><dd>${esc(f.abonde)}</dd><dt class="no">Manque</dt><dd>${esc(f.manque)}</dd></dl>` : ""}</div>`; }).join("") + rouge;
+  return `<div class="lbl">Où se poser</div>` + sain.map(p => {
+    const f = p.fiche, su = MC.navSurveyed(n, p.id), adm = V.me.admin; if (!f && !su) return `<div class="gw"><div class="gw-h"><b>${esc(p.name)}</b></div><p class="mu">Relevé de terrain à faire : ce qu’il en coûterait d’y vivre ne se sait qu’une fois sur place, analyseur posé.</p></div>`;
+    return `<div class="gw"><div class="gw-h"><b>${esc(p.name)}</b>${f ? `<span class="gw-n" title="Habitabilité : ${f.note} sur 5">${[0, 1, 2, 3, 4].map(i => `<i class="${i < f.note ? "on" : ""}"></i>`).join("")}</span>` : ""}</div>${f ? `<span class="gw-t">${esc(f.titre)}${f.vie ? " · vie" : ""}</span><p>${esc(f.prix)}</p><dl><dt>Abonde</dt><dd>${esc(f.abonde)}</dd><dt class="no">Manque</dt><dd>${esc(f.manque)}</dd></dl>` : ""}${su ? `<span class="dim" style="font-size:11.5px">Analysé par ${esc(n.analyses[p.id])}</span>` : ""}${adm ? `<div class="btns" style="margin-top:6px">${su ? btn("Effacer le relevé", { type: "admin.nav.analyse", planet: p.id, on: false }, { cls: "ghost sm" }) : btn("Révéler à l’équipage", { type: "admin.nav.analyse", planet: p.id, on: true }, { cls: "ghost sm" })}</div>` : ""}</div>`; }).join("") + rouge;
+}
+
+/* Le départ manqué : la charge en Rethium du système solaire, puis ce qui reste du voyage. */
+function departPanel(n, cat, cur, adm) {
+  const plan = galPlan(cat); if (!plan) return ""; const but = MC.navSystem(cat, cat.goal) || plan[1];
+  if (MC.navAdrift(n)) { const k = cur ? MC.navHops(cat, cur.id, but.id) : -1; return panel("Voyage", "NAV.TRIP", kv("Plan de vol", `<s class="dim">${esc(plan[0].name)} → ${esc(plan[1].name)}, un saut</s>`) + kv("Saut dévié", `<span class="red">passage refermé, système solaire perdu</span>`) + kv(`Jusqu’à ${esc(but.name)}`, k === 0 ? `<span class="okc">arrivés</span>` : k > 0 ? `<b>${k}</b> saut${k > 1 ? "s" : ""} au moins` : "aucun chemin connu")); }
+  const c = MC.navCharge(n, now()), pc = Math.round(c.charge * 100), co = c.charge > .6 ? "red" : c.charge > .15 ? "amb" : "okc";
+  let b = `<div class="row" style="justify-content:space-between;align-items:baseline"><span class="big ${co}" style="font-size:26px">${pc} %</span><span class="mu">${c.monte ? `départ forcé dans <span class="m" data-cd="${now() + c.reste * 1000}">${Math.ceil(c.reste)}</span> s` : "stable"}</span></div><div style="height:6px;background:rgba(255,255,255,.08);margin:6px 0 10px"><div style="height:6px;width:${pc}%;background:var(--${c.charge > .6 ? "red" : c.charge > .15 ? "amb" : "ok"})"></div></div><p class="note" style="margin-top:0">${c.monte ? "Elle s’emballe. À cent, le passage vers Alpha du Centaure sera fermé : le vaisseau partira avec ce qu’il a, sans vérifications." : "Le passage vers Alpha du Centaure est ouvert. Un seul saut, et le voyage est fini."}</p>`;
+  if (adm) b += `<div class="lbl">Poste admin</div><div class="f2"><label class="f">Montée (minutes)<input type="number" id="dp-m" min="0.2" step="0.5" value="12"></label><label class="f">Le saut ressortira<select id="dp-v"><option value="">au hasard</option>${(cat.egares || []).map(q => MC.navSystem(cat, q)).filter(Boolean).map(q => `<option value="${esc(q.id)}"${n.depart && n.depart.vers === q.id ? " selected" : ""}>${esc(q.name)}</option>`).join("")}</select></label></div><div class="btns">${btn(c.monte ? "Relancer la montée" : "Faire monter la charge", null, { fn: "departMonter", cls: "amb sm" })}${c.monte ? btn("Calmer", { type: "admin.nav.depart", op: "calmer" }, { cls: "ghost sm" }) : ""}${btn("Départ précipité", null, { fn: "departPartir", cls: "red sm", confirm: "Lancer le départ précipité maintenant ? Le saut sera dévié." })}</div>`;
+  return panel("Charge en Rethium · système solaire", "RTH." + pc, b);
 }
 
 PAGE.galaxy = () => {
@@ -2013,6 +2045,7 @@ PAGE.galaxy = () => {
   let side = panel("État de la navigation", "NAV.STAT", kv("Système actuel", esc(cur ? cur.name : "?")) + kv("Matière noire", fmtG(n.fuel) + ` <span class="dim" style="font-size:12px">${n.fuelMode === "manual" ? "fixée par l’ordinateur" : n.tanks + " cuve(s)"}</span>`) +
     kv("Portée actuelle", fmtLy(range) + ` <span class="dim" style="font-size:12px">max ${J.maxLy ?? 12} al par saut</span>`) + kv("Consommation", fmtG(J.fuelPerLy ?? .5) + " par année-lumière") +
     (n.jump ? kv("Saut en cours", `<span class="amb">→ ${esc((MC.navSystem(cat, n.jump.to) || {}).name || n.jump.to)}</span>`) : ""));
+  side += departPanel(n, cat, cur, adm);
   const s = ui.system && MC.navSystem(cat, ui.system);
   if (s) {
     const r = MC.navReach(V, s.id), isCur = cur && cur.id === s.id;
@@ -2029,7 +2062,7 @@ PAGE.galaxy = () => {
       panel("Catalogue", "CAT.JSON", `<p class="note" style="margin-top:0">Systèmes, planètes et champs de météorites au format JSON (même format que le mod). Copiez-le pour le sauvegarder ou collez-en un autre pour le remplacer.</p><div class="btns">${btn("Exporter / importer", null, { fn: "catalogJson", cls: "sm" })}${btn("Catalogue par défaut", { type: "admin.nav.reset" }, { cls: "sm red", confirm: "Remplacer tout le catalogue par celui d’origine ?" })}</div>`);
   }
   queueMicrotask(mapMeasure);
-  return `${jumpBanner()}<div class="grid g-map"><div class="stack">${panel("Carte interstellaire", "NAV.GAL", `${galaxyMap()}<div class="row" style="justify-content:center;gap:16px;margin-top:8px;flex-wrap:wrap"><span class="st" style="color:var(--cy)">Vaisseau et route faite</span><span class="st ok">Saut possible</span><span class="st warn">Matière noire insuffisante</span><span class="st" style="color:#ffd27a">Destination</span><span class="st" style="color:#ff6a78">Rethium</span></div><p class="note" style="text-align:center;margin-inline:auto">Le direct est fermé : la destination est tout près du départ, mais une mer de Rethium les sépare. Un saut suit un couloir ; les distances sont celles des couloirs.</p>`)}</div><div class="stack">${side}</div></div>`;
+  return `${jumpBanner()}<div class="grid g-map"><div class="stack">${panel("Carte interstellaire", "NAV.GAL", `${galaxyMap()}<div class="row" style="justify-content:center;gap:16px;margin-top:8px;flex-wrap:wrap"><span class="st" style="color:var(--cy)">Vaisseau et route faite</span><span class="st ok">Saut possible</span><span class="st warn">Matière noire insuffisante</span><span class="st" style="color:#ffd27a">Destination</span><span class="st" style="color:#ff6a78">Rethium</span></div><p class="note" style="text-align:center;margin-inline:auto">${galOuvert(cat) ? "Le plan de vol tient en un saut, par le dernier passage libre entre le Soleil et Alpha du Centaure." : "Le passage direct s’est refermé derrière le vaisseau. Un saut suit un couloir que le Rethium n’a pas pris ; les distances sont celles des couloirs."}</p>`)}</div><div class="stack">${side}</div></div>`;
 };
 
 
@@ -2044,6 +2077,8 @@ Object.assign(FN, {
       () => { act({ type: "comlink.rename", id: c.id, name: val("cm-n") }, "Navette renommée."); return true; });
   },
   forceJump(el) { act({ type: "admin.nav.force", system: el.dataset.arg, seconds: +val("fj-s") || null, direction: val("fj-d") || null }, "Saut forcé lancé."); },
+  departMonter() { const v = val("dp-v"); act({ type: "admin.nav.depart", op: "viser", vers: v }); act({ type: "admin.nav.depart", op: "monter", minutes: +val("dp-m") || 12 }, "La charge monte."); },
+  departPartir() { const v = val("dp-v"); act({ type: "admin.nav.depart", op: "viser", vers: v }); act({ type: "admin.nav.depart", op: "partir" }, "Départ précipité."); },
   setFuel() { act({ type: "admin.nav.fuel", mode: val("fu-m"), value: +val("fu-v") }, "Carburant mis à jour."); },
   saveRules() { act({ type: "admin.nav.rules", maxLy: +val("jr-max"), fuelPerLy: +val("jr-fuel"), baseSeconds: +val("jr-base"), secondsPerLy: +val("jr-per"), maxSeconds: +val("jr-maxs") }, "Règles de saut enregistrées."); },
   catalogJson() {

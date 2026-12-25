@@ -311,7 +311,7 @@ export const PLANET_STYLES = ["earth", "titan", "io", "lava", "lava_methane", "o
 export const RETHIUM_DIM = "rebirth:rethium";
 export const JUMP_INTRO_MS = 3000;
 export function navEmpty() {
-  return { catalog: clone(NAV_JSON), system: NAV_JSON.start, fuel: 0, fuelMode: "tanks", tanks: 0, jump: null, comlinks: [], at: 0 };
+  return { catalog: clone(NAV_JSON), system: NAV_JSON.start, fuel: 0, fuelMode: "tanks", tanks: 0, jump: null, comlinks: [], analyses: {}, depart: null, at: 0 };
 }
 /* Durée d'un saut (s). Pensée pour un événement en sessions de 3 h 30 : un saut de 10 al dure environ 25 min,
    le temps de vivre la traversée à bord ; plafonnée (1 h par défaut) pour qu'un saut tienne dans une session. */
@@ -328,6 +328,22 @@ export function navMigrate(state) {
 export function navSystem(cat, id) { return (cat.systems || []).find(s => s.id === id) || null; }
 /* Couloirs sans Rethium : un saut en suit un. Un système ajouté à la main, sans aucun couloir, n'obéit qu'à la distance. */
 export function navNeighbours(cat, id) { return (cat.routes || []).filter(r => r[0] === id || r[1] === id).map(r => r[0] === id ? r[1] : r[0]); }
+/* Le départ manqué : le plan de vol tient en un saut, du système de départ au but. Tant que le vaisseau n'est pas parti, c'est le seul saut possible ;
+   il sera dévié, et le système de départ, noyé dans le Rethium, ne se rejoint plus. */
+export function navOrigin(cat, id) { return !!(cat.prevu && cat.prevu.length === 2 && cat.prevu[0] === id); }
+export function navPlanned(cat, a, b) { return navOrigin(cat, a) && cat.prevu[1] === b; }
+export function navAdrift(nav) { const c = nav.catalog; return !!(c.prevu && c.prevu.length === 2) && nav.system !== c.prevu[0]; }
+export function navCharge(nav, now = Date.now()) {
+  const d = nav.depart || {}; if (navAdrift(nav)) return { charge: 1, reste: 0, monte: false };
+  if (!d.total) return { charge: d.charge ?? .02, reste: 0, monte: false };
+  const reste = Math.max(0, d.reste - (now - (d.at || now)) / 1000), x = 1 - reste / d.total; return { charge: .02 + .98 * (Math.exp(4 * x) - 1) / (Math.exp(4) - 1), reste, monte: true, total: d.total };
+}
+/* Nombre de sauts d'un système à un autre, le long des couloirs ; −1 : aucun chemin. */
+export function navHops(cat, a, b) {
+  const vu = { [a]: 0 }, f = [a]; for (const q of f) { if (q === b) return vu[q]; for (const n of navNeighbours(cat, q)) if (!(n in vu)) { vu[n] = vu[q] + 1; f.push(n); } } return -1;
+}
+/* Relevé de terrain : ce qu'il en coûte de vivre sur un monde ne se sait qu'une fois l'analyseur posé là-bas. */
+export function navSurveyed(nav, planet) { return !!(nav.analyses || {})[planet]; }
 export function navLinked(cat, a, b) { const n = navNeighbours(cat, a); return n.includes(b) || !n.length || !navNeighbours(cat, b).length; }
 /* Ce que l'on sait d'un système : tout de ceux où l'on est passé, de leurs voisins et de ceux qu'une sonde a relevés ; des autres, le nom et le nombre de mondes. */
 export function navKnown(nav, id) {
@@ -339,11 +355,14 @@ export function navDistance(a, b) { return a && b ? Math.hypot(a.x - b.x, a.y - 
 export function navReach(state, id) {
   const n = state.nav, cat = n.catalog, from = navSystem(cat, n.system), to = navSystem(cat, id), J = cat.jump || {};
   if (!to) return { ok: false, why: "Système inconnu." };
-  const dist = navDistance(from, to), fuel = dist * (J.fuelPerLy ?? 0.5), seconds = navSeconds(J, dist);
+  const plan = from && navPlanned(cat, from.id, id), dist = plan && to.real ? to.real : navDistance(from, to), presse = plan && navCharge(n).monte, fuel = dist * (J.fuelPerLy ?? 0.5), seconds = navSeconds(J, dist);
   let why = null;
   if (n.jump) why = "Un saut est déjà en cours.";
   else if (from && from.id === to.id) why = "Le vaisseau est déjà dans ce système.";
-  else if (from && !navLinked(cat, from.id, to.id)) {
+  else if (from && navOrigin(cat, from.id) && !plan) why = `Le plan de vol tient en un saut : ${(navSystem(cat, cat.prevu[1]) || {}).name}. Partout ailleurs, le Rethium ferme le passage.`;
+  else if (presse) why = null;
+  else if (navOrigin(cat, to.id)) why = "La charge en Rethium y est hors échelle : plus aucun passage ne mène au système solaire.";
+  else if (from && !plan && !navLinked(cat, from.id, to.id)) {
     const via = navNeighbours(cat, from.id).filter(q => navNeighbours(cat, q).includes(to.id)).map(q => (navSystem(cat, q) || {}).name).filter(Boolean);
     why = "Le Rethium ferme le passage." + (via.length ? ` Passez par ${via.join(" ou ")}.` : " Aucun couloir ne mène à ce système depuis ici.");
   }
@@ -378,6 +397,8 @@ export function applyNav(state, m, now = Date.now()) {
   if (m.fuel !== undefined) n.fuel = +m.fuel;
   for (const k of ["visited", "probed"]) if (Array.isArray(m[k])) n[k] = m[k].slice(0, 200).map(x => String(x).slice(0, 60));
   if (n.system && !(n.visited || (n.visited = [])).includes(n.system)) n.visited.push(n.system);
+  if (m.analyses && typeof m.analyses === "object") n.analyses = Object.fromEntries(Object.entries(m.analyses).slice(0, 300).map(([k, v]) => [clean(k, 60), clean(v, 60)]));
+  if (m.depart && typeof m.depart === "object") n.depart = { charge: +m.depart.charge || 0, reste: +m.depart.reste || 0, total: +m.depart.total || 0, vers: clean(m.depart.vers || "", 60), at: now };
   if (m.fuelMode) n.fuelMode = m.fuelMode;
   if (m.tanks !== undefined) n.tanks = m.tanks | 0;
   n.jump = m.jump ? { to: m.jump.to, seconds: m.jump.seconds | 0, startAt: now - (+m.jump.elapsedMs || 0) } : null;
@@ -398,7 +419,7 @@ function cleanPlanet(p, old) {
     spin: num(p.spin, 0.4), size: Math.max(16, Math.min(4096, num(p.size, 160))),
     pos: [num((p.pos || [])[0], 0), num((p.pos || [])[1], 100), num((p.pos || [])[2], 0)],
     dimension: clean(p.dimension, 80) || RETHIUM_DIM, ring: !!p.ring,
-    info: (p.info || []).filter(i => i && (i.k || i.v)).slice(0, 30).map(i => ({ k: clean(i.k, 40), v: clean(i.v, 200), show: i.show !== false }))
+    info: (p.info || []).filter(i => i && (i.k || i.v)).slice(0, 30).map(i => ({ k: clean(i.k, 40), v: clean(i.v, 200), show: i.show !== false, ...(i.sol ? { sol: true } : {}) }))
   };
   const fi = p.fiche !== undefined ? p.fiche : old && old.fiche;
   if (fi && typeof fi === "object") out.fiche = { titre: clean(fi.titre, 60), note: Math.max(0, Math.min(5, num(fi.note, 0))), vie: !!fi.vie, prix: clean(fi.prix, 200), abonde: clean(fi.abonde, 200), manque: clean(fi.manque, 200) };
@@ -558,7 +579,7 @@ export function paStateCmd(S) {
 /* Simulation du saut en démo / sans mod. */
 function navSimulate(S, now) {
   const n = S.nav; if (!n || !n.jump) return;
-  if (now - n.jump.startAt >= JUMP_INTRO_MS + n.jump.seconds * 1000) { n.system = n.jump.to; n.jump = null; log(S, "NAVIGATION", "Sortie d’hyperespace : système " + (navSystem(n.catalog, n.system) || {}).name + ".", "nav", now); }
+  if (now - n.jump.startAt >= JUMP_INTRO_MS + n.jump.seconds * 1000) { const parti = n.system, L = n.catalog.egares || [], egare = navPlanned(n.catalog, parti, n.jump.to) && ((n.depart && navSystem(n.catalog, n.depart.vers) && n.depart.vers) || L[Math.floor(Math.random() * L.length)]); n.system = egare || n.jump.to; n.jump = null; if (egare) n.depart = { charge: 1, reste: 0, total: 0, vers: "", at: now }; if (!(n.visited || (n.visited = [parti])).includes(n.system)) n.visited.push(n.system); log(S, "NAVIGATION", "Sortie d’hyperespace : système " + (navSystem(n.catalog, n.system) || {}).name + ".", "nav", now); }
 }
 
 export function log(state, who, text, kind = "info", now = Date.now()) {
@@ -1786,6 +1807,23 @@ export function apply(state, actor, a, ctx = {}) {
         state.nav.system = to.id; state.nav.jump = null; cmds.push({ type: "nav.set", system: to.id });
         log(state, "A.T.L.A.S.", `place le vaisseau dans le système ${to.name}.`, "admin", now); break;
       }
+      case "admin.nav.depart": {
+        if (!actor.admin) throw new Error("Réservé au poste admin.");
+        const n = state.nav, op = String(a.op || ""), min = Math.max(.2, Math.min(600, +a.minutes || 12)), vers = clean(a.vers || "", 60);
+        if (!["monter", "calmer", "partir", "viser"].includes(op)) throw new Error("Ordre inconnu.");
+        if (op !== "viser" && navAdrift(n)) throw new Error("Le vaisseau a déjà quitté le système de départ.");
+        if (op === "viser" && vers && !navSystem(n.catalog, vers)) throw new Error("Système inconnu.");
+        const d = n.depart || (n.depart = { charge: .02, reste: 0, total: 0, vers: "", at: now });
+        if (op === "monter") Object.assign(d, { reste: min * 60, total: min * 60, at: now }); else if (op === "calmer") Object.assign(d, { reste: 0, total: 0, charge: .02, at: now }); else if (op === "viser") d.vers = vers;
+        cmds.push({ type: "nav.depart", op, minutes: min, vers, by: who });
+        log(state, "A.T.L.A.S.", { monter: `fait monter la charge en Rethium : départ forcé dans ${min} min.`, calmer: "fait retomber la charge en Rethium.", partir: "ordonne le départ précipité.", viser: vers ? `choisit où le saut dévié ressortira : ${navSystem(n.catalog, vers).name}.` : "laisse au hasard le point de sortie du saut dévié." }[op], "admin", now); break;
+      }
+      case "admin.nav.analyse": {
+        if (!actor.admin) throw new Error("Réservé au poste admin.");
+        const id = clean(a.planet || "", 60), on = a.on !== false, n = state.nav; let nom = ""; for (const s of n.catalog.systems) for (const p of s.planets || []) if (p.id === id) nom = p.name; if (!nom) throw new Error("Monde inconnu.");
+        n.analyses = n.analyses || {}; if (on) n.analyses[id] = n.analyses[id] || who; else delete n.analyses[id];
+        cmds.push({ type: "nav.analyse", planet: id, on, by: who }); log(state, "A.T.L.A.S.", on ? `révèle le relevé de terrain de ${nom}.` : `efface le relevé de terrain de ${nom}.`, "admin", now); break;
+      }
       case "admin.nav.fuel": {
         if (!actor.admin) throw new Error("Réservé au poste admin.");
         const mode = a.mode === "manual" ? "manual" : "tanks"; const value = Math.max(0, +a.value || 0);
@@ -2005,8 +2043,9 @@ export function viewFor(state, actor, term) {
     for (const sf of state.faults) if (sf.active && sf.silent && sf.key === "sensor.lie" && sf.target.kind === "room" && v.rooms[sf.target.id]) Object.assign(v.rooms[sf.target.id].env, { p: 101.3, o2: 20.9, t: 21 });
     if (!perms["crew.vitals"]) for (const p of Object.values(v.people)) { if (p.id !== (actor && actor.id)) { p.vitals = null; p.room = null; } }
     for (const p of Object.values(v.people)) if (p.id !== (actor && actor.id)) delete p.joined;
+    if (v.nav && v.nav.depart) delete v.nav.depart.vers;
     if (v.nav) for (const sys of v.nav.catalog.systems || []) {
-      for (const pl of sys.planets || []) { pl.info = (pl.info || []).filter(i => i.show !== false); delete pl.env; }
+      for (const pl of sys.planets || []) { const su = navSurveyed(v.nav, pl.id); pl.info = (pl.info || []).filter(i => i.show !== false && (su || !i.sol)); delete pl.env; if (!su) delete pl.fiche; }
       sys.fields = (sys.fields || []).filter(f => f.show !== false);
     }
     delete v.screens;

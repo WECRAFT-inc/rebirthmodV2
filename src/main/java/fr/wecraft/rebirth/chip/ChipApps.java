@@ -184,7 +184,7 @@ public final class ChipApps {
             case "msg" -> messages(p, id, o.with);
             case "feed" -> feed(p, id, o.with);
             case "votes" -> Votes.view(p, id);
-            case "bestiaire" -> fr.wecraft.rebirth.monde.Bestiaire.get(p.server).root;
+            case "bestiaire" -> fr.wecraft.rebirth.monde.Bestiaire.pour(p.server);
             default -> null;
         };
         if (d == null) return;

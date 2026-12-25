@@ -10,9 +10,9 @@ SAUTS = {"maxLy": 32, "fuelPerLy": 0.12, "baseSeconds": 300, "secondsPerLy": 40,
 ARRIVEE = "alpha_centauri"
 DEPART = "sol"
 PREVU = [DEPART, ARRIVEE]      # le saut que tout le monde attendait
-A, B, DEBUT, FIN, GRAINE = 49., 25., 350, 612, 4408
+A, B, DEBUT, FIN, GRAINE = 50., 25., 344, 612, 1019
 CENTRE = {ARRIVEE: (-10.5, 0.4), DEPART: (5.6, -3.4)}   # tout près l'un de l'autre, au milieu de la mer
-DECAL = {1: [0], 2: [-6, 6.5], 3: [-8.6, .3, 8.8]}
+DECAL = {1: [0], 2: [-6.5, 7], 3: [-9.8, .2, 10]}
 
 def couloirs():
     """De chaque système, au moins deux départs possibles ; les couloirs ne se croisent pas."""
@@ -51,6 +51,6 @@ if __name__ == "__main__":
     for g in range(6000):
         P = places(g); L = [math.dist(P[a], P[b]) for a, b in E]; K = list(P)
         m = min(math.dist(P[a], P[b]) for i, a in enumerate(K) for b in K[i + 1:]); x = sum(croise(P[a], P[b], P[c], P[d]) for i, (a, b) in enumerate(E) for c, d in E[i + 1:] if len({a, b, c, d}) == 4)
-        note = max(0, max(L) - 28) * 2 + max(0, 9 - m) * 3 + x * 1.2 + max(0, 11 - min(L))
+        note = max(0, max(L) - 29.5) * 2.5 + max(0, 12.5 - m) * 3 + x * 1.2 + max(0, 11 - min(L))
         if best is None or note < best[0]: best = (note, g, m, max(L), min(L), x)
     print(best)

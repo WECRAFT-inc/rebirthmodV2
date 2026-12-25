@@ -124,6 +124,13 @@ public final class Compagnon {
     static void montrer(ServerPlayer p) {
         CompoundTag f = fiche(p).copy(); f.putBoolean("ia", ShipAi.is(p)); f.putLong("maintenant", p.server.overworld().getGameTime()); PacketDistributor.sendToPlayer(p, new MondePayloads.Menagerie(f));
     }
+    /** Essais : trois petits, dont un nommé, sur l'épaule. */
+    public static void essai(ServerPlayer p) {
+        CompoundTag f = new CompoundTag(); var l = new net.minecraft.nbt.ListTag(); for (String e : new String[]{"poulpe_de_poche", "rainette_lotus", "heliote"}) { CompoundTag q = new CompoundTag(); q.putString("espece", e); q.putString("nom", e.equals("heliote") ? "Safran" : ""); l.add(q); }
+        f.put("repos", l); f.putString("espece", "lumignon"); f.putString("nom", "Mèche"); f.putBoolean("epaule", true); f.putInt("pacte", 3); p.getPersistentData().put(TAG, f);
+        agir(p, new MondePayloads.Compagnie("equiper", 0, "")); agir(p, new MondePayloads.Compagnie("renommer", -1, "Encre")); CompoundTag q = fiche(p);
+        boolean bon = q.getString("espece").equals("poulpe_de_poche") && q.getString("nom").equals("Encre") && repos(q).size() == 3 && epaule(p); if (bon) fr.wecraft.rebirth.RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK compagnons {}", q); else fr.wecraft.rebirth.RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL compagnons {}", q);
+    }
     private static String holo(Player p) { return p instanceof ServerPlayer s && ShipAi.is(s) ? fiche(p).getString("holo") : ""; }
 
     /* ==================================================== ce que les autres voient */

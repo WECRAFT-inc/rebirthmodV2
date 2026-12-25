@@ -961,8 +961,8 @@
    "star": "M3V",
    "color": "#ff9a6a",
    "description": "Naine rouge de la Balance.",
-   "x": 39.0,
-   "y": -0.7,
+   "x": 38.1,
+   "y": -2.6,
    "real": 20.5,
    "planets": [
     {
@@ -1247,8 +1247,8 @@
    "star": "M3.5V",
    "color": "#ff9a6a",
    "description": "Étoile M3.5V à 12,3 al.",
-   "x": 48.2,
-   "y": -7.8,
+   "x": 48.9,
+   "y": -5.3,
    "real": 12.35,
    "planets": [
     {
@@ -1474,8 +1474,8 @@
    "star": "M4V",
    "color": "#ff9a6a",
    "description": "Naine rouge calme, peu d'éruptions.",
-   "x": 58.5,
-   "y": -3.4,
+   "x": 60.2,
+   "y": -7.6,
    "real": 11.0,
    "planets": [
     {
@@ -1706,8 +1706,8 @@
    "star": "M3V",
    "color": "#ff9a6a",
    "description": "Étoile M3V à 14 al.",
-   "x": 35.5,
-   "y": 7.9,
+   "x": 36.8,
+   "y": 6.3,
    "real": 14.0,
    "planets": [
     {
@@ -2077,8 +2077,8 @@
    "star": "M7V",
    "color": "#ff9a6a",
    "description": "Naine rouge ultra-froide.",
-   "x": 36.1,
-   "y": 18.0,
+   "x": 42.0,
+   "y": 13.4,
    "real": 12.5,
    "planets": [
     {
@@ -2448,8 +2448,8 @@
    "star": "M1.5V",
    "color": "#ff9a6a",
    "description": "Étoile d'un système triple.",
-   "x": 43.3,
-   "y": 21.6,
+   "x": 47.7,
+   "y": 20.7,
    "real": 23.6,
    "planets": [
     {
@@ -2676,8 +2676,8 @@
    "star": "M4.5V",
    "color": "#ff9a6a",
    "description": "Étoile M4.5V à 47,8 al.",
-   "x": 11.7,
-   "y": 14.7,
+   "x": 18.6,
+   "y": 13.7,
    "real": 47.8,
    "planets": [
     {
@@ -2908,8 +2908,8 @@
    "star": "G8V",
    "color": "#fff1b0",
    "description": "Proche cousine du Soleil, disque de débris dense.",
-   "x": 18.0,
-   "y": 22.4,
+   "x": 18.5,
+   "y": 22.5,
    "real": 11.9,
    "planets": [
     {
@@ -3358,8 +3358,8 @@
    "star": "K0V (triple)",
    "color": "#fff1b0",
    "description": "Système triple : trois soleils dans le ciel.",
-   "x": 15.6,
-   "y": 34.0,
+   "x": 20.6,
+   "y": 33.9,
    "real": 149.0,
    "planets": [
     {
@@ -3601,8 +3601,8 @@
    "star": "M2.5V",
    "color": "#ff9a6a",
    "description": "Étoile M2.5V à 124 al.",
-   "x": -9.0,
-   "y": 15.0,
+   "x": -6.8,
+   "y": 14.9,
    "real": 124.0,
    "planets": [
     {
@@ -3830,7 +3830,7 @@
    "star": "M4.5V",
    "color": "#ff9a6a",
    "description": "Naine rouge calme de la Baleine.",
-   "x": -11.0,
+   "x": -8.7,
    "y": 24.8,
    "real": 48.8,
    "planets": [
@@ -4212,8 +4212,8 @@
    "star": "K2V",
    "color": "#ffc070",
    "description": "Étoile K2V à 990 al.",
-   "x": -10.4,
-   "y": 34.0,
+   "x": -7.8,
+   "y": 33.8,
    "real": 990.0,
    "planets": [
     {
@@ -4701,8 +4701,8 @@
    "star": "M5.5V",
    "color": "#ff9a6a",
    "description": "Étoile M5.5V à 12 al.",
-   "x": -26.3,
-   "y": 10.7,
+   "x": -27.2,
+   "y": 10.3,
    "real": 12.0,
    "planets": [
     {
@@ -5073,8 +5073,8 @@
    "star": "M8V",
    "color": "#ff9a6a",
    "description": "Sept planètes rocheuses serrées autour d'une naine ultra-froide.",
-   "x": -32.8,
-   "y": 17.5,
+   "x": -30.7,
+   "y": 19.8,
    "real": 40.7,
    "planets": [
     {
@@ -5854,8 +5854,8 @@
    "star": "M1V",
    "color": "#ff9a6a",
    "description": "Étoile M1V à 579 al.",
-   "x": -38.4,
-   "y": 26.4,
+   "x": -36.5,
+   "y": 26.9,
    "real": 579.0,
    "planets": [
     {
@@ -6344,8 +6344,8 @@
    "star": "K0IV-V",
    "color": "#ffc070",
    "description": "Système à cinq planètes, étoile double.",
-   "x": -41.1,
-   "y": 0.3,
+   "x": -38.7,
+   "y": 1.0,
    "real": 41.0,
    "planets": [
     {
@@ -6831,8 +6831,8 @@
    "star": "M5V",
    "color": "#ff9a6a",
    "description": "Coordonnées approchées.",
-   "x": -47.6,
-   "y": 6.5,
+   "x": -50.0,
+   "y": 5.6,
    "real": 301.0,
    "planets": [
     {
@@ -7207,8 +7207,8 @@
    "star": "G5V",
    "color": "#fff1b0",
    "description": "Étoile G5V à 635 al.",
-   "x": -55.3,
-   "y": 6.9,
+   "x": -59.2,
+   "y": 7.9,
    "real": 635.0,
    "planets": [
     {
@@ -7440,8 +7440,8 @@
    "star": "F9V",
    "color": "#f4f6ff",
    "description": "Étoile F9V à 1400 al.",
-   "x": -37.1,
-   "y": -11.0,
+   "x": -37.5,
+   "y": -9.7,
    "real": 1400.0,
    "planets": [
     {
@@ -7672,8 +7672,8 @@
    "star": "K1V",
    "color": "#ffc070",
    "description": "Étoile K1V à 1206 al.",
-   "x": -44.8,
-   "y": -20.3,
+   "x": -44.3,
+   "y": -20.2,
    "real": 1206.0,
    "planets": [
     {
@@ -7905,7 +7905,7 @@
    "star": "G2V",
    "color": "#fff1b0",
    "description": "« Cousine de la Terre ».",
-   "x": -15.7,
+   "x": -15.6,
    "y": -17.0,
    "real": 1800.0,
    "planets": [
@@ -8138,8 +8138,8 @@
    "star": "M2V",
    "color": "#ff9a6a",
    "description": "Naine rouge calme de la Dorade.",
-   "x": -16.4,
-   "y": -28.9,
+   "x": -17.0,
+   "y": -30.8,
    "real": 101.4,
    "planets": [
     {

@@ -1165,6 +1165,12 @@ public class ChipScreen extends GlassScreen {
             if (!su) { para(g, "Personne n'y a encore posé le pied. Sa fiche s'ouvre au premier pas.", x, yy, w, MUTED); endList(g, 0); return; }
             small(g, "Premier pas : " + str(o, "by") + ", le " + day(lng(o, "t")), x, yy, FAINT); yy += 14;
             yy = para(g, m.texte, x, yy, w, TXT) + 5; caps(g, "Ce qui tue", x, yy, RED); yy = para(g, m.danger, x, yy + 10, w, MUTED) + 5; caps(g, "Pour y vivre", x, yy, GREEN); yy = para(g, m.conseil, x, yy + 10, w, TXT) + 5;
+            JsonObject an = ChipData.obj(d, "an"); caps(g, "Relevé de terrain", x, yy, CY); yy += 11;
+            if (an == null || !an.has(m.id)) yy = para(g, "Ce qu'il en coûterait de vivre là, personne ne le sait encore. Posez-y un analyseur de terrain.", x, yy, w, MUTED) + 5;
+            else {
+                for (int i = 0; i < 5; i++) Gfx.para(g, x + i * 13, yy + 1, 11, 4, 1.2f, i < m.note ? m.note >= 3 ? GREEN : AMB : ROW, i < m.note ? m.note >= 3 ? GREEN : AMB : ROW); small(g, "habitabilité " + m.note + " sur 5 · analysé par " + an.get(m.id).getAsString(), x + 70, yy, FAINT); yy += 11;
+                yy = para(g, m.habitable, x, yy, w, TXT) + 3; small(g, "Abonde", x, yy + 1, GREEN); yy = para(g, m.abonde, x + 42, yy, w - 42, TXT) + 2; small(g, "Manque", x, yy + 1, AMB); yy = para(g, m.manque, x + 42, yy, w - 42, TXT) + 5;
+            }
             caps(g, "Sols et plantes", x, yy, CY); yy += 11; int X = x; for (var b : m.blocs) { var st = new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.monde.Mondes.bloc(b.id)); slot(g, st, X, yy); X += 26; if (X > x + w - 24) break; }
             endList(g, yy + 28 - y0); return;
         }
