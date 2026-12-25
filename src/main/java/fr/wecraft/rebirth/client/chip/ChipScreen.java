@@ -60,6 +60,7 @@ public class ChipScreen extends GlassScreen {
     }
 
     /** Auto-test : composition d'une publication avec la dernière photo prise ; demande au staff. */
+    public void testProfile(String n, boolean find) { who = n; feedTab = find ? 3 : 0; }
     public void testCompose() { compose = true; draft = ChipPhotos.gallery().isEmpty() ? null : ChipPhotos.gallery().get(0); draftSong = "minecraft:otherside"; }
     public void testStoreTab(int k) { storeTab = k; }
     public static void testVotes(String id, boolean closed, boolean create) { VotesPage.test(id, closed, create, id.equals("libre")); }
@@ -721,7 +722,9 @@ public class ChipScreen extends GlassScreen {
 
     /* ============================================================ fil */
 
-    private static final String[] TABS = {"Pour vous", "Mes suivis", "Enregistrés"};
+    private static final String[] TABS = {"Pour vous", "Mes suivis", "Enregistrés", "Trouver quelqu'un", "Mon profil"};
+    /** Profil ouvert dans le fil (nom affiché) ; vide : aucun. */
+    private String who = "";
     private static int feedTab;
     /** Publication au centre : sa musique joue, ses commentaires sont à droite. */
     private static String seen = "";
@@ -743,17 +746,18 @@ public class ChipScreen extends GlassScreen {
         JsonObject d = ClientChip.app("feed");
         int lw = 100, rw = Math.min(158, w * 32 / 100), cx = x + lw + 12, cw = w - lw - rw - 24, rx = cx + cw + 12;
         // rubriques
-        btn(g, x, y, lw, compose ? "Retour au fil" : "Publier", compose ? MUTED : CY, () -> { compose = !compose; ChipMusic.stop(); });
-        Icon[] ic = {Icon.FEED, Icon.USER, Icon.SAVE};
+        btn(g, x, y, lw, compose ? "Retour au fil" : "Publier", compose ? MUTED : CY, () -> { compose = !compose; who = ""; ChipMusic.stop(); });
+        Icon[] ic = {Icon.FEED, Icon.HEART, Icon.SAVE, Icon.GROUP, Icon.USER};
         int ly = y + 20;
+        String mine = str(ClientChip.me(), "n");
         for (int i = 0; i < TABS.length; i++) {
-            boolean sel = i == feedTab && !compose, hot = over(x, ly, lw, 18);
+            boolean sel = i == feedTab && !compose && who.isEmpty(), hot = over(x, ly, lw, 18);
             if (sel || hot) row(g, x, ly, lw, 18, 0, sel);
             icon(g, ic[i], x + 5f, ly + 4f, 10, sel ? CY : MUTED);
-            text(g, TABS[i], x + 20, ly + 5, sel ? TXT : MUTED);
+            text(g, trim(TABS[i], lw - 22), x + 20, ly + 5, sel ? TXT : MUTED);
             final int k = i;
-            hits.add(new Hit(x, ly, lw, 18, () -> { feedTab = k; compose = false; near = ""; listTop("feed"); }));
-            ly += 20;
+            hits.add(new Hit(x, ly, lw, 18, () -> { feedTab = k; compose = false; near = ""; who = ""; listTop("feed"); listTop("prof"); }));
+            ly += 19;
         }
         if (feedTab == 1 && !compose) {
             JsonArray fl = ChipData.arr(d, "follow");
@@ -761,7 +765,8 @@ public class ChipScreen extends GlassScreen {
             for (JsonElement e : fl) {
                 String n = str(e.getAsJsonObject(), "n");
                 int Y = Math.round(fy);
-                small(g, trimSmall(n, lw - 22), x + 6, Y + 4, MUTED);
+                small(g, trimSmall(n, lw - 22), x + 6, Y + 4, over(x, Y, lw - 16, 12) ? TXT : MUTED);
+                hit(x, Y, lw - 16, 12, () -> { who = n; listTop("prof"); });
                 boolean hot = over(x + lw - 14, Y, 12, 12);
                 small(g, "×", x + lw - 11, Y + 3, hot ? RED : FAINT);
                 hit(x + lw - 14, Y, 12, 12, () -> { JsonObject a = act("feed.unfollow"); a.addProperty("n", n); ClientChip.send(a); });
@@ -774,6 +779,8 @@ public class ChipScreen extends GlassScreen {
         small(g, mute ? "Son coupé" : "Son activé", x + 20, y + h - 10, MUTED);
         hits.add(new Hit(x, y + h - 15, lw, 15, () -> { ChipPrefs.mute = !ChipPrefs.mute; ChipPrefs.save(); if (ChipPrefs.mute) ChipMusic.stop(); }));
         if (compose) { composer(g, cx, y, cw, h, rx, rw); return; }
+        if (!who.isEmpty() || feedTab == 4) { ChipMusic.want(""); profile(g, cx, y, w - lw - 12, h, who.isEmpty() ? mine : who, d); return; }
+        if (feedTab == 3) { ChipMusic.want(""); people(g, cx, y, w - lw - 12, h, d); return; }
 
         List<JsonObject> posts = new ArrayList<>();
         for (JsonElement e : ChipData.arr(d, "posts")) {
@@ -782,7 +789,7 @@ public class ChipScreen extends GlassScreen {
             posts.add(p);
         }
         if (posts.isEmpty()) {
-            empty(g, cx, y, cw + 12 + rw, h, ic[feedTab], feedTab == 1 ? "Suivez quelqu'un depuis une de ses publications pour la retrouver ici." : feedTab == 2 ? "Le signet sous une publication la range ici." : "Aucune publication pour l'instant.");
+            empty(g, cx, y, cw + 12 + rw, h, ic[feedTab], feedTab == 1 ? "Vous ne suivez personne. « Trouver quelqu'un » montre qui suivre." : feedTab == 2 ? "Le signet sous une publication la range ici." : "Aucune publication pour l'instant.");
             ChipMusic.want("");
             return;
         }
@@ -791,6 +798,7 @@ public class ChipScreen extends GlassScreen {
         JsonObject mid = null;
         for (JsonObject p : posts) {
             float ph0 = post(g, p, cx, yy, cw, y, h);
+            if (str(p, "id").equals(goTo)) { listTo("feed", yy - y0); goTo = ""; }
             float dist = Math.abs(yy + ph0 / 2 - (y + h / 2f));
             if (yy < y + h && yy + ph0 > y && dist < best) { best = dist; mid = p; }
             yy += ph0 + 12;
@@ -820,8 +828,10 @@ public class ChipScreen extends GlassScreen {
         avatar(g, n, x, Y + 2, 20, false);
         if (ChipData.bool(p, "own") && !ChipData.bool(p, "me") && !ClientChip.face(n).isEmpty()) hit(x, Y + 2, 20, 20, () -> {   // modération
             if (confirm.equals("face" + id)) { feedAct("face.clear", id); confirm = ""; } else { confirm = "face" + id; ClientChip.toast("Cliquez encore pour retirer cette photo de profil.", false); } });
+        else hit(x, Y + 2, 20, 20, () -> { who = n; listTop("prof"); });
         boolean me = ChipData.bool(p, "me"), fol = ChipData.bool(p, "fol");
         int right = x + w;
+        hit(x + 24, Y + 1, Math.min(font.width(n) + 4, w - 90), 11, () -> { who = n; listTop("prof"); });
         if (!me) {
             String s = fol ? "Suivi" : "Suivre";
             int bw = smallWidth(s) + 16;
@@ -877,6 +887,91 @@ public class ChipScreen extends GlassScreen {
         return hh;
     }
 
+    private static boolean follows(JsonObject d, String n) { for (JsonElement e : ChipData.arr(d, "follow")) if (str(e.getAsJsonObject(), "n").equals(n)) return true; return false; }
+
+    /** Bouton « Suivre » / « Suivi », aligné à droite de {@code right}. */
+    private void followBtn(GuiGraphics g, int right, int y, int bw, String n, boolean fol) {
+        btn(g, right - bw, y, bw, fol ? "Suivi" : "Suivre", fol ? MUTED : GREEN, () -> { JsonObject a = act("feed.who"); a.addProperty("n", n); ClientChip.send(a); });
+    }
+
+    /** Personnes à suivre : auteurs du fil et contacts, avec recherche. */
+    private void people(GuiGraphics g, int x, int y, int w, int h, JsonObject d) {
+        input(g, "whoq", x, y, w, "Chercher un nom…", 40, null);
+        String q = val("whoq").trim().toLowerCase(java.util.Locale.ROOT), mine = str(ClientChip.me(), "n");
+        java.util.LinkedHashMap<String, String> l = new java.util.LinkedHashMap<>();
+        for (JsonElement e : ChipData.arr(d, "posts")) { JsonObject p = e.getAsJsonObject(); if (!ChipData.bool(p, "me")) l.putIfAbsent(str(p, "n"), str(p, "job")); }
+        for (JsonElement e : ClientChip.arr("contacts")) l.putIfAbsent(str(e.getAsJsonObject(), "n"), "");
+        l.remove(mine); l.remove("");
+        if (!q.isEmpty()) l.keySet().removeIf(n -> !n.toLowerCase(java.util.Locale.ROOT).contains(q));
+        if (l.isEmpty()) { empty(g, x, y + 20, w, h - 20, Icon.USER, q.isEmpty() ? "Personne n'a encore publié, et personne ne s'est présenté à vous." : "Personne de ce nom."); return; }
+        int cols = w > 300 ? 2 : 1, cw = (w - 8 * (cols - 1)) / cols, i = 0;
+        float yy = beginList(g, "whol", x, y + 20, w, h - 20);
+        for (var e : l.entrySet()) {
+            String n = e.getKey();
+            int cx = x + i % cols * (cw + 8), cy = Math.round(yy) + i / cols * 31;
+            i++;
+            if (cy + 31 < y || cy > y + h) continue;
+            row(g, cx, cy, cw, 28, 0, over(cx, cy, cw, 28));
+            avatar(g, n, cx + 5, cy + 4, 20, false);
+            text(g, trim(n, cw - 94), cx + 31, cy + 5, TXT);
+            long fans = lng(ChipData.obj(d, "fans"), n);
+            small(g, trimSmall(e.getValue().isEmpty() ? fans + (fans > 1 ? " abonnés" : " abonné") : e.getValue(), cw - 94), cx + 31, cy + 17, MUTED);
+            hit(cx, cy, cw, 28, () -> { who = n; listTop("prof"); });
+            followBtn(g, cx + cw - 5, cy + 7, 50, n, follows(d, n));
+        }
+        endList(g, (i + cols - 1) / cols * 31);
+    }
+
+    /** Profil d'une personne : photo, abonnés, bouton Suivre (ou réglage de sa propre photo), puis ses publications en vignettes. */
+    private void profile(GuiGraphics g, int x, int y, int w, int h, String n, JsonObject d) {
+        boolean me = n.equals(str(ClientChip.me(), "n"));
+        List<JsonObject> l = new ArrayList<>();
+        for (JsonElement e : ChipData.arr(d, "posts")) if (me ? ChipData.bool(e.getAsJsonObject(), "me") : str(e.getAsJsonObject(), "n").equals(n)) l.add(e.getAsJsonObject());
+        int s = Math.min(52, h / 3), tx = x + s + 12;
+        avatar(g, n, x, y, s, false);
+        Gfx.roundStroke(g, x - 1.5f, y - 1.5f, s + 3, s + 3, (s + 3) / 2f, hair() * 1.4f, al(CY, 0xB0));
+        bold(g, trim(n, w - s - 12), tx, y + 2, 1.15f, 0xFFFFFFFF);
+        String job = me ? str(ClientChip.me(), "job") : l.isEmpty() ? "" : str(l.get(0), "job");
+        if (!job.isEmpty()) small(g, trimSmall(job, w - s - 12), tx, y + 15, MUTED);
+        long fans = me ? lng(d, "mine") : lng(ChipData.obj(d, "fans"), n);
+        small(g, l.size() + (l.size() > 1 ? " publications · " : " publication · ") + fans + (fans > 1 ? " abonnés" : " abonné"), tx, y + 25, TXT);
+        int by = y + s - 13;
+        if (me) {
+            boolean has = !ClientChip.face(n).isEmpty();
+            int bw = Math.min(96, (w - s - 12 - 10) / 3);
+            btn(g, tx, by, bw, "Se prendre en photo", CY, () -> { shareTo = "profil"; go(App.PHOTO); });
+            btn(g, tx + bw + 5, by, bw, "Photo de la galerie", CY, () -> { shareTo = "profil"; go(App.GALLERY); });
+            if (has) btn(g, tx + 2 * (bw + 5), by, bw, "Retirer", MUTED, () -> ClientChip.send("face.clear"));
+        } else followBtn(g, tx + 74, by, 74, n, follows(d, n));
+        int top = y + s + 10, bh = h - s - 10;
+        Gfx.line(g, x, top - 4, x + w, top - 4, hair(), 0x30BFE4EC, 0x30BFE4EC);
+        if (l.isEmpty()) { empty(g, x, top, w, bh, Icon.PHOTO, me ? "Vous n'avez encore rien publié." : "Aucune publication récente."); return; }
+        int cols = Math.max(3, w / 84), gap = 5, tw = (w - gap * (cols - 1)) / cols, th = tw;
+        float yy = beginList(g, "prof", x, top, w, bh);
+        for (int i = 0; i < l.size(); i++) {
+            JsonObject p = l.get(i);
+            int cx = x + i % cols * (tw + gap), cy = Math.round(yy) + i / cols * (th + gap);
+            if (cy + th < top || cy > top + bh) continue;
+            if (p.has("p")) ChipPhotos.cover(g, str(p, "p"), null, cx, cy, tw, th);
+            else {
+                int hue = n.hashCode();
+                Gfx.roundRect(g, cx, cy, tw, th, 5, 0xFF000000 | java.awt.Color.HSBtoRGB((hue & 255) / 255f, 0.45f, 0.42f), 0xFF000000 | java.awt.Color.HSBtoRGB(((hue & 255) + 26) / 255f, 0.55f, 0.2f));
+                var t = wrap(str(p, "x"), tw - 10);
+                int ty = cy + 6;
+                for (int k = 0; k < t.size() && ty + 10 < cy + th - 12; k++, ty += 10) g.drawString(font, t.get(k), cx + 5, ty, 0xFFFFFFFF, false);
+            }
+            if (over(cx, cy, tw, th)) Gfx.roundStroke(g, cx, cy, tw, th, 5, hair() * 2, CY);
+            String nl = String.valueOf(lng(p, "nl"));
+            icon(g, Icon.HEART_ON, cx + 4f, cy + th - 12f, 8, 0xFFFFFFFF);
+            small(g, nl, cx + 14, cy + th - 10, 0xFFFFFFFF);
+            String id = str(p, "id");
+            hit(cx, cy, tw, th, () -> { who = ""; feedTab = 0; goTo = id; });
+        }
+        endList(g, (l.size() + cols - 1) / cols * (th + gap));
+    }
+    /** Publication à amener sous les yeux au prochain dessin du fil. */
+    private String goTo = "";
+
     /** Commentaires de la publication affichée. */
     private void comments(GuiGraphics g, int x, int y, int w, int h, JsonObject p, JsonObject d) {
         String id = str(p, "id");
@@ -893,7 +988,9 @@ public class ChipScreen extends GlassScreen {
             var lines = wrap(str(c, "x"), w - 22);
             int Y = Math.round(yy);
             avatar(g, str(c, "n"), x, Y + 1, 14, false);
-            small(g, trimSmall(str(c, "n"), w - 60), x + 19, Y + 2, TXT);
+            String cn = str(c, "n");
+            hit(x, Y, Math.min(w - 40, 21 + smallWidth(cn)), 12, () -> { who = cn; listTop("prof"); });
+            small(g, trimSmall(cn, w - 60), x + 19, Y + 2, TXT);
             String t = ago(lng(c, "t"));
             boolean own = ChipData.bool(c, "own");
             small(g, t, x + w - smallWidth(t) - (own ? 11 : 0), Y + 2, FAINT);

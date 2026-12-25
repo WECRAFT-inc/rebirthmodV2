@@ -49,6 +49,28 @@ public final class ClientAirlock {
         }
     }
 
+    /** Aperçu de l'emplacement d'une porte : cyan si la place est libre, rouge sinon (la case gênante est cerclée). */
+    private static void door(RenderLevelStageEvent e, Minecraft mc, LocalPlayer p, ItemStack st, fr.wecraft.rebirth.door.PressureDoorItem item) {
+        if (p.isSpectator() || !(mc.hitResult instanceof BlockHitResult bh) || bh.getType() != HitResult.Type.BLOCK) return;
+        var plan = item.plan(new net.minecraft.world.item.context.BlockPlaceContext(p, InteractionHand.MAIN_HAND, st, bh), p);
+        AABB cell = new AABB(plan.origin()).minmax(new AABB(plan.origin().relative(plan.right(), item.w - 1).relative(plan.up(), item.h - 1)));
+        double in = 0.34;
+        AABB box = switch (plan.normal().getAxis()) { case X -> cell.deflate(in, 0, 0); case Y -> cell.deflate(0, in, 0); default -> cell.deflate(0, 0, in); };
+        Vec3 cam = e.getCamera().getPosition();
+        PoseStack pose = e.getPoseStack();
+        pose.pushPose();
+        pose.translate(-cam.x, -cam.y, -cam.z);
+        MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
+        VertexConsumer vc = buf.getBuffer(RenderType.lines());
+        boolean ok = plan.blocked() == null;
+        LevelRenderer.renderLineBox(pose, vc, box, ok ? 0.35f : 1f, ok ? 0.9f : 0.3f, ok ? 1f : 0.3f, 0.9f);
+        // la case de départ, pour savoir d'où la porte s'étend
+        LevelRenderer.renderLineBox(pose, vc, new AABB(plan.origin()).deflate(0.1), 1f, 0.8f, 0.2f, 0.9f);
+        if (!ok) LevelRenderer.renderLineBox(pose, vc, new AABB(plan.blocked()).inflate(0.01), 1f, 0.2f, 0.2f, 1f);
+        pose.popPose();
+        buf.endBatch(RenderType.lines());
+    }
+
     /** Aperçu filaire du sas que le kit en main construirait. */
     public static void preview(RenderLevelStageEvent e) {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
@@ -56,6 +78,7 @@ public final class ClientAirlock {
         LocalPlayer p = mc.player;
         if (p == null || mc.level == null) return;
         ItemStack st = p.getMainHandItem();
+        if (st.getItem() instanceof fr.wecraft.rebirth.door.PressureDoorItem door) { door(e, mc, p, st, door); return; }
         if (!(st.getItem() instanceof AirlockKitItem)) st = p.getOffhandItem();
         if (!(st.getItem() instanceof AirlockKitItem)) return;
         HitResult hr = mc.hitResult;

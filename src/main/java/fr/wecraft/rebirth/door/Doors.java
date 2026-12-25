@@ -125,6 +125,14 @@ public final class Doors {
         return who != null && link.acl().canOpen(who, id);
     }
 
+    /** Porte que n'importe qui peut ouvrir à la main : ni verrou, ni scellé, ni sas, ni lecteur, et publique pour l'ordinateur de bord. */
+    public static boolean everyone(PressureDoorBlockEntity d) {
+        if (d.isLocked() || d.isLockedDown() || !d.gate().isEmpty() || d.hasReaders()) return false;
+        MeridianService svc = MeridianService.get();
+        MeridianLink link = svc == null ? null : svc.link();
+        return link == null || !link.online() || !link.acl().knows(d.doorId()) || link.acl().isPublic(d.doorId());
+    }
+
     static void logPass(ServerPlayer p, String id) {
         MeridianService svc = MeridianService.get();
         MeridianLink link = svc == null ? null : svc.link();

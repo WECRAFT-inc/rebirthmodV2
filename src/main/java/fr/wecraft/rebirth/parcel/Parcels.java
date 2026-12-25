@@ -51,7 +51,7 @@ public final class Parcels extends SavedData {
     JsonObject root = fresh();
     final Map<String, ItemStack> goods = new HashMap<>();
     /** Colis dont le drone d'arrivée a déjà été lancé (décor, non enregistré). */
-    private final java.util.Set<String> shown = new java.util.HashSet<>();
+    private final java.util.Set<String> shown = new java.util.HashSet<>(), air = new java.util.HashSet<>();
 
     static JsonObject fresh() {
         JsonObject o = new JsonObject();
@@ -231,41 +231,84 @@ public final class Parcels extends SavedData {
 
     /* ============================================================ drones et arrivées */
 
-    /** Un drone vient prendre cet objet chez le vendeur (décor ; l'objet est déjà en sûreté dans le Store). */
-    public static void collect(ServerPlayer p, ItemStack item) {
-        List<Vec3> way = approach(p);
-        if (way.size() < 2) return;
-        List<Vec3> r = new ArrayList<>(way);
-        for (int i = way.size() - 2; i >= 0; i--) r.add(way.get(i));
-        DroneEntity.courier(p.serverLevel(), r, way.size() - 1, item, true);
+    /** Case où se tenir devant un point relais. */
+    private static BlockPos front(JsonObject o) { return pos(o).relative(facing(o)); }
+
+    /** Du toit d'un point relais jusqu'à hauteur de vol, devant lui (hauteur limitée sous un plafond bas). */
+    private static List<Vec3> takeoff(ServerLevel l, JsonObject pt) {
+        Direction f = facing(pt);
+        Vec3 pad = Vec3.atBottomCenterOf(pos(pt)).add(0, 3.12, 0);
+        double up = l.getBlockState(BlockPos.containing(pad.add(0, 1, 0))).isAir() ? 0.7 : 0.25;
+        return List.of(pad, pad.add(0, up, 0), pad.add(f.getStepX() * 1.3, up, f.getStepZ() * 1.3), Vec3.atBottomCenterOf(front(pt)).add(f.getStepX() * 0.3, 1.45, f.getStepZ() * 0.3));
+    }
+
+    /** Point relais d'où part le drone qui livre celui-ci : le plus proche de lui, dans le même monde. */
+    @Nullable
+    private JsonObject neighbour(JsonObject pt) {
+        JsonObject best = null;
+        double bd = Double.MAX_VALUE;
+        for (JsonElement e : points()) {
+            JsonObject o = e.getAsJsonObject();
+            if (o == pt || !str(o, "dim").equals(str(pt, "dim"))) continue;
+            double d = pos(o).distSqr(pos(pt));
+            if (d < bd) { bd = d; best = o; }
+        }
+        return best;
+    }
+
+    /** Trajets entre points relais, gardés dix minutes : le calcul traverse tout le vaisseau. */
+    private record Leg(List<Vec3> way, long until) {}
+    private final Map<String, Leg> legs = new HashMap<>();
+
+    /** Vol complet d'un point relais à un autre, posé sur le toit d'arrivée ; vide si aucun couloir ne les relie. */
+    private List<Vec3> between(ServerLevel l, JsonObject from, JsonObject to) {
+        String k = str(from, "id") + ">" + str(to, "id");
+        Leg g = legs.get(k);
+        long now = System.currentTimeMillis();
+        if (g != null && now < g.until) return g.way;
+        List<Vec3> way = new ArrayList<>();
+        List<BlockPos> path = fr.wecraft.rebirth.chip.ChipGps.fly(l, front(from), front(to));
+        if (path.size() > 1) {
+            way.addAll(takeoff(l, from)); way.addAll(DroneEntity.above(path));
+            List<Vec3> in = new ArrayList<>(takeoff(l, to));
+            java.util.Collections.reverse(in);
+            way.addAll(in);
+        }
+        legs.put(k, new Leg(way, now + 600_000));
+        return way;
     }
 
     /**
-     * Arrivée vers un joueur : le chemin à pied depuis le point relais (même calcul que le GPS), à hauteur de tête, sur les
-     * 28 derniers blocs. Sans chemin connu, le drone descend simplement d'au-dessus.
+     * Un drone part du point relais le plus proche du vendeur, suit les couloirs jusqu'à lui, prend l'objet et rentre par le même
+     * chemin (décor ; l'objet est déjà en sûreté dans le Store).
      */
+    public static void collect(ServerPlayer p, ItemStack item) {
+        List<Vec3> way = approach(p);
+        if (way.size() > 1) DroneEntity.courier(p.serverLevel(), way, item, true, p, null);
+    }
+
+    /** Du point relais le plus proche jusqu'au joueur, par les couloirs ; sans point relais ni chemin, le drone descend d'au-dessus de lui. */
     private static List<Vec3> approach(ServerPlayer p) {
-        Vec3 end = p.getEyePosition().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(1.4)).add(0, -0.35, 0);
+        ServerLevel l = p.serverLevel();
+        JsonObject o = get(p.server).nearest(l, p.position());
         List<Vec3> out = new ArrayList<>();
-        Object[] g = guide(p);
-        if (g != null) {
-            List<BlockPos> path = fr.wecraft.rebirth.chip.ChipGps.toPoint(p, (BlockPos) g[0]).path();
-            for (int i = Math.min(path.size() - 1, 28); i > 1; i -= 2) out.add(Vec3.atBottomCenterOf(path.get(i)).add(0, 1.55, 0));
+        if (o != null && str(o, "dim").equals(l.dimension().location().toString())) {
+            List<BlockPos> path = fr.wecraft.rebirth.chip.ChipGps.fly(l, front(o), p.blockPosition());
+            if (!path.isEmpty()) { out.addAll(takeoff(l, o)); List<Vec3> w = DroneEntity.above(path); out.addAll(w.size() > 2 ? w.subList(0, w.size() - 1) : w); }
         }
-        if (out.isEmpty()) out.add(end.add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(6)).add(0, 4, 0));
-        out.add(end);
+        if (out.isEmpty()) {
+            Vec3 end = p.getEyePosition().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(1.4)).add(0, -0.35, 0);
+            out.add(end.add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(6)).add(0, 4, 0)); out.add(end);
+        }
         return out;
     }
 
-    /** Arrivée au point relais : le drone se pose sur le toit, lâche le colis et repart. */
-    private static void land(ServerLevel l, JsonObject pt, ItemStack item) {
+    /** Arrivée sans autre point relais relié : le drone vient d'en face, se pose sur le toit, lâche le colis et repart. */
+    private static List<Vec3> land(ServerLevel l, JsonObject pt) {
         Direction f = facing(pt);
-        Vec3 pad = Vec3.atBottomCenterOf(pos(pt)).add(0, 3.12, 0), front = pad.add(f.getStepX() * 7, 0.1, f.getStepZ() * 7);
-        double up = 0.9;
-        // plafond bas : le drone reste sous la première dalle au-dessus du toit
-        BlockPos roof = BlockPos.containing(pad);
-        while (up < 2.6 && l.getBlockState(roof.above((int) Math.ceil(up))).isAir()) up += 0.5;
-        DroneEntity.courier(l, List.of(front.add(0, up * 0.7, 0), pad.add(0, Math.max(0.5, up * 0.7), 0), pad, pad.add(0, Math.max(0.5, up * 0.7), 0), front.add(0, up * 0.7, 0)), 2, item, false);
+        Vec3 pad = Vec3.atBottomCenterOf(pos(pt)).add(0, 3.12, 0);
+        double up = l.getBlockState(BlockPos.containing(pad.add(0, 1, 0))).isAir() ? 0.8 : 0.3;
+        return List.of(pad.add(f.getStepX() * 7, up, f.getStepZ() * 7), pad.add(0, up, 0), pad);
     }
 
     @Nullable private static ServerLevel level(MinecraftServer s, String dim) { ResourceLocation r = ResourceLocation.tryParse(dim); return r == null ? null : s.getLevel(ResourceKey.create(Registries.DIMENSION, r)); }
@@ -284,11 +327,21 @@ public final class Parcels extends SavedData {
             ItemStack g = goods.getOrDefault(id, ItemStack.EMPTY);
             JsonObject pt = str(c, "pt").isEmpty() ? null : point(str(c, "pt"));
             if (pt != null) {
-                if (now > eta - 4500 && shown.add(id)) {
-                    ServerLevel l = level(s, str(pt, "dim"));
-                    if (l != null && l.isLoaded(pos(pt)) && l.getNearestPlayer(pos(pt).getX(), pos(pt).getY(), pos(pt).getZ(), 48, false) != null) land(l, pt, g);
+                ServerLevel l = level(s, str(pt, "dim"));
+                if (l != null && !shown.contains(id) && l.isLoaded(pos(pt)) && !l.players().isEmpty()) {
+                    // le drone vient du point relais voisin ; il part assez tôt pour arriver à l'heure dite
+                    JsonObject from = neighbour(pt);
+                    List<Vec3> way = from == null ? List.of() : between(l, from, pt);
+                    if (way.isEmpty()) way = land(l, pt);
+                    long fly = (long) (DroneEntity.length(way) / DroneEntity.CRUISE * 50) + 2500;
+                    if (now + fly >= eta) {
+                        shown.add(id); air.add(id);
+                        if (now + fly > eta + 1000) { c.addProperty("eta", eta = now + fly); setDirty(); }
+                        DroneEntity.courier(l, way, g, false, null, () -> air.remove(id));
+                    }
                 }
-                if (now < eta) continue;
+                if (now < eta && !(shown.contains(id) && !air.contains(id)) || air.contains(id) && now < eta + 25_000) continue;   // posé : arrivé ; en vol : on l'attend un peu
+                air.remove(id);
                 c.addProperty("st", "ready");
                 setDirty();
                 shown.remove(id);
@@ -303,9 +356,7 @@ public final class Parcels extends SavedData {
                 ServerPlayer p = Eco.online(s, str(c, "to"));
                 if (p == null || !p.isAlive()) continue;
                 if (shown.add(id)) {
-                    List<Vec3> way = approach(p), r = new ArrayList<>(way);
-                    for (int k = way.size() - 2; k >= 0; k--) r.add(way.get(k));
-                    DroneEntity.courier(p.serverLevel(), r, way.size() - 1, g, false);
+                    DroneEntity.courier(p.serverLevel(), approach(p), g, false, p, null);
                     c.addProperty("eta", now + 5000);
                     continue;
                 }

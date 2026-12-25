@@ -268,7 +268,7 @@
   "block.rebirth.pressure_door": "Pressure door",
   "item.rebirth.pressure_door": "Pressure door %s×%s",
   "item.rebirth.pressure_hatch": "Pressure hatch 1×1",
-  "door.rebirth.tip": "Seen from the front: extends right and up from the target block. Aim straight at the floor or ceiling for a hatch.",
+  "door.rebirth.tip": "Extends right and up from the target block. Sneak + right click: upright or flat.",
   "door.rebirth.no_room": "No room for a %s×%s door (blocked at %s).",
   "door.rebirth.placed": "Door no. %s placed (%s×%s).",
   "door.rebirth.sealed": "Door %s is sealed.",

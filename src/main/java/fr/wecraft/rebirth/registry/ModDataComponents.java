@@ -57,6 +57,10 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> DOOR_STYLE =
             COMPONENTS.registerComponentType("door_style", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
+    /** Porte posée à plat (au sol ou au plafond) au lieu de debout. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> DOOR_FLAT =
+            COMPONENTS.registerComponentType("door_flat", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     /** Écusson d'unité : dessin (forme;fond;bordure;motif;couleur;texte). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> UNIT_PATCH =
             COMPONENTS.registerComponentType("unit_patch", b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));

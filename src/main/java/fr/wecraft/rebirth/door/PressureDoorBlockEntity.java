@@ -251,11 +251,24 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
     private void ntmSound(String name) {
         if (level == null || level.isClientSide) return;
         NtmDoorData.Decl d = ntm();
+        if (d != null && d.base() != null && name.equals("door_transition_seal")) name += "_" + d.openTicks();   // copie réduite : montage à sa durée
         var ev = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(fr.wecraft.rebirth.RebirthMod.id("ntm." + name));
         if (ev == null) return;
         Vec3 c = box().getCenter();
         level.playSound(null, c.x, c.y, c.z, ev, SoundSource.BLOCKS, 1.6f * (d != null ? d.volume() : 1f), 1f);
     }
+
+    /** Coupe les sons longs du modèle (manœuvre inversée en route, ou finie avant le son). */
+    private void hushNtm() {
+        NtmDoorData.Decl d = ntm();
+        if (d == null || d.openTicks() < 90 || !(level instanceof net.minecraft.server.level.ServerLevel sl)) return;
+        String n = d.openSounds()[0];
+        if (n == null) return;
+        if (d.base() != null && n.equals("door_transition_seal")) n += "_" + d.openTicks();
+        var pkt = new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(fr.wecraft.rebirth.RebirthMod.id("ntm." + n), SoundSource.BLOCKS);
+        for (net.minecraft.server.level.ServerPlayer p : sl.players()) p.connection.send(pkt);
+    }
+    private boolean midway;
 
     /** Sons de fin de course et sons programmés des modèles NTM. */
     private void ntmTickSounds(float before, float after) {
@@ -270,6 +283,8 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         }
         boolean ended = open ? after >= 1 && before < 1 : after <= 0 && before > 0;
         if (ended) {
+            if (midway) hushNtm();
+            midway = false;
             String[] ss = open ? d.openSounds() : d.closeSounds();
             if (ss[2] != null) ntmSound(ss[2]);
         }
@@ -378,6 +393,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         NtmDoorData.Decl nd = ntm();
         if (lvl != null && nd != null) {
             // sons du modèle : début (ou boucle) au départ, fin en butée (voir tick)
+            if (!lvl.isClientSide) { if (midway = progress > 0 && progress < 1) hushNtm(); }
             String[] ss = want ? nd.openSounds() : nd.closeSounds();
             String first = ss[0] != null ? ss[0] : ss[1];
             if (first != null) ntmSound(first);

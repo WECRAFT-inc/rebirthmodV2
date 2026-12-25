@@ -313,6 +313,9 @@ public final class ClientWorldTest {
     private static void shots() {
         LATE.add(new Shot("60_feed", (mc, s) -> chipShot(mc, "FEED"), 5));
         LATE.add(new Shot("61_compose", (mc, s) -> { chipShot(mc, "FEED"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testCompose(); }, 14));
+        LATE.add(new Shot("61_profil", (mc, s) -> { chipShot(mc, "FEED"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testProfile("Noé Brun", false); }, 8));
+        LATE.add(new Shot("61_profil_moi", (mc, s) -> { chipShot(mc, "FEED"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testProfile("Victor Mare", false); }, 8));
+        LATE.add(new Shot("61_trouver", (mc, s) -> { chipShot(mc, "FEED"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testProfile("", true); }, 8));
         LATE.add(new Shot("62_group", (mc, s) -> chipShot(mc, "GROUP"), 5));
         LATE.add(new Shot("63_ticket", (mc, s) -> { chipShot(mc, "CHANNELS"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testTicket(); }, 5));
         LATE.add(new Shot("70_store_parcels", (mc, s) -> { chipShot(mc, "STORE"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testStoreTab(3); }, 5));
@@ -526,7 +529,7 @@ public final class ClientWorldTest {
         var d = new fr.wecraft.rebirth.drone.DroneEntity(fr.wecraft.rebirth.registry.ModEntities.DRONE.get(), l);
         d.setPos(1200.5, 116, 1205); d.setYRot(30); d.battery(0.82f); d.code("K7Q2M"); l.addFreshEntity(d);
         var bread = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD);
-        fr.wecraft.rebirth.drone.DroneEntity.courier(l, java.util.List.of(new net.minecraft.world.phys.Vec3(1204.5, 120, 1206), new net.minecraft.world.phys.Vec3(1203.5, 119.9, 1201.5), new net.minecraft.world.phys.Vec3(1203.5, 119.12, 1201.5), new net.minecraft.world.phys.Vec3(1203.5, 121, 1201.5)), 2, bread, false);
+        fr.wecraft.rebirth.drone.DroneEntity.courier(l, java.util.List.of(new net.minecraft.world.phys.Vec3(1204.5, 120, 1206), new net.minecraft.world.phys.Vec3(1203.5, 119.9, 1201.5), new net.minecraft.world.phys.Vec3(1203.5, 119.12, 1201.5)), bread, false, null, null);
         ServerPlayer p = server.getPlayerList().getPlayers().get(0);
         p.setGameMode(GameType.CREATIVE); p.getAbilities().flying = true; p.onUpdateAbilities();
         p.teleportTo(l, 1200.5, 116.6, 1209.5, 180f, 4f);
