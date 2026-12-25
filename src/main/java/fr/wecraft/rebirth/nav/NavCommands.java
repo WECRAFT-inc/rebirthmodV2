@@ -236,8 +236,8 @@ public final class NavCommands {
                                                 Direction.byName(StringArgumentType.getString(c, "direction").toLowerCase(Locale.ROOT))))))))
                 .then(Commands.literal("antimatter").requires(s -> s.hasPermission(2)).then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .then(Commands.argument("grams", DoubleArgumentType.doubleArg(0, 1.0e6)).executes(c -> {
-                            BlockPos pos = BlockPosArgument.getLoadedBlockPos(c, "pos");
-                            if (!(c.getSource().getLevel().getBlockState(pos).getBlock() instanceof fr.wecraft.rebirth.block.AntimatterTankBlock)) {
+                            BlockPos pos = fr.wecraft.rebirth.giant.Cuves.noire(c.getSource().getLevel(), BlockPosArgument.getLoadedBlockPos(c, "pos"));
+                            if (pos == null) {
                                 return fail(c, Component.translatable("nav.rebirth.not_tank"));
                             }
                             Navigation.setTank(c.getSource().getLevel(), pos, DoubleArgumentType.getDouble(c, "grams"));

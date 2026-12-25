@@ -39,12 +39,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> AIR_DUCT = ITEMS.registerSimpleBlockItem("air_duct", ModBlocks.AIR_DUCT);
     public static final DeferredItem<BlockItem> DIRECTIONAL_PIPE = ITEMS.registerSimpleBlockItem("directional_pipe", ModBlocks.DIRECTIONAL_PIPE);
     public static final DeferredItem<BlockItem> DEPRESSURIZER = ITEMS.registerSimpleBlockItem("depressurizer", ModBlocks.DEPRESSURIZER);
-    public static final DeferredItem<BlockItem> GAS_TANK = ITEMS.registerSimpleBlockItem("gas_tank", ModBlocks.GAS_TANK);
-    public static final DeferredItem<BlockItem> CRYO_TANK = ITEMS.registerSimpleBlockItem("cryo_tank", ModBlocks.CRYO_TANK);
+    public static final DeferredItem<BlockItem> GAS_TANK = ITEMS.registerItem("gas_tank", p -> new BlockItem(ModBlocks.CUVE_GAZ.get(), p));
+    public static final DeferredItem<BlockItem> CRYO_TANK = ITEMS.registerItem("cryo_tank", p -> new BlockItem(ModBlocks.CUVE_CRYO.get(), p));
     public static final DeferredItem<BlockItem> COMPRESSOR = ITEMS.registerSimpleBlockItem("compressor", ModBlocks.COMPRESSOR);
     public static final DeferredItem<BlockItem> CONDENSER = ITEMS.registerSimpleBlockItem("condenser", ModBlocks.CONDENSER);
     public static final DeferredItem<BlockItem> BOTTLER = ITEMS.registerSimpleBlockItem("bottler", ModBlocks.BOTTLER);
-    public static final DeferredItem<BlockItem> ERGOL_CATALYST = ITEMS.registerSimpleBlockItem("ergol_catalyst", ModBlocks.ERGOL_CATALYST);
+    public static final DeferredItem<BlockItem> ERGOL_CATALYST = ITEMS.registerItem("ergol_catalyst", p -> new BlockItem(ModBlocks.CATALYSEUR_ERGOL.get(), p));
     public static final DeferredItem<BlockItem> CENTRIFUGE = ITEMS.registerSimpleBlockItem("centrifuge", ModBlocks.CENTRIFUGE);
     public static final DeferredItem<BlockItem> LIFEPACK_COMPRESSOR = ITEMS.registerSimpleBlockItem("lifepack_compressor", ModBlocks.LIFEPACK_COMPRESSOR);
 
@@ -69,7 +69,7 @@ public final class ModItems {
     public static final DeferredItem<Item> SAFELINE = ITEMS.registerItem("safeline", p -> new fr.wecraft.rebirth.item.SafelineItem(p.stacksTo(16)));
 
     public static final DeferredItem<fr.wecraft.rebirth.item.AntimatterTankItem> ANTIMATTER_TANK = ITEMS.registerItem("antimatter_tank",
-            p -> new fr.wecraft.rebirth.item.AntimatterTankItem(ModBlocks.ANTIMATTER_TANK.get(), p.stacksTo(1)));
+            p -> new fr.wecraft.rebirth.item.AntimatterTankItem(ModBlocks.CUVE_NOIRE.get(), p.stacksTo(1)));
     public static final DeferredItem<BlockItem> COMLINK = ITEMS.registerSimpleBlockItem("comlink", ModBlocks.COMLINK);
     /** Capsule de matière noire (fournie par les admins : aucune production pour l'instant). */
     public static final DeferredItem<Item> ANTIMATTER_CAPSULE = ITEMS.registerItem("antimatter_capsule",
@@ -184,7 +184,7 @@ public final class ModItems {
     public static final DeferredItem<Item> REPAIR_PARTS = ITEMS.registerSimpleItem("repair_parts");
     public static final DeferredItem<BlockItem> POWER_PANEL = ITEMS.registerSimpleBlockItem("power_panel", ModBlocks.POWER_PANEL);
     public static final DeferredItem<BlockItem> DECK_METER = ITEMS.registerSimpleBlockItem("deck_meter", ModBlocks.DECK_METER);
-    public static final DeferredItem<BlockItem> FORCE_FIELD_GENERATOR = ITEMS.registerSimpleBlockItem("force_field_generator", ModBlocks.FORCE_FIELD_GENERATOR);
+    public static final DeferredItem<BlockItem> FORCE_FIELD_GENERATOR = ITEMS.registerItem("force_field_generator", p -> new BlockItem(ModBlocks.PROJECTEUR_BOUCLIER.get(), p));
     public static final DeferredItem<BlockItem> FE_CONVERTER = ITEMS.registerSimpleBlockItem("fe_converter", ModBlocks.FE_CONVERTER);
     public static final DeferredItem<BlockItem> WATER_PIPE = ITEMS.registerSimpleBlockItem("water_pipe", ModBlocks.WATER_PIPE);
     public static final DeferredItem<BlockItem> EXOTITE_ORE = ITEMS.registerSimpleBlockItem("exotite_ore", ModBlocks.EXOTITE_ORE);

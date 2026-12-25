@@ -411,6 +411,11 @@
     "rebirth:craie_grise",
     "rebirth:cristal_de_moelle",
     "rebirth:coeur_colonie",
-    "rebirth:analyseur_terrain"
+    "rebirth:analyseur_terrain",
+    "rebirth:cuve_gaz",
+    "rebirth:cuve_cryo",
+    "rebirth:cuve_noire",
+    "rebirth:catalyseur_ergol",
+    "rebirth:projecteur_bouclier"
   ]
 }

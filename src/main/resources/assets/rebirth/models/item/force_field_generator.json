@@ -1,1 +1,6 @@
-{"parent": "rebirth:block/force_field_generator_objet"}
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rebirth:item/projecteur_bouclier"
+  }
+}

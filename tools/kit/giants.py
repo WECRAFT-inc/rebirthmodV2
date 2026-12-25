@@ -90,7 +90,7 @@ def fusion_reactor():
 ALL = {}
 def reg(f): ALL[f.__name__] = f; return f
 reg(fusion_reactor)
-for f_ in ("giants2.py", "giants3.py"): exec(compile(open(os.path.join(HERE, f_)).read(), f_, "exec"))
+for f_ in ("giants2.py", "giants3.py", "giants4.py"): exec(compile(open(os.path.join(HERE, f_)).read(), f_, "exec"))
 
 if __name__ == "__main__":
     names = [n for n in sys.argv[1:] if n in ALL] or list(ALL); AT.reset(3072, 5120)

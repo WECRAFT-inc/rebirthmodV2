@@ -41,6 +41,11 @@
     "rebirth:paroi_bord_eclairee",
     "rebirth:montant_bord",
     "rebirth:plancher_bord",
-    "rebirth:plafond_bord"
+    "rebirth:plafond_bord",
+    "rebirth:cuve_gaz",
+    "rebirth:cuve_cryo",
+    "rebirth:cuve_noire",
+    "rebirth:catalyseur_ergol",
+    "rebirth:projecteur_bouclier"
   ]
 }

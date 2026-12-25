@@ -112,12 +112,13 @@ public class ExtinguisherItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         Player p = ctx.getPlayer();
-        if (p == null || !p.isShiftKeyDown() || !(ctx.getLevel().getBlockEntity(ctx.getClickedPos()) instanceof GasTankBlockEntity tank)) return InteractionResult.PASS;
+        if (p == null || !p.isShiftKeyDown()) return InteractionResult.PASS;
+        var grande = fr.wecraft.rebirth.giant.Cuves.gaz(ctx.getLevel(), ctx.getClickedPos()); Holders.Buffer tank = grande != null ? grande.buffer() : ctx.getLevel().getBlockEntity(ctx.getClickedPos()) instanceof GasTankBlockEntity t ? t.buffer() : null; if (tank == null) return InteractionResult.PASS;
         if (ctx.getLevel().isClientSide) return InteractionResult.SUCCESS;
         ItemStack s = ctx.getItemInHand();
         double need = CHARGE_MOL * s.getDamageValue() / (double) MAX;
         double got = tank.gas().take(Substance.CO2, need);
-        tank.buffer().changed();
+        tank.changed();
         int back = (int) Math.floor(got / CHARGE_MOL * MAX);
         s.setDamageValue(Math.max(0, s.getDamageValue() - back));
         p.displayClientMessage(Component.translatable(back > 0 ? "info.rebirth.extinguisher.refilled" : "info.rebirth.extinguisher.no_co2"), true);

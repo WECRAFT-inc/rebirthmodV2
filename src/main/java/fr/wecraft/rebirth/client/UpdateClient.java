@@ -25,6 +25,7 @@ public final class UpdateClient {
     public static void init(IEventBus modBus) {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             for (var t : fr.wecraft.rebirth.registry.ModBlockEntities.giants()) register(e, t.get());
+            for (var t : fr.wecraft.rebirth.registry.ModBlockEntities.cadrans()) cadran(e, t.get());
             e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.ANALYSEUR_TERRAIN.get(), fr.wecraft.rebirth.client.monde.AnalyseurRenderer::new);
             e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.BOBINE_TESLA.get(), fr.wecraft.rebirth.client.salle.ArcRenderer::new);
         });
@@ -52,5 +53,9 @@ public final class UpdateClient {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void register(EntityRenderersEvent.RegisterRenderers e, net.minecraft.world.level.block.entity.BlockEntityType t) {
         e.registerBlockEntityRenderer(t, ctx -> new fr.wecraft.rebirth.client.giant.GiantRenderer(ctx));
+    }
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void cadran(EntityRenderersEvent.RegisterRenderers e, net.minecraft.world.level.block.entity.BlockEntityType t) {
+        e.registerBlockEntityRenderer(t, ctx -> new fr.wecraft.rebirth.client.giant.CadranRenderer(ctx));
     }
 }

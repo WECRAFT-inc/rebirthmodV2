@@ -71,7 +71,7 @@ public class AntimatterSynth extends GiantCoreBlockEntity {
     private BlockPos tankWithRoom(ServerLevel level) {
         double cap = RebirthConfig.ANTIMATTER_TANK_CAPACITY_G.get();
         for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-16, -4, -16), worldPosition.offset(16, 8, 16)))
-            if (level.getBlockState(p).getBlock() instanceof AntimatterTankBlock && Navigation.tank(level, p) < cap - 1e-6) return p.immutable();
+            { var b = level.getBlockState(p).getBlock(); if ((b instanceof AntimatterTankBlock || b instanceof Cuves.NoireBlock) && Navigation.tank(level, p) < cap - 1e-6) return p.immutable(); }
         return null;
     }
 

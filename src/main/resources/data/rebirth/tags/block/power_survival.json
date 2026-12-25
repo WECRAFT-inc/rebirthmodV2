@@ -54,6 +54,7 @@
     "rebirth:condenser",
     "rebirth:compressor",
     "rebirth:vent",
-    "rebirth:transfer_grille"
+    "rebirth:transfer_grille",
+    "rebirth:catalyseur_ergol"
   ]
 }
