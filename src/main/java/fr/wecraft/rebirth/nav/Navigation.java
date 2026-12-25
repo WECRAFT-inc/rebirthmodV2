@@ -275,11 +275,13 @@ public final class Navigation {
     /** Ticks avant le retour de la sonde ; 0 : aucune en route. */
     public static long probeLeft(MinecraftServer s) { return state == null || state.probing.isEmpty() ? 0 : Math.max(1, state.probeAt - s.overworld().getGameTime()); }
     /** Un analyseur de terrain a rendu son verdict sur ce monde : tout le vaisseau en profite. */
-    public static void analyser(String planete, String par) { if (state != null && !state.analyses.containsKey(planete)) { state.analyses.put(planete, par); state.setDirty(); MeridianNav.changed(); } }
+    public static void analyser(String planete, String par) { if (state != null && !state.analyses.containsKey(planete)) { state.analyses.put(planete, par); state.setDirty(); MeridianNav.changed(); dire(null); } }
     public static boolean analyse(String planete) { return state != null && state.analyses.containsKey(planete); }
     public static java.util.Map<String, String> analyses() { return state == null ? java.util.Map.of() : java.util.Collections.unmodifiableMap(state.analyses); }
     /** Oublie une analyse, ou toutes (organisateurs). */
-    public static void oublier(String planete) { if (state == null) return; if (planete.isEmpty()) state.analyses.clear(); else state.analyses.remove(planete); state.setDirty(); MeridianNav.changed(); }
+    public static void oublier(String planete) { if (state == null) return; if (planete.isEmpty()) state.analyses.clear(); else state.analyses.remove(planete); state.setDirty(); MeridianNav.changed(); dire(null); }
+    /** Envoie aux clients la liste des mondes analysés ; null : à tous. */
+    private static void dire(@Nullable ServerPlayer p) { var m = new fr.wecraft.rebirth.monde.MondePayloads.Analyses(String.join(",", analyses().keySet())); if (p != null) PacketDistributor.sendToPlayer(p, m); else PacketDistributor.sendToAllPlayers(m); }
     private static void tickProbe(MinecraftServer s) {
         if (state == null || state.probing.isEmpty() || s.overworld().getGameTime() < state.probeAt) return;
         List<String> ids = List.of(state.probing.split(",")); state.probing = ""; state.probed.addAll(ids); state.setDirty(); MeridianNav.changed();
@@ -684,7 +686,7 @@ public final class Navigation {
 
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
-        if (e.getEntity() instanceof ServerPlayer bp) { fr.wecraft.rebirth.bridge.Bridge.sendTo(bp); sendClock(bp); }
+        if (e.getEntity() instanceof ServerPlayer bp) { fr.wecraft.rebirth.bridge.Bridge.sendTo(bp); sendClock(bp); dire(bp); }
         if (e.getEntity() instanceof ServerPlayer p) sync(p);
     }
 

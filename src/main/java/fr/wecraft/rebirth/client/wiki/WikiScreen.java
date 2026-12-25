@@ -192,7 +192,11 @@ public class WikiScreen extends Screen {
 
         // Texte
         int stepNo = 0;
+        boolean releves = false; for (String q : current.text()) releves |= q.startsWith("? ") && analyse(q);
         for (String raw : current.text()) {
+            // « ? monde ligne » : ne se lit qu'une fois ce monde analysé ; « ?? texte » : tant qu'aucun ne l'est
+            if (raw.startsWith("?? ")) { if (releves) continue; raw = "- " + raw.substring(3); }
+            else if (raw.startsWith("? ")) { if (!analyse(raw)) continue; raw = raw.substring(raw.indexOf(' ', 2) + 1); }
             if (raw.isEmpty()) {
                 y += 5;
                 continue;
@@ -379,4 +383,7 @@ public class WikiScreen extends Screen {
         }
         open(id);
     }
+
+    /** Vrai si le monde de cette ligne a été analysé ; les organisateurs lisent tout. */
+    private static boolean analyse(String l) { var p = net.minecraft.client.Minecraft.getInstance().player; return p != null && p.hasPermissions(2) || fr.wecraft.rebirth.client.monde.MondeClient.ANALYSES.contains(l.substring(2, l.indexOf(' ', 2))); }
 }

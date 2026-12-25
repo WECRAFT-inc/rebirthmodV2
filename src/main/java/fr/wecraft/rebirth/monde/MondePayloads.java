@@ -32,6 +32,12 @@ public final class MondePayloads {
         public static final StreamCodec<ByteBuf, Epaule> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Epaule::joueur, ByteBufCodecs.stringUtf8(64), Epaule::espece, ByteBufCodecs.VAR_INT, Epaule::humeur, ByteBufCodecs.BOOL, Epaule::holo, Epaule::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+    /** Mondes dont le terrain a été analysé, séparés par des virgules. */
+    public record Analyses(String l) implements CustomPacketPayload {
+        public static final Type<Analyses> TYPE = new Type<>(RebirthMod.id("analyses"));
+        public static final StreamCodec<ByteBuf, Analyses> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(8000), Analyses::l, Analyses::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
     /** Écran des compagnons, vers le serveur : equiper, ranger, siffler, renommer, liberer, holo, voir. */
     public record Compagnie(String k, int i, String s) implements CustomPacketPayload {
         public static final Type<Compagnie> TYPE = new Type<>(RebirthMod.id("compagnie"));
