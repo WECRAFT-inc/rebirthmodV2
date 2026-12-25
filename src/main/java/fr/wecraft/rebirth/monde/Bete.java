@@ -163,7 +163,13 @@ public class Bete extends PathfinderMob {
         double a = Math.atan2(v.z, v.x) + (random.nextDouble() - 0.5) * 0.9; int x = Mth.floor(getX() + Math.cos(a) * 15), z = Mth.floor(getZ() + Math.sin(a) * 15);
         but = new Vec3(x + 0.5, espece().vole() ? getY() + 2 : sol(x, z), z + 0.5); etat = 1; repos = 70; humeur(1);
     }
-    private int sol(int x, int z) { return level().getHeight(Heightmap.Types.MOTION_BLOCKING, x, z); }
+    /** Où poser la patte : le sol de la planète, sous les arbres et non dessus ; pour qui vole, la cime. */
+    private int sol(int x, int z) { return espece().vole() && !espece().conduite.equals("flotteur") ? level().getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) : terre(level(), x, z, getY()); }
+    /** Le sol le plus proche de cette hauteur : le terrain, ses îles ou son toit ; ailleurs, la carte des hauteurs. */
+    static int terre(Level l, int x, int z, double y) {
+        var p = fr.wecraft.rebirth.monde.terrain.Planete.de(l); if (p == null) return l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        int a = p.sol(x, z, false), b = p.sol(x, z, true); return Math.abs(b - y) < Math.abs(a - y) ? b : a;
+    }
 
     @Nullable
     private Vec3 promenade(ServerLevel l, Mondes.Espece e, String c) {
@@ -285,10 +291,10 @@ public class Bete extends PathfinderMob {
         if (q.isEmpty()) return;
         Mondes.Espece e = q.get(l.random.nextInt(q.size())); double a = l.random.nextDouble() * Math.PI * 2, r = 26 + l.random.nextInt(24); int x = Mth.floor(p.getX() + Math.cos(a) * r), z = Mth.floor(p.getZ() + Math.sin(a) * r);
         if (!l.hasChunk(x >> 4, z >> 4)) return;
-        int y = l.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); BlockState b = l.getBlockState(new BlockPos(x, y - 1, z)); boolean eau = !b.getFluidState().isEmpty();
-        if (y < 6 || e.nage() != eau && !e.vole()) return;
+        int y = terre(l, x, z, p.getY()); boolean eau = !l.getFluidState(new BlockPos(x, y, z)).isEmpty(); if (eau) y = m.mer + 1; BlockState b = l.getBlockState(new BlockPos(x, y - 1, z));
+        if (y < 8 || e.nage() != eau && !e.vole()) return;
+        if (!e.nage() && !e.vole() && !e.conduite.equals("sable") && !l.getBlockState(new BlockPos(x, y, z)).getCollisionShape(l, new BlockPos(x, y, z)).isEmpty()) return;
         if (e.conduite.equals("sable") && !Mondes.x(b).equals("fluide")) return;
-        if (m.id.equals("venus") && y > 150 && !e.vole()) return;
         int n = e.conduite.equals("troupeau") ? 3 + l.random.nextInt(2) : e.taille > 1.4 ? 1 : 1 + l.random.nextInt(2);
         for (int i = 0; i < n; i++) {
             double dy = e.nage() ? -2 : e.conduite.equals("sable") ? -2 : e.vole() ? e.conduite.equals("volant") ? 9 + l.random.nextInt(8) : 3 : 0.1;

@@ -1,0 +1,1 @@
+{"type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:item", "name": "rebirth:fil_de_ponce"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]}

@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_venus",
+    "type": "rebirth:genese",
+    "monde": "venus",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_venus"
+      "type": "rebirth:genese",
+      "monde": "venus",
+      "biomes": [
+        "rebirth:planet_venus_crepes",
+        "rebirth:planet_venus_tesseres",
+        "rebirth:planet_venus_iles_d_ecume"
+      ]
     }
   }
 }

@@ -1,0 +1,16 @@
+{
+  "type": "rebirth:planet_18000",
+  "generator": {
+    "type": "rebirth:genese",
+    "monde": "teegarden_c",
+    "biome_source": {
+      "type": "rebirth:genese",
+      "monde": "teegarden_c",
+      "biomes": [
+        "rebirth:planet_teegarden_c_miroir_noir",
+        "rebirth:planet_teegarden_c_rideaux",
+        "rebirth:planet_teegarden_c_dents"
+      ]
+    }
+  }
+}

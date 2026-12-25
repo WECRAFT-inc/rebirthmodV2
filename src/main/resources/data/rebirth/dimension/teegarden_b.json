@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet_13000",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_teegarden_b",
+    "type": "rebirth:genese",
+    "monde": "teegarden_b",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_teegarden_b"
+      "type": "rebirth:genese",
+      "monde": "teegarden_b",
+      "biomes": [
+        "rebirth:planet_teegarden_b_chapeaux",
+        "rebirth:planet_teegarden_b_voilettes",
+        "rebirth:planet_teegarden_b_moisissure"
+      ]
     }
   }
 }

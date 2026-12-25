@@ -125,11 +125,70 @@ def cactus(rs, px):
     for s, y0 in ((-1, 8), (1, 6)):
         for j in range(3): px(7.5 + s * (2.5 + j), y0, 3); 
         for j in range(4): px(7.5 + s * 4.5, y0 - j, 6 if j % 2 else 3.4)
+
+# ---- matières ajoutées avec les nouveaux mondes
+def craie(rs, R): v = 3.7 + vn(rs, 4, .8) + vn(rs, 8, .5) + (rs.rand(N, N) - .5) * .8; m = rs.rand(N, N); return out(v + (m > .96) * 1.2 - (m < .04) * 1.2, R)
+def ecorce(rs, R):
+    X = np.arange(N); g = np.round(1.3 * np.sin(np.arange(N) * np.pi / 8 + rs.rand() * 6) + .8 * np.sin(np.arange(N) * np.pi / 4)).astype(int); c = np.array([1.2, 3.2, 4.4, 3.6, 1.6, 3.6, 4.8, 4., 2.8, 1., 3., 4.6, 3.8, 1.4, 3.8, 4.2]); c = np.roll(c, rs.randint(16)); v = np.array([c[(X + g[y]) % N] for y in range(N)])
+    for _ in range(7): x, y = rs.randint(N, size=2); L = rs.randint(2, 5); v[[(y + j) % N for j in range(L)], x] -= 1.3
+    x, y = rs.randint(N, size=2)
+    for dx, dy, t in ((0, 0, .8), (1, 0, 1.2), (0, 1, 1.2), (1, 1, 1.6), (-1, 0, 5.4), (2, 0, 4.8), (0, -1, 5.6), (1, -1, 5.2), (0, 2, 4.6), (1, 2, 4.2)): v[(y + dy) % N, (x + dx) % N] = t
+    return out(v + vn(rs, 8, .4), R)
+def polygones(rs, R): d, e, i, p = voro(rs, 9, .8); t = rs.rand(9) * .9 - .3; v = 3.4 + t[i] + vn(rs, 8, .35); b_ = e < 1.; v = np.where(b_, 5.6, v); v = np.where(~b_ & np.roll(b_, 1, 0), v - 1.1, v); return out(v, R)
+def veine(rs, R):
+    n = vn(rs, 2, 1.) + vn(rs, 4, .55); r = np.abs(n); v = 1.7 + vn(rs, 8, .6) + (rs.rand(N, N) > .94) * .9; v = np.where(r < .17, 4.4, v); v = np.where(r < .10, 6., v); return out(np.where(r < .045, 7, v), R)
+def meandres(rs, R): n = np.sin((vn(rs, 4, 1.) + vn(rs, 2, .6)) * 7.5); v = 3.2 + n * 1.9; up = (n > .1) & (np.roll(n, 1, 0) <= .1); return out(v + up * 1.2 - ((n < 0) & (np.roll(n, 1, 0) >= 0)) * .9, R)
+def metal(rs, R): Y, X = np.mgrid[0:N, 0:N]; k = np.sin((X * .5 + Y) * np.pi / 8 + vn(rs, 2, .8) * 1.4); v = 3.2 + k * 1.5 + np.repeat(rs.rand(N)[:, None], N, 1) * .7 + (k > .86) * 1.8; return out(v, R)
+def miroir_noir(rs, R): Y, X = np.mgrid[0:N, 0:N]; k = (X + Y * 2 + vn(rs, 2, 2.)) % 32; return out(1.4 + vn(rs, 4, .5) + (k < 3) * 3.4 + ((k > 5) & (k < 6.5)) * 2.2 + ((k > 18) & (k < 20)) * 1.4, R)
+def nacre(rs, R):
+    n = vn(rs, 2, 1.) + vn(rs, 4, .4); Y, X = np.mgrid[0:N, 0:N]; q = (n * 2.2 + (X + Y) / 16) % 1; v = 4.6 + np.sin(n * 9) * 1.3 + (q < .08) * 1.6; im = np.array(out(v, R)).astype(float); h = np.stack([np.sin(q * 6.28 + k) for k in (0, 2.1, 4.2)], -1) * 20; im[..., :3] = np.clip(im[..., :3] + h, 0, 255); return Image.fromarray(im.astype(np.uint8))
+def nervures(rs, R):
+    Y, X = np.mgrid[0:N, 0:N]; v = 3.1 + vn(rs, 4, .7) + vn(rs, 8, .4); c = np.abs(X - 7.5); v = np.where(c < .6, 5.8, v); o = (Y + (c * .8).astype(int)) % 5 == 0; v = np.where(o & (c >= .6), v + 1.5, v); v = np.where(((Y - 1) + (c * .8).astype(int)) % 5 == 0, v - .9, v); return out(v + (rs.rand(N, N) > .95) * 1.4, R)
+def ouate(rs, R):
+    v = 3.4 + vn(rs, 2, .8); Y, X = np.mgrid[0:N, 0:N] + .5
+    for r in (4.2, 3.6, 3.2, 2.8, 2.4, 2.2): a, b = rs.rand(2) * N; dx = (X - a + 8) % N - 8; dy = (Y - b + 8) % N - 8; d = np.hypot(dx, dy * 1.2); v = np.where(d < r, np.maximum(v, 5.6 - d / r * 1.6 - (dy > r * .35) * .7), v)
+    return out(v + vn(rs, 8, .3), R)
+def paillettes(rs, R): v = 2.8 + vn(rs, 4, .9) + vn(rs, 8, .5); m = rs.rand(N, N); e = m > .945; v = np.where(e, 7, v); return out(np.where(np.roll(e, 1, 0), v + .9, np.where(np.roll(e, 1, 1), v + .6, v)), R)
+def peau_claire(rs, R): v = 3.8 + vn(rs, 2, .8) + vn(rs, 4, .5); m = rs.rand(N, N) > .95; return out(np.where(m, 5.4, np.where(np.roll(m, 1, 0), 2.6, v)), R)
+def dentelle(rs, R):
+    Y, X = np.mgrid[0:N, 0:N]; a, b = (X + Y) % 8, (X - Y) % 8; f = (a < 1.5) | (b < 1.5) | (((X % 8 - 3.5) ** 2 + (Y % 8 - 3.5) ** 2) < 1.6); v = 5 + vn(rs, 4, .8) - ((X + Y) % 8 == 1) * 1.4; return out(v, R, f)
+def nappe(rs, R):
+    """Nappe qui coule : seize images, la seconde rejoint la première."""
+    c = rs.rand(16) * 2.6 + 2.2; ph = rs.randint(0, 16, 16); tr = rs.rand(16) < .22; fr = []
+    for f_ in range(16):
+        v = np.zeros((N, N)); A = np.zeros((N, N))
+        for x in range(N): y = (np.arange(N) - f_ + ph[x]) % 16; v[:, x] = c[x] + 1.9 * np.exp(-((y - 4) / 2.4) ** 2) + 1.2 * np.exp(-((y - 11) / 1.6) ** 2); A[:, x] = 95 + v[:, x] * 21 - 62 * tr[x] * (np.abs(y - 8) < 3)
+        im = np.array(out(v, R)); im[..., 3] = np.clip(A, 46, 232); fr.append(im)
+    return Image.fromarray(np.vstack(fr))
+def rideau(rs, R):
+    """Lumière d'aurore : des plis verticaux presque transparents, qui glissent ; seize images."""
+    p = rs.rand(4) * 6.28; fr = []; X = np.arange(N)
+    for f_ in range(16):
+        t = f_ * 2 * np.pi / 16; k = .5 + .5 * np.sin(X * 2 * np.pi / 16 + p[0] + t); q = .5 + .5 * np.sin(X * 6 * np.pi / 16 + p[1] - t); r = .5 + .5 * np.sin(X * 10 * np.pi / 16 + p[2] + 2 * t); c = .45 * k + .35 * q + .20 * r
+        v = np.repeat((3.6 + 3.4 * c)[None], N, 0); im = np.array(out(v, R)); im[..., 3] = np.repeat((26 + 118 * c ** 1.7)[None], N, 0); fr.append(im)
+    return Image.fromarray(np.vstack(fr))
+def pellicule(rs, R):
+    """Paroi de bulle de savon : presque rien, et des irisations qui passent."""
+    n = vn(rs, 2, 1.) + vn(rs, 4, .35); Y, X = np.mgrid[0:N, 0:N]; q = (n * 1.4 + (X + Y) / 16) % 1; v = 5 + np.sin(n * 9) * 1.2; im = np.array(out(v, R)).astype(float); h = np.stack([np.sin(q * 6.28 + k) for k in (0, 2.1, 4.2)], -1) * 42; im[..., :3] = np.clip(im[..., :3] + h, 0, 255); im[..., 3] = 22 + 46 * np.exp(-((q - .5) / .10) ** 2) + 20 * np.exp(-((q - .16) / .05) ** 2); return Image.fromarray(im.astype(np.uint8))
+def prisme(rs, R):
+    Y, X = np.mgrid[0:N, 0:N]; f = np.array([5., 3., 1.8, 3.8])[X // 4]; return out(f + (1 - Y / 15) * 2.4 - .9 + (X % 4 == 0) * 1.1 - (X % 4 == 3) * .7 + vn(rs, 8, .5), R)
+def chapelet(rs, R):
+    """Fil qui pend, perlé."""
+    v = np.zeros((N, N)); A = np.zeros((N, N), bool); T_ = [7, 7, 8, 8, 8, 7, 7, 7, 8, 8, 9, 9, 8, 8, 7, 7]
+    for y in range(N): v[y, T_[y]] = 2.4 + (y % 3 == 0); A[y, T_[y]] = True
+    for y0, s, r in ((1, 1, 1), (5, -1, 1), (9, 1, 1), (13, -1, 1)):
+        x0 = T_[y0] + s * 3
+        for j in range(1, 3): v[y0, T_[y0] + s * j] = 3.; A[y0, T_[y0] + s * j] = True
+        for dy in range(-1, 2):
+            for dx in range(-1, 2):
+                if abs(dx) + abs(dy) < 2: v[(y0 + dy) % N, x0 + dx] = 7 if dx == dy == 0 else 5.6 - dy * .5; A[(y0 + dy) % N, x0 + dx] = True
+    return out(v, R, A)
 def make(recipe, c1, c2, seed): return globals()[recipe](np.random.RandomState(abs(hash_(seed)) % (2 ** 31)), ramp(c1, c2))
 def hash_(s):
     import hashlib; return int(hashlib.md5(s.encode()).hexdigest(), 16)
 if __name__ == "__main__":
-    from donnees import W
-    B = [(w["planete"], b) for w in W for b in w["blocs"]]; S = 72; c = Image.new("RGB", (S * 15, S * 9 + 0), (40, 44, 52))
-    for i, (p, b) in enumerate(B): im = make(b[2], b[3], b[4], b[0]).resize((64, 64), 0); c.paste(im, (i % 15 * S + 4, i // 15 * S + 4), im)
+    import sys
+    import donnees2; from donnees import W
+    B = [(w["planete"], b) for w in W for b in w["blocs"]]; S = 72; B = [q for q in B if len(sys.argv) < 2 or q[1][2] in sys.argv[1].split(',')]; c = Image.new("RGB", (S * 15, S * (len(B) // 15 + 1)), (40, 44, 52))
+    for i, (p, b) in enumerate(B): im = make(b[2], b[3], b[4], b[0]).crop((0, 0, 16, 16)).resize((64, 64), 0); c.paste(im, (i % 15 * S + 4, i // 15 * S + 4), im)
     c.save("/tmp/z.png")

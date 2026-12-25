@@ -461,6 +461,20 @@ public final class ClientWorldTest {
         }
     }
 
+    /** Un point de vue de promeneur près de ce lieu : plutôt haut, dégagé devant, avec un lointain. Renvoie x, y, z et cap. */
+    private static double[] belvedere(String id, Vec3 o, long graine) {
+        var p = fr.wecraft.rebirth.monde.terrain.Planete.de(id); boolean haut = id.equals("venus"); double[] m = {o.x, o.y + 1.5, o.z, 30}; double best = -99;
+        for (int i = 0; i < 70; i++) {
+            double a = i * 2.4, r = 8 * Math.sqrt(i); int x = (int) Math.floor(o.x + Math.cos(a) * r), z = (int) Math.floor(o.z + Math.sin(a) * r), y = p.sol(x, z, haut); if (y < 10 || y <= p.g.mer + 1) continue;
+            for (int k = 0; k < 12; k++) {
+                double t = Math.toRadians(k * 30 + 90), s = 0;
+                for (int d = 5; d <= 95; d += 6) { int h = p.sol((int) Math.floor(x + Math.cos(t) * d), (int) Math.floor(z + Math.sin(t) * d), haut); double e = (Math.max(h, y - 40) - y - 2.6) / d; s += d < 30 ? e > 0.05 ? -2.2 : e > -0.45 ? 0.35 : 0.1 : e > 0.55 ? -0.6 : e > 0.06 ? 0.75 : 0.25; }
+                if (s > best) { best = s; m = new double[]{x + 0.5, y + 1.6, z + 0.5, k * 30}; }
+            }
+        }
+        return m;
+    }
+
     /** Un monde : on s'y pose, face à ses habitants. */
     private static void monde(Minecraft mc, MinecraftServer s, String id) {
         mc.setScreen(null); mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
@@ -468,8 +482,8 @@ public final class ClientWorldTest {
         s.execute(() -> {
             var l = s.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, RebirthMod.id(id))); if (l == null) { RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL monde absent {}", id); return; }
             long t0 = System.currentTimeMillis(); var p = s.getPlayerList().getPlayers().get(0); p.closeContainer(); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); p.setGameMode(GameType.CREATIVE);
-            Vec3 at = fr.wecraft.rebirth.monde.Lois.arrivee(l, new Vec3(200, 100, 200)); p.teleportTo(l, at.x, at.y + 1.2, at.z, 30f, 7f); p.getAbilities().flying = true; p.onUpdateAbilities();
-            int n = 0; for (var e : fr.wecraft.rebirth.monde.Mondes.ESPECES.values()) if (e.monde.equals(id)) { var b = fr.wecraft.rebirth.registry.ModEntities.BETE.get().create(l); double a = Math.toRadians(30 + 90 + (n % 2 == 0 ? -13 : 15)), d = 7 + e.taille * 3.4 + n * 2; double x = at.x + Math.cos(a) * d, z = at.z + Math.sin(a) * d; int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, (int) Math.floor(x), (int) Math.floor(z)); b.moveTo(x, e.vole() ? Math.max(y, at.y) + 2.6 : y, z, 240 - n * 60, 0); b.espece(e.id); b.setNoAi(true); l.addFreshEntity(b); n++; }
+            Vec3 arr = fr.wecraft.rebirth.monde.Lois.arrivee(l, new Vec3(200, 100, 200)); double[] vu = belvedere(id, arr, l.getSeed()); Vec3 at = new Vec3(vu[0], vu[1], vu[2]); float cap = (float) vu[3]; p.teleportTo(l, at.x, at.y + 1.2, at.z, cap, 6f); p.getAbilities().flying = true; p.onUpdateAbilities();
+            int n = 0; for (var e : fr.wecraft.rebirth.monde.Mondes.ESPECES.values()) if (e.monde.equals(id)) { var b = fr.wecraft.rebirth.registry.ModEntities.BETE.get().create(l); double a = Math.toRadians(cap + 90 + (n % 2 == 0 ? -13 : 15)), d = 7 + e.taille * 3.4 + n * 2; double x = at.x + Math.cos(a) * d, z = at.z + Math.sin(a) * d; int y = fr.wecraft.rebirth.monde.terrain.Planete.de(l).sol((int) Math.floor(x), (int) Math.floor(z), id.equals("venus")); b.moveTo(x, e.vole() ? Math.max(y, at.y) + 2.6 : y, z, 240 - n * 60, 0); b.espece(e.id); b.setNoAi(true); l.addFreshEntity(b); n++; }
             RebirthMod.LOGGER.info("REBIRTH_STATE monde {} en {} ms à {}", id, System.currentTimeMillis() - t0, at);
         });
     }

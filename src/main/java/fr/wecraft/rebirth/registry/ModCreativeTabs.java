@@ -261,4 +261,12 @@ public final class ModCreativeTabs {
             .withTabsBefore(ARMORY.getId())
             .displayItems((params, out) -> { for (var b : fr.wecraft.rebirth.monde.Mondes.blocs()) out.accept(b.get()); })
             .build());
+
+    /** Matières communes aux planètes : quinze teintes, huit formes. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MATIERES = TABS.register("matieres", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.rebirth.matieres"))
+            .icon(() -> net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id("cristal_turquoise")).getDefaultInstance())
+            .withTabsBefore(MONDES.getId())
+            .displayItems((params, out) -> { for (var b : fr.wecraft.rebirth.monde.Mondes.matieres()) out.accept(b.get()); })
+            .build());
 }

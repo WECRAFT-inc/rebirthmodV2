@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_kepler_62_f",
+    "type": "rebirth:genese",
+    "monde": "kepler_62_f",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_kepler_62_f"
+      "type": "rebirth:genese",
+      "monde": "kepler_62_f",
+      "biomes": [
+        "rebirth:planet_kepler_62_f_sables",
+        "rebirth:planet_kepler_62_f_cadrans",
+        "rebirth:planet_kepler_62_f_foret_arretee"
+      ]
     }
   }
 }

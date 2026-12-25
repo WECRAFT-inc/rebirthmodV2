@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_kepler_62_e",
+    "type": "rebirth:genese",
+    "monde": "kepler_62_e",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_kepler_62_e"
+      "type": "rebirth:genese",
+      "monde": "kepler_62_e",
+      "biomes": [
+        "rebirth:planet_kepler_62_e_tapis",
+        "rebirth:planet_kepler_62_e_mats",
+        "rebirth:planet_kepler_62_e_mer_libre"
+      ]
     }
   }
 }

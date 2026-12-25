@@ -1,0 +1,16 @@
+{
+  "type": "rebirth:planet_6000",
+  "generator": {
+    "type": "rebirth:genese",
+    "monde": "kepler_1649_b",
+    "biome_source": {
+      "type": "rebirth:genese",
+      "monde": "kepler_1649_b",
+      "biomes": [
+        "rebirth:planet_kepler_1649_b_deferlantes",
+        "rebirth:planet_kepler_1649_b_fours",
+        "rebirth:planet_kepler_1649_b_jardin_souffle"
+      ]
+    }
+  }
+}

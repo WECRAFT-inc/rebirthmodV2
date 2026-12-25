@@ -28,16 +28,24 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
 /**
- * Les trente mondes : chacun a son sol, sa loi (une mécanique qui ne se joue que là) et ses formes de vie. Tout vient de
+ * Les quarante mondes : chacun a son sol, sa loi (une mécanique qui ne se joue que là) et ses formes de vie. Tout vient de
  * data/rebirth/mondes.json, écrit par tools/mondes ; cette classe le lit une fois, des deux côtés, et enregistre les blocs.
  */
 public final class Mondes {
     private Mondes() {}
 
-    public static final class Bloc { public String id, nom, c1, c2, k, s, x; public int l; public float h; }
+    public static final class Bloc {
+        public String id, nom, c1, c2, k, s, x; public int l; public float h;
+        /** Plante, cristal ou roche remarquable : ce qui vaut une photo. */
+        public boolean remarquable() { return switch (k) { case "plante", "touffe", "cristal", "grappe" -> true; case "plein", "verre" -> !x.isEmpty(); default -> false; }; }
+    }
     public static final class Monde {
         public String id, planete, titre, loi, brume, brins, texte, danger, conseil, butin;
-        public boolean nuit;
+        /** Qui pourrait s'installer là, et à quel prix ; ce que le sol donne à foison ; ce qu'on n'y trouve pas. */
+        public String habitable = "", abonde = "", manque = "";
+        public boolean nuit, vie;
+        /** Biomes : identifiant → nom. */
+        public Map<String, String> biomes = new LinkedHashMap<>();
         public int mer;
         public List<Bloc> blocs = new ArrayList<>();
         public JsonArray deco = new JsonArray();
@@ -63,7 +71,7 @@ public final class Mondes {
         try (var in = new InputStreamReader(Mondes.class.getResourceAsStream("/data/rebirth/mondes.json"), StandardCharsets.UTF_8)) {
             JsonObject o = JsonParser.parseReader(in).getAsJsonObject();
             Gson g = new Gson();
-            for (var e : o.getAsJsonArray("mondes")) { Monde m = g.fromJson(e, Monde.class); MONDES.put(m.id, m); for (Bloc b : m.blocs) if (!b.k.equals("plein") || !b.x.isEmpty()) FLORE.put(b.id, m); }
+            for (var e : o.getAsJsonArray("mondes")) { Monde m = g.fromJson(e, Monde.class); MONDES.put(m.id, m); for (Bloc b : m.blocs) if (b.remarquable()) FLORE.put(b.id, m); }
             for (var e : o.getAsJsonArray("especes")) { Espece s = g.fromJson(e, Espece.class); ESPECES.put(s.id, s); }
         } catch (Exception ex) { throw new IllegalStateException("mondes.json illisible", ex); }
     }
@@ -77,22 +85,50 @@ public final class Mondes {
 
     /** Appelé depuis ModBlocks : tous les blocs et leurs objets. */
     public static void register() {
-        for (Monde m : MONDES.values()) for (Bloc b : m.blocs) {
-            BlockBehaviour.Properties p = BlockBehaviour.Properties.of().sound(son(b.s)).lightLevel(s -> b.l);
-            boolean plante = b.k.equals("plante"), cristal = b.k.equals("cristal");
-            if (plante) p.instabreak().noCollission().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).replaceable();
-            else if (cristal) p.strength(b.h).noCollission().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
-            else {
+        for (Monde m : MONDES.values()) for (Bloc b : m.blocs) BLOCS.put(b.id, poser(m, b));
+        for (Bloc b : palette()) PALETTE.put(b.id, poser(null, b));
+    }
+    private static DeferredBlock<Block> poser(@Nullable Monde m, Bloc b) {
+        BlockBehaviour.Properties p = BlockBehaviour.Properties.of().sound(son(b.s)).lightLevel(s -> b.l);
+        switch (b.k) {
+            case "plante", "touffe" -> p.instabreak().noCollission().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).replaceable();
+            case "liane", "lampion" -> p.strength(0.1f).noCollission().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
+            case "chute" -> p.strength(0.2f).noCollission().noOcclusion().isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q) -> false).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
+            case "cristal" -> p.strength(b.h).noCollission().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
+            case "grappe" -> p.strength(Math.min(1f, b.h)).noOcclusion().forceSolidOn().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
+            case "tapis" -> p.strength(0.1f).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
+            default -> {
                 p.strength(b.h, b.h * 3);
                 if (b.k.equals("verre")) p.noOcclusion().isValidSpawn((s, l, q, t) -> false).isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q) -> false);
                 if (b.x.equals("fluide")) p.isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q) -> false).noCollission();
                 if (b.s.equals("pierre") || b.s.equals("metal")) p.requiresCorrectToolForDrops();
             }
-            DeferredBlock<Block> d = ModBlocks.BLOCKS.register(b.id, () -> plante || cristal ? new MondePlante(p, m, b) : new MondeBloc(p, m, b));
-            BLOCS.put(b.id, d);
-            ModItems.ITEMS.register(b.id, () -> new BlockItem(d.get(), new Item.Properties()));
         }
+        DeferredBlock<Block> d = ModBlocks.BLOCKS.register(b.id, () -> switch (b.k) {
+            case "plante", "touffe", "cristal" -> new MondePlante(p, b);
+            case "liane" -> new MondeDecor.Liane(p, b); case "lampion" -> new MondeDecor.Lampion(p, b); case "chute" -> new MondeDecor.Chute(p, b);
+            case "grappe" -> new MondeDecor.Grappe(p, b); case "tapis" -> new MondeDecor.Tapis(p, b); case "colonne" -> new MondeDecor.Colonne(p, b);
+            default -> m == null ? new MondeDecor.Matiere(p, b) : new MondeBloc(p, m, b);
+        });
+        ModItems.ITEMS.register(b.id, () -> new BlockItem(d.get(), new Item.Properties()));
+        return d;
     }
+    /** Matières communes aux planètes : quinze teintes, en roche, velours, verre, lueur, liane, lampion, herbe et cristal (data/rebirth/palette.json). */
+    private static List<Bloc> palette() {
+        List<Bloc> r = new ArrayList<>();
+        try (var in = new InputStreamReader(Mondes.class.getResourceAsStream("/data/rebirth/palette.json"), StandardCharsets.UTF_8)) {
+            for (var e : JsonParser.parseReader(in).getAsJsonObject().getAsJsonArray("blocs")) {
+                JsonObject o = e.getAsJsonObject(); String g = o.get("g").getAsString(); Bloc b = new Bloc();
+                b.id = o.get("id").getAsString(); b.nom = o.get("nom").getAsString(); b.c1 = b.c2 = o.get("c").getAsString(); b.l = o.get("l").getAsInt(); b.x = "";
+                b.k = switch (g) { case "roche", "velours", "lueur" -> "plein"; case "herbe" -> "plante"; case "cristal" -> "grappe"; default -> g; };
+                b.s = switch (g) { case "roche" -> "pierre"; case "velours" -> "mousse"; case "herbe", "liane", "lampion" -> "herbe"; default -> "verre"; };
+                b.h = switch (g) { case "roche" -> 1.4f; case "velours" -> 0.5f; default -> 0.4f; }; r.add(b);
+            }
+        } catch (Exception ex) { throw new IllegalStateException("palette.json illisible", ex); }
+        return r;
+    }
+    private static final Map<String, DeferredBlock<Block>> PALETTE = new LinkedHashMap<>();
+    public static Iterable<DeferredBlock<Block>> matieres() { return PALETTE.values(); }
 
     public static Iterable<DeferredBlock<Block>> blocs() { return BLOCS.values(); }
     public static Block bloc(String id) { var b = BLOCS.get(id); return b == null ? net.minecraft.world.level.block.Blocks.AIR : b.get(); }
@@ -105,7 +141,7 @@ public final class Mondes {
     public static String x(BlockState s) { return s.getBlock() instanceof Vivant v ? v.bloc().x : ""; }
 
     /** Bloc d'un monde. */
-    public interface Vivant { Bloc bloc(); Monde monde(); }
+    public interface Vivant { Bloc bloc(); }
 
     /** Quelque chose au-dessus de la tête : roche, verre, toit posé. Le verre protège aussi, contrairement à canSeeSky. */
     public static boolean couvert(Level l, net.minecraft.world.entity.Entity e) {

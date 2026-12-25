@@ -1,0 +1,122 @@
+package fr.wecraft.rebirth.monde;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.AmethystClusterBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/** Formes de décor des planètes, communes aux blocs d'un monde et à la palette : lianes, chutes, tapis, colonnes, grappes de cristal, matières simples. */
+public final class MondeDecor {
+    private MondeDecor() {}
+    /** Dernier maillon d'une liane ; pied d'une chute. */
+    public static final BooleanProperty BOUT = BooleanProperty.create("bout"), BAS = BooleanProperty.create("bas");
+
+    /** Matière pleine ou translucide, sans comportement. */
+    public static class Matiere extends Block implements Mondes.Vivant {
+        private final Mondes.Bloc b;
+        public Matiere(BlockBehaviour.Properties p, Mondes.Bloc b) { super(p); this.b = b; }
+        @Override public Mondes.Bloc bloc() { return b; }
+        @Override public boolean skipRendering(BlockState s, BlockState n, Direction d) { return b.k.equals("verre") && n.is(this) || super.skipRendering(s, n, d); }
+        @Override protected VoxelShape getVisualShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return b.k.equals("verre") ? net.minecraft.world.phys.shapes.Shapes.empty() : super.getVisualShape(s, l, p, c); }
+        @Override protected float getShadeBrightness(BlockState s, BlockGetter l, BlockPos p) { return b.k.equals("verre") ? 1f : super.getShadeBrightness(s, l, p); }
+        @Override protected boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) { return b.k.equals("verre") || super.propagatesSkylightDown(s, l, p); }
+    }
+
+    /** Fût couché ou dressé. */
+    public static final class Colonne extends RotatedPillarBlock implements Mondes.Vivant {
+        private final Mondes.Bloc b;
+        public Colonne(BlockBehaviour.Properties p, Mondes.Bloc b) { super(p); this.b = b; }
+        @Override public Mondes.Bloc bloc() { return b; }
+    }
+
+    /** Grappe de cristal modélisée, sur les six faces, sous l'eau aussi. */
+    public static final class Grappe extends AmethystClusterBlock implements Mondes.Vivant {
+        private final Mondes.Bloc b;
+        public Grappe(BlockBehaviour.Properties p, Mondes.Bloc b) { super(9f, 3f, p); this.b = b; }
+        @Override public Mondes.Bloc bloc() { return b; }
+        @Override public void animateTick(BlockState s, Level l, BlockPos p, RandomSource r) { if (b.l > 0 && r.nextInt(22) == 0) l.addParticle(ParticleTypes.END_ROD, p.getX() + 0.2 + r.nextDouble() * 0.6, p.getY() + 0.2 + r.nextDouble() * 0.6, p.getZ() + 0.2 + r.nextDouble() * 0.6, 0, 0.004, 0); }
+    }
+
+    /** Couche mince posée au sol. */
+    public static final class Tapis extends Block implements Mondes.Vivant {
+        private static final VoxelShape FORME = Block.box(0, 0, 0, 16, 1, 16);
+        private final Mondes.Bloc b;
+        public Tapis(BlockBehaviour.Properties p, Mondes.Bloc b) { super(p); this.b = b; }
+        @Override public Mondes.Bloc bloc() { return b; }
+        @Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return FORME; }
+        @Override protected boolean canSurvive(BlockState s, LevelReader l, BlockPos p) { return !l.isEmptyBlock(p.below()); }
+        @Override protected BlockState updateShape(BlockState s, Direction d, BlockState n, LevelAccessor l, BlockPos p, BlockPos q) { return !canSurvive(s, l, p) ? Blocks.AIR.defaultBlockState() : super.updateShape(s, d, n, l, p, q); }
+    }
+
+    /** Ce qui pend : tient sous un bloc plein, des feuilles ou un autre maillon ; coupé, tout le bas tombe, un maillon après l'autre. */
+    private abstract static class Pendant extends Block implements Mondes.Vivant {
+        final Mondes.Bloc b;
+        Pendant(BlockBehaviour.Properties p, Mondes.Bloc b) { super(p); this.b = b; }
+        @Override public Mondes.Bloc bloc() { return b; }
+        @Override protected boolean canSurvive(BlockState s, LevelReader l, BlockPos p) { BlockState h = l.getBlockState(p.above()); return h.getBlock() instanceof Liane || h.is(net.minecraft.tags.BlockTags.LEAVES) || Block.canSupportCenter(l, p.above(), Direction.DOWN); }
+        @Override protected BlockState updateShape(BlockState s, Direction d, BlockState n, LevelAccessor l, BlockPos p, BlockPos q) { if (d == Direction.UP && !canSurvive(s, l, p)) l.scheduleTick(p, this, 1); return super.updateShape(s, d, n, l, p, q); }
+        @Override protected void tick(BlockState s, ServerLevel l, BlockPos p, RandomSource r) { if (!canSurvive(s, l, p)) l.destroyBlock(p, true); }
+        @Override public void animateTick(BlockState s, Level l, BlockPos p, RandomSource r) { if (b.l > 0 && r.nextInt(30) == 0) l.addParticle(ParticleTypes.GLOW, p.getX() + 0.3 + r.nextDouble() * 0.4, p.getY() + r.nextDouble(), p.getZ() + 0.3 + r.nextDouble() * 0.4, 0, -0.01, 0); }
+    }
+    /** Liane : on y grimpe. */
+    public static final class Liane extends Pendant {
+        private static final VoxelShape LONG = Block.box(4, 0, 4, 12, 16, 12), COURT = Block.box(4, 5, 4, 12, 16, 12);
+        public Liane(BlockBehaviour.Properties p, Mondes.Bloc b) { super(p, b); registerDefaultState(stateDefinition.any().setValue(BOUT, true)); }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> d) { d.add(BOUT); }
+        @Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return s.getValue(BOUT) ? COURT : LONG; }
+        @Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(BOUT, !(c.getLevel().getBlockState(c.getClickedPos().below()).getBlock() instanceof Pendant)); }
+        @Override protected BlockState updateShape(BlockState s, Direction d, BlockState n, LevelAccessor l, BlockPos p, BlockPos q) { BlockState r = super.updateShape(s, d, n, l, p, q); return d == Direction.DOWN && r.is(this) ? r.setValue(BOUT, !(n.getBlock() instanceof Pendant)) : r; }
+    }
+    /** Fruit lumineux au bout d'une liane. */
+    public static final class Lampion extends Pendant {
+        private static final VoxelShape FORME = Block.box(4, 0, 4, 12, 16, 12);
+        public Lampion(BlockBehaviour.Properties p, Mondes.Bloc b) { super(p, b); }
+        @Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return FORME; }
+    }
+
+    /** Nappe qui tombe d'une falaise : on passe au travers ; celles de feu brûlent. */
+    public static final class Chute extends Block implements Mondes.Vivant {
+        private static final VoxelShape FORME = Block.box(1, 0, 1, 15, 16, 15);
+        private final Mondes.Bloc b;
+        public Chute(BlockBehaviour.Properties p, Mondes.Bloc b) { super(p); this.b = b; registerDefaultState(stateDefinition.any().setValue(BAS, false)); }
+        @Override public Mondes.Bloc bloc() { return b; }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> d) { d.add(BAS); }
+        @Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return FORME; }
+        @Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(BAS, c.getLevel().getBlockState(c.getClickedPos().below()).isFaceSturdy(c.getLevel(), c.getClickedPos().below(), Direction.UP)); }
+        @Override public boolean skipRendering(BlockState s, BlockState n, Direction d) { return false; }
+        @Override protected boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) { return true; }
+        @Override protected float getShadeBrightness(BlockState s, BlockGetter l, BlockPos p) { return 1f; }
+        @Override
+        protected void entityInside(BlockState s, Level l, BlockPos p, Entity e) {
+            if (e instanceof Bete || !(e instanceof LivingEntity)) return;
+            if (b.x.equals("feu")) { if (!l.isClientSide && !e.fireImmune()) { e.setRemainingFireTicks(Math.max(e.getRemainingFireTicks(), 80)); e.hurt(l.damageSources().inFire(), 2); } }
+            else if (b.x.equals("onde")) { e.clearFire(); if (e.getDeltaMovement().y < -0.35) e.setDeltaMovement(e.getDeltaMovement().multiply(1, 0.75, 1)); e.resetFallDistance(); }
+        }
+        @Override
+        public void animateTick(BlockState s, Level l, BlockPos p, RandomSource r) {
+            if (!s.getValue(BAS)) return; boolean feu = b.x.equals("feu");
+            for (int i = 0; i < 2; i++) l.addParticle(feu ? ParticleTypes.LAVA : b.l > 0 ? ParticleTypes.GLOW : ParticleTypes.CLOUD, p.getX() + r.nextDouble(), p.getY() + 0.2, p.getZ() + r.nextDouble(), (r.nextDouble() - 0.5) * 0.06, 0.03, (r.nextDouble() - 0.5) * 0.06);
+            if (r.nextInt(90) == 0) l.playLocalSound(p, feu ? SoundEvents.LAVA_AMBIENT : SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, 0.7f, b.x.equals("onde") ? 1f : 1.6f, false);
+        }
+    }
+}

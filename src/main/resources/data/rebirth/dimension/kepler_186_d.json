@@ -1,0 +1,16 @@
+{
+  "type": "rebirth:planet_12000",
+  "generator": {
+    "type": "rebirth:genese",
+    "monde": "kepler_186_d",
+    "biome_source": {
+      "type": "rebirth:genese",
+      "monde": "kepler_186_d",
+      "biomes": [
+        "rebirth:planet_kepler_186_d_ossuaire",
+        "rebirth:planet_kepler_186_d_dunes_de_craie",
+        "rebirth:planet_kepler_186_d_bois_dormant"
+      ]
+    }
+  }
+}

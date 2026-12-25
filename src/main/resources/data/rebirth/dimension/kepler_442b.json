@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_kepler_442b",
+    "type": "rebirth:genese",
+    "monde": "kepler_442b",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_kepler_442b"
+      "type": "rebirth:genese",
+      "monde": "kepler_442b",
+      "biomes": [
+        "rebirth:planet_kepler_442b_grande_prairie",
+        "rebirth:planet_kepler_442b_bois_de_petales",
+        "rebirth:planet_kepler_442b_roseliere"
+      ]
     }
   }
 }

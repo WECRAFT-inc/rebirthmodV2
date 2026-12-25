@@ -39,22 +39,20 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class MondePlante extends Block implements Mondes.Vivant, SimpleWaterloggedBlock {
     public static final BooleanProperty EAU = BlockStateProperties.WATERLOGGED;
     private static final VoxelShape FORME = Block.box(2, 0, 2, 14, 13, 14);
-    private final Mondes.Monde monde;
     private final Mondes.Bloc bloc;
 
-    public MondePlante(BlockBehaviour.Properties p, Mondes.Monde m, Mondes.Bloc b) {
+    public MondePlante(BlockBehaviour.Properties p, Mondes.Bloc b) {
         super(p.offsetType(BlockBehaviour.OffsetType.XZ).dynamicShape());
-        monde = m; bloc = b;
+        bloc = b;
         registerDefaultState(stateDefinition.any().setValue(EAU, false));
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(EAU); }
     @Override public Mondes.Bloc bloc() { return bloc; }
-    @Override public Mondes.Monde monde() { return monde; }
     @Override protected FluidState getFluidState(BlockState s) { return s.getValue(EAU) ? Fluids.WATER.getSource(false) : super.getFluidState(s); }
     @Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { Vec3 o = s.getOffset(l, p); return FORME.move(o.x, o.y, o.z); }
     @Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(EAU, c.getLevel().getFluidState(c.getClickedPos()).getType() == Fluids.WATER); }
-    @Override protected boolean canSurvive(BlockState s, LevelReader l, BlockPos p) { BlockState b = l.getBlockState(p.below()); return b.getBlock() instanceof MondeBloc || b.isFaceSturdy(l, p.below(), Direction.UP); }
+    @Override protected boolean canSurvive(BlockState s, LevelReader l, BlockPos p) { BlockState b = l.getBlockState(p.below()); return b.getBlock() instanceof MondeBloc || b.getBlock() instanceof MondeDecor.Matiere || b.isFaceSturdy(l, p.below(), Direction.UP); }
     @Override protected boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) { return !s.getValue(EAU); }
 
     @Override

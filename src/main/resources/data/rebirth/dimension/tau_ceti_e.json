@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_tau_ceti_e",
+    "type": "rebirth:genese",
+    "monde": "tau_ceti_e",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_tau_ceti_e"
+      "type": "rebirth:genese",
+      "monde": "tau_ceti_e",
+      "biomes": [
+        "rebirth:planet_tau_ceti_e_dunes_chargees",
+        "rebirth:planet_tau_ceti_e_bobinier",
+        "rebirth:planet_tau_ceti_e_mesas_foudroyees"
+      ]
     }
   }
 }

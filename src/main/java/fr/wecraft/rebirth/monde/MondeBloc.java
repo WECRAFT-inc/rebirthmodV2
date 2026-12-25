@@ -42,7 +42,6 @@ public class MondeBloc extends Block implements Mondes.Vivant {
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(ACTIF); }
     @Override public Mondes.Bloc bloc() { return bloc; }
-    @Override public Mondes.Monde monde() { return monde; }
 
     @Override
     public void stepOn(Level l, BlockPos p, BlockState s, Entity e) {
@@ -133,7 +132,11 @@ public class MondeBloc extends Block implements Mondes.Vivant {
     @Override protected void attack(BlockState s, Level l, BlockPos p, Player pl) { if (bloc.x.equals("gueule") && l instanceof ServerLevel sl) Lois.ouvrir(sl, p, pl); }
     @Override public void wasExploded(Level l, BlockPos p, Explosion x) { if (bloc.x.equals("poche") && l instanceof ServerLevel sl) Lois.plusTard(sl, 3 + l.random.nextInt(5), () -> Lois.embraser(sl, p, 2.2f)); }
     @Override protected void onProjectileHit(Level l, BlockState s, BlockHitResult h, Projectile pr) { if (bloc.x.equals("poche") && l instanceof ServerLevel sl) { sl.removeBlock(h.getBlockPos(), false); Lois.embraser(sl, h.getBlockPos(), 2.6f); } }
-    @Override public boolean skipRendering(BlockState s, BlockState n, net.minecraft.core.Direction d) { return bloc.k.equals("verre") && !bloc.x.equals("") && n.is(this) || super.skipRendering(s, n, d); }
+    @Override public boolean skipRendering(BlockState s, BlockState n, net.minecraft.core.Direction d) { return bloc.k.equals("verre") && (bloc.s.equals("verre") || !bloc.x.isEmpty()) && n.is(this) || super.skipRendering(s, n, d); }
+    private boolean clair() { return bloc.k.equals("verre"); }
+    @Override protected net.minecraft.world.phys.shapes.VoxelShape getVisualShape(BlockState s, BlockGetter l, BlockPos p, net.minecraft.world.phys.shapes.CollisionContext c) { return clair() ? net.minecraft.world.phys.shapes.Shapes.empty() : super.getVisualShape(s, l, p, c); }
+    @Override protected float getShadeBrightness(BlockState s, BlockGetter l, BlockPos p) { return clair() ? 1f : super.getShadeBrightness(s, l, p); }
+    @Override protected boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) { return clair() || super.propagatesSkylightDown(s, l, p); }
 
     /** Vie des blocs, côté client. */
     @Override

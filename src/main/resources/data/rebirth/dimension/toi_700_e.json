@@ -1,0 +1,16 @@
+{
+  "type": "rebirth:planet",
+  "generator": {
+    "type": "rebirth:genese",
+    "monde": "toi_700_e",
+    "biome_source": {
+      "type": "rebirth:genese",
+      "monde": "toi_700_e",
+      "biomes": [
+        "rebirth:planet_toi_700_e_savane_d_or",
+        "rebirth:planet_toi_700_e_bois_cramoisi",
+        "rebirth:planet_toi_700_e_tours_de_craie"
+      ]
+    }
+  }
+}

@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_wolf_1061_c",
+    "type": "rebirth:genese",
+    "monde": "wolf_1061_c",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_wolf_1061_c"
+      "type": "rebirth:genese",
+      "monde": "wolf_1061_c",
+      "biomes": [
+        "rebirth:planet_wolf_1061_c_vagues",
+        "rebirth:planet_wolf_1061_c_orgues",
+        "rebirth:planet_wolf_1061_c_steppe_couchee"
+      ]
     }
   }
 }

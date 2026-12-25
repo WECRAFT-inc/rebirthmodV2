@@ -1,11 +1,16 @@
 {
   "type": "rebirth:planet",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "rebirth:planet_kepler_22_b",
+    "type": "rebirth:genese",
+    "monde": "kepler_22_b",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "rebirth:planet_kepler_22_b"
+      "type": "rebirth:genese",
+      "monde": "kepler_22_b",
+      "biomes": [
+        "rebirth:planet_kepler_22_b_mer_de_sable",
+        "rebirth:planet_kepler_22_b_iles_rouges",
+        "rebirth:planet_kepler_22_b_cote"
+      ]
     }
   }
 }
