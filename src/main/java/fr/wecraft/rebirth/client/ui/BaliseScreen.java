@@ -186,12 +186,12 @@ public final class BaliseScreen extends AbstractContainerScreen<BeaconMenu> {
         BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.BEACON_PAYMENT_ITEMS).forEach(h -> l.add(h.value()));
         int n = Math.min(5, l.size()), shift = l.size() > 5 ? (int) (System.currentTimeMillis() / 1200 % l.size()) : 0;
         boolean paid = menu.hasPayment();
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < n && !paid; i++) {   // ce qu'elle accepte ; une fois servie, le nom de l'offrande suffit
             g.pose().pushPose(); g.pose().translate(x + 31 + i * 16, y + 19, 0); g.pose().scale(0.8f, 0.8f, 1);
             g.renderFakeItem(new ItemStack(l.get((i + shift) % l.size())), 0, 0);
             g.pose().popPose();
         }
-        if (paid) { g.pose().pushPose(); g.pose().translate(0, 0, 200); g.fill(x + 29, y + 15, x + 109, y + 35, 0xA0081016); g.pose().popPose(); }
+        if (paid) ChipUi.small(g, ChipUi.trimSmall(menu.getSlot(0).getItem().getHoverName().getString(), 76), x + 31, y + 22, ChipUi.TXT);
         String s; int c = ChipUi.MUTED;
         if (menu.getLevels() == 0) { s = "Complétez la pyramide"; c = ChipUi.AMB; }
         else if (first == null) s = "Choisissez un pouvoir";

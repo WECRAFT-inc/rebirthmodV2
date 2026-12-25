@@ -372,7 +372,7 @@ async function simCompose(s) {
 /* ---------------------------------------------------------------- scène 3D (même géométrie que le jeu) */
 function simTex(canvas) { const t = new THREE.CanvasTexture(canvas); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; }
 function simUV(g, u, v, w, h, d, tw, th, mirror) {
-  const F = (x1, y1, x2, y2) => { if (mirror) [x1, x2] = [x2, x1]; return [[x1 / tw, 1 - y2 / th], [x2 / tw, 1 - y2 / th], [x2 / tw, 1 - y1 / th], [x1 / tw, 1 - y1 / th]]; };
+  const F = (x1, y1, x2, y2) => { x1 += 0.1; y1 += 0.1; x2 -= 0.1; y2 -= 0.1; if (mirror) [x1, x2] = [x2, x1]; return [[x1 / tw, 1 - y2 / th], [x2 / tw, 1 - y2 / th], [x2 / tw, 1 - y1 / th], [x1 / tw, 1 - y1 / th]]; };
   const top = F(u + d, v, u + w + d, v + d), bottom = F(u + w + d, v, u + w * 2 + d, v + d), left = F(u, v + d, u + d, v + d + h), front = F(u + d, v + d, u + w + d, v + d + h), right = F(u + w + d, v + d, u + w + 2 * d, v + h + d), back = F(u + w + 2 * d, v + d, u + 2 * w + 2 * d, v + h + d);
   let R = right, L = left; if (mirror) { R = left; L = right; }
   const o = [[R[3], R[2], R[0], R[1]], [L[3], L[2], L[0], L[1]], [top[3], top[2], top[0], top[1]], [bottom[0], bottom[1], bottom[3], bottom[2]], [front[3], front[2], front[0], front[1]], [back[3], back[2], back[0], back[1]]];
@@ -390,8 +390,8 @@ const SIM_T = { value: 0 };
 function simHolo(tex, vc) {
   return new THREE.ShaderMaterial({
     transparent: true, vertexColors: vc, uniforms: { map: { value: tex }, t: SIM_T },
-    vertexShader: "varying vec2 vU; varying vec3 vC; varying vec3 vP; void main() { vU = uv; vC = " + (vc ? "color.rgb" : "vec3(1.0)") + "; vP = position; vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz / 16.0; gl_Position = projectionMatrix * viewMatrix * w; }",
-    fragmentShader: `uniform sampler2D map; uniform float t; varying vec2 vU; varying vec3 vC; varying vec3 vP;
+    vertexShader: "varying vec2 vU; varying vec3 vC; varying vec3 vP; varying float vL; void main() { vL = 0.46 + 0.36 * max(0.0, dot(normal, vec3(0.30, 0.55, 0.78))) + 0.18 * max(0.0, normal.y); vU = uv; vC = " + (vc ? "color.rgb" : "vec3(1.0)") + "; vP = position; vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz / 16.0; gl_Position = projectionMatrix * viewMatrix * w; }",
+    fragmentShader: `uniform sampler2D map; uniform float t; varying vec2 vU; varying vec3 vC; varying vec3 vP; varying float vL;
       float ray(float y, float b, float n, float a) { float d = b - y; return d >= 0.0 && d < n * 2.0 ? pow(1.0 - d / (n * 2.0), 2.0) * a : d < 0.0 && d > -2.0 ? 0.35 : 0.0; }
       float rays(float u, float v) { float y = fract(v) * 256.0, x = u * 64.0; float k = (mod(floor(y), 4.0) < 1.0 ? 0.20 : 0.03) + ray(y, 40.0, 13.0, 0.62) + ray(y, 92.0, 5.0, 0.40) + ray(y, 150.0, 20.0, 0.62) + ray(y, 214.0, 7.0, 0.40);
         return min(1.0, k * (0.75 + 0.25 * sin(x * 0.19635) * cos(x * 0.09817))); }
@@ -400,7 +400,7 @@ function simHolo(tex, vc) {
         float l = pow(dot(c.rgb * vC, vec3(0.30, 0.59, 0.11)), 0.75), f = 0.92 + 0.08 * sin(t * 21.0) * sin(t * 5.3);
         vec3 k = vec3(14.0 + 150.0 * l * l, 58.0 + 178.0 * l, 128.0 + 127.0 * l) / 255.0;
         float y = 2.0 - vP.y, u = vP.x - vP.z;
-        k += k * 0.34 * f + vec3(0.35, 0.80, 1.0) * (rays(u * 0.55, y * 0.42 - t * 0.16) * 0.8 * f + rays(u * 1.1, y * 0.27 + t * 0.09) * 0.35 * f);
+        k = k * vL * (1.0 + 0.30 * f) + vec3(0.30, 0.74, 1.0) * (rays(u * 0.55, y * 0.42 - t * 0.16) * 0.55 * f + rays(u * 1.1, y * 0.27 + t * 0.09) * 0.25 * f);
         gl_FragColor = vec4(k, (150.0 + 70.0 * l) / 255.0);
       }`
   });
@@ -431,6 +431,7 @@ function simSleeve(grp, img, x, top, left, k) {
   const w = img.w / 8 * k, h = img.h / 8 * k, a = left ? 0 : 1, b = 1 - a;
   simDecal(grp, img, [left ? 5 : -5, 2], [[x, top, -w / 2], [x, top + h, -w / 2], [x, top + h, w / 2], [x, top, w / 2]], [[a, 0], [a, 1], [b, 1], [b, 0]]);
 }
+const SIM_COURT = ["colon", "agronome", "infirmier", "constructeur"];
 const SIM_BACK = { armee: [1.75, 4.1], securite: [1.7, 3.95], explorateur: [6.6, 8.4], chercheur: [4, 3.3], pompier: [2.9, 3.45], logistique: [2.6, 3.16], mineur: [2.6, 3.16], pilote: [2.6, 3.1] };
 /* Écussons de service et de mission, écusson d'unité, nom au dos : mêmes places qu'en jeu pour chaque tenue. */
 function simPatches(grp, tx) {
@@ -438,7 +439,8 @@ function simPatches(grp, tx) {
   const t = tx.t, ia = tx.relief && t.startsWith("ia_"), eva = !!tx.suit, bulky = tx.suit === "eva";
   const side = tx.relief ? (ia ? 4.02 : ["explorateur", "ingenieur", "chercheur", "technicien", "pompier"].includes(t) ? 3.86 : 3.56) : bulky ? 4.86 : eva ? 4.12 : 3.32 + 0.2;
   const k = ia ? 0.6 : tx.relief ? 0.92 : bulky ? 0.68 : eva ? 0.74 : 1, a = ia ? -0.9 : bulky ? -1.1 : eva ? 1.5 : -1.125, b = ia ? 2.6 : bulky ? 5.6 : eva ? 5.1 : 3.25;
-  simSleeve(grp, p.svc, -side, a, false, k); simSleeve(grp, p.mission, side, a, true, k); simSleeve(grp, p.unit, side, b, true, k);
+  const nu = tx.relief && SIM_COURT.includes(t) ? (SIM.slim ? 2 : 3) + 0.34 : side;   // manche courte : l'écusson d'unité est à même le bras
+  simSleeve(grp, p.svc, -side, a, false, k); simSleeve(grp, p.mission, side, a, true, k); simSleeve(grp, p.unit, nu, b, true, k);
   if (tx.relief && p.name) {
     const [cy, z] = SIM_BACK[t] || [1.9, 2.86], q = t === "explorateur" ? 0.85 : 1, w = p.name.w / 16 * q, h = p.name.h / 16 * q;
     simDecal(grp, p.name, [0, 0], [[w, cy - h, z], [-w, cy - h, z], [-w, cy + h, z], [w, cy + h, z]], [[0, 0], [1, 0], [1, 1], [0, 1]]);
@@ -452,7 +454,7 @@ function simRelief(grp, tx) {
   simPiece(grp, m, X, 8, 1, belt || (t.startsWith("ia_") ? 0x2C6E86 : 0x3E3730));
   simPiece(grp, m, X, 9, 2, edge); simPiece(grp, m, X, 10, 3, edge);
   if (!n) return;
-  const G = tx.grades, court = ["colon", "agronome", "infirmier", "constructeur"].includes(t), dy = court ? 5.6 : 0, k = s.kind === "bar" ? 0 : s.kind === "star" ? 1 : 2;
+  const G = tx.grades, court = SIM_COURT.includes(t), dy = court ? 5.6 : 0, k = s.kind === "bar" ? 0 : s.kind === "star" ? 1 : 2;
   for (let q = 0; q < 2; q++) {
     if (k === 0) for (let i = 0; i < n; i++) simPiece(grp, G, X, i * 2 + q, 2 + q, rgb, dy);
     else if (k === 1) { simPiece(grp, G, X, 10 + q, 2 + q, rgb, dy); simPiece(grp, G, X, 12 + (Math.min(3, n) - 1) * 2 + q, 2 + q, rgb, dy); }
@@ -511,6 +513,13 @@ function simScene(model) {
   const d1 = new THREE.DirectionalLight(0xffffff, 0.55); d1.position.set(3, 6, 8); scene.add(d1);
   const d2 = new THREE.DirectionalLight(0xffffff, 0.25); d2.position.set(-6, 3, -8); scene.add(d2);
   scene.add(model);
+  if (!simScene.shade) {
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, "rgba(0,0,0,.55)"); g.addColorStop(.55, "rgba(0,0,0,.28)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128); simScene.shade = c;
+  }
+  const t = new THREE.CanvasTexture(simScene.shade), f = new THREE.Mesh(new THREE.PlaneGeometry(24, 18), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+  f.rotation.x = -Math.PI / 2; f.position.y = -0.6; f.renderOrder = -1; model.add(f);
   return scene;
 }
 function simCam(w, h, yaw, pitch, dist) {
@@ -519,7 +528,7 @@ function simCam(w, h, yaw, pitch, dist) {
   cam.position.set(Math.sin(yaw) * dist * k, 17 + Math.sin(pitch) * dist * k, Math.cos(yaw) * dist * k); cam.lookAt(0, 17, 0);
   return cam;
 }
-function simDispose(o) { o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); }
+function simDispose(o) { o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) { const t = m.material.map || (m.material.uniforms && m.material.uniforms.map.value); if (t && !t.keep) t.dispose(); m.material.dispose(); } }); }
 
 let SIMR = null;
 /* Recompose et redessine la vue principale. */
@@ -538,7 +547,9 @@ async function simRefresh() {
   SIMR.key = key;
   const seq = (SIMR.seq = (SIMR.seq || 0) + 1);
   SIM.busy = true;
+  const wait = document.createElement("p"), late = setTimeout(() => host.appendChild(wait), 250); wait.className = "simwait"; wait.textContent = "Chargement de la tenue…";
   const tx = await simCompose(spec);
+  clearTimeout(late); wait.remove();
   if (seq !== SIMR.seq) return;
   SIM.busy = false;
   if (SIMR.model) simDispose(SIMR.model);
@@ -551,7 +562,10 @@ function simDraw() {
   const w = host.clientWidth || 360, h = host.clientHeight || 480;
   SIMR.renderer.setSize(w, h, false);
   SIMR.renderer.domElement.style.width = "100%"; SIMR.renderer.domElement.style.height = "100%";
+  SIM_T.value = (performance.now() / 1000) % 3600;
   SIMR.renderer.render(SIMR.scene, simCam(w, h, SIM.yaw, SIM.pitch, 76));
+  // l'hologramme bouge tout seul ; les autres tenues ne se redessinent qu'à la demande
+  if (SIMR.tx && SIMR.tx.holo && !SIMR.loop) SIMR.loop = requestAnimationFrame(() => { if (SIMR) SIMR.loop = 0; simDraw(); });
 }
 function simDrag(host) {
   let last = null;
@@ -563,15 +577,16 @@ function simDrag(host) {
 async function simGallery() {
   if (!window.THREE) return;
   SIM.gallery = []; render();
-  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(180, 260);
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(360, 520);
   for (const t of Object.keys(MC.UNIFORM_TEMPLATES).filter(k => k !== "civil")) {
     const tx = await simCompose(simSpec(t)), m = simModel(tx), sc = simScene(m);
-    r.render(sc, simCam(180, 260, -0.55, 0.12, 70));
+    r.render(sc, simCam(360, 520, -0.55, 0.12, 70));
     SIM.gallery.push([t, r.domElement.toDataURL("image/png")]);
     simDispose(m);
     render();
   }
-  r.dispose();
+  r.dispose(); r.forceContextLoss();
+  for (const k of Object.keys(SIM_ATLAS)) { const t = await SIM_ATLAS[k]; if (t) t.needsUpdate = true; }
 }
 
 /* ---------------------------------------------------------------- manuel (markdown → HTML) */
@@ -644,15 +659,16 @@ function orgaSim() {
       <label class="row" style="gap:6px;font-size:13px"><input type="checkbox" data-fn="simSet" data-arg="slim" ${SIM.slim ? "checked" : ""}> Bras fins (modèle Alex)</label></div>
     <label class="fl"><span>Grade</span><select data-fn="simSet" data-arg="grade">${gr}</select></label>
     <label class="fl"><span>Uniforme</span><select data-fn="simSet" data-arg="template">${tpl}</select></label>
+    <label class="fl"><span>Combinaison portée</span><select data-fn="simSet" data-arg="suit">${Object.entries(SIM_SUITS).map(([k, l]) => opt(k, l, SIM.suit)).join("")}</select></label>
     <label class="fl"><span>Armure portée (ceinture)</span><select data-fn="simSet" data-arg="tier">${tiers}</select></label>
     <label class="row" style="gap:8px;font-size:13px"><input type="checkbox" data-fn="simSet" data-arg="basic" ${SIM.basic ? "checked" : ""}> Pack de ressources « uniformes basiques »</label>
     <div class="btns">${btn(SIM.patchOn ? "Retirer l’écusson d’unité" : "Ajouter un écusson d’unité", null, { fn: "simPatch", cls: "sm " + (SIM.patchOn ? "ghost" : "") })}</div>${patchEd}
     <label class="fl"><span>Nom RP (inscrit au dos, comme en jeu)</span><input type="text" maxlength="40" data-fn="simText" data-arg="name" value="${esc(SIM.name)}" placeholder="Prénom Nom"></label>
-    <p class="note">Comme en jeu, seul le dernier mot du nom est inscrit, et seulement sur les tenues de travail, de l’armée et de la sécurité. Les insignes viennent du grade ; l’écusson d’unité se porte sous l’écusson de mission (bras gauche).</p>
+    <p class="note">Comme en jeu, seul le dernier mot du nom est inscrit, et seulement sur les tenues de travail, de l’armée et de la sécurité. Les insignes viennent du grade : bandes aux poignets, pattes d’épaule, col. Sous une combinaison, ils passent sur ses bandes et sa plaque de poitrine. L’écusson d’unité se porte sous l’écusson de mission (bras gauche).</p>
   </div>`;
   const viewer = `<div id="simv" data-keep style="position:relative;height:min(64vh,560px);background:radial-gradient(circle at 50% 35%,rgba(98,230,242,.08),transparent 60%),var(--bg2);border:1px solid var(--ln);touch-action:none;cursor:grab">${window.THREE ? "" : `<p class="empty" style="padding:20px">${esc(V3.err || "Chargement du moteur 3D…")}</p>`}</div>
     <div class="btns" style="margin-top:10px">${[["face", "Face", -0.5], ["dos", "Dos", Math.PI - 0.5], ["profil", "Profil", Math.PI / 2], ["autre", "Autre profil", -Math.PI / 2]].map(([k, l, y]) => btn(l, null, { fn: "simView", arg: String(y), cls: "sm ghost" })).join("")}${btn("Galerie de tous les uniformes", null, { fn: "simGallery", cls: "sm" })}</div>
-    <p class="note">Glisser pour tourner. Le rendu reprend les textures et le dessin du mod : ce que vous voyez est ce que le jeu affichera.</p>`;
+    <p class="note">Glisser pour tourner. Les tenues sont les modèles en volume du mod, avec leurs textures : ce que vous voyez est ce que le jeu affichera. Le pack « uniformes basiques » montre l’ancien dessin à plat.</p>`;
   const gal = SIM.gallery ? panel("Galerie des uniformes", "UNI." + SIM.gallery.length, `<div class="simgal">${SIM.gallery.map(([t, url]) => `<figure data-fn="simPick" data-arg="${t}"><img src="${url}" alt="${esc(MC.UNIFORM_TEMPLATES[t])}"><figcaption>${esc(MC.UNIFORM_TEMPLATES[t])}</figcaption></figure>`).join("")}${SIM.gallery.length < Object.keys(MC.UNIFORM_TEMPLATES).length - 1 ? `<p class="mu">Rendu en cours…</p>` : ""}</div>`) : "";
   return `<div class="grid" style="grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px">${panel("Tenue", "UNI.SET", ctl)}${panel("Aperçu en jeu", "UNI.3D", viewer)}</div>${gal}`;
 }

@@ -40,3 +40,6 @@ repo/
 !**/src/**/repo/
 meridian/dist/org/
 __pycache__/
+
+# recopié depuis le mod par meridian/build.mjs
+meridian/worker/public/sim/relief/

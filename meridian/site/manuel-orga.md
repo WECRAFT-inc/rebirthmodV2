@@ -226,6 +226,31 @@ Toutes les réparations se font à la trousse à outils, accroupi + clic, et con
 | Anomalie réseau | Mauvais correspondant | 1 appel sur 3 tombe chez quelqu'un d'autre ; une tierce personne entend la voix et lit le texte | Levée par l'admin |
 | Perte de liaison navette | Correspondant injoignable | Plus d'appel avec ceux qui sont hors du vaisseau (navette Sable, autre dimension) | Levée par l'admin |
 | Blocs brûlés | Suie noire sur sols et parois | Visuel, persiste jusqu'à réparation | Accroupi + clic : nettoie 3×3×3 blocs pour 1 lot |
+| Coque enfoncée (« Dommage à la coque ») | Paroi creusée sur trois blocs, craquelée, qui siffle fort | Grosse fuite ; au bout de neuf minutes, elle cède et devient une brèche | Un **module de coque** (atelier) sur soi, puis accroupi + clic au centre du creux |
+| Sas mal verrouillé (une porte) | La porte s'ouvre seule par à-coups, alarme | Risque de décompression à chaque ouverture | La sceller depuis la console en attendant, puis accroupi + clic, 3 passes, 1 lot |
+| Virus à bord (une pièce) | Rien de visible : une première personne tombe malade | La première personne présente ou qui entre attrape un virus, qui passe ensuite de l'un à l'autre | Isoler, laboratoire, traitement. Lever l'avarie guérit tout le monde |
+| Réacteur en surchauffe | Alarme, cadran de température à l'écran | La puissance baisse ; rupture et incendie au bout de six minutes | Au moins deux des quatre vannes ouvertes ensemble (voir plus bas) |
+| Ordinateur de bord hors de contrôle | Bannière chez tout l'équipage | Celui qui joue l'IA fait ce qu'il veut | Retirer les six modules du noyau (voir plus bas) |
+
+Chaque avarie se lève seule sur la console quand l'équipage l'a réparée en jeu, avec le nom de la personne. Une avarie impossible à déclencher (pas de réacteur, pas de porte, pas de paroi donnant sur le vide) revient « non déclenchée » avec la raison.
+
+### Éteindre l'ordinateur de bord
+
+Une avarie à **jouer** : l'orga la déclenche (« Ordinateur de bord hors de contrôle », ou `/rebirth atlas rebellion`), le joueur qui incarne l'IA se retourne contre l'équipage, et l'équipage a un moyen de l'arrêter.
+
+1. Poser un **Noyau A.T.L.A.S.** quelque part à bord avant l'event (3 × 3 blocs, 2 de profondeur). Sans noyau, l'avarie n'a pas de solution en jeu.
+2. L'avarie déverrouille ses six modules mémoire. Chacun se retire main vide, clic droit maintenu deux secondes. Le remettre est aussi simple : l'IA ou un allié peut le faire.
+3. Le sixième retiré lance le compte à rebours : **trois minutes** (`atlasExtinctionSecondes`). Tout l'équipage voit la bannière et le temps.
+4. Pendant ces trois minutes, l'IA se dégrade : image qui se brouille, voix de plus en plus grave, champ de vision qui se ferme. Au bout, écran qui s'éteint : elle ne peut plus ni bouger, ni parler, ni ouvrir quoi que ce soit.
+5. Pendant l'extinction, consoles et postes sont muets, et les portes non verrouillées s'ouvrent à tous. L'air, le courant et la gravité continuent.
+6. Redémarrage au bout d'une minute (`atlasRedemarrageSecondes`) : journal de démarrage à l'écran, l'avarie est levée. `/rebirth atlas rallumer` le fait tout de suite.
+
+### Réacteur en surchauffe
+
+- Quatre vannes de purge entourent la dalle du réacteur. Clic droit maintenu pour en ouvrir une ; elle se referme seule au bout de 50 secondes.
+- Une seule vanne ne refroidit pas assez : il en faut deux ensemble. À deux, c'est tranquille ; seul, il faut courir de l'une à l'autre.
+- Un cadran s'affiche près du réacteur : température, vannes ouvertes, secondes restantes.
+- Sans purge : rupture au bout de six minutes (`reacteurRuptureSecondes`), incendie dans la salle, réacteur en panne à réparer.
 
 ### Incendies
 
@@ -310,7 +335,7 @@ Chaque monde a son relief, ses blocs (134 en tout), ses plantes, ses bêtes et *
 
 ### Bestiaire
 
-- 33 espèces animales, plus les plantes et roches rares. Appli **Bestiaire** de la puce : onglets Faune, Flore, Mondes.
+- 33 espèces animales, au corps modelé et articulé une par une, plus les plantes et roches rares. Appli **Bestiaire** de la puce : onglets Faune, Flore, Mondes.
 - Une espèce entre au bestiaire quand quelqu'un la photographie avec la puce (elle doit être dans le cadre, assez grande). La première observation est signée et payée : config `primeDecouverte` (250 par défaut, un cinquième pour une plante ou une roche, 0 pour rien).
 - La deuxième photo, de n'importe qui, révèle le comportement de l'animal.
 - Les photos du bestiaire ne s'effacent pas avec l'âge.
@@ -340,7 +365,7 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 - **Ordinateur de bord (joueur)** : un grade au-dessus du capitaine, pour incarner l'IA du vaisseau. Accréditation affichée « niveau MAX », tous les droits à bord et dans la console ; pas les commandes d'opérateur de Minecraft. Attribué par un admin seulement : poste admin de la console, ou `/rebirth ia ajouter <joueur>` (et `retirer`). `/uniforme` fait défiler l'uniforme de l'ordinateur, le corps holographique (bleu transparent, rayons de lumière, même en combinaison) et la tenue civile.
 - **Diffusion de l'IA** (touche **I**, ou `/ia diffuser`) : l'image du joueur apparaît en haut à gauche chez tous ceux qui sont à bord ou dans l'overworld et refait ses gestes en direct (marche, accroupi, bras, tête) ; sa voix (Simple Voice Chat) les atteint partout, avec un très léger timbre de machine. Touche I encore : fin.
 - **G** : salut militaire. **H** : garde-à-vous (rompu en bougeant). **U** : marche au pas. `/repos` arrête.
-- Le simulateur d'uniformes (onglet voisin de ce manuel) montre le rendu de chaque uniforme sur un skin.
+- Le **simulateur d'uniformes** (onglet voisin de ce manuel) affiche les vrais modèles en volume du mod sur un skin : les 28 tenues, les insignes de chaque grade, l'écusson d'unité, le nom au dos, l'hologramme de l'IA et les trois combinaisons.
 
 ### Santé
 
@@ -373,7 +398,7 @@ Le mod installe un pack de shaders **Rebirth** dans `shaderpacks/` : il se chois
 
 ### Interface
 
-Jauges Rebirth à droite de la barre d'outils (faim, O₂ de combinaison, batterie, lifepack, ergol, souffle, armure), barre d'expérience retirée, barre d'outils toujours visible, messages en widget à gauche du HUD (T : historique et saisie ; / : invite de commande séparé, Maj + Entrée pour le garder ouvert). `/interface` : déplacer jauges et panneau d'environnement, revenir aux jauges classiques, garder les inventaires classiques. Inventaire, établi, coffres, fours, enclume, table de forge, scie, cartographie, métier à tisser, enchantement, alambic et infobulles sont aux couleurs du vaisseau. Dans le vide, les sons deviennent sourds et ne portent plus : on n'entend que ce qu'on touche.
+Jauges Rebirth à droite de la barre d'outils (faim, O₂ de combinaison, batterie, lifepack, ergol, souffle, armure), barre d'expérience retirée, barre d'outils toujours visible, messages en widget à gauche du HUD (T : historique et saisie ; / : invite de commande séparé, Maj + Entrée pour le garder ouvert). `/interface` : déplacer jauges et panneau d'environnement, revenir aux jauges classiques, garder les inventaires classiques. Inventaire, établi, coffres, fours, enclume, table de forge, scie, cartographie, métier à tisser, enchantement, alambic, balise, échanges avec les villageois et infobulles sont aux couleurs du vaisseau. La balise montre sa pyramide étage par étage ; les villageois écrivent leurs offres en toutes lettres, avec le prix, ce qu'il en reste et ce qui vous manque. Dans le vide, les sons deviennent sourds et ne portent plus : on n'entend que ce qu'on touche.
 
 ### Systèmes de sécurité
 
@@ -396,7 +421,7 @@ Pavés à code, lecteurs biométriques et lecteurs polyvalents verrouillent une 
 
 - **Un objet par modèle de porte** (onglet Déco : chaque style dans chaque taille, et les 23 portes animées). **Tournevis** : clic = variante de couleur, accroupi + clic = autre modèle de la même taille.
 - **23 portes animées reprises de NTM Doors** (coffre-fort 5×5, accès sécurisé, porte blindée coulissante 7×4, sas rond, porte coupe-feu, confinement, bureau…) avec leurs sons, dans le même système (étanchéité, lecteurs, console). Leurs sons suivent le volume des alarmes, ou leur propre volume (réglage du volume des alarmes).
-- **Joint de transition** (NTM) : sas circulaire 26×24 animé (24 s), et copies réduites 13×12, 7×6, 4×3, 5×5, 3×3, 1×1. Les icônes des portes montrent le vrai modèle 3D.
+- **Joint de transition** (NTM) : sas circulaire 26×24 animé (24 s), et copies réduites 13×12, 7×6, 4×3, 5×5, 3×3, 1×1, chacune avec un son à sa vitesse. Il se pose debout ou à plat, dans un sol (accroupi + clic droit avec l'objet en main). Les icônes des portes montrent le vrai modèle 3D.
 - **Plaques de porte** (toute porte d'au moins deux blocs de haut ; clic sur la porte ou sur le mur à côté) : nom de la pièce ou de l'occupant et fonction, à droite, à gauche ou au-dessus ; accroupi + plaque pour la retirer. **Panneaux de bord** (direction, zone, fonction, nom ; 1 à 4 blocs ; 16 pictogrammes ; flèche) et **plaques mémorielles** (laiton). Modifiables par celui qui les a posés, l'orga ou en créatif.
 - **Fenêtres** : 26 modèles, un objet chacun (hublots, oculus, hexagonales, octogonales, losange, arches, meurtrières, bandeaux, cabines, panoramiques, baies d'observation, verrières), cadre en relief, étanches. Verre transparent, teinté au colorant (seau d'eau : clair). Rideau intégré à la forme : clic droit, redstone ou interrupteur. Tournevis : finition du cadre.
 
@@ -537,10 +562,11 @@ Estimation à vérifier en session de test (fuites et repressurisations non comp
 - [ ] Générateur de gravité à 1 g, cuves de matière noire remplies.
 - [ ] Page Énergie : mode « Réseau normal », aucun plomb sauté.
 - [ ] Pièces éjectables déclarées (/ejectable), terminaux de la passerelle cochés dans Structure, officiers de niveau 6 au moins prévenus de leur code.
+- [ ] Un point relais au moins, et le noyau A.T.L.A.S. posé si l'ordinateur de bord doit pouvoir se rebeller.
 
 ## Inventaire du mod
 
-Le mod ajoute 94 blocs d'équipement, 134 blocs de planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
+Le mod ajoute 95 blocs d'équipement, 134 blocs de planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
 
 | Système | Blocs et objets |
 | --- | --- |
@@ -551,10 +577,10 @@ Le mod ajoute 94 blocs d'équipement, 134 blocs de planètes et plus de soixante
 | Filtration | Centrifugeuse à particules ; objets : Cartouche filtrante, Cartouche encrassée, Poudre de carbone |
 | Azote | Compacteur de déchets, Cuve à biomasse, Craqueur d'ammoniac, Déchets biologiques compactés ; objet : Engrais azoté |
 | Carburant et saut | Cuve de matière noire pressurisée, Minerai d'exotite ; objets : Capsule de matière noire, Cristal d'exotite |
-| Coque, portes, sas | Porte pressurisée (17 tailles), Panneau de sas, Plaque de colmatage ; objet : Pièces de rechange |
+| Coque, portes, sas | Porte pressurisée (22 tailles), Panneau de sas, Plaque de colmatage ; objets : Pièces de rechange, Module de coque |
 | EVA et survie | Poignée SAFELINE, Compresseur LIFEPACK ; objets : Câble SAFELINE, Lifepack, combinaison EVA (4 pièces), combinaison E.T (4 pièces) |
 | Incendie | Foyer d'incendie, Détecteur incendie, Diffuseur anti-incendie (azote) ; objet : Extincteur à CO₂ |
-| Ordinateur et écrans | Ordinateur de bord, Écran, Écran plat, Écran transparent, Relais écran, Haut-parleur, Micro de bord, Toile suspendue ; objet : Configurateur d'écrans |
+| Ordinateur et écrans | Ordinateur de bord, Noyau A.T.L.A.S. (3×3×2), Écran, Écran plat, Écran transparent, Relais écran, Haut-parleur, Micro de bord, Toile suspendue ; objet : Configurateur d'écrans |
 | Postes de travail | Bureau, Console et Terminal mural pour 9 métiers : ingénierie, médical, pilotage, sécurité, recherche, commandement, logistique, communications, agronomie |
 | Sécurité | Caméra de surveillance, Portique de sécurité ; objets : Boîtier d'intrusion (piratage, détournement de caméra, brouilleur), Caméra portative |
 | Navigation | Liaison com, Balise de détresse ; objet : Plan de balise |
@@ -574,7 +600,7 @@ Le mod ajoute 94 blocs d'équipement, 134 blocs de planètes et plus de soixante
 - **Gravité** : par compartiment, zones orientées, sections pivotées.
 - **Hyperespace** : vidéo de départ, tunnel, compte à rebours ; planètes, Rethium, espace profond.
 - **Gestes** : salut (G), garde-à-vous (H), marche au pas (U).
-- **Ordinateur de bord incarné** : grade, uniforme, corps holographique, diffusion à tous (I).
+- **Ordinateur de bord incarné** : grade, uniforme, corps holographique, diffusion à tous (I) ; extinction par l'équipage au noyau A.T.L.A.S.
 - **Fiches des planètes** (`/planetes`), **lois des mondes** et **bestiaire**.
 - **Maladies**, foyers à bord et recherche partagée du labo.
 - **Pièces mobiles** sur 60 petits blocs : ventilateurs, rotors, pistons, paraboles, balayage des écrans.
@@ -624,6 +650,7 @@ Les joueurs doivent être connectés et porter une puce valide. Entre eux : vire
 
 - **Acheter** depuis n'importe où : un drone emporte l'achat au point relais le plus proche. **Vendre** depuis n'importe où : un drone vient prendre l'objet, l'annonce paraît après son passage.
 - **Points relais** : Meridian Locker (orange) et Meridian Relay (framboise), 3 × 3 × 1 blocs, de l'air au-dessus pour le drone. Retrait à la borne avec sa puce. Un point relais cassé renvoie ses colis vers un autre ; sans aucun point relais posé, le drone livre en main propre. **Posez-en au moins un avant l'event.**
+- **Trajet des drones** : ils partent du point relais le plus proche et y retournent, par les couloirs. Ils ouvrent les portes ouvertes à tous et les referment ; une porte réservée, ils la traversent comme un hologramme.
 - L'heure d'arrivée est enregistrée : un colis arrive même si personne ne regarde, ou si le serveur redémarre. Le drone visible n'est qu'un décor.
 - **GPS** : « Point relais le plus proche » dans l'appli GPS et dans Store › Mes colis.
 - **Drone pilotable** : même appareil, douze minutes de vol, portée 96 blocs, une case d'inventaire, caméra à code de 5 caractères (console › Caméras, Mindows › Surveillance). Se pilote avec une télécommande liée d'un clic. Recharge près d'un point relais.
@@ -631,7 +658,7 @@ Les joueurs doivent être connectés et porter une puce valide. Entre eux : vire
 ## Puce et applis
 
 - **Messages** : privés (entre personnes qui se sont présentées) et groupes de 24 personnes au plus ; les groupes de travail y ont aussi leur conversation. Mille messages gardés par conversation.
-- **Fil** : public, signé du nom de la puce, à faire défiler verticalement ; photo (4:5 ou paysage), musique, commentaires, « j'aime », enregistrés, personnes suivies. 200 publications, 80 commentaires chacune.
+- **Fil** : public, signé du nom de la puce, à faire défiler verticalement ; photo (4:5 ou paysage), musique, commentaires, « j'aime », enregistrés. Onglet « Rechercher » pour trouver quelqu'un et le suivre ; chacun a un profil et une photo de profil, prise en jeu ou choisie dans sa galerie. 200 publications, 80 commentaires chacune.
 - **Canaux** : « Contacter le staff » ouvre un ticket sans quitter la puce.
 - **Votes** : voir ci-dessous.
 - **Photos** : prises en jeu sans interface, gardées sur l'ordinateur du joueur (`rebirth-photos/`). Une photo partagée est réduite (30 Ko au plus) et stockée par le serveur (300 au total, les plus anciennes partent d'abord). Une photo envoyée en privé n'est lisible que des deux personnes.

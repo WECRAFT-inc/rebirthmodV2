@@ -140,6 +140,14 @@ public final class GiantMesh {
         }
     }
 
+    private float[] box;
+    /** Encombrement au repos : bas, haut, et plus grand rayon autour de l'axe vertical. */
+    public float[] extent() {
+        if (box != null) return box;
+        float lo = Float.MAX_VALUE, hi = -Float.MAX_VALUE, r = 0;
+        for (Part p : parts) for (float[] f : p.quads) if (f != null) for (int i = 0; i < f.length; i += Q) for (int v = 0; v < 4; v++) { int o = i + v * V; lo = Math.min(lo, f[o + 1]); hi = Math.max(hi, f[o + 1]); r = Math.max(r, (float) Math.hypot(f[o], f[o + 2])); }
+        return box = hi < lo ? new float[]{0, 1, 1} : new float[]{lo, hi, r};
+    }
     public int groups() { return parts.length; }
     /** Réglages d'un groupe tels qu'écrits par le kit : pivot, axe (x, y, z), rôle ou vitesse, amplitude, phase. */
     public float[] pivot(int g) { return new float[]{parts[g].px, parts[g].py, parts[g].pz}; }

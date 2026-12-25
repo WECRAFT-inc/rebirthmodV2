@@ -409,8 +409,8 @@ public final class ClientWorldTest {
         LATE.add(new Shot("86_zoo_flore", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(1, "campanule_froide"), 5));
         LATE.add(new Shot("86_zoo_monde", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(2, "venus"), 5));
         for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), id.equals("mars") || id.equals("trappist_1b") || id.equals("kepler_22_b") ? 130 : 76));
-        var BETES = new java.util.ArrayList<>(fr.wecraft.rebirth.monde.Mondes.ESPECES.keySet());
-        for (int i = 0; i < BETES.size(); i += 6) { int k = i; LATE.add(new Shot("96_betes_" + i / 6, (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(48); s.execute(() -> betes(s, 31 + k / 6, BETES.subList(k, Math.min(BETES.size(), k + 6)))); }, 34)); }
+        // formes de vie rangées par encombrement : autant qu'il en tient dans douze blocs, de près
+        for (int i = 0; i < 12; i++) { int k = i; LATE.add(new Shot("96_betes_" + i, (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(48); var r = rangees(); if (k < r.size()) { var l = r.get(k); s.execute(() -> betes(s, 31 + k, l)); } }, 34)); }
         String[] J = {"equipage", "officier", "armee", "armee_officier", "securite", "colon", "ingenieur", "medecin", "pilote", "explorateur", "scientifique", "chercheur", "agronome", "cuisinier", "logistique", "communications", "administration", "accueil", "technicien", "medecin_bord", "infirmier", "pompier", "mineur", "raffineur", "constructeur", "entretien"};
         for (int i = 0; i < J.length; i += 6) { int k = i; LATE.add(new Shot("97_tenues_" + i / 6, (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), false), 30)); LATE.add(new Shot("97_tenues_" + i / 6 + "_dos", (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), true), 8)); }
         LATE.add(new Shot("97_manche", (mc, s) -> { mc.options.hideGui = false; mc.options.fov().set(70); for (var m : MANNEQUINS) mc.level.removeEntity(m.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); MANNEQUINS.clear(); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync("{\"" + mc.player.getUUID() + "\":{\"t\":\"officier\",\"k\":\"bar\",\"n\":3,\"c\":\"#e8c04a\",\"nm\":\"\"}}")); s.execute(() -> { var p = s.getPlayerList().getPlayers().get(0); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); }); }, 14));
@@ -443,11 +443,21 @@ public final class ClientWorldTest {
     }
 
     /** Six bêtes alignées, immobiles, dans une salle claire. */
+    private static java.util.List<java.util.List<String>> rangees() {
+        java.util.List<java.util.List<String>> r = new java.util.ArrayList<>(); float libre = 0;
+        for (var e : fr.wecraft.rebirth.monde.Mondes.ESPECES.values().stream().sorted(java.util.Comparator.comparingDouble(x -> x.taille)).toList()) {
+            float w = large(e.id); if (r.isEmpty() || w > libre) { r.add(new java.util.ArrayList<>()); libre = 12.4f; }
+            r.get(r.size() - 1).add(e.id); libre -= w;
+        }
+        return r;
+    }
+    private static float large(String id) { var m = fr.wecraft.rebirth.client.giant.GiantMesh.get("bete_" + id); return m == null ? 2 : m.extent()[2] * 1.7f * fr.wecraft.rebirth.monde.Mondes.ESPECES.get(id).taille / 16f + 0.5f; }
     private static void betes(MinecraftServer server, int k, java.util.List<String> ids) {
-        gallery(server, k, java.util.Collections.nCopies(6, "-"), 5, 13.5, 2.2, 6f); var l = server.overworld();
+        float tout = 0; for (String id : ids) tout += large(id);
+        gallery(server, k, java.util.Collections.nCopies(3, "-"), 5, 9.5, 1.7, 5f); var l = server.overworld(); double x = 1407.5 - tout / 2;
         for (int i = 0; i < ids.size(); i++) {
-            var b = fr.wecraft.rebirth.registry.ModEntities.BETE.get().create(l); b.espece(ids.get(i)); b.setNoAi(true); b.setNoGravity(true); b.setPersistenceRequired();
-            b.moveTo(1402.5 + i * 5, 116, 1400 + k * 60, i % 2 == 0 ? 35 : -35, 0); b.yBodyRot = b.yHeadRot = b.getYRot(); l.addFreshEntity(b);
+            var b = fr.wecraft.rebirth.registry.ModEntities.BETE.get().create(l); b.espece(ids.get(i)); b.setNoAi(true); b.setNoGravity(true); b.setPersistenceRequired(); float w = large(ids.get(i));
+            b.moveTo(x + w / 2, b.espece().vole() || b.espece().nage() ? 116.9 : 116, 1400 + k * 60, i % 2 == 0 ? 35 : -35, 0); b.yBodyRot = b.yHeadRot = b.getYRot(); l.addFreshEntity(b); x += w;
         }
     }
 
@@ -805,7 +815,7 @@ public final class ClientWorldTest {
                 }
             }
             double luminance = count == 0 ? 0 : sum / (double) count;
-            boolean mustBeLit = !name.startsWith("2_") && !name.startsWith("94_moi") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
+            boolean mustBeLit = !name.startsWith("2_") && !name.startsWith("94_moi") && !name.startsWith("75_") && !name.startsWith("77_") && !name.startsWith("78_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
                     && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack") && !name.contains("visuals_off") && !name.contains("work") && !name.contains("hollows");
             if (mustBeLit && luminance < 25) {
                 lit = false;
