@@ -154,7 +154,15 @@ def ouate(rs, R):
     v = 3.4 + vn(rs, 2, .8); Y, X = np.mgrid[0:N, 0:N] + .5
     for r in (4.2, 3.6, 3.2, 2.8, 2.4, 2.2): a, b = rs.rand(2) * N; dx = (X - a + 8) % N - 8; dy = (Y - b + 8) % N - 8; d = np.hypot(dx, dy * 1.2); v = np.where(d < r, np.maximum(v, 5.6 - d / r * 1.6 - (dy > r * .35) * .7), v)
     return out(v + vn(rs, 8, .3), R)
-def paillettes(rs, R): v = 2.8 + vn(rs, 4, .9) + vn(rs, 8, .5); m = rs.rand(N, N); e = m > .945; v = np.where(e, 7, v); return out(np.where(np.roll(e, 1, 0), v + .9, np.where(np.roll(e, 1, 1), v + .6, v)), R)
+def paillettes(rs, R):
+    """Un fond doux, et quatre éclats bien séparés, chacun avec sa traîne et son ombre : ça scintille, ça ne grésille pas."""
+    v = 3.5 + vn(rs, 4, .55) + vn(rs, 8, .6); p = []
+    while len(p) < 4:
+        x, y = rs.randint(N, size=2)
+        if all(min(abs(x - a), N - abs(x - a)) + min(abs(y - b), N - abs(y - b)) > 6 for a, b in p): p.append((x, y))
+    for k, (x, y) in enumerate(p):
+        v[y, x] = 7; v[y, (x + 1) % N] = 5.4 if k < 2 else v[y, (x + 1) % N] + .8; v[(y + 1) % N, x] = 5.2 if k % 2 == 0 else v[(y + 1) % N, x] + .6; v[(y + 1) % N, (x + 1) % N] -= 1.2
+    return out(v, R)
 def peau_claire(rs, R): v = 3.8 + vn(rs, 2, .8) + vn(rs, 4, .5); m = rs.rand(N, N) > .95; return out(np.where(m, 5.4, np.where(np.roll(m, 1, 0), 2.6, v)), R)
 def dentelle(rs, R):
     Y, X = np.mgrid[0:N, 0:N]; a, b = (X + Y) % 8, (X - Y) % 8; f = (a < 1.5) | (b < 1.5) | (((X % 8 - 3.5) ** 2 + (Y % 8 - 3.5) ** 2) < 1.6); v = 5 + vn(rs, 4, .8) - ((X + Y) % 8 == 1) * 1.4; return out(v, R, f)
