@@ -27,6 +27,7 @@ public final class PlanetSkyRenderer {
     private static final double SHIP_LENGTH = 1250, MODEL_LENGTH = 39 / 16.0;
 
     public static void init() {
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.monde.Geante::onRender);
         NeoForge.EVENT_BUS.addListener(PlanetSkyRenderer::onRender);
     }
 
