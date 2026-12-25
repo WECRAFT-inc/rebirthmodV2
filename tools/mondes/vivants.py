@@ -279,13 +279,14 @@ def nid_de_fougeres(b, H, th, rng, g):
 @famille(1.25, 3, 6, tenue="fin")
 def champignons_touffe(b, H, th, rng, g):
     """Une troupe de champignons : pieds fins et courbes, chapeaux d'une case ; dès huit blocs, les plus grands ont un vrai chapeau en voxels."""
-    T, C = Toile(b), Toile(b); n = int(rng.integers(6, 14)); f = ("plat", "cloche", "cone", "bulbe")[g % 4]; f = f if f in _PROFILS else "cloche"; ch = gam(th, "chapeaux", "chapeau"); pi = "rebirth:ramille_ivoire" if g % 3 else gam(th, "ramille", "bois")[0]; he = gam(th, "herbes", "herbe")
+    T, C = Toile(b), Toile(b); n = int(rng.integers(6, 14)); f = ("plat", "cloche", "cone", "bulbe")[g % 4]; f = f if f in _PROFILS else "cloche"; ch = gam(th, "chapeaux", "chapeau"); pi = "rebirth:ramille_ivoire"; fe = [teinte(q) for q in th["feuille"][1:]]; he = gam(th, "herbes", "herbe")
     for i, o in enumerate(spirale(n, H * .85, rng, g)):
         h = max(1.5, H * (.88 if i == 0 else rng.uniform(.18, .74))); d = o * .15 + _dir(rng.uniform(0, TAU)) * h * .16; p = np.round(o + d + Y * h)
         if h > 7: R = h * rng.uniform(.22, .34) + .7; T.trait([o - Y, o + Y * h * .5, o + d + Y * h], [R * .22 + .35, R * .14 + .4, R * .18 + .4], t=(0, 1), n=int(h * 1.4) + 4); mini(C, o + d + Y * h * .9, R, h * (.18 if f == "plat" else .34) + .5, f, rng, .2)
         else:
-            brin(b, [o - Y, o + Y * h * .5 + d * .2, p], pi, gros=.6); poser(b, p + Y, ch[i % len(ch)])
-            if h > 4 and rng.random() < .6: u = _dir(rng.uniform(0, TAU)); q = np.round(o + d * .5 + u * 1.6 + Y * h * .62); brin(b, [o + Y * h * .35, q], pi); poser(b, q + Y, ch[(i + 1) % len(ch)])
+            brin(b, [o - Y, o + Y * h * .5 + d * .2, p], pi, gros=.75, droit=True); poser(b, p + Y, ch[i % len(ch)])
+            if h > 4 and rng.random() < .6: u = _dir(rng.uniform(0, TAU)); q = np.round(o + d * .5 + u * 1.6 + Y * h * .62); brin(b, [o + Y * h * .35, q], pi, droit=True); poser(b, q + Y, ch[(i + 1) % len(ch)])
+        for k in range(int(rng.integers(1, 4))): poser(b, np.round(o + _dir(2.1 * k + i)), f"rebirth:houppe_{fe[(i + k) % len(fe)]}[taille={int(rng.integers(1, 4))},vers=b]")
     T.peindre(th["pied"], lambda c: .25 + .6 * c.t, grain=.3, mode="vide", graine=g); C.peindre(th["chapeau"], lambda c: .12 + .55 * c.t + .25 * c.ny + .1 * c.bruit(3), grain=.3, mode="vide", graine=g, lueurs=[(th["taches"][0], .10, lambda c: c.ny > .4), (th["lueur"], .55, lambda c: c.t < .12)])
     for i in range(int(4 + H * 2)): poser(b, np.round(_dir(rng.uniform(0, TAU)) * H * 1.1 * np.sqrt(rng.random())), he[i % len(he)])
 # ---------------------------------------------------------------- coraux, chair

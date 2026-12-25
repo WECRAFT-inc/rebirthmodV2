@@ -284,12 +284,12 @@ def teinte(bloc, parmi=None):
 def ramille(bloc): return "rebirth:ramille_" + teinte(bloc)
 def penne_(bloc): return "rebirth:penne_" + teinte(bloc)
 def filament_(bloc): return "rebirth:filament_" + teinte(bloc, VIFS)
-def brin(b, pts, bloc, n=None, remplace=False, gros=0.):
+def brin(b, pts, bloc, n=None, remplace=False, gros=0., droit=False):
     """Trace une ligne d'un seul bloc d'épaisseur. Une ramille pointe vers la case d'où elle vient, en diagonale s'il le faut ; toute autre matière avance
     sans diagonale. gros : part de la longueur en forte section. Renvoie la dernière case."""
     from buildkit.toile import courbe
     p = np.asarray(pts, float); L = np.linalg.norm(np.diff(p, axis=0), axis=1).sum(); n = n or max(4, int(L * 3)); c = courbe(p, n) if len(p) > 2 else np.linspace(p[0], p[1], n); dim = np.array(b.a.shape); ram = "ramille_" in bloc or "filament_" in bloc or "penne_" in bloc; i = None if ram else b.id(bloc); q = None; V = np.round(c).astype(int)
-    if ram and L > 5:   # rien ne pousse droit : la tige hésite, d'autant plus qu'elle est longue
+    if ram and L > 5 and not droit:   # rien ne pousse droit : la tige hésite, d'autant plus qu'elle est longue
         t = np.linspace(0, 1, n); r = np.random.default_rng(int(np.abs(p * 97).sum() * 13) % 2 ** 31); u = p[-1] - p[0]; u = u / (np.linalg.norm(u) + 1e-6); A = min(1.05, .28 + L * .045) * (.55 if gros >= 1 else 1); m = max(2, L / 6.5)
         for w in (np.cross(u, (0, 1, .13)), np.cross(u, np.cross(u, (0, 1, .13)))): w = w / (np.linalg.norm(w) + 1e-6); h, k = r.uniform(0, 6.28, 2); c = c + w * (A * np.sin(np.pi * t) ** .5 * (np.sin(t * m * 6.28 + h) * .7 + np.sin(t * m * 13.1 + k) * .45))[:, None]
         V = np.round(c).astype(int)

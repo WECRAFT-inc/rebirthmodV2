@@ -99,6 +99,8 @@ def etoffer(b, th, rng, fam="", bout="houppe"):
                 poids[m] += poids[p]; reste[m] -= 1
                 if reste[m] == 0: file_.append(m)
         feu = np.isin(a, [i for i, e in enumerate(et) if e.startswith("rebirth:") and any(e[8:].startswith(q) for q in FEUILLU if bout == "houppe" or q not in ("filament_", "etoiles_", "lueur_", "velours_")) or "leaves" in e or "wool" in e])
+        vert = np.isin(a, [i for i, e in enumerate(et) if e.startswith("rebirth:") and e[8:].startswith(("feuillage_", "penne_", "velours_", "fougerette_", "herbe_"))])
+        def feuillu(p): z = tuple(slice(max(0, p[k] - 1), p[k] + 2) for k in range(3)); return vert[z].any()   # une lampe ou une fleur n'habille pas la tige qui la porte
         def habille(p, r): return feu[tuple(slice(max(0, p[k] - r), p[k] + r + 1) for k in range(3))].any()
         for p, (d, t, g) in G.items():
             n = poids[p] + (2.5 if g else 0)
@@ -121,10 +123,10 @@ def etoffer(b, th, rng, fam="", bout="houppe"):
                 if libre(e) and rng.random() < .42: met(e, f"rebirth:houppe_{ton_(p)}[taille={int(rng.integers(1, 4))},vers={k}]")
         part = 0 if fin_ or herbe else .72 if bout == "houppe" else .20
         for p in sorted(G, key=lambda q: (poids[q], q)):
-            if poids[p] > 26 or p[1] <= sol + 1 or a[p] == 0 or rng.random() > part or habille(p, 1): continue
+            if poids[p] > 26 or p[1] <= sol + 1 or a[p] == 0 or rng.random() > part or (feuillu(p) if bout == "houppe" else habille(p, 1)): continue
             for k in rng.permutation(list(D6)):
                 w = D6[k]; e = tuple(int(x) for x in np.subtract(p, w))
-                if libre(e): met(e, f"rebirth:{'houppe_' + ton_(p) if bout == 'houppe' or rng.random() < .3 else 'bulbe_' + choix(pe)}[taille={int(rng.integers(1, 4))},vers={k}]"); break
+                if libre(e): met(e, f"rebirth:{'houppe_' + ton_(p) if bout == 'houppe' or rng.random() < .3 else 'bulbe_' + choix(pe)}[taille={int(min(rng.integers(1, 4), 1 + poids[p] // 2))},vers={k}]"); vert[e] = True; break
     et = [e.replace("minecraft:", "") for e in b.etats]
     # 3. le bord des feuillages : une case vide sur six, contre une feuille, porte une houppe
     F_ = {i: F.teinte(e) for i, e in enumerate(et) if e.startswith("rebirth:feuillage_") and "vif" not in e}
