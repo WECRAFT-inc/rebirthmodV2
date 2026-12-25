@@ -70,14 +70,14 @@ def dimensions():
     base = json.load(open(f"{D}/dimension_type/planet_locked.json")); base["effects"] = "rebirth:planete"
     for f in glob.glob(f"{D}/dimension_type/planet_[0-9]*.json"): os.remove(f)
     for t in set(HEURE.values()): dump(f"{D}/dimension_type/planet_{t}.json", dict(base, fixed_time=t, ambient_light=.12 if t == 18000 else .16 if 12000 < t < 23000 else 0.0), indent=2)
-    q = {k: v for k, v in base.items() if k != "fixed_time"}; dump(f"{D}/dimension_type/planet.json", q, indent=2); dump(f"{D}/dimension_type/planet_vide.json", dict(q, effects="rebirth:space", ambient_light=.06), indent=2)
+    q = {k: v for k, v in base.items() if k != "fixed_time"}; dump(f"{D}/dimension_type/planet.json", q, indent=2); dump(f"{D}/dimension_type/planet_douce.json", dict(q, ambient_light=.09), indent=2); dump(f"{D}/dimension_type/planet_vide.json", dict(q, effects="rebirth:space", ambient_light=.06), indent=2)
     for w in W:
         m = genese.MONDES[w["id"]]; ids = []
         for b in m.c["biomes"]:
             ci = m.ciels[b["id"]]; eau = c(ci.get("eau", "#3f76e4")); i = f"planet_{w['id']}_{b['id']}"; ids.append("rebirth:" + i)
             dump(f"{D}/worldgen/biome/{i}.json", {"has_precipitation": False, "temperature": -.5 if w["t"] < -20 else .8, "downfall": 0.0, "effects": {"sky_color": c(ci.get("haut", w["ciel"])), "fog_color": c(ci.get("bas", w["brume"])), "water_color": eau, "water_fog_color": (eau >> 2) & 0x3f3f3f, "grass_color": c(ci.get("herbe", "#6fa040")), "foliage_color": c(ci.get("feuille", ci.get("herbe", "#5f9a3a"))),
                 "mood_sound": {"sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0}}, "spawners": {}, "spawn_costs": {}, "carvers": {}, "features": [[], [], [], [], [], [], [], [], [], ["rebirth:monde"]]}, indent=2)
-        dt = "rebirth:planet_vide" if w["id"] in VIDE else f"rebirth:planet_{HEURE[w['id']]}" if w["id"] in HEURE else "rebirth:planet"
+        dt = "rebirth:planet_vide" if w["id"] in VIDE else f"rebirth:planet_{HEURE[w['id']]}" if w["id"] in HEURE else "rebirth:planet_douce" if w["id"] == "alpha_centauri" else "rebirth:planet"
         dump(f"{D}/dimension/{w['id']}.json", {"type": dt, "generator": {"type": "rebirth:genese", "monde": w["id"], "biome_source": {"type": "rebirth:genese", "monde": w["id"], "biomes": ids}}}, indent=2)
     dump(f"{D}/worldgen/configured_feature/monde.json", {"type": "rebirth:monde", "config": {}}); dump(f"{D}/worldgen/placed_feature/monde.json", {"feature": "rebirth:monde", "placement": [{"type": "minecraft:biome"}]})
     return genese

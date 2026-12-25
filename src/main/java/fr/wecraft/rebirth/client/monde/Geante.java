@@ -57,8 +57,25 @@ public final class Geante {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return; Minecraft mc = Minecraft.getInstance(); if (mc.level == null || !mc.level.dimension().location().equals(RebirthMod.id("alpha_centauri"))) return;
         double D = Math.max(64, Math.min(600, mc.gameRenderer.getDepthFar() * 0.45)); float jour = 1f - mc.level.getStarBrightness(e.getPartialTick().getGameTimeDeltaPartialTick(false)) * 2f;
         var pile = RenderSystem.getModelViewStack(); pile.pushMatrix(); pile.set(e.getModelViewMatrix()); RenderSystem.applyModelViewMatrix(); float a = RenderSystem.getShaderFogStart(), b = RenderSystem.getShaderFogEnd(); RenderSystem.setShaderFogStart(1.0e6f); RenderSystem.setShaderFogEnd(2.0e6f);
+        if (!fr.wecraft.rebirth.client.ClearTypes.shaderPack()) voute(mc.renderBuffers().bufferSource(), (float) (D * 1.06), 1 - Math.max(0, Math.min(1, jour)));   // le pack Rebirth a son propre ciel
         dessiner(new PoseStack(), mc.renderBuffers().bufferSource(), D * 1.02, jour);
         pile.popMatrix(); RenderSystem.applyModelViewMatrix(); RenderSystem.setShaderFogStart(a); RenderSystem.setShaderFogEnd(b);
+    }
+    private static final int HAUT = 0x0A1038, BAS = 0x1C3C74;
+    /** La nuit d'Alpha n'est jamais noire : une voûte bleue, plus claire au ras de l'horizon, violette du côté de la géante. */
+    private static void voute(MultiBufferSource.BufferSource buf, float D, float nuit) {
+        if (nuit < 0.02f) return; VertexConsumer v = buf.getBuffer(RenderType.lightning()); Matrix4f m = new PoseStack().last().pose(); int A = 32, E = 9;
+        for (int i = 0; i < A; i++) for (int j = -3; j < E; j++) for (int k = 0; k < 4; k++) {
+            float a = (i + (k == 1 || k == 2 ? 1 : 0)) * 6.2831855f / A, e = (j + (k >= 2 ? 1 : 0)) * 1.5707964f / E, h = Math.max(0, e / 1.5707964f), t = (float) Math.pow(1 - h, 2.6), g = Math.max(0, 0.71f * (float) Math.cos(a) + 0.56f * (float) Math.sin(a)) * (1 - h);
+            int r = (int) (((HAUT >> 16 & 255) * (1 - t) + (BAS >> 16 & 255) * t + 26 * g) * nuit), w = (int) (((HAUT >> 8 & 255) * (1 - t) + (BAS >> 8 & 255) * t) * nuit), b = (int) (((HAUT & 255) * (1 - t) + (BAS & 255) * t + 22 * g) * nuit);
+            v.addVertex(m, D * (float) (Math.cos(e) * Math.cos(a)), D * (float) Math.sin(e), D * (float) (Math.cos(e) * Math.sin(a))).setColor(r, w, b, 255);
+        }
+        buf.endBatch(RenderType.lightning());
+    }
+    /** La brume suit : bleu nuit au lieu du noir. */
+    static void brume(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor e) {
+        Minecraft mc = Minecraft.getInstance(); if (mc.level == null || !mc.level.dimension().location().equals(RebirthMod.id("alpha_centauri")) || mc.gameRenderer.getMainCamera().getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return;
+        float n = Math.max(0, Math.min(1, mc.level.getStarBrightness((float) e.getPartialTick()) * 2f)); e.setRed(Math.max(e.getRed(), 0.10f * n)); e.setGreen(Math.max(e.getGreen(), 0.21f * n)); e.setBlue(Math.max(e.getBlue(), 0.42f * n));
     }
     /** D : distance du ciel ; jour : 0 la nuit, 1 en plein jour. */
     /** Cap et inclinaison pour la regarder. */

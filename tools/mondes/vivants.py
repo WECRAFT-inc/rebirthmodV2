@@ -39,9 +39,10 @@ def arbre_tresse(b, H, th, rng, g, brins=None, plateaux=1.):
     _ecorce(T, b, th, g, H, mousse=.5); N.D[N.D > .1] = 9; N.D = np.where(T.D < .55, N.D, 9); N.peindre(gam(th, "seve", "veine"), lambda c: c.t, graine=g) if H >= 18 else None
     C.peindre(th["chapeau"], lambda c: .2 + .7 * c.t, mode="vide", graine=g, lueurs=[(th["lueur"], .5, lambda c: c.t < .12)]); _feuillage(F, th, g, lueur=.010)
     gu = th.get("guirlande")
-    if gu:   # fils de lumière tendus des branches aux racines, et le long du fût
+    if gu:   # fils de lumière en festons entre les branches, et le long du fût
         for i in range(int(3 + H * .09)):
-            c, f, l = bouts[int(rng.integers(len(bouts)))]; u = _dir(np.arctan2(c[2], c[0]) + rng.uniform(-.8, .8)); e = u * H * rng.uniform(.26, .5); m = (c + e) / 2 - Y * H * rng.uniform(.05, .16); brin(b, [c - Y * 2, m, e - Y], gu[i % len(gu)])
+            c = bouts[int(rng.integers(len(bouts)))][0]; w = [q for q, _, _ in bouts if np.linalg.norm((q - c) * (1, 0, 1)) > H * .16]   # en feston, d'une branche à une autre
+            if w: e = min(w, key=lambda q: np.linalg.norm(q - c)); z = H * rng.uniform(.10, .20); brin(b, [c - Y * 2, (c * 3 + e) / 4 - Y * z * .8, (c + e) / 2 - Y * z, (c + e * 3) / 4 - Y * z * .8, e - Y * 2], gu[i % len(gu)])
         for i in range(n): brin(b, [axe(q) + _dir(a0 + TAU * i / n + q * tors + 1.) * R * (1.9 + 1.6 * (1 - q) ** 3) for q in np.linspace(0, .92, 12)], gu[i % len(gu)])
     fils(b, int(H * 1.6), H * .20, th["fil"], th.get("bout"), rng, th["feuille"], y_min=max(5, H * .30), serre=.6)
 

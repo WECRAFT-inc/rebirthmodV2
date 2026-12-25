@@ -38,7 +38,7 @@ def forme(nom, fam, h, theme, graine=0, **opt):
     th = THEMES[theme] if isinstance(theme, str) and theme in THEMES else theme; cle = hashlib.md5(json.dumps([fam if isinstance(fam, str) else fam.__name__, h, th, graine, opt, VERSION.get(fam, 0)], sort_keys=True, default=str).encode()).hexdigest(); VUS[nom] = cle; p = os.path.join(SORTIE, nom + ".act")
     if _c.get(nom) == cle and os.path.exists(p): return nom
     os.makedirs(SORTIE, exist_ok=True); b = fin.fabriquer(fam, h, th, graine, **opt); t = ecrire(b, p); _c[nom] = cle; len(_c) % 25 == 0 and json.dump(_c, open(CACHE, "w"), indent=0, sort_keys=True); os.environ.get("BAVARD") and print(f"  {nom} : {t[0]}x{t[1]}x{t[2]}, {t[3]} blocs, {os.path.getsize(p) // 1024} Ko", flush=True); return nom
-VERSION = {"nid_de_fougeres": 2, "jeune_arbre": 2, "rosette": 4, "panaches": 2, "gorgone": 2, "villosites": 2}
+VERSION = {"arbre_tresse": 2, "nid_de_fougeres": 2, "jeune_arbre": 2, "rosette": 4, "panaches": 2, "gorgone": 2, "villosites": 2}
 def garder(): json.dump({k: _c[k] for k in sorted(_c)}, open(CACHE, "w"), indent=0, sort_keys=True)
 def menage():
     """Retire les formes que plus aucun monde n'utilise."""

@@ -1,5 +1,5 @@
 {
-  "type": "rebirth:planet",
+  "type": "rebirth:planet_douce",
   "generator": {
     "type": "rebirth:genese",
     "monde": "alpha_centauri",

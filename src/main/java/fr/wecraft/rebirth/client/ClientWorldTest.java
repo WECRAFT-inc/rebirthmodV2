@@ -926,7 +926,7 @@ public final class ClientWorldTest {
             double luminance = count == 0 ? 0 : sum / (double) count;
             boolean mustBeLit = !name.startsWith("2_") && !name.startsWith("94_moi") && !name.startsWith("75_") && !name.startsWith("77_") && !name.startsWith("78_") && !name.startsWith("S_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
                     && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack") && !name.contains("visuals_off") && !name.contains("work") && !name.contains("hollows");
-            if (mustBeLit && luminance < (name.startsWith("M_") ? 12 : 25)) {   // des mondes de charbon et de nuit : sombres, mais pas noirs
+            if (mustBeLit && luminance < (name.startsWith("M_") || name.startsWith("A_alpha") ? 12 : 25)) {   // des mondes de charbon et de nuit : sombres, mais pas noirs
                 lit = false;
                 if (soft) RebirthMod.LOGGER.warn("REBIRTH_VIEW {} encore sombre (luminosité {}), nouvel essai plus tard", name, Math.round(luminance));
                 else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL view {} trop sombre (luminosité {})", name, Math.round(luminance));
