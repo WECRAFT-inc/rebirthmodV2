@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/fer_pur"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/fer_pur"}, {"model": "rebirth:block/monde/fer_pur", "y": 90}, {"model": "rebirth:block/monde/fer_pur", "y": 180}, {"model": "rebirth:block/monde/fer_pur", "y": 270}, {"model": "rebirth:block/monde/fer_pur_b"}, {"model": "rebirth:block/monde/fer_pur_b", "y": 90}, {"model": "rebirth:block/monde/fer_pur_b", "y": 180}, {"model": "rebirth:block/monde/fer_pur_b", "y": 270}]}}

@@ -44,7 +44,7 @@ w("trappist_1b", "TRAPPIST-1 b", "La croûte", "croute", [
   [("aiguille", "basalte_vif", "scorie", 10), ("touffes", "doigt_de_cendre", "", 3), ("rocher", "soufre_en_fleur", "", 12)], ("lava", 78))
 w("trappist_1e", "TRAPPIST-1 e (CENDRILLON)", "Minuit", "minuit", [
   b("cendre_tiede", "Cendre tiède", "sable", "#5a5660", "#8a8490", s="sable", h=.4), b("pierre_de_suie", "Pierre de suie", "strates", "#2c2a32", "#504a58"),
-  b("citrouille_petrifiee", "Citrouille pétrifiée", "cotes", "#8a4a28", "#e08a40", h=1, l=4), P("rose_de_verre", "Rose de verre", "fleur", "#5a7090", "#e0f4ff", l=10, x="rose")],
+  b("citrouille_petrifiee", "Nodule de braise", "craquele", "#5a3426", "#e08a40", h=1, l=4), P("rose_de_verre", "Rose de verre", "fleur", "#5a7090", "#e0f4ff", l=10, x="rose")],
   ("collines", .75), "#8a86a0", "#6a6678", .82, -5, {"N2": 60, "CO2": 8, "O2": 2}, "cendres",
   "La cendre tombe sans arrêt. Toutes les douze minutes, pendant une minute et demie, elle fleurit.", "Entre deux minuits, les tempêtes de cendre ramènent la vue à quelques pas.", "À minuit, cueillez les roses de verre : au dernier coup, elles se brisent toutes.", "rose_de_verre",
   [("arbre_mort", "pierre_de_suie", "", 4), ("semis", "citrouille_petrifiee", "", 9), ("rocher", "pierre_de_suie", "", 8)])
@@ -104,9 +104,9 @@ w("gliese_667_cc", "Gliese 667 Cc", "Les marées de gravité", "marees_g", [
   [("arche", "pierre_ponce", "", 6), ("semis", "lest", "", 9), ("touffes", "ballon_vegetal", "", 4)])
 w("tau_ceti_e", "Tau Ceti e", "Le désert statique", "statique", [
   b("sable_statique", "Sable statique", "sable", "#c8a848", "#f4e08a", s="sable", h=.5, x="statique"), b("gres_foudroye", "Grès foudroyé", "strates", "#8a6a34", "#c8a050", h=.8),
-  b("paratonnerre", "Paratonnerre naturel", "fibres", "#8a4a28", "#f0a060", x="paratonnerre", h=2, s="metal", l=4), P("cactus_bobine", "Cactus-bobine", "cactus", "#5a7a4a", "#f0a060", l=2)],
+  b("paratonnerre", "Cuivre dressé", "fibres", "#8a4a28", "#f0a060", x="paratonnerre", h=2, s="metal", l=4), P("cactus_bobine", "Cactus-vrille", "cactus", "#5a7a4a", "#f0a060", l=2)],
   ("dunes", .8), "#f0d890", "#e0c070", 1.5, 52, {"N2": 60, "CO2": 20}, "etincelles",
-  "Chaque pas sur ce sable vous charge un peu plus.", "À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami.", "Touchez un paratonnerre pour vous vider : l'éclair recharge la batterie de la combinaison.", "paratonnerre",
+  "Chaque pas sur ce sable vous charge un peu plus.", "À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami.", "Touchez un cuivre dressé pour vous vider : l'éclair recharge la batterie de la combinaison.", "paratonnerre",
   [("aiguille", "paratonnerre", "", 8), ("touffes", "cactus_bobine", "", 5), ("rocher", "gres_foudroye", "", 9)])
 w("tau_ceti_f", "Tau Ceti f", "La chair", "chair", [
   b("peau_du_monde", "Peau du monde", "taches", "#a05a58", "#e0a090", s="mousse", h=.7, x="chair"), b("muscle", "Muscle", "fibres", "#7a2430", "#c85a60", s="mousse", h=1, x="chair"),
@@ -132,12 +132,12 @@ w("luyten_b", "Luyten b", "Le marais bleu", "radiation", [
   ("marais", .5), "#406888", "#305070", 1.35, 12, {"N2": 88, "CO2": 7}, "lucioles",
   "L'eau brille d'un bleu magnifique. C'est la couleur du rayonnement qui la traverse.", "La dose monte près de l'uranite et ne redescend que lentement.", "Quatre blocs de distance suffisent. Le plomb natif, tenu en main ou posé entre vous et la source, protège.", "uranite_bleue",
   [("semis", "uranite_bleue", "", 5), ("rocher", "plomb_natif", "", 10), ("touffes", "jonc_phosphore", "", 1)], ("water", 80))
-w("kepler_186_f", "Kepler-186 f", "Les stèles", "monolithes", [
-  b("dalle_ancienne", "Dalle ancienne", "plaques", "#5a5a50", "#8a8a78", h=1.5), b("humus_gris", "Humus gris", "mousse", "#4a4a3a", "#7a8050", s="terre", h=.6),
-  b("monolithe", "Monolithe", "circuits", "#1c1c24", "#5a5a78", h=5), b("stele", "Stèle", "glyphes", "#22222c", "#ffd880", x="stele", l=7, h=8), P("fougere_seche", "Fougère sèche", "herbes", "#6a6a3a", "#b0b060")],
+w("kepler_186_f", "Kepler-186 f", "Les pierres qui retiennent", "monolithes", [
+  b("dalle_ancienne", "Pyrite terne", "facettes", "#5a5a50", "#8a8a78", h=1.5), b("humus_gris", "Humus gris", "mousse", "#4a4a3a", "#7a8050", s="terre", h=.6),
+  b("monolithe", "Cube de pyrite", "metal", "#5a4a20", "#e8c868", s="metal", h=5), b("stele", "Cristal mémoire", "facettes", "#2a2c3a", "#ffe6a8", x="stele", l=7, h=8), P("fougere_seche", "Fougère sèche", "herbes", "#6a6a3a", "#b0b060")],
   ("terrasses", .8), "#c0b898", "#a8a088", 1.2, -4, {"N2": 78, "CO2": 9, "O2": 4}, "poussiere",
-  "Quelqu'un a construit ici, il y a très longtemps, et a laissé des questions.", "Une réponse fausse referme la stèle et réveille ses gardiens.", "Regardez la stèle s'allumer, puis touchez ses faces dans le même ordre. Quatre manches ouvrent la cache.", "monolithe",
-  [("temple", "monolithe", "stele", 22), ("touffes", "fougere_seche", "", 2), ("dalle_dressee", "dalle_ancienne", "", 9)])
+  "La pyrite y pousse en cubes parfaits. Au milieu des plus vieux, un cristal garde l'ordre des éclairs qu'il a reçus, et le rejoue.", "Se tromper d'ordre le referme, et réveille deux gardiens.", "Regardez le cristal s'allumer, puis touchez ses faces dans le même ordre. Après quatre manches, il se fend et livre ce qu'il contient.", "monolithe",
+  [("affleurement", "monolithe", "stele", 22), ("touffes", "fougere_seche", "", 2), ("dalle_dressee", "dalle_ancienne", "", 9)])
 w("kepler_62_e", "Kepler-62 e", "Les tapis", "tapis", [
   b("tapis_flottant", "Tapis flottant", "mousse", "#4a7a3a", "#a0d868", s="mousse", h=.3, x="tapis"), b("tourbe_salee", "Tourbe salée", "strates", "#3a3428", "#6a5a40", s="terre", h=.6),
   b("nenuphar_dur", "Nénuphar dur", "cotes", "#2a6a4a", "#80e0a0", s="bois", h=.8), P("mat_de_jonc", "Mât de jonc", "herbes", "#4a6a2a", "#c8e080")],
@@ -214,7 +214,7 @@ f("anticorps", "Anticorps", "tau_ceti_f", "globule", "#fff0e0", .9, 14, .26, "ho
 f("cerf_volant", "Cerf-volant des gorges", "wolf_1061_c", "raie", "#f0a878", .9, 12, .24, "volant", "Il ne bat jamais des ailes.", "Quand il descend se coller à la roche, comptez jusqu'à quatre : la rafale arrive.")
 f("puce_tambour", "Puce-tambour", "gliese_1061_d", "globule", "#e09070", .7, 10, .24, "bondisseur", "Une boule qui rebondit en rythme.", "Elle retombe toujours en mesure. Suivez-la, elle connaît le chemin.")
 f("heron_bleu", "Héron bleu", "luyten_b", "echassier", "#4a9ae0", 1.3, 22, .18, "paisible", "Trois pattes dans une eau qui tuerait n'importe qui.", "Ses os sont en plomb. Il se tient là où la dose est la plus faible.")
-f("gardien_de_stele", "Gardien de stèle", "kepler_186_f", "tortue", "#4a4a58", 1.3, 46, .14, "gardien", "Une pierre taillée qui se lève.", "Il ne se réveille que si l'on se trompe, et se rendort dès qu'on s'éloigne.")
+f("gardien_de_stele", "Gardien de pyrite", "kepler_186_f", "tortue", "#8a7a48", 1.3, 46, .14, "gardien", "Un bloc de pyrite qui se lève.", "Il ne se réveille que si l'on se trompe, et se rendort dès qu'on s'éloigne.")
 f("glisseur_vert", "Glisseur vert", "kepler_62_e", "poisson", "#80d870", 1.0, 14, .5, "nageur", "Il passe sous les tapis et les soulève.", "Là où il fait surface, le tapis tiendra une seconde de plus.")
 f("papillon_d_hier", "Papillon d'hier", "kepler_62_f", "guepe", "#d0b0ff", .6, 6, .12, "flotteur", "On le voit toujours deux fois.", "Il vit à rebours : il finit chrysalide.")
 f("ouvriere", "Ouvrière", "kepler_1649_c", "guepe", "#e8b830", .9, 12, .30, "ruche", "Six pattes, quatre ailes, une seule idée.", "Elle ne pique que ceux qui sentent la peur, c'est-à-dire tout le monde sauf la famille.")

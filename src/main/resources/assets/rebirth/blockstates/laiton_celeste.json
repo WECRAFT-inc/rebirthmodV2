@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/laiton_celeste"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/laiton_celeste"}, {"model": "rebirth:block/monde/laiton_celeste", "y": 90}, {"model": "rebirth:block/monde/laiton_celeste", "y": 180}, {"model": "rebirth:block/monde/laiton_celeste", "y": 270}, {"model": "rebirth:block/monde/laiton_celeste_b"}, {"model": "rebirth:block/monde/laiton_celeste_b", "y": 90}, {"model": "rebirth:block/monde/laiton_celeste_b", "y": 180}, {"model": "rebirth:block/monde/laiton_celeste_b", "y": 270}]}}

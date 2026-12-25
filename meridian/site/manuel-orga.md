@@ -295,9 +295,16 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
 - **Personnes dehors** : si quelqu'un est sur une planète du système, ou à plus de 256 blocs du vaisseau, le départ attend cinq minutes. Tous les écrans affichent « Saut imminent : veuillez regagner le vaisseau » avec le compte à rebours, et la puce des absents montre un rappel que « Ne pas déranger » ne coupe pas. Tout le monde rentré : départ dans dix secondes. Sur les cartes de la console, un bandeau donne les noms des absents, avec « Partir maintenant » et « Annuler le départ » (droit de lancer un saut). Le saut forcé n'attend personne.
 - **Restés en arrière** : au départ, un écran leur propose trois suites. Fabriquer une balise et tenir bon ; fabriquer une balise et regarder les étoiles (l'interface s'efface, une touche rend la main) ; reprendre à bord avec un nouveau départ (affaires laissées sur place, personnage porté disparu au journal).
 - **Balise de détresse** : se fabrique avec le plan reçu à ce moment-là. Posée à découvert, elle apparaît sur la carte de la console comme une liaison com « SOS · nom », et prévient la passerelle toutes les cinq minutes.
-- **La route** : 24 systèmes, tous réels, reliés par des couloirs sans Rethium. À l'ouverture de la carte, le filtre R-1 efface les systèmes noyés ; un bouton le rejoue. Alpha du Centaure est l'objectif, à neuf ou dix sauts : une mer de Rethium ferme le passage direct. Deux ou trois départs partent de chaque système, les voies se croisent sans jamais se fermer.
-- **Choisir** : un clic sur un système donne ses mondes, leur note sur cinq, le prix à payer pour y vivre, ce qui abonde et ce qui manque. Un système jamais approché n'a qu'un relevé incomplet ; une **sonde de relevé** complète ceux qui sont à deux sauts, en trois minutes.
-- **Chaque système** a des planètes au Rethium et au moins un monde praticable, sauf le Système solaire, laissé à titre indicatif.
+- **Le départ manqué** : le plan de vol tient en un saut, du Soleil à Alpha du Centaure (4,4 al), et c'est le seul possible au début. Ce saut est toujours dévié : le vaisseau ressort vers Gliese 581, Luyten ou Ross 128, le système solaire est perdu, et il reste huit sauts au moins.
+  - **Déclencher** : console, Carte interstellaire, panneau « Charge en Rethium » (poste admin), ou `/rebirth nav depart monter [minutes]` (12 par défaut). La charge monte lentement, puis s'emballe : jauge en haut de l'écran de chacun, annonces d'A.T.L.A.S. à 4, 15, 35, 60 et 85 %, alerte jaune puis rouge, grondements.
+  - **Partir** : l'équipage lance le saut quand il veut, sans carburant ni moteur chargé. À cent pour cent, le vaisseau part seul. S'il y a des gens dehors, le rappel habituel de cinq minutes s'applique.
+  - **Choisir l'arrivée** : liste du panneau, ou `/rebirth nav depart arrivee <système|hasard>`. Personne à bord ne la voit à l'avance.
+  - **Annuler** : `/rebirth nav depart calmer`. **Rejouer** : `/rebirth nav system sol` remet tout au départ.
+  - Un équipage qui saute vers Alpha sans que la charge ait été lancée est dévié lui aussi.
+- **La route** : 24 systèmes, tous réels, reliés par des couloirs sans Rethium. À l'ouverture de la carte, le filtre R-1 efface les systèmes noyés ; un bouton le rejoue. Alpha du Centaure est l'objectif, au milieu d'une mer de Rethium dont il faut faire le tour. Deux ou trois départs partent de chaque système, les voies se croisent sans jamais se fermer.
+- **Choisir** : un clic sur un système donne ses mondes et ce qu'on en voit de loin : gravité, température, gaz du ciel. Un système jamais approché n'a que le nombre de ses mondes ; une **sonde de relevé** complète ceux qui sont à deux sauts, en trois minutes.
+- **Le prix d'un monde** (note sur cinq, ce qu'il en coûte d'y vivre, ce qui abonde, ce qui manque, l'air exact, les dangers) ne se sait qu'une fois posé, avec l'**analyseur de terrain**. Les organisateurs voient tout, et peuvent révéler ou effacer un relevé depuis la console ou avec `/rebirth nav analyse donner <planète>` et `oublier [planète]`.
+- **Chaque système** a des planètes au Rethium et au moins un monde praticable. Mercure, Vénus et Mars ne se visitent qu'avant le départ.
 - **Régler** : l'éditeur de systèmes de la console a un champ « Couloirs » ; un système ajouté se relie ainsi aux autres. `/rebirth nav catalogue ancien` recharge l'ancienne région de fiction, `catalogue reel` la route.
 
 ### Planètes
@@ -307,6 +314,7 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
 - Sur place, la brume et l'horizon prennent la couleur de l'atmosphère ; les mondes envahis de Rethium sont noyés dans une brume épaisse.
 - On repart en montant tout en haut de la dimension. Resté en arrière après un saut : on ressort dans l'espace profond, récupéré quand le vaisseau revient.
 - **Rethium** : beaucoup de planètes non habitables en ont ; une navette qui n'en sort pas en 15 s explose.
+- **Analyseur de terrain** (3×4×3, fer, vitres, redstone, diamant, paratonnerre) : posé à même le sol d'un monde, il fore vingt-quatre mètres, goûte l'air, et rend son verdict en une minute et quart sur son écran. Le relevé profite à tout l'équipage : carte, fiches, bestiaire, page « Où s'installer » du manuel en jeu. Il se récupère à la pioche.
 - **Fiches des planètes** : `/planetes`, table holographique (accroupi + clic droit) ou bouton « Fiche » du poste d'astrogation. Globe, température, gravité, pression, air, équipement à prévoir, et les lignes de la carte cochées « visible » dans la console. Au sol, la jauge de température du HUD affiche celle de la fiche.
 - **Liaison com** : balise posée sur une navette, visible en direct sur la carte stellaire de la console.
 - **Mondes des planètes** : 40 planètes ont chacune leur monde (voir « Les quarante mondes ») ; toutes les planètes au Rethium mènent à un même vide noyé de brume violette, où l'on arrive en haut (chute ralentie).
@@ -321,12 +329,14 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
 
 ### Les quarante mondes
 
-Chaque monde a ses régions (trois au moins), son ciel, ses blocs (333 en tout) et **une loi** : une règle du lieu, expliquée par le carton d'arrivée et suivie par la jauge en haut de l'écran. Les joueurs n'ont rien à demander au staff. Les lois ne touchent ni le créatif ni les spectateurs. `/rebirth nav tp <planète>` mène au-dessus de l'une d'elles.
+Chaque monde a ses régions (trois au moins), son ciel, ses blocs (336 en tout) et **une loi** : une règle du lieu, expliquée par le carton d'arrivée et suivie par la jauge en haut de l'écran. Les joueurs n'ont rien à demander au staff. Les lois ne touchent ni le créatif ni les spectateurs. `/rebirth nav tp <planète>` mène au-dessus de l'une d'elles.
 
 - 15 mondes abritent la vie ; les autres sont faits de roche, de glace, de verre, de métal ou de cristaux.
 - La note dit ce qu'il en coûte de s'y installer : 5, rien ; 4, presque chez soi ; 3, à une condition ; 2, on peut y tenir ; 1, une escale ; 0, quelques minutes.
 - Un monde regorge d'une ressource et manque d'une autre. C'est voulu : la route se choisit aussi pour ce qu'il reste en soute.
-- Alpha du Centaure est la planète des quatre images, recréée, avec une rive où bâtir.
+- Alpha du Centaure a sept régions : vallon bleu, canyon fauve, forêt de cristal, vallée verte, rives claires, marais des songes, et des îles suspendues reliées par des ponts de roche, d'où tombent des cascades. La nuit, plantes et bêtes s'allument ; rien n'y attaque. Un porte-jardin soigne ceux qui restent à ses pieds, une bande de veilleurs escorte les voyageurs.
+- Rien n'a été bâti sur ces mondes : ni murs, ni ruines, ni colonies. Tout y est roche, glace, cristal ou vivant.
+- On peut partout se déplacer à pied : des sentes traversent les reliefs, et des ponts naturels relient les îles volantes.
 
 | Planète | Monde | Note | Ce qui tue | Comment y vivre | Abonde | Manque |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -346,14 +356,14 @@ Chaque monde a ses régions (trois au moins), son ciel, ses blocs (333 en tout) 
 | Mercure | Les ombres longues | 0/5 | Au soleil la combinaison cuit ; la nuit, elle gèle. Le changement prend trois minutes. | Le jour, d'ombre en ombre. La nuit, restez près d'une pierre encore chaude, au soleil d'hier. | Fer, étain, un peu de glace au fond des cratères | Air, tout ce qui vit |
 | Vénus | L'enclume | 1/5 | Plus vous descendez, plus la combinaison s'écrase ; l'acide fait le reste. | Vivez sur les îles. Les plongées au sol se comptent en dizaines de secondes. | Pyrite, or, soufre | Eau, sol ferme |
 | Gliese 667 Cc | Les marées de gravité | 2/5 | À marée basse on saute par-dessus les arches ; à marée haute, une chute de trois blocs casse une jambe. | Regardez la jauge avant de sauter. La pierre de lest garde un poids normal à qui s'y tient. | Quartz, eau, pierre légère | Vivres, métaux |
-| Tau Ceti e | Le désert statique | 1/5 | À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami. | Touchez un paratonnerre pour vous vider : l'éclair recharge la batterie de la combinaison. | Cuivre à foison, un peu d'exotite | Eau, vivres |
+| Tau Ceti e | Le désert statique | 1/5 | À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami. | Touchez un cuivre dressé pour vous vider : l'éclair recharge la batterie de la combinaison. | Cuivre à foison, un peu d'exotite | Eau, vivres |
 | Tau Ceti f | La chair | 1/5 | Creuser le blesse. Il se referme, puis il envoie ses anticorps. | Prenez peu, loin des autres. Une glande donnée au sol le calme. | Os (engrais), graisse, vivres | Bois, métaux |
 | Wolf 1061 c | Le canyon des vents | 2/5 | Une rafale emporte un homme debout par-dessus la corniche. | Quand les orgues chantent, vous avez quatre secondes : accroupi sur une pierre d'ancrage, ou derrière un mur. | Or | Eau, bois |
 | Gliese 1061 d | Le tambour | 1/5 | Au coup, tout ce qui est posé saute. Sur l'os, on tombe ; sur la croûte vibrante, on vole. | Sautez de croûte en croûte, en mesure : c'est le seul chemin vers les plateaux. | Quartz, os | Eau, métaux |
 | Luyten b | Le marais bleu | 1/5 | La dose monte près de l'uranite et ne redescend que lentement. | Quatre blocs de distance suffisent. Le plomb natif, tenu en main ou posé entre vous et la source, protège. | Uranium, plomb, eau (à filtrer), un peu d'exotite | Vivres sains |
-| Kepler-186 f | Les stèles | 2/5 | Une réponse fausse referme la stèle et réveille ses gardiens. | Regardez la stèle s'allumer, puis touchez ses faces dans le même ordre. Quatre manches ouvrent la cache. | Cuivre, charbon, pierre taillée | Vivres, exotite |
+| Kepler-186 f | Les pierres qui retiennent | 2/5 | Se tromper d'ordre le referme, et réveille deux gardiens. | Regardez le cristal s'allumer, puis touchez ses faces dans le même ordre. Après quatre manches, il se fend et livre ce qu'il contient. | Cuivre, charbon, pyrite | Vivres, exotite |
 | Kepler-62 e | Les tapis | 3/5 | Un tapis porte trois secondes, puis coule avec vous. | Ne vous arrêtez que sur les nénuphars durs et les îles de tourbe. | Eau, vivres, fibres | Pierre, métaux |
-| Kepler-62 f | La boucle | 1/5 | Toutes les deux minutes, la boucle vous ramène dix secondes en arrière, où que vous soyez. | Une ancre chronale vous garde dans le présent. Un cristal chronal, touché, vous rend aussi la santé d'il y a quinze secondes. | Or, laiton | Vivres, eau |
+| Kepler-62 f | La boucle | 1/5 | Toutes les deux minutes, la boucle vous ramène dix secondes en arrière, où que vous soyez. | Une ancre chronale vous garde dans le présent. Un cristal chronal, touché, vous rend aussi la santé d'il y a quinze secondes. | Or, chalcopyrite | Vivres, eau |
 | Kepler-1649 c | La ruche | 2/5 | Casser la cire donne l'alarme : l'essaim arrive en dix secondes. | Frottez-vous à une fleur-phéromone : pendant une minute, vous êtes de la famille. | Vivres (miel), cire | Métaux, pierre |
 | Kepler-22 b | Les sables liquides | 3/5 | Qui s'arrête s'enfonce. | Courez d'une roche-île à l'autre. Pris au piège, sautez sans cesse, ou lancez un câble. | Or, grès, bois des îles | Eau |
 | Kepler-452 b | Les collines aimantées | 2/5 | Le fer que vous portez vous traîne vers la magnétite, et la carte ne marche plus. | Laissez armures et outils en fer à la navette. Le cuivre, l'or et les combinaisons ne craignent rien. | Fer à foison, exotite | Eau, vivres |
@@ -373,21 +383,21 @@ Chaque monde a ses régions (trois au moins), son ciel, ses blocs (333 en tout) 
 
 ### Ce que les mondes permettent de fabriquer
 
-Cinq objets, pas plus. Le reste du butin sert à bâtir, à décorer et à vendre.
+Cinq objets, pas plus, et l'analyseur de terrain qui se fait avec du métal ordinaire. Le reste du butin sert à bâtir, à décorer et à vendre.
 
 - **Cœur de colonie** : quatre essences (vie, feu, froid, mémoire), une par sorte de monde. Toute route menant à Alpha du Centaure croise les quatre. Posé, il rend l'air respirable et suspend la loi du monde dans un rayon de 24 blocs ; tout l'équipage l'apprend. Une étiquette nommée le baptise.
-- **Sonde de relevé** : complète en trois minutes les fiches des systèmes à deux sauts.
+- **Sonde de relevé** : dit en trois minutes quels mondes tournent à deux sauts de là, et ce qui s'en voit de loin.
 - **Catalyseur boréal** : dans le condenseur, seize cristaux d'exotite comptent double.
 - **Doublure thermique** : cousue dans une combinaison, contre l'usure du froid et du chaud.
 - **Sifflet** : pose ou rappelle un compagnon.
 
 ### Bestiaire
 
-- 46 espèces animales, au corps modelé et articulé une par une, plus les plantes et roches rares. Elles ne vivent que sur les mondes vivants. Appli **Bestiaire** de la puce : onglets Faune, Flore, Mondes.
+- 51 espèces animales, au corps modelé et articulé une par une, plus les plantes et roches rares. Elles ne vivent que sur les mondes vivants. Appli **Bestiaire** de la puce : onglets Faune, Flore, Mondes.
 - Une espèce entre au bestiaire quand quelqu'un la photographie avec la puce (elle doit être dans le cadre, assez grande). La première observation est signée et payée : config `primeDecouverte` (250 par défaut, un cinquième pour une plante ou une roche, 0 pour rien).
 - La deuxième photo, de n'importe qui, révèle le comportement de l'animal.
 - Les photos du bestiaire ne s'effacent pas avec l'âge.
-- **Compagnons d'épaule** : neuf petites espèces s'apprivoisent avec leur plante préférée. Elles voyagent sur l'épaule, visibles de tous, préviennent d'un danger précis et suivent leur maître après sa mort. Un seul par personne.
+- **Compagnons d'épaule** : dix petites espèces s'apprivoisent avec leur plante préférée. On en garde huit au plus ; un seul à la fois voyage sur l'épaule, visible de tous, prévient d'un danger précis et suit son maître après sa mort. L'inventaire a une rangée « Compagnons » : clic pour l'épaule ou le repos, clic droit pour la fiche (nom, origine, rendre à son monde). **L'ordinateur de bord** y choisit n'importe quelle espèce, même géante, projetée en hologramme.
 
 ### Passerelle
 
@@ -615,7 +625,7 @@ Estimation à vérifier en session de test (fuites et repressurisations non comp
 
 ## Inventaire du mod
 
-Le mod ajoute 112 blocs d'équipement, 333 blocs de planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
+Le mod ajoute 112 blocs d'équipement, 336 blocs de planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
 
 | Système | Blocs et objets |
 | --- | --- |

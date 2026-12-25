@@ -51,6 +51,7 @@ public final class Actif {
             int q = kv.indexOf('='); String k = kv.substring(0, q), v = kv.substring(q + 1);
             switch (k) {
                 case "facing" -> v = cote(v, t, m);
+                case "vers" -> { StringBuilder w = new StringBuilder(); int x = 0, z = 0; if (!v.equals("rien")) for (char q1 : v.toCharArray()) switch (q1) { case 'n' -> z = -1; case 's' -> z = 1; case 'e' -> x = 1; case 'o' -> x = -1; default -> w.append(q1); } if (m) x = -x; for (int i = 0; i < t; i++) { int k1 = x; x = -z; z = k1; } if (z != 0) w.append(z < 0 ? 'n' : 's'); if (x != 0) w.append(x < 0 ? 'o' : 'e'); if (w.length() > 0) v = w.toString(); }
                 case "axis" -> { if (t % 2 == 1) v = v.equals("x") ? "z" : v.equals("z") ? "x" : v; }
                 case "north", "east", "south", "west" -> k = cote(k, t, m);
                 case "rotation" -> { int n = Integer.parseInt(v); if (m) n = (16 - n) % 16; v = String.valueOf((n + 4 * t) % 16); }

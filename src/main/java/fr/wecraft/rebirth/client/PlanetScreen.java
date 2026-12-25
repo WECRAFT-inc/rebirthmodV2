@@ -68,21 +68,23 @@ public class PlanetScreen extends GlassScreen {
         // colonne de droite
         int x = gx + r + 16, w = px + pw - 14 - x; y = py + 32;
         bold(g, s(p, "name"), x, y, 1.5f, 0xFFFFFFFF); y += 18;
+        boolean su = !p.has("su") || p.get("su").getAsBoolean(); if (p.has("note")) { int n = p.get("note").getAsInt(); for (int i = 0; i < 5; i++) Gfx.para(g, px + pw - 14 - 60 + i * 12, y - 15, 10, 4, 1.2f, i < n ? n >= 3 ? GREEN : AMB : ROW, i < n ? n >= 3 ? GREEN : AMB : ROW); }
         List<String[]> cond = new ArrayList<>(); List<Object[]> warn = new ArrayList<>();
         if (p.has("t")) {
             double t = p.get("t").getAsDouble(), gr = p.get("g").getAsDouble(), sum = 0, o2 = 0, co2 = 0, bad = 0; StringBuilder air = new StringBuilder();
             for (Map.Entry<String, JsonElement> e : p.getAsJsonObject("atm").entrySet()) { double v = e.getValue().getAsDouble(); sum += v; if (e.getKey().equals("O2")) o2 = v; else if (e.getKey().equals("CO2")) co2 = v; else if (!e.getKey().equals("N2")) bad += v; }
             for (Map.Entry<String, JsonElement> e : p.getAsJsonObject("atm").entrySet()) if (sum > 0 && e.getValue().getAsDouble() / sum > 0.005) air.append(air.isEmpty() ? "" : " · ").append(sub(e.getKey())).append('\u00A0').append(Math.round(e.getValue().getAsDouble() / sum * 100)).append("\u00A0%");
-            String[][] st = {{fr(t, 0) + " °C", "TEMP."}, {fr(gr, 2) + " g", "GRAVITÉ"}, {sum < 0.1 ? "vide" : fr(sum, sum < 10 ? 1 : 0) + " kPa", smallWidth("PRESSION") <= (w - 8) / 3 - 9 ? "PRESSION" : "PRESS."}};
+            String[][] st = {{fr(t, 0) + " °C", "TEMP."}, {fr(gr, 2) + " g", "GRAVITÉ"}, {!su ? "?" : sum < 0.1 ? "vide" : fr(sum, sum < 10 ? 1 : 0) + " kPa", smallWidth("PRESSION") <= (w - 8) / 3 - 9 ? "PRESSION" : "PRESS."}};
             int cw = (w - 8) / 3;
             for (int i = 0; i < 3; i++) {
-                int cx = x + i * (cw + 4), tone = i == 0 ? (t < -20 || t > 45 ? AMB : TXT) : i == 1 ? (gr > 1.4 ? AMB : TXT) : sum < 6 ? AMB : TXT;
+                int cx = x + i * (cw + 4), tone = i == 0 ? (t < -20 || t > 45 ? AMB : TXT) : i == 1 ? (gr > 1.4 ? AMB : TXT) : !su ? MU_ : sum < 6 ? AMB : TXT;
                 Gfx.roundRect(g, cx, y, cw, 25, 4, ROW, ROW); text(g, trim(st[i][0], cw - 8), cx + 5, y + 4, tone); small(g, st[i][1], cx + 5, y + 15, MU_);
             }
-            y += 31; cond.add(new String[]{"Air", air.isEmpty() ? "aucun" : air.toString()});
+            y += 31; cond.add(new String[]{"Air", air.isEmpty() ? "aucun" : su ? air.toString() : String.join(" · ", p.getAsJsonObject("atm").keySet().stream().map(PlanetScreen::sub).toList())});
             boolean breath = o2 >= 16 && o2 <= 50 && co2 < 1 && bad < 0.5 && sum > 45 && sum < 200;
             if (p.get("rethium").getAsBoolean()) warn.add(new Object[]{"Rethium : repartez avant que la coque n'explose", 0xFFC08AFF});
-            warn.add(breath ? new Object[]{"Air respirable sans casque", GREEN} : new Object[]{sum < 6 ? "Combinaison pressurisée obligatoire" : "Air irrespirable : casque et réserve d'O₂", AMB});
+            if (!su) { warn.add(new Object[]{"Sol et air inconnus : posez-y un analyseur de terrain pour savoir ce qu'il en coûterait de vivre là", CY}); warn.add(new Object[]{"D'ici là, gardez le casque", AMB}); }
+            else warn.add(breath ? new Object[]{"Air respirable sans casque", GREEN} : new Object[]{sum < 6 ? "Combinaison pressurisée obligatoire" : "Air irrespirable : casque et réserve d'O₂", AMB});
             if (t < -20 || t > 45) warn.add(new Object[]{t < 0 ? "Froid dangereux : combinaison chauffée" : "Chaleur dangereuse : séjour court", t < -80 || t > 70 ? RED : AMB});
             if (gr > 1.4) warn.add(new Object[]{"Forte gravité : chutes et fatigue", AMB}); else if (gr < 0.5) warn.add(new Object[]{"Faible gravité : sauts longs, attachez-vous", CY});
         } else warn.add(new Object[]{"Conditions au sol inconnues", MU_});
@@ -98,7 +100,8 @@ public class PlanetScreen extends GlassScreen {
         // sous le globe : description du système
         int dy = gy + r + 10;
         if (p.has("orbit")) { small(g, "Orbite : " + fr(p.get("orbit").getAsDouble(), 1) + " h de vol", gx, dy, MU_); dy += 12; }
-        for (var q : wrap(s(sys, "desc"), r + 6)) { if (dy > py + ph - 16) break; g.drawString(font, q, gx, dy, MU_, false); dy += 10; }
+        float kd = 1; var ld = wrap(s(sys, "desc"), r + 6); while (kd > 0.62f && ld.size() * 10 * kd > py + ph - 8 - dy) { kd -= 0.06f; ld = wrap(s(sys, "desc"), (int) ((r + 6) / kd)); }   // tout le texte tient, quitte à être plus petit
+        g.pose().pushPose(); g.pose().translate(gx, dy, 0); g.pose().scale(kd, kd, 1); for (int i = 0; i < ld.size(); i++) g.drawString(font, ld.get(i), 0, i * 10, MU_, false); g.pose().popPose();
         endFrame(g, mouseX, mouseY, pt);
     }
 

@@ -30,6 +30,9 @@ public final class Bestiaire extends SavedData {
     @Override public CompoundTag save(CompoundTag t, HolderLookup.Provider r) { t.putString("json", root.toString()); return t; }
     private JsonObject part(String k) { if (!root.has(k)) root.add(k, new JsonObject()); return root.getAsJsonObject(k); }
 
+    /** Ce que la puce affiche : le bestiaire, et les mondes dont le terrain a été analysé (« an » : qui). */
+    public static JsonObject pour(MinecraftServer s) { JsonObject o = get(s).root.deepCopy(), a = new JsonObject(); fr.wecraft.rebirth.nav.Navigation.analyses().forEach(a::addProperty); o.add("an", a); return o; }
+
     /** Premier pas sur un monde : son nom entre au bestiaire. */
     void monde(ServerPlayer p, String id) {
         JsonObject m = part("mondes"); if (m.has(id) || p.isSpectator()) return;

@@ -369,6 +369,7 @@
     "rebirth:cristal_de_vapeur",
     "rebirth:pierre_d_alpha",
     "rebirth:prisme_d_alpha",
+    "rebirth:calcaire_d_alpha",
     "rebirth:roche_sanguine",
     "rebirth:craie_du_guet",
     "rebirth:glace_d_obsidienne",
@@ -409,6 +410,7 @@
     "rebirth:chandelle",
     "rebirth:craie_grise",
     "rebirth:cristal_de_moelle",
-    "rebirth:coeur_colonie"
+    "rebirth:coeur_colonie",
+    "rebirth:analyseur_terrain"
   ]
 }

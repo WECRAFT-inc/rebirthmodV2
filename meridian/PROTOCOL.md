@@ -202,6 +202,7 @@ Mod → Worker, à chaque changement (et au plus tard à chaque télémétrie) :
 
 ```json
 { "type": "nav", "system": "luyten", "visited": ["sol", "luyten"], "probed": ["gj_1214"], "fuel": 14.5, "fuelMode": "tanks", "tanks": 3,
+  "analyses": { "luyten_b": "Lina Okafor" }, "depart": { "charge": 1, "reste": 0, "total": 0, "vers": "" },
   "jump": { "to": "teegarden", "seconds": 1188, "elapsedMs": 4200 },
   "comlinks": [ { "id": "COM-1A2F", "name": "Navette Hirondelle", "dim": "minecraft:overworld",
                   "x": 812.5, "y": 120, "z": -40, "seen": 1762358400000, "shuttle": true } ] }
@@ -210,6 +211,10 @@ Mod → Worker, à chaque changement (et au plus tard à chaque télémétrie) :
 `call` (facultatif) : départ annoncé, le mod attend les personnes hors du vaisseau. `{ "to": "teegarden", "left": 212, "out": ["Nom à bord"] }`, `left` en secondes. Absent quand aucun départ n'est annoncé.
 
 `visited` : systèmes où le vaisseau est passé. `probed` : systèmes relevés par une sonde. La console donne la fiche complète de ceux-là et de leurs voisins directs ; des autres, le nom et le nombre de mondes (`navKnown`).
+
+`analyses` : mondes dont un analyseur de terrain a rendu le relevé, avec le nom de qui l'a posé. Sans relevé, la console retire aux joueurs la `fiche` du monde et ses lignes d'information marquées `sol: true`.
+
+`depart` : départ manqué. `charge` (0 à 1) en Rethium du système de départ, `reste` et `total` en secondes quand elle monte (0 sinon), `vers` : système où le saut dévié ressortira (vide : au hasard ; jamais envoyé aux joueurs). Dès que `system` n'est plus le premier de `catalog.prevu`, ce système est perdu.
 
 `jump` vaut `null` hors saut. `elapsedMs` compte depuis le début de l'animation (3 s d'entrée incluses). `seen` est en millisecondes epoch.
 
@@ -222,8 +227,10 @@ Worker → mod (commandes `cmd`, acquittées comme les autres) :
 | `nav.call.now` | `by` | Départ immédiat, sans attendre les absents. |
 | `nav.call.cancel` | `by` | Annule le départ annoncé. |
 | `nav.set` | `system` | Arrivée immédiate, sans animation. |
+| `nav.depart` | `op` (`monter`\|`calmer`\|`partir`\|`viser`), `minutes?`, `vers?`, `by` | Départ manqué : fait monter la charge en Rethium, la calme, part tout de suite, ou choisit où ressort le saut dévié. |
+| `nav.analyse` | `planet`, `on`, `by` | Révèle (`on: true`) ou efface le relevé de terrain d'un monde. |
 | `nav.fuel` | `mode` (`tanks`\|`manual`), `value` | Antimatière calculée depuis les cuves ou fixée. |
-| `nav.catalog` | `catalog` (objet complet) | Remplace le catalogue. Seul le dernier en attente est conservé. `version` : 6 depuis la route des vingt-quatre systèmes. Un catalogue plus ancien, du côté du mod comme de la console, est remplacé par celui d'origine. |
+| `nav.catalog` | `catalog` (objet complet) | Remplace le catalogue. Seul le dernier en attente est conservé. `version` : 7 depuis le départ manqué (`prevu` : le saut du plan de vol ; `egares` : où il peut ressortir). Un catalogue plus ancien, du côté du mod comme de la console, est remplacé par celui d'origine. |
 | `comlink.rename` | `id`, `name` | Renomme une liaison com (le bloc prend le nom). |
 
 Après chaque commande de navigation, le mod renvoie un message `nav` pour que la console se recale sur l'état réel.

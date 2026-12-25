@@ -220,6 +220,12 @@ public class Bete extends PathfinderMob {
             case "grand_cerf" -> {   // il vient voir les nouveaux, les regarde, puis s'incline
                 if (p != null && !p.isSpectator() && d < 24 && salue < 200) { getLookControl().setLookAt(p, 20, 20); if (d > 6) { but = p.position().add(position().subtract(p.position()).normalize().scale(4.5)); etatTemps = 40; } else { but = null; repos = 40; getNavigation().stop(); if (++salue > 6) { humeur(salue < 14 ? 3 : 0); if (salue >= 14) salue = 200; } return; } }
             }
+            case "veilleur" -> {   // la nuit, la bande marche avec ceux qui voyagent, sans jamais les gêner
+                Player v = l.getNearestPlayer(getX(), getY(), getZ(), 40, q -> !q.isSpectator()); if (v != null && Mondes.nuit(l)) { double a = getId() * 2.4 + tickCount * 0.0012, r = 5.5 + getId() % 3; double q = distanceToSqr(v); if (q > (r + 3) * (r + 3) || q < 9) { but = v.position().add(Math.cos(a) * r, 0, Math.sin(a) * r); etat = 0; etatTemps = 60; repos = 0; } else { but = null; repos = 20; getLookControl().setLookAt(v, 20, 20); } }
+            }
+            case "porte_jardin" -> {   // les plantes de son dos soignent ceux qui dorment à ses pieds
+                for (Player v : l.getEntitiesOfClass(Player.class, getBoundingBox().inflate(6), q -> !q.isSpectator())) { if (!v.hasEffect(MobEffects.REGENERATION)) v.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 90, 0, true, false, true)); l.sendParticles(ParticleTypes.GLOW, v.getX(), v.getY() + 1, v.getZ(), 2, 0.4, 0.6, 0.4, 0); }
+            }
             case "crabe_diamant" -> { BlockPos o = Mondes.proche(l, blockPosition(), 9, "oxygene"); if (o != null && distanceToSqr(Vec3.atCenterOf(o)) > 5 && random.nextInt(3) == 0) { but = Vec3.atBottomCenterOf(o.above()); etatTemps = 120; } }
             default -> {}
         }
@@ -363,9 +369,9 @@ public class Bete extends PathfinderMob {
     /** Autour de chaque explorateur, quelques bêtes du lieu, jamais sous son nez. */
     static void peupler(ServerPlayer p, Mondes.Monde m) {
         ServerLevel l = p.serverLevel(); if (p.isSpectator() || !l.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)) return;
-        List<Bete> la = l.getEntitiesOfClass(Bete.class, p.getBoundingBox().inflate(72, 90, 72)); if (la.size() >= 9) return;
+        List<Bete> la = l.getEntitiesOfClass(Bete.class, p.getBoundingBox().inflate(72, 90, 72)); if (la.size() >= (m.id.equals("alpha_centauri") ? 18 : 9)) return;
         List<Mondes.Espece> q = new ArrayList<>();
-        for (Mondes.Espece e : Mondes.ESPECES.values()) if (e.monde.equals(m.id) && !e.conduite.equals("hostile") && !e.conduite.equals("gardien") && !e.conduite.equals("meute") && !(e.id.equals("bal_masque") && !Mondes.cycle("minuit").actif(l.getGameTime())) && la.stream().filter(b -> b.espece() == e).count() < (e.taille > 2.2 || e.petit || e.id.equals("grand_cerf") ? 1 : 5)) q.add(e);
+        for (Mondes.Espece e : Mondes.ESPECES.values()) if (e.monde.equals(m.id) && !e.conduite.equals("hostile") && !e.conduite.equals("gardien") && !e.conduite.equals("meute") && !(e.id.equals("bal_masque") && !Mondes.cycle("minuit").actif(l.getGameTime())) && la.stream().filter(b -> b.espece() == e).count() < (e.taille > 2.2 || e.petit || e.id.equals("grand_cerf") ? 1 : e.id.equals("semeuse") ? 7 : 5)) q.add(e);
         if (q.isEmpty()) return;
         Mondes.Espece e = q.get(l.random.nextInt(q.size())); double a = l.random.nextDouble() * Math.PI * 2, r = 26 + l.random.nextInt(24); int x = Mth.floor(p.getX() + Math.cos(a) * r), z = Mth.floor(p.getZ() + Math.sin(a) * r);
         if (!l.hasChunk(x >> 4, z >> 4)) return;
@@ -374,7 +380,7 @@ public class Bete extends PathfinderMob {
         if (y < 8 || e.nage() != eau && !e.vole() && !e.id.equals("crabe_diamant")) return;
         if (!e.nage() && !e.vole() && !e.conduite.equals("sable") && !l.getBlockState(new BlockPos(x, y, z)).getCollisionShape(l, new BlockPos(x, y, z)).isEmpty()) return;
         if (e.conduite.equals("sable") && !Mondes.x(b).equals("fluide")) return;
-        int n = e.conduite.equals("troupeau") ? 3 + l.random.nextInt(2) : e.taille > 1.3 || e.petit ? 1 : 1 + l.random.nextInt(2);
+        int n = e.conduite.equals("troupeau") || e.id.equals("veilleur") || e.id.equals("semeuse") ? 3 + l.random.nextInt(2) : e.taille > 1.3 || e.petit ? 1 : 1 + l.random.nextInt(2);
         for (int i = 0; i < n; i++) {
             double dy = e.nage() ? -2 : e.petit ? e.vole() ? 2 : 0.1 : e.conduite.equals("sable") ? -2 : e.vole() ? e.conduite.equals("volant") ? 9 + l.random.nextInt(8) : 3 : 0.1;
             naitre(l, e.id, new Vec3(x + 0.5 + l.random.nextGaussian() * i * 2, y + dy, z + 0.5 + l.random.nextGaussian() * i * 2));

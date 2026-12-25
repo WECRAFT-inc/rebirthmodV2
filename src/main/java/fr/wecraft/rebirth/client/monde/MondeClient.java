@@ -74,10 +74,13 @@ public final class MondeClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true, MondeClient::brume);
         NeoForge.EVENT_BUS.addListener(MondeClient::faces);
         NeoForge.EVENT_BUS.addListener(MondeClient::ciel);
+        NeoForge.EVENT_BUS.addListener(Geante::brume);
         NeoForge.EVENT_BUS.addListener((ViewportEvent.ComputeFogColor e) -> { Minecraft mc = Minecraft.getInstance(); Mondes.Monde m = mc.level == null ? null : Mondes.de(mc.level); if (m != null && m.loi.equals("gaz")) { float k = noye(mc, m); if (k > 0) { e.setRed(Mth.lerp(k, e.getRed(), 0.30f)); e.setGreen(Mth.lerp(k, e.getGreen(), 0.30f)); e.setBlue(Mth.lerp(k, e.getBlue(), 0.12f)); } } });
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> clear());
     }
-    private static void clear() { jauge = MondePayloads.Jauge.VIDE; arrivee = null; aimant = prise = null; FACES.clear(); mirage = null; sonarAt = -1; CHUTES.clear(); lieu = ""; EpauleLayer.vider(); }
+    /** Mondes analysés par l'équipage : leurs fiches se lisent en entier. */
+    public static final java.util.Set<String> ANALYSES = new java.util.HashSet<>();
+    private static void clear() { ANALYSES.clear(); jauge = MondePayloads.Jauge.VIDE; arrivee = null; aimant = prise = null; FACES.clear(); mirage = null; sonarAt = -1; CHUTES.clear(); lieu = ""; EpauleLayer.vider(); Compagnie.vider(); }
 
     /* ==================================================== messages */
     public static void onJauge(MondePayloads.Jauge j) { if (jauge.titre().isEmpty()) vue = j.v(); jauge = j; jaugeAt = System.currentTimeMillis(); }
@@ -330,11 +333,13 @@ public final class MondeClient {
     }
 
     /* ==================================================== interface */
-    private static boolean cache() { Minecraft mc = Minecraft.getInstance(); return mc.options.hideGui || mc.player == null || mc.level == null || Mondes.de(mc.level) == null || fr.wecraft.rebirth.client.chip.ChipPhotos.shooting(); }
+    private static boolean cache() { Minecraft mc = Minecraft.getInstance(); return mc.options.hideGui || mc.player == null || mc.level == null || fr.wecraft.rebirth.client.chip.ChipPhotos.shooting(); }
 
     /** Ce que l'œil subit : éclat, retour en arrière, bords rougis quand la loi s'abat. */
     private static void voile(GuiGraphics g) {
-        Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return; Mondes.Monde m = Mondes.de(mc.level); if (m == null) return; int W = g.guiWidth(), H = g.guiHeight(); long t = mc.level.getGameTime();
+        Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return; Mondes.Monde m = Mondes.de(mc.level); int W = g.guiWidth(), H = g.guiHeight(); long t = mc.level.getGameTime();
+        if (System.currentTimeMillis() - jaugeAt < 6000 && jauge.alerte() == 2 && jauge.couleur() == 0xFFFF5B5B) { float p = 0.55f + 0.45f * (float) Math.sin(System.currentTimeMillis() * 0.007); int n = H / 7; for (int i = 0; i < n; i += 2) { int c = (int) (70 * p * (1 - i / (float) n)) << 24 | 0xFF3A2A; g.fill(0, i, W, i + 2, c); g.fill(0, H - i - 2, W, H - i, c); } }
+        if (m == null) return;
         if (m.loi.equals("miroirs") && Mondes.cycle("miroirs").actif(t)) { float k = Mondes.cycle("miroirs").part(t), a = Math.min(1, Math.min(k * 9, (1 - k) * 5)) * (Mondes.couvert(mc.level, mc.player) ? 0.16f : 0.62f * Math.max(0.25f, 1 - Math.max(0, mc.player.getXRot()) / 70f)); g.fill(0, 0, W, H, (int) (a * 255) << 24 | 0xFFFBF0); }
         long f = System.currentTimeMillis() - flashAt; if (flashAt > 0 && f < 700) { float a = 1 - f / 700f; g.fill(0, 0, W, H, (int) (a * 150) << 24 | (flashK == 1 ? 0xFFB4DC : 0xD8C8FF)); for (int i = 0; i < 7; i++) { int y = (int) ((i * 97 + f * 0.9) % H); g.fill(0, y, W, y + 1, (int) (a * 200) << 24 | 0xFFFFFF); } }
         if (m.loi.equals("resine") && prise != null) g.fill(0, 0, W, H, 0x66D88A20);
@@ -343,12 +348,11 @@ public final class MondeClient {
             float k = (vue - 0.55f) / 0.45f, q = k * (0.55f + 0.45f * (float) Math.sin(System.currentTimeMillis() * 0.0013)); int h = (int) (H * 0.52f * Math.max(k > 0.98f ? 0.8f : 0, q));
             for (int i = 0; i < h; i += 2) { int c = (int) (235 * Math.min(1, (h - i) / (H * 0.16f))) << 24; g.fill(0, i, W, i + 2, c); g.fill(0, H - i - 2, W, H - i, c); }
         }
-        if (jauge.alerte() == 2 && jauge.couleur() == 0xFFFF5B5B) { float p = 0.55f + 0.45f * (float) Math.sin(System.currentTimeMillis() * 0.007); int n = H / 7; for (int i = 0; i < n; i += 2) { int c = (int) (70 * p * (1 - i / (float) n)) << 24 | 0xFF3A2A; g.fill(0, i, W, i + 2, c); g.fill(0, H - i - 2, W, H - i, c); } }
     }
 
     private static void hud(GuiGraphics g) {
         if (cache()) return; int W = g.guiWidth(), H = g.guiHeight();
-        carton(g, W, H); lieu(g, W, H);
+        if (Mondes.de(Minecraft.getInstance().level) != null) { carton(g, W, H); lieu(g, W, H); }   // à bord, seule la jauge peut servir (charge en Rethium)
         if (jauge.titre().isEmpty() || System.currentTimeMillis() - jaugeAt > 6000) return;
         vue += (jauge.v() - vue) * 0.18f;
         int w = 176, x = Math.max(6, Math.min((W - w) / 2, W - 176 - w)), y = 5, h = 27, c = jauge.couleur(); boolean vif = jauge.alerte() > 0; float p = vif ? 0.6f + 0.4f * (float) Math.sin(System.currentTimeMillis() * (jauge.alerte() == 2 ? 0.012 : 0.007)) : 1;

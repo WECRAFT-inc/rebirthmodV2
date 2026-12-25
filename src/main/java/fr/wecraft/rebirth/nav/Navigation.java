@@ -100,6 +100,10 @@ public final class Navigation {
         return state == null ? null : state.jumpTo;
     }
 
+    /** Destination annoncée : un saut dévié n'avoue rien à l'avance. */
+    @Nullable
+    public static String jumpShown() { return state == null || state.jumpTo == null ? null : state.jumpAnnounced != null && Depart.origine(state.jumpFrom) ? state.jumpAnnounced : state.jumpTo; }
+
     public static int jumpSeconds() {
         return state == null ? 0 : state.jumpSeconds;
     }
@@ -242,7 +246,8 @@ public final class Navigation {
     // =================================================================== sauts
 
     public static double distanceTo(NavCatalog.StarSystem to) {
-        return NavCatalog.distanceLy(currentSystem(), to);
+        NavCatalog.StarSystem from = currentSystem();
+        return Depart.prevu(from, to) && to.real > 0 ? to.real : NavCatalog.distanceLy(from, to);   // le saut du plan : la vraie distance
     }
 
     public static double fuelFor(NavCatalog.StarSystem to) {
@@ -269,6 +274,14 @@ public final class Navigation {
     public static void probe(MinecraftServer s, List<String> ids, int ticks) { if (state == null) return; state.probing = String.join(",", ids); state.probeAt = s.overworld().getGameTime() + ticks; state.setDirty(); }
     /** Ticks avant le retour de la sonde ; 0 : aucune en route. */
     public static long probeLeft(MinecraftServer s) { return state == null || state.probing.isEmpty() ? 0 : Math.max(1, state.probeAt - s.overworld().getGameTime()); }
+    /** Un analyseur de terrain a rendu son verdict sur ce monde : tout le vaisseau en profite. */
+    public static void analyser(String planete, String par) { if (state != null && !state.analyses.containsKey(planete)) { state.analyses.put(planete, par); state.setDirty(); MeridianNav.changed(); dire(null); } }
+    public static boolean analyse(String planete) { return state != null && state.analyses.containsKey(planete); }
+    public static java.util.Map<String, String> analyses() { return state == null ? java.util.Map.of() : java.util.Collections.unmodifiableMap(state.analyses); }
+    /** Oublie une analyse, ou toutes (organisateurs). */
+    public static void oublier(String planete) { if (state == null) return; if (planete.isEmpty()) state.analyses.clear(); else state.analyses.remove(planete); state.setDirty(); MeridianNav.changed(); dire(null); }
+    /** Envoie aux clients la liste des mondes analysés ; null : à tous. */
+    private static void dire(@Nullable ServerPlayer p) { var m = new fr.wecraft.rebirth.monde.MondePayloads.Analyses(String.join(",", analyses().keySet())); if (p != null) PacketDistributor.sendToPlayer(p, m); else PacketDistributor.sendToAllPlayers(m); }
     private static void tickProbe(MinecraftServer s) {
         if (state == null || state.probing.isEmpty() || s.overworld().getGameTime() < state.probeAt) return;
         List<String> ids = List.of(state.probing.split(",")); state.probing = ""; state.probed.addAll(ids); state.setDirty(); MeridianNav.changed();
@@ -281,7 +294,11 @@ public final class Navigation {
     public static String unreachable(NavCatalog.StarSystem to) {
         if (to == currentSystem()) return "Vous êtes déjà dans ce système.";
         double d = distanceTo(to); NavCatalog.StarSystem from = currentSystem();
-        if (from != null && !catalog().linked(from.id, to.id)) {
+        if (from != null && Depart.origine(from.id)) {
+            if (!Depart.prevu(from, to)) return "Le plan de vol tient en un saut : " + catalog().system(catalog().prevu.get(1)).name + ". Partout ailleurs, le Rethium ferme le passage.";
+            if (Depart.monte()) return null;   // départ précipité : on part avec ce qu'on a
+        } else if (Depart.origine(to.id)) return "La charge en Rethium y est hors échelle : plus aucun passage ne mène au système solaire.";
+        else if (from != null && !catalog().linked(from.id, to.id)) {
             List<String> via = new ArrayList<>(); for (String q : catalog().neighbours(from.id)) if (catalog().neighbours(q).contains(to.id) && catalog().system(q) != null) via.add(catalog().system(q).name);
             return "Le Rethium ferme le passage." + (via.isEmpty() ? " Aucun couloir ne mène à ce système depuis ici." : " Passez par " + String.join(" ou ", via) + ".");
         }
@@ -302,7 +319,7 @@ public final class Navigation {
         if (to == null) return "Système inconnu : " + systemId;
         String why = unreachable(to);
         if (why != null) return why;
-        String drive = fr.wecraft.rebirth.giant.JumpDrive.notReady(server);
+        String drive = Depart.monte() ? null : fr.wecraft.rebirth.giant.JumpDrive.notReady(server);
         if (drive != null) return drive;
         if (JumpCall.hold(server, to, by)) return null;   // des personnes sont dehors : départ dans cinq minutes au plus
         return depart(systemId, by);
@@ -314,7 +331,7 @@ public final class Navigation {
         NavCatalog.StarSystem to = catalog().system(systemId);
         if (state == null || to == null) return "Système inconnu : " + systemId;
         if (jumping() || Hyperspace.isActive()) return "Un saut est déjà en cours.";
-        String why = unreachable(to), drive = fr.wecraft.rebirth.giant.JumpDrive.notReady(server);
+        String why = unreachable(to), drive = Depart.monte() ? null : fr.wecraft.rebirth.giant.JumpDrive.notReady(server);
         if (why != null) return why;
         if (drive != null) return drive;
         fr.wecraft.rebirth.giant.JumpDrive.discharge();
@@ -438,6 +455,7 @@ public final class Navigation {
     private static void begin(NavCatalog.StarSystem to, int seconds, Direction dir, String by) {
         NavCatalog.StarSystem from = currentSystem();
         state.jumpAnnounced = to.id;
+        if (Depart.prevu(from, to)) { NavCatalog.StarSystem perdu = Depart.deviation(); if (perdu != null) { RebirthMod.LOGGER.info("Départ précipité : le saut vers {} ressortira dans {}", to.id, perdu.id); to = perdu; state.anomalyNext = false; } }
         if (state.anomalyNext && from != null && to != from) {
             NavCatalog.StarSystem detour = anomalyTarget(from, to);
             if (detour != null) {
@@ -466,7 +484,7 @@ public final class Navigation {
         server.getPlayerList().broadcastSystemMessage(Component.translatable("nav.rebirth.jump_started", shown != null ? shown.name : to.name, seconds)
                 .withStyle(ChatFormatting.AQUA), false);
         RebirthMod.LOGGER.info("Saut vers {} ({} s), demandé par {}", to.id, seconds, by);
-        MeridianNav.event(by, "lance un saut vers " + to.name + " (" + seconds + " s).");
+        MeridianNav.event(by, "lance un saut vers " + (shown != null ? shown.name : to.name) + " (" + seconds + " s).");
         MeridianNav.changed();
     }
 
@@ -482,7 +500,8 @@ public final class Navigation {
         if (to != null) ShipMotion.arriveIn(to, from);
         else ShipMotion.reset();
         syncAll();
-        if (to != null) {
+        if (to != null && detoured && from != null && Depart.origine(from.id)) Depart.egare(server, to);
+        else if (to != null) {
             server.getPlayerList().broadcastSystemMessage((detoured
                     ? Component.literal("⚠ Anomalie hyperspatiale : sortie de saut imprévue dans le système " + to.name + ".").withStyle(ChatFormatting.GOLD)
                     : Component.translatable("nav.rebirth.arrived", to.name).withStyle(ChatFormatting.AQUA)), false);
@@ -667,7 +686,7 @@ public final class Navigation {
 
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
-        if (e.getEntity() instanceof ServerPlayer bp) { fr.wecraft.rebirth.bridge.Bridge.sendTo(bp); sendClock(bp); }
+        if (e.getEntity() instanceof ServerPlayer bp) { fr.wecraft.rebirth.bridge.Bridge.sendTo(bp); sendClock(bp); dire(bp); }
         if (e.getEntity() instanceof ServerPlayer p) sync(p);
     }
 
@@ -678,7 +697,7 @@ public final class Navigation {
 
     @SubscribeEvent
     public void onTick(ServerTickEvent.Post e) {
-        if (e.getServer().getTickCount() % 20 == 7) tickProbe(e.getServer());
+        if (e.getServer().getTickCount() % 20 == 7) { tickProbe(e.getServer()); Depart.tick(e.getServer()); }
         if (state == null) return;
         MinecraftServer srv = e.getServer();
         long now = srv.getTickCount();

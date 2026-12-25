@@ -1,5 +1,5 @@
 {
- "version": 6,
+ "version": 7,
  "jump": {
   "maxLy": 32,
   "fuelPerLy": 0.12,
@@ -15,19 +15,16 @@
  },
  "start": "sol",
  "goal": "alpha_centauri",
+ "prevu": [
+  "sol",
+  "alpha_centauri"
+ ],
+ "egares": [
+  "gliese_581",
+  "luyten",
+  "ross_128"
+ ],
  "routes": [
-  [
-   "sol",
-   "gliese_581"
-  ],
-  [
-   "sol",
-   "luyten"
-  ],
-  [
-   "sol",
-   "ross_128"
-  ],
   [
    "gliese_581",
    "wolf_1061"
@@ -169,6 +166,10 @@
    "luyten"
   ],
   [
+   "gliese_581",
+   "luyten"
+  ],
+  [
    "wolf_1061",
    "teegarden"
   ],
@@ -195,9 +196,9 @@
    "name": "Système solaire",
    "star": "G2V",
    "color": "#fff1b0",
-   "description": "Le berceau ; envahi par le Rethium depuis l'ordre R-1.",
-   "x": -41.9,
-   "y": -11.3,
+   "description": "Le berceau. Le Rethium y est partout depuis l'ordre R-1 ; reste un passage, droit vers Alpha du Centaure.",
+   "x": 5.6,
+   "y": -3.4,
    "real": 0.0,
    "planets": [
     {
@@ -257,13 +258,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "0 kPa · ",
+       "v": "aucune",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "0 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -273,32 +281,38 @@
       {
        "k": "Dangers",
        "v": "Au soleil la combinaison cuit ; la nuit, elle gèle. Le changement prend trois minutes.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Fer, étain, un peu de glace au fond des cratères",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Air, tout ce qui vit",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Suivre l'ombre sans jamais s'arrêter.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Le jour, d'ombre en ombre. La nuit, restez près d'une pierre encore chaude, au soleil d'hier.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Roche vitrifiée",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -388,13 +402,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "9134 kPa · CO2, N2, SO2",
+       "v": "CO2, N2, SO2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "9134 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -404,32 +425,38 @@
       {
        "k": "Dangers",
        "v": "Plus vous descendez, plus la combinaison s'écrase ; l'acide fait le reste.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Pyrite, or, soufre",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Eau, sol ferme",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Des îles d'écume tièdes, au-dessus d'un enfer.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Vivez sur les îles. Les plongées au sol se comptent en dizaines de secondes.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Neige de plomb",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -582,13 +609,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "0,6 kPa · CO2, N2",
+       "v": "CO2, N2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "0,6 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -598,32 +632,38 @@
       {
        "k": "Dangers",
        "v": "La jauge de silence monte quand personne n'est à moins de vingt blocs. Pleine, elle appelle des voix, puis le noir.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Fer, glace de la calotte",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Air, vivres, bois",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Le silence, et ce qu'il a déjà fait aux premiers.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Restez à deux. La pierre sourde coupe le bourdonnement : adossez-vous-y.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Pierre sourde",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -921,8 +961,8 @@
    "star": "M3V",
    "color": "#ff9a6a",
    "description": "Naine rouge de la Balance.",
-   "x": -17.1,
-   "y": -13.2,
+   "x": 38.1,
+   "y": -2.6,
    "real": 20.5,
    "planets": [
     {
@@ -1103,13 +1143,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "100 kPa · CO2, N2",
+       "v": "CO2, N2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "100 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -1119,32 +1166,38 @@
       {
        "k": "Dangers",
        "v": "Pendant l'éclat, qui voit le ciel sans baisser les yeux est aveuglé, puis brûlé.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Quartz, sel",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Eau, métaux, vivres",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Baisser les yeux toute sa vie.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Comptez les secondes avant l'éclat ; mettez-vous sous un toit, ou accroupi, le regard au sol.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Miroir de sel",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -1194,8 +1247,8 @@
    "star": "M3.5V",
    "color": "#ff9a6a",
    "description": "Étoile M3.5V à 12,3 al.",
-   "x": -18.2,
-   "y": -22.9,
+   "x": 48.9,
+   "y": -5.3,
    "real": 12.35,
    "planets": [
     {
@@ -1317,13 +1370,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "95 kPa · N2, CO2",
+       "v": "N2, CO2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "95 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -1333,32 +1393,38 @@
       {
        "k": "Dangers",
        "v": "La dose monte près de l'uranite et ne redescend que lentement.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Uranium, plomb, eau (à filtrer), un peu d'exotite",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Vivres sains",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Compter chaque heure passée dehors.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Quatre blocs de distance suffisent. Le plomb natif, tenu en main ou posé entre vous et la source, protège.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Uranite bleue",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -1408,8 +1474,8 @@
    "star": "M4V",
    "color": "#ff9a6a",
    "description": "Naine rouge calme, peu d'éruptions.",
-   "x": -26.3,
-   "y": -31.6,
+   "x": 60.2,
+   "y": -7.6,
    "real": 11.0,
    "planets": [
     {
@@ -1472,13 +1538,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "73 kPa · N2, CO2",
+       "v": "N2, CO2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "73 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -1488,32 +1561,38 @@
       {
        "k": "Dangers",
        "v": "Dans le noir, l'ombre s'épaissit autour de vous et finit par mordre.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Bois, matières lumineuses, charbon",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Métaux",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Ne plus jamais voir le jour, ni laisser une lampe s'éteindre.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Marchez sur la mousse-lueur : elle s'allume sous vos pas. Gardez une lampe.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Campanule froide",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -1627,8 +1706,8 @@
    "star": "M3V",
    "color": "#ff9a6a",
    "description": "Étoile M3V à 14 al.",
-   "x": 2.4,
-   "y": -16.1,
+   "x": 36.8,
+   "y": 6.3,
    "real": 14.0,
    "planets": [
     {
@@ -1751,13 +1830,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "103 kPa · N2, CO2, O2",
+       "v": "N2, CO2, O2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "103 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -1767,32 +1853,38 @@
       {
        "k": "Dangers",
        "v": "Une rafale emporte un homme debout par-dessus la corniche.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Or",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Eau, bois",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Tout attacher, à commencer par soi.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Quand les orgues chantent, vous avez quatre secondes : accroupi sur une pierre d'ancrage, ou derrière un mur.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Orgue de pierre",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -1881,13 +1973,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "23 kPa · CO2, N2",
+       "v": "CO2, N2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "23 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -1897,32 +1996,38 @@
       {
        "k": "Dangers",
        "v": "Il en tombe encore : une pluie de blocs, annoncée par une traînée dans le ciel.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Métal météorique, fer, or, glace",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Vivres, air",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Vivre sous un toit de trois blocs, l'oreille au ciel.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Sous un arc, ou sous trois blocs de pierre, on ne risque rien. Après l'averse, les cratères neufs sont pleins de métal.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Métal météorique",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -1972,8 +2077,8 @@
    "star": "M7V",
    "color": "#ff9a6a",
    "description": "Naine rouge ultra-froide.",
-   "x": 3.8,
-   "y": -25.7,
+   "x": 42.0,
+   "y": 13.4,
    "real": 12.5,
    "planets": [
     {
@@ -2037,13 +2142,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "90 kPa · N2, CO2, O2",
+       "v": "N2, CO2, O2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "90 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -2053,32 +2165,38 @@
       {
        "k": "Dangers",
        "v": "Les vesses-de-loup éclatent au contact et vous lancent dans un nuage de spores.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Vivres (champignons), fibres",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Métaux, pierre",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Partager la planète avec un être qui sait toujours où vous êtes.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Accroupissez-vous sur un nœud rose : le réseau vous dépose au nœud suivant, dans la direction de votre regard.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Nœud mycélien",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -2167,13 +2285,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "32 kPa · N2, CO2",
+       "v": "N2, CO2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "32 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -2183,32 +2308,38 @@
       {
        "k": "Dangers",
        "v": "Quand le rideau balaie la plaine, il boit les batteries : lampe, combinaison, tout s'éteint.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Exotite à foison, glace",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Vivres, métaux, énergie",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Aucune machine ne survit à l'orage.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Mettez-vous sous un toit de pierre pendant l'orage. Entre deux orages, le cœur d'un voile recharge ce que l'orage a pris.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Cristal boréal",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -2317,8 +2448,8 @@
    "star": "M1.5V",
    "color": "#ff9a6a",
    "description": "Étoile d'un système triple.",
-   "x": 4.9,
-   "y": -34.9,
+   "x": 47.7,
+   "y": 20.7,
    "real": 23.6,
    "planets": [
     {
@@ -2441,13 +2572,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "85 kPa · N2, CO2, O2",
+       "v": "N2, CO2, O2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "85 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -2457,32 +2595,38 @@
       {
        "k": "Dangers",
        "v": "À marée basse on saute par-dessus les arches ; à marée haute, une chute de trois blocs casse une jambe.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Quartz, eau, pierre légère",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Vivres, métaux",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Un corps qui pèse deux fois trop, puis plus rien, trois fois par heure.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Regardez la jauge avant de sauter. La pierre de lest garde un poids normal à qui s'y tient.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Pierre de lest",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -2532,8 +2676,8 @@
    "star": "M4.5V",
    "color": "#ff9a6a",
    "description": "Étoile M4.5V à 47,8 al.",
-   "x": 23.1,
-   "y": -11.1,
+   "x": 18.6,
+   "y": 13.7,
    "real": 47.8,
    "planets": [
     {
@@ -2596,13 +2740,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "300 kPa · H2O, N2",
+       "v": "H2O, N2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "300 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -2612,32 +2763,38 @@
       {
        "k": "Dangers",
        "v": "On se perd avant de se fatiguer, et ce qui vit ici vous entend.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Eau en quantité, bois, cuivre",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Lumière, exotite",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Quatre-vingt-dix degrés dans la brume, et ce qui écoute.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Accroupissez-vous d'un coup : votre sonar dessine ce qui vit alentour. Les pierres d'écho portent quatre fois plus loin.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Pierre d'écho",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -2751,8 +2908,8 @@
    "star": "G8V",
    "color": "#fff1b0",
    "description": "Proche cousine du Soleil, disque de débris dense.",
-   "x": 27.1,
-   "y": -20.3,
+   "x": 18.5,
+   "y": 22.5,
    "real": 11.9,
    "planets": [
     {
@@ -2943,13 +3100,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "80 kPa · N2, CO2",
+       "v": "N2, CO2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "80 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -2959,32 +3123,38 @@
       {
        "k": "Dangers",
        "v": "À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Cuivre à foison, un peu d'exotite",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Eau, vivres",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Porter l'orage sur soi.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Touchez un paratonnerre pour vous vider : l'éclair recharge la batterie de la combinaison.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
-       "v": "Paratonnerre naturel",
-       "show": true
+       "v": "Cuivre dressé",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -3079,13 +3249,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "88 kPa · N2, CO2, CH4",
+       "v": "N2, CO2, CH4",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "88 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -3095,32 +3272,38 @@
       {
        "k": "Dangers",
        "v": "Creuser le blesse. Il se referme, puis il envoie ses anticorps.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Os (engrais), graisse, vivres",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Bois, métaux",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Habiter quelqu'un, et le savoir.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Prenez peu, loin des autres. Une glande donnée au sol le calme.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Glande",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -3175,8 +3358,8 @@
    "star": "K0V (triple)",
    "color": "#fff1b0",
    "description": "Système triple : trois soleils dans le ciel.",
-   "x": 31.2,
-   "y": -30.5,
+   "x": 20.6,
+   "y": 33.9,
    "real": 149.0,
    "planets": [
     {
@@ -3245,13 +3428,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "1220 kPa · H2, He, CH4",
+       "v": "H2, He, CH4",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "1220 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -3261,32 +3451,38 @@
       {
        "k": "Dangers",
        "v": "La pluie de verre traverse les combinaisons de qui reste à découvert.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Quartz, améthyste, hydrogène",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Sol, eau, métaux",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Pas de sol, mille degrés sous les nuages, et la pluie coupe.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Un plafond d'un bloc suffit. Après l'averse, ramassez les éclats plantés.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Éclats plantés",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -3405,8 +3601,8 @@
    "star": "M2.5V",
    "color": "#ff9a6a",
    "description": "Étoile M2.5V à 124 al.",
-   "x": 37.8,
-   "y": -2.0,
+   "x": -6.8,
+   "y": 14.9,
    "real": 124.0,
    "planets": [
     {
@@ -3530,13 +3726,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "850 kPa · H2, CH4, CO2, H2O",
+       "v": "H2, CH4, CO2, H2O",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "850 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non (hydrogène) — mais pression élevée vivable en scaphandre lourd",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -3546,32 +3749,38 @@
       {
        "k": "Dangers",
        "v": "Un coup de feu, une torche, un joueur en flammes, et l'air s'embrase autour de vous.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Hydrogène, méthane, glace",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Oxygène, métaux",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Plus jamais de feu.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Rangez les torches et les armes. Les poches d'hydrogène se cassent à la main, doucement.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Poche d'hydrogène",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -3621,8 +3830,8 @@
    "star": "M4.5V",
    "color": "#ff9a6a",
    "description": "Naine rouge calme de la Baleine.",
-   "x": 44.8,
-   "y": -10.4,
+   "x": -8.7,
+   "y": 24.8,
    "real": 48.8,
    "planets": [
     {
@@ -3686,13 +3895,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "114 kPa · CO2, SO2, N2",
+       "v": "CO2, SO2, N2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "114 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -3702,32 +3918,38 @@
       {
        "k": "Dangers",
        "v": "Un gaz plus lourd que l'air remplit les creux, monte, redescend. Dedans, on s'endort en trois respirations.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Soufre à foison, fer, un peu d'exotite",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Eau, air",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Un air qui endort, un feu qui ne fume pas.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Restez au-dessus de la nappe. Quand la jauge monte, montez aussi : elle redescend toujours.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Aiguilles de soufre",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -3822,13 +4044,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "139 kPa · N2, CO2, O2",
+       "v": "N2, CO2, O2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "139 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -3838,32 +4067,38 @@
       {
        "k": "Dangers",
        "v": "Plus on plonge, plus l'eau serre ; seule la combinaison EVA tient au fond.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Eau, oxygène, vivres, nacre",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Sol ferme, métaux",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Vivre sous l'eau, d'évent en évent.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Un évent d'oxygène remplit vos réserves : reliez-les comme des pierres de gué.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Corail-tour",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -3977,8 +4212,8 @@
    "star": "K2V",
    "color": "#ffc070",
    "description": "Étoile K2V à 990 al.",
-   "x": 55.2,
-   "y": -10.1,
+   "x": -7.8,
+   "y": 33.8,
    "real": 990.0,
    "planets": [
     {
@@ -4219,13 +4454,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "109 kPa · N2, CO2, O2",
+       "v": "N2, CO2, O2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "109 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -4235,32 +4477,38 @@
       {
        "k": "Dangers",
        "v": "Un tapis porte trois secondes, puis coule avec vous.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Eau, vivres, fibres",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Pierre, métaux",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Reconstruire sa maison à chaque marée : le sol dérive et coule.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Ne vous arrêtez que sur les nénuphars durs et les îles de tourbe.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Nénuphar dur",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -4328,7 +4576,7 @@
       "note": 1,
       "vie": false,
       "prix": "Refaire toujours les dix dernières secondes.",
-      "abonde": "Or, laiton",
+      "abonde": "Or, chalcopyrite",
       "manque": "Vivres, eau"
      },
      "info": [
@@ -4349,13 +4597,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "80 kPa · N2, CO2",
+       "v": "N2, CO2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "80 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -4365,32 +4620,38 @@
       {
        "k": "Dangers",
        "v": "Toutes les deux minutes, la boucle vous ramène dix secondes en arrière, où que vous soyez.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
-       "v": "Or, laiton",
-       "show": true
+       "v": "Or, chalcopyrite",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Vivres, eau",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Refaire toujours les dix dernières secondes.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Une ancre chronale vous garde dans le présent. Un cristal chronal, touché, vous rend aussi la santé d'il y a quinze secondes.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Cristal chronal",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -4440,8 +4701,8 @@
    "star": "M5.5V",
    "color": "#ff9a6a",
    "description": "Étoile M5.5V à 12 al.",
-   "x": 34.2,
-   "y": 6.9,
+   "x": -27.2,
+   "y": 10.3,
    "real": 12.0,
    "planets": [
     {
@@ -4564,13 +4825,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "91 kPa · N2, O2, CO2",
+       "v": "N2, O2, CO2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "91 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -4580,32 +4848,38 @@
       {
        "k": "Dangers",
        "v": "Elle coule encore, lentement. Qui s'attarde sous les arbres est pris, recouvert, gardé.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Charbon, ambre, résine, bois pétrifié",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Métaux, vivres",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Ne jamais s'arrêter sous un arbre.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Ne vous arrêtez pas sous ce qui goutte. Un équipier pris dans l'ambre se libère à la pioche, et vite.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Larmes d'ambre",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -4695,13 +4969,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "84 kPa · N2, CO2, O2",
+       "v": "N2, CO2, O2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "84 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -4711,32 +4992,38 @@
       {
        "k": "Dangers",
        "v": "Au coup, tout ce qui est posé saute. Sur l'os, on tombe ; sur la croûte vibrante, on vole.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Quartz, os",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Eau, métaux",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Un coup de tambour toutes les dix secondes, jour et nuit.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Sautez de croûte en croûte, en mesure : c'est le seul chemin vers les plateaux.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Croûte vibrante",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -4786,8 +5073,8 @@
    "star": "M8V",
    "color": "#ff9a6a",
    "description": "Sept planètes rocheuses serrées autour d'une naine ultra-froide.",
-   "x": 37.5,
-   "y": 15.2,
+   "x": -30.7,
+   "y": 19.8,
    "real": 40.7,
    "planets": [
     {
@@ -4850,13 +5137,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "2,1 kPa · CO2, SO2",
+       "v": "CO2, SO2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "2,1 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -4866,32 +5160,38 @@
       {
        "k": "Dangers",
        "v": "La croûte cède une seconde après votre passage.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Cuivre, soufre, un peu d'exotite",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Eau, tout ce qui vit",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Le sol est une croûte sur la lave.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Accroupi, vous ne pesez rien : elle tient. Debout, ne vous arrêtez jamais.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Soufre en fleur",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -5104,13 +5404,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "70 kPa · N2, CO2, O2",
+       "v": "N2, CO2, O2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "70 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non (O₂ trop faible) — scaphandre ou masque enrichi",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -5120,32 +5427,38 @@
       {
        "k": "Dangers",
        "v": "Entre deux minuits, les tempêtes de cendre ramènent la vue à quelques pas.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Charbon, suie, verre",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Vivres, eau",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Une terre morte, où tout serait à refaire.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "À minuit, cueillez les roses de verre : au dernier coup, elles se brisent toutes.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Rose de verre",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -5235,13 +5548,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "75 kPa · N2, CO2, O2",
+       "v": "N2, CO2, O2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "75 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -5251,32 +5571,38 @@
       {
        "k": "Dangers",
        "v": "La voûte écoute. Trop de bruit, et ses aiguilles tombent.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Glace, sel, mer sous la glace",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Métaux, vivres",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Vivre à voix basse, sous un toit qui écoute.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Marchez, ne courez pas ; creusez loin des lustres. Si la glace chante, collez-vous à un pilier.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Chandelles de glace",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -5365,13 +5691,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "52 kPa · N2, CO2",
+       "v": "N2, CO2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "52 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -5381,32 +5714,38 @@
       {
        "k": "Dangers",
        "v": "Un geyser vous projette à vingt blocs ; sans combinaison, l'eau gèle sur vous.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Glace : l'eau de cent vaisseaux",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Métaux, vivres",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Moins soixante dehors, tous les jours.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Montez sur un évent quand il siffle : c'est l'ascenseur vers les plateaux.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Glace ancienne",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -5515,8 +5854,8 @@
    "star": "M1V",
    "color": "#ff9a6a",
    "description": "Étoile M1V à 579 al.",
-   "x": 49.0,
-   "y": 19.4,
+   "x": -36.5,
+   "y": 26.9,
    "real": 579.0,
    "planets": [
     {
@@ -5698,13 +6037,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "78 kPa · N2, CO2, O2",
+       "v": "N2, CO2, O2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "78 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -5714,32 +6060,38 @@
       {
        "k": "Dangers",
        "v": "Leurs os chantent, très bas. Celui qui se tait assez longtemps finit par s'endormir debout.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Os et craie : l'engrais de toute une colonie",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Métaux, bois",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Parler sans cesse, ou dormir pour de bon.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Parlez. À la radio, à voix haute, à n'importe qui. Le silence endort, une voix réveille tout le monde à vingt blocs.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Cristal de moelle",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -5863,17 +6215,17 @@
       }
      },
      "fiche": {
-      "titre": "Les stèles",
+      "titre": "Les pierres qui retiennent",
       "note": 2,
       "vie": false,
-      "prix": "Vivre dans la maison de quelqu'un qui peut revenir.",
-      "abonde": "Cuivre, charbon, pierre taillée",
+      "prix": "Vivre parmi des pierres qui se souviennent de tout.",
+      "abonde": "Cuivre, charbon, pyrite",
       "manque": "Vivres, exotite"
      },
      "info": [
       {
-       "k": "Les stèles",
-       "v": "Quelqu'un a construit ici, il y a très longtemps, et a laissé des questions.",
+       "k": "Les pierres qui retiennent",
+       "v": "La pyrite y pousse en cubes parfaits. Au milieu des plus vieux, un cristal garde l'ordre des éclairs qu'il a reçus, et le rejoue.",
        "show": true
       },
       {
@@ -5888,13 +6240,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "91 kPa · N2, CO2, O2",
+       "v": "N2, CO2, O2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "91 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -5903,33 +6262,39 @@
       },
       {
        "k": "Dangers",
-       "v": "Une réponse fausse referme la stèle et réveille ses gardiens.",
-       "show": true
+       "v": "Se tromper d'ordre le referme, et réveille deux gardiens.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
-       "v": "Cuivre, charbon, pierre taillée",
-       "show": true
+       "v": "Cuivre, charbon, pyrite",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Vivres, exotite",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
-       "v": "Vivre dans la maison de quelqu'un qui peut revenir.",
-       "show": true
+       "v": "Vivre parmi des pierres qui se souviennent de tout.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
-       "v": "Regardez la stèle s'allumer, puis touchez ses faces dans le même ordre. Quatre manches ouvrent la cache.",
-       "show": true
+       "v": "Regardez le cristal s'allumer, puis touchez ses faces dans le même ordre. Après quatre manches, il se fend et livre ce qu'il contient.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
-       "v": "Monolithe",
-       "show": true
+       "v": "Cube de pyrite",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -5979,8 +6344,8 @@
    "star": "K0IV-V",
    "color": "#ffc070",
    "description": "Système à cinq planètes, étoile double.",
-   "x": 17.7,
-   "y": 14.5,
+   "x": -38.7,
+   "y": 1.0,
    "real": 41.0,
    "planets": [
     {
@@ -6043,13 +6408,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "60 kPa · CO, N2",
+       "v": "CO, N2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "60 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -6059,32 +6431,38 @@
       {
        "k": "Dangers",
        "v": "La foudre tombe toutes les trente secondes, sur le point le plus haut.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Charbon à foison, diamant, un peu d'exotite",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Eau, fer",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "La foudre toutes les trente secondes.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Plantez une pointe de graphite et éloignez-vous : là où l'éclair frappe, le charbon devient diamant.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Fulgurite de diamant",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -6290,13 +6668,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "0 kPa · CO2",
+       "v": "traces de CO2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "0 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -6306,32 +6691,38 @@
       {
        "k": "Dangers",
        "v": "Hors des bulles, il n'y a rien à respirer. Dedans, l'air est bon, mais il n'y en a que pour quelques-uns.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Quartz, air des bulles, terreau",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Métaux, exotite",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "De l'air pour quelques-uns seulement : il faudrait choisir qui.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Allez de bulle en bulle. Traverser une coque ne la casse pas : elle se referme derrière vous.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Coque irisée",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -6440,8 +6831,8 @@
    "star": "M5V",
    "color": "#ff9a6a",
    "description": "Coordonnées approchées.",
-   "x": 15.9,
-   "y": 25.0,
+   "x": -50.0,
+   "y": 5.6,
    "real": 301.0,
    "planets": [
     {
@@ -6504,13 +6895,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "940 kPa · CO2, N2",
+       "v": "CO2, N2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "940 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -6520,32 +6918,38 @@
       {
        "k": "Dangers",
        "v": "Quatre cents degrés : même la meilleure combinaison s'use à vue d'œil. On y va pour des minutes, pas pour des heures.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Quartz, verre, cuivre",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Eau, temps",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Quatre cents degrés. On y passe des minutes.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Comptez votre intégrité, pas votre oxygène. L'ombre des vagues de verre divise l'usure par trois.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Larmes de verre",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -6635,13 +7039,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "92 kPa · N2, CO2, O2",
+       "v": "N2, CO2, O2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "92 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -6651,32 +7062,38 @@
       {
        "k": "Dangers",
        "v": "Casser la cire donne l'alarme : l'essaim arrive en dix secondes.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Vivres (miel), cire",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Métaux, pierre",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Vivre chez elles, selon leurs règles.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Frottez-vous à une fleur-phéromone : pendant une minute, vous êtes de la famille.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Miel noir",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -6790,8 +7207,8 @@
    "star": "G5V",
    "color": "#fff1b0",
    "description": "Étoile G5V à 635 al.",
-   "x": 22.4,
-   "y": 31.6,
+   "x": -59.2,
+   "y": 7.9,
    "real": 635.0,
    "planets": [
     {
@@ -6855,13 +7272,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "96 kPa · N2, CO2, O2",
+       "v": "N2, CO2, O2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "96 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -6871,32 +7295,38 @@
       {
        "k": "Dangers",
        "v": "Qui s'arrête s'enfonce.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Or, grès, bois des îles",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Eau",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Bâtir sur les îles, ne jamais s'arrêter entre deux.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Courez d'une roche-île à l'autre. Pris au piège, sautez sans cesse, ou lancez un câble.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Roche-île",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -7010,8 +7440,8 @@
    "star": "F9V",
    "color": "#f4f6ff",
    "description": "Étoile F9V à 1400 al.",
-   "x": -7.8,
-   "y": 17.4,
+   "x": -37.5,
+   "y": -9.7,
    "real": 1400.0,
    "planets": [
     {
@@ -7074,13 +7504,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "68 kPa · H2, CO",
+       "v": "H2, CO",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "68 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -7090,32 +7527,38 @@
       {
        "k": "Dangers",
        "v": "Pendant l'arrachement, il n'y a plus de poids et tout monte vers le ciel.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Exotite à foison, or",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Sol, eau, avenir",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "La planète n'existera bientôt plus.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Accrochez-vous à un crampon naturel, ou à un câble SAFELINE, avant la fin du compte à rebours.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Crampon naturel",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -7229,8 +7672,8 @@
    "star": "K1V",
    "color": "#ffc070",
    "description": "Étoile K1V à 1206 al.",
-   "x": -6.0,
-   "y": 32.2,
+   "x": -44.3,
+   "y": -20.2,
    "real": 1206.0,
    "planets": [
     {
@@ -7294,13 +7737,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "98 kPa · N2, O2, CO2",
+       "v": "N2, O2, CO2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "98 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -7310,32 +7760,38 @@
       {
        "k": "Dangers",
        "v": "Un coup de feu ou une course trop près d'eux, et tout le troupeau charge.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Bois, vivres, fibres, charbon",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Métaux, exotite",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Un masque, et ne jamais courir devant les troupeaux.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Approchez au pas. À l'arrêt, ils vous oublient, et se laissent photographier.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Tige géante",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -7449,8 +7905,8 @@
    "star": "G2V",
    "color": "#fff1b0",
    "description": "« Cousine de la Terre ».",
-   "x": -28.4,
-   "y": 13.3,
+   "x": -15.6,
+   "y": -17.0,
    "real": 1800.0,
    "planets": [
     {
@@ -7514,13 +7970,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "97 kPa · N2, CO2, O2",
+       "v": "N2, CO2, O2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "97 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -7530,32 +7993,38 @@
       {
        "k": "Dangers",
        "v": "Le fer que vous portez vous traîne vers la magnétite, et la carte ne marche plus.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Fer à foison, exotite",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Eau, vivres",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Vivre sans fer, sur un monde de fer.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Laissez armures et outils en fer à la navette. Le cuivre, l'or et les combinaisons ne craignent rien.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Magnétite",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -7669,8 +8138,8 @@
    "star": "M2V",
    "color": "#ff9a6a",
    "description": "Naine rouge calme de la Dorade.",
-   "x": -33.2,
-   "y": 26.1,
+   "x": -17.0,
+   "y": -30.8,
    "real": 101.4,
    "planets": [
     {
@@ -7852,13 +8321,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "98,3 kPa · N2, O2, CO2",
+       "v": "N2, O2, CO2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "98,3 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Oui",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -7868,32 +8344,38 @@
       {
        "k": "Dangers",
        "v": "La meute vous flaire, vous encercle, et rien de ce que vous portez ne l'arrête.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Terre fertile, bois, vivres, craie",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Métaux, exotite",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Dormir en hauteur, toutes les nuits, pour toujours : la meute ne renonce pas.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Dormez en hauteur, sur les tours de craie. Une fleur de guet allumée les tient à distance ; ne courez jamais.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Fleur de guet",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -7983,13 +8465,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "102 kPa · N2, CO2, O2",
+       "v": "N2, CO2, O2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "102 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Non",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -7999,32 +8488,38 @@
       {
        "k": "Dangers",
        "v": "Une gueule refermée serre plus fort chaque fois que vous vous débattez.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Bois, fibres, vivres",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Métaux, sommeil",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Tout ce qui pousse a faim.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Immobile et accroupi, elle vous relâche. Un équipier peut aussi la frapper.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Gueule végétale",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -8074,8 +8569,8 @@
    "star": "G2V+K1V+M5.5V",
    "color": "#fff1b0",
    "description": "Trois étoiles : A, B et la naine rouge Proxima.",
-   "x": -46.4,
-   "y": 3.9,
+   "x": -10.5,
+   "y": 0.4,
    "real": 4.37,
    "planets": [
     {
@@ -8144,13 +8639,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "99,4 kPa · N2, O2, CO2",
+       "v": "N2, O2, CO2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "99,4 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Oui (hypothèse de jeu : canon AUBE)",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -8160,32 +8662,38 @@
       {
        "k": "Dangers",
        "v": "Trop à l'est, la chaleur ; trop à l'ouest, le gel. Les éruptions de l'étoile brûlent quiconque voit le ciel.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Cuivre, bois de cuivre, eau du terminateur",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Exotite",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Vivre en marchant : la bande où l'on respire se déplace, et l'étoile a des colères.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Suivez la flèche du terminateur. Pendant une éruption, mettez un toit au-dessus de vous.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Fleur du matin",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",
@@ -8319,7 +8827,7 @@
      "info": [
       {
        "k": "Terre promise",
-       "v": "De l'air, de l'eau, du soleil, et rien qui vous en veuille. Après tout le reste, on ose à peine marcher dessus.",
+       "v": "De l'air, de l'eau, des montagnes qui flottent, et rien qui vous en veuille. La nuit venue, tout ce qui pousse s'allume.",
        "show": true
       },
       {
@@ -8334,13 +8842,20 @@
       },
       {
        "k": "Atmosphère",
-       "v": "99 kPa · N2, O2, CO2",
+       "v": "N2, O2, CO2",
        "show": true
+      },
+      {
+       "k": "Pression",
+       "v": "99 kPa",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Respirable",
        "v": "Oui",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Zone habitable",
@@ -8350,32 +8865,38 @@
       {
        "k": "Dangers",
        "v": "Aucun. C'est le seul monde du voyage dont on peut dire cela.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Abonde",
        "v": "Tout, en quantité raisonnable",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Manque",
        "v": "Rien",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "S'y installer",
        "v": "Aucun. On peut retirer son casque.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Conseil",
        "v": "Retirez votre casque. Vous êtes arrivés.",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "À rapporter",
        "v": "Prisme d'Alpha",
-       "show": true
+       "show": true,
+       "sol": true
       },
       {
        "k": "Type",

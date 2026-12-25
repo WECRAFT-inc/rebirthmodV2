@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/ancre_chronale"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/ancre_chronale"}, {"model": "rebirth:block/monde/ancre_chronale", "y": 90}, {"model": "rebirth:block/monde/ancre_chronale", "y": 180}, {"model": "rebirth:block/monde/ancre_chronale", "y": 270}]}}

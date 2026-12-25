@@ -90,3 +90,68 @@ def couronne_atlas():
         for i in range(8):                                                               # câbles qui pendent, chacun sa couleur
             a = math.radians(i * 45 + 14); x, z = math.sin(a) * 12.4, math.cos(a) * 12.4; m.cable([(x, 44, z), (x * 1.24, 34, z * 1.24), (x * 1.12, 22 - i % 3 * 4, z * 1.12), (x * .9, 14 - i % 3 * 3, z * .9)], .75, ("cyan", "red", "amber", "steel")[i % 4]); m.cbox((x * .9 - 1, 11 - i % 3 * 3, z * .9 - 1), (x * .9 + 1, 14.4 - i % 3 * 3, z * .9 + 1), "char", .3); m.box((x * .9 - .6, 10.6 - i % 3 * 3, z * .9 - .6), (x * .9 + .6, 11.1 - i % 3 * 3, z * .9 + .6), "led_cyan", glow=True)
     return m
+
+# ================================================================ analyseur de terrain (3 × 4 × 3) : foreuse carotteuse, prise d'air, carottier, écran
+@reg
+def analyseur_terrain():
+    """Station de relevé posée sur quatre pattes : la tarière descend entre deux rails, l'air passe par la tourelle de gauche, les carottes se rangent à droite."""
+    m = Model("analyseur_terrain"); Z = -24
+    with m.at(0, 0, Z):
+        # quatre pattes : vérin, genou, semelle à crampons
+        def patte(i):
+            m.cbox((-3.2, 8.6, 11), (3.2, 14.4, 16.6), "char_p", .9, .6); m.cyl(0, 11.6, 15.4, 2.1, 7.6, "steel", "x", 10, cap="flange")
+            with m.at(0, 11.4, 15.6, rx=41): m.cbox((-2, -1.8, -.8), (2, 2, 7), "white_p", .7, .5, .5); m.cyl(0, 0, 9, 1.15, 6, "steel", "z", 8); m.box((-1.2, 2, .6), (1.2, 2.5, 5.6), "amber")
+            m.cyl(0, 3.6, 24.6, 1.5, 5, "iron", "x", 8)
+            with m.at(0, 0, 25): m.lathe([(5.2, 0), (5.4, .9), (4.4, 2), (1.9, 2.8)], ["dark", "iron", "steel"], 8, (None, "char")); m.radial(4, lambda k_: m.box((-.6, -.1, 4.6), (.6, 1.5, 5.8), "steel"), .5)
+            m.hose([(2.4, 13.6, 13), (4.2, 12.4, 17.6), (3, 7.4, 22), (1.4, 3.8, 24)], .75, "rubber"); m.box((-1.6, 12.2, 16.6), (1.6, 13, 16.85), "led_amber", glow=True, faces=("south",))
+        m.radial(4, patte, .5)
+        # plateau en couronne : le trou de forage reste ouvert au milieu
+        m.tube(0, 11.4, 0, 14.4, 8.2, 5.6, "char_p", "y", 16, inner="iron"); m.tube(0, 14.6, 0, 13.4, 8.8, 1, "steel", "y", 16); m.tube(0, 8.2, 0, 13.2, 8.6, 1, "copper", "y", 16); m.torus(0, 11.4, 0, 14.6, .45, "led_amber", n=24, m=4, glow=1)
+        m.lathe([(6.8, 0), (6.8, 1.2), (5.4, 2.4)], ["dark", "iron"], 12, (None, None)); m.tube(0, 1.6, 0, 6.4, 4.4, 1.6, "iron", "y", 12); m.radial(3, lambda i: m.sweep([(0, 1.6, 6), (0, 8.6, 9)], .6, "steel", 6))
+        # mât : deux rails, traverses, tête
+        for q in (-1, 1):
+            m.cbox((q * 8.6 - 1.7, 12, -3.4), (q * 8.6 + 1.7, 52, 1.2), "white_p", .7, axis="z"); m.box((q * 8.6 - .7, 15, 1.2), (q * 8.6 + .7, 50, 1.9), "steel"); m.box((q * 8.6 - .35, 16, 1.9), (q * 8.6 + .35, 49, 2.1), "ribs_d", faces=("south",))
+            for y in (19, 31, 43): m.cbox((q * 8.6 - 2.2, y - 1, -4), (q * 8.6 + 2.2, y + 1, 1.7), "iron", .4)
+            with m.at(q * 8.6, 13, -3.6, rx=17): m.cbox((-1, 0, -1), (1, 25, 1), "char", .4, axis="z")
+            m.hose([(q * 10.4, 14, -2), (q * 12.6, 24, -5), (q * 11.4, 40, -4.6), (q * 7, 50, -3.4)], .9, "hose_s" if q > 0 else "rubber")
+        m.cbox((-11.4, 50, -5.4), (11.4, 55.4, 3.4), "char_p", 1.2, .8); m.cbox((-7.6, 51, 3), (7.6, 54.2, 4.4), "amber", .5); m.box((-5.6, 52, 4.4), (5.6, 53.2, 4.6), "led_white", glow=True, faces=("south",)); m.lathe([(4.4, 46.4), (5, 48), (5, 50)], ["copper", "steel"], 12, ("flange", None))
+        # chariot : moteur, mandrin, tarière
+        with m.group("tariere", (0, 30, 0), "y", 13, bob=3.6):
+            m.cyl(0, 31, 0, 1.5, 30, "steel", "y", 8); m.lathe([(0.1, 1.6), (2.6, 5), (3.2, 7.4), (2, 8.6)], ["iron", "copper", "steel"], 8); m.radial(3, lambda i: m.box((-.45, 2.8, 1.4), (.45, 6.6, 3.5), "amber"))
+            n = 46
+            for i in range(n):
+                a, y = i * 26, 8 + i * .46
+                with m.at(0, y, 0, ry=a): m.box((-1.05, -.22, 1.2), (1.05, .24, 4.1), "steel" if i % 9 else "copper"); m.box((-1.1, -.3, 4), (1.1, .3, 4.4), "iron")
+        with m.group("chariot", (0, 34, 0), "y", 0, bob=3.6):
+            m.cbox((-7, 31, -4), (7, 41, 4.4), "white_p", 1.4, 1); m.lathe([(4.6, 29), (5, 31)], ["steel"], 12, ("flange", None)); m.cbox((-5, 33, 4), (5, 39, 5.4), "char_p", .7); m.box((-3.6, 37, 5.4), (3.6, 38, 5.6), "led_cyan", glow=True, faces=("south",)); m.box((-3.6, 34.2, 5.4), (.4, 35.6, 5.6), "amber", faces=("south",)); m.lathe([(4.6, 41), (4.6, 45), (3.4, 46.6)], ["ribs", "steel"], 12, (None, "char"))
+            for q in (-1, 1): m.cbox((q * 8.6 - 2.6, 33, -1), (q * 8.6 + 2.6, 39, 3), "iron", .5); m.cyl(q * 8.6, 36, 3.2, 1.3, .8, "copper", "z", 8)
+        # tourelle de gauche : l'air entre par les persiennes, une turbine l'aspire
+        with m.at(-17.4, 0, -5):
+            m.sweep([(3.6, 11, 4), (0, 13, 0)], 1.6, "char", 6); m.lathe([(4.6, 11), (5.6, 12.6), (5.6, 15)], ["dark", "iron"], 12, (None, "char")); m.lathe([(4.9, 15), (4.9, 27)], "white_p", 12)
+            for y in (28.4, 30.6, 32.8, 35): m.lathe([(6.2, y - .9), (4.6, y + .7)], "char", 12, ("char", None))
+            m.lathe([(4.8, 36.4), (6, 37.4), (6, 39), (3, 41.6)], ["steel", "white", "white_p"], 12, (None, "amber")); m.lathe([(5.1, 20), (5.1, 21.4)], "led_cyan", 12, glow=1)
+            with m.group("turbine", (-17.4, 31, Z - 5), "y", -16): m.radial(6, lambda i: m.box((-.25, 28, .6), (.25, 36, 3.9), "steel")); m.cyl(0, 32, 0, .9, 8, "copper", "y", 6)
+            m.hose([(2, 16, 4.6), (4.6, 13, 8), (9, 13.6, 9)], .9, "hose_s")
+            for k_, c in enumerate(("cyan", "amber", "green")): m.cyl(-3.4 + k_ * 3.4, 17.6, 5.8, 1.1, 5, "glass_c", "y", 8, alpha=.4); m.cyl(-3.4 + k_ * 3.4, 16.4 + k_ * .3, 5.8, .8, 2.2 + k_ * .7, "led_" + c, "y", 6, glow=1); m.cyl(-3.4 + k_ * 3.4, 20.4, 5.8, 1.3, .8, "steel", "y", 8)
+        # râtelier de droite : les carottes, couche par couche
+        with m.at(17.2, 0, -4):
+            m.cbox((-5.4, 11, -5), (5.4, 14, 5.4), "char_p", .9, .7); m.cbox((-5.4, 35, -4.4), (5.4, 37.4, 4.8), "white_p", .8, .6); m.box((-4.4, 14, -4.6), (4.4, 35, -3.8), "dark")
+            strates = (("tan_d", "olive", "sand", "orange"), ("dark", "violet", "char", "cyan"), ("orange", "red", "sand", "tan_d"))
+            for k_ in range(3):
+                x = -3.3 + 3.3 * k_; y = 14.6
+                for j, c in enumerate(strates[k_] + strates[(k_ + 1) % 3][:2]): e = 2.1 + (k_ * 7 + j * 5) % 4 * .7; m.cyl(x, y + e / 2, .4, 1.05, e - .12, c, "y", 8); y += e
+                m.cyl(x, 24.8, .4, 1.45, 20.4, "glass_c", "y", 8, alpha=.28)
+                for y in (14.4, 34.6): m.cyl(x, y, .4, 1.6, .8, "copper", "y", 8)
+            m.box((-3.8, 12, 5.4), (3.8, 12.9, 5.6), "led_green", glow=True, faces=("south",)); m.sweep([(-4, 12, 0), (-8, 11.6, 1)], 1.4, "char", 6)
+        # girouette, coupelles, antenne : sur la tête du mât
+        m.cyl(8, 58, -1, .5, 6, "steel", "y", 6)
+        m.cyl(-8.4, 58.4, -2, .45, 7, "steel", "y", 6); m.ball(-8.4, 62.4, -2, .8, "led_red", 6, 4, glow=1); m.box((-10.6, 59, -2.3), (-6.2, 59.5, -1.7), "steel"); m.box((-10, 60.6, -2.3), (-6.8, 61, -1.7), "steel")
+    with m.at(8, 0, Z - 1):
+        with m.group("coupelles", (8, 60.6, Z - 1), "y", 7): m.radial(3, lambda i: (m.box((-.22, 60.4, 0), (.22, 60.8, 3), "steel"), m.ball(0, 60.6, 3.6, 1.1, "amber", 6, 4))); m.cyl(0, 61, 0, .7, 1, "copper", "y", 6)
+    # façade : pupitre bas et couché, pour voir la tarière par-dessus ; l'écran est écrit par le jeu
+    m.cbox((-9.4, 9, -9.4), (9.4, 13.4, -4.4), "iron", .8, .6); m.box((-6, 10.6, -4.4), (6, 11.5, -4.2), "led_amber", glow=True, faces=("south",))
+    with m.at(0, 13.6, -3.4, rx=-44):
+        m.cbox((-11.6, -1.4, -1.8), (11.6, 12.6, .7), "white_p", 1.2, axis="z"); m.cbox((-10.4, 0, .4), (10.4, 11.4, 1.3), "char", .7, axis="z"); m.box((-9.6, .8, 1.3), (9.6, 10.6, 1.36), "black", faces=("south",)); m.box((-11.6, 12.6, -1), (11.6, 13.5, .7), "amber")
+        for q in (-1, 1): m.cbox((q * 12 - .8, 1.6, -.8), (q * 12 + .8, 9.6, 1.9), "steel", .4)
+    with m.at(0, 12, -3.4, rx=16): m.cbox((-7.4, -.8, -.6), (7.4, .5, 3.2), "char_p", .7, .4); m.box((-6.6, .5, -.2), (6.6, .6, 2.7), "dark", faces=("up",), front={"up": "keyboard"})
+    return m

@@ -137,6 +137,18 @@ public final class HoloSkin {
     private static int grey(float k) { int v = Math.round(255 * Math.max(0, Math.min(1, k))); return 0xFF000000 | v << 16 | v << 8 | v; }
 
     /** Remplace le dépliage du skin par la position sur le corps : hauteur pour le défilement, tour du corps pour la largeur. */
+    /**
+     * Un maillage quelconque en hologramme : corps bleu translucide, lueur, puis les mêmes rais que le corps de l'ordinateur de bord.
+     * pose place le groupe demandé dans le repère courant.
+     */
+    public static void mesh(PoseStack ps, MultiBufferSource buf, fr.wecraft.rebirth.client.giant.GiantMesh u, java.util.function.BiConsumer<PoseStack, Integer> pose) {
+        Matrix4f inv = new Matrix4f(ps.last().pose()).invert(); float t = (System.currentTimeMillis() % 3_600_000L) / 1000f, flick = 0.9f + 0.1f * (float) Math.sin(t * 21) * (float) Math.sin(t * 5.3f);
+        VertexConsumer[] c = {buf.getBuffer(RenderType.entityTranslucentCull(texture(u.texture()))), null, null};
+        for (int k = 0; k < 3; k++) {
+            if (k == 1) c[1] = buf.getBuffer(RenderType.eyes(texture(u.texture()))); else if (k == 2) c[2] = new Rays(buf.getBuffer(RenderType.eyes(rays())), inv, 0.05f, 0.036f, -t * 0.16f);
+            for (int g = 0; g < u.groups(); g++) { ps.pushPose(); pose.accept(ps, g); u.raw(ps.last(), c[k], g, k == 0 ? 0xFFFFFF : grey((k == 1 ? 0.42f : 0.85f) * flick)); ps.popPose(); }
+        }
+    }
     private static final class Rays implements VertexConsumer {
         private final VertexConsumer to;
         private final Matrix4f inv;

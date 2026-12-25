@@ -36,6 +36,10 @@ public final class NavState extends SavedData {
     final java.util.Set<String> visited = new java.util.LinkedHashSet<>(), probed = new java.util.LinkedHashSet<>();
     /** Sonde en route : systèmes qu'elle relève (séparés par des virgules) et heure de jeu de son retour. */
     String probing = "";
+    /** Montée de la charge en Rethium du système de départ : heure de jeu du début (0 : calme), durée ; système où ressortira le saut dévié (vide : au hasard). */
+    long chargeAt; int chargeTicks; String egare = "";
+    /** Mondes dont le sol et l'air ont été analysés sur place : planète → qui et quand. */
+    final Map<String, String> analyses = new LinkedHashMap<>();
     long probeAt;
     String jumpDirection = "north";
     long jumpElapsedMs;
@@ -112,6 +116,8 @@ public final class NavState extends SavedData {
         tag.putString("visited", String.join(",", visited));
         tag.putString("probed", String.join(",", probed));
         tag.putString("probing", probing); tag.putLong("probeAt", probeAt);
+        tag.putLong("chargeAt", chargeAt); tag.putInt("chargeTicks", chargeTicks); tag.putString("egare", egare);
+        CompoundTag an = new CompoundTag(); analyses.forEach(an::putString); tag.put("analyses", an);
         tag.putDouble("manualFuel", manualFuel);
         CompoundTag t = new CompoundTag();
         tanks.forEach(t::putDouble);
@@ -169,6 +175,8 @@ public final class NavState extends SavedData {
         for (String q : tag.getString("visited").split(",")) if (!q.isEmpty()) s.visited.add(q);
         for (String q : tag.getString("probed").split(",")) if (!q.isEmpty()) s.probed.add(q);
         s.probing = tag.getString("probing"); s.probeAt = tag.getLong("probeAt");
+        s.chargeAt = tag.getLong("chargeAt"); s.chargeTicks = tag.getInt("chargeTicks"); s.egare = tag.getString("egare");
+        CompoundTag an = tag.getCompound("analyses"); for (String k : an.getAllKeys()) s.analyses.put(k, an.getString(k));
         if (tag.contains("motion")) {
             CompoundTag m = tag.getCompound("motion");
             s.poseSet = m.getBoolean("set");

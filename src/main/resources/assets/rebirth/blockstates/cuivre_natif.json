@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/cuivre_natif"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/cuivre_natif"}, {"model": "rebirth:block/monde/cuivre_natif", "y": 90}, {"model": "rebirth:block/monde/cuivre_natif", "y": 180}, {"model": "rebirth:block/monde/cuivre_natif", "y": 270}, {"model": "rebirth:block/monde/cuivre_natif_b"}, {"model": "rebirth:block/monde/cuivre_natif_b", "y": 90}, {"model": "rebirth:block/monde/cuivre_natif_b", "y": 180}, {"model": "rebirth:block/monde/cuivre_natif_b", "y": 270}]}}

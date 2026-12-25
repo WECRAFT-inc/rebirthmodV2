@@ -48,6 +48,13 @@ void main() {
         playerPos += d; viewPos += mat3(gbufferModelView) * d;
         gl_Position = gl_ProjectionMatrix * vec4(viewPos, 1.0);
     }
+    // Feuillages : la couronne entière respire, d'un seul mouvement lent, sans ouvrir de joint entre deux blocs
+    if (blockId > 10031.5 && blockId < 10033.5) {
+        float t = frameTimeCounter; vec3 q = worldPos * 0.23;
+        vec3 d = vec3(sin(t * 0.9 + q.x * 2.1 + q.z + q.y * 0.7), 0.45 * sin(t * 1.3 + q.x + q.z * 1.7), cos(t * 0.8 + q.z * 2.3 + q.y * 0.9)) * 0.035;
+        playerPos += d; viewPos += mat3(gbufferModelView) * d;
+        gl_Position = gl_ProjectionMatrix * vec4(viewPos, 1.0);
+    }
   #endif
 #endif
     // Décalage le long de la normale : évite l'acné d'ombre
@@ -157,14 +164,16 @@ void main() {
     vec3 n = normalize(normal);
     float emissive = 0.0, surcouche = 0.0, feuille = 0.0;
 #if defined TERRAIN || defined WATER
-    if (blockId > 10010.5 && blockId < 10012.5 || abs(blockId - 10031.0) < 0.5) {
+    if (blockId > 10010.5 && blockId < 10012.5 || abs(blockId - 10031.0) < 0.5 || abs(blockId - 10033.0) < 0.5) {
         // Lumières des mondes : la couche à 15/15 brille franchement, le reste du bloc par ses seuls pixels clairs
         float l = luma(c.rgb), m = max(c.r, max(c.g, c.b));
         surcouche = step(0.985, lm.x) * step(0.985, lm.y);
         emissive = mix(smoothstep(0.55, 0.95, m) * (blockId < 10011.5 ? 0.35 : 0.22), 0.25 + 0.75 * m * m, surcouche);
+        // La nuit, ce qui vit et luit prend le dessus
+        if (blockId > 10030.5) emissive *= 1.0 + 0.9 * smoothstep(0.48, 0.54, sunAngle) * (1.0 - smoothstep(0.96, 1.0, sunAngle));
         if (abs(blockId - 10012.0) < 0.5) emissive += 0.35 * pow(1.0 - abs(dot(n, normalize(viewPos))), 3.0) * m;
     }
-    if (blockId > 10029.5 && blockId < 10031.5) feuille = 0.75;
+    if (blockId > 10029.5 && blockId < 10033.5) feuille = blockId < 10031.5 ? 0.75 : 0.6;
 #endif
 #if defined TERRAIN
     if (abs(blockId - 10010.0) < 0.5) {

@@ -55,6 +55,11 @@ public class BeteRenderer extends EntityRenderer<Bete> {
         }
     }
 
+    /** La même, projetée par l'ordinateur de bord. */
+    public static void holo(GiantMesh m, PoseStack ps, MultiBufferSource buf, float t, float phase, float allure, float bat, float tete, float haut, float colere, float lent) {
+        fr.wecraft.rebirth.client.uniform.HoloSkin.mesh(ps, buf, m, (q, g) -> place(m, q, g, t, phase, allure, bat, tete, haut, colere, lent));
+    }
+
     /** Pose d'un membre : celle de son parent (la mâchoire suit la tête, le mollet suit la cuisse), puis son propre mouvement. */
     private static void place(GiantMesh m, PoseStack ps, int g, float t, float phase, float allure, float bat, float tete, float haut, float colere, float lent) {
         if (g == 0) return;

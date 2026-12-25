@@ -25,6 +25,7 @@ public final class UpdateClient {
     public static void init(IEventBus modBus) {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             for (var t : fr.wecraft.rebirth.registry.ModBlockEntities.giants()) register(e, t.get());
+            e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.ANALYSEUR_TERRAIN.get(), fr.wecraft.rebirth.client.monde.AnalyseurRenderer::new);
             e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.BOBINE_TESLA.get(), fr.wecraft.rebirth.client.salle.ArcRenderer::new);
         });
         fr.wecraft.rebirth.client.atlas.ClientAtlas.init(modBus);

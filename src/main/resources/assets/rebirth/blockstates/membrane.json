@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/membrane"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/membrane"}, {"model": "rebirth:block/monde/membrane", "y": 90}, {"model": "rebirth:block/monde/membrane", "y": 180}, {"model": "rebirth:block/monde/membrane", "y": 270}, {"model": "rebirth:block/monde/membrane_b"}, {"model": "rebirth:block/monde/membrane_b", "y": 90}, {"model": "rebirth:block/monde/membrane_b", "y": 180}, {"model": "rebirth:block/monde/membrane_b", "y": 270}]}}

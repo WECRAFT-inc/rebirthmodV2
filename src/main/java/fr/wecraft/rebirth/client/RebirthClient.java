@@ -180,6 +180,10 @@ public class RebirthClient {
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.ui.ChatPanel::onOpen);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.ui.InventoryLayout::onInitPost);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.ui.InventoryLayout::onRenderPre);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.monde.Compagnie::onOuvrir);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.monde.Compagnie::onClic);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.monde.Compagnie::onMolette);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.monde.Compagnie::onRendu);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.ui.BaliseScreen::onOpen);
         NeoForge.EVENT_BUS.addListener(ContainerStyle::onTooltip);
         NeoForge.EVENT_BUS.addListener(RebirthHud::onLayerPost);

@@ -128,7 +128,7 @@ ingenieur: [
 - Climatisation centrale : tient la consigne de température des pièces ventilées.
 - Générateur de gravité central : toute la coque, 50 kW + 250 kW par g. Il n’agit qu’à l’intérieur.
 - Réservoir d’eau : 256 000 mB. La réserve d’eau compte tous les réservoirs.
-- Moteur de saut : se charge sur le réseau ; matière noire produite à partir d’exotite (Io-2b, HD 188753 Ab, Néo-Titan).`],
+- Moteur de saut : se charge sur le réseau ; matière noire produite à partir d’exotite (WASP-12 b et Teegarden c en regorgent).`],
 ["Le circuit de l’air", `L’air n’est pas fabriqué à partir de rien : chaque atome passe par une machine, et chaque transformation coûte de l’énergie.
 [[schema:chaine-gaz]]
 - Tout passe par les réserves centrales (O₂, N₂, H₂, CO₂, CH₄, NH₃) et l’eau des citernes : aucun tuyau à poser.
@@ -219,18 +219,18 @@ medecin: [
 ],
 pilote: [
 ["Sauter d’un système à l’autre", `Le vaisseau saute par l’hyperespace. Les planètes du départ disparaissent, celles de l’arrivée apparaissent à la sortie.
-- Portée : 12 années-lumière par saut au plus.
-- Carburant : 0,5 g d’matière noire par année-lumière, prélevés dans toutes les cuves.
-- Durée : 5 min + 2 min par année-lumière, 1 h au plus. Un saut de 10 al dure environ 25 minutes.
-- Lancement : carte interstellaire de la console, les systèmes atteignables sont en surbrillance.
+- Un saut suit un couloir sans Rethium, 32 années-lumière au plus. Les systèmes au bout d’un couloir sont en surbrillance sur la carte interstellaire.
+- Carburant : 0,12 g de matière noire par année-lumière, prélevés dans toutes les cuves.
+- Durée : 5 min + 40 s par année-lumière, soit 11 à 26 minutes par étape.
 > Un saut en cours à la fin d’une session reprend à la session suivante.`],
-["La région", `- Rex Magna 1 est le carrefour : Kepler-442, Gliese 581, TRAPPIST-1 et Kronos sont à un saut.
-- Jovia-2 et HD 188753 : deux sauts.
-- Alpha Centauri (Proxima b) : six sauts au moins, par une chaîne de systèmes relais.
-- Le système solaire est à environ 3 000 al, hors de portée.`],
+["Le départ et la route", `Le plan de vol tenait en un saut, du Soleil à Alpha du Centaure.
+- Si la charge en Rethium du système solaire s’emballe, une jauge la montre à tout l’équipage. À cent, le passage se ferme : le vaisseau part, avec ou sans ordre, sans vérifications.
+- Un saut parti dans ces conditions n’arrive pas où il devait. Relevez votre position avant toute chose.
+- Loin du plan de vol, vingt-quatre systèmes restent atteignables, deux ou trois couloirs partant de chacun. La voie du milieu donne du carburant, les bords de l’eau, des vivres et des métaux.
+> Le prix à payer pour vivre sur un monde ne se lit pas de loin : posez-y un analyseur de terrain.`],
 ["Matière noire", `- Chaque Cuve de matière noire pressurisée contient 10 g ; la somme des cuves donne le carburant du vaisseau.
-- Une capsule ajoute 2 g. Il n’y a pas de production à bord : c’est une ressource rare.
-> Avant un saut, vérifiez qu’il restera assez d’matière noire pour revenir.`],
+- Une capsule ajoute 2 g. Le condenseur en produit à partir d’exotite, rapportée de certains mondes.
+> Avant un saut, vérifiez qu’il en restera assez pour le suivant.`],
 ["Étoiles", `Le vaisseau n’est jamais au centre d’un système : il arrive quelque part sur son orbite.
 - À 4 rayons de l’étoile : alerte de proximité.
 - À 2,5 rayons : alerte rouge.

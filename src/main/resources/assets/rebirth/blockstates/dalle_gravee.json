@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/dalle_gravee"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/dalle_gravee"}, {"model": "rebirth:block/monde/dalle_gravee", "y": 90}, {"model": "rebirth:block/monde/dalle_gravee", "y": 180}, {"model": "rebirth:block/monde/dalle_gravee", "y": 270}, {"model": "rebirth:block/monde/dalle_gravee_b"}, {"model": "rebirth:block/monde/dalle_gravee_b", "y": 90}, {"model": "rebirth:block/monde/dalle_gravee_b", "y": 180}, {"model": "rebirth:block/monde/dalle_gravee_b", "y": 270}]}}

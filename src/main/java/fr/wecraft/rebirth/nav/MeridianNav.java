@@ -54,10 +54,11 @@ public final class MeridianNav {
         o.addProperty("fuel", Math.round(Navigation.fuel() * 1000) / 1000.0);
         o.addProperty("fuelMode", Navigation.fuelMode());
         JsonArray vu = new JsonArray(), releve = new JsonArray(); Navigation.visited().forEach(vu::add); Navigation.probed().forEach(releve::add); o.add("visited", vu); o.add("probed", releve);
+        JsonObject an = new JsonObject(); Navigation.analyses().forEach(an::addProperty); o.add("analyses", an); o.add("depart", Depart.etat());
         o.addProperty("tanks", Navigation.tankCount());
         if (Navigation.jumping()) {
             JsonObject j = new JsonObject();
-            j.addProperty("to", Navigation.jumpTarget());
+            j.addProperty("to", Navigation.jumpShown());
             j.addProperty("seconds", Navigation.jumpSeconds());
             j.addProperty("elapsedMs", Navigation.server() == null ? 0 : Hyperspace.elapsedMillis(Navigation.server()));
             o.add("jump", j);
@@ -120,6 +121,8 @@ public final class MeridianNav {
                 if ("manual".equals(str(c, "mode"))) Navigation.setFuelManual(Math.max(0, c.get("value").getAsDouble()));
                 else Navigation.setFuelFromTanks();
             }
+            case "nav.depart" -> err = Depart.commande(str(c, "op") == null ? "" : str(c, "op"), c.has("minutes") && !c.get("minutes").isJsonNull() ? c.get("minutes").getAsDouble() : 0, str(c, "vers"), by);
+            case "nav.analyse" -> { String id = str(c, "planet"); if (c.has("on") && !c.get("on").getAsBoolean()) Navigation.oublier(id == null ? "" : id); else if (id != null) Navigation.analyser(id, by); }
             case "nav.catalog" -> {
                 NavCatalog cat = NavCatalog.parse(c.get("catalog").toString());
                 if (cat.systems == null || cat.systems.isEmpty()) err = "Catalogue vide.";

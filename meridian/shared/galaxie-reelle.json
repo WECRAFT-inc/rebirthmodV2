@@ -25,7 +25,7 @@
     0.0,
     0.0
    ],
-   "note": "Le berceau ; envahi par le Rethium depuis l'ordre R-1.",
+   "note": "Le berceau. Le Rethium y est partout depuis l'ordre R-1 ; reste un passage, droit vers Alpha du Centaure.",
    "planetes": [
     {
      "id": "mercure",
@@ -333,7 +333,7 @@
        "CO2": 0.05
       },
       "particularites": [
-       "De l'air, de l'eau, du soleil, et rien qui vous en veuille. Après tout le reste, on ose à peine marcher dessus."
+       "De l'air, de l'eau, des montagnes qui flottent, et rien qui vous en veuille. La nuit venue, tout ce qui pousse s'allume."
       ],
       "catastrophes": [
        "Aucun. C'est le seul monde du voyage dont on peut dire cela."
@@ -708,7 +708,7 @@
       ],
       "conseil": "Touchez un paratonnerre pour vous vider : l'éclair recharge la batterie de la combinaison.",
       "ressources": [
-       "Paratonnerre naturel"
+       "Cuivre dressé"
       ]
      },
      "installation": {
@@ -3502,22 +3502,22 @@
        "O2": 4
       },
       "particularites": [
-       "Quelqu'un a construit ici, il y a très longtemps, et a laissé des questions."
+       "La pyrite y pousse en cubes parfaits. Au milieu des plus vieux, un cristal garde l'ordre des éclairs qu'il a reçus, et le rejoue."
       ],
       "catastrophes": [
-       "Une réponse fausse referme la stèle et réveille ses gardiens."
+       "Se tromper d'ordre le referme, et réveille deux gardiens."
       ],
-      "conseil": "Regardez la stèle s'allumer, puis touchez ses faces dans le même ordre. Quatre manches ouvrent la cache.",
+      "conseil": "Regardez le cristal s'allumer, puis touchez ses faces dans le même ordre. Après quatre manches, il se fend et livre ce qu'il contient.",
       "ressources": [
-       "Monolithe"
+       "Cube de pyrite"
       ]
      },
      "installation": {
-      "titre": "Les stèles",
+      "titre": "Les pierres qui retiennent",
       "note": 2,
       "vie": false,
-      "prix": "Vivre dans la maison de quelqu'un qui peut revenir.",
-      "abonde": "Cuivre, charbon, pierre taillée",
+      "prix": "Vivre parmi des pierres qui se souviennent de tout.",
+      "abonde": "Cuivre, charbon, pyrite",
       "manque": "Vivres, exotite"
      }
     }
@@ -3749,7 +3749,7 @@
       "note": 1,
       "vie": false,
       "prix": "Refaire toujours les dix dernières secondes.",
-      "abonde": "Or, laiton",
+      "abonde": "Or, chalcopyrite",
       "manque": "Vivres, eau"
      }
     }

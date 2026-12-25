@@ -32,10 +32,9 @@ def strates(rs, R):
 def alveoles(rs, R): d, e, i, p = voro(rs, 16, .35); v = 5.2 - d * .9; return out(np.where(e < 1.1, 1.2, v) + (np.roll(e, 1, 0) < 1.1) * (e >= 1.1) * -.8 + (np.roll(e, -1, 0) < 1.1) * (e >= 1.1) * 1, R)
 def craquele(rs, R): d, e, i, p = voro(rs, 9, .9); t = rs.rand(9) * 1.2; return out(np.where(e < .85, 6.4, 2.2 + t[i] + vn(rs, 8, .5) + (np.roll(e, 1, 0) < .85) * .8), R)
 def plaques(rs, R):
-    v = np.full((N, N), 3.); 
-    for x, y, w, h in ((0, 0, 9, 7), (9, 0, 7, 7), (0, 7, 5, 9), (5, 7, 11, 9)):
-        k = rs.rand() * 1.4 - .5; v[y:y + h, x:x + w] = 3 + k; v[y, x:x + w] = 5 + k; v[y:y + h, x] = 4.4 + k; v[y + h - 1, x:x + w] = 1 + k * .3; v[y:y + h, x + w - 1] = 1.4 + k * .3
-    return out(v + (rs.rand(N, N) > .93) * 1 - (rs.rand(N, N) > .92) * 1, R)
+    """Dalles naturelles : de grandes écailles de roche aux bords cassés, une fissure sombre, un fil de lumière au-dessus ; jamais d'angle droit."""
+    d, e, i, p = voro(rs, 9, 1.5); e = e + vn(rs, 8, .55); t = rs.permutation(9) * .26 - 1; Y, X = np.mgrid[0:N, 0:N]; g = (((X - p[i][..., 0] + 8) % 16 - 8) * .5 + ((Y - p[i][..., 1] + 8) % 16 - 8)) * -.16
+    f = e < .62; v = 3.4 + t[i] + g + vn(rs, 4, .5) + (rs.rand(N, N) > .94) * .9 - (rs.rand(N, N) > .94) * .9; v = np.where(~f & np.roll(f, 1, 0), v + 1.3, v); v = np.where(~f & np.roll(f, -1, 0), v - .7, v); return out(np.where(f, .7, v), R)
 def facettes(rs, R):
     d, e, i, p = voro(rs, 9, 1.); t = rs.permutation(9) * .62 + .8; Y, X = np.mgrid[0:N, 0:N]; g = (((X - p[i][..., 0] + 8) % 16 - 8) + ((Y - p[i][..., 1] + 8) % 16 - 8)) * -.13
     v = t[i] * .7 + g * .7 + 1; up = (i != np.roll(i, 1, 0)); return out(v + up * 1.2 - (i != np.roll(i, -1, 0)) * .5, R)
@@ -61,10 +60,15 @@ def taches(rs, R):
     for r in (2.7, 2.1, 1.7, 1.4, 1.1, 1.0):
         a, b = rs.rand(2) * N; dx = (X - a + 8) % N - 8; dy = (Y - b + 8) % N - 8; d = np.hypot(dx, dy); v = np.where(d < r, 6.2 - (dy > .4 * r) * 1.3, np.where((d < r + 1) & (dy > 0), 1.4, v))
     return out(v, R)
-def anneaux(rs, R): Y, X = np.mgrid[0:N, 0:N] - 7.5; d = np.maximum(np.hypot(X, Y), np.maximum(abs(X), abs(Y)) * .92); return out(np.array([6.8, 5.4, 2.2, 4.6, 6, 2, 3.8, 1.4, 2.6, 2.6, 2.6, 2.6])[np.clip(d.astype(int), 0, 11)] + (Y < 0) * .3 - (rs.rand(N, N) > .95), R)
+def anneaux(rs, R):
+    """Pierre à cernes : des noyaux de tailles inégales, chacun dans ses auréoles qui se gênent ; aucun n'est au milieu du bloc."""
+    Y, X = np.mgrid[0:N, 0:N] + .5; w = vn(rs, 4, 1.1); d = np.full((N, N), 99.); k = np.zeros((N, N))
+    for r, (a, b) in zip((1., .74, .56, .5), rs.rand(4, 2) * N):
+        dx = (X - a + 8) % N - 8; dy = (Y - b + 8) % N - 8; q = np.hypot(dx * (.8 + .4 * rs.rand()), dy) / r + w; m = q < d; d = np.where(m, q, d); k = np.where(m, rs.rand() * .8, k)
+    v = np.array([6.6, 5.2, 2.4, 4.6, 3.4, 5.4, 2.6, 3.8, 3, 3.4, 2.8, 3.2, 3])[np.clip(np.round(d).astype(int), 0, 12)]; return out(v + k * .6 - .3 + (rs.rand(N, N) > .94) * .8, R)
 def yeux(rs, R):
     Y, X = np.mgrid[0:N, 0:N] - 7.5; d = np.hypot(X, Y); a = np.arctan2(Y, X); v = 2.4 + vn(rs, 8, .8) + (np.cos(a * 8) > .55) * (d > 4.6) * 1.1; v = np.where(d < 4.8, 1, v); v = np.where(d < 3.9, 5.2 - (Y > 0) * .6, v); v = np.where(d < 2.4, 7, v); return out(np.where((d > 4.8) & (d < 5.9), 4.4 - Y * .25, v), R)
-def miroir(rs, R): Y, X = np.mgrid[0:N, 0:N]; k = (X + Y) % N; v = 4.2 + (k < 3) * 2 + (k == 4) * 1.6 + ((k > 9) & (k < 11)) * 1.2 - (k > 12) * .5; v[0] = 7; v[:, 0] = 6.5; v[-1] = 2; v[:, -1] = 2.4; return out(v, R)
+def miroir(rs, R): Y, X = np.mgrid[0:N, 0:N]; k = (X + Y) % N; v = 4.2 + (k < 3) * 2 + (k == 4) * 1.6 + ((k > 9) & (k < 11)) * 1.2 - (k > 12) * .5 + vn(rs, 4, .5); return out(v, R)
 def circuits(rs, R):
     v = 1.8 + vn(rs, 4, .5); v[0] = 3.4; v[:, 0] = 3; v[-1] = .6; v[:, -1] = .8
     for _ in range(5):
@@ -138,7 +142,9 @@ def polygones(rs, R): d, e, i, p = voro(rs, 9, .8); t = rs.rand(9) * .9 - .3; v 
 def veine(rs, R):
     n = vn(rs, 2, 1.) + vn(rs, 4, .55); r = np.abs(n); v = 1.7 + vn(rs, 8, .6) + (rs.rand(N, N) > .94) * .9; v = np.where(r < .17, 4.4, v); v = np.where(r < .10, 6., v); return out(np.where(r < .045, 7, v), R)
 def meandres(rs, R): n = np.sin((vn(rs, 4, 1.) + vn(rs, 2, .6)) * 7.5); v = 3.2 + n * 1.9; up = (n > .1) & (np.roll(n, 1, 0) <= .1); return out(v + up * 1.2 - ((n < 0) & (np.roll(n, 1, 0) >= 0)) * .9, R)
-def metal(rs, R): Y, X = np.mgrid[0:N, 0:N]; k = np.sin((X * .5 + Y) * np.pi / 8 + vn(rs, 2, .8) * 1.4); v = 3.2 + k * 1.5 + np.repeat(rs.rand(N)[:, None], N, 1) * .7 + (k > .86) * 1.8; return out(v, R)
+def metal(rs, R):
+    """Métal natif : une peau martelée, des reflets courts et cassés, quelques piqûres ; rien ne traverse le bloc d'un bord à l'autre."""
+    n = vn(rs, 4, 1.) + vn(rs, 8, .5); g = np.roll(n, 1, 0) - np.roll(n, -1, 0) + (np.roll(n, 1, 1) - np.roll(n, -1, 1)) * .6; v = 3.1 + n * .7 - g * 1.5; e = (g < -.75) & (np.roll(g, 1, 0) >= -.75); return out(v + e * 2.2 - (rs.rand(N, N) > .95) * 1.6 + (rs.rand(N, N) > .97) * 1.8, R)
 def miroir_noir(rs, R): Y, X = np.mgrid[0:N, 0:N]; k = (X + Y * 2 + vn(rs, 2, 2.)) % 32; return out(1.4 + vn(rs, 4, .5) + (k < 3) * 3.4 + ((k > 5) & (k < 6.5)) * 2.2 + ((k > 18) & (k < 20)) * 1.4, R)
 def nacre(rs, R):
     n = vn(rs, 2, 1.) + vn(rs, 4, .4); Y, X = np.mgrid[0:N, 0:N]; q = (n * 2.2 + (X + Y) / 16) % 1; v = 4.6 + np.sin(n * 9) * 1.3 + (q < .08) * 1.6; im = np.array(out(v, R)).astype(float); h = np.stack([np.sin(q * 6.28 + k) for k in (0, 2.1, 4.2)], -1) * 20; im[..., :3] = np.clip(im[..., :3] + h, 0, 255); return Image.fromarray(im.astype(np.uint8))
@@ -148,7 +154,15 @@ def ouate(rs, R):
     v = 3.4 + vn(rs, 2, .8); Y, X = np.mgrid[0:N, 0:N] + .5
     for r in (4.2, 3.6, 3.2, 2.8, 2.4, 2.2): a, b = rs.rand(2) * N; dx = (X - a + 8) % N - 8; dy = (Y - b + 8) % N - 8; d = np.hypot(dx, dy * 1.2); v = np.where(d < r, np.maximum(v, 5.6 - d / r * 1.6 - (dy > r * .35) * .7), v)
     return out(v + vn(rs, 8, .3), R)
-def paillettes(rs, R): v = 2.8 + vn(rs, 4, .9) + vn(rs, 8, .5); m = rs.rand(N, N); e = m > .945; v = np.where(e, 7, v); return out(np.where(np.roll(e, 1, 0), v + .9, np.where(np.roll(e, 1, 1), v + .6, v)), R)
+def paillettes(rs, R):
+    """Un fond doux, et quatre éclats bien séparés, chacun avec sa traîne et son ombre : ça scintille, ça ne grésille pas."""
+    v = 3.5 + vn(rs, 4, .55) + vn(rs, 8, .6); p = []
+    while len(p) < 4:
+        x, y = rs.randint(N, size=2)
+        if all(min(abs(x - a), N - abs(x - a)) + min(abs(y - b), N - abs(y - b)) > 6 for a, b in p): p.append((x, y))
+    for k, (x, y) in enumerate(p):
+        v[y, x] = 7; v[y, (x + 1) % N] = 5.4 if k < 2 else v[y, (x + 1) % N] + .8; v[(y + 1) % N, x] = 5.2 if k % 2 == 0 else v[(y + 1) % N, x] + .6; v[(y + 1) % N, (x + 1) % N] -= 1.2
+    return out(v, R)
 def peau_claire(rs, R): v = 3.8 + vn(rs, 2, .8) + vn(rs, 4, .5); m = rs.rand(N, N) > .95; return out(np.where(m, 5.4, np.where(np.roll(m, 1, 0), 2.6, v)), R)
 def dentelle(rs, R):
     Y, X = np.mgrid[0:N, 0:N]; a, b = (X + Y) % 8, (X - Y) % 8; f = (a < 1.5) | (b < 1.5) | (((X % 8 - 3.5) ** 2 + (Y % 8 - 3.5) ** 2) < 1.6); v = 5 + vn(rs, 4, .8) - ((X + Y) % 8 == 1) * 1.4; return out(v, R, f)

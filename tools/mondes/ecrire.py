@@ -32,7 +32,9 @@ def publier(dossiers):
 def palette():
     import palette as P
     d = Dossier("palette"); out = []
+    import fin as FI
     for id, nom, g, c, l in P.blocs():
+        if g in FI.GENRES: FI.ecrire(d, id, nom, g, c, dump); out.append(dict(id=id, nom=nom, g=g, c=c, l=l)); continue
         t = d.png(id, P.image(id, g, c)); out.append(dict(id=id, nom=nom, g=g, c=c, l=l))
         if g in ("roche", "velours"): ms = [d.modele(id, M.cube({"all": t})), d.modele(id + "_b", M.cube({"all": d.png(id + "_b", P.image(id, g, c, "b"))}))]; d.simple(id, ms, True); d.objet(id, ms[0]); d.fini(id, nom, "pickaxe" if g == "roche" else "hoe")
         elif g == "verre": m = d.modele(id, M.cube({"all": t}, "translucent")); d.simple(id, [m]); d.objet(id, m); d.fini(id, nom)

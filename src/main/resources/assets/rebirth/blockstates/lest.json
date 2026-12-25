@@ -1,1 +1,1 @@
-{"variants": {"": [{"model": "rebirth:block/monde/lest"}, {"model": "rebirth:block/monde/lest_b"}]}}
+{"variants": {"": [{"model": "rebirth:block/monde/lest"}, {"model": "rebirth:block/monde/lest", "y": 90}, {"model": "rebirth:block/monde/lest", "y": 180}, {"model": "rebirth:block/monde/lest", "y": 270}, {"model": "rebirth:block/monde/lest_b"}, {"model": "rebirth:block/monde/lest_b", "y": 90}, {"model": "rebirth:block/monde/lest_b", "y": 180}, {"model": "rebirth:block/monde/lest_b", "y": 270}]}}

@@ -302,7 +302,7 @@ public final class ClientWorldTest {
             case 1100 -> capture(mc, "20_rt_scene");
             case 1104 -> {   // avec le pack de shaders : une vingtaine de mondes et les salles
                 java.util.Set<String> V = java.util.Set.of("alpha_centauri", "proxima_b", "ross_128_b", "teegarden_b", "teegarden_c", "trappist_1b", "trappist_1f", "kepler_1649_b", "gliese_1061_c", "k2_18_b", "tau_ceti_e", "cancri_55_f", "lhs_1140_c", "lhs_1140_b", "mercure", "kepler_62_f", "wasp_12_b", "luyten_b", "kepler_186_d", "kepler_442b", "toi_700_e", "wolf_1061_d", "gj_1214_b", "hd_188753_ab", "venus", "tau_ceti_f");
-                shots(); LATE.removeIf(x -> !(x.name.startsWith("M_") && V.contains(x.name.substring(2)) || x.name.matches("S_(atlas|reacteur|saut|vie)_[02]_.*")));
+                shots(); LATE.removeIf(x -> !(x.name.startsWith("M_") && V.contains(x.name.substring(2)) || x.name.startsWith("A_alpha") || x.name.matches("S_(atlas|reacteur|saut|vie)_[02]_.*")));
                 LATE.replaceAll(x -> new Shot(x.name, x.setup, x.hold * 3 / 2)); late = 0;
             }
             default -> {}
@@ -413,7 +413,16 @@ public final class ClientWorldTest {
         LATE.add(new Shot("86_zoo_flore", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(1, "campanule_froide"), 5));
         LATE.add(new Shot("86_zoo_monde", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(2, "venus"), 5));
         salles();
+        LATE.add(new Shot("A_alpha_jour", (mc, s) -> alpha(mc, s, 231.5, 127.3, 130.5, 87f, 2f, 3000), 260));
+        LATE.add(new Shot("A_alpha_nuit", (mc, s) -> alpha(mc, s, 231.5, 127.3, 130.5, 87f, 2f, 17000), 70));
+        LATE.add(new Shot("A_alpha_ciel", (mc, s) -> alpha(mc, s, 355.5, 95.8, 24.5, Float.NaN, Float.NaN, 14500), 200));
+        LATE.add(new Shot("A_alpha_marais", (mc, s) -> alpha(mc, s, 341.5, 88.3, 354.5, 120.6f, 2f, 18000), 220));
+        LATE.add(new Shot("A_alpha_iles", (mc, s) -> alpha(mc, s, 85.5, 243.2, 59.5, 17.7f, 8f, 1500), 240));
         for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), id.equals("mars") || id.equals("trappist_1b") || id.equals("kepler_22_b") || id.equals("kepler_1649_c") ? 150 : 76));
+        // l'analyseur de terrain posé sur un monde vivant : au travail, puis son verdict, page par page
+        LATE.add(new Shot("A_analyse_fore", (mc, s) -> { monde(mc, s, "ross_128_b"); s.execute(() -> analyseur(s, 700, "")); }, 90));
+        LATE.add(new Shot("A_analyse_verdict", (mc, s) -> s.execute(() -> analyseur(s, 1500, "N2 76 %  O2 21 %  CO2 1 %  ·  104 kPa")), 40));
+        LATE.add(new Shot("A_analyse_page", (mc, s) -> {}, 130));
         // formes de vie rangées par encombrement : autant qu'il en tient dans douze blocs, de près
         for (int i = 0; i < 12; i++) { int k = i; LATE.add(new Shot("96_betes_" + i, (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(48); var r = rangees(); if (k < r.size()) { var l = r.get(k); s.execute(() -> betes(s, 31 + k, l)); } }, i == 0 ? 110 : 34)); }
         String[] J = {"equipage", "officier", "armee", "armee_officier", "securite", "colon", "ingenieur", "medecin", "pilote", "explorateur", "scientifique", "chercheur", "agronome", "cuisinier", "logistique", "communications", "administration", "accueil", "technicien", "medecin_bord", "infirmier", "pompier", "mineur", "raffineur", "constructeur", "entretien"};
@@ -502,7 +511,18 @@ public final class ClientWorldTest {
         String[] A = fr.wecraft.rebirth.monde.Mondes.ESPECES.values().stream().filter(e -> !e.ami.isEmpty()).map(e -> e.id).toArray(String[]::new);
         for (int i = 0; i < A.length; i++) { int k = i; LATE.add(new Shot("E_" + A[i], (mc, s) -> { suitLook(mc, s, k % 3 == 0 ? "et" : k % 3 == 1 ? "" : "eva", k % 2 == 0 ? "medecin_bord" : "scientifique", "star", 2, k == 2 || k == 7); mc.options.fov().set(34); fr.wecraft.rebirth.client.monde.EpauleLayer.montrer(mc.player.getId(), A[k], k == 4 ? 1 : k == 5 ? 3 : k == 6 ? 2 : 0); }, k == 0 ? 30 : 18)); }
         LATE.add(new Shot("E_fouine_dort", (mc, s) -> { suitLook(mc, s, "", "scientifique", "star", 2, true); mc.options.fov().set(34); fr.wecraft.rebirth.client.monde.EpauleLayer.montrer(mc.player.getId(), "fouine_des_dunes", 3); }, 60));
-        LATE.add(new Shot("G_mondes", (mc, s) -> { fr.wecraft.rebirth.client.monde.EpauleLayer.vider(); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.hideGui = true; mc.options.fov().set(60); s.execute(() -> gallery(s, 5, java.util.List.of("coeur_colonie", "couronne_atlas"), 6, 7.2, 1.7, 6)); }, 60));
+        // l'ordinateur de bord projette ce qu'il veut, même un géant
+        String[] AH = {"luminelle", "mastodonte", "raie_des_nuees", "poulpe_de_poche"}; for (int i = 0; i < AH.length; i++) { int k = i; if (!fr.wecraft.rebirth.monde.Mondes.ESPECES.containsKey(AH[k])) continue; LATE.add(new Shot("E_holo_" + AH[k], (mc, s) -> { suitLook(mc, s, "", k % 2 == 0 ? "ia_holo" : "ia_bord", "star", 2, k == 3); mc.options.fov().set(34); fr.wecraft.rebirth.client.monde.EpauleLayer.montrer(mc.player.getId(), AH[k], k == 2 ? 2 : 0, true); }, 20)); }
+        // la rangée de l'inventaire, la fiche d'un petit, la projection
+        LATE.add(new Shot("E_inventaire", (mc, s) -> { suitLook(mc, s, "", "scientifique", "star", 2, false); mc.options.hideGui = false; mc.options.fov().set(70); s.execute(() -> fr.wecraft.rebirth.monde.Compagnon.essai(s.getPlayerList().getPlayers().get(0))); mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)); }, 26));
+        LATE.add(new Shot("E_fiche", (mc, s) -> mc.setScreen(new fr.wecraft.rebirth.client.monde.CompagnonScreen(-1)), 14));
+        LATE.add(new Shot("E_inventaire_ia", (mc, s) -> { s.execute(() -> s.getPlayerList().getPlayers().get(0).setGameMode(GameType.SURVIVAL)); mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)); }, 12));
+        LATE.add(new Shot("E_inventaire_ia2", (mc, s) -> { var t = new net.minecraft.nbt.CompoundTag(); t.putBoolean("ia", true); t.putString("holo", "fouine_des_dunes"); fr.wecraft.rebirth.client.monde.Compagnie.recevoir(t); }, 5));
+        LATE.add(new Shot("E_planete_inconnue", (mc, s) -> s.execute(() -> { fr.wecraft.rebirth.nav.Navigation.oublier(""); fr.wecraft.rebirth.nav.PlanetSheets.open(s.getPlayerList().getPlayers().get(0), "mars"); }), 10));
+        LATE.add(new Shot("E_planete_analysee", (mc, s) -> s.execute(() -> { fr.wecraft.rebirth.nav.Navigation.analyser("mars", "Lina Okafor"); fr.wecraft.rebirth.nav.PlanetSheets.open(s.getPlayerList().getPlayers().get(0), "mars"); }), 10));
+        LATE.add(new Shot("E_charge", (mc, s) -> { mc.setScreen(null); s.execute(() -> { String e = fr.wecraft.rebirth.nav.Depart.monter(1, "essai"); if (e != null) RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL charge {}", e); }); }, 60));
+        LATE.add(new Shot("E_charge_calme", (mc, s) -> s.execute(() -> fr.wecraft.rebirth.nav.Depart.calmer("essai")), 10));
+        LATE.add(new Shot("G_mondes", (mc, s) -> { fr.wecraft.rebirth.client.monde.EpauleLayer.vider(); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.hideGui = true; mc.options.fov().set(60); s.execute(() -> gallery(s, 5, java.util.List.of("coeur_colonie", "analyseur_terrain", "couronne_atlas"), 6, 8.6, 1.7, 6)); }, 60));
         LATE.add(new Shot("G_salles", (mc, s) -> s.execute(() -> gallery(s, 6, java.util.List.of("interrupteur_lame", "bobine_tesla", "armoire_electrique", "baie_memoire", "passerelle", "passerelle_escalier", "chemin_de_cables", "cables_pendants"), 2, 8.4, 1.7, 6)), 50));
         LATE.add(new Shot("G_objets", (mc, s) -> { mc.options.hideGui = false; var box = new net.minecraft.world.SimpleContainer(54); int i = 0;
             for (var it : fr.wecraft.rebirth.registry.ModItems.objetsDesMondes()) box.setItem(i++, new net.minecraft.world.item.ItemStack(it.get())); i = 9; for (var it : fr.wecraft.rebirth.registry.ModItems.modules()) box.setItem(i++, new net.minecraft.world.item.ItemStack(it.get())); i = 18; for (var it : fr.wecraft.rebirth.registry.ModItems.SALLES) box.setItem(i++, new net.minecraft.world.item.ItemStack(it.get()));
@@ -535,6 +555,13 @@ public final class ClientWorldTest {
     }
 
     /** Un monde : on s'y pose, face à ses habitants. */
+    /** Alpha du Centaure en promeneur, aux points de vue choisis dans l'aperçu ; cap NaN : vers la géante. */
+    private static void alpha(Minecraft mc, MinecraftServer s, double x, double y, double z, float cap, float pente, long heure) {
+        mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.monde.MondeClient.muet = true;
+        float[] g = fr.wecraft.rebirth.client.monde.Geante.regard(); float c = Float.isNaN(cap) ? g[0] : cap, i = Float.isNaN(pente) ? g[1] + 12 : pente;
+        s.execute(() -> { s.overworld().setDayTime(heure); var l = s.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, RebirthMod.id("alpha_centauri"))); var p = s.getPlayerList().getPlayers().get(0); p.setGameMode(GameType.CREATIVE); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); p.teleportTo(l, x, y - 1.6, z, c, i); p.getAbilities().flying = true; p.onUpdateAbilities(); });
+    }
+
     private static void monde(Minecraft mc, MinecraftServer s, String id) {
         mc.setScreen(null); mc.options.hideGui = !java.util.Set.of("mars", "gliese_581c", "luyten_b").contains(id); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
         fr.wecraft.rebirth.client.monde.MondeClient.muet = !java.util.Set.of("mars", "gliese_581c").contains(id);
@@ -546,6 +573,14 @@ public final class ClientWorldTest {
             RebirthMod.LOGGER.info("REBIRTH_STATE monde {} en {} ms à {}", id, System.currentTimeMillis() - t0, at);
         });
     }
+
+    /** Pose l'analyseur devant le joueur, sur un sol aplani, puis avance son relevé. */
+    private static void analyseur(MinecraftServer s, int a, String air) {
+        ServerPlayer p = s.getPlayerList().getPlayers().get(0); var l = p.serverLevel(); var b = fr.wecraft.rebirth.registry.ModBlocks.ANALYSEUR_TERRAIN.get(); net.minecraft.core.Direction f = net.minecraft.core.Direction.SOUTH; BlockPos o = new BlockPos(p.blockPosition().getX(), l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.blockPosition().getX(), p.blockPosition().getZ()) + 14, p.blockPosition().getZ());
+        if (air.isEmpty()) { for (int x = -9; x <= 9; x++) for (int z = -11; z <= 9; z++) for (int y = -3; y <= 7; y++) if (x * x + z * z < 110) l.setBlock(o.offset(x, y, z), y < 0 ? net.minecraft.world.level.block.Blocks.TERRACOTTA.defaultBlockState() : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2); var st = b.defaultBlockState().setValue(fr.wecraft.rebirth.giant.GiantCoreBlock.FACING, f); l.setBlock(o, st, 3); b.setPlacedBy(l, o, st, null, net.minecraft.world.item.ItemStack.EMPTY); p.teleportTo(l, o.getX() + 2.0, o.getY() + 0.9, o.getZ() + 3.2, 152f, 14f); ANALYSEUR = o; }
+        if (ANALYSEUR != null && l.getBlockEntity(ANALYSEUR) instanceof fr.wecraft.rebirth.monde.Analyseur q) { q.montrer(a, air); l.sendBlockUpdated(ANALYSEUR, q.getBlockState(), q.getBlockState(), 2); } else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL analyseur absent");
+    }
+    private static BlockPos ANALYSEUR;
 
     /** Écran d'un appareil de labo, avec une base médicale d'exemple. */
     private static void labShot(Minecraft mc, String kind, String target) {
@@ -891,7 +926,7 @@ public final class ClientWorldTest {
             double luminance = count == 0 ? 0 : sum / (double) count;
             boolean mustBeLit = !name.startsWith("2_") && !name.startsWith("94_moi") && !name.startsWith("75_") && !name.startsWith("77_") && !name.startsWith("78_") && !name.startsWith("S_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
                     && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack") && !name.contains("visuals_off") && !name.contains("work") && !name.contains("hollows");
-            if (mustBeLit && luminance < (name.startsWith("M_") ? 12 : 25)) {   // des mondes de charbon et de nuit : sombres, mais pas noirs
+            if (mustBeLit && luminance < (name.startsWith("M_") || name.startsWith("A_alpha") ? 12 : 25)) {   // des mondes de charbon et de nuit : sombres, mais pas noirs
                 lit = false;
                 if (soft) RebirthMod.LOGGER.warn("REBIRTH_VIEW {} encore sombre (luminosité {}), nouvel essai plus tard", name, Math.round(luminance));
                 else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL view {} trop sombre (luminosité {})", name, Math.round(luminance));

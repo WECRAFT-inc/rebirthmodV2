@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/citrouille_petrifiee"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/citrouille_petrifiee"}, {"model": "rebirth:block/monde/citrouille_petrifiee", "y": 90}, {"model": "rebirth:block/monde/citrouille_petrifiee", "y": 180}, {"model": "rebirth:block/monde/citrouille_petrifiee", "y": 270}]}}

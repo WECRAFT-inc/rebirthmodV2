@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/ligne_de_lumiere"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/ligne_de_lumiere"}, {"model": "rebirth:block/monde/ligne_de_lumiere", "y": 90}, {"model": "rebirth:block/monde/ligne_de_lumiere", "y": 180}, {"model": "rebirth:block/monde/ligne_de_lumiere", "y": 270}]}}

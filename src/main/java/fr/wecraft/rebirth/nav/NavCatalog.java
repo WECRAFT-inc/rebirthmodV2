@@ -33,6 +33,8 @@ public final class NavCatalog {
     @Nullable public String goal;
     /** Couloirs sans Rethium entre systèmes, par paires d'identifiants : un saut en suit un. Vide : seule la distance compte. */
     public List<List<String>> routes = new ArrayList<>();
+    /** Le saut du plan de vol, du départ au but ; il est dévié vers l'un des systèmes de « egares » (voir Depart). Vide : pas de départ manqué. */
+    @Nullable public List<String> prevu, egares;
     public List<StarSystem> systems = new ArrayList<>();
 
     public static final class Jump {
@@ -135,6 +137,8 @@ public final class NavCatalog {
         public String k, v;
         /** Visible sur la carte par l'équipage (sinon réservé aux admins). */
         public boolean show = true;
+        /** Ne se sait qu'après une analyse du terrain, une fois posé. */
+        public boolean sol;
     }
 
     public static final class Field {

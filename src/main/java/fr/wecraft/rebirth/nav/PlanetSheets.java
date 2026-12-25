@@ -48,12 +48,13 @@ public final class PlanetSheets {
             j.addProperty("atmo", p.atmosphere == null ? "#aaccff" : p.atmosphere);
             if (p.orbit != null) j.addProperty("orbit", p.orbit.periodHours);
             NavCatalog.Env e = PlanetEnv.of(p);
+            boolean su = p.fiche == null || Navigation.analyse(p.id); j.addProperty("su", su); if (su && Navigation.analyses().containsKey(p.id)) j.addProperty("par", Navigation.analyses().get(p.id)); if (su && p.fiche != null) j.addProperty("note", p.fiche.note);
             if (e != null) {
                 j.addProperty("g", e.g); j.addProperty("t", e.t);
                 JsonObject m = new JsonObject(); e.atm.forEach((k, v) -> { if (v != null && v > 0) m.addProperty(k, v); }); j.add("atm", m);
             }
             JsonArray info = new JsonArray();
-            for (NavCatalog.Info i : p.info) if (i.show && i.k != null && i.v != null) { JsonArray l = new JsonArray(); l.add(i.k); l.add(i.v); info.add(l); }
+            for (NavCatalog.Info i : p.info) if (i.show && (su || !i.sol) && i.k != null && i.v != null) { JsonArray l = new JsonArray(); l.add(i.k); l.add(i.v); info.add(l); }
             j.add("info", info); a.add(j);
         }
         o.add("planets", a);

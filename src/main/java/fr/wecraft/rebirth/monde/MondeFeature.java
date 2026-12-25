@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
- * Ce qui se joue dans le décor d'un monde : nœuds, évents, gueules, stèles, paratonnerres… d'après la liste « deco » de sa fiche.
+ * Ce qui se joue dans le décor d'un monde : nœuds, évents, gueules, cristaux mémoire, cuivres dressés… d'après la liste « deco » de sa fiche.
  * Le paysage lui-même (relief, arbres, cristaux, plantes) vient du générateur, {@link fr.wecraft.rebirth.monde.gen.Genese}.
  */
 public class MondeFeature extends Feature<NoneFeatureConfiguration> {
@@ -51,10 +51,11 @@ public class MondeFeature extends Feature<NoneFeatureConfiguration> {
         switch (k) {
             case "aiguille" -> { double h = 7 + r.nextInt(16), R = 1.4 + h * 0.11, pen = (r.nextDouble() - 0.5) * 0.35, pe2 = (r.nextDouble() - 0.5) * 0.35; for (int i = -4; i < h; i++) { double q = R * Math.pow(1 - Math.max(0, i) / h, 0.8); disque(x + pen * Math.max(0, i), y + i, z + pe2 * Math.max(0, i), Math.max(0.4, q), i > h * 0.72 ? B : A, B, 0.1); } }
             case "racines" -> { for (int q = 0; q < 3 + r.nextInt(3); q++) { double a = r.nextDouble() * 6.28, bx = x, bz = z; for (int i = 0; i < 9 + r.nextInt(8); i++) { bx += Math.cos(a); bz += Math.sin(a); a += (r.nextDouble() - 0.5) * 0.9; int h = haut(Mth.floor(bx), Mth.floor(bz)); if (h > 2 && Math.abs(h - y) < 7) pose(new BlockPos(Mth.floor(bx), h - 1, Mth.floor(bz)), A); } } }
-            case "temple" -> {
-                BlockState D = Mondes.etat("dalle_ancienne"); for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) { int q = Math.max(Math.abs(dx), Math.abs(dz)); for (int i = -6; i <= 0; i++) pose(new BlockPos(x + dx, y + i, z + dz), D); if (q <= 4) pose(new BlockPos(x + dx, y + 1, z + dz), D); if (q <= 2) pose(new BlockPos(x + dx, y + 2, z + dz), D); for (int i = q <= 2 ? 3 : q <= 4 ? 2 : 1; i < 9; i++) vide(new BlockPos(x + dx, y + i, z + dz)); }
-                for (int q = 0; q < 8; q++) { double a = q * Math.PI / 4; int px = x + (int) Math.round(Math.cos(a) * 5), pz = z + (int) Math.round(Math.sin(a) * 5), h = q % 2 == 0 ? 6 + r.nextInt(3) : 3 + r.nextInt(3); for (int i = 1; i <= h; i++) pose(new BlockPos(px, y + i, pz), A); }
-                pose(new BlockPos(x, y + 3, z), B);
+            case "affleurement" -> {   // un cristal mémoire au milieu d'un vieil amas de cubes, sur une butte de roche
+                BlockState D = Mondes.etat("dalle_ancienne"), G = Mondes.etat("dalle_gravee"); double ph = r.nextDouble() * 6.28;
+                for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) { double q = Math.hypot(dx, dz) + 1.3 * Math.sin(3 * Math.atan2(dz, dx) + ph); int s = haut(x + dx, z + dz); if (s < 0 || q > 6.6) continue; int top = q < 2.6 ? y + 1 : y + (int) Math.round(1 - (q - 2.6) * 0.35); for (int i = Math.min(s, y) - 3; i <= top; i++) { pose(new BlockPos(x + dx, i, z + dz), r.nextInt(3) == 0 ? G : D); } for (int i = 1; i <= 5; i++) if (q < 3.4) vide(new BlockPos(x + dx, top + i, z + dz)); }
+                for (int q = 0, n = 6 + r.nextInt(4); q < n; q++) { double a = ph + q * 6.283 / n + (r.nextDouble() - 0.5) * 0.5, d = 4.2 + r.nextDouble() * 1.6; int c0 = 1 + r.nextInt(2) + (q % 3 == 0 ? 1 : 0), px = x + (int) Math.round(Math.cos(a) * d), pz = z + (int) Math.round(Math.sin(a) * d), h = y - 1 + r.nextInt(2); for (int i = 0; i <= c0; i++) for (int j = 0; j <= c0 + r.nextInt(2); j++) for (int k0 = 0; k0 <= c0; k0++) pose(new BlockPos(px + i - c0 / 2, h + j, pz + k0 - c0 / 2), (i + j + k0) % 4 == 0 ? G : A); }
+                pose(new BlockPos(x, y + 2, z), B);
             }
             default -> {}
         }

@@ -2,9 +2,10 @@
 Une forme déjà faite avec les mêmes réglages n'est pas refaite."""
 import hashlib, json, os, struct, sys
 import numpy as np
-ICI = os.path.dirname(os.path.abspath(__file__)); SORTIE = os.path.join(ICI, "..", "..", "src", "main", "resources", "data", "rebirth", "genese", "actifs"); CACHE = os.path.join(ICI, "actifs.json")
+ICI = os.path.dirname(os.path.abspath(__file__)); SORTIE = os.path.join(ICI, "..", "..", "src", "main", "resources", "data", "rebirth", "genese", "actifs"); CACHE = os.environ.get("ACTIFS_CACHE") or os.path.join(ICI, "actifs.json")
 sys.path.insert(0, os.environ.get("BUILDKIT", "/home/claude/bskill/Build-skill"))
 from buildkit.assets import asset, THEMES
+import fin
 _c = json.load(open(CACHE)) if os.path.exists(CACHE) else {}
 VUS = {}
 
@@ -36,8 +37,9 @@ def forme(nom, fam, h, theme, graine=0, **opt):
     """Fabrique (ou retrouve) une forme ; renvoie son nom. theme : nom de thème ou dictionnaire de rôles."""
     th = THEMES[theme] if isinstance(theme, str) and theme in THEMES else theme; cle = hashlib.md5(json.dumps([fam if isinstance(fam, str) else fam.__name__, h, th, graine, opt, VERSION.get(fam, 0)], sort_keys=True, default=str).encode()).hexdigest(); VUS[nom] = cle; p = os.path.join(SORTIE, nom + ".act")
     if _c.get(nom) == cle and os.path.exists(p): return nom
-    os.makedirs(SORTIE, exist_ok=True); b = asset(fam, h, th, graine, **opt); t = ecrire(b, p); _c[nom] = cle; json.dump(_c, open(CACHE, "w"), indent=0, sort_keys=True); os.environ.get("BAVARD") and print(f"  {nom} : {t[0]}x{t[1]}x{t[2]}, {t[3]} blocs, {os.path.getsize(p) // 1024} Ko", flush=True); return nom
-VERSION = {}
+    os.makedirs(SORTIE, exist_ok=True); b = fin.fabriquer(fam, h, th, graine, **opt); t = ecrire(b, p); _c[nom] = cle; len(_c) % 25 == 0 and json.dump(_c, open(CACHE, "w"), indent=0, sort_keys=True); os.environ.get("BAVARD") and print(f"  {nom} : {t[0]}x{t[1]}x{t[2]}, {t[3]} blocs, {os.path.getsize(p) // 1024} Ko", flush=True); return nom
+VERSION = {'arbre_tresse': 3, 'nid_de_fougeres': 3, 'jeune_arbre': 3, 'rosette': 5, 'panaches': 3, 'gorgone': 3, 'villosites': 3, 'anemone': 2, 'bouquet_fleurs': 2, 'buisson_fleuri': 2, 'champignons_touffe': 2, 'lampes': 2, 'liane_rideau': 2, 'souche': 2, 'touffe': 2, 'dendrite': 2}
+def garder(): json.dump({k: _c[k] for k in sorted(_c)}, open(CACHE, "w"), indent=0, sort_keys=True)
 def menage():
     """Retire les formes que plus aucun monde n'utilise."""
     for f in os.listdir(SORTIE):
