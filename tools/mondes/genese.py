@@ -77,7 +77,7 @@ def tapis_fin(m, b, fins):
     L += [S(f"rebirth:galets_{t}", (.010 if m.flore else .030) * part, ech=13, seuil=0.) for t in f[:2]]; return L + [S(q, p * part, ech=14 + i, seuil=.05) for i, (q, p) in enumerate(plus)]
 def rel(forme, base=90, amp=14, ech=90, **k): return dict(forme=forme, base=base, amp=amp, ech=ech, **k)
 _long = None; _FINS = {'cristaux_fins', 'chapeaux', 'corolles', 'ramille', 'tiges', 'fleurs', 'lampions', 'filaments', 'plumes', 'herbes', 'metal_fin', 'plantes'}
-_CONSTRUIT = {"bricks": "", "planks": "", "purpur": "", "polished": "", "tiles": "", "chiseled": "", "cut_": "", "smooth_": "", "quartz": "", "stripped": "", "_fence": "", "copper_block": ""}
+_CONSTRUIT = {"bricks": "", "planks": "", "purpur": "", "polished": "", "tiles": "", "chiseled": "", "cut_": "", "smooth_": "", "quartz": "", "stripped": "", "_fence": "", "copper_block": "", "weathered_copper": "", "oxidized_copper": "", "exposed_copper": "", "concrete": "", "wool": ""}
 def naturel(bloc):
     """Un bloc façonné (brique, planche, pierre polie…) devient la matière de palette la plus proche : rien ici n'a été bâti."""
     n = bloc.split("[")[0].replace("minecraft:", "")

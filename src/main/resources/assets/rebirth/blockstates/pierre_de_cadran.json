@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/pierre_de_cadran"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/pierre_de_cadran"}, {"model": "rebirth:block/monde/pierre_de_cadran", "y": 90}, {"model": "rebirth:block/monde/pierre_de_cadran", "y": 180}, {"model": "rebirth:block/monde/pierre_de_cadran", "y": 270}, {"model": "rebirth:block/monde/pierre_de_cadran_b"}, {"model": "rebirth:block/monde/pierre_de_cadran_b", "y": 90}, {"model": "rebirth:block/monde/pierre_de_cadran_b", "y": 180}, {"model": "rebirth:block/monde/pierre_de_cadran_b", "y": 270}]}}

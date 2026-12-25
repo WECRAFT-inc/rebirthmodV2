@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/ferrofluide"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/ferrofluide"}, {"model": "rebirth:block/monde/ferrofluide", "y": 90}, {"model": "rebirth:block/monde/ferrofluide", "y": 180}, {"model": "rebirth:block/monde/ferrofluide", "y": 270}, {"model": "rebirth:block/monde/ferrofluide_b"}, {"model": "rebirth:block/monde/ferrofluide_b", "y": 90}, {"model": "rebirth:block/monde/ferrofluide_b", "y": 180}, {"model": "rebirth:block/monde/ferrofluide_b", "y": 270}]}}

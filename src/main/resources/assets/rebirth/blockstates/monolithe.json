@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/monolithe"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/monolithe"}, {"model": "rebirth:block/monde/monolithe", "y": 90}, {"model": "rebirth:block/monde/monolithe", "y": 180}, {"model": "rebirth:block/monde/monolithe", "y": 270}, {"model": "rebirth:block/monde/monolithe_b"}, {"model": "rebirth:block/monde/monolithe_b", "y": 90}, {"model": "rebirth:block/monde/monolithe_b", "y": 180}, {"model": "rebirth:block/monde/monolithe_b", "y": 270}]}}

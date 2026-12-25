@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/coulee_d_etain"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/coulee_d_etain"}, {"model": "rebirth:block/monde/coulee_d_etain", "y": 90}, {"model": "rebirth:block/monde/coulee_d_etain", "y": 180}, {"model": "rebirth:block/monde/coulee_d_etain", "y": 270}, {"model": "rebirth:block/monde/coulee_d_etain_b"}, {"model": "rebirth:block/monde/coulee_d_etain_b", "y": 90}, {"model": "rebirth:block/monde/coulee_d_etain_b", "y": 180}, {"model": "rebirth:block/monde/coulee_d_etain_b", "y": 270}]}}

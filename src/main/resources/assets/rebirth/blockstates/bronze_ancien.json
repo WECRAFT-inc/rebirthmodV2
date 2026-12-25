@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/bronze_ancien"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/bronze_ancien"}, {"model": "rebirth:block/monde/bronze_ancien", "y": 90}, {"model": "rebirth:block/monde/bronze_ancien", "y": 180}, {"model": "rebirth:block/monde/bronze_ancien", "y": 270}, {"model": "rebirth:block/monde/bronze_ancien_b"}, {"model": "rebirth:block/monde/bronze_ancien_b", "y": 90}, {"model": "rebirth:block/monde/bronze_ancien_b", "y": 180}, {"model": "rebirth:block/monde/bronze_ancien_b", "y": 270}]}}

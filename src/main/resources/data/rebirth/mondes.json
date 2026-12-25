@@ -791,8 +791,8 @@
     },
     {
      "id": "citrouille_petrifiee",
-     "nom": "Citrouille pétrifiée",
-     "c1": "#8a4a28",
+     "nom": "Nodule de braise",
+     "c1": "#5a3426",
      "c2": "#e08a40",
      "k": "plein",
      "l": 4,
@@ -4338,10 +4338,10 @@
     {
      "id": "soufre_vif",
      "nom": "Soufre vif",
-     "c1": "#c8a010",
-     "c2": "#fff880",
+     "c1": "#a88c34",
+     "c2": "#f0e6a0",
      "k": "plein",
-     "l": 3,
+     "l": 0,
      "h": 0.8,
      "s": "pierre",
      "x": ""

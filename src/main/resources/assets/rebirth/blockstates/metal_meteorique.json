@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "rebirth:block/monde/metal_meteorique"}}}
+{"variants": {"": [{"model": "rebirth:block/monde/metal_meteorique"}, {"model": "rebirth:block/monde/metal_meteorique", "y": 90}, {"model": "rebirth:block/monde/metal_meteorique", "y": 180}, {"model": "rebirth:block/monde/metal_meteorique", "y": 270}, {"model": "rebirth:block/monde/metal_meteorique_b"}, {"model": "rebirth:block/monde/metal_meteorique_b", "y": 90}, {"model": "rebirth:block/monde/metal_meteorique_b", "y": 180}, {"model": "rebirth:block/monde/metal_meteorique_b", "y": 270}]}}

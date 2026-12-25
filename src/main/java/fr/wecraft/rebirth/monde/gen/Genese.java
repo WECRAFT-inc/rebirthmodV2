@@ -175,6 +175,7 @@ public final class Genese {
                             int A = I + a, B = L + b; if (blanc(A, 0, B, G) > part || grp > 0 && fbm((A + .5) * E, (B + .5) * E, grp, 2, g + 299) < grs) continue; double qx = (A + .5 + (blanc(A, 1, B, G) - .5) * .6) * E, qz = (B + .5 + (blanc(A, 2, B, G) - .5) * .6) * E, R = E * (.26 + .30 * blanc(A, 3, B, G)) * (blanc(A, 5, B, G) < pet ? .34 : 1), d = Math.hypot(x + .5 - qx, z + .5 - qz); if (d > R * 1.4) continue;
                             double u = 1 - d / (R * (1 + .42 * fbm(x, z, R * .9, 3, G + 5))); if (u <= 0) continue; double cy = y0 + (y1 - y0) * (c + .15 + .7 * blanc(A, 4, B, G)) / n, m = vol.d("relief", 9); double top = cy + 2.5 * Math.sqrt(u) + m * lisse(u * 2.2) * (.35 + fbm(x, z, 38, 3, G + 6)), bas = cy - R * pf * Math.pow(u, 1.2) * (.38 + .95 * lisse(.5 + .5 * crete(x, z, R * .42, 3, G + 7))) - 1.5 - Math.min(1, u * 3) * R * .16 * (1 + fbm(x, z, 7, 3, G + 8) * 1.6);
                             int yt = (int) Math.round(top), yb = (int) Math.round(bas); remplir(o, Math.max(yb, 4), yt); if (yt > haut[o]) { haut[o] = (short) yt; bioHaut[o] = (byte) dessus(qx, qz, c, t.w); pn[o] = forme.equals("iles") ? (float) (u < .10 ? 3 : .4 + 1.2 * Math.abs(fbm(x, z, 20, 2, G))) : pn[o]; } } }
+                        if (vol.d("ponts", forme.equals("iles") ? .85 : 0) > 0) ponts(o, x, z, t);
                     }
                     case "cathedrale" -> {   // une voûte de glace sur un monde clos, des piliers en sablier, des fentes de jour
                         double c = vol.d("plafond", 150) + 11 * fbm(x, z, 70, 3, g + 310) - 5 * lisse(crete(x, z, 40, 2, g + 311)), e = vol.d("ep", 20) + 6 * fbm(x, z, 90, 2, g + 312), f = Math.abs(fbm(x + 9 * fbm(x, z, 30, 2, g + 313), z, 120, 2, g + 314)); int sol = h[o]; double hm = (sol + c) / 2, dh = (c - sol) / 2;
@@ -196,15 +197,40 @@ public final class Genese {
                 }
             }
         }
+        /** Des ponts de roche d'une île à l'autre : c'est par eux qu'on se déplace. Jamais plus raide qu'un escalier. */
+        private void ponts(int o, int x, int z, Travail t) {
+            double E = vol.d("ech", 84), part = vol.d("ponts", .85); int n = vol.i("couches", 2), I = (int) Math.floor(x / E), L = (int) Math.floor(z / E);
+            for (int c = 0; c < n; c++) for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
+                double[] p = ile(I + a, L + b, c); if (p == null) continue;
+                for (int k = 0; k < 4; k++) {
+                    int c2 = k < 3 ? c : c + 1; if (c2 >= n || blanc(I + a, 40 + k, L + b, g + 300 + 31 * c) > part) continue; double[] q = ile(I + a + (k == 0 || k == 2 ? 1 : 0), L + b + (k == 1 || k == 2 ? 1 : 0), c2); if (q == null) continue;
+                    double dx = q[0] - p[0], dz = q[1] - p[1], len = Math.hypot(dx, dz), vide = len - (p[3] + q[3]) * .8; if (len < 12 || vide > 46 || Math.abs(q[2] - p[2]) > .8 * Math.max(6, len - (p[3] + q[3]) * .45)) continue;
+                    double u = ((x + .5 - p[0]) * dx + (z + .5 - p[1]) * dz) / (len * len); if (u < 0 || u > 1) continue; double lat = ((x + .5 - p[0]) * dz - (z + .5 - p[1]) * dx) / len + 7 * Math.sin(Math.PI * u) * fbm(u * len, k * 9.1 + p[0] * .01, 26, 2, g + 345), w = 1.9 + 1.1 * fbm(x, z, 11, 2, g + 346) + 4.5 * Math.pow(Math.abs(2 * u - 1), 4); if (Math.abs(lat) > w) continue;
+                    double m0 = p[3] * .45 / len, m1 = 1 - q[3] * .45 / len, v = borne((u - m0) / Math.max(.05, m1 - m0), 0, 1); int top = (int) Math.round(mel(p[2], q[2], v) + 1.4 - 3 * Math.sin(Math.PI * v) * Math.min(1, vide / 20)); if (top <= haut[o]) continue;
+                    double ep = 2.2 + 2.6 * (1 - Math.abs(lat) / w) + 4 * Math.pow(Math.abs(2 * u - 1), 6) + 1.6 * fbm(x, z, 5, 2, g + 347); if (haut[o] >= top - ep - 1 && u > .02 && u < .98 && haut[o] >= top - 1) continue; remplir(o, Math.max(4, (int) Math.round(top - ep)), top); haut[o] = (short) top; bioHaut[o] = (byte) dessus(u < .5 ? p[0] : q[0], u < .5 ? p[1] : q[1], c, t.w); if (forme.equals("iles")) pn[o] = .3f;
+                }
+            }
+        }
+        /** Île d'une case, telle que « volume » la taille : {x, z, hauteur, rayon} ou null. */
+        private double[] ile(int A, int B, int c) {
+            double E = vol.d("ech", 84), y0 = vol.d("y0", 100), y1 = vol.d("y1", 170), grp = vol.d("grappe", 0); int G = g + 300 + 31 * c;
+            if (blanc(A, 0, B, G) > vol.d("part", .8) || grp > 0 && fbm((A + .5) * E, (B + .5) * E, grp, 2, g + 299) < vol.d("grappeS", 0)) return null;
+            return new double[]{(A + .5 + (blanc(A, 1, B, G) - .5) * .6) * E, (B + .5 + (blanc(A, 2, B, G) - .5) * .6) * E, y0 + (y1 - y0) * (c + .15 + .7 * blanc(A, 4, B, G)) / vol.i("couches", 2), E * (.26 + .30 * blanc(A, 3, B, G)) * (blanc(A, 5, B, G) < vol.d("petites", 0) ? .34 : 1)};
+        }
         private double n2(int x, int z) { return 3 * fbm(x, z, 20, 2, g + 327); }
 
         /** Bulles posées sur un désert sans air : sol de jardin dedans, coquille de verre autour. */
         private void bulles(int cx, int cz, double[] f, byte[] b0, int X, int Z) {
             List<double[]> l = new ArrayList<>(); double E = vol.d("ech", 92); int I = (int) Math.floor((cx * 16 + 8) / E), L = (int) Math.floor((cz * 16 + 8) / E);
-            for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { double[] q = bulle(I + a, L + b); if (q != null && Math.hypot(q[0] - cx * 16 - 8, q[2] - cz * 16 - 8) < q[3] + 16) l.add(q); }
+            for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { double[] q = bulle(I + a, L + b); if (q != null && Math.hypot(q[0] - cx * 16 - 8, q[2] - cz * 16 - 8) < q[3] * GONFLE + 16) l.add(q); }
             bulles = l.toArray(new double[0][]);
-            for (int i = 0; i < N; i++) for (int k = 0; k < N; k++) for (double[] q : bulles) { double x = X + i + .5, z = Z + k + .5, d = Math.hypot(x - q[0], z - q[2]), R = q[3]; if (d > R * 1.25) continue; double s = q[1] - R * .28 + 3 * fbm(x, z, 22, 3, g + 341) * lisse((R * .9 - d) / 8), in = Math.sqrt(R * R - .28 * .28 * R * R); int c = i * N + k; if (d < in + 1) { f[c] = d > in - 2 ? q[1] - R * .28 : s; b0[c] = (byte) q[4]; } else f[c] = mel(q[1] - R * .28 - 1, f[c], lisse((d - in - 1) / (R * .25))); }
+            for (int i = 0; i < N; i++) for (int k = 0; k < N; k++) for (double[] q : bulles) { double x = X + i + .5, z = Z + k + .5, d = Math.hypot(x - q[0], z - q[2]), R = q[3]; if (d > R * 1.5) continue; double s = q[1] - R * .28 + 3 * fbm(x, z, 22, 3, g + 341) * lisse((R * .9 - d) / 8), e = loin(q, x, q[1] - R * .28 + .5, z) - R; int c = i * N + k; if (e < 1) { f[c] = e > -2 ? q[1] - R * .28 : s; b0[c] = (byte) q[4]; } else f[c] = mel(q[1] - R * .28 - 1, f[c], lisse((e - 1) / (R * .25))); }
         }
+    }
+    /** Une bulle n'est jamais ronde : elle s'affaisse d'un côté, se gonfle de l'autre. Distance au centre, ramenée au rayon de la bulle ; la coque est à q[3]. */
+    private static final double GONFLE = 1.24;
+    private double loin(double[] q, double x, double y, double z) {
+        double a = x - q[0], b = y - q[1], c = z - q[2], d = Math.sqrt(a * a + b * b + c * c); if (d < 1e-6) return 0; double k = 1.5 / d, o = q[0] * .013 + q[2] * .029; return d / Math.min(GONFLE, 1 + .30 * perlin(a * k + o, b * k + 3.1, c * k - o, g + 352) + .10 * perlin(a * k * 2.6 - o, b * k * 2.6, c * k * 2.6 + 5.3, g + 353) - .10 * b / d);
     }
     /** Bulle d'une case : {x, y, z, rayon, biome du dedans} ou null. */
     double[] bulle(int i, int k) { double[] r = bulles.computeIfAbsent(cle(i, k), c -> { double[] q = souffler(i, k); return q == null ? SANS : q; }); return r == SANS ? null : r; }
@@ -218,14 +244,14 @@ public final class Genese {
     /** Clé de la bulle d'air qui contient ce point ; 0 hors de toute bulle. */
     public long bulleDe(double x, double y, double z) {
         if (!forme.equals("bulles")) return 0; double E = vol.d("ech", 92); int I = (int) Math.floor(x / E), L = (int) Math.floor(z / E);
-        for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { double[] q = bulle(I + a, L + b); if (q != null && (x - q[0]) * (x - q[0]) + (y - q[1]) * (y - q[1]) + (z - q[2]) * (z - q[2]) < q[3] * q[3]) return cle(I + a, L + b) * 2 + 1; }
+        for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { double[] q = bulle(I + a, L + b); if (q != null && loin(q, x, y, z) < q[3]) return cle(I + a, L + b) * 2 + 1; }
         return 0;
     }
     public boolean dansBulle(double x, double y, double z) { return bulleDe(x, y, z) != 0; }
     /** Distance à la coque la plus proche ; 999 si aucune bulle alentour. */
     public double versBulle(double x, double y, double z) {
         if (!forme.equals("bulles")) return 999; double E = vol.d("ech", 92), m = 999; int I = (int) Math.floor(x / E), L = (int) Math.floor(z / E);
-        for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) { double[] q = bulle(I + a, L + b); if (q != null) m = Math.min(m, Math.sqrt((x - q[0]) * (x - q[0]) + (y - q[1]) * (y - q[1]) + (z - q[2]) * (z - q[2])) - q[3]); }
+        for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) { double[] q = bulle(I + a, L + b); if (q != null) m = Math.min(m, loin(q, x, y, z) - q[3]); }
         return m;
     }
 
@@ -343,7 +369,14 @@ public final class Genese {
         }
     }
     private void coques(Carreau c, int X, int Z, short[] out) {
-        for (double[] q : c.bulles) { double R = q[3]; for (int x = Math.max(X, (int) (q[0] - R - 1)); x <= Math.min(X + 15, (int) (q[0] + R + 1)); x++) for (int z = Math.max(Z, (int) (q[2] - R - 1)); z <= Math.min(Z + 15, (int) (q[2] + R + 1)); z++) for (int y = Math.max(2, (int) (q[1] - R - 1)); y <= Math.min(H - 2, (int) (q[1] + R + 1)); y++) { double d = Math.sqrt((x + .5 - q[0]) * (x + .5 - q[0]) + (y + .5 - q[1]) * (y + .5 - q[1]) + (z + .5 - q[2]) * (z + .5 - q[2])); if (d > R || d < R - 1.15) continue; int i = y << 8 | (z & 15) << 4 | x & 15; if (out[i] == 0) { double u = .5 + .5 * Math.sin(4.2 * (y - q[1]) / R + 2.4 * fbm(x, y, z, R * .8, 2, g + 350) + q[4]); out[i] = (short) coque[(int) (u * .999 * coque.length)]; } } }
+        for (double[] q : c.bulles) {
+            double R = q[3], M = R * GONFLE + 1;
+            for (int x = Math.max(X, (int) (q[0] - M)); x <= Math.min(X + 15, (int) (q[0] + M)); x++) for (int z = Math.max(Z, (int) (q[2] - M)); z <= Math.min(Z + 15, (int) (q[2] + M)); z++) for (int y = Math.max(2, (int) (q[1] - M)); y <= Math.min(H - 2, (int) (q[1] + M)); y++) {
+                int i = y << 8 | (z & 15) << 4 | x & 15; if (out[i] != 0) continue; double u = x + .5, v = y + .5, w = z + .5, d = loin(q, u, v, w); if (d > R || d < R - 2.4) continue;
+                if (loin(q, u + 1, v, w) <= R && loin(q, u - 1, v, w) <= R && loin(q, u, v + 1, w) <= R && loin(q, u, v - 1, w) <= R && loin(q, u, v, w + 1) <= R && loin(q, u, v, w - 1) <= R) continue;   // une seule épaisseur, sans trou
+                double t = .5 + .5 * Math.sin(4.2 * (y - q[1]) / R + 2.4 * fbm(x, y, z, R * .8, 2, g + 350) + q[4]); out[i] = (short) coque[(int) (t * .999 * coque.length)];
+            }
+        }
     }
 
     private boolean air(short[] o, int x, int y, int z) { return y < H && o[y << 8 | z << 4 | x] == 0; }

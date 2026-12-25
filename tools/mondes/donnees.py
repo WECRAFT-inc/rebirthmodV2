@@ -44,7 +44,7 @@ w("trappist_1b", "TRAPPIST-1 b", "La croûte", "croute", [
   [("aiguille", "basalte_vif", "scorie", 10), ("touffes", "doigt_de_cendre", "", 3), ("rocher", "soufre_en_fleur", "", 12)], ("lava", 78))
 w("trappist_1e", "TRAPPIST-1 e (CENDRILLON)", "Minuit", "minuit", [
   b("cendre_tiede", "Cendre tiède", "sable", "#5a5660", "#8a8490", s="sable", h=.4), b("pierre_de_suie", "Pierre de suie", "strates", "#2c2a32", "#504a58"),
-  b("citrouille_petrifiee", "Citrouille pétrifiée", "cotes", "#8a4a28", "#e08a40", h=1, l=4), P("rose_de_verre", "Rose de verre", "fleur", "#5a7090", "#e0f4ff", l=10, x="rose")],
+  b("citrouille_petrifiee", "Nodule de braise", "craquele", "#5a3426", "#e08a40", h=1, l=4), P("rose_de_verre", "Rose de verre", "fleur", "#5a7090", "#e0f4ff", l=10, x="rose")],
   ("collines", .75), "#8a86a0", "#6a6678", .82, -5, {"N2": 60, "CO2": 8, "O2": 2}, "cendres",
   "La cendre tombe sans arrêt. Toutes les douze minutes, pendant une minute et demie, elle fleurit.", "Entre deux minuits, les tempêtes de cendre ramènent la vue à quelques pas.", "À minuit, cueillez les roses de verre : au dernier coup, elles se brisent toutes.", "rose_de_verre",
   [("arbre_mort", "pierre_de_suie", "", 4), ("semis", "citrouille_petrifiee", "", 9), ("rocher", "pierre_de_suie", "", 8)])

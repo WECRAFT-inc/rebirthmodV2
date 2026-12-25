@@ -72,7 +72,7 @@ w("cancri_55_f", "Lune de 55 Cancri f", "Les bulles", "bulles_d_air", [
   [("touffes", "ombelle", "", 5)])
 w("lhs_1140_c", "LHS 1140 c", "Le feu bleu", "gaz", [
   b("croute_noire", "Croûte noire", "polygones", "#121318", "#3a3c48", h=1.2), b("basalte_bleui", "Basalte bleui", "colonnes", "#1a1e2c", "#3e4a68", h=1.5),
-  b("flamme_bleue", "Flamme bleue", "veine", "#0c1430", "#50b0ff", h=.8, k="luisant", l=13), b("soufre_vif", "Soufre vif", "taches", "#c8a010", "#fff880", h=.8, l=3), b("soufre_rouge", "Soufre rouge", "facettes", "#8a2a10", "#ffa040", h=.8),
+  b("flamme_bleue", "Flamme bleue", "veine", "#0c1430", "#50b0ff", h=.8, k="luisant", l=13), b("soufre_vif", "Soufre vif", "taches", "#a88c34", "#f0e6a0", h=.8), b("soufre_rouge", "Soufre rouge", "facettes", "#8a2a10", "#ffa040", h=.8),
   K("aiguilles_de_soufre", "Aiguilles de soufre", "prisme", "#b08a10", "#ffffa0", l=5), CH("cascade_bleue", "Cascade de feu bleu", "#0a40e0", "#c0f0ff", l=15), T("fumerolle", "Fumerolle", "touffe", "#5a5a20", "#fff0a0", l=3)],
   ("canyons", .8), "#10131e", "#1c2030", 1.47, 166, {"CO2": 60, "SO2": 24, "N2": 30}, "braises",
   "Le soufre y brûle sans fumée, en bleu. De loin, on dirait une ville la nuit.", "Un gaz plus lourd que l'air remplit les creux, monte, redescend. Dedans, on s'endort en trois respirations.", "Restez au-dessus de la nappe. Quand la jauge monte, montez aussi : elle redescend toujours.", "aiguilles_de_soufre",
