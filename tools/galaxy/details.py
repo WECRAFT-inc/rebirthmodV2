@@ -110,12 +110,15 @@ DETAILS = {
    dimension="rebirth:rethium", style="desert_red", couleur="#ffb08a"),
 }
 
-# ---- les trente mondes à lois propres (tools/mondes/donnees.py) complètent ou remplacent les fiches ci-dessus
+# ---- les quarante mondes à lois propres (tools/mondes/donnees.py) complètent ou remplacent les fiches ci-dessus
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "mondes"))
 import importlib.util as _u
-_sp = _u.spec_from_file_location("mondes_donnees", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "mondes", "donnees.py")); _m = _u.module_from_spec(_sp); _sp.loader.exec_module(_m)
-_STYLE = dict(mercure="rocky_grey", venus="toxic_yellow", gliese_667_cc="desert_red", tau_ceti_e="toxic_yellow", tau_ceti_f="desert_red", wolf_1061_c="desert_red", gliese_1061_d="desert_red", luyten_b="ocean", kepler_186_f="rocky_dark", kepler_62_e="ocean", kepler_62_f="ice_blue", kepler_1649_c="io", kepler_22_b="desert_red", kepler_452_b="rocky_grey", cancri_55_e="rocky_dark", wasp_12_b="gas_orange", gj_1214_b="ice_grey", trappist_1e="ice_grey", teegarden_b="desert_red")
+_sp = _u.spec_from_file_location("mondes_donnees", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "mondes", "donnees.py")); _m = _u.module_from_spec(_sp); _sys.modules["mondes_donnees"] = _m; _sp.loader.exec_module(_m)
+_gal = _sys.modules.get("donnees"); _sys.modules["donnees"] = _m; _s2 = _u.spec_from_file_location("mondes_suite", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "mondes", "donnees2.py")); _m2 = _u.module_from_spec(_s2); _s2.loader.exec_module(_m2)
+if _gal: _sys.modules["donnees"] = _gal
+import fiches as FICHES
+_STYLE = dict(mercure="rocky_grey", venus="toxic_yellow", gliese_667_cc="desert_red", tau_ceti_e="toxic_yellow", tau_ceti_f="desert_red", wolf_1061_c="desert_red", gliese_1061_d="desert_red", luyten_b="ocean", kepler_186_f="rocky_dark", kepler_62_e="ocean", kepler_62_f="ice_blue", kepler_1649_c="io", kepler_22_b="desert_red", kepler_452_b="rocky_grey", cancri_55_e="rocky_dark", wasp_12_b="gas_orange", gj_1214_b="ice_grey", trappist_1e="ice_grey", teegarden_b="desert_red", alpha_centauri="earth", toi_700_e="earth", teegarden_c="ice_blue", cancri_55_f="rocky_grey", lhs_1140_c="toxic_yellow", wolf_1061_d="rocky_dark", gliese_1061_c="desert_red", kepler_1649_b="gas_orange", trappist_1f="ice_white", kepler_186_d="ice_grey")
 _noms = {b[0]: b[1] for w in _m.W for b in w["blocs"]}
 for _w in _m.W:
     _o2 = _w["atm"].get("O2", 0); _p = sum(_w["atm"].values())
@@ -123,4 +126,4 @@ for _w in _m.W:
     if 16 <= _o2 <= 30 and _w["atm"].get("CO2", 0) < 3: _d["respirable"] = _d["respirable"] if _d["respirable"].startswith("Oui") else "Oui"
     elif _o2 >= 5: _d["respirable"] = "Non : pas assez d'oxygène, combinaison ou LIFEPACK"
     _d.update(g=_w["g"], t=_w["t"], atm=_w["atm"], couleur=_w["ciel"] if _w["id"] != "mercure" else "#6a645e", dimension="rebirth:" + _w["id"], style=_STYLE.get(_w["id"], _d["style"]), monde=_w["titre"], loi=_w["texte"],
-              particularites=[_w["texte"]], catastrophes=[_w["danger"]], conseil=_w["conseil"], ressources=[_noms[_w["butin"]]])
+              particularites=[_w["texte"]], catastrophes=[_w["danger"]], conseil=_w["conseil"], ressources=[_noms[_w["butin"]]], fiche=dict(titre=_w["titre"], note=FICHES.NOTE[_w["id"]], vie=_w["id"] in FICHES.VIE, prix=FICHES.HABITABLE[_w["id"]], abonde=FICHES.ABONDE[_w["id"]], manque=FICHES.MANQUE[_w["id"]]))

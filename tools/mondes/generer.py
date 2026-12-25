@@ -88,11 +88,11 @@ def joue(w, d):
     return d[0] in ("noeud", "event", "temple", "racines") or x and d[0] in ("semis", "aiguille") or d[1] == "membrane"
 def catalogue(G):
     """Ce que le mod lit : mondes, blocs, biomes nommés, espèces."""
-    out = {"mondes": [{**{k: w[k] for k in ("id", "planete", "titre", "loi", "brume", "brins", "texte", "danger", "conseil", "butin")}, "nuit": w["nuit"], "mer": G.MONDES[w["id"]].c["mer"] if G else 0, "vie": w["id"] in VIE, "habitable": HABITABLE.get(w["id"], ""), "abonde": ABONDE.get(w["id"], ""), "manque": MANQUE.get(w["id"], ""),
+    out = {"mondes": [{**{k: w[k] for k in ("id", "planete", "titre", "loi", "brume", "brins", "texte", "danger", "conseil", "butin")}, "nuit": w["nuit"], "mer": G.MONDES[w["id"]].c["mer"] if G else 0, "vie": w["id"] in VIE, "note": NOTE.get(w["id"], 0), "habitable": HABITABLE.get(w["id"], ""), "abonde": ABONDE.get(w["id"], ""), "manque": MANQUE.get(w["id"], ""),
         "biomes": dict(G.MONDES[w["id"]].noms) if G else {}, "blocs": [{"id": b[0], "nom": b[1], "c1": b[3], "c2": b[4], "k": b[5].get("k", "plein"), "l": b[5].get("l", 0), "h": b[5].get("h", 1.2), "s": b[5].get("s", "pierre"), "x": b[5].get("x", "")} for b in w["blocs"]],
         "deco": [list(d) for d in w["deco"] if joue(w, d)]} for w in W], "especes": F}
     dump(f"{D}/mondes.json", out, indent=1); print(len(W), "mondes,", sum(len(w["blocs"]) for w in W), "blocs,", len(F), "espèces")
-from fiches import VIE, HABITABLE, ABONDE, MANQUE
+from fiches import VIE, NOTE, HABITABLE, ABONDE, MANQUE
 if __name__ == "__main__":
     import sys
     E.publier([E.palette(), blocs()]); catalogue(None if "blocs" in sys.argv else dimensions())

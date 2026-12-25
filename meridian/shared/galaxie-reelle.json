@@ -58,6 +58,14 @@
       "ressources": [
        "Roche vitrifiée"
       ]
+     },
+     "installation": {
+      "titre": "Les ombres longues",
+      "note": 0,
+      "vie": false,
+      "prix": "Suivre l'ombre sans jamais s'arrêter.",
+      "abonde": "Fer, étain",
+      "manque": "Eau, air, tout ce qui vit"
      }
     },
     {
@@ -95,6 +103,14 @@
       "ressources": [
        "Neige de plomb"
       ]
+     },
+     "installation": {
+      "titre": "L'enclume",
+      "note": 1,
+      "vie": false,
+      "prix": "Des îles d'écume tièdes, au-dessus d'un enfer.",
+      "abonde": "Pyrite, or, soufre",
+      "manque": "Eau, sol ferme"
      }
     },
     {
@@ -145,6 +161,14 @@
        "Pierre sourde"
       ],
       "conseil": "Restez à deux. La pierre sourde coupe le bourdonnement : adossez-vous-y."
+     },
+     "installation": {
+      "titre": "Le Silence rouge",
+      "note": 1,
+      "vie": false,
+      "prix": "Le silence, et ce qu'il a déjà fait aux premiers.",
+      "abonde": "Fer, glace de la calotte",
+      "manque": "Air, vivres, bois"
      }
     },
     {
@@ -259,6 +283,14 @@
        "Fleur du matin"
       ],
       "conseil": "Suivez la flèche du terminateur. Pendant une éruption, mettez un toit au-dessus de vous."
+     },
+     "installation": {
+      "titre": "La ligne du matin",
+      "note": 4,
+      "vie": true,
+      "prix": "Vivre en marchant : la bande où l'on respire se déplace, et l'étoile a des colères.",
+      "abonde": "Cuivre, bois de cuivre, eau du terminateur",
+      "manque": "Exotite"
      }
     },
     {
@@ -274,6 +306,51 @@
      "teq_K": 360,
      "note": "Sous-terre très proche de l'étoile.",
      "rethium": true
+    },
+    {
+     "id": "alpha_centauri",
+     "nom": "Alpha Centauri Ab",
+     "statut": "hypothétique",
+     "type": "rocheuse",
+     "a_UA": 1.05,
+     "periode_j": 380.0,
+     "masse_Mterre": 1.02,
+     "rayon_Rterre": 1.0,
+     "gravite_g": 1.02,
+     "teq_K": 290,
+     "note": "Une seconde Terre, si elle existe : on la cherche depuis des siècles.",
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Oui",
+      "zone_habitable": "Oui",
+      "jour": "Deux soleils : le second fait une étoile de midi en plein jour.",
+      "g": 1.02,
+      "t": 17,
+      "atm": {
+       "N2": 78,
+       "O2": 21,
+       "CO2": 0.05
+      },
+      "particularites": [
+       "De l'air, de l'eau, du soleil, et rien qui vous en veuille. Après tout le reste, on ose à peine marcher dessus."
+      ],
+      "catastrophes": [
+       "Aucun. C'est le seul monde du voyage dont on peut dire cela."
+      ],
+      "conseil": "Retirez votre casque. Vous êtes arrivés.",
+      "ressources": [
+       "Prisme d'Alpha"
+      ]
+     },
+     "installation": {
+      "titre": "Terre promise",
+      "note": 5,
+      "vie": true,
+      "prix": "Aucun. On peut retirer son casque.",
+      "abonde": "Tout, en quantité raisonnable",
+      "manque": "Rien"
+     }
     }
    ]
   },
@@ -526,7 +603,29 @@
        "Campanule froide"
       ],
       "conseil": "Marchez sur la mousse-lueur : elle s'allume sous vos pas. Gardez une lampe."
+     },
+     "installation": {
+      "titre": "La nuit vivante",
+      "note": 2,
+      "vie": true,
+      "prix": "Ne plus jamais voir le jour, ni laisser une lampe s'éteindre.",
+      "abonde": "Bois, matières lumineuses, charbon",
+      "manque": "Métaux"
      }
+    },
+    {
+     "id": "ross_128_c",
+     "nom": "Ross 128 c",
+     "statut": "hypothétique",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.11,
+     "periode_j": 33.0,
+     "masse_min_Mterre": 3.1,
+     "rayon_estime_Rterre": 1.86,
+     "gravite_g_estimee": 0.89,
+     "teq_K": 190,
+     "note": "",
+     "rethium": true
     }
    ]
   },
@@ -611,6 +710,14 @@
       "ressources": [
        "Paratonnerre naturel"
       ]
+     },
+     "installation": {
+      "titre": "Le désert statique",
+      "note": 1,
+      "vie": false,
+      "prix": "Porter l'orage sur soi.",
+      "abonde": "Cuivre à foison, un peu d'exotite",
+      "manque": "Eau, vivres"
      }
     },
     {
@@ -648,6 +755,14 @@
       "ressources": [
        "Glande"
       ]
+     },
+     "installation": {
+      "titre": "La chair",
+      "note": 1,
+      "vie": true,
+      "prix": "Habiter quelqu'un, et le savoir.",
+      "abonde": "Os (engrais), graisse, vivres",
+      "manque": "Bois, métaux"
      }
     }
    ]
@@ -697,7 +812,38 @@
      "gravite_g_estimee": 1.28,
      "teq_K": 275,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 1.1,
+      "t": 34,
+      "atm": {
+       "N2": 74,
+       "O2": 11,
+       "CO2": 6
+      },
+      "particularites": [
+       "Une forêt entière prise dans la résine, il y a si longtemps que plus rien n'y bouge. Sauf la résine."
+      ],
+      "catastrophes": [
+       "Elle coule encore, lentement. Qui s'attarde sous les arbres est pris, recouvert, gardé."
+      ],
+      "conseil": "Ne vous arrêtez pas sous ce qui goutte. Un équipier pris dans l'ambre se libère à la pioche, et vite.",
+      "ressources": [
+       "Larmes d'ambre"
+      ]
+     },
+     "installation": {
+      "titre": "Le temps de l'ambre",
+      "note": 2,
+      "vie": false,
+      "prix": "Ne jamais s'arrêter sous un arbre.",
+      "abonde": "Charbon, ambre, résine, bois pétrifié",
+      "manque": "Métaux, vivres"
+     }
     },
     {
      "id": "gliese_1061_d",
@@ -734,6 +880,14 @@
       "ressources": [
        "Membrane"
       ]
+     },
+     "installation": {
+      "titre": "Le tambour",
+      "note": 1,
+      "vie": false,
+      "prix": "Un coup de tambour toutes les dix secondes, jour et nuit.",
+      "abonde": "Quartz, os, cuir",
+      "manque": "Eau, métaux"
      }
     }
    ]
@@ -868,6 +1022,14 @@
       "ressources": [
        "Uranite bleue"
       ]
+     },
+     "installation": {
+      "titre": "Le marais bleu",
+      "note": 1,
+      "vie": true,
+      "prix": "Compter chaque heure passée dehors.",
+      "abonde": "Uranium, plomb, eau (à filtrer), un peu d'exotite",
+      "manque": "Vivres sains"
      }
     }
    ]
@@ -926,6 +1088,14 @@
        "Nœud mycélien"
       ],
       "conseil": "Accroupissez-vous sur un nœud rose : le réseau vous dépose au nœud suivant, dans la direction de votre regard."
+     },
+     "installation": {
+      "titre": "Le réseau",
+      "note": 3,
+      "vie": true,
+      "prix": "Partager la planète avec un être qui sait toujours où vous êtes.",
+      "abonde": "Vivres (champignons), fibres",
+      "manque": "Métaux, pierre"
      }
     },
     {
@@ -940,7 +1110,37 @@
      "gravite_g_estimee": 1.05,
      "teq_K": 200,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Hors de la zone habitable",
+      "jour": "",
+      "g": 0.9,
+      "t": -92,
+      "atm": {
+       "N2": 30,
+       "CO2": 2
+      },
+      "particularites": [
+       "Ici le ciel touche le sol : les aurores descendent jusqu'à la glace et restent plantées comme des rideaux."
+      ],
+      "catastrophes": [
+       "Quand le rideau balaie la plaine, il boit les batteries : lampe, combinaison, tout s'éteint."
+      ],
+      "conseil": "Mettez-vous sous un toit de pierre pendant l'orage. Entre deux orages, le cœur d'un voile recharge ce que l'orage a pris.",
+      "ressources": [
+       "Cristal boréal"
+      ]
+     },
+     "installation": {
+      "titre": "Le rideau du ciel",
+      "note": 0,
+      "vie": false,
+      "prix": "Aucune machine ne survit à l'orage.",
+      "abonde": "Exotite à foison, glace",
+      "manque": "Vivres, métaux, énergie"
+     }
     },
     {
      "id": "teegarden_d",
@@ -1026,6 +1226,14 @@
       "ressources": [
        "Orgue de pierre"
       ]
+     },
+     "installation": {
+      "titre": "Le canyon des vents",
+      "note": 2,
+      "vie": false,
+      "prix": "Tout attacher, à commencer par soi.",
+      "abonde": "Or",
+      "manque": "Eau, bois"
      }
     },
     {
@@ -1040,7 +1248,37 @@
      "gravite_g_estimee": 0.82,
      "teq_K": 120,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Hors de la zone habitable",
+      "jour": "",
+      "g": 1.3,
+      "t": -71,
+      "atm": {
+       "CO2": 9,
+       "N2": 14
+      },
+      "particularites": [
+       "La planète avait un anneau. Il est tombé. Des arches de pierre hautes comme des montagnes en sont restées debout."
+      ],
+      "catastrophes": [
+       "Il en tombe encore : une pluie de blocs, annoncée par une traînée dans le ciel."
+      ],
+      "conseil": "Sous un arc, ou sous trois blocs de pierre, on ne risque rien. Après l'averse, les cratères neufs sont pleins de métal.",
+      "ressources": [
+       "Métal météorique"
+      ]
+     },
+     "installation": {
+      "titre": "L'anneau tombé",
+      "note": 0,
+      "vie": false,
+      "prix": "Vivre sous un toit de trois blocs, l'oreille au ciel.",
+      "abonde": "Métal météorique, fer, or, glace",
+      "manque": "Vivres, air"
+     }
     }
    ]
   },
@@ -1300,6 +1538,14 @@
        "Miroir de sel"
       ],
       "conseil": "Comptez les secondes avant l'éclat ; mettez-vous sous un toit, ou accroupi, le regard au sol."
+     },
+     "installation": {
+      "titre": "Les miroirs",
+      "note": 0,
+      "vie": false,
+      "prix": "Baisser les yeux toute sa vie.",
+      "abonde": "Quartz, sel",
+      "manque": "Eau, métaux, vivres"
      }
     }
    ]
@@ -1435,6 +1681,14 @@
       "ressources": [
        "Pierre de lest"
       ]
+     },
+     "installation": {
+      "titre": "Les marées de gravité",
+      "note": 2,
+      "vie": false,
+      "prix": "Un corps qui pèse deux fois trop, puis plus rien, trois fois par heure.",
+      "abonde": "Quartz, eau, pierre légère",
+      "manque": "Vivres, métaux"
      }
     }
    ]
@@ -1681,6 +1935,14 @@
        "Soufre en fleur"
       ],
       "conseil": "Accroupi, vous ne pesez rien : elle tient. Debout, ne vous arrêtez jamais."
+     },
+     "installation": {
+      "titre": "La croûte",
+      "note": 0,
+      "vie": false,
+      "prix": "Le sol est une croûte sur la lave.",
+      "abonde": "Cuivre, soufre, un peu d'exotite",
+      "manque": "Eau, tout ce qui vit"
      }
     },
     {
@@ -1746,6 +2008,14 @@
        "Rose de verre"
       ],
       "conseil": "À minuit, cueillez les roses de verre : au dernier coup, elles se brisent toutes."
+     },
+     "installation": {
+      "titre": "Minuit",
+      "note": 2,
+      "vie": false,
+      "prix": "Une terre morte, où tout serait à refaire.",
+      "abonde": "Charbon, suie, verre",
+      "manque": "Vivres, eau"
      }
     },
     {
@@ -1760,7 +2030,38 @@
      "gravite_g": 0.94,
      "teq_K": 218,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 0.93,
+      "t": -54,
+      "atm": {
+       "N2": 60,
+       "CO2": 6,
+       "O2": 9
+      },
+      "particularites": [
+       "La planète est fermée par un toit de glace. Dessous, une nef de soixante mètres, où le jour tombe en colonnes."
+      ],
+      "catastrophes": [
+       "La voûte écoute. Trop de bruit, et ses aiguilles tombent."
+      ],
+      "conseil": "Marchez, ne courez pas ; creusez loin des lustres. Si la glace chante, collez-vous à un pilier.",
+      "ressources": [
+       "Chandelles de glace"
+      ]
+     },
+     "installation": {
+      "titre": "La nef de glace",
+      "note": 2,
+      "vie": false,
+      "prix": "Vivre à voix basse, sous un toit qui écoute.",
+      "abonde": "Glace, sel, mer sous la glace",
+      "manque": "Métaux, vivres"
+     }
     },
     {
      "id": "trappist_1g",
@@ -1796,6 +2097,14 @@
        "Glace ancienne"
       ],
       "conseil": "Montez sur un évent quand il siffle : c'est l'ascenseur vers les plateaux."
+     },
+     "installation": {
+      "titre": "Les geysers",
+      "note": 1,
+      "vie": false,
+      "prix": "Moins soixante dehors, tous les jours.",
+      "abonde": "Glace : l'eau de cent vaisseaux",
+      "manque": "Métaux, vivres"
      }
     },
     {
@@ -1867,6 +2176,14 @@
       "ressources": [
        "Fulgurite de diamant"
       ]
+     },
+     "installation": {
+      "titre": "Le monde de carbone",
+      "note": 0,
+      "vie": false,
+      "prix": "La foudre toutes les trente secondes.",
+      "abonde": "Charbon à foison, diamant, un peu d'exotite",
+      "manque": "Eau, fer"
      }
     },
     {
@@ -1909,7 +2226,36 @@
      "gravite_g_estimee": 1.5,
      "teq_K": 260,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 0.21,
+      "t": -46,
+      "atm": {
+       "CO2": 0.02
+      },
+      "particularites": [
+       "Un désert sans air, et posées dessus, des bulles de verre avec chacune son jardin."
+      ],
+      "catastrophes": [
+       "Hors des bulles, il n'y a rien à respirer. Dedans, l'air est bon, mais il n'y en a que pour quelques-uns."
+      ],
+      "conseil": "Allez de bulle en bulle. Traverser une coque ne la casse pas : elle se referme derrière vous.",
+      "ressources": [
+       "Coque irisée"
+      ]
+     },
+     "installation": {
+      "titre": "Les bulles",
+      "note": 2,
+      "vie": false,
+      "prix": "De l'air pour quelques-uns seulement : il faudrait choisir qui.",
+      "abonde": "Quartz, air des bulles, terreau",
+      "manque": "Métaux, exotite"
+     }
     },
     {
      "id": "cancri_55_d",
@@ -2183,7 +2529,29 @@
       "ressources": [
        "Pierre d'écho"
       ]
+     },
+     "installation": {
+      "titre": "La vapeur",
+      "note": 2,
+      "vie": true,
+      "prix": "Quatre-vingt-dix degrés dans la brume, et ce qui écoute.",
+      "abonde": "Eau en quantité, bois, cuivre",
+      "manque": "Lumière, exotite"
      }
+    },
+    {
+     "id": "gj_1214_c",
+     "nom": "GJ 1214 c",
+     "statut": "hypothétique",
+     "type": "rocheuse",
+     "a_UA": 0.035,
+     "periode_j": 6.4,
+     "masse_min_Mterre": 2.2,
+     "rayon_estime_Rterre": 1.54,
+     "gravite_g_estimee": 0.92,
+     "teq_K": 380,
+     "note": "",
+     "rethium": true
     }
    ]
   },
@@ -2218,7 +2586,38 @@
      "gravite_g": 1.18,
      "teq_K": 420,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Hors de la zone habitable",
+      "jour": "",
+      "g": 1.47,
+      "t": 166,
+      "atm": {
+       "CO2": 60,
+       "SO2": 24,
+       "N2": 30
+      },
+      "particularites": [
+       "Le soufre y brûle sans fumée, en bleu. De loin, on dirait une ville la nuit."
+      ],
+      "catastrophes": [
+       "Un gaz plus lourd que l'air remplit les creux, monte, redescend. Dedans, on s'endort en trois respirations."
+      ],
+      "conseil": "Restez au-dessus de la nappe. Quand la jauge monte, montez aussi : elle redescend toujours.",
+      "ressources": [
+       "Aiguilles de soufre"
+      ]
+     },
+     "installation": {
+      "titre": "Le feu bleu",
+      "note": 0,
+      "vie": false,
+      "prix": "Un air qui endort, un feu qui ne fume pas.",
+      "abonde": "Soufre à foison, fer, un peu d'exotite",
+      "manque": "Eau, air"
+     }
     },
     {
      "id": "lhs_1140_b",
@@ -2255,7 +2654,29 @@
        "Corail-tour"
       ],
       "conseil": "Un évent d'oxygène remplit vos réserves : reliez-les comme des pierres de gué."
+     },
+     "installation": {
+      "titre": "L'œil d'eau",
+      "note": 2,
+      "vie": true,
+      "prix": "Vivre sous l'eau, d'évent en évent.",
+      "abonde": "Eau, oxygène, vivres, nacre",
+      "manque": "Sol ferme, métaux"
      }
+    },
+    {
+     "id": "lhs_1140_d",
+     "nom": "LHS 1140 d",
+     "statut": "candidate",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.21,
+     "periode_j": 78.9,
+     "masse_min_Mterre": 4.8,
+     "rayon_estime_Rterre": 2.37,
+     "gravite_g_estimee": 0.85,
+     "teq_K": 150,
+     "note": "",
+     "rethium": true
     }
    ]
   },
@@ -2437,7 +2858,38 @@
      "gravite_g_estimee": 0.89,
      "teq_K": 270,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Oui",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 0.98,
+      "t": 21,
+      "atm": {
+       "N2": 78,
+       "O2": 20,
+       "CO2": 0.3
+      },
+      "particularites": [
+       "Un air parfait, une terre grasse, une rivière à chaque vallon. Et la nuit, des pas tout autour du feu."
+      ],
+      "catastrophes": [
+       "La meute vous flaire, vous encercle, et rien de ce que vous portez ne l'arrête."
+      ],
+      "conseil": "Dormez en hauteur, sur les tours de craie. Une fleur de guet allumée les tient à distance ; ne courez jamais.",
+      "ressources": [
+       "Fleur de guet"
+      ]
+     },
+     "installation": {
+      "titre": "La meute",
+      "note": 4,
+      "vie": true,
+      "prix": "Dormir en hauteur, toutes les nuits, pour toujours : la meute ne renonce pas.",
+      "abonde": "Terre fertile, bois, vivres, craie",
+      "manque": "Métaux, exotite"
+     }
     },
     {
      "id": "toi_700_d",
@@ -2474,6 +2926,14 @@
        "Gueule végétale"
       ],
       "conseil": "Immobile et accroupi, elle vous relâche. Un équipier peut aussi la frapper."
+     },
+     "installation": {
+      "titre": "Le jardin carnivore",
+      "note": 1,
+      "vie": true,
+      "prix": "Tout ce qui pousse a faim.",
+      "abonde": "Bois, fibres, vivres",
+      "manque": "Métaux, sommeil"
      }
     }
    ]
@@ -2547,6 +3007,14 @@
        "Poche d'hydrogène"
       ],
       "conseil": "Rangez les torches et les armes. Les poches d'hydrogène se cassent à la main, doucement."
+     },
+     "installation": {
+      "titre": "Le ciel qui brûle",
+      "note": 1,
+      "vie": true,
+      "prix": "Plus jamais de feu.",
+      "abonde": "Hydrogène, méthane, glace",
+      "manque": "Oxygène, métaux"
      }
     }
    ]
@@ -2682,7 +3150,29 @@
        "Éclats plantés"
       ],
       "conseil": "Un plafond d'un bloc suffit. Après l'averse, ramassez les éclats plantés."
+     },
+     "installation": {
+      "titre": "La pluie de verre",
+      "note": 0,
+      "vie": false,
+      "prix": "Pas de sol, mille degrés sous les nuages, et la pluie coupe.",
+      "abonde": "Quartz, améthyste, hydrogène",
+      "manque": "Sol, eau, métaux"
      }
+    },
+    {
+     "id": "hd_188753_ac",
+     "nom": "HD 188753 Ac",
+     "statut": "hypothétique",
+     "type": "géante gazeuse",
+     "a_UA": 1.6,
+     "periode_j": 720.0,
+     "masse_min_Mterre": 60.0,
+     "rayon_estime_Rterre": 11.08,
+     "gravite_g_estimee": 0.49,
+     "teq_K": 260,
+     "note": "",
+     "rethium": true
     }
    ]
   },
@@ -2787,7 +3277,37 @@
      "gravite_g_estimee": 0.96,
      "teq_K": 480,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non",
+      "zone_habitable": "Hors de la zone habitable",
+      "jour": "",
+      "g": 1.17,
+      "t": 412,
+      "atm": {
+       "CO2": 900,
+       "N2": 40
+      },
+      "particularites": [
+       "Des dunes que le soleil a fondues, soufflées, figées en rouleaux de toutes les couleurs."
+      ],
+      "catastrophes": [
+       "Quatre cents degrés : même la meilleure combinaison s'use à vue d'œil. On y va pour des minutes, pas pour des heures."
+      ],
+      "conseil": "Comptez votre intégrité, pas votre oxygène. L'ombre des vagues de verre divise l'usure par trois.",
+      "ressources": [
+       "Larmes de verre"
+      ]
+     },
+     "installation": {
+      "titre": "La verrerie",
+      "note": 0,
+      "vie": false,
+      "prix": "Quatre cents degrés. On y passe des minutes.",
+      "abonde": "Quartz, verre, cuivre",
+      "manque": "Eau, temps"
+     }
     },
     {
      "id": "kepler_1649_c",
@@ -2824,7 +3344,29 @@
       "ressources": [
        "Miel noir"
       ]
+     },
+     "installation": {
+      "titre": "La ruche",
+      "note": 2,
+      "vie": true,
+      "prix": "Vivre chez elles, selon leurs règles.",
+      "abonde": "Vivres (miel), cire",
+      "manque": "Métaux, pierre"
      }
+    },
+    {
+     "id": "kepler_1649_d",
+     "nom": "Kepler-1649 d",
+     "statut": "hypothétique",
+     "type": "rocheuse",
+     "a_UA": 0.14,
+     "periode_j": 41.0,
+     "masse_min_Mterre": 1.9,
+     "rayon_estime_Rterre": 1.19,
+     "gravite_g_estimee": 1.34,
+     "teq_K": 170,
+     "note": "",
+     "rethium": true
     }
    ]
   },
@@ -2887,7 +3429,38 @@
      "gravite_g_estimee": 1.29,
      "teq_K": 380,
      "note": "",
-     "rethium": true
+     "rethium": false,
+     "fiche": {
+      "lore": "",
+      "respirable": "Non : pas assez d'oxygène, combinaison ou LIFEPACK",
+      "zone_habitable": "Oui",
+      "jour": "",
+      "g": 0.9,
+      "t": -12,
+      "atm": {
+       "N2": 66,
+       "CO2": 7,
+       "O2": 5
+      },
+      "particularites": [
+       "Des squelettes longs de deux cents mètres, couchés du même côté, comme s'ils regardaient la même chose."
+      ],
+      "catastrophes": [
+       "Leurs os chantent, très bas. Celui qui se tait assez longtemps finit par s'endormir debout."
+      ],
+      "conseil": "Parlez. À la radio, à voix haute, à n'importe qui. Le silence endort, une voix réveille tout le monde à vingt blocs.",
+      "ressources": [
+       "Cristal de moelle"
+      ]
+     },
+     "installation": {
+      "titre": "Le cimetière des géants",
+      "note": 1,
+      "vie": false,
+      "prix": "Parler sans cesse, ou dormir pour de bon.",
+      "abonde": "Os et craie : l'engrais de toute une colonie",
+      "manque": "Métaux, bois"
+     }
     },
     {
      "id": "kepler_186_e",
@@ -2938,6 +3511,14 @@
       "ressources": [
        "Monolithe"
       ]
+     },
+     "installation": {
+      "titre": "Les stèles",
+      "note": 2,
+      "vie": false,
+      "prix": "Vivre dans la maison de quelqu'un qui peut revenir.",
+      "abonde": "Cuivre, charbon, pierre taillée",
+      "manque": "Vivres, exotite"
      }
     }
    ]
@@ -2996,7 +3577,29 @@
       "ressources": [
        "Roche-île"
       ]
+     },
+     "installation": {
+      "titre": "Les sables liquides",
+      "note": 3,
+      "vie": true,
+      "prix": "Bâtir sur les îles, ne jamais s'arrêter entre deux.",
+      "abonde": "Or, grès, bois des îles",
+      "manque": "Eau"
      }
+    },
+    {
+     "id": "kepler_22_c",
+     "nom": "Kepler-22 c",
+     "statut": "hypothétique",
+     "type": "géante de glaces / Neptune",
+     "a_UA": 2.1,
+     "periode_j": 1130.0,
+     "masse_min_Mterre": 24.0,
+     "rayon_estime_Rterre": 4.45,
+     "gravite_g_estimee": 1.21,
+     "teq_K": 160,
+     "note": "",
+     "rethium": true
     }
    ]
   },
@@ -3096,6 +3699,14 @@
       "ressources": [
        "Nénuphar dur"
       ]
+     },
+     "installation": {
+      "titre": "Les tapis",
+      "note": 3,
+      "vie": true,
+      "prix": "Reconstruire sa maison à chaque marée : le sol dérive et coule.",
+      "abonde": "Eau, vivres, fibres",
+      "manque": "Pierre, métaux"
      }
     },
     {
@@ -3132,6 +3743,14 @@
       "ressources": [
        "Cristal chronal"
       ]
+     },
+     "installation": {
+      "titre": "La boucle",
+      "note": 1,
+      "vie": false,
+      "prix": "Refaire toujours les dix dernières secondes.",
+      "abonde": "Or, laiton",
+      "manque": "Vivres, eau"
      }
     }
    ]
@@ -3190,7 +3809,29 @@
        "Tige géante"
       ],
       "conseil": "Approchez au pas. À l'arrêt, ils vous oublient, et se laissent photographier."
+     },
+     "installation": {
+      "titre": "Les géants",
+      "note": 3,
+      "vie": true,
+      "prix": "Un masque, et ne jamais courir devant les troupeaux.",
+      "abonde": "Bois, vivres, fibres, charbon",
+      "manque": "Métaux, exotite"
      }
+    },
+    {
+     "id": "kepler_442c",
+     "nom": "Kepler-442 c",
+     "statut": "hypothétique",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.14,
+     "periode_j": 22.4,
+     "masse_min_Mterre": 3.6,
+     "rayon_estime_Rterre": 2.02,
+     "gravite_g_estimee": 0.88,
+     "teq_K": 420,
+     "note": "",
+     "rethium": true
     }
    ]
   },
@@ -3247,7 +3888,29 @@
       "ressources": [
        "Crampon naturel"
       ]
+     },
+     "installation": {
+      "titre": "L'arrachement",
+      "note": 0,
+      "vie": false,
+      "prix": "La planète n'existera bientôt plus.",
+      "abonde": "Exotite à foison, or",
+      "manque": "Sol, eau, avenir"
      }
+    },
+    {
+     "id": "wasp_12_c",
+     "nom": "WASP-12 c",
+     "statut": "hypothétique",
+     "type": "géante gazeuse",
+     "a_UA": 0.31,
+     "periode_j": 53.0,
+     "masse_min_Mterre": 90.0,
+     "rayon_estime_Rterre": 11.11,
+     "gravite_g_estimee": 0.73,
+     "teq_K": 700,
+     "note": "",
+     "rethium": true
     }
    ]
   },
@@ -3305,15 +3968,37 @@
       "ressources": [
        "Magnétite"
       ]
+     },
+     "installation": {
+      "titre": "Les collines aimantées",
+      "note": 2,
+      "vie": false,
+      "prix": "Vivre sans fer, sur un monde de fer.",
+      "abonde": "Fer à foison, exotite",
+      "manque": "Eau, vivres"
      }
+    },
+    {
+     "id": "kepler_452_c",
+     "nom": "Kepler-452 c",
+     "statut": "hypothétique",
+     "type": "super-Terre / mini-Neptune",
+     "a_UA": 0.38,
+     "periode_j": 84.0,
+     "masse_min_Mterre": 4.1,
+     "rayon_estime_Rterre": 2.17,
+     "gravite_g_estimee": 0.87,
+     "teq_K": 430,
+     "note": "",
+     "rethium": true
     }
    ]
   }
  ],
  "totaux": {
   "systemes": 45,
-  "planetes": 120,
-  "fiches_detaillees": 30,
+  "planetes": 130,
+  "fiches_detaillees": 40,
   "envahies_rethium": 90
  }
 }

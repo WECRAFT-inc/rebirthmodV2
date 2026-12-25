@@ -254,11 +254,28 @@ public final class Navigation {
         return (int) Math.round(Math.min(j.maxSeconds > 0 ? j.maxSeconds : 3600, j.baseSeconds + j.secondsPerLy * distanceTo(to)));
     }
 
+    /** Le vaisseau est là : on s'en souvient, la carte trace la route parcourue. */
+    private static void visit() { if (state != null && state.current != null && state.visited.add(state.current)) { state.setDirty(); MeridianNav.markDirty(); } }
+    static java.util.Set<String> visited() { return state == null ? java.util.Set.of() : state.visited; }
+    static java.util.Set<String> probed() { return state == null ? java.util.Set.of() : state.probed; }
+    /** Systèmes qu'une sonde lancée d'ici irait relever : ceux qui sont à deux couloirs et dont on ne sait rien. */
+    public static List<NavCatalog.StarSystem> probeTargets() {
+        List<NavCatalog.StarSystem> r = new ArrayList<>(); NavCatalog.StarSystem s = currentSystem(); if (state == null || s == null) return r;
+        java.util.Set<String> pres = new java.util.LinkedHashSet<>(catalog().neighbours(s.id)); for (String v : state.visited) pres.addAll(catalog().neighbours(v));
+        for (String a : catalog().neighbours(s.id)) for (String b : catalog().neighbours(a)) if (!b.equals(s.id) && !pres.contains(b) && !state.visited.contains(b) && !state.probed.contains(b)) { NavCatalog.StarSystem t = catalog().system(b); if (t != null && !r.contains(t)) r.add(t); }
+        return r;
+    }
+    public static void probe(List<String> ids) { if (state != null && state.probed.addAll(ids)) { state.setDirty(); MeridianNav.changed(); } }
+
     /** Raison pour laquelle ce système n'est pas atteignable, ou null. */
     @Nullable
     public static String unreachable(NavCatalog.StarSystem to) {
         if (to == currentSystem()) return "Vous êtes déjà dans ce système.";
-        double d = distanceTo(to);
+        double d = distanceTo(to); NavCatalog.StarSystem from = currentSystem();
+        if (from != null && !catalog().linked(from.id, to.id)) {
+            List<String> via = new ArrayList<>(); for (String q : catalog().neighbours(from.id)) if (catalog().neighbours(q).contains(to.id) && catalog().system(q) != null) via.add(catalog().system(q).name);
+            return "Le Rethium ferme le passage." + (via.isEmpty() ? " Aucun couloir ne mène à ce système depuis ici." : " Passez par " + String.join(" ou ", via) + ".");
+        }
         if (d > catalog().jump.maxLy + 1e-6) {
             return String.format(Locale.ROOT, "Hors de portée : %.1f al (saut maximal %.0f al).", d, catalog().jump.maxLy);
         }
@@ -390,7 +407,7 @@ public final class Navigation {
 
     /** Arrivée immédiate (admin, sans animation). */
     public static void setSystem(String systemId) {
-        state.current = systemId;
+        state.current = systemId; visit();
         state.jumpTo = null;
         state.setDirty();
         syncAll();
@@ -448,7 +465,7 @@ public final class Navigation {
         NavCatalog.StarSystem to = catalog().system(state.jumpTo);
         NavCatalog.StarSystem from = catalog().system(state.jumpFrom);
         boolean detoured = state.jumpAnnounced != null && !state.jumpAnnounced.equals(state.jumpTo);
-        state.current = to != null ? to.id : state.current;
+        state.current = to != null ? to.id : state.current; visit();
         state.jumpTo = null;
         state.jumpFrom = null;
         state.jumpAnnounced = null;

@@ -3,6 +3,15 @@
 Planète : (id, nom, a UA, période j, masse M⊕, masse_min?, rayon R⊕ (None = inconnu), Teq K, statut, note)
 statut : confirmée, candidate, contestée. masse_min = masse minimale (vitesses radiales, M·sin i)."""
 
+# Mondes que personne n'a encore confirmés : un compagnon envahi pour les étoiles à planète unique, et le but du voyage.
+HYPOTHESES = {
+ "alpha_centauri": [("alpha_centauri", "Alpha Centauri Ab", 1.05, 380.0, 1.02, False, 1.0, 290, "hypothétique", "Une seconde Terre, si elle existe : on la cherche depuis des siècles.")],
+ "ross_128": [("ross_128_c", "Ross 128 c", 0.11, 33.0, 3.1, True, None, 190, "hypothétique", "")], "lhs_1140": [("lhs_1140_d", "LHS 1140 d", 0.21, 78.9, 4.8, True, None, 150, "candidate", "")],
+ "gj_1214": [("gj_1214_c", "GJ 1214 c", 0.035, 6.4, 2.2, True, None, 380, "hypothétique", "")], "hd_188753": [("hd_188753_ac", "HD 188753 Ac", 1.6, 720.0, 60.0, True, None, 260, "hypothétique", "")],
+ "kepler_1649": [("kepler_1649_d", "Kepler-1649 d", 0.14, 41.0, 1.9, True, None, 170, "hypothétique", "")], "kepler_22": [("kepler_22_c", "Kepler-22 c", 2.1, 1130.0, 24.0, True, None, 160, "hypothétique", "")],
+ "kepler_442": [("kepler_442c", "Kepler-442 c", 0.14, 22.4, 3.6, True, None, 420, "hypothétique", "")], "wasp_12": [("wasp_12_c", "WASP-12 c", 0.31, 53.0, 90.0, True, None, 700, "hypothétique", "")],
+ "kepler_452": [("kepler_452_c", "Kepler-452 c", 0.38, 84.0, 4.1, True, None, 430, "hypothétique", "")],
+}
 SYSTEMES = [
  (("sol", "Système solaire", "G2V", 5772, 1.0, 1.0, 0, 0, 0.0, "Le berceau ; envahi par le Rethium depuis l'ordre R-1."), [
    ("mercure", "Mercure", 0.387, 88.0, 0.055, False, 0.383, 440, "confirmée", "Écarts de 430 °C le jour à −180 °C la nuit."),
@@ -200,3 +209,4 @@ SYSTEMES = [
  (("kepler_452", "Kepler-452", "G2V", 5760, 1.11, 1.04, 296.0, 44.28, 1800.0, "« Cousine de la Terre »."), [
    ("kepler_452_b", "Kepler-452 b", 1.046, 384.8, 5.0, True, 1.63, 265, "confirmée", "Année de 385 jours autour d'une étoile type Soleil.")]),
 ]
+for _s, _p in SYSTEMES: _p.extend(HYPOTHESES.get(_s[0], []))
