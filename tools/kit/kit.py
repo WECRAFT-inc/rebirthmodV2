@@ -326,7 +326,7 @@ class Model:
             else:
                 ng = s.edges(A, lo, L, W, H) if (len(P) != 4 or not mask.all()) and min(W, H) >= 4 else None
                 im = s.peintre(mat, W, H, P[0], nn, u, v, lo, L, lit, s.groups[gr]["name"].split(":")[-1] if gr < len(s.groups) else "", s.D) if getattr(s, "peintre", None) and not mat.startswith(("led_", "plasma_", "glass")) and mat != "lamp" and (mat[0] == "~" or not getattr(s, "articule", False)) else PX.paint(mat, W, H, key, lit if not g else np.ones((H, W)), mask, up, None, getattr(s, "tone", 0), ng)
-            if al < .99 and not mat.startswith(("glass", "~")): im = im.copy(); im[..., 3] = int(al * 255)
+            if al < .99 and not mat.startswith(("glass", "~")): im = im.copy(); im[..., 3] = (im[..., 3] * al).astype(np.uint8) if mat.startswith("x_") else int(al * 255)
             if fl: im = im[:, ::-1]
             x, y, w, hh = AT.place(np.ascontiguousarray(im)); uv = [((x + min(w - .02, max(.02, (a[0] - lo[0]) / L[0] * w))) / S, (y + min(hh - .02, max(.02, (1 - (a[1] - lo[1]) / L[1]) * hh))) / SH) for a in A]
             for i in range(1, len(P) - 1, 2):

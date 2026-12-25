@@ -14,7 +14,7 @@ def finesse(taille): return min(2.4, max(1.3, 1.6 * taille ** .55))
 def construire(f):
     m = Vivant("bete_" + f["id"], 1 + sum(map(ord, f["id"])) % 97); m.D = finesse(f["taille"]); ESP[f["id"]](m); m.bake(6, -99 if f["corps"] in SOL else 0, .85); return m
 if __name__ == "__main__":
-    only = sys.argv[1].split(",") if len(sys.argv) > 1 else None; AT.reset(2048); os.makedirs("/tmp/kit", exist_ok=True); M_ = []
+    only = sys.argv[1].split(",") if len(sys.argv) > 1 else None; AT.reset(2048, 1024); os.makedirs("/tmp/kit", exist_ok=True); M_ = []
     for f in F:
         if only and f["id"] not in only or f["id"] not in ESP: continue
         m = construire(f); n = len(m.a) if only else m.rbm(); lo, hi = m.bounds(); print(f["id"], n, "faces", len(m.groups), "groupes", [round(float(v), 1) for v in hi - lo], "sol", round(float(lo[1]), 1)); assert len(m.groups) < 256; M_.append(m)

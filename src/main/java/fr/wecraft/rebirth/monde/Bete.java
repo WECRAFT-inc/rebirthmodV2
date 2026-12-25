@@ -85,8 +85,8 @@ public class Bete extends PathfinderMob {
     public EntityDimensions getDefaultDimensions(Pose p) {
         Mondes.Espece e = espece(); float w, h;
         switch (e.corps) {
-            case "cloporte" -> { w = 0.95f; h = 0.55f; } case "raie" -> { w = 1.3f; h = 0.4f; } case "tortue" -> { w = 1.2f; h = 0.95f; } case "coureur" -> { w = 0.6f; h = 1.1f; } case "meduse" -> { w = 0.9f; h = 1.2f; }
-            case "echassier" -> { w = 0.7f; h = 2.1f; } case "poisson" -> { w = 0.8f; h = 0.6f; } case "traqueur" -> { w = 0.9f; h = 1.1f; } case "brouteur" -> { w = 1.4f; h = 1.5f; } case "globule" -> { w = 0.8f; h = 0.8f; } default -> { w = 0.8f; h = 0.6f; }
+            case "cloporte" -> { w = 0.95f; h = 0.55f; } case "raie" -> { w = 1.3f; h = 0.4f; } case "tortue" -> { w = 1.25f; h = 1.25f; } case "coureur" -> { w = 0.7f; h = 1.45f; } case "meduse" -> { w = 0.95f; h = 1.4f; }
+            case "echassier" -> { w = 0.75f; h = 2.4f; } case "poisson" -> { w = 0.8f; h = 0.6f; } case "traqueur" -> { w = 0.95f; h = 1.3f; } case "brouteur" -> { w = 1.4f; h = 1.5f; } case "globule" -> { w = 0.9f; h = 0.95f; } default -> { w = 0.8f; h = 0.6f; }
         }
         return EntityDimensions.scalable(w * e.taille, h * e.taille).withEyeHeight(h * e.taille * 0.8f);
     }

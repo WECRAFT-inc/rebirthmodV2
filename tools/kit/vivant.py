@@ -90,14 +90,14 @@ def peindre(mat, W, H, P0, nn, u, w, lo, L, lit, membre, D):
         if p.get("strates"): k_, f, w_ = coupes(I[..., 1], s + 11, *p["strates"]); T = np.where(True, bruit(k_, 3, s) * N, T); v += np.where(f == 0, -.9, 0) + np.where(f == w_ - 1, .5, 0)
     elif ge == "plume":
         sx, sy = p.get("taille", (3, 5)); r_ = b // sy; dec = (r_ % 2) * (sx // 2) + (bruit(r_, 0, s) * 2).astype(int); q = (a + dec) // sx; fx = (a + dec) % sx; fy = b % sy; j = (bruit(q, r_, s) * 2).astype(int); fy = (b + j) % sy; r_ = (b + j) // sy
-        v += np.where(fx == sx // 2, .7, 0) + np.where(fy == 0, -1.0, np.where(fy == 1, -.3, np.where(fy == sy - 1, .4, 0))) + np.round((bruit(q, r_, s + 1) - .5) * 2.4) * .5
+        v += np.where(fx == sx // 2, .7, 0) + np.where(fy == 0, -1.0, np.where(fy == 1, -.3, np.where(fy == sy - 1, .4, 0))) + np.round((bruit(q, r_, s + 1) - .5) * 2.4) * .5; T = T + (bruit(q, r_, s + 7) - .5) * p.get("melange", 2.2)
         if "liseré" in p: E_ = (fy <= p.get("bout", 0)); acc = np.where(E_, 0, acc); C2.append(robe(ton(p["liseré"], .85), p["liseré"], n=N + 1)); v = np.where(E_, v * .4, v)
     elif ge == "chair":
         e = onde2(a / 3.2, b / 2.6, s) * .65 + onde2(a / 1.4, b / 1.3, s + 1) * .35; v += np.select([e < .32, e < .44, e < .60, e < .72], [-1, -.5, 0, .5], 1.); v += np.where(yy == H - 1, -.5, 0) + np.where(yy == 0, .4, 0)
     elif ge == "gelee":
         ed = np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy)); v += np.where(ed == 0, 1.6, np.where(ed == 1, .6, -.3)) + np.where(bruit(a, b, s) < .05, 1.4, 0) + np.round((onde2(a / 3., b / 3., s) - .5) * 2) * .5; al[:] = int(255 * p.get("alpha", .6)); al = np.where(ed == 0, np.minimum(255, al + 45), al)
     elif ge == "lueur":
-        k_ = bruit(a, b, s); v += np.where(k_ < .12, -.7, np.where(k_ > .86, .8, 0)); lit = np.ones_like(lit)
+        lg, ha = p.get("meche", (2.2, 2.2)); T = T * (1 - p.get("trouble", .55)) + (onde2(a / lg, b / ha, s % 997) * .7 + onde2(a / (lg * .5), b / (ha * .5), s % 991) * .3 - .12) * 1.3 * N * p.get("trouble", .55); lit = np.ones_like(lit)
     # ---- motifs par-dessus
     T = np.clip(np.round(T), 0, N).astype(int); col = G[T].astype(float)
     if acc.max() >= 0: col = np.where((acc >= 0)[..., None], C2[0][T], col)
@@ -185,6 +185,77 @@ def im_aile(W, H, r, s=0, rangs=3, liseré=None, sx=3, forme=None):
             a[y, x, :3] = ombre(c, np.array(v)); a[y, x, 3] = 255
     return _im(a)
 
+def im_plume(W, H, r, s=0, oeil=None, bout=None, tige="#f4e6c8"):
+    """Longue plume dressée : tige claire, barbes obliques, bord effilé, ocelle au besoin."""
+    a = _vide(W, H); G = np.asarray(r, float); n = len(G) - 1; c = (W - 1) / 2
+    for y in range(H):
+        t = 1 - y / max(1, H - 1); larg = (W / 2) * min(1, .34 + t * 1.5) * min(1, (1 - t) * 3.2 + .34); larg *= 1 if (y + s) % 5 else .72
+        for x in range(W):
+            d = abs(x - c)
+            if d > larg: continue
+            v = .4 * ((int(y - d * .9) % 3) == 0) - .5 * ((int(y - d * .9) % 3) == 2) - (.5 if d > larg - 1 else 0); col = G[min(n, max(0, int(round((1 - t) * 0 + t * n))))]
+            if bout is not None and t > .86: col = hx(bout)
+            if oeil is not None:
+                q = math.hypot((x - c) / max(1, W * .42), (t - .80) / max(.02, W * .46 / H)); col = hx(oeil[0]) if q < .36 else hx(oeil[1]) if q < .68 else hx(oeil[2]) if q < 1 else col
+            if d < .6 and t < .84: col = hx(tige); v = 0
+            a[y, x, :3] = ombre(col, np.array(float(v))); a[y, x, 3] = 255
+    return _im(a)
+def im_insecte(W, H, clair, veine, s=0, cellules=5, forme=None):
+    """Aile membraneuse : cellules pâles, nervures sombres, attache à gauche."""
+    a = _vide(W, H); C_, N_ = hx(clair), hx(veine)
+    for x in range(W):
+        u = (x + .5) / W; y0, y1 = forme(u) if forme else (.5 - .5 * math.sin(math.pi * min(.97, .12 + u * .9)) ** .6, .5 + .5 * math.sin(math.pi * min(.96, .10 + u * .84)) ** .75)
+        for y in range(H):
+            w = (y + .5) / H
+            if not y0 <= w <= y1: continue
+            t = (w - y0) / max(.05, y1 - y0); bord = t < 1.2 / max(3, H * (y1 - y0)) or t > 1 - 1.2 / max(3, H * (y1 - y0)) or u > .97; ner = abs((t * 3.0 + .18 * math.sin(u * 5)) % 1 - .5) < .9 / max(3, H * (y1 - y0)) * .9 or (int(u * cellules * 2 + t * 2) != int((u - 1 / W) * cellules * 2 + t * 2)) and bruit(int(u * cellules * 2), int(t * 3), s) < .55
+            c = N_ if bord or ner else C_; a[y, x, :3] = ombre(c, np.array(float((bruit(x // 2, y // 2, s) - .5) * 1.2))); a[y, x, 3] = 255 if bord or ner else 150
+    return _im(a)
+def im_papillon(W, H, r, s=0, bas=False, oeil=("#fff3c8", "#6a3fb0", "#1f1638")):
+    """Aile de papillon, attache à gauche (haut pour l'aile antérieure, bas pour la postérieure) : fond en rampe, nervures, liseré perlé, ocelle à cadran."""
+    a = _vide(W, H); G = np.asarray(r, float); n = len(G) - 1; cx, cy = (.62, .42) if not bas else (.56, .55); R = .20 if not bas else .22
+    for x in range(W):
+        for y in range(H):
+            u, w = (x + .5) / W, (y + .5) / H
+            if not bas: haut, basl = .30 * (1 - u) ** 1.5 + .02 * math.sin(u * 14), .52 + .46 * math.sin(math.pi * min(1, u * .82 + .06))
+            else: haut, basl = .02 + .10 * u ** 2, .35 + .62 * math.sin(math.pi * min(.93, u * .74 + .16)) + (.22 if .30 < u < .46 else 0)
+            if w < haut or w > basl or (u > .93 and (w < haut + .1 or w > basl - .12)): continue
+            d = math.hypot(u, w - (.42 if not bas else .1)); e = min(w - haut, basl - w, (1 - u) * 1.1); t = min(1, max(0, 1 - e / .30)); an = math.atan2(w - (.42 if not bas else .06), u); ner = abs((an * 4.2) % 1 - .5) < .10 / max(.12, d) * .9 and d > .12
+            c = G[min(n, max(0, int(round((1 - d * .8) * n * .62 + (bruit(x // 2, y // 2, s) - .5) * 1.8))))]; v = 0.
+            if e < .085: c = hx("#2a1a48"); (v := .3) if (int((u + w) * 16) % 2) else None; c = hx("#f6ecff") if (int((u * 1.0 + w * 1.3) * 13) % 3 == 0 and e > .03) else c
+            elif ner: v = -1.3
+            q = math.hypot((u - cx), (w - cy) * H / W) / R
+            if q < 1: c = hx(oeil[2]) if q > .82 else hx(oeil[1]) if q > .62 else hx(oeil[0]); v = 0.; (c := hx(oeil[2])) if q < .55 and (abs(u - cx) < .6 / W * 1.2 and w < cy or abs(w - cy) < .6 / H * 1.2 and u > cx) else None
+            a[y, x, :3] = ombre(c, np.array(v)); a[y, x, 3] = 255
+    return _im(a)
+def im_eclair(W, H, c1="#fff4c8", c2="#ffb030", s=0):
+    """Arc électrique : ligne brisée et ses fourches."""
+    a = _vide(W, H); rr = random.Random(s); st = [(W / 2, 0., 1)]
+    while st:
+        x, y, f = st.pop()
+        while y < H and -1 < x < W + 1:
+            L = rr.randrange(1, 4); d = rr.choice((-1, 0, 1, 1, -1))
+            for _ in range(L):
+                X, Y = int(x), int(y)
+                if 0 <= X < W and 0 <= Y < H:
+                    a[Y, X] = (*hx(c1), 255)
+                    if f and X + 1 < W and rr.random() < .6: a[Y, X + 1] = (*hx(c2), 255)
+                x += d; y += 1
+            if f and rr.random() < .3: st.append((x, y, 0))
+            if not f and rr.random() < .35: break
+    return _im(a)
+def im_losange(W, H, cols, s=0, coin=0):
+    """Quart de toile de cerf-volant : bandes parallèles au bord, coutures, motifs. Le coin en bas à gauche est le centre."""
+    a = _vide(W, H); C_ = [hx(c) for c in cols]
+    for x in range(W):
+        for y in range(H):
+            u, w = (x + .5) / W, 1 - (y + .5) / H; d = u + w
+            if d > 1.0 + .03 * math.sin((u - w) * 26): continue
+            k_ = int(d * 6.4 + .22 * math.sin((u - w) * 18)); c = C_[k_ % len(C_)] if d < .94 else C_[-1]; v = (bruit(x // 2, y, s) - .5) * 1.0 - (.9 if abs(d * 6.4 - round(d * 6.4)) < .10 else 0)
+            if abs(u - w) < .10 and .34 < d < .52 or abs(d - .72) < .05 and abs((u - w) * 6 % 1 - .5) < .22: c = hx("#fff2d4"); v = 0.
+            if u < 1.3 / W or w < 1.3 / H: v -= .7
+            a[y, x, :3] = ombre(c, np.array(float(v))); a[y, x, 3] = 255
+    return _im(a)
 # ================================================================ modèle
 class V(Model):
     articule = True
@@ -207,9 +278,9 @@ class V(Model):
     def sym(s, fn):
         for q in (1, -1): fn(q)
     # ---- plans découpés
-    def plan(s, P, im, glow=False, deux=True):
-        """Image découpée sur un quadrilatère (bas gauche, bas droit, haut droit, haut gauche), vue des deux côtés."""
-        s.nim += 1; n = "x_%s_%d" % (s.name, s.nim); AT.put(n, im); s.face(P, n, 1 if glow else 0, 1, True)
+    def plan(s, P, im, glow=False, deux=True, alpha=1):
+        """Image découpée sur un quadrilatère (bas gauche, bas droit, haut droit, haut gauche), vue des deux côtés. alpha < 1 : voile translucide."""
+        s.nim += 1; n = "x_%s_%d" % (s.name, s.nim); AT.put(n, im); s.face(P, n, 1 if glow else 0, alpha, True); deux = deux and alpha > .99
         if deux: AT.put(n + "r", im.transpose(Image.FLIP_LEFT_RIGHT)); s.face((P[1], P[0], P[3], P[2]), n + "r", 1 if glow else 0, 1, True)
     def px(s, L): return max(1, int(round(L * s.D)))
     def frange(s, A, B, h_, r, incl=0., s_=None, mini=.35, lt=2):
@@ -221,6 +292,17 @@ class V(Model):
         with s.at(x, y, z, **r):
             for i in range(n):
                 with s.at(0, 0, 0, ry=i * 180 / n + 20): s.plan(((-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, h_, 0), (-w / 2, h_, 0)), im if not callable(im) else im(i), glow)
+    def voilure(s, q, bandes, y, ep, pe, coupe=(), amp=16, frange=None, long_=3., role=AILE, chute=0., nerf=None, axe="z", ph=0.):
+        """Aile faite de lames côte à côte. bandes : (x0, x1, avant, arrière) ; ep(t) : épaisseur ; coupe : x des articulations ; chute(x) : hauteur ajoutée."""
+        pile = []; n = len(bandes); X1 = bandes[-1][1]; ch = chute if callable(chute) else lambda x: -chute * x
+        for i, (x0, x1, za, zb) in enumerate(bandes):
+            t = x0 / X1
+            if i == 0 or any(abs(x0 - c) < 1e-6 for c in coupe): c_ = s.g(role if i == 0 else BOUT, (q * x0, y + ch(x0), 0), amp * q * (1 if i == 0 else 1.15), ph, axe); c_.__enter__(); pile.append(c_)
+            e = ep(t); y0 = y + ch((x0 + x1) / 2); s.b((q * x0 if q > 0 else q * (x1 + .05), y0 - e / 2, zb), (q * (x1 + .05) if q > 0 else q * x0, y0 + e / 2, za), pe(i) if callable(pe) else pe, gy=(y0 - e / 2, y0 + e / 2)); nerf and nerf(i, x0, x1, za, zb, y0, e)
+            if frange is not None: L = long_(t) if callable(long_) else long_; a, b = (q * x0, q * x1) if q > 0 else (q * x1, q * x0); s.plan(((a, y0 - e * .1, zb - L), (b, y0 - e * .1, zb - L), (b, y0, zb + .3), (a, y0, zb + .3)), im_frange(s.px(x1 - x0), s.px(L), frange, s.suite(), .4, 2))
+        return pile
+    def fermer(s, pile):
+        for c_ in reversed(pile): c_.__exit__()
     # ---- corps articulé
     def rep(s, A, B, haut=(0, 1, 0)):
         """Repère d'un tronçon : origine en A, z vers B, y vers le haut."""

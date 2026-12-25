@@ -66,7 +66,7 @@ def mastodonte(m):
 @espece
 def traqueur_d_ombre(m):
     """Félin d'encre sans yeux, aux pattes trop longues : cuir strié, crête d'épines voilées, marques froides le long des flancs."""
-    nuit = robe("#0d101c", "#151a2b", "#1f2a40", "#2c3d58", "#3d5676", "#5b7c9c"); N = peau("strie", nuit, bande=(3, 5), trait=(6., 1.9), pente=.12, ampli=2.1); Nv = peau("chair", robe("#5a4c66", "#7d6a86", "#9b87a0")); K = peau("os", robe("#0f1119", "#262b38", "#4a5262")); D_ = peau("os", robe("#8f9aa8", "#d9e2ea")); voile = robe("#141a30", "#27356a", "#3f5fc0", "#6aa4ff", "#b6dcff"); y = 13.5
+    nuit = robe("#12172a", "#1d2742", "#2a3b5c", "#3a5379", "#527599", "#7fa6c4"); N = peau("strie", nuit, bande=(3, 5), trait=(6., 1.9), pente=.12, ampli=2.1); Nv = peau("chair", robe("#5a4c66", "#7d6a86", "#9b87a0")); K = peau("os", robe("#0f1119", "#262b38", "#4a5262")); D_ = peau("os", robe("#8f9aa8", "#d9e2ea")); voile = robe("#141a30", "#27356a", "#3f5fc0", "#6aa4ff", "#b6dcff"); y = 13.5
     corps = [(0, y - .6, 9), (0, y + .6, 4.6), (0, y + .2, -.6), (0, y + .4, -5.4), (0, y + 1, -9.4)]; sec = [(6.4, 7.6), (7.4, 8.8), (5.8, 6.4), (5.8, 6.2), (5, 5.4)]
     def cotes(i, L, w, h_):
         m.b((-w / 2 - .3, h_ * .1, L * .15), (w / 2 + .3, h_ / 2 + .5, L * .72), avec(N, clair=.3)); m.b((-w * .32, -h_ / 2 - .5, .2), (w * .32, -h_ / 2 + .6, L - .2), Nv)
@@ -112,7 +112,7 @@ def ecouteur(m):
     with m.g(TETE, (0, y + 6, 11), 1):
         H = (y + 1, y + 10); m.b((-2.3, y + 4.4, 11), (2.3, y + 9, 15.4), P, gy=H); m.b((-1.7, y + 4.8, 15), (1.7, y + 7.8, 18.6), P, gy=H); m.b((-1.3, y + 5.2, 18.2), (1.3, y + 7.2, 20.2), P, gy=H); m.b((-.9, y + 6, 20), (.9, y + 7.4, 20.7), "n"); m.b((-1.3, y + 8.6, 11.6), (1.3, y + 9.8, 15), P, gy=(y, y + 10))
         for q in (1, -1):
-            for k_ in range(4): m.b((q * (1.72 - .0 * k_), y + 6.9 - (k_ % 2) * .8, 15.6 + k_ * .8), (q * 1.92, y + 7.3 - (k_ % 2) * .8, 16 + k_ * .8), "n")        # fossettes sensibles
+            for k_ in range(3): m.b((q * 1.6, y + 6.9 - k_ * .55, 15.4 + k_ * .5), (q * 1.86, y + 7.15 - k_ * .55, 17.6 + k_ * .3), avec(P, clair=-2.2))        # fentes sensibles, à la place des yeux
             m.b((q * 2.2, y + 6.6, 12.6), (q * 2.5, y + 7.1, 14.6), avec(P, clair=-1.6)); m.dents(q * 1.5, 15.4, q * 1.1, 20, y + 5, 7, 1.1, D_, ep=.35)
             with m.g(OREILLE, (q * 1.8, y + 8.4, 12), 9, .3 if q > 0 else 0, "y"):
                 with m.at(q * 1.6, y + 8.2, 12.2, rz=-q * 30, rx=-10, ry=q * 18):
@@ -151,13 +151,13 @@ def marcheur_sourd(m):
 @espece
 def tortue_de_scorie(m):
     """Un parasol de laitier refroidi posé sur quatre pattes : sous le bord, la braise court encore ; dessus, trois évents fument."""
-    lait = robe("#d9cfbf", "#a89d92", "#7f766f", "#5d5653", "#403b3d", "#2b282c"); R = peau("roche", lait, bloc=(6, 5)); Rs = peau("roche", robe("#3a3438", "#4d4548", "#675d5c"), bloc=(5, 4)); br = robe("#7a1c0c", "#c43a12", "#f07020", "#ffb040", "#ffe89a"); B_ = peau("lueur", br); C = peau("ecaille", robe("#c9b79a", "#9a8570", "#6f5d52", "#4b3f3c"), taille=(3, 3)); O = peau("os", robe("#4a4242", "#8f857c", "#cfc4b2")); y = 8
+    lait = robe("#d9cfbf", "#a89d92", "#7f766f", "#5d5653", "#403b3d", "#2b282c"); R = peau("roche", lait, bloc=(6, 5)); Rs = peau("roche", robe("#3a3438", "#4d4548", "#675d5c"), bloc=(5, 4)); br = robe("#3a1410", "#7a1c0c", "#c43a12", "#f07020", "#ffb040", "#ffe89a"); B_ = peau("lueur", br); C = peau("ecaille", robe("#c9b79a", "#9a8570", "#6f5d52", "#4b3f3c"), taille=(3, 3)); O = peau("os", robe("#4a4242", "#8f857c", "#cfc4b2")); y = 8
     for z, ph in ((6.2, 0), (-6.2, .5)):
         for q in (1, -1):
             x = q * 5.6; m.patte(((x, y, z), (x + q * 1.4, 4.2, z + .8), (x + q * .8, 1, z)), ((4.6, 5), (4, 4.2), (3.4, 3.6)), C, 20, (ph + (0 if q > 0 else .5)) % 1, 12, lambda x=x + q * .8, z=z: (m.b((x - 2.2, 0, z - 2), (x + 2.2, 1.7, z + 2.2), C), [m.griffe(x + k_ * 1.4, .8, z + 2, 1.8, O, .9) for k_ in (-1, 0, 1)]), plis=lambda i, L, a, b: [m.b((-a[0] / 2 - .3, a[1] / 2 - .8, L * (.1 + k_ * .3)), (a[0] / 2 + .3, a[1] / 2 + .5, L * (.32 + k_ * .3)), Rs) for k_ in range(2)] if i == 0 else None)
     m.b((-6.4, y - 1.6, -8), (6.4, y + 3, 8), avec(C, clair=.2)); m.b((-5.4, y - 2.4, -7), (5.4, y - 1.2, 7), peau("os", robe("#a08c74", "#d5c4a4"), axe=0))
     # collerette incandescente puis grande dalle débordante, en huit secteurs irréguliers
-    m.b((-7.4, y + 2.4, -9), (7.4, y + 4.2, 9), Rs); m.b((-10.2, y + 3.7, -11.6), (10.2, y + 4.5, 11.4), B_, gy=(2, -11, 11))
+    m.b((-7.4, y + 2.4, -9), (7.4, y + 4.2, 9), Rs); m.b((-8.6, y + 3.7, -9.6), (8.6, y + 4.5, 9), B_, gy=(2, -11, 11))
     for x0, x1, z0, z1, h0, h1 in ((-12.4, -4, -8, 1.4, 4.4, 7.6), (-11.6, -3.4, 1, 10.4, 4.2, 7.2), (4, 12.6, -9.4, -.6, 4.3, 7.4), (3.4, 11.8, -1, 9.8, 4.4, 7.8), (-7, 5, 6, 13.6, 4.3, 7.3), (-5.4, 7, -14, -6, 4.2, 7.5), (-8.4, 8.4, -10, 9, 6.6, 9.8)): m.b((x0, y + h0, z0), (x1, y + h1, z1), R, gy=(y + 3, y + 17))
     m.b((-7.8, y + 9.2, -8.8), (6.6, y + 10, 7), B_, gy=(2, -9, 9)); m.b((-7.4, y + 9.8, -9), (7, y + 12.6, 5.6), R, gy=(y + 3, y + 17)); m.b((-3, y + 9.6, 3), (7.6, y + 12, 8), R, gy=(y + 3, y + 17)); m.b((-5.2, y + 12.2, -6.8), (4.8, y + 14.8, 3.4), R, gy=(y + 3, y + 17)); m.b((-3, y + 14.4, -4.6), (3.4, y + 16.4, 1.4), R, gy=(y + 3, y + 17))
     for x, z, b0, h_, e in ((.4, -1.8, 16, 4.4, 2.6), (-4.8, 1.8, 12.2, 3.6, 2), (4.8, -5.4, 12.2, 3, 1.8)):                                               # évents
