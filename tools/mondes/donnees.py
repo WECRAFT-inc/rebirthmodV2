@@ -106,7 +106,7 @@ w("tau_ceti_e", "Tau Ceti e", "Le désert statique", "statique", [
   b("sable_statique", "Sable statique", "sable", "#c8a848", "#f4e08a", s="sable", h=.5, x="statique"), b("gres_foudroye", "Grès foudroyé", "strates", "#8a6a34", "#c8a050", h=.8),
   b("paratonnerre", "Cuivre dressé", "fibres", "#8a4a28", "#f0a060", x="paratonnerre", h=2, s="metal", l=4), P("cactus_bobine", "Cactus-vrille", "cactus", "#5a7a4a", "#f0a060", l=2)],
   ("dunes", .8), "#f0d890", "#e0c070", 1.5, 52, {"N2": 60, "CO2": 20}, "etincelles",
-  "Chaque pas sur ce sable vous charge un peu plus.", "À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami.", "Touchez un paratonnerre pour vous vider : l'éclair recharge la batterie de la combinaison.", "paratonnerre",
+  "Chaque pas sur ce sable vous charge un peu plus.", "À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami.", "Touchez un cuivre dressé pour vous vider : l'éclair recharge la batterie de la combinaison.", "paratonnerre",
   [("aiguille", "paratonnerre", "", 8), ("touffes", "cactus_bobine", "", 5), ("rocher", "gres_foudroye", "", 9)])
 w("tau_ceti_f", "Tau Ceti f", "La chair", "chair", [
   b("peau_du_monde", "Peau du monde", "taches", "#a05a58", "#e0a090", s="mousse", h=.7, x="chair"), b("muscle", "Muscle", "fibres", "#7a2430", "#c85a60", s="mousse", h=1, x="chair"),
