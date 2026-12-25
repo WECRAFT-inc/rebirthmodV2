@@ -302,7 +302,7 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
   - **Annuler** : `/rebirth nav depart calmer`. **Rejouer** : `/rebirth nav system sol` remet tout au départ.
   - Un équipage qui saute vers Alpha sans que la charge ait été lancée est dévié lui aussi.
 - **La route** : 24 systèmes, tous réels, reliés par des couloirs sans Rethium. À l'ouverture de la carte, le filtre R-1 efface les systèmes noyés ; un bouton le rejoue. Alpha du Centaure est l'objectif, au milieu d'une mer de Rethium dont il faut faire le tour. Deux ou trois départs partent de chaque système, les voies se croisent sans jamais se fermer.
-- **Choisir** : un clic sur un système donne ses mondes et ce qu'on en voit de loin : gravité, température, gaz du ciel. Un système jamais approché n'a que le nombre de ses mondes ; une **sonde de relevé** complète ceux qui sont à deux sauts, en trois minutes.
+- **Choisir** : un clic sur un système donne ses mondes et ce qu'on en voit de loin : gravité, température, gaz du ciel. Un système jamais approché n'a que le nombre de ses mondes.
 - **Le prix d'un monde** (note sur cinq, ce qu'il en coûte d'y vivre, ce qui abonde, ce qui manque, l'air exact, les dangers) ne se sait qu'une fois posé, avec l'**analyseur de terrain**. Les organisateurs voient tout, et peuvent révéler ou effacer un relevé depuis la console ou avec `/rebirth nav analyse donner <planète>` et `oublier [planète]`.
 - **Chaque système** a des planètes au Rethium et au moins un monde praticable. Mercure, Vénus et Mars ne se visitent qu'avant le départ.
 - **Régler** : l'éditeur de systèmes de la console a un champ « Couloirs » ; un système ajouté se relie ainsi aux autres. `/rebirth nav catalogue ancien` recharge l'ancienne région de fiction, `catalogue reel` la route.
@@ -314,7 +314,7 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
 - Sur place, la brume et l'horizon prennent la couleur de l'atmosphère ; les mondes envahis de Rethium sont noyés dans une brume épaisse.
 - On repart en montant tout en haut de la dimension. Resté en arrière après un saut : on ressort dans l'espace profond, récupéré quand le vaisseau revient.
 - **Rethium** : beaucoup de planètes non habitables en ont ; une navette qui n'en sort pas en 15 s explose.
-- **Analyseur de terrain** (3×4×3, fer, vitres, redstone, diamant, paratonnerre) : posé à même le sol d'un monde, il fore vingt-quatre mètres, goûte l'air, et rend son verdict en une minute et quart sur son écran. Le relevé profite à tout l'équipage : carte, fiches, bestiaire, page « Où s'installer » du manuel en jeu. Il se récupère à la pioche.
+- **Analyseur de terrain** (3×4×3, fer, vitres, redstone, diamant, paratonnerre) : posé à même le sol d'un monde, il fore vingt-quatre mètres, goûte l'air, et rend son verdict en une minute et quart sur son écran. Le relevé profite à tout l'équipage : carte, fiches, carnet d'exploration, page « Où s'installer » du manuel en jeu. Il se récupère à la pioche.
 - **Fiches des planètes** : `/planetes`, table holographique (accroupi + clic droit) ou bouton « Fiche » du poste d'astrogation. Globe, température, gravité, pression, air, équipement à prévoir, et les lignes de la carte cochées « visible » dans la console. Au sol, la jauge de température du HUD affiche celle de la fiche.
 - **Liaison com** : balise posée sur une navette, visible en direct sur la carte stellaire de la console.
 - **Mondes des planètes** : 40 planètes ont chacune leur monde (voir « Les quarante mondes ») ; toutes les planètes au Rethium mènent à un même vide noyé de brume violette, où l'on arrive en haut (chute ralentie).
@@ -386,17 +386,18 @@ Chaque monde a ses régions (trois au moins), son ciel, ses blocs (336 en tout) 
 Cinq objets, pas plus, et l'analyseur de terrain qui se fait avec du métal ordinaire. Le reste du butin sert à bâtir, à décorer et à vendre.
 
 - **Cœur de colonie** : quatre essences (vie, feu, froid, mémoire), une par sorte de monde. Toute route menant à Alpha du Centaure croise les quatre. Posé, il rend l'air respirable et suspend la loi du monde dans un rayon de 24 blocs ; tout l'équipage l'apprend. Une étiquette nommée le baptise.
-- **Sonde de relevé** : dit en trois minutes quels mondes tournent à deux sauts de là, et ce qui s'en voit de loin.
 - **Catalyseur boréal** : dans le condenseur, seize cristaux d'exotite comptent double.
 - **Doublure thermique** : cousue dans une combinaison, contre l'usure du froid et du chaud.
 - **Sifflet** : pose ou rappelle un compagnon.
 
-### Bestiaire
+### Carnet d'exploration
 
-- 51 espèces animales, au corps modelé et articulé une par une, plus les plantes et roches rares. Elles ne vivent que sur les mondes vivants. Appli **Bestiaire** de la puce : onglets Faune, Flore, Mondes.
-- Une espèce entre au bestiaire quand quelqu'un la photographie avec la puce (elle doit être dans le cadre, assez grande). La première observation est signée et payée : config `primeDecouverte` (250 par défaut, un cinquième pour une plante ou une roche, 0 pour rien).
+- 51 espèces animales, au corps modelé et articulé une par une, plus les plantes et roches rares. Elles ne vivent que sur les mondes vivants. Appli **Carnet** de la puce.
+- Le carnet est vierge au départ. La page d'un monde s'ouvre quand quelqu'un s'y pose, avec son nom seul. L'analyseur de terrain écrit le reste : texte, dangers, conseils, et les espèces à trouver dans les onglets Faune et Flore, avec leur nombre.
+- La fiche du monde s'affiche à ceux qui y sont dès que l'analyse finit, puis à chaque atterrissage. Avant l'analyse, seul le nom apparaît.
+- Une espèce entre au carnet quand quelqu'un la photographie avec la puce (elle doit être dans le cadre, assez grande). La première observation est signée et payée : config `primeDecouverte` (250 par défaut, un cinquième pour une plante ou une roche, 0 pour rien).
 - La deuxième photo, de n'importe qui, révèle le comportement de l'animal.
-- Les photos du bestiaire ne s'effacent pas avec l'âge.
+- Les photos du carnet ne s'effacent pas avec l'âge.
 - **Compagnons d'épaule** : dix petites espèces s'apprivoisent avec leur plante préférée. On en garde huit au plus ; un seul à la fois voyage sur l'épaule, visible de tous, prévient d'un danger précis et suit son maître après sa mort. L'inventaire a une rangée « Compagnons » : clic pour l'épaule ou le repos, clic droit pour la fiche (nom, origine, rendre à son monde). **L'ordinateur de bord** y choisit n'importe quelle espèce, même géante, projetée en hologramme.
 
 ### Passerelle
@@ -651,7 +652,7 @@ Le mod ajoute 112 blocs d'équipement, 336 blocs de planètes et plus de soixant
 | Armement | 5 armes, 9 munitions (9 mm, .45 ACP et leurs frangibles, 5,56 mm et perforantes, calibre 12 chevrotine et balle, .338 Lapua), cellule d'énergie ; pièces : canon, canon long, mécanisme, carcasse, crosse, lunette |
 | Éclairage et fenêtres | Éclairage de bord, Interrupteur, Rideau extérieur à lamelles |
 | Salles | Modules préfabriqués (A.T.L.A.S., réacteur, saut, support de vie), Interrupteur à cadre, Bobine haute tension, Armoire électrique, Baie mémoire, Soufflerie, Couronne A.T.L.A.S., Passerelle et son escalier, Chemin de câbles, Câbles pendants, Parois de bord (lisse, à trappe, ventilée, éclairée), Montant, Plancher et Plafond techniques |
-| Mondes | 333 blocs, plantes et cristaux des quarante planètes (onglet créatif « Rebirth : les quarante mondes ») ; objets : Cœur de colonie, Sonde de relevé, Catalyseur boréal, Doublure thermique, Sifflet |
+| Mondes | 333 blocs, plantes et cristaux des quarante planètes (onglet créatif « Rebirth : les quarante mondes ») ; objets : Cœur de colonie, Catalyseur boréal, Doublure thermique, Sifflet |
 
 ### Systèmes sans bloc propre
 
@@ -661,7 +662,7 @@ Le mod ajoute 112 blocs d'équipement, 336 blocs de planètes et plus de soixant
 - **Hyperespace** : vidéo de départ, tunnel, compte à rebours ; planètes, Rethium, espace profond.
 - **Gestes** : salut (G), garde-à-vous (H), marche au pas (U).
 - **Ordinateur de bord incarné** : grade, uniforme, corps holographique, diffusion à tous (I) ; extinction par l'équipage au noyau A.T.L.A.S.
-- **Fiches des planètes** (`/planetes`), **lois des mondes** et **bestiaire**.
+- **Fiches des planètes** (`/planetes`), **lois des mondes** et **carnet d'exploration**.
 - **Maladies**, foyers à bord et recherche partagée du labo.
 - **Pièces mobiles** sur 60 petits blocs : ventilateurs, rotors, pistons, paraboles, balayage des écrans.
 - **Puce** : surimpression (P), commandes (O), menu N, fiche médicale (K).

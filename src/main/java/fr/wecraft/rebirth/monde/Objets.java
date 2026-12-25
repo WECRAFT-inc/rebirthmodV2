@@ -2,8 +2,6 @@ package fr.wecraft.rebirth.monde;
 
 import java.util.List;
 
-import fr.wecraft.rebirth.nav.NavCatalog;
-import fr.wecraft.rebirth.nav.Navigation;
 import fr.wecraft.rebirth.suit.SuitKind;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -48,20 +46,6 @@ public final class Objets {
             if (LoisNeuves.doublee(t)) { Lois.info(p, "Cette combinaison est déjà doublée."); return; }
             CustomData.update(DataComponents.CUSTOM_DATA, t, d -> d.putBoolean(LoisNeuves.DOUBLURE, true)); s.consume(1, p);
             p.playNotifySound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1f, 0.8f); Lois.info(p, "Doublure thermique cousue : " + fr.wecraft.rebirth.util.Noms.de(t) + ".");
-        }
-    }
-
-    /** Relève les systèmes à deux sauts : on choisit sa route en sachant. */
-    public static final class Sonde extends Objet {
-        private static final int DUREE = 3600;
-        public Sonde(Properties p) { super(p, "Clic droit : part relever les systèmes à deux sauts d'ici.", "Trois minutes plus tard, la carte dit quels mondes sont habitables, et à quel prix."); }
-        @Override
-        void agir(ServerPlayer p, ItemStack s) {
-            long r = Navigation.probeLeft(p.server); if (r > 0) { Lois.info(p, "Une sonde est déjà en route : " + Lois.sec(r) + "."); return; }
-            List<NavCatalog.StarSystem> l = Navigation.probeTargets(); if (l.isEmpty()) { Lois.info(p, "Tout ce qui est à portée d'une sonde est déjà connu."); return; }
-            Navigation.probe(p.server, l.stream().map(q -> q.id).toList(), DUREE); s.consume(1, p);
-            p.serverLevel().playSound(null, p, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.2f, 0.7f); p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.FIREWORK, p.getX(), p.getEyeY() + 0.4, p.getZ(), 40, 0.1, 0.8, 0.1, 0.12);
-            p.server.getPlayerList().broadcastSystemMessage(Component.literal("Sonde de relevé lancée vers " + String.join(", ", l.stream().map(q -> q.name).toList()) + ". Retour dans trois minutes.").withStyle(ChatFormatting.AQUA), false);
         }
     }
 

@@ -345,10 +345,10 @@ export function navHops(cat, a, b) {
 /* Relevé de terrain : ce qu'il en coûte de vivre sur un monde ne se sait qu'une fois l'analyseur posé là-bas. */
 export function navSurveyed(nav, planet) { return !!(nav.analyses || {})[planet]; }
 export function navLinked(cat, a, b) { const n = navNeighbours(cat, a); return n.includes(b) || !n.length || !navNeighbours(cat, b).length; }
-/* Ce que l'on sait d'un système : tout de ceux où l'on est passé, de leurs voisins et de ceux qu'une sonde a relevés ; des autres, le nom et le nombre de mondes. */
+/* Ce que l'on sait d'un système : tout de ceux où l'on est passé, et de leurs voisins ; des autres, le nom et le nombre de mondes. */
 export function navKnown(nav, id) {
   const cat = nav.catalog, vu = [nav.system, ...(nav.visited || [])];
-  return !(cat.routes || []).length || vu.includes(id) || (nav.probed || []).includes(id) || vu.some(v => navNeighbours(cat, v).includes(id)) || !navNeighbours(cat, id).length;
+  return !(cat.routes || []).length || vu.includes(id) || vu.some(v => navNeighbours(cat, v).includes(id)) || !navNeighbours(cat, id).length;
 }
 export function navDistance(a, b) { return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : Infinity; }
 /* Peut-on sauter vers ce système ? { ok, why, dist, fuel, seconds } */
@@ -395,7 +395,7 @@ export function applyNav(state, m, now = Date.now()) {
   const n = state.nav || (state.nav = navEmpty());
   if (m.system && navSystem(n.catalog, m.system)) n.system = m.system;
   if (m.fuel !== undefined) n.fuel = +m.fuel;
-  for (const k of ["visited", "probed"]) if (Array.isArray(m[k])) n[k] = m[k].slice(0, 200).map(x => String(x).slice(0, 60));
+  for (const k of ["visited"]) if (Array.isArray(m[k])) n[k] = m[k].slice(0, 200).map(x => String(x).slice(0, 60));
   if (n.system && !(n.visited || (n.visited = [])).includes(n.system)) n.visited.push(n.system);
   if (m.analyses && typeof m.analyses === "object") n.analyses = Object.fromEntries(Object.entries(m.analyses).slice(0, 300).map(([k, v]) => [clean(k, 60), clean(v, 60)]));
   if (m.depart && typeof m.depart === "object") n.depart = { charge: +m.depart.charge || 0, reste: +m.depart.reste || 0, total: +m.depart.total || 0, vers: clean(m.depart.vers || "", 60), at: now };

@@ -334,7 +334,6 @@ public class DroneEntity extends Entity {
 
     /** Un drone de livraison ne survit pas à un redémarrage : son colis, lui, est gardé par le Store. */
     @Override public boolean shouldBeSaved() { return route == null && super.shouldBeSaved(); }
-    @Override public boolean shouldRenderAtSqrDistance(double d) { return d < 96 * 96; }
     @Override public boolean isPickable() { return !isRemoved(); }
     @Override public boolean isPushable() { return false; }
     @Override protected MovementEmission getMovementEmission() { return MovementEmission.NONE; }
@@ -400,8 +399,6 @@ public class DroneEntity extends Entity {
     }
 
     @Override public void onRemovedFromLevel() { super.onRemovedFromLevel(); if (!level().isClientSide) BY_CODE.remove(code(), this); }
-
-    @Override public boolean shouldBeSaved() { return route == null && super.shouldBeSaved(); }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag t) {

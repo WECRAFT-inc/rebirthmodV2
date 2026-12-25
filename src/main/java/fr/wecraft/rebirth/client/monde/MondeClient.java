@@ -86,7 +86,8 @@ public final class MondeClient {
     public static void onJauge(MondePayloads.Jauge j) { if (jauge.titre().isEmpty()) vue = j.v(); jauge = j; jaugeAt = System.currentTimeMillis(); }
     /** Captures : sans le carton d'arrivée. */
     public static boolean muet;
-    public static void onArrivee(MondePayloads.Arrivee a) { arrivee = Mondes.MONDES.get(a.monde()); arriveeAt = System.currentTimeMillis(); prise = aimant = null; jauge = MondePayloads.Jauge.VIDE; CHUTES.clear(); }
+    private static boolean connu, neuf;
+    public static void onArrivee(MondePayloads.Arrivee a) { arrivee = Mondes.MONDES.get(a.monde()); connu = a.connu(); neuf = a.neuf(); arriveeAt = System.currentTimeMillis(); if (a.neuf()) return; prise = aimant = null; jauge = MondePayloads.Jauge.VIDE; CHUTES.clear(); }
     public static void onSignal(MondePayloads.Signal s) {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return; long t = mc.level.getGameTime();
         switch (s.k()) {
@@ -373,18 +374,27 @@ public final class MondeClient {
         float L = (w * 0.5f + 16) * o, h = 1.5f * ChipUi.hair(); Gfx.quad(g, W / 2f - L, y + 17, W / 2f, y + 17, W / 2f, y + 17 + h, W / 2f - L, y + 17 + h, 0x0062E6F2, Gfx.a(0xFF62E6F2, a), Gfx.a(0xFF62E6F2, a), 0x0062E6F2); Gfx.quad(g, W / 2f, y + 17, W / 2f + L, y + 17, W / 2f + L, y + 17 + h, W / 2f, y + 17 + h, Gfx.a(0xFF62E6F2, a), 0x0062E6F2, 0x0062E6F2, Gfx.a(0xFF62E6F2, a));
     }
 
-    /** Carton d'arrivée : le nom du monde, sa loi, comment y survivre. */
+    /** Carton : le monde et son nom. Une fois le terrain analysé, sa loi, ce qui y tue et comment y vivre ; il revient à chaque atterrissage. */
     private static void carton(GuiGraphics g, int W, int H) {
-        if (arrivee == null || muet) return; float s = (System.currentTimeMillis() - arriveeAt) / 1000f; if (s > 13) { arrivee = null; return; }
-        float a = Math.min(1, Math.min((s - 0.6f) / 0.9f, (13 - s) / 1.2f)); if (a <= 0.02f) return;
-        int x = Math.max(18, W / 14), w = Math.min(250, W - 2 * x), y = H / 4; float gl = (1 - Math.min(1, (s - 0.6f) / 0.9f)) * -14; g.pose().pushPose(); g.pose().translate(gl, 0, 0);
-        List<net.minecraft.util.FormattedCharSequence> l1 = ChipUi.wrap(arrivee.texte, w), l2 = ChipUi.wrap(arrivee.conseil, w); int h = 46 + l1.size() * 10 + 16 + l2.size() * 10 + 8;
-        int F = x + w + 8; Gfx.quad(g, x - 14, y - 10, F, y - 10, F, y + h, x - 14, y + h, Gfx.a(0xD0060C10, a), Gfx.a(0xA8060C10, a), Gfx.a(0xA8060C10, a), Gfx.a(0xD0060C10, a)); Gfx.quad(g, F, y - 10, F + 60, y - 10, F + 60, y + h, F, y + h, Gfx.a(0xA8060C10, a), Gfx.a(0x00060C10, a), Gfx.a(0x00060C10, a), Gfx.a(0xA8060C10, a));
+        if (arrivee == null || muet) return; float s = (System.currentTimeMillis() - arriveeAt) / 1000f, fin = connu ? 16 : 7; if (s > fin) { arrivee = null; return; }
+        float a = Math.min(1, Math.min((s - 0.6f) / 0.9f, (fin - s) / 1.2f)); if (a <= 0.03f) return;
+        int d = connu ? 58 : 44, x = Math.max(18, W / 14), w = Math.min(connu ? 270 : 210, W - 2 * x), tx = x + d + 8, tw = w - d - 8; var F = ChipUi.font();
+        List<net.minecraft.util.FormattedCharSequence> l1 = connu ? ChipUi.wrap(arrivee.texte, w) : ChipUi.wrap("Terrain inconnu : un analyseur ouvrira sa page du carnet.", tw), l2 = connu ? ChipUi.wrap(arrivee.danger, w) : List.of(), l3 = connu ? ChipUi.wrap(arrivee.conseil, w) : List.of();
+        int h = connu ? d + 6 + (l1.size() + l2.size() + l3.size()) * 10 + 34 : Math.max(d, 30 + l1.size() * 10) + 4, y = Math.max(20, Math.min(H / 4, H - h - 60));
+        float gl = (1 - Math.min(1, (s - 0.6f) / 0.9f)) * -14; g.pose().pushPose(); g.pose().translate(gl, 0, 0);
+        int X = x + w + 8; Gfx.quad(g, x - 14, y - 10, X, y - 10, X, y + h, x - 14, y + h, Gfx.a(0xD0060C10, a), Gfx.a(0xA8060C10, a), Gfx.a(0xA8060C10, a), Gfx.a(0xD0060C10, a)); Gfx.quad(g, X, y - 10, X + 60, y - 10, X + 60, y + h, X, y + h, Gfx.a(0xA8060C10, a), Gfx.a(0x00060C10, a), Gfx.a(0x00060C10, a), Gfx.a(0xA8060C10, a));
         Gfx.line(g, x - 7, y - 2, x - 7, y - 2 + (h - 8) * Math.min(1, (s - 0.6f) / 1.4f), 2 * ChipUi.hair(), Gfx.a(ChipUi.CY, a), Gfx.a(ChipUi.CY, a * 0.2f));
-        ChipUi.caps(g, arrivee.planete, x, y, Gfx.a(0xFF9FC4CE, a)); ChipUi.bold(g, arrivee.titre, x, y + 11, 2.5f, Gfx.a(0xFFFFFFFF, a)); int yy = y + 40;
-        for (var q : l1) { g.drawString(ChipUi.font(), q, x, yy, Gfx.a(0xFFD6E4E9, Math.max(0.03f, a)), false); yy += 10; }
-        yy += 6; ChipUi.caps(g, "Pour y vivre", x, yy, Gfx.a(ChipUi.CY, a)); yy += 10;
-        for (var q : l2) { g.drawString(ChipUi.font(), q, x, yy, Gfx.a(0xFFFFFFFF, Math.max(0.03f, a)), false); yy += 10; }
+        fr.wecraft.rebirth.client.AstreCube.monde(g, arrivee, x - 2, y - 4, d, a);
+        if (!connu) {
+            float k = Math.min(2.2f, tw / (float) Math.max(1, F.width(arrivee.planete))); ChipUi.bold(g, arrivee.planete, tx, y + 2, k, Gfx.a(0xFFFFFFFF, a)); int yy = y + 26;
+            for (var q : l1) { g.drawString(F, q, tx, yy, Gfx.a(0xFFB9CBD2, a), false); yy += 10; }
+            g.pose().popPose(); return;
+        }
+        ChipUi.caps(g, neuf ? "Terrain analysé" : arrivee.planete, tx, y + 3, Gfx.a(neuf ? 0xFF5CE69A : 0xFF9FC4CE, a)); String t = neuf ? arrivee.planete : arrivee.titre; ChipUi.bold(g, t, tx, y + 14, Math.min(2.1f, tw / (float) Math.max(1, F.width(t))), Gfx.a(0xFFFFFFFF, a));
+        for (int i = 0; i < 5; i++) { int c = Gfx.a(i < arrivee.note ? arrivee.note >= 3 ? 0xFF5CE69A : 0xFFF2B33D : 0x40BFE4EC, a); Gfx.para(g, tx + i * 13, y + 38, 11, 4, 1.2f, c, c); } ChipUi.small(g, "habitabilité " + arrivee.note + " sur 5", tx + 70, y + 37, Gfx.a(0xFF9FC4CE, a));
+        int yy = y + d + 6; for (var q : l1) { g.drawString(F, q, x, yy, Gfx.a(0xFFD6E4E9, a), false); yy += 10; }
+        yy += 4; ChipUi.caps(g, "Ce qui tue", x, yy, Gfx.a(0xFFFF7A70, a)); yy += 10; for (var q : l2) { g.drawString(F, q, x, yy, Gfx.a(0xFFD6E4E9, a), false); yy += 10; }
+        yy += 4; ChipUi.caps(g, "Pour y vivre", x, yy, Gfx.a(ChipUi.CY, a)); yy += 10; for (var q : l3) { g.drawString(F, q, x, yy, Gfx.a(0xFFFFFFFF, a), false); yy += 10; }
         g.pose().popPose();
     }
 

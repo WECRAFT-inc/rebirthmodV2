@@ -19,10 +19,10 @@ public final class MondePayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    /** Arrivée sur un monde : carton de présentation. */
-    public record Arrivee(String monde) implements CustomPacketPayload {
+    /** Carton d'un monde, pour ceux qui y sont : son nom seul tant que le terrain n'est pas analysé ; sa fiche ensuite. neuf : l'analyse vient de finir. */
+    public record Arrivee(String monde, boolean connu, boolean neuf) implements CustomPacketPayload {
         public static final Type<Arrivee> TYPE = new Type<>(RebirthMod.id("monde_arrivee"));
-        public static final StreamCodec<ByteBuf, Arrivee> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(64), Arrivee::monde, Arrivee::new);
+        public static final StreamCodec<ByteBuf, Arrivee> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(64), Arrivee::monde, ByteBufCodecs.BOOL, Arrivee::connu, ByteBufCodecs.BOOL, Arrivee::neuf, Arrivee::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 

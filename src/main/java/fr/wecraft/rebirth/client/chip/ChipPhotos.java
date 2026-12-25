@@ -276,7 +276,7 @@ public final class ChipPhotos {
             Path f = dir().resolve(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss.SSS")) + ".jpg");
             Files.write(f, jpeg(resize(b, W, H), 0.9f));
             var sj = mc.options.getCameraType() == CameraType.FIRST_PERSON ? fr.wecraft.rebirth.client.monde.MondeClient.sujet(zoom) : null;
-            if (sj != null) {   // une espèce est dans le cadre : elle entre au bestiaire
+            if (sj != null) {   // une espèce est dans le cadre : elle entre au carnet
                 JsonObject a = new JsonObject(); a.addProperty("op", "espece"); a.addProperty("id", sj.id()); a.addProperty("e", sj.entite()); if (sj.pos() != null) a.addProperty("pos", sj.pos().asLong());
                 share(f, a);
             }

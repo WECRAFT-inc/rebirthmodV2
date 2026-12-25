@@ -76,7 +76,8 @@ public class Analyseur extends GiantCoreBlockEntity {
     private void conclure(ServerLevel l, Mondes.Monde m) {
         boolean neuf = !Navigation.analyse(m.id); Player p = l.getNearestPlayer(worldPosition.getX() + 0.5, worldPosition.getY(), worldPosition.getZ() + 0.5, 64, false); par = p == null ? "l'équipage" : fr.wecraft.rebirth.identity.Identity.shipName((ServerPlayer) p);
         Navigation.analyser(m.id, par); sync(l); l.playSound(null, worldPosition, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 0.8f, 1.25f); if (!neuf) return;
-        for (ServerPlayer q : l.getServer().getPlayerList().getPlayers()) q.sendSystemMessage(Component.literal("Relevé de terrain : " + m.planete + ". ").withStyle(ChatFormatting.AQUA).append(Component.literal("Habitabilité " + m.note + " sur 5. " + m.habitable + " La fiche complète est sur la carte.").withStyle(ChatFormatting.GRAY)));
+        for (ServerPlayer q : l.getServer().getPlayerList().getPlayers()) q.sendSystemMessage(Component.literal("Relevé de terrain : " + m.planete + ". ").withStyle(ChatFormatting.AQUA).append(Component.literal("Habitabilité " + m.note + " sur 5. " + m.habitable + " Sa page est écrite dans le carnet d'exploration.").withStyle(ChatFormatting.GRAY)));
+        for (ServerPlayer q : l.players()) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(q, new MondePayloads.Arrivee(m.id, true, true));
         var s = fr.wecraft.rebirth.meridian.MeridianService.get(); if (s != null && s.link() != null) s.link().event("Relevé de terrain", m.planete + " : habitabilité " + m.note + " sur 5, analysé par " + par + ".", "nav");
     }
 

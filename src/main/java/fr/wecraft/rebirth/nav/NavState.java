@@ -32,15 +32,12 @@ public final class NavState extends SavedData {
     String jumpFrom, jumpAnnounced;
     /** Le prochain saut sera détourné vers un système à mi-chemin (commande admin). */
     boolean anomalyNext;
-    /** Systèmes où le vaisseau est passé, dans l'ordre ; systèmes relevés par une sonde. */
-    final java.util.Set<String> visited = new java.util.LinkedHashSet<>(), probed = new java.util.LinkedHashSet<>();
-    /** Sonde en route : systèmes qu'elle relève (séparés par des virgules) et heure de jeu de son retour. */
-    String probing = "";
+    /** Systèmes où le vaisseau est passé, dans l'ordre. */
+    final java.util.Set<String> visited = new java.util.LinkedHashSet<>();
     /** Montée de la charge en Rethium du système de départ : heure de jeu du début (0 : calme), durée ; système où ressortira le saut dévié (vide : au hasard). */
     long chargeAt; int chargeTicks; String egare = "";
     /** Mondes dont le sol et l'air ont été analysés sur place : planète → qui et quand. */
     final Map<String, String> analyses = new LinkedHashMap<>();
-    long probeAt;
     String jumpDirection = "north";
     long jumpElapsedMs;
     /** Meridian mobile : position dans le système, cap relatif (rad), vitesses et consignes (voir ShipMotion). */
@@ -114,8 +111,6 @@ public final class NavState extends SavedData {
         tag.putString("fuelMode", fuelMode);
         tag.putBoolean("anomalyNext", anomalyNext);
         tag.putString("visited", String.join(",", visited));
-        tag.putString("probed", String.join(",", probed));
-        tag.putString("probing", probing); tag.putLong("probeAt", probeAt);
         tag.putLong("chargeAt", chargeAt); tag.putInt("chargeTicks", chargeTicks); tag.putString("egare", egare);
         CompoundTag an = new CompoundTag(); analyses.forEach(an::putString); tag.put("analyses", an);
         tag.putDouble("manualFuel", manualFuel);
@@ -173,8 +168,6 @@ public final class NavState extends SavedData {
         }
         s.anomalyNext = tag.getBoolean("anomalyNext");
         for (String q : tag.getString("visited").split(",")) if (!q.isEmpty()) s.visited.add(q);
-        for (String q : tag.getString("probed").split(",")) if (!q.isEmpty()) s.probed.add(q);
-        s.probing = tag.getString("probing"); s.probeAt = tag.getLong("probeAt");
         s.chargeAt = tag.getLong("chargeAt"); s.chargeTicks = tag.getInt("chargeTicks"); s.egare = tag.getString("egare");
         CompoundTag an = tag.getCompound("analyses"); for (String k : an.getAllKeys()) s.analyses.put(k, an.getString(k));
         if (tag.contains("motion")) {

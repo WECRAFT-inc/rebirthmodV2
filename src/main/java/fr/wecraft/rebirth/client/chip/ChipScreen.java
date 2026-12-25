@@ -32,10 +32,12 @@ import static fr.wecraft.rebirth.client.chip.ChipUi.*;
 public class ChipScreen extends GlassScreen {
     public enum App {
         HOME("Accueil", Icon.CHIP, 0), CALLS("Appels", Icon.PHONE, 0x3FBF77), MSG("Messages", Icon.MSG, 0x3E8EF0), CONTACTS("Contacts", Icon.USER, 0x8A97A6), GPS("GPS", Icon.PIN, 0xE0564E),
-        CHANNELS("Canaux", Icon.CHAT, 0x2FA7A0), ALERTS("Alertes", Icon.ALERT, 0xD9822B), FEED("Fil", Icon.FEED, 0x7A5CD0), VOTES("Votes", Icon.VOTE, 0xB08A2E), PHOTO("Photo", Icon.PHOTO, 0x5A6672), GALLERY("Galerie", Icon.GALLERY, 0xC9568E), BESTIARY("Bestiaire", Icon.PAW, 0x4E9A4A),
+        CHANNELS("Canaux", Icon.CHAT, 0x2FA7A0), ALERTS("Alertes", Icon.ALERT, 0xD9822B), FEED("Fil", Icon.FEED, 0x7A5CD0), VOTES("Votes", Icon.VOTE, 0xB08A2E), PHOTO("Photo", Icon.PHOTO, 0x5A6672), GALLERY("Galerie", Icon.GALLERY, 0xC9568E), BESTIARY("Carnet", Icon.PAW, 0x4E9A4A),
         BANK("Banque", Icon.BANK, 0x2E9E6B), STORE("Store", Icon.STORE, 0x3569C9), CALC("Calculette", Icon.CALC, 0x6E7B3A), CAMS("Caméras", Icon.CAM, 0x8A3A3A), SETTINGS("Réglages", Icon.GEAR, 0x4B5661);
         final String label; final Icon icon; final int color;
         App(String l, Icon i, int c) { label = l; icon = i; color = c; }
+        /** En tête d'écran, le nom entier. */
+        String titre() { return this == BESTIARY ? "Carnet d'exploration" : label; }
     }
 
     private static App app = App.HOME;
@@ -108,8 +110,8 @@ public class ChipScreen extends GlassScreen {
         else {
             icon(g, Icon.BACK, cx - 2f, cy + 1f, 12, MUTED);
             icon(g, app.icon, cx + 13f, cy, 13, CY);
-            bold(g, app.label, cx + 30, cy + 1.5f, 1.15f, TXT);
-            hits.add(new Hit(cx - 4, cy - 2, 40 + Math.round(boldWidth(app.label, 1.15f)), 17, () -> go(App.HOME)));
+            bold(g, app.titre(), cx + 30, cy + 1.5f, 1.15f, TXT);
+            hits.add(new Hit(cx - 4, cy - 2, 40 + Math.round(boldWidth(app.titre(), 1.15f)), 17, () -> go(App.HOME)));
             int top = cy;
             cy += 20; ch -= 20;
             switch (app) {
@@ -1112,9 +1114,10 @@ public class ChipScreen extends GlassScreen {
         btn(g, bx, y + h - 14, bw, "Retour à la galerie", MUTED, () -> photo = null);
     }
 
-    /* ============================================================ bestiaire */
+    /* ============================================================ carnet d'exploration */
 
-    private static int zooTab;
+    /** 0 faune, 1 flore, 2 mondes. */
+    private static int zooTab = 2;
     private static String zooPage = "";
     private static String zoo = "";
     private static float zooYaw = 30;
@@ -1122,27 +1125,41 @@ public class ChipScreen extends GlassScreen {
 
     private static JsonObject seen(JsonObject d, String part, String id) { return ChipData.obj(ChipData.obj(d, part), id); }
     private static String day(long t) { return new java.text.SimpleDateFormat("dd/MM", java.util.Locale.FRANCE).format(new java.util.Date(t)); }
+    private static boolean analyse(JsonObject d, String monde) { JsonObject an = ChipData.obj(d, "an"); return an != null && an.has(monde); }
 
-    /** Faune, flore et mondes connus de l'équipage. Une espèce inconnue n'est qu'une ombre : il faut la photographier. */
+    /** Ce que le carnet montre d'un onglet : les mondes où l'on s'est posé ; les espèces des mondes analysés, et celles qu'on a photographiées avant. */
+    private static List<String> pages(JsonObject d, int tab) {
+        JsonObject sp = ChipData.obj(d, "especes"), mo = ChipData.obj(d, "mondes"); List<String> l = new ArrayList<>();
+        if (tab == 2) { for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) if (mo != null && mo.has(id) || analyse(d, id)) l.add(id); }
+        else if (tab == 0) { for (var e : fr.wecraft.rebirth.monde.Mondes.ESPECES.values()) if (analyse(d, e.monde) || sp != null && sp.has(e.id)) l.add(e.id); }
+        else for (var e : fr.wecraft.rebirth.monde.Mondes.FLORE.entrySet()) if (analyse(d, e.getValue().id) || sp != null && sp.has(e.getKey())) l.add(e.getKey());
+        return l;
+    }
+
+    /** Le carnet s'écrit en explorant : un monde entre quand on s'y pose, ses espèces quand son terrain est analysé, leurs fiches quand on les photographie. */
     private void bestiary(GuiGraphics g, int x, int y, int w, int h, int top, float pt) {
-        JsonObject d = ClientChip.app("bestiaire"), sp = ChipData.obj(d, "especes"), mo = ChipData.obj(d, "mondes");
+        JsonObject d = ClientChip.app("bestiaire"), sp = ChipData.obj(d, "especes");
         var E = fr.wecraft.rebirth.monde.Mondes.ESPECES; var M = fr.wecraft.rebirth.monde.Mondes.MONDES; var F = fr.wecraft.rebirth.monde.Mondes.FLORE;
-        int nf = 0, np = 0, nm = mo == null ? 0 : mo.size();
-        if (sp != null) for (String k : sp.keySet()) if (E.containsKey(k)) nf++; else if (F.containsKey(k)) np++;
-        String[] tabs = {"Faune " + nf + "/" + E.size(), "Flore " + np + "/" + F.size(), "Mondes " + nm + "/" + M.size()};
-        int tx = x + w; for (int i = 2; i >= 0; i--) { int tw = smallWidth(tabs[i]) + 16, k = i; tx -= tw + 4; boolean on = zooTab == i, hot = over(tx, top - 1, tw, 15); Gfx.roundRect(g, tx, top - 1, tw, 15, 7.5f, on ? al(CY, 0x60) : hot ? 0x40BFE4EC : 0x22BFE4EC, on ? al(CY, 0x38) : hot ? 0x30BFE4EC : 0x16BFE4EC); if (on) Gfx.roundStroke(g, tx, top - 1, tw, 15, 7.5f, hair(), CY); small(g, tabs[i], tx + 8, top + 4, on ? 0xFFFFFFFF : MUTED); hit(tx, top - 1, tw, 15, () -> { if (zooTab != k) { zooTab = k; zoo = ""; listTop("zoo"); } }); }
+        List<List<String>> P = List.of(pages(d, 0), pages(d, 1), pages(d, 2)); if (P.get(zooTab).isEmpty()) zooTab = 2;
+        String[] tabs = new String[3]; for (int i = 0; i < 3; i++) { long n = i == 2 ? 0 : P.get(i).stream().filter(k -> sp != null && sp.has(k)).count(); tabs[i] = P.get(i).isEmpty() && i < 2 ? null : i == 2 ? "Mondes " + P.get(2).size() : (i == 0 ? "Faune " : "Flore ") + n + "/" + P.get(i).size(); }
+        int tx = x + w; for (int i : new int[]{1, 0, 2}) { if (tabs[i] == null) continue; int tw = smallWidth(tabs[i]) + 16, k = i; tx -= tw + 4; boolean on = zooTab == i, hot = over(tx, top - 1, tw, 15); Gfx.roundRect(g, tx, top - 1, tw, 15, 7.5f, on ? al(CY, 0x60) : hot ? 0x40BFE4EC : 0x22BFE4EC, on ? al(CY, 0x38) : hot ? 0x30BFE4EC : 0x16BFE4EC); if (on) Gfx.roundStroke(g, tx, top - 1, tw, 15, 7.5f, hair(), CY); small(g, tabs[i], tx + 8, top + 4, on ? 0xFFFFFFFF : MUTED); hit(tx, top - 1, tw, 15, () -> { zooTab = k; zoo = ""; listTop("zoo"); }); }
+        List<String> ids = P.get(zooTab);
+        if (ids.isEmpty()) {
+            String[] l = {"Le carnet est vierge.", "La page d'un monde s'ouvre quand quelqu'un s'y pose. Un analyseur de terrain y écrit le reste : ce qui y tue, comment y vivre, et les espèces à trouver."}; bold(g, l[0], x + (w - boldWidth(l[0], 1.4f)) / 2, y + h / 2f - 26, 1.4f, TXT); int yy = y + h / 2 - 6;
+            for (var q : wrap(l[1], Math.min(w - 20, 260))) { g.drawString(font, q, x + (w - font.width(q)) / 2, yy, MUTED, false); yy += 11; } return;
+        }
         int lw = Math.min(176, w * 38 / 100), rx = x + lw + 14, rw = w - lw - 14;
-        List<String> ids = new ArrayList<>(zooTab == 0 ? E.keySet() : zooTab == 1 ? F.keySet() : M.keySet());
-        if (!ids.contains(zoo)) { zoo = ids.get(0); for (String i : ids) if (zooTab == 2 ? mo != null && mo.has(i) : sp != null && sp.has(i)) { zoo = i; break; } }
+        if (!ids.contains(zoo)) { zoo = ids.get(0); for (String i : ids) if (zooTab == 2 || sp != null && sp.has(i)) { zoo = i; break; } }
         float yy = beginList(g, "zoo", x, y, lw, h); String avant = ""; int used = 0;
         for (String id : ids) {
-            String monde = zooTab == 0 ? E.get(id).monde : zooTab == 1 ? F.get(id).id : ""; boolean su = zooTab == 2 ? mo != null && mo.has(id) : sp != null && sp.has(id);
-            if (!monde.equals(avant)) { avant = monde; int Y = Math.round(yy) + used; if (Y > y - 14 && Y < y + h) caps(g, M.get(monde).planete, x + 2, Y + 4, mo != null && mo.has(monde) ? CY : FAINT); used += 14; }
+            String monde = zooTab == 0 ? E.get(id).monde : zooTab == 1 ? F.get(id).id : ""; boolean su = zooTab == 2 || sp != null && sp.has(id);
+            if (!monde.equals(avant)) { avant = monde; int Y = Math.round(yy) + used; if (Y > y - 14 && Y < y + h) caps(g, M.get(monde).planete, x + 2, Y + 4, analyse(d, monde) ? CY : FAINT); used += 14; }
             int Y = Math.round(yy) + used; used += 22; if (Y < y - 22 || Y > y + h) continue;
             boolean sel = id.equals(zoo); row(g, x, Y, lw - 2, 20, sel ? CY : 0, sel || over(x, Y, lw - 2, 20));
             Gfx.roundRect(g, x + 5, Y + 4, 12, 12, 3, su ? 0xFF000000 | zooColor(id) : 0x40BFE4EC, su ? Gfx.mix(0xFF000000 | zooColor(id), 0xFF05080A, 0.45f) : 0x20BFE4EC);
             if (!su) small(g, "?", x + 9, Y + 7, FAINT);
-            small(g, trimSmall(su ? zooName(id) : zooTab == 2 ? M.get(id).planete : "Inconnue", lw - 30), x + 23, Y + 7, su ? TXT : FAINT);
+            small(g, trimSmall(su ? zooName(id) : "Inconnue", lw - 30), x + 23, Y + 7, su ? TXT : FAINT);
+            if (zooTab == 2 && analyse(d, id)) dot(g, x + lw - 12, Y + 8, GREEN);
             hit(x, Y, lw - 2, 20, () -> { zoo = id; zooAt = System.currentTimeMillis(); });
         }
         endList(g, used);
@@ -1158,19 +1175,23 @@ public class ChipScreen extends GlassScreen {
     private void zooSheet(GuiGraphics g, int x, int y, int w, int h, JsonObject d, float pt) {
         var e = zooTab == 0 ? fr.wecraft.rebirth.monde.Mondes.ESPECES.get(zoo) : null; var m = zooTab == 2 ? fr.wecraft.rebirth.monde.Mondes.MONDES.get(zoo) : zooTab == 1 ? fr.wecraft.rebirth.monde.Mondes.FLORE.get(zoo) : fr.wecraft.rebirth.monde.Mondes.MONDES.get(e.monde);
         JsonObject o = seen(d, zooTab == 2 ? "mondes" : "especes", zoo); boolean su = o != null; int n = su && o.has("c") ? o.get("c").getAsInt() : 0;
+        boolean lu = analyse(d, m.id);
         if (zooTab == 2) {      // la fiche défile quand elle dépasse
             if (!zoo.equals(zooPage)) { zooPage = zoo; listTop("zooM"); }
-            int y0 = Math.round(beginList(g, "zooM", x, y, w, h)); y = y0;
-            caps(g, m.planete, x, y + 2, CY); bold(g, su ? m.titre : "Monde inconnu", x, y + 12, 1.9f, 0xFFFFFFFF); int yy = y + 36;
-            if (!su) { para(g, "Personne n'y a encore posé le pied. Sa fiche s'ouvre au premier pas.", x, yy, w, MUTED); endList(g, 0); return; }
-            small(g, "Premier pas : " + str(o, "by") + ", le " + day(lng(o, "t")), x, yy, FAINT); yy += 14;
-            yy = para(g, m.texte, x, yy, w, TXT) + 5; caps(g, "Ce qui tue", x, yy, RED); yy = para(g, m.danger, x, yy + 10, w, MUTED) + 5; caps(g, "Pour y vivre", x, yy, GREEN); yy = para(g, m.conseil, x, yy + 10, w, TXT) + 5;
-            JsonObject an = ChipData.obj(d, "an"); caps(g, "Relevé de terrain", x, yy, CY); yy += 11;
-            if (an == null || !an.has(m.id)) yy = para(g, "Ce qu'il en coûterait de vivre là, personne ne le sait encore. Posez-y un analyseur de terrain.", x, yy, w, MUTED) + 5;
-            else {
-                for (int i = 0; i < 5; i++) Gfx.para(g, x + i * 13, yy + 1, 11, 4, 1.2f, i < m.note ? m.note >= 3 ? GREEN : AMB : ROW, i < m.note ? m.note >= 3 ? GREEN : AMB : ROW); small(g, "habitabilité " + m.note + " sur 5 · analysé par " + an.get(m.id).getAsString(), x + 70, yy, FAINT); yy += 11;
-                yy = para(g, m.habitable, x, yy, w, TXT) + 3; small(g, "Abonde", x, yy + 1, GREEN); yy = para(g, m.abonde, x + 42, yy, w - 42, TXT) + 2; small(g, "Manque", x, yy + 1, AMB); yy = para(g, m.manque, x + 42, yy, w - 42, TXT) + 5;
+            int y0 = Math.round(beginList(g, "zooM", x, y, w, h)), D = 64; y = y0;
+            fr.wecraft.rebirth.client.AstreCube.monde(g, m, x + w - D, y - 2, D, 1); String titre = lu ? m.titre : m.planete;
+            caps(g, lu ? m.planete : "Monde", x, y + 4, CY); bold(g, titre, x, y + 16, Math.min(1.9f, (w - D - 6) / Math.max(1f, boldWidth(titre, 1))), 0xFFFFFFFF); int yy = y + 40;
+            if (su) small(g, "Premier pas : " + str(o, "by") + ", le " + day(lng(o, "t")), x, yy, FAINT); yy += 24;
+            if (!lu) {
+                Gfx.roundRect(g, x, yy, w - 2, 44, 6, al(AMB, 0x26), al(AMB, 0x14)); Gfx.roundStroke(g, x, yy, w - 2, 44, 6, hair(), al(AMB, 0x80)); caps(g, "Terrain non analysé", x + 9, yy + 7, AMB);
+                para(g, "Posez-y un analyseur de terrain : cette page s'écrira d'elle-même.", x + 9, yy + 19, w - 20, TXT); endList(g, yy + 50 - y0); return;
             }
+            yy = para(g, m.texte, x, yy, w, TXT) + 5; caps(g, "Ce qui tue", x, yy, RED); yy = para(g, m.danger, x, yy + 10, w, MUTED) + 5; caps(g, "Pour y vivre", x, yy, GREEN); yy = para(g, m.conseil, x, yy + 10, w, TXT) + 5;
+            caps(g, "Relevé de terrain", x, yy, CY); yy += 11;
+            for (int i = 0; i < 5; i++) Gfx.para(g, x + i * 13, yy + 1, 11, 4, 1.2f, i < m.note ? m.note >= 3 ? GREEN : AMB : ROW, i < m.note ? m.note >= 3 ? GREEN : AMB : ROW); small(g, "habitabilité " + m.note + " sur 5 · analysé par " + ChipData.obj(d, "an").get(m.id).getAsString(), x + 70, yy, FAINT); yy += 11;
+            yy = para(g, m.habitable, x, yy, w, TXT) + 3; small(g, "Abonde", x, yy + 1, GREEN); yy = para(g, m.abonde, x + 42, yy, w - 42, TXT) + 2; small(g, "Manque", x, yy + 1, AMB); yy = para(g, m.manque, x + 42, yy, w - 42, TXT) + 5;
+            int nf = 0, tf = 0, np = 0, tp = 0; JsonObject sp = ChipData.obj(d, "especes"); for (var q : fr.wecraft.rebirth.monde.Mondes.ESPECES.values()) if (q.monde.equals(m.id)) { tf++; if (sp != null && sp.has(q.id)) nf++; } for (var q : fr.wecraft.rebirth.monde.Mondes.FLORE.entrySet()) if (q.getValue() == m) { tp++; if (sp != null && sp.has(q.getKey())) np++; }
+            caps(g, "Au carnet", x, yy, CY); yy += 11; small(g, "Faune : " + nf + " sur " + tf + "   ·   Flore et roches : " + np + " sur " + tp, x, yy, TXT); yy += 14;
             caps(g, "Sols et plantes", x, yy, CY); yy += 11; int X = x; for (var b : m.blocs) { var st = new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.monde.Mondes.bloc(b.id)); slot(g, st, X, yy); X += 26; if (X > x + w - 24) break; }
             endList(g, yy + 28 - y0); return;
         }
@@ -1187,6 +1208,7 @@ public class ChipScreen extends GlassScreen {
         if (su) { small(g, trimSmall("Par " + str(o, "by"), tw), x, yy + 2, MUTED); small(g, "le " + day(lng(o, "t")) + " · " + n + " observation" + (n > 1 ? "s" : ""), x, yy + 12, FAINT); }
         int y2 = Math.max(y + ph0 + 8, yy + (lw == 0 ? 26 : 0));
         if (!su) { para(g, e != null ? "Une silhouette, rien de plus. Photographiez-la avec l'appareil de la puce : la première observation est payée." : "À photographier de près, sur " + m.planete + ".", x, y2, w, MUTED); return; }
+        if (!lu) { para(g, "Au carnet, mais sans explication : le terrain de " + m.planete + " n'a pas encore été analysé.", x, y2, w, AMB); return; }
         if (e == null) { fr.wecraft.rebirth.monde.Mondes.Bloc b = null; for (var q : m.blocs) if (q.id.equals(zoo)) b = q; para(g, b == null || b.x.isEmpty() ? "Pousse sur " + m.planete + ", nulle part ailleurs." : m.conseil, x, y2, w, TXT); return; }
         y2 = para(g, e.vu, x, y2, w, TXT) + 5;
         if (n >= 2) para(g, e.observe, x, y2, w, 0xFFD6E4E9); else small(g, "Une seconde photo complétera la fiche.", x, y2, AMB);
