@@ -17,8 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Stèles de Kepler-186 f : la pierre allume ses quatre côtés dans un ordre, on les touche dans le même ordre. Quatre manches
- * de trois à six signes ouvrent la cache ; une erreur réveille deux gardiens et referme la stèle une minute.
+ * Cristaux mémoire de Kepler-186 f : la pierre allume ses quatre côtés dans un ordre, on les touche dans le même ordre. Quatre manches
+ * de trois à six signes ouvrent la cache ; une erreur réveille deux gardiens et referme le cristal une minute.
  */
 final class Steles {
     private Steles() {}
@@ -34,19 +34,19 @@ final class Steles {
         Partie q = null; double d = 100;
         for (var e : PARTIES.entrySet()) { double k = e.getKey().distSqr(p.blockPosition()); if (k < d && l.getGameTime() - e.getValue().vu < 1200) { d = k; q = e.getValue(); } }
         long t = l.getGameTime();
-        if (q == null) a.show("Stèles", 0, "Touchez une stèle gravée pour l'éveiller", Lois.CALME);
-        else if (q.manche >= 4) a.show("Stèle ouverte", 1, "Elle se refermera dans vingt minutes", Lois.BON);
-        else if (t < q.ferme) a.show("Stèle fermée", (q.ferme - t) / 1200.0, "Elle vous a jugé. Éloignez les gardiens", Lois.DANGER);
+        if (q == null) a.show("Cristaux mémoire", 0, "Touchez un cristal mémoire pour l'éveiller", Lois.CALME);
+        else if (q.manche >= 4) a.show("Cristal ouvert", 1, "Il se refermera dans vingt minutes", Lois.BON);
+        else if (t < q.ferme) a.show("Cristal fermé", (q.ferme - t) / 1200.0, "Mauvais ordre. Éloignez les gardiens", Lois.DANGER);
         else a.show("Manche " + (q.manche + 1) + " sur 4", q.rang / (double) (q.manche + 3), t < q.lit ? "Regardez l'ordre des faces" : "À vous : " + (q.manche + 3 - q.rang) + " à toucher", t < q.lit ? Lois.VIF : Lois.BON);
     }
 
     static void toucher(ServerPlayer p, BlockPos b, BlockState s, Direction f) {
         ServerLevel l = p.serverLevel(); long t = l.getGameTime();
         Partie q = PARTIES.get(b);
-        if (s.getValue(MondeBloc.ACTIF)) { Lois.info(p, "La stèle est ouverte, elle a déjà donné."); return; }
+        if (s.getValue(MondeBloc.ACTIF)) { Lois.info(p, "Le cristal est ouvert, il a déjà donné."); return; }
         if (q == null || q.manche >= 4 || t - q.vu > 1200) { q = new Partie(); PARTIES.put(b.immutable(), q); q.vu = t; tirer(l, q); montrer(l, b, q, 20); return; }
         q.vu = t;
-        if (t < q.ferme) { Lois.info(p, "La stèle reste muette."); return; }
+        if (t < q.ferme) { Lois.info(p, "Le cristal reste muet."); return; }
         if (t < q.lit) return;
         int k = -1; for (int i = 0; i < 4; i++) if (COTES[i] == f) k = i;
         if (k < 0) { Lois.info(p, "Touchez l'un des quatre côtés."); return; }
@@ -65,7 +65,7 @@ final class Steles {
         l.playSound(null, b, SoundEvents.VAULT_OPEN_SHUTTER, SoundSource.BLOCKS, 1.2f, 0.7f); l.playSound(null, b, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 0.7f, 0.9f);
         l.sendParticles(ParticleTypes.END_ROD, b.getX() + 0.5, b.getY() + 1.2, b.getZ() + 0.5, 60, 0.3, 0.5, 0.3, 0.08);
         for (ItemStack st : butin(l)) Block.popResource(l, b.above(), st);
-        Lois.info(p, "La stèle s'ouvre.");
+        Lois.info(p, "Le cristal se fend et s'ouvre.");
     }
 
     private static void tirer(ServerLevel l, Partie q) { q.suite = new int[6]; int last = -1; for (int i = 0; i < 6; i++) { int k; do k = l.random.nextInt(4); while (k == last && l.random.nextInt(3) > 0); q.suite[i] = last = k; } }

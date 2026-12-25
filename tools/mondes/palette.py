@@ -76,7 +76,7 @@ def blocs():
         for i in range(3): r.append((f"velours_{t}_{i + 1}", ("Velours " + m + " " + VEL[i]).strip(), "velours", "#%02x%02x%02x" % tuple(int(v) for v in (hx(c[i + 1]) * (.95 if i else .9))), 0))
         r.append((f"verre_{t}", "Verre " + m, "verre", c[3], 0)); L = c[3] if t not in ("jais", "cendre") else "#8fa3c8" if t == "jais" else "#e8ddcf"; r.append((f"lueur_{t}", "Lueur " + nom, "lueur", L, 13))
         r.append((f"liane_{t}", "Liane " + nom, "liane", c[2] if t not in ("jais",) else c[3], 0)); r.append((f"lampion_{t}", "Lampion " + m, "lampion", L, 12)); r.append((f"herbe_{t}", "Herbe " + nom, "herbe", c[3], 0)); r.append((f"cristal_{t}", "Cristal " + m, "cristal", L if t in ("jais", "cendre") else c[4], 6))
-    return r
+    import fin; return r + fin.blocs()
 def image(id, genre, c, v=""): return {"roche": roche, "velours": velours, "verre": verre, "lueur": lueur, "liane": liane, "lampion": lampion, "herbe": herbe, "cristal": cristal}[genre](hx(c), id + v)
 if __name__ == "__main__":
     B = blocs(); S = 48; im = Image.new("RGB", (14 * (2 * S + 6), 15 * (S + 6)), (24, 26, 32)); k = 0

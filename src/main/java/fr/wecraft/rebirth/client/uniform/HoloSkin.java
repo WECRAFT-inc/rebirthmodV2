@@ -137,6 +137,27 @@ public final class HoloSkin {
     private static int grey(float k) { int v = Math.round(255 * Math.max(0, Math.min(1, k))); return 0xFF000000 | v << 16 | v << 8 | v; }
 
     /** Remplace le dépliage du skin par la position sur le corps : hauteur pour le défilement, tour du corps pour la largeur. */
+    /**
+     * Un maillage quelconque en hologramme : corps bleu translucide, lueur, puis les mêmes rais que le corps de l'ordinateur de bord.
+     * pose place le groupe demandé dans le repère courant.
+     */
+    public static void mesh(PoseStack ps, MultiBufferSource buf, fr.wecraft.rebirth.client.giant.GiantMesh u, java.util.function.BiConsumer<PoseStack, Integer> pose) {
+        Matrix4f inv = new Matrix4f(ps.last().pose()).invert(); float t = (System.currentTimeMillis() % 3_600_000L) / 1000f, flick = 0.9f + 0.1f * (float) Math.sin(t * 21) * (float) Math.sin(t * 5.3f);
+        VertexConsumer[] c = {new Bleu(buf.getBuffer(RenderType.entityTranslucentCull(u.texture())), 1f), null, null};
+        for (int k = 0; k < 3; k++) {
+            if (k == 1) c[1] = new Bleu(buf.getBuffer(RenderType.eyes(u.texture())), 0.34f * flick); else if (k == 2) c[2] = new Rays(buf.getBuffer(RenderType.eyes(rays())), inv, 0.05f, 0.036f, -t * 0.16f);
+            for (int g = 0; g < u.groups(); g++) { ps.pushPose(); pose.accept(ps, g); u.raw(ps.last(), c[k], g, k == 2 ? grey(0.75f * flick) : 0xFFFFFF); ps.popPose(); }
+        }
+    }
+    /** Ramène la couleur de chaque sommet au bleu de l'hologramme : du bleu profond au cyan presque blanc, selon sa clarté. */
+    private record Bleu(VertexConsumer to, float k) implements VertexConsumer {
+        @Override public VertexConsumer addVertex(float x, float y, float z) { to.addVertex(x, y, z); return this; }
+        @Override public VertexConsumer setColor(int r, int g, int b, int a) { float l = (float) Math.pow((r * 0.30f + g * 0.59f + b * 0.11f) / 255f, 0.7); to.setColor(Math.round((18 + 170 * l * l) * k), Math.round((70 + 180 * l) * k), Math.round((150 + 105 * l) * k), k < 1 ? 255 : Math.round(118 + 84 * l)); return this; }
+        @Override public VertexConsumer setUv(float u, float w) { to.setUv(u, w); return this; }
+        @Override public VertexConsumer setUv1(int u, int w) { to.setUv1(u, w); return this; }
+        @Override public VertexConsumer setUv2(int u, int w) { to.setUv2(u, w); return this; }
+        @Override public VertexConsumer setNormal(float x, float y, float z) { to.setNormal(x, y, z); return this; }
+    }
     private static final class Rays implements VertexConsumer {
         private final VertexConsumer to;
         private final Matrix4f inv;

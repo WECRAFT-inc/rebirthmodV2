@@ -50,6 +50,11 @@ def texture(atlas, nom):
     if im.size != (16, 16): im = im.resize((16, 16), Image.BOX)
     a = np.asarray(im, np.float32) / 255; a = a.copy(); a[..., :3] = a[..., :3] ** 2.2; return atlas.ajouter(nom, a)
 def paves(etat, atlas):
+    if "|" in etat:   # ce qui déborde d'une case voisine : ramilles
+        e, *plus = etat.split("|"); out = [] if e in ("minecraft:air", "minecraft:cave_air") else list(paves(e, atlas))
+        for p in plus:
+            q, dx, dy, dz = p.split("@"); d = np.array([int(dx), int(dy), int(dz)], float); out += [(a, m, c - m @ d, f, g) for a, m, c, f, g in paves(q, atlas) if not ("feuillage" in q and np.allclose(m, np.eye(3)))]
+        return out
     nom, props = lire_etat(etat)
     if nom == "minecraft:lava": t = atlas.unie((236, 112, 26)); return [(np.array([0, 0, 0, 1, 1, 1.]), np.eye(3), np.zeros(3), np.array([(t, 0, 0, 1, 1, 0)] * 6, float), 0.)]
     if not nom.startswith("rebirth:"): return MD.paves(etat.replace("minecraft:", ""), atlas)
@@ -83,17 +88,43 @@ def lumieres_mod():
     return r
 
 class Scene:
+    touffu = False   # montrer aussi ce qui déborde des feuillages (lent : pour une forme seule)
     def __init__(s, base):
         t = open(base + ".txt").read().split("\n"); s.S, s.H = map(int, t[0].split()); s.etats = [e for e in t[1:] if e]; s.a = np.fromfile(base + ".raw", "<u2").reshape(s.H, s.S, s.S)
         so = np.fromfile(base + ".sol", "<i2"); so = so.reshape(s.S, s.S, -1); s.bas = so[..., :2]; s.haut = so[..., 2:] if so.shape[2] > 2 else s.bas; s.sol, s.bio = s.bas[..., 0], s.bas[..., 1]; s.preparer()
+    def deborder(s):
+        """Le lancer de rayons ne lit que la case où il est : on y ajoute la fin des ramilles venues d'à côté."""
+        ram = {i: dict(kv.split("=") for kv in e.split("[")[1][:-1].split(",")) for i, e in enumerate(s.etats) if e.startswith(("rebirth:ramille_", "rebirth:filament_")) and "vers=" in e}
+        feu = {i for i, e in enumerate(s.etats) if e.startswith("rebirth:feuillage_")} if s.touffu else set()
+        if not ram and not feu: return
+        aj = {}
+        for i in feu:
+            for y, z, x in np.argwhere(s.a == i):
+                for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+                    q = (y + d[1], z + d[2], x + d[0])
+                    if 0 <= q[0] < s.H and 0 <= q[1] < s.S and 0 <= q[2] < s.S and s.a[q] == 0: aj.setdefault(q, set()).add(f"{s.etats[i]}@{-d[0]}@{-d[1]}@{-d[2]}")
+        for i, p in ram.items():
+            v = p["vers"]; d = ((("e" in v) - (v.endswith("o"))), ("h" in v) - (v[:1] == "b"), ("s" in v) - ("n" in v and v != "rien")) if v != "rien" else (0, 0, 0)
+            if d == (0, 0, 0): continue
+            for y, z, x in np.argwhere(s.a == i):
+                q = (y + d[1], z + d[2], x + d[0])
+                if 0 <= q[0] < s.H and 0 <= q[1] < s.S and 0 <= q[2] < s.S: aj.setdefault(q, set()).add(f"{s.etats[i]}@{-d[0]}@{-d[1]}@{-d[2]}")
+        idx = {}
+        for q, l in aj.items():
+            e = s.etats[s.a[q]]; b = e.split("[")[0]
+            if not (b == "minecraft:air" or any(k in b for k in ("ramille", "filament", "herbe_", "fougerette", "haute_", "liane", "lampion", "etoiles", "bolets", "fleurettes", "galets", "litiere"))): continue
+            n = "|".join([e, *sorted(l)])
+            if n not in idx: idx[n] = len(s.etats); s.etats.append(n)
+            s.a[q] = idx[n]
     def preparer(s):
+        s.deborder()
         L = s.L = lib(); at = MD.Atlas(); vides = ("minecraft:air", "minecraft:cave_air", "minecraft:barrier", "minecraft:light", "minecraft:structure_void"); utiles = set(np.unique(s.a)); bl = [[] if e in vides or i not in utiles else paves(e, at) for i, e in enumerate(s.etats)]
         s.deb = np.cumsum([0] + [len(b) for b in bl]).astype(np.int32); tous = [q for b in bl for q in b] or [(np.zeros(6), np.eye(3), np.zeros(3), np.full((6, 6), -1.), 0.)]
         s.pv, s.mt, s.dc, s.fc = (np.ascontiguousarray(np.array([q[k] for q in tous], np.float32)) for k in range(4)); droit = np.array([np.allclose(q[1], np.eye(3)) and np.allclose(q[2], 0) for q in tous]); s.vr = (2 * droit).astype(np.uint8); s.tex = at.niveaux()
         s.pl = np.zeros(len(bl), np.uint8); s.eau = np.zeros(len(bl), np.uint8); s.lum = np.zeros((len(bl), 4), np.uint8); mod = lumieres_mod()
         for k, b in enumerate(bl):
             if not b: continue
-            nom, pr = lire_etat(s.etats[k]); c = nom.replace("minecraft:", ""); al = np.concatenate([s.tex[int(t), 0, ..., 3].ravel() for q in b for t in q[3][:, 0] if t >= 0] or [np.zeros(4)]); plein = len(b) == 1 and np.allclose(b[0][0], [0, 0, 0, 1, 1, 1]) and droit[s.deb[k]]
+            nom, pr = lire_etat(s.etats[k].split('|')[0]); c = nom.replace("minecraft:", ""); al = np.concatenate([s.tex[int(t), 0, ..., 3].ravel() for q in b for t in q[3][:, 0] if t >= 0] or [np.zeros(4)]); plein = len(b) == 1 and np.allclose(b[0][0], [0, 0, 0, 1, 1, 1]) and droit[s.deb[k]]
             s.eau[k] = c == "water"; s.pl[k] = 2 if s.eau[k] or "chute" in nom and False or ((al > .04) & (al < .96)).mean() > .25 else 1 if plein and al.min() > .96 or c == "grass_block" else 0
             v = mod.get(nom) or (15, (255, 130, 40)) * (c == "lava") or LUM.get(c) or next((LUM[q] for q in ("candle", "lantern", "torch") if c.endswith(q)), None)
             if v and pr.get("lit") != "false" and pr.get("berries") != "false": s.lum[k] = (v[0], *v[1])

@@ -1469,6 +1469,1406 @@
 "g": "cristal",
 "c": "#f1cbc0",
 "l": 6
+},
+{
+"id": "feuillage_jais_1",
+"nom": "Feuillage de jais sombre",
+"g": "feuillage",
+"c": "#171a24",
+"l": 0
+},
+{
+"id": "feuillage_jais_2",
+"nom": "Feuillage de jais",
+"g": "feuillage",
+"c": "#232734",
+"l": 0
+},
+{
+"id": "feuillage_jais_3",
+"nom": "Feuillage de jais clair",
+"g": "feuillage",
+"c": "#333847",
+"l": 0
+},
+{
+"id": "ramille_jais",
+"nom": "Ramille de jais",
+"g": "ramille",
+"c": "#1c1f2c",
+"l": 0
+},
+{
+"id": "fougerette_jais",
+"nom": "Fougerette de jais",
+"g": "fougerette",
+"c": "#272b39",
+"l": 0
+},
+{
+"id": "haute_jais",
+"nom": "Haute herbe de jais",
+"g": "haute",
+"c": "#272b39",
+"l": 0
+},
+{
+"id": "galets_jais",
+"nom": "Galets de jais",
+"g": "galets",
+"c": "#272b39",
+"l": 0
+},
+{
+"id": "litiere_jais",
+"nom": "Litière de jais",
+"g": "litiere",
+"c": "#272b39",
+"l": 0
+},
+{
+"id": "feuillage_cendre_1",
+"nom": "Feuillage cendré sombre",
+"g": "feuillage",
+"c": "#45423f",
+"l": 0
+},
+{
+"id": "feuillage_cendre_2",
+"nom": "Feuillage cendré",
+"g": "feuillage",
+"c": "#655f5b",
+"l": 0
+},
+{
+"id": "feuillage_cendre_3",
+"nom": "Feuillage cendré clair",
+"g": "feuillage",
+"c": "#89827b",
+"l": 0
+},
+{
+"id": "ramille_cendre",
+"nom": "Ramille cendrée",
+"g": "ramille",
+"c": "#534f4b",
+"l": 0
+},
+{
+"id": "fougerette_cendre",
+"nom": "Fougerette cendrée",
+"g": "fougerette",
+"c": "#6e6863",
+"l": 0
+},
+{
+"id": "haute_cendre",
+"nom": "Haute herbe cendrée",
+"g": "haute",
+"c": "#6e6863",
+"l": 0
+},
+{
+"id": "galets_cendre",
+"nom": "Galets cendrés",
+"g": "galets",
+"c": "#6e6863",
+"l": 0
+},
+{
+"id": "litiere_cendre",
+"nom": "Litière cendrée",
+"g": "litiere",
+"c": "#6e6863",
+"l": 0
+},
+{
+"id": "feuillage_ivoire_1",
+"nom": "Feuillage d'ivoire sombre",
+"g": "feuillage",
+"c": "#9a8866",
+"l": 0
+},
+{
+"id": "feuillage_ivoire_2",
+"nom": "Feuillage d'ivoire",
+"g": "feuillage",
+"c": "#bca983",
+"l": 0
+},
+{
+"id": "feuillage_ivoire_3",
+"nom": "Feuillage d'ivoire clair",
+"g": "feuillage",
+"c": "#d3c3a1",
+"l": 0
+},
+{
+"id": "ramille_ivoire",
+"nom": "Ramille d'ivoire",
+"g": "ramille",
+"c": "#b8a27a",
+"l": 0
+},
+{
+"id": "fougerette_ivoire",
+"nom": "Fougerette d'ivoire",
+"g": "fougerette",
+"c": "#cdb88f",
+"l": 0
+},
+{
+"id": "haute_ivoire",
+"nom": "Haute herbe d'ivoire",
+"g": "haute",
+"c": "#cdb88f",
+"l": 0
+},
+{
+"id": "galets_ivoire",
+"nom": "Galets d'ivoire",
+"g": "galets",
+"c": "#cdb88f",
+"l": 0
+},
+{
+"id": "litiere_ivoire",
+"nom": "Litière d'ivoire",
+"g": "litiere",
+"c": "#cdb88f",
+"l": 0
+},
+{
+"id": "fleurettes_ivoire",
+"nom": "Fleurettes d'ivoire",
+"g": "fleurettes",
+"c": "#e6d5b0",
+"l": 0
+},
+{
+"id": "bolets_ivoire",
+"nom": "Bolets d'ivoire",
+"g": "bolets",
+"c": "#e6d5b0",
+"l": 0
+},
+{
+"id": "corolle_ivoire",
+"nom": "Corolle d'ivoire",
+"g": "corolle",
+"c": "#e6d5b0",
+"l": 5
+},
+{
+"id": "chapeau_ivoire",
+"nom": "Chapeau d'ivoire",
+"g": "chapeau",
+"c": "#e6d5b0",
+"l": 4
+},
+{
+"id": "feuillage_rouille_1",
+"nom": "Feuillage rouille sombre",
+"g": "feuillage",
+"c": "#4f1e17",
+"l": 0
+},
+{
+"id": "feuillage_rouille_2",
+"nom": "Feuillage rouille",
+"g": "feuillage",
+"c": "#752f22",
+"l": 0
+},
+{
+"id": "feuillage_rouille_3",
+"nom": "Feuillage rouille clair",
+"g": "feuillage",
+"c": "#9b452e",
+"l": 0
+},
+{
+"id": "ramille_rouille",
+"nom": "Ramille rouille",
+"g": "ramille",
+"c": "#5e241c",
+"l": 0
+},
+{
+"id": "fougerette_rouille",
+"nom": "Fougerette rouille",
+"g": "fougerette",
+"c": "#803426",
+"l": 0
+},
+{
+"id": "haute_rouille",
+"nom": "Haute herbe rouille",
+"g": "haute",
+"c": "#803426",
+"l": 0
+},
+{
+"id": "galets_rouille",
+"nom": "Galets rouille",
+"g": "galets",
+"c": "#803426",
+"l": 0
+},
+{
+"id": "litiere_rouille",
+"nom": "Litière rouille",
+"g": "litiere",
+"c": "#803426",
+"l": 0
+},
+{
+"id": "feuillage_ocre_1",
+"nom": "Feuillage ocre sombre",
+"g": "feuillage",
+"c": "#7b4317",
+"l": 0
+},
+{
+"id": "feuillage_ocre_2",
+"nom": "Feuillage ocre",
+"g": "feuillage",
+"c": "#a45d22",
+"l": 0
+},
+{
+"id": "feuillage_ocre_3",
+"nom": "Feuillage ocre clair",
+"g": "feuillage",
+"c": "#c67c32",
+"l": 0
+},
+{
+"id": "ramille_ocre",
+"nom": "Ramille ocre",
+"g": "ramille",
+"c": "#93501c",
+"l": 0
+},
+{
+"id": "fougerette_ocre",
+"nom": "Fougerette ocre",
+"g": "fougerette",
+"c": "#b36625",
+"l": 0
+},
+{
+"id": "haute_ocre",
+"nom": "Haute herbe ocre",
+"g": "haute",
+"c": "#b36625",
+"l": 0
+},
+{
+"id": "galets_ocre",
+"nom": "Galets ocre",
+"g": "galets",
+"c": "#b36625",
+"l": 0
+},
+{
+"id": "litiere_ocre",
+"nom": "Litière ocre",
+"g": "litiere",
+"c": "#b36625",
+"l": 0
+},
+{
+"id": "fleurettes_ocre",
+"nom": "Fleurettes ocre",
+"g": "fleurettes",
+"c": "#d88737",
+"l": 0
+},
+{
+"id": "bolets_ocre",
+"nom": "Bolets ocre",
+"g": "bolets",
+"c": "#d88737",
+"l": 0
+},
+{
+"id": "corolle_ocre",
+"nom": "Corolle ocre",
+"g": "corolle",
+"c": "#d88737",
+"l": 5
+},
+{
+"id": "chapeau_ocre",
+"nom": "Chapeau ocre",
+"g": "chapeau",
+"c": "#d88737",
+"l": 4
+},
+{
+"id": "feuillage_vif_ocre",
+"nom": "Feuillage lumineux ocre",
+"g": "feuillage_vif",
+"c": "#d88737",
+"l": 6
+},
+{
+"id": "filament_ocre",
+"nom": "Filament ocre",
+"g": "filament",
+"c": "#efae5c",
+"l": 7
+},
+{
+"id": "etoiles_ocre",
+"nom": "Étoiles de terre ocre",
+"g": "etoiles",
+"c": "#efae5c",
+"l": 8
+},
+{
+"id": "liane_vive_ocre",
+"nom": "Liane lumineuse ocre",
+"g": "liane_vive",
+"c": "#d88737",
+"l": 9
+},
+{
+"id": "feuillage_soufre_1",
+"nom": "Feuillage soufre sombre",
+"g": "feuillage",
+"c": "#806917",
+"l": 0
+},
+{
+"id": "feuillage_soufre_2",
+"nom": "Feuillage soufre",
+"g": "feuillage",
+"c": "#ad9023",
+"l": 0
+},
+{
+"id": "feuillage_soufre_3",
+"nom": "Feuillage soufre clair",
+"g": "feuillage",
+"c": "#ceb337",
+"l": 0
+},
+{
+"id": "ramille_soufre",
+"nom": "Ramille soufre",
+"g": "ramille",
+"c": "#9a7e1c",
+"l": 0
+},
+{
+"id": "fougerette_soufre",
+"nom": "Fougerette soufre",
+"g": "fougerette",
+"c": "#bd9d27",
+"l": 0
+},
+{
+"id": "haute_soufre",
+"nom": "Haute herbe soufre",
+"g": "haute",
+"c": "#bd9d27",
+"l": 0
+},
+{
+"id": "galets_soufre",
+"nom": "Galets soufre",
+"g": "galets",
+"c": "#bd9d27",
+"l": 0
+},
+{
+"id": "litiere_soufre",
+"nom": "Litière soufre",
+"g": "litiere",
+"c": "#bd9d27",
+"l": 0
+},
+{
+"id": "fleurettes_soufre",
+"nom": "Fleurettes soufre",
+"g": "fleurettes",
+"c": "#e0c33c",
+"l": 0
+},
+{
+"id": "bolets_soufre",
+"nom": "Bolets soufre",
+"g": "bolets",
+"c": "#e0c33c",
+"l": 0
+},
+{
+"id": "corolle_soufre",
+"nom": "Corolle soufre",
+"g": "corolle",
+"c": "#e0c33c",
+"l": 5
+},
+{
+"id": "chapeau_soufre",
+"nom": "Chapeau soufre",
+"g": "chapeau",
+"c": "#e0c33c",
+"l": 4
+},
+{
+"id": "feuillage_vif_soufre",
+"nom": "Feuillage lumineux soufre",
+"g": "feuillage_vif",
+"c": "#e0c33c",
+"l": 6
+},
+{
+"id": "filament_soufre",
+"nom": "Filament soufre",
+"g": "filament",
+"c": "#f5e172",
+"l": 7
+},
+{
+"id": "etoiles_soufre",
+"nom": "Étoiles de terre soufre",
+"g": "etoiles",
+"c": "#f5e172",
+"l": 8
+},
+{
+"id": "liane_vive_soufre",
+"nom": "Liane lumineuse soufre",
+"g": "liane_vive",
+"c": "#e0c33c",
+"l": 9
+},
+{
+"id": "feuillage_olivine_1",
+"nom": "Feuillage olivine sombre",
+"g": "feuillage",
+"c": "#39461c",
+"l": 0
+},
+{
+"id": "feuillage_olivine_2",
+"nom": "Feuillage olivine",
+"g": "feuillage",
+"c": "#576728",
+"l": 0
+},
+{
+"id": "feuillage_olivine_3",
+"nom": "Feuillage olivine clair",
+"g": "feuillage",
+"c": "#7c8c38",
+"l": 0
+},
+{
+"id": "ramille_olivine",
+"nom": "Ramille olivine",
+"g": "ramille",
+"c": "#455422",
+"l": 0
+},
+{
+"id": "fougerette_olivine",
+"nom": "Fougerette olivine",
+"g": "fougerette",
+"c": "#5f712c",
+"l": 0
+},
+{
+"id": "haute_olivine",
+"nom": "Haute herbe olivine",
+"g": "haute",
+"c": "#5f712c",
+"l": 0
+},
+{
+"id": "galets_olivine",
+"nom": "Galets olivine",
+"g": "galets",
+"c": "#5f712c",
+"l": 0
+},
+{
+"id": "litiere_olivine",
+"nom": "Litière olivine",
+"g": "litiere",
+"c": "#5f712c",
+"l": 0
+},
+{
+"id": "feuillage_malachite_1",
+"nom": "Feuillage malachite sombre",
+"g": "feuillage",
+"c": "#144035",
+"l": 0
+},
+{
+"id": "feuillage_malachite_2",
+"nom": "Feuillage malachite",
+"g": "feuillage",
+"c": "#1f6149",
+"l": 0
+},
+{
+"id": "feuillage_malachite_3",
+"nom": "Feuillage malachite clair",
+"g": "feuillage",
+"c": "#338761",
+"l": 0
+},
+{
+"id": "ramille_malachite",
+"nom": "Ramille malachite",
+"g": "ramille",
+"c": "#184d3f",
+"l": 0
+},
+{
+"id": "fougerette_malachite",
+"nom": "Fougerette malachite",
+"g": "fougerette",
+"c": "#226a50",
+"l": 0
+},
+{
+"id": "haute_malachite",
+"nom": "Haute herbe malachite",
+"g": "haute",
+"c": "#226a50",
+"l": 0
+},
+{
+"id": "galets_malachite",
+"nom": "Galets malachite",
+"g": "galets",
+"c": "#226a50",
+"l": 0
+},
+{
+"id": "litiere_malachite",
+"nom": "Litière malachite",
+"g": "litiere",
+"c": "#226a50",
+"l": 0
+},
+{
+"id": "fleurettes_malachite",
+"nom": "Fleurettes malachite",
+"g": "fleurettes",
+"c": "#38936a",
+"l": 0
+},
+{
+"id": "bolets_malachite",
+"nom": "Bolets malachite",
+"g": "bolets",
+"c": "#38936a",
+"l": 0
+},
+{
+"id": "corolle_malachite",
+"nom": "Corolle malachite",
+"g": "corolle",
+"c": "#38936a",
+"l": 5
+},
+{
+"id": "chapeau_malachite",
+"nom": "Chapeau malachite",
+"g": "chapeau",
+"c": "#38936a",
+"l": 4
+},
+{
+"id": "feuillage_vif_malachite",
+"nom": "Feuillage lumineux malachite",
+"g": "feuillage_vif",
+"c": "#38936a",
+"l": 6
+},
+{
+"id": "filament_malachite",
+"nom": "Filament malachite",
+"g": "filament",
+"c": "#6cc08f",
+"l": 7
+},
+{
+"id": "etoiles_malachite",
+"nom": "Étoiles de terre malachite",
+"g": "etoiles",
+"c": "#6cc08f",
+"l": 8
+},
+{
+"id": "liane_vive_malachite",
+"nom": "Liane lumineuse malachite",
+"g": "liane_vive",
+"c": "#38936a",
+"l": 9
+},
+{
+"id": "feuillage_turquoise_1",
+"nom": "Feuillage turquoise sombre",
+"g": "feuillage",
+"c": "#0d4049",
+"l": 0
+},
+{
+"id": "feuillage_turquoise_2",
+"nom": "Feuillage turquoise",
+"g": "feuillage",
+"c": "#15626a",
+"l": 0
+},
+{
+"id": "feuillage_turquoise_3",
+"nom": "Feuillage turquoise clair",
+"g": "feuillage",
+"c": "#278d8f",
+"l": 0
+},
+{
+"id": "ramille_turquoise",
+"nom": "Ramille turquoise",
+"g": "ramille",
+"c": "#104d58",
+"l": 0
+},
+{
+"id": "fougerette_turquoise",
+"nom": "Fougerette turquoise",
+"g": "fougerette",
+"c": "#176b74",
+"l": 0
+},
+{
+"id": "haute_turquoise",
+"nom": "Haute herbe turquoise",
+"g": "haute",
+"c": "#176b74",
+"l": 0
+},
+{
+"id": "galets_turquoise",
+"nom": "Galets turquoise",
+"g": "galets",
+"c": "#176b74",
+"l": 0
+},
+{
+"id": "litiere_turquoise",
+"nom": "Litière turquoise",
+"g": "litiere",
+"c": "#176b74",
+"l": 0
+},
+{
+"id": "fleurettes_turquoise",
+"nom": "Fleurettes turquoise",
+"g": "fleurettes",
+"c": "#2b9a9c",
+"l": 0
+},
+{
+"id": "bolets_turquoise",
+"nom": "Bolets turquoise",
+"g": "bolets",
+"c": "#2b9a9c",
+"l": 0
+},
+{
+"id": "corolle_turquoise",
+"nom": "Corolle turquoise",
+"g": "corolle",
+"c": "#2b9a9c",
+"l": 5
+},
+{
+"id": "chapeau_turquoise",
+"nom": "Chapeau turquoise",
+"g": "chapeau",
+"c": "#2b9a9c",
+"l": 4
+},
+{
+"id": "feuillage_vif_turquoise",
+"nom": "Feuillage lumineux turquoise",
+"g": "feuillage_vif",
+"c": "#2b9a9c",
+"l": 6
+},
+{
+"id": "filament_turquoise",
+"nom": "Filament turquoise",
+"g": "filament",
+"c": "#6bcfc6",
+"l": 7
+},
+{
+"id": "etoiles_turquoise",
+"nom": "Étoiles de terre turquoise",
+"g": "etoiles",
+"c": "#6bcfc6",
+"l": 8
+},
+{
+"id": "liane_vive_turquoise",
+"nom": "Liane lumineuse turquoise",
+"g": "liane_vive",
+"c": "#2b9a9c",
+"l": 9
+},
+{
+"id": "feuillage_celeste_1",
+"nom": "Feuillage céleste sombre",
+"g": "feuillage",
+"c": "#23486f",
+"l": 0
+},
+{
+"id": "feuillage_celeste_2",
+"nom": "Feuillage céleste",
+"g": "feuillage",
+"c": "#386c9c",
+"l": 0
+},
+{
+"id": "feuillage_celeste_3",
+"nom": "Feuillage céleste clair",
+"g": "feuillage",
+"c": "#5c95c2",
+"l": 0
+},
+{
+"id": "ramille_celeste",
+"nom": "Ramille céleste",
+"g": "ramille",
+"c": "#2a5685",
+"l": 0
+},
+{
+"id": "fougerette_celeste",
+"nom": "Fougerette céleste",
+"g": "fougerette",
+"c": "#3d76aa",
+"l": 0
+},
+{
+"id": "haute_celeste",
+"nom": "Haute herbe céleste",
+"g": "haute",
+"c": "#3d76aa",
+"l": 0
+},
+{
+"id": "galets_celeste",
+"nom": "Galets céleste",
+"g": "galets",
+"c": "#3d76aa",
+"l": 0
+},
+{
+"id": "litiere_celeste",
+"nom": "Litière céleste",
+"g": "litiere",
+"c": "#3d76aa",
+"l": 0
+},
+{
+"id": "fleurettes_celeste",
+"nom": "Fleurettes céleste",
+"g": "fleurettes",
+"c": "#64a3d3",
+"l": 0
+},
+{
+"id": "bolets_celeste",
+"nom": "Bolets céleste",
+"g": "bolets",
+"c": "#64a3d3",
+"l": 0
+},
+{
+"id": "corolle_celeste",
+"nom": "Corolle céleste",
+"g": "corolle",
+"c": "#64a3d3",
+"l": 5
+},
+{
+"id": "chapeau_celeste",
+"nom": "Chapeau céleste",
+"g": "chapeau",
+"c": "#64a3d3",
+"l": 4
+},
+{
+"id": "feuillage_vif_celeste",
+"nom": "Feuillage lumineux céleste",
+"g": "feuillage_vif",
+"c": "#64a3d3",
+"l": 6
+},
+{
+"id": "filament_celeste",
+"nom": "Filament céleste",
+"g": "filament",
+"c": "#a6d5f2",
+"l": 7
+},
+{
+"id": "etoiles_celeste",
+"nom": "Étoiles de terre céleste",
+"g": "etoiles",
+"c": "#a6d5f2",
+"l": 8
+},
+{
+"id": "liane_vive_celeste",
+"nom": "Liane lumineuse céleste",
+"g": "liane_vive",
+"c": "#64a3d3",
+"l": 9
+},
+{
+"id": "feuillage_lapis_1",
+"nom": "Feuillage lapis sombre",
+"g": "feuillage",
+"c": "#151e56",
+"l": 0
+},
+{
+"id": "feuillage_lapis_2",
+"nom": "Feuillage lapis",
+"g": "feuillage",
+"c": "#223080",
+"l": 0
+},
+{
+"id": "feuillage_lapis_3",
+"nom": "Feuillage lapis clair",
+"g": "feuillage",
+"c": "#394eae",
+"l": 0
+},
+{
+"id": "ramille_lapis",
+"nom": "Ramille lapis",
+"g": "ramille",
+"c": "#192467",
+"l": 0
+},
+{
+"id": "fougerette_lapis",
+"nom": "Fougerette lapis",
+"g": "fougerette",
+"c": "#26358c",
+"l": 0
+},
+{
+"id": "haute_lapis",
+"nom": "Haute herbe lapis",
+"g": "haute",
+"c": "#26358c",
+"l": 0
+},
+{
+"id": "galets_lapis",
+"nom": "Galets lapis",
+"g": "galets",
+"c": "#26358c",
+"l": 0
+},
+{
+"id": "litiere_lapis",
+"nom": "Litière lapis",
+"g": "litiere",
+"c": "#26358c",
+"l": 0
+},
+{
+"id": "feuillage_vif_lapis",
+"nom": "Feuillage lumineux lapis",
+"g": "feuillage_vif",
+"c": "#3f55be",
+"l": 6
+},
+{
+"id": "filament_lapis",
+"nom": "Filament lapis",
+"g": "filament",
+"c": "#7088e6",
+"l": 7
+},
+{
+"id": "etoiles_lapis",
+"nom": "Étoiles de terre lapis",
+"g": "etoiles",
+"c": "#7088e6",
+"l": 8
+},
+{
+"id": "liane_vive_lapis",
+"nom": "Liane lumineuse lapis",
+"g": "liane_vive",
+"c": "#3f55be",
+"l": 9
+},
+{
+"id": "feuillage_amethyste_1",
+"nom": "Feuillage améthyste sombre",
+"g": "feuillage",
+"c": "#2e1d57",
+"l": 0
+},
+{
+"id": "feuillage_amethyste_2",
+"nom": "Feuillage améthyste",
+"g": "feuillage",
+"c": "#492f80",
+"l": 0
+},
+{
+"id": "feuillage_amethyste_3",
+"nom": "Feuillage améthyste clair",
+"g": "feuillage",
+"c": "#6d4bac",
+"l": 0
+},
+{
+"id": "ramille_amethyste",
+"nom": "Ramille améthyste",
+"g": "ramille",
+"c": "#372368",
+"l": 0
+},
+{
+"id": "fougerette_amethyste",
+"nom": "Fougerette améthyste",
+"g": "fougerette",
+"c": "#50348c",
+"l": 0
+},
+{
+"id": "haute_amethyste",
+"nom": "Haute herbe améthyste",
+"g": "haute",
+"c": "#50348c",
+"l": 0
+},
+{
+"id": "galets_amethyste",
+"nom": "Galets améthyste",
+"g": "galets",
+"c": "#50348c",
+"l": 0
+},
+{
+"id": "litiere_amethyste",
+"nom": "Litière améthyste",
+"g": "litiere",
+"c": "#50348c",
+"l": 0
+},
+{
+"id": "fleurettes_amethyste",
+"nom": "Fleurettes améthyste",
+"g": "fleurettes",
+"c": "#7752bb",
+"l": 0
+},
+{
+"id": "bolets_amethyste",
+"nom": "Bolets améthyste",
+"g": "bolets",
+"c": "#7752bb",
+"l": 0
+},
+{
+"id": "corolle_amethyste",
+"nom": "Corolle améthyste",
+"g": "corolle",
+"c": "#7752bb",
+"l": 5
+},
+{
+"id": "chapeau_amethyste",
+"nom": "Chapeau améthyste",
+"g": "chapeau",
+"c": "#7752bb",
+"l": 4
+},
+{
+"id": "feuillage_vif_amethyste",
+"nom": "Feuillage lumineux améthyste",
+"g": "feuillage_vif",
+"c": "#7752bb",
+"l": 6
+},
+{
+"id": "filament_amethyste",
+"nom": "Filament améthyste",
+"g": "filament",
+"c": "#a98ae2",
+"l": 7
+},
+{
+"id": "etoiles_amethyste",
+"nom": "Étoiles de terre améthyste",
+"g": "etoiles",
+"c": "#a98ae2",
+"l": 8
+},
+{
+"id": "liane_vive_amethyste",
+"nom": "Liane lumineuse améthyste",
+"g": "liane_vive",
+"c": "#7752bb",
+"l": 9
+},
+{
+"id": "feuillage_orchidee_1",
+"nom": "Feuillage orchidée sombre",
+"g": "feuillage",
+"c": "#501850",
+"l": 0
+},
+{
+"id": "feuillage_orchidee_2",
+"nom": "Feuillage orchidée",
+"g": "feuillage",
+"c": "#7b2b77",
+"l": 0
+},
+{
+"id": "feuillage_orchidee_3",
+"nom": "Feuillage orchidée clair",
+"g": "feuillage",
+"c": "#a748a0",
+"l": 0
+},
+{
+"id": "ramille_orchidee",
+"nom": "Ramille orchidée",
+"g": "ramille",
+"c": "#5f1d60",
+"l": 0
+},
+{
+"id": "fougerette_orchidee",
+"nom": "Fougerette orchidée",
+"g": "fougerette",
+"c": "#862f82",
+"l": 0
+},
+{
+"id": "haute_orchidee",
+"nom": "Haute herbe orchidée",
+"g": "haute",
+"c": "#862f82",
+"l": 0
+},
+{
+"id": "galets_orchidee",
+"nom": "Galets orchidée",
+"g": "galets",
+"c": "#862f82",
+"l": 0
+},
+{
+"id": "litiere_orchidee",
+"nom": "Litière orchidée",
+"g": "litiere",
+"c": "#862f82",
+"l": 0
+},
+{
+"id": "fleurettes_orchidee",
+"nom": "Fleurettes orchidée",
+"g": "fleurettes",
+"c": "#b64fae",
+"l": 0
+},
+{
+"id": "bolets_orchidee",
+"nom": "Bolets orchidée",
+"g": "bolets",
+"c": "#b64fae",
+"l": 0
+},
+{
+"id": "corolle_orchidee",
+"nom": "Corolle orchidée",
+"g": "corolle",
+"c": "#b64fae",
+"l": 5
+},
+{
+"id": "chapeau_orchidee",
+"nom": "Chapeau orchidée",
+"g": "chapeau",
+"c": "#b64fae",
+"l": 4
+},
+{
+"id": "feuillage_vif_orchidee",
+"nom": "Feuillage lumineux orchidée",
+"g": "feuillage_vif",
+"c": "#b64fae",
+"l": 6
+},
+{
+"id": "filament_orchidee",
+"nom": "Filament orchidée",
+"g": "filament",
+"c": "#de8bd3",
+"l": 7
+},
+{
+"id": "etoiles_orchidee",
+"nom": "Étoiles de terre orchidée",
+"g": "etoiles",
+"c": "#de8bd3",
+"l": 8
+},
+{
+"id": "liane_vive_orchidee",
+"nom": "Liane lumineuse orchidée",
+"g": "liane_vive",
+"c": "#b64fae",
+"l": 9
+},
+{
+"id": "feuillage_garance_1",
+"nom": "Feuillage garance sombre",
+"g": "feuillage",
+"c": "#53101d",
+"l": 0
+},
+{
+"id": "feuillage_garance_2",
+"nom": "Feuillage garance",
+"g": "feuillage",
+"c": "#801d2d",
+"l": 0
+},
+{
+"id": "feuillage_garance_3",
+"nom": "Feuillage garance clair",
+"g": "feuillage",
+"c": "#ae3542",
+"l": 0
+},
+{
+"id": "ramille_garance",
+"nom": "Ramille garance",
+"g": "ramille",
+"c": "#641323",
+"l": 0
+},
+{
+"id": "fougerette_garance",
+"nom": "Fougerette garance",
+"g": "fougerette",
+"c": "#8c2031",
+"l": 0
+},
+{
+"id": "haute_garance",
+"nom": "Haute herbe garance",
+"g": "haute",
+"c": "#8c2031",
+"l": 0
+},
+{
+"id": "galets_garance",
+"nom": "Galets garance",
+"g": "galets",
+"c": "#8c2031",
+"l": 0
+},
+{
+"id": "litiere_garance",
+"nom": "Litière garance",
+"g": "litiere",
+"c": "#8c2031",
+"l": 0
+},
+{
+"id": "fleurettes_garance",
+"nom": "Fleurettes garance",
+"g": "fleurettes",
+"c": "#be3a48",
+"l": 0
+},
+{
+"id": "bolets_garance",
+"nom": "Bolets garance",
+"g": "bolets",
+"c": "#be3a48",
+"l": 0
+},
+{
+"id": "corolle_garance",
+"nom": "Corolle garance",
+"g": "corolle",
+"c": "#be3a48",
+"l": 5
+},
+{
+"id": "chapeau_garance",
+"nom": "Chapeau garance",
+"g": "chapeau",
+"c": "#be3a48",
+"l": 4
+},
+{
+"id": "feuillage_vif_garance",
+"nom": "Feuillage lumineux garance",
+"g": "feuillage_vif",
+"c": "#be3a48",
+"l": 6
+},
+{
+"id": "filament_garance",
+"nom": "Filament garance",
+"g": "filament",
+"c": "#e4707a",
+"l": 7
+},
+{
+"id": "etoiles_garance",
+"nom": "Étoiles de terre garance",
+"g": "etoiles",
+"c": "#e4707a",
+"l": 8
+},
+{
+"id": "liane_vive_garance",
+"nom": "Liane lumineuse garance",
+"g": "liane_vive",
+"c": "#be3a48",
+"l": 9
+},
+{
+"id": "feuillage_rose_1",
+"nom": "Feuillage rosé sombre",
+"g": "feuillage",
+"c": "#7a4948",
+"l": 0
+},
+{
+"id": "feuillage_rose_2",
+"nom": "Feuillage rosé",
+"g": "feuillage",
+"c": "#a36c67",
+"l": 0
+},
+{
+"id": "feuillage_rose_3",
+"nom": "Feuillage rosé clair",
+"g": "feuillage",
+"c": "#c5938a",
+"l": 0
+},
+{
+"id": "ramille_rose",
+"nom": "Ramille rosée",
+"g": "ramille",
+"c": "#925856",
+"l": 0
+},
+{
+"id": "fougerette_rose",
+"nom": "Fougerette rosée",
+"g": "fougerette",
+"c": "#b27670",
+"l": 0
+},
+{
+"id": "haute_rose",
+"nom": "Haute herbe rosée",
+"g": "haute",
+"c": "#b27670",
+"l": 0
+},
+{
+"id": "galets_rose",
+"nom": "Galets rosés",
+"g": "galets",
+"c": "#b27670",
+"l": 0
+},
+{
+"id": "litiere_rose",
+"nom": "Litière rosée",
+"g": "litiere",
+"c": "#b27670",
+"l": 0
+},
+{
+"id": "fleurettes_rose",
+"nom": "Fleurettes rosées",
+"g": "fleurettes",
+"c": "#d7a096",
+"l": 0
+},
+{
+"id": "bolets_rose",
+"nom": "Bolets rosés",
+"g": "bolets",
+"c": "#d7a096",
+"l": 0
+},
+{
+"id": "corolle_rose",
+"nom": "Corolle rosée",
+"g": "corolle",
+"c": "#d7a096",
+"l": 5
+},
+{
+"id": "chapeau_rose",
+"nom": "Chapeau rosé",
+"g": "chapeau",
+"c": "#d7a096",
+"l": 4
+},
+{
+"id": "feuillage_vif_rose",
+"nom": "Feuillage lumineux rosée",
+"g": "feuillage_vif",
+"c": "#d7a096",
+"l": 6
+},
+{
+"id": "filament_rose",
+"nom": "Filament rosée",
+"g": "filament",
+"c": "#f1cbc0",
+"l": 7
+},
+{
+"id": "etoiles_rose",
+"nom": "Étoiles de terre rosée",
+"g": "etoiles",
+"c": "#f1cbc0",
+"l": 8
+},
+{
+"id": "liane_vive_rose",
+"nom": "Liane lumineuse rosée",
+"g": "liane_vive",
+"c": "#d7a096",
+"l": 9
 }
 ]
 }

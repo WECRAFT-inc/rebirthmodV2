@@ -26,10 +26,22 @@ public final class MondePayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    /** Le petit que ce joueur porte sur l'épaule ; espèce vide : aucun. humeur : 0 tranquille, 1 inquiet, 2 joyeux, 3 endormi. */
-    public record Epaule(int joueur, String espece, int humeur) implements CustomPacketPayload {
+    /** Le petit que ce joueur porte sur l'épaule ; espèce vide : aucun. humeur : 0 tranquille, 1 inquiet, 2 joyeux, 3 endormi. holo : une projection de l'ordinateur de bord. */
+    public record Epaule(int joueur, String espece, int humeur, boolean holo) implements CustomPacketPayload {
         public static final Type<Epaule> TYPE = new Type<>(RebirthMod.id("monde_epaule"));
-        public static final StreamCodec<ByteBuf, Epaule> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Epaule::joueur, ByteBufCodecs.stringUtf8(64), Epaule::espece, ByteBufCodecs.VAR_INT, Epaule::humeur, Epaule::new);
+        public static final StreamCodec<ByteBuf, Epaule> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Epaule::joueur, ByteBufCodecs.stringUtf8(64), Epaule::espece, ByteBufCodecs.VAR_INT, Epaule::humeur, ByteBufCodecs.BOOL, Epaule::holo, Epaule::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+    /** Écran des compagnons, vers le serveur : equiper, ranger, siffler, renommer, liberer, holo, voir. */
+    public record Compagnie(String k, int i, String s) implements CustomPacketPayload {
+        public static final Type<Compagnie> TYPE = new Type<>(RebirthMod.id("compagnie"));
+        public static final StreamCodec<ByteBuf, Compagnie> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(16), Compagnie::k, ByteBufCodecs.VAR_INT, Compagnie::i, ByteBufCodecs.stringUtf8(64), Compagnie::s, Compagnie::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+    /** Écran des compagnons, vers le joueur : sa fiche entière. */
+    public record Menagerie(net.minecraft.nbt.CompoundTag f) implements CustomPacketPayload {
+        public static final Type<Menagerie> TYPE = new Type<>(RebirthMod.id("menagerie"));
+        public static final StreamCodec<ByteBuf, Menagerie> CODEC = StreamCodec.composite(ByteBufCodecs.COMPOUND_TAG, Menagerie::f, Menagerie::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 

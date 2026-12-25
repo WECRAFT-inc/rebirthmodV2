@@ -2011,7 +2011,7 @@
    "manque": "Eau, vivres",
    "biomes": {
     "dunes_chargees": "Les dunes chargées",
-    "bobinier": "Le bobinier",
+    "bobinier": "La forêt de cuivre",
     "mesas_foudroyees": "Les mesas foudroyées"
    },
    "blocs": [
@@ -2039,7 +2039,7 @@
     },
     {
      "id": "paratonnerre",
-     "nom": "Paratonnerre naturel",
+     "nom": "Cuivre dressé",
      "c1": "#8a4a28",
      "c2": "#f0a060",
      "k": "plein",
@@ -2050,7 +2050,7 @@
     },
     {
      "id": "cactus_bobine",
-     "nom": "Épine-bobine",
+     "nom": "Épine-vrille",
      "c1": "#5a7a4a",
      "c2": "#f0a060",
      "k": "plante",
@@ -2654,30 +2654,30 @@
   {
    "id": "kepler_186_f",
    "planete": "Kepler-186 f",
-   "titre": "Les stèles",
+   "titre": "Les pierres qui retiennent",
    "loi": "monolithes",
    "brume": "#a8a088",
    "brins": "poussiere",
-   "texte": "Quelqu'un a construit ici, il y a très longtemps, et a laissé des questions.",
-   "danger": "Une réponse fausse referme la stèle et réveille ses gardiens.",
-   "conseil": "Regardez la stèle s'allumer, puis touchez ses faces dans le même ordre. Quatre manches ouvrent la cache.",
+   "texte": "La pyrite y pousse en cubes parfaits. Au milieu des plus vieux, un cristal garde l'ordre des éclairs qu'il a reçus, et le rejoue.",
+   "danger": "Se tromper d'ordre le referme, et réveille deux gardiens.",
+   "conseil": "Regardez le cristal s'allumer, puis touchez ses faces dans le même ordre. Après quatre manches, il se fend et livre ce qu'il contient.",
    "butin": "monolithe",
    "nuit": false,
    "mer": 70,
    "vie": false,
    "note": 2,
-   "habitable": "Vivre dans la maison de quelqu'un qui peut revenir.",
-   "abonde": "Cuivre, charbon, pierre taillée",
+   "habitable": "Vivre parmi des pierres qui se souviennent de tout.",
+   "abonde": "Cuivre, charbon, pyrite",
    "manque": "Vivres, exotite",
    "biomes": {
-    "terrasses": "Les terrasses gravées",
-    "cite": "La cité des dalles",
+    "terrasses": "Les gradins de pyrite",
+    "cite": "Le champ de cubes",
     "jardin_sec": "Le jardin sec"
    },
    "blocs": [
     {
      "id": "dalle_ancienne",
-     "nom": "Dalle ancienne",
+     "nom": "Pyrite terne",
      "c1": "#5a5a50",
      "c2": "#8a8a78",
      "k": "plein",
@@ -2699,20 +2699,20 @@
     },
     {
      "id": "monolithe",
-     "nom": "Monolithe",
-     "c1": "#1c1c24",
-     "c2": "#5a5a78",
+     "nom": "Cube de pyrite",
+     "c1": "#5a4a20",
+     "c2": "#e8c868",
      "k": "plein",
      "l": 0,
      "h": 5,
-     "s": "pierre",
+     "s": "metal",
      "x": ""
     },
     {
      "id": "stele",
-     "nom": "Stèle",
-     "c1": "#22222c",
-     "c2": "#ffd880",
+     "nom": "Cristal mémoire",
+     "c1": "#2a2c3a",
+     "c2": "#ffe6a8",
      "k": "plein",
      "l": 7,
      "h": 8,
@@ -2732,9 +2732,9 @@
     },
     {
      "id": "dalle_gravee",
-     "nom": "Dalle gravée",
-     "c1": "#3a3a34",
-     "c2": "#a09a80",
+     "nom": "Pyrite striée",
+     "c1": "#4a4432",
+     "c2": "#b0a070",
      "k": "plein",
      "l": 0,
      "h": 2,
@@ -2743,7 +2743,7 @@
     },
     {
      "id": "ligne_de_lumiere",
-     "nom": "Ligne de lumière",
+     "nom": "Veine de lumière",
      "c1": "#4a3a10",
      "c2": "#ffe890",
      "k": "luisant",
@@ -2754,9 +2754,9 @@
     },
     {
      "id": "bronze_ancien",
-     "nom": "Bronze ancien",
-     "c1": "#4a4a20",
-     "c2": "#b8b070",
+     "nom": "Pyrite dorée",
+     "c1": "#6a5a20",
+     "c2": "#e0c870",
      "k": "plein",
      "l": 0,
      "h": 3,
@@ -2766,7 +2766,7 @@
    ],
    "deco": [
     [
-     "temple",
+     "affleurement",
      "monolithe",
      "stele",
      22
@@ -2915,11 +2915,11 @@
    "vie": false,
    "note": 1,
    "habitable": "Refaire toujours les dix dernières secondes.",
-   "abonde": "Or, laiton",
+   "abonde": "Or, chalcopyrite",
    "manque": "Vivres, eau",
    "biomes": {
     "sables": "Les sables suspendus",
-    "cadrans": "La place des cadrans",
+    "cadrans": "Les rides figées",
     "foret_arretee": "La forêt arrêtée"
    },
    "blocs": [
@@ -2980,7 +2980,7 @@
     },
     {
      "id": "pierre_de_cadran",
-     "nom": "Pierre de cadran",
+     "nom": "Pierre à cernes",
      "c1": "#5a5880",
      "c2": "#b0acd8",
      "k": "plein",
@@ -2991,7 +2991,7 @@
     },
     {
      "id": "laiton_celeste",
-     "nom": "Laiton céleste",
+     "nom": "Chalcopyrite",
      "c1": "#7a5a20",
      "c2": "#ffe8a0",
      "k": "plein",
@@ -3786,7 +3786,7 @@
    "loi": "paix",
    "brume": "#c8e4f6",
    "brins": "pollen",
-   "texte": "De l'air, de l'eau, du soleil, et rien qui vous en veuille. Après tout le reste, on ose à peine marcher dessus.",
+   "texte": "De l'air, de l'eau, des montagnes qui flottent, et rien qui vous en veuille. La nuit venue, tout ce qui pousse s'allume.",
    "danger": "Aucun. C'est le seul monde du voyage dont on peut dire cela.",
    "conseil": "Retirez votre casque. Vous êtes arrivés.",
    "butin": "prisme_d_alpha",
@@ -3802,7 +3802,9 @@
     "canyon_fauve": "Le canyon fauve",
     "foret_de_cristal": "La forêt de cristal",
     "vallee_verte": "La vallée verte",
-    "rives_claires": "Les rives claires"
+    "rives_claires": "Les rives claires",
+    "marais_des_songes": "Le marais des songes",
+    "iles_suspendues": "Les monts suspendus"
    },
    "blocs": [
     {
@@ -3892,6 +3894,39 @@
      "h": 0.1,
      "s": "verre",
      "x": "onde"
+    },
+    {
+     "id": "mousse_des_songes",
+     "nom": "Mousse des songes",
+     "c1": "#12304a",
+     "c2": "#58e8ff",
+     "k": "plein",
+     "l": 0,
+     "h": 0.4,
+     "s": "mousse",
+     "x": "lueur"
+    },
+    {
+     "id": "calcaire_d_alpha",
+     "nom": "Calcaire d'Alpha",
+     "c1": "#8c8674",
+     "c2": "#dcd4bc",
+     "k": "plein",
+     "l": 0,
+     "h": 1.2,
+     "s": "pierre",
+     "x": ""
+    },
+    {
+     "id": "chute_lumineuse",
+     "nom": "Chute lumineuse",
+     "c1": "#2a6ae0",
+     "c2": "#c8f8ff",
+     "k": "chute",
+     "l": 11,
+     "h": 0.1,
+     "s": "verre",
+     "x": ""
     }
    ],
    "deco": []
@@ -5242,16 +5277,16 @@
   },
   {
    "id": "gardien_de_stele",
-   "nom": "Gardien de stèle",
+   "nom": "Gardien de pyrite",
    "monde": "kepler_186_f",
    "corps": "tortue",
-   "teinte": "#4a4a58",
+   "teinte": "#8a7a48",
    "taille": 1.3,
    "vie": 46,
    "vitesse": 0.14,
    "conduite": "gardien",
-   "vu": "Une pierre taillée qui se lève.",
-   "observe": "Une machine, pas une bête. Elle ne se réveille que si l'on se trompe, et se rendort dès qu'on s'éloigne."
+   "vu": "Un bloc de cubes qui se lève.",
+   "observe": "Il dort si longtemps que la pyrite a poussé sur son dos. Un éclair de travers le réveille ; il se rendort dès qu'on s'éloigne."
   },
   {
    "id": "glisseur_vert",

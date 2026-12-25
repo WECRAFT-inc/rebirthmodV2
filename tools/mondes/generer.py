@@ -85,7 +85,7 @@ def dimensions():
 def joue(w, d):
     """Garde du décor ce qui a un rôle dans la loi du lieu ; le reste du paysage vient du générateur."""
     b = next((q for q in w["blocs"] if q[0] == d[1]), None); x = b[5].get("x", "") if b else ""
-    return d[0] in ("noeud", "event", "temple", "racines") or x and d[0] in ("semis", "aiguille") or d[1] == "membrane"
+    return d[0] in ("noeud", "event", "affleurement", "racines") or x and d[0] in ("semis", "aiguille") or d[1] == "membrane"
 def catalogue(G):
     """Ce que le mod lit : mondes, blocs, biomes nommés, espèces."""
     out = {"mondes": [{**{k: w[k] for k in ("id", "planete", "titre", "loi", "brume", "brins", "texte", "danger", "conseil", "butin")}, "nuit": w["nuit"], "mer": G.MONDES[w["id"]].c["mer"] if G else 0, "vie": w["id"] in VIE, "note": NOTE.get(w["id"], 0), "habitable": HABITABLE.get(w["id"], ""), "abonde": ABONDE.get(w["id"], ""), "manque": MANQUE.get(w["id"], ""),

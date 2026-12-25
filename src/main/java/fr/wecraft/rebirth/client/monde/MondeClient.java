@@ -77,7 +77,7 @@ public final class MondeClient {
         NeoForge.EVENT_BUS.addListener((ViewportEvent.ComputeFogColor e) -> { Minecraft mc = Minecraft.getInstance(); Mondes.Monde m = mc.level == null ? null : Mondes.de(mc.level); if (m != null && m.loi.equals("gaz")) { float k = noye(mc, m); if (k > 0) { e.setRed(Mth.lerp(k, e.getRed(), 0.30f)); e.setGreen(Mth.lerp(k, e.getGreen(), 0.30f)); e.setBlue(Mth.lerp(k, e.getBlue(), 0.12f)); } } });
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> clear());
     }
-    private static void clear() { jauge = MondePayloads.Jauge.VIDE; arrivee = null; aimant = prise = null; FACES.clear(); mirage = null; sonarAt = -1; CHUTES.clear(); lieu = ""; EpauleLayer.vider(); }
+    private static void clear() { jauge = MondePayloads.Jauge.VIDE; arrivee = null; aimant = prise = null; FACES.clear(); mirage = null; sonarAt = -1; CHUTES.clear(); lieu = ""; EpauleLayer.vider(); Compagnie.vider(); }
 
     /* ==================================================== messages */
     public static void onJauge(MondePayloads.Jauge j) { if (jauge.titre().isEmpty()) vue = j.v(); jauge = j; jaugeAt = System.currentTimeMillis(); }

@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import fr.wecraft.rebirth.identity.ShipAi;
 import fr.wecraft.rebirth.item.EvaSuitItem;
 import fr.wecraft.rebirth.suit.Suit;
 import net.minecraft.core.BlockPos;
@@ -30,7 +31,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Les petits qu'on apprivoise. On les nourrit de ce qu'ils aiment, ils choisissent quelqu'un et montent sur son épaule. Là, ils vivent :
- * ils s'endorment, se dressent, se blottissent, et sentent le danger du lieu avant les machines. Un seul par personne, gardé à la mort.
+ * ils s'endorment, se dressent, se blottissent, et sentent le danger du lieu avant les machines. On en garde jusqu'à huit ; un seul sort à la fois,
+ * les autres attendent dans l'inventaire (clé « repos »). L'ordinateur de bord, lui, projette l'espèce de son choix en hologramme (clé « holo »).
  */
 public final class Compagnon {
     private Compagnon() {}
@@ -38,6 +40,7 @@ public final class Compagnon {
     private static final Map<UUID, Integer> HUMEUR = new HashMap<>();
     private static final Map<UUID, BlockPos> LUEUR = new HashMap<>();
 
+    public static final int MAX = 8;
     static CompoundTag fiche(Player p) { return p.getPersistentData().getCompound(TAG); }
     public static boolean en(Player p) { return !fiche(p).getString("espece").isEmpty(); }
     public static boolean epaule(Player p) { return en(p) && fiche(p).getBoolean("epaule"); }
@@ -51,12 +54,12 @@ public final class Compagnon {
         if (p.getUUID().equals(b.maitre())) { b.discard(); monter(p, true); return; }
         if (b.maitre() != null) { Lois.info(p, "Il a déjà choisi quelqu'un."); return; }
         if (!aime(e, s)) { Lois.info(p, "Tendez-lui " + fr.wecraft.rebirth.util.Noms.de(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(e.ami)).getDescription()).toLowerCase(java.util.Locale.ROOT) + ", sans courir."); return; }
-        if (en(p)) { Lois.info(p, nom(p) + " n'est pas d'accord."); return; }
+        if (total(p) >= MAX) { Lois.info(p, "Vous veillez déjà sur " + MAX + " petits. Rendez-en un à son monde d'abord."); return; }
         s.consume(1, p); ServerLevel l = p.serverLevel(); l.playSound(null, b, SoundEvents.FOX_EAT, SoundSource.NEUTRAL, 0.8f, 1.5f);
         if (!p.isCreative() && b.getRandom().nextInt(3) != 0) { l.sendParticles(ParticleTypes.HAPPY_VILLAGER, b.getX(), b.getY() + 0.5, b.getZ(), 6, 0.3, 0.3, 0.3, 0); return; }
-        CompoundTag f = new CompoundTag(); f.putString("espece", e.id); f.putString("nom", b.hasCustomName() ? b.getCustomName().getString() : ""); f.putInt("pacte", 1); f.putBoolean("epaule", true); f.putLong("depuis", l.getServer().overworld().getGameTime()); p.getPersistentData().put(TAG, f);
+        ranger(p, false); CompoundTag f = fiche(p); f.putString("espece", e.id); f.putString("nom", b.hasCustomName() ? b.getCustomName().getString() : ""); f.putBoolean("epaule", true); f.putLong("depuis", l.getServer().overworld().getGameTime()); p.getPersistentData().put(TAG, f);
         l.sendParticles(ParticleTypes.HEART, b.getX(), b.getY() + 0.6, b.getZ(), 9, 0.35, 0.35, 0.35, 0); b.discard(); monter(p, false);
-        p.sendSystemMessage(net.minecraft.network.chat.Component.literal(e.nom + " vous a choisi. Il voyage sur votre épaule ; un sifflet le pose ou le rappelle.").withStyle(net.minecraft.ChatFormatting.AQUA));
+        p.sendSystemMessage(net.minecraft.network.chat.Component.literal(e.nom + " vous a choisi. Il voyage sur votre épaule ; un sifflet le pose ou le rappelle, et votre inventaire garde tous vos compagnons.").withStyle(net.minecraft.ChatFormatting.AQUA));
     }
     private static String nom(Player p) { CompoundTag f = fiche(p); return f.getString("nom").isEmpty() ? "Votre " + Mondes.ESPECES.get(f.getString("espece")).nom.toLowerCase(java.util.Locale.ROOT) : f.getString("nom"); }
 
@@ -77,15 +80,58 @@ public final class Compagnon {
     /** Un petit posé à terre meurt : on ne remonte pas un mort sur son épaule. */
     static void perdu(ServerLevel l, Bete b) {
         ServerPlayer p = l.getServer().getPlayerList().getPlayer(b.maitre()); if (p == null || pacte(p) != b.pacte()) return;
-        p.sendSystemMessage(net.minecraft.network.chat.Component.literal(nom(p) + " n'a pas survécu.").withStyle(net.minecraft.ChatFormatting.RED)); p.getPersistentData().remove(TAG);
+        p.sendSystemMessage(net.minecraft.network.chat.Component.literal(nom(p) + " n'a pas survécu.").withStyle(net.minecraft.ChatFormatting.RED)); retirer(p); envoyer(p);
     }
 
+    /* ==================================================== plusieurs petits, un seul dehors */
+    private static net.minecraft.nbt.ListTag repos(CompoundTag f) { return f.getList("repos", net.minecraft.nbt.Tag.TAG_COMPOUND); }
+    static int total(Player p) { return repos(fiche(p)).size() + (en(p) ? 1 : 0); }
+    /** Oublie celui qui est dehors ; les autres et l'hologramme restent. */
+    private static void retirer(ServerPlayer p) {
+        CompoundTag f = fiche(p); int n = f.getInt("pacte") + 1; for (String k : new String[]{"espece", "nom", "epaule", "depuis"}) f.remove(k); f.putInt("pacte", n); p.getPersistentData().put(TAG, f); HUMEUR.remove(p.getUUID()); eteindre(p);
+    }
+    /** Celui qui est dehors rentre se reposer avec les autres. S'il était au sol, son corps s'efface de lui-même : le pacte a changé. */
+    private static void ranger(ServerPlayer p, boolean dire) {
+        if (!en(p)) return; CompoundTag f = fiche(p), q = new CompoundTag(); q.putString("espece", f.getString("espece")); q.putString("nom", f.getString("nom")); q.putLong("depuis", f.getLong("depuis"));
+        if (dire) Lois.info(p, nom(p) + " va se reposer."); var l = repos(f); l.add(q); f.put("repos", l); p.getPersistentData().put(TAG, f); retirer(p); envoyer(p);
+    }
+    private static void equiper(ServerPlayer p, int i) {
+        CompoundTag f = fiche(p); var l = repos(f); if (i < 0 || i >= l.size()) return; CompoundTag q = l.getCompound(i); l.remove(i); f.put("repos", l); p.getPersistentData().put(TAG, f);
+        ranger(p, false); f = fiche(p); f.putString("espece", q.getString("espece")); f.putString("nom", q.getString("nom")); f.putLong("depuis", q.getLong("depuis")); p.getPersistentData().put(TAG, f); monter(p, true); Lois.info(p, nom(p) + " monte sur votre épaule.");
+    }
+    private static String propre(String s) { s = s.replaceAll("[\\p{Cntrl}§]", "").trim(); return s.length() > 24 ? s.substring(0, 24) : s; }
+    /** Demande de l'écran : i vaut −1 pour celui qui est dehors, sinon son rang au repos. */
+    public static void agir(ServerPlayer p, MondePayloads.Compagnie a) {
+        CompoundTag f = fiche(p); var l = repos(f);
+        switch (a.k()) {
+            case "equiper" -> equiper(p, a.i());
+            case "ranger" -> ranger(p, true);
+            case "siffler" -> siffler(p);
+            case "renommer" -> {
+                String n = propre(a.s()); if (a.i() < 0) { if (!en(p)) return; f.putString("nom", n); p.getPersistentData().put(TAG, f); for (Bete b : p.serverLevel().getEntitiesOfClass(Bete.class, p.getBoundingBox().inflate(96), q -> p.getUUID().equals(q.maitre()))) b.setCustomName(n.isEmpty() ? null : net.minecraft.network.chat.Component.literal(n)); }
+                else if (a.i() < l.size()) { l.getCompound(a.i()).putString("nom", n); f.put("repos", l); p.getPersistentData().put(TAG, f); }
+            }
+            case "liberer" -> {
+                String e; if (a.i() < 0) { if (!en(p)) return; e = f.getString("espece"); retirer(p); envoyer(p); } else { if (a.i() >= l.size()) return; e = l.getCompound(a.i()).getString("espece"); l.remove(a.i()); f.put("repos", l); p.getPersistentData().put(TAG, f); }
+                Bete b = Bete.naitre(p.serverLevel(), e, p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(1.4)).add(0, 0.2, 0)); if (b != null) p.serverLevel().sendParticles(ParticleTypes.HEART, b.getX(), b.getY() + 0.6, b.getZ(), 5, 0.3, 0.3, 0.3, 0); Lois.info(p, "Il vous regarde une dernière fois, puis reprend sa route.");
+            }
+            case "holo" -> { if (!ShipAi.is(p) || !a.s().isEmpty() && !Mondes.ESPECES.containsKey(a.s())) return; f.putString("holo", a.s()); p.getPersistentData().put(TAG, f); envoyer(p); p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.5f, 1.4f); }
+            default -> {}
+        }
+        montrer(p);
+    }
+    /** Tout ce que l'écran affiche : celui de dehors, ceux qui se reposent, et l'hologramme pour l'ordinateur de bord. */
+    static void montrer(ServerPlayer p) {
+        CompoundTag f = fiche(p).copy(); f.putBoolean("ia", ShipAi.is(p)); f.putLong("maintenant", p.server.overworld().getGameTime()); PacketDistributor.sendToPlayer(p, new MondePayloads.Menagerie(f));
+    }
+    private static String holo(Player p) { return p instanceof ServerPlayer s && ShipAi.is(s) ? fiche(p).getString("holo") : ""; }
+
     /* ==================================================== ce que les autres voient */
-    static MondePayloads.Epaule etat(Player p) { return new MondePayloads.Epaule(p.getId(), epaule(p) ? fiche(p).getString("espece") : "", HUMEUR.getOrDefault(p.getUUID(), 0)); }
+    static MondePayloads.Epaule etat(Player p) { String h = holo(p); return new MondePayloads.Epaule(p.getId(), !h.isEmpty() ? h : epaule(p) ? fiche(p).getString("espece") : "", HUMEUR.getOrDefault(p.getUUID(), 0), !h.isEmpty()); }
     static void envoyer(ServerPlayer p) { PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, etat(p)); }
-    @SubscribeEvent public static void onTrack(PlayerEvent.StartTracking e) { if (e.getTarget() instanceof ServerPlayer o && e.getEntity() instanceof ServerPlayer moi && epaule(o)) PacketDistributor.sendToPlayer(moi, etat(o)); }
+    @SubscribeEvent public static void onTrack(PlayerEvent.StartTracking e) { if (e.getTarget() instanceof ServerPlayer o && e.getEntity() instanceof ServerPlayer moi && !etat(o).espece().isEmpty()) PacketDistributor.sendToPlayer(moi, etat(o)); }
     @SubscribeEvent public static void onClone(PlayerEvent.Clone e) { if (e.getOriginal().getPersistentData().contains(TAG)) e.getEntity().getPersistentData().put(TAG, e.getOriginal().getPersistentData().getCompound(TAG).copy()); }
-    @SubscribeEvent public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) { if (e.getEntity() instanceof ServerPlayer p) envoyer(p); }
+    @SubscribeEvent public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) { if (e.getEntity() instanceof ServerPlayer p) { envoyer(p); montrer(p); } }
     @SubscribeEvent public static void onRespawn(PlayerEvent.PlayerRespawnEvent e) { if (e.getEntity() instanceof ServerPlayer p) envoyer(p); }
     @SubscribeEvent public static void onDim(PlayerEvent.PlayerChangedDimensionEvent e) { if (e.getEntity() instanceof ServerPlayer p) { eteindre(p); envoyer(p); } }
     @SubscribeEvent public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) { if (e.getEntity() instanceof ServerPlayer p) { eteindre(p); HUMEUR.remove(p.getUUID()); } }
@@ -95,7 +141,9 @@ public final class Compagnon {
     /* ==================================================== sa vie sur l'épaule */
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || !epaule(p)) return;
+        if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        if (p.tickCount % 100 == 0 && !holo(p).isEmpty()) { int h = p.level().getGameTime() % 1200 < 100 ? 2 : 0; if (h != HUMEUR.getOrDefault(p.getUUID(), 0)) { HUMEUR.put(p.getUUID(), h); envoyer(p); } }
+        if (!epaule(p) || !holo(p).isEmpty()) return;
         if (p.tickCount % 4 == 0) lueur(p);
         if (p.tickCount % 10 != 0) return;
         String a = danger(p); int h = a != null ? 1 : p.isSleeping() || p.level().getGameTime() % 6000 > 4800 && p.getDeltaMovement().horizontalDistanceSqr() < 1e-3 ? 3 : p.isSprinting() ? 0 : p.level().getGameTime() % 900 < 80 ? 2 : 0, old = HUMEUR.getOrDefault(p.getUUID(), 0);
