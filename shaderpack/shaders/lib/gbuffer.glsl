@@ -12,7 +12,13 @@ varying vec4 shadowClip;
 varying float blockId;
 
 uniform mat4 gbufferModelView;
+#ifdef VSH
 uniform mat4 gbufferModelViewInverse;
+#else
+#include "/lib/sky.glsl"
+uniform float fogStart;
+uniform float fogEnd;
+#endif
 uniform mat4 shadowModelView;
 uniform mat4 shadowProjection;
 uniform vec3 cameraPosition;
@@ -57,12 +63,8 @@ uniform sampler2DShadow shadowtex0;
 uniform sampler2DShadow shadowtex1;
 uniform sampler2D shadowcolor0;
 uniform vec3 shadowLightPosition;
-uniform vec3 sunPosition;
-uniform vec3 skyColor;
-uniform float sunAngle;
 uniform float rainStrength;
 uniform float nightVision;
-uniform float frameTimeCounter;
 uniform vec4 entityColor;
 uniform int isEyeInWater;
 
@@ -105,6 +107,8 @@ vec3 lighting(vec3 albedo, vec3 n, vec2 lm, float emissive, float surcouche, flo
     float low = 1.0 - smoothstep(0.0, 0.35, abs(s));
     vec3 sunCol = vec3(1.0, 0.93, 0.84) * 1.5;
     sunCol = mix(sunCol, vec3(1.0, 0.55, 0.28) * 1.5, low * dayF);
+    vec3 teinte = fogColor / max(max(fogColor.r, max(fogColor.g, fogColor.b)), 0.001);
+    sunCol *= mix(vec3(1.0), teinte / max(luma(teinte), 0.4), 0.35 * airDuLieu());   // le soleil prend la couleur de l'air qu'il traverse
     vec3 moonCol = vec3(0.22, 0.30, 0.48) * 0.22;
     vec3 directCol = mix(moonCol, sunCol, dayF) * (1.0 - rainStrength * 0.85);
 
@@ -204,6 +208,16 @@ void main() {
         col = col * (1.0 - fres) + sky * fres + sunCol * spec * shadowLight(1.0);
         alpha = mix(0.55, 0.95, fres) * c.a;
         if (isEyeInWater == 1) alpha = 0.4;
+    }
+#endif
+#if PLANET_FOG == 1
+    // Brume du monde : la distance rend à chacun la couleur du ciel derrière lui. Rien dans le vide.
+    float air = airDuLieu(), loin = length(viewPos);
+    if (air > 0.0 && isEyeInWater == 0 && fogEnd > 1.0 && fogEnd < 4096.0) {
+        float f = smoothstep(fogStart, fogEnd, loin); f = max(f, (1.0 - exp(-loin * 0.0022)) * 0.8) * air;
+        vec3 dir = normalize(mat3(gbufferModelViewInverse) * viewPos); dir.y = clamp(dir.y, -0.05, 0.6);
+        col = mix(col, airCiel(normalize(dir), false), f * (1.0 - emissive * 0.45));
+        gloss *= 1.0 - f;
     }
 #endif
     /* DRAWBUFFERS:012 */

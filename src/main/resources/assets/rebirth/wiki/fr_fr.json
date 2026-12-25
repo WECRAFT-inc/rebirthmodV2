@@ -2441,10 +2441,11 @@
         "- Options › Vidéo › Packs de shaders › Rebirth (ou la touche d'Iris).",
         "- Ombres douces et colorées à travers le verre teinté, lampes chaudes, sources qui brillent, eau à reflets et vagues, rayons de lumière, halo, courbe filmique.",
         "- Éclairage façon raytracing : vrais reflets de la scène (eau, verre, métal, sols polis), ombre des recoins, lumière qui rebondit (une paroi rouge teinte le sol). Réglable dans « Options du pack › Éclairage façon raytracing ».",
+        "- Ciels des mondes : dégradé d'air propre à chacun, halo du soleil, voiles d'altitude le jour, rideaux de lumière la nuit, brume qui rend au lointain la couleur du ciel.",
         "- Mondes : les blocs lumineux gardent leur couleur, les cristaux et les glaces reflètent la scène, les plantes ondulent et laissent passer la lumière.",
         "- Profils Bas, Moyen, Élevé, Ultra ; chaque effet se règle dans « Options du pack ».",
         "- Avec un autre pack (Complementary, BSL, Photon…) : mettez son réglage de matières sur LabPBR ; les blocs des mondes et les parois du vaisseau ont leurs cartes de reflet et d'éclat.",
-        "- Pensé pour l'espace : pas de brouillard, planètes et écrans gardent leurs couleurs.",
+        "- Dans l'espace : pas de brouillard, planètes et écrans gardent leurs couleurs.",
         "Sans Iris : /effets 1 ou 2 donne un étalonnage léger (désactivé par défaut)."
       ]
     },

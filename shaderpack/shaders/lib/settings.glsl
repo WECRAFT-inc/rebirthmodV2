@@ -12,6 +12,8 @@
 #define EMISSIVE_STRENGTH 2.5 // [1.0 1.5 2.5 4.0]
 #define VIGNETTE 1 // [0 1]
 #define PLANET_MOOD 2 // [0 1 2 3]
+#define PLANET_FOG 1 // [0 1]
+#define SKY_VEILS 1 // [0 1]
 // Éclairage « façon raytracing » (calculé à l'écran)
 #define REFLECTIONS 2 // [0 1 2]
 #define SSAO 1 // [0 1]
