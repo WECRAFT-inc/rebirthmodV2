@@ -26,6 +26,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 public final class Geante {
     private Geante() {}
     private static final ResourceLocation TEX = RebirthMod.id("dynamique/geante_d_alpha");
+    /** La même, déjà pesée par sa transparence : avec un pack de shaders, elle s'ajoute au ciel au lieu de le recouvrir. */
+    private static final ResourceLocation LUE = RebirthMod.id("dynamic/geante_lueur");
     private static final int N = 384;
     private static boolean peinte;
 
@@ -33,7 +35,7 @@ public final class Geante {
     private static double pas(double a, double b, double x) { double t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 
     private static void peindre() {
-        NativeImage im = new NativeImage(N, N, false); double R = N * 0.265, c = N / 2.0, cr = Math.cos(-0.42), sr = Math.sin(-0.42); double[] L = {-0.62, 0.50, 0.60};
+        NativeImage im = new NativeImage(N, N, false), lu = new NativeImage(N, N, false); double R = N * 0.265, c = N / 2.0, cr = Math.cos(-0.42), sr = Math.sin(-0.42); double[] L = {-0.62, 0.50, 0.60};
         double[][] B = {{238, 224, 232}, {196, 176, 216}, {146, 152, 208}, {214, 190, 206}, {112, 128, 194}, {228, 208, 214}, {170, 160, 214}, {126, 116, 184}};
         for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) {
             double x0 = (i + .5 - c) / R, y0 = (c - j - .5) / R, x = x0 * cr - y0 * sr, y = x0 * sr + y0 * cr, rr = x * x + y * y; double lx = L[0] * cr - L[1] * sr, ly = L[0] * sr + L[1] * cr, lz = L[2]; double[] col = {0, 0, 0}; double a = 0;
@@ -47,9 +49,10 @@ public final class Geante {
             double q = Math.hypot(x, y / .17); if (q > 1.28 && q < 2.02 && (y < 0 || rr > 1)) {
                 double d = .5 + .5 * Bruit.fbm(q * 24, 0, .9, 3, 75) - .75 * pas(.03, 0, Math.abs(q - 1.70)) , e = pas(1.28, 1.36, q) * pas(2.02, 1.92, q) * Math.max(0, Math.min(1, d * 1.35)); double ombre = 1 - .8 * pas(.52, .20, Math.abs(Math.atan2(y / .17, x) - .55)); double[] ca = mel(new double[]{224, 210, 226}, new double[]{160, 172, 220}, pas(1.3, 1.95, q)); double k = e * .86; for (int u = 0; u < 3; u++) col[u] = ca[u] * ombre * k + col[u] * (1 - k) * (a > 0 ? 1 : 1); a = Math.max(a, k * .82) ; if (a > 0 && k > 0 && rr > 1) for (int u = 0; u < 3; u++) col[u] = ca[u] * ombre;
             }
-            im.setPixelRGBA(i, j, (int) (Math.max(0, Math.min(1, a)) * 255) << 24 | b(col[2]) << 16 | b(col[1]) << 8 | b(col[0]));
+            a = Math.max(0, Math.min(1, a)); im.setPixelRGBA(i, j, (int) (a * 255) << 24 | b(col[2]) << 16 | b(col[1]) << 8 | b(col[0])); lu.setPixelRGBA(i, j, 0xFF000000 | b(col[2] * a) << 16 | b(col[1] * a) << 8 | b(col[0] * a));
         }
-        DynamicTexture t = new DynamicTexture(im); t.setFilter(true, false); Minecraft.getInstance().getTextureManager().register(TEX, t); peinte = true;
+        DynamicTexture t = new DynamicTexture(im); t.setFilter(true, false); Minecraft.getInstance().getTextureManager().register(TEX, t);
+        DynamicTexture u = new DynamicTexture(lu); u.setFilter(true, false); Minecraft.getInstance().getTextureManager().register(LUE, u); peinte = true;
     }
     private static int b(double v) { return (int) Math.max(0, Math.min(255, v)); }
 
@@ -57,11 +60,11 @@ public final class Geante {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return; Minecraft mc = Minecraft.getInstance(); if (mc.level == null || !mc.level.dimension().location().equals(RebirthMod.id("alpha_centauri"))) return;
         double D = Math.max(64, Math.min(600, mc.gameRenderer.getDepthFar() * 0.45)); float jour = 1f - mc.level.getStarBrightness(e.getPartialTick().getGameTimeDeltaPartialTick(false)) * 2f;
         var pile = RenderSystem.getModelViewStack(); pile.pushMatrix(); pile.set(e.getModelViewMatrix()); RenderSystem.applyModelViewMatrix(); float a = RenderSystem.getShaderFogStart(), b = RenderSystem.getShaderFogEnd(); RenderSystem.setShaderFogStart(1.0e6f); RenderSystem.setShaderFogEnd(2.0e6f);
-        if (!fr.wecraft.rebirth.client.ClearTypes.shaderPack()) voute(mc.renderBuffers().bufferSource(), (float) (D * 1.06), 1 - Math.max(0, Math.min(1, jour)));   // le pack Rebirth a son propre ciel
+        if (!fr.wecraft.rebirth.client.ClearTypes.shaderPack()) voute(mc.renderBuffers().bufferSource(), (float) (D * 1.75), 1 - Math.max(0, Math.min(1, jour)));   // le pack Rebirth a son propre ciel
         dessiner(new PoseStack(), mc.renderBuffers().bufferSource(), D * 1.02, jour);
         pile.popMatrix(); RenderSystem.applyModelViewMatrix(); RenderSystem.setShaderFogStart(a); RenderSystem.setShaderFogEnd(b);
     }
-    private static final int HAUT = 0x0A1038, BAS = 0x1C3C74;
+    private static final int HAUT = 0x080C2C, BAS = 0x10244C;
     /** La nuit d'Alpha n'est jamais noire : une voûte bleue, plus claire au ras de l'horizon, violette du côté de la géante. */
     private static void voute(MultiBufferSource.BufferSource buf, float D, float nuit) {
         if (nuit < 0.02f) return; VertexConsumer v = buf.getBuffer(RenderType.lightning()); Matrix4f m = new PoseStack().last().pose(); int A = 32, E = 9;
@@ -75,16 +78,16 @@ public final class Geante {
     /** La brume suit : bleu nuit au lieu du noir. */
     static void brume(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor e) {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || !mc.level.dimension().location().equals(RebirthMod.id("alpha_centauri")) || mc.gameRenderer.getMainCamera().getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return;
-        float n = Math.max(0, Math.min(1, mc.level.getStarBrightness((float) e.getPartialTick()) * 2f)); e.setRed(Math.max(e.getRed(), 0.10f * n)); e.setGreen(Math.max(e.getGreen(), 0.21f * n)); e.setBlue(Math.max(e.getBlue(), 0.42f * n));
+        float n = Math.max(0, Math.min(1, mc.level.getStarBrightness((float) e.getPartialTick()) * 2f)); e.setRed(Math.max(e.getRed(), 0.055f * n)); e.setGreen(Math.max(e.getGreen(), 0.12f * n)); e.setBlue(Math.max(e.getBlue(), 0.25f * n));
     }
     /** D : distance du ciel ; jour : 0 la nuit, 1 en plein jour. */
     /** Cap et inclinaison pour la regarder. */
     public static float[] regard() { return new float[]{-52, -25}; }
     private static void dessiner(PoseStack ps, MultiBufferSource.BufferSource buf, double D, float jour) {
         if (!peinte) peindre();
-        ps.pushPose(); ps.mulPose(Axis.YP.rotationDegrees(-128)); ps.mulPose(Axis.XP.rotationDegrees(25)); ps.translate(0, 0, -D); float s = (float) (D * 0.62); Matrix4f m = ps.last().pose(); int a = (int) (255 * (0.96f - 0.44f * Math.max(0, Math.min(1, jour))));
-        VertexConsumer v = buf.getBuffer(RenderType.entityTranslucent(TEX)); float[][] q = {{-1, -1, 0, 1}, {1, -1, 1, 1}, {1, 1, 1, 0}, {-1, 1, 0, 0}};
-        for (float[] p : q) v.addVertex(m, p[0] * s, p[1] * s, 0).setColor(255, 255, 255, a).setUv(p[2], p[3]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
-        buf.endBatch(RenderType.entityTranslucent(TEX)); ps.popPose();
+        ps.pushPose(); ps.mulPose(Axis.YP.rotationDegrees(-128)); ps.mulPose(Axis.XP.rotationDegrees(25)); ps.translate(0, 0, -D); float s = (float) (D * 0.62); Matrix4f m = ps.last().pose(); int c = 255, a = (int) (255 * (0.96f - 0.44f * Math.max(0, Math.min(1, jour))));
+        boolean pack = fr.wecraft.rebirth.client.ClearTypes.shaderPack(); RenderType type = pack ? RenderType.eyes(LUE) : RenderType.entityTranslucent(TEX); if (pack) c = a * 2 / 5; VertexConsumer v = buf.getBuffer(type); float[][] q = {{-1, -1, 0, 1}, {1, -1, 1, 1}, {1, 1, 1, 0}, {-1, 1, 0, 0}};
+        for (float[] p : q) v.addVertex(m, p[0] * s, p[1] * s, 0).setColor(c, c, c, pack ? 255 : a).setUv(p[2], p[3]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+        buf.endBatch(type); ps.popPose();
     }
 }
