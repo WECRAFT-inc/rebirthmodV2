@@ -61,6 +61,8 @@ public final class Geante {
         pile.popMatrix(); RenderSystem.applyModelViewMatrix(); RenderSystem.setShaderFogStart(a); RenderSystem.setShaderFogEnd(b);
     }
     /** D : distance du ciel ; jour : 0 la nuit, 1 en plein jour. */
+    /** Cap et inclinaison pour la regarder. */
+    public static float[] regard() { return new float[]{-52, -25}; }
     private static void dessiner(PoseStack ps, MultiBufferSource.BufferSource buf, double D, float jour) {
         if (!peinte) peindre();
         ps.pushPose(); ps.mulPose(Axis.YP.rotationDegrees(-128)); ps.mulPose(Axis.XP.rotationDegrees(25)); ps.translate(0, 0, -D); float s = (float) (D * 0.62); Matrix4f m = ps.last().pose(); int a = (int) (255 * (0.96f - 0.44f * Math.max(0, Math.min(1, jour))));

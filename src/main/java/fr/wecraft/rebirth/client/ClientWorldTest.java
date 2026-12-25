@@ -302,7 +302,7 @@ public final class ClientWorldTest {
             case 1100 -> capture(mc, "20_rt_scene");
             case 1104 -> {   // avec le pack de shaders : une vingtaine de mondes et les salles
                 java.util.Set<String> V = java.util.Set.of("alpha_centauri", "proxima_b", "ross_128_b", "teegarden_b", "teegarden_c", "trappist_1b", "trappist_1f", "kepler_1649_b", "gliese_1061_c", "k2_18_b", "tau_ceti_e", "cancri_55_f", "lhs_1140_c", "lhs_1140_b", "mercure", "kepler_62_f", "wasp_12_b", "luyten_b", "kepler_186_d", "kepler_442b", "toi_700_e", "wolf_1061_d", "gj_1214_b", "hd_188753_ab", "venus", "tau_ceti_f");
-                shots(); LATE.removeIf(x -> !(x.name.startsWith("M_") && V.contains(x.name.substring(2)) || x.name.matches("S_(atlas|reacteur|saut|vie)_[02]_.*")));
+                shots(); LATE.removeIf(x -> !(x.name.startsWith("M_") && V.contains(x.name.substring(2)) || x.name.startsWith("A_alpha") || x.name.matches("S_(atlas|reacteur|saut|vie)_[02]_.*")));
                 LATE.replaceAll(x -> new Shot(x.name, x.setup, x.hold * 3 / 2)); late = 0;
             }
             default -> {}
@@ -413,6 +413,11 @@ public final class ClientWorldTest {
         LATE.add(new Shot("86_zoo_flore", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(1, "campanule_froide"), 5));
         LATE.add(new Shot("86_zoo_monde", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(2, "venus"), 5));
         salles();
+        LATE.add(new Shot("A_alpha_jour", (mc, s) -> alpha(mc, s, 231.5, 127.3, 130.5, 87f, 2f, 3000), 260));
+        LATE.add(new Shot("A_alpha_nuit", (mc, s) -> alpha(mc, s, 231.5, 127.3, 130.5, 87f, 2f, 17000), 70));
+        LATE.add(new Shot("A_alpha_ciel", (mc, s) -> alpha(mc, s, 355.5, 95.8, 24.5, Float.NaN, Float.NaN, 14500), 200));
+        LATE.add(new Shot("A_alpha_marais", (mc, s) -> alpha(mc, s, 341.5, 88.3, 354.5, 120.6f, 2f, 18000), 220));
+        LATE.add(new Shot("A_alpha_iles", (mc, s) -> alpha(mc, s, 85.5, 243.2, 59.5, 17.7f, 8f, 1500), 240));
         for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), id.equals("mars") || id.equals("trappist_1b") || id.equals("kepler_22_b") || id.equals("kepler_1649_c") ? 150 : 76));
         // l'analyseur de terrain posé sur un monde vivant : au travail, puis son verdict, page par page
         LATE.add(new Shot("A_analyse_fore", (mc, s) -> { monde(mc, s, "ross_128_b"); s.execute(() -> analyseur(s, 700, "")); }, 90));
@@ -550,6 +555,13 @@ public final class ClientWorldTest {
     }
 
     /** Un monde : on s'y pose, face à ses habitants. */
+    /** Alpha du Centaure en promeneur, aux points de vue choisis dans l'aperçu ; cap NaN : vers la géante. */
+    private static void alpha(Minecraft mc, MinecraftServer s, double x, double y, double z, float cap, float pente, long heure) {
+        mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.monde.MondeClient.muet = true;
+        float[] g = fr.wecraft.rebirth.client.monde.Geante.regard(); float c = Float.isNaN(cap) ? g[0] : cap, i = Float.isNaN(pente) ? g[1] + 12 : pente;
+        s.execute(() -> { s.overworld().setDayTime(heure); var l = s.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, RebirthMod.id("alpha_centauri"))); var p = s.getPlayerList().getPlayers().get(0); p.setGameMode(GameType.CREATIVE); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); p.teleportTo(l, x, y - 1.6, z, c, i); p.getAbilities().flying = true; p.onUpdateAbilities(); });
+    }
+
     private static void monde(Minecraft mc, MinecraftServer s, String id) {
         mc.setScreen(null); mc.options.hideGui = !java.util.Set.of("mars", "gliese_581c", "luyten_b").contains(id); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
         fr.wecraft.rebirth.client.monde.MondeClient.muet = !java.util.Set.of("mars", "gliese_581c").contains(id);
