@@ -2974,6 +2974,426 @@
 "g": "liane_vive",
 "c": "#d7a096",
 "l": 9
+},
+{
+"id": "branche_jais",
+"nom": "Branche de jais",
+"g": "branche",
+"c": "#1c1f2c",
+"l": 0
+},
+{
+"id": "houppe_jais",
+"nom": "Houppe de jais",
+"g": "houppe",
+"c": "#282d3b",
+"l": 0
+},
+{
+"id": "bulbe_jais",
+"nom": "Bulbe de jais",
+"g": "bulbe",
+"c": "#383d4e",
+"l": 0
+},
+{
+"id": "rocaille_jais",
+"nom": "Rocaille de jais",
+"g": "rocaille",
+"c": "#272b39",
+"l": 0
+},
+{
+"id": "branche_cendre",
+"nom": "Branche cendrée",
+"g": "branche",
+"c": "#534f4b",
+"l": 0
+},
+{
+"id": "houppe_cendre",
+"nom": "Houppe cendrée",
+"g": "houppe",
+"c": "#736d67",
+"l": 0
+},
+{
+"id": "bulbe_cendre",
+"nom": "Bulbe cendré",
+"g": "bulbe",
+"c": "#958e86",
+"l": 0
+},
+{
+"id": "rocaille_cendre",
+"nom": "Rocaille cendrée",
+"g": "rocaille",
+"c": "#6e6863",
+"l": 0
+},
+{
+"id": "branche_ivoire",
+"nom": "Branche d'ivoire",
+"g": "branche",
+"c": "#b8a27a",
+"l": 0
+},
+{
+"id": "houppe_ivoire",
+"nom": "Houppe d'ivoire",
+"g": "houppe",
+"c": "#d7c196",
+"l": 0
+},
+{
+"id": "bulbe_ivoire",
+"nom": "Bulbe d'ivoire",
+"g": "bulbe",
+"c": "#e6d5b0",
+"l": 0
+},
+{
+"id": "rocaille_ivoire",
+"nom": "Rocaille d'ivoire",
+"g": "rocaille",
+"c": "#cdb88f",
+"l": 0
+},
+{
+"id": "branche_rouille",
+"nom": "Branche rouille",
+"g": "branche",
+"c": "#5e241c",
+"l": 0
+},
+{
+"id": "houppe_rouille",
+"nom": "Houppe rouille",
+"g": "houppe",
+"c": "#863627",
+"l": 0
+},
+{
+"id": "bulbe_rouille",
+"nom": "Bulbe rouille",
+"g": "bulbe",
+"c": "#a94c33",
+"l": 0
+},
+{
+"id": "rocaille_rouille",
+"nom": "Rocaille rouille",
+"g": "rocaille",
+"c": "#803426",
+"l": 0
+},
+{
+"id": "branche_ocre",
+"nom": "Branche ocre",
+"g": "branche",
+"c": "#93501c",
+"l": 0
+},
+{
+"id": "houppe_ocre",
+"nom": "Houppe ocre",
+"g": "houppe",
+"c": "#bb6b26",
+"l": 0
+},
+{
+"id": "bulbe_ocre",
+"nom": "Bulbe ocre",
+"g": "bulbe",
+"c": "#d88737",
+"l": 7
+},
+{
+"id": "rocaille_ocre",
+"nom": "Rocaille ocre",
+"g": "rocaille",
+"c": "#b36625",
+"l": 0
+},
+{
+"id": "branche_soufre",
+"nom": "Branche soufre",
+"g": "branche",
+"c": "#9a7e1c",
+"l": 0
+},
+{
+"id": "houppe_soufre",
+"nom": "Houppe soufre",
+"g": "houppe",
+"c": "#c6a428",
+"l": 0
+},
+{
+"id": "bulbe_soufre",
+"nom": "Bulbe soufre",
+"g": "bulbe",
+"c": "#e0c33c",
+"l": 7
+},
+{
+"id": "rocaille_soufre",
+"nom": "Rocaille soufre",
+"g": "rocaille",
+"c": "#bd9d27",
+"l": 0
+},
+{
+"id": "branche_olivine",
+"nom": "Branche olivine",
+"g": "branche",
+"c": "#455422",
+"l": 0
+},
+{
+"id": "houppe_olivine",
+"nom": "Houppe olivine",
+"g": "houppe",
+"c": "#63762e",
+"l": 0
+},
+{
+"id": "bulbe_olivine",
+"nom": "Bulbe olivine",
+"g": "bulbe",
+"c": "#87993d",
+"l": 0
+},
+{
+"id": "rocaille_olivine",
+"nom": "Rocaille olivine",
+"g": "rocaille",
+"c": "#5f712c",
+"l": 0
+},
+{
+"id": "branche_malachite",
+"nom": "Branche malachite",
+"g": "branche",
+"c": "#184d3f",
+"l": 0
+},
+{
+"id": "houppe_malachite",
+"nom": "Houppe malachite",
+"g": "houppe",
+"c": "#236f54",
+"l": 0
+},
+{
+"id": "bulbe_malachite",
+"nom": "Bulbe malachite",
+"g": "bulbe",
+"c": "#38936a",
+"l": 7
+},
+{
+"id": "rocaille_malachite",
+"nom": "Rocaille malachite",
+"g": "rocaille",
+"c": "#226a50",
+"l": 0
+},
+{
+"id": "branche_turquoise",
+"nom": "Branche turquoise",
+"g": "branche",
+"c": "#104d58",
+"l": 0
+},
+{
+"id": "houppe_turquoise",
+"nom": "Houppe turquoise",
+"g": "houppe",
+"c": "#187079",
+"l": 0
+},
+{
+"id": "bulbe_turquoise",
+"nom": "Bulbe turquoise",
+"g": "bulbe",
+"c": "#2b9a9c",
+"l": 7
+},
+{
+"id": "rocaille_turquoise",
+"nom": "Rocaille turquoise",
+"g": "rocaille",
+"c": "#176b74",
+"l": 0
+},
+{
+"id": "branche_celeste",
+"nom": "Branche céleste",
+"g": "branche",
+"c": "#2a5685",
+"l": 0
+},
+{
+"id": "houppe_celeste",
+"nom": "Houppe céleste",
+"g": "houppe",
+"c": "#407bb2",
+"l": 0
+},
+{
+"id": "bulbe_celeste",
+"nom": "Bulbe céleste",
+"g": "bulbe",
+"c": "#64a3d3",
+"l": 7
+},
+{
+"id": "rocaille_celeste",
+"nom": "Rocaille céleste",
+"g": "rocaille",
+"c": "#3d76aa",
+"l": 0
+},
+{
+"id": "branche_lapis",
+"nom": "Branche lapis",
+"g": "branche",
+"c": "#192467",
+"l": 0
+},
+{
+"id": "houppe_lapis",
+"nom": "Houppe lapis",
+"g": "houppe",
+"c": "#273793",
+"l": 0
+},
+{
+"id": "bulbe_lapis",
+"nom": "Bulbe lapis",
+"g": "bulbe",
+"c": "#3f55be",
+"l": 7
+},
+{
+"id": "rocaille_lapis",
+"nom": "Rocaille lapis",
+"g": "rocaille",
+"c": "#26358c",
+"l": 0
+},
+{
+"id": "branche_amethyste",
+"nom": "Branche améthyste",
+"g": "branche",
+"c": "#372368",
+"l": 0
+},
+{
+"id": "houppe_amethyste",
+"nom": "Houppe améthyste",
+"g": "houppe",
+"c": "#543693",
+"l": 0
+},
+{
+"id": "bulbe_amethyste",
+"nom": "Bulbe améthyste",
+"g": "bulbe",
+"c": "#7752bb",
+"l": 7
+},
+{
+"id": "rocaille_amethyste",
+"nom": "Rocaille améthyste",
+"g": "rocaille",
+"c": "#50348c",
+"l": 0
+},
+{
+"id": "branche_orchidee",
+"nom": "Branche orchidée",
+"g": "branche",
+"c": "#5f1d60",
+"l": 0
+},
+{
+"id": "houppe_orchidee",
+"nom": "Houppe orchidée",
+"g": "houppe",
+"c": "#8c3188",
+"l": 0
+},
+{
+"id": "bulbe_orchidee",
+"nom": "Bulbe orchidée",
+"g": "bulbe",
+"c": "#b64fae",
+"l": 7
+},
+{
+"id": "rocaille_orchidee",
+"nom": "Rocaille orchidée",
+"g": "rocaille",
+"c": "#862f82",
+"l": 0
+},
+{
+"id": "branche_garance",
+"nom": "Branche garance",
+"g": "branche",
+"c": "#641323",
+"l": 0
+},
+{
+"id": "houppe_garance",
+"nom": "Houppe garance",
+"g": "houppe",
+"c": "#932133",
+"l": 0
+},
+{
+"id": "bulbe_garance",
+"nom": "Bulbe garance",
+"g": "bulbe",
+"c": "#be3a48",
+"l": 7
+},
+{
+"id": "rocaille_garance",
+"nom": "Rocaille garance",
+"g": "rocaille",
+"c": "#8c2031",
+"l": 0
+},
+{
+"id": "branche_rose",
+"nom": "Branche rosée",
+"g": "branche",
+"c": "#925856",
+"l": 0
+},
+{
+"id": "houppe_rose",
+"nom": "Houppe rosée",
+"g": "houppe",
+"c": "#ba7b75",
+"l": 0
+},
+{
+"id": "bulbe_rose",
+"nom": "Bulbe rosé",
+"g": "bulbe",
+"c": "#d7a096",
+"l": 7
+},
+{
+"id": "rocaille_rose",
+"nom": "Rocaille rosée",
+"g": "rocaille",
+"c": "#b27670",
+"l": 0
 }
 ]
 }

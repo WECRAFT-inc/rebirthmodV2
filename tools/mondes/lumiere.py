@@ -8,7 +8,7 @@ P = os.path.join(R, "..", "..", "..", "shaderpack", "shaders", "block.properties
 # recette → poli (0-255), réflectance (0-229 ; 230 et plus : métal), translucidité (0-190)
 MAT = dict(metal=(196, 255, 0), miroir=(238, 26, 0), miroir_noir=(242, 24, 0), nacre=(198, 24, 60), pellicule=(232, 14, 0), prisme=(218, 16, 120), cristaux=(196, 14, 110), facettes=(164, 12, 30), polygones=(96, 10, 0), craquele=(84, 10, 30),
            peau_claire=(120, 9, 150), bulles=(146, 10, 100), circuits=(170, 18, 0), glyphes=(120, 12, 0), veine=(110, 12, 60), nappe=(210, 8, 120), rideau=(120, 6, 150), chapelet=(110, 9, 170), herbes=(48, 7, 190), touffe=(48, 7, 180), fleur=(60, 7, 190),
-           cloche=(72, 8, 190), nervures=(76, 8, 170), feuilles=(70, 8, 170), feuillage=(70, 8, 170), dentelle=(60, 8, 170), alveoles=(104, 9, 110), membrane=(130, 9, 150), anneaux=(96, 10, 60), yeux=(120, 10, 100), paillettes=(150, 40, 0), cactus=(70, 8, 120),
+           cloche=(72, 8, 190), nervures=(76, 8, 170), feuilles=(70, 8, 170), feuillage=(70, 8, 170), houppe=(70, 8, 170), bulbe=(150, 12, 170), dentelle=(60, 8, 170), alveoles=(104, 9, 110), membrane=(130, 9, 150), anneaux=(96, 10, 60), yeux=(120, 10, 100), paillettes=(150, 40, 0), cactus=(70, 8, 120),
            verre=(230, 14, 0), lueur=(150, 10, 60), lampion=(120, 9, 120), cristal=(218, 16, 120), liane=(60, 7, 180), herbe=(48, 7, 190), feuillage_vif=(80, 8, 170), liane_vive=(60, 7, 180), fougerette=(48, 7, 190), penne=(56, 8, 190), haute=(48, 7, 190), corolle=(60, 7, 190), fleurettes=(60, 7, 190), etoiles=(60, 7, 190), chapeau=(120, 9, 150), bolets=(110, 9, 140), filament=(120, 10, 120))
 MOTS = {("glace", "banquise", "glacon", "givre"): (206, 8, 120), ("ambre", "resine", "miel"): (222, 14, 160), ("verre", "vitrifi", "fulgurite", "halite", "cristal"): (222, 14, 60), ("pyrite", "hematite", "magnetite", "fer_pur", "cuivre", "laiton", "etain", "plomb", "bronze", "meteorique"): (180, 255, 0)}
 SALLES = ["rebirth:" + b for b in ("paroi_bord", "paroi_bord_trappe", "paroi_bord_ventilee", "plancher_bord", "plafond_bord", "montant_bord")]
@@ -38,7 +38,7 @@ def ecrire(W, palette):
         for s in ("", "_b", "_lueur", "_flanc", "_bout", "_haut", "_brin", "_b_brin", "_b_lueur"):
             if os.path.exists(T + s + ".png") and (mat or lum) and not (s in ("_flanc", "_bout") and not mat): carte(T + s + ".png", mat, lum if s in ("", "_b", "_lueur", "_b_lueur") else 0, s.endswith("_lueur")); n += 1
         eclaire = lum >= 3 and k not in ("chapeau",) or k in ("lueur", "lampion")
-        g = 10033 if k == "feuillage_vif" else 10032 if k == "feuillage" else (10031 if eclaire else 10030) if veg else 10012 if pierre else 10011 if eclaire else 10020 if mat and mat[1] >= 230 else 10022 if k == "verre" else 10021 if mat and mat[0] >= 160 else 0
+        g = 10033 if k == "feuillage_vif" else 10032 if k in ("feuillage", "houppe") else (10031 if eclaire else 10030) if veg else 10012 if pierre else 10011 if eclaire else 10020 if mat and mat[1] >= 230 else 10022 if k == "verre" else 10021 if mat and mat[0] >= 160 else 0
         if g: G[g].append("rebirth:" + id)
     G[10011].append("rebirth:paroi_bord_eclairee"); G[10021] += SALLES
     for q in glob.glob(f"{A}/textures/block/paroi/*.png"):                # parois des salles : tôle peinte, bandeau lumineux

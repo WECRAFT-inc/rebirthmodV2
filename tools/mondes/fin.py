@@ -138,7 +138,7 @@ def m_ramille(t, sorte, ep=1.6, luit=False):
     if sorte == "axe": return M.base({"t": t}, [B_((a, -8, a), (b, 8 + ep * .8, b), f(16), **k)])
     if sorte == "arete": e = B_((a, 8 - 22.63, a), (b, 8 + ep * .7, b), f(16), **k); e["rotation"] = M.rot("x", 45); return M.base({"t": t}, [e])
     if sorte == "plat": e = B_((a, a, 8 - 22.63), (b, b, 8 + ep * .7), {c: {"uv": [0, 0, 2 * ep, 16], "texture": "#t"} for c in ("up", "down")} | {c: {"uv": [0, 0, 16, 2 * ep], "texture": "#t"} for c in ("west", "east")} | {c: {"uv": [0, 0, 2 * ep, 2 * ep], "texture": "#t"} for c in ("north", "south")}, **k); e["rotation"] = M.rot("y", 45); return M.base({"t": t}, [e])
-    return M.base({"t": t}, [B_(tuple(8 - q - ep * .92 for _ in range(3)), tuple(8 - q + ep * .92 for _ in range(3)), f(2 * ep), **k) for q in np.linspace(0, 16, 10)])
+    return M.base({"t": t}, [B_(tuple(8 - q - max(1.25, ep * .92) for _ in range(3)), tuple(8 - q + max(1.25, ep * .92) for _ in range(3)), f(2 * ep), **k) for q in np.linspace(0, 16, 12 if ep < 1.5 else 10 if ep < 3.5 else 7)])
 def m_penne(t, sorte, w):
     """La même géométrie que la ramille, plus deux nappes de folioles en croix le long du segment. w : demi-largeur."""
     m = m_ramille(t, sorte, .6); a, b = 8 - w, 8 + w; u = [a, 0, b, 16]; F = lambda *f, r=0: {q: dict({"uv": u, "texture": "#t"}, **({"rotation": k} if k else {})) for q, k in (f if isinstance(f[0], tuple) else [(q, r) for q in f])}
@@ -290,7 +290,7 @@ def brin(b, pts, bloc, n=None, remplace=False, gros=0.):
     from buildkit.toile import courbe
     p = np.asarray(pts, float); L = np.linalg.norm(np.diff(p, axis=0), axis=1).sum(); n = n or max(4, int(L * 3)); c = courbe(p, n) if len(p) > 2 else np.linspace(p[0], p[1], n); dim = np.array(b.a.shape); ram = "ramille_" in bloc or "filament_" in bloc or "penne_" in bloc; i = None if ram else b.id(bloc); q = None; V = np.round(c).astype(int)
     if ram and L > 5:   # rien ne pousse droit : la tige hésite, d'autant plus qu'elle est longue
-        t = np.linspace(0, 1, n); r = np.random.default_rng(int(np.abs(p * 97).sum() * 13) % 2 ** 31); u = p[-1] - p[0]; u = u / (np.linalg.norm(u) + 1e-6); A = min(1.05, .28 + L * .045); m = max(2, L / 6.5)
+        t = np.linspace(0, 1, n); r = np.random.default_rng(int(np.abs(p * 97).sum() * 13) % 2 ** 31); u = p[-1] - p[0]; u = u / (np.linalg.norm(u) + 1e-6); A = min(1.05, .28 + L * .045) * (.55 if gros >= 1 else 1); m = max(2, L / 6.5)
         for w in (np.cross(u, (0, 1, .13)), np.cross(u, np.cross(u, (0, 1, .13)))): w = w / (np.linalg.norm(w) + 1e-6); h, k = r.uniform(0, 6.28, 2); c = c + w * (A * np.sin(np.pi * t) ** .5 * (np.sin(t * m * 6.28 + h) * .7 + np.sin(t * m * 13.1 + k) * .45))[:, None]
         V = np.round(c).astype(int)
     if ram:   # on saute d'une case à la plus lointaine de ses voisines : la ligne va droit, en diagonale
@@ -323,14 +323,17 @@ def fabriquer(nom, hauteur, th, graine=0, **options):
     elif tenue == "sol": tenir(b); purger(b)
     elif tenue != "fin": nettoyer(b, 5); purger(b)
     if tenue != "fin": finir(b, miettes=0)
-    raffiner(b, th, np.random.default_rng(graine + hauteur)); return A.rogner(b)
+    import tailles; b = _large(b, 2); tailles.etoffer(b, th, np.random.default_rng(graine * 31 + hauteur), nom, "bulbe" if nom in ("anemone", "villosites", "gorgone", "tentacules", "dendrite") else "houppe"); raffiner(b, th, np.random.default_rng(graine + hauteur)); return A.rogner(b)
+def _large(b, n):
+    """Agrandit la grille de n cases de chaque côté, pour que la dernière passe ait la place de déborder."""
+    b.a = np.pad(b.a, ((n, n), (0, n), (n, n))); b.o = np.asarray(b.o) - (n, 0, n); b.dim = b.a.shape; return b
 DIR = {"down": (1, 1), "up": (1, -1), "north": (2, 1), "south": (2, -1), "west": (0, 1), "east": (0, -1)}   # axe, décalage à appliquer pour amener le voisin
 def _voisin(m, k):
     ax, s = DIR[k]; r = np.roll(m, s, ax); z = [slice(None)] * 3; z[ax] = 0 if s == 1 else -1; r[tuple(z)] = False; return r
 def raffiner(b, th=None, rng=None):
     """Dernière passe d'une forme : feuillages enfermés remplacés par du plein, petites plantes sur les mousses."""
     et = [e.replace("minecraft:", "") for e in b.etats]; base = [e.split("[")[0] for e in et]; a = b.a; masque = lambda f: np.isin(a, [i for i, e in enumerate(base) if f(e)])
-    fin_ = lambda e: e.startswith("rebirth:") and e[8:].split("_")[0] in ("ramille", "penne", "filament", "liane", "lampion", "herbe", "fougerette", "haute", "galets", "litiere", "fleurettes", "bolets", "etoiles", "corolle", "chapeau", "cristal") or "pane" in e or "fence" in e or "chain" in e
+    fin_ = lambda e: e.startswith("rebirth:") and e[8:].split("_")[0] in ("ramille", "branche", "houppe", "bulbe", "rocaille", "penne", "filament", "liane", "lampion", "herbe", "fougerette", "haute", "galets", "litiere", "fleurettes", "bolets", "etoiles", "corolle", "chapeau", "cristal") or "pane" in e or "fence" in e or "chain" in e
     vide = masque(lambda e: e in ("air", "cave_air", "")); mince = masque(fin_); feu = masque(lambda e: e.startswith("rebirth:feuillage_") or e.endswith("_leaves")); plein = ~vide & ~mince
     if feu.any():
         clos = feu & np.logical_and.reduce([_voisin(plein, k) for k in DIR])
