@@ -152,6 +152,9 @@ public final class Compagnon {
         if (p.tickCount % 100 == 0 && !holo(p).isEmpty()) { int h = p.level().getGameTime() % 1200 < 100 ? 2 : 0; if (h != HUMEUR.getOrDefault(p.getUUID(), 0)) { HUMEUR.put(p.getUUID(), h); envoyer(p); } }
         if (!epaule(p) || !holo(p).isEmpty()) return;
         if (p.tickCount % 4 == 0) lueur(p);
+        if (p.fallDistance > 5 && !p.onGround() && !p.getAbilities().flying && fiche(p).getString("espece").equals("luminelle") && !p.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING)) {   // la luminelle déplie ses quatre ailes et le retient
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 100, 0, true, false, true)); p.serverLevel().playSound(null, p, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.8f, 1.5f); p.serverLevel().sendParticles(ParticleTypes.GLOW, p.getX(), p.getY() + 1.6, p.getZ(), 14, 0.5, 0.3, 0.5, 0.02); Lois.info(p, nom(p) + " vous retient."); HUMEUR.put(p.getUUID(), 2); envoyer(p);
+        }
         if (p.tickCount % 10 != 0) return;
         String a = danger(p); int h = a != null ? 1 : p.isSleeping() || p.level().getGameTime() % 6000 > 4800 && p.getDeltaMovement().horizontalDistanceSqr() < 1e-3 ? 3 : p.isSprinting() ? 0 : p.level().getGameTime() % 900 < 80 ? 2 : 0, old = HUMEUR.getOrDefault(p.getUUID(), 0);
         if (h == old) return;

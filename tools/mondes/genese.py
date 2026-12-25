@@ -91,7 +91,7 @@ def feuillu(q):
     if n.startswith("rebirth:velours_"): return n.replace("velours_", "feuillage_")
     if n.startswith("rebirth:") and not n.startswith("rebirth:roche_") or "glass" in n or "froglight" in n or "lantern" in n or n in ("shroomlight", "glowstone"): return q
     c = TOUS[n[8:]][1] if n.startswith("rebirth:") else (table().get("minecraft:" + n) or table().get(n) or (0, (120, 110, 100)))[1]; q = oklab([[float(v) for v in c]])[0]; noms, lab = _genres["feuillage"]; return "rebirth:" + noms[int(np.argmin(np.linalg.norm((lab - q) * (1, 1.3, 1.3), axis=1)))]
-FEU_VEL = lambda q: q.replace("rebirth:feuillage_", "rebirth:velours_")
+FEU_VEL = lambda q: q.replace("rebirth:feuillage_", "rebirth:velours_") if q[-1:] in "123" else q
 _vie = {}
 def roles(th):
     """Rôles du détail fin, déduits des couleurs du thème : ramilles, tiges, fleurs, lampions, filaments, herbes, et ce qui pousse sur les mousses."""

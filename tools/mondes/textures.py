@@ -32,10 +32,9 @@ def strates(rs, R):
 def alveoles(rs, R): d, e, i, p = voro(rs, 16, .35); v = 5.2 - d * .9; return out(np.where(e < 1.1, 1.2, v) + (np.roll(e, 1, 0) < 1.1) * (e >= 1.1) * -.8 + (np.roll(e, -1, 0) < 1.1) * (e >= 1.1) * 1, R)
 def craquele(rs, R): d, e, i, p = voro(rs, 9, .9); t = rs.rand(9) * 1.2; return out(np.where(e < .85, 6.4, 2.2 + t[i] + vn(rs, 8, .5) + (np.roll(e, 1, 0) < .85) * .8), R)
 def plaques(rs, R):
-    v = np.full((N, N), 3.); 
-    for x, y, w, h in ((0, 0, 9, 7), (9, 0, 7, 7), (0, 7, 5, 9), (5, 7, 11, 9)):
-        k = rs.rand() * 1.4 - .5; v[y:y + h, x:x + w] = 3 + k; v[y, x:x + w] = 5 + k; v[y:y + h, x] = 4.4 + k; v[y + h - 1, x:x + w] = 1 + k * .3; v[y:y + h, x + w - 1] = 1.4 + k * .3
-    return out(v + (rs.rand(N, N) > .93) * 1 - (rs.rand(N, N) > .92) * 1, R)
+    """Dalles naturelles : de grandes écailles de roche aux bords cassés, une fissure sombre, un fil de lumière au-dessus ; jamais d'angle droit."""
+    d, e, i, p = voro(rs, 9, 1.5); e = e + vn(rs, 8, .55); t = rs.permutation(9) * .26 - 1; Y, X = np.mgrid[0:N, 0:N]; g = (((X - p[i][..., 0] + 8) % 16 - 8) * .5 + ((Y - p[i][..., 1] + 8) % 16 - 8)) * -.16
+    f = e < .62; v = 3.4 + t[i] + g + vn(rs, 4, .5) + (rs.rand(N, N) > .94) * .9 - (rs.rand(N, N) > .94) * .9; v = np.where(~f & np.roll(f, 1, 0), v + 1.3, v); v = np.where(~f & np.roll(f, -1, 0), v - .7, v); return out(np.where(f, .7, v), R)
 def facettes(rs, R):
     d, e, i, p = voro(rs, 9, 1.); t = rs.permutation(9) * .62 + .8; Y, X = np.mgrid[0:N, 0:N]; g = (((X - p[i][..., 0] + 8) % 16 - 8) + ((Y - p[i][..., 1] + 8) % 16 - 8)) * -.13
     v = t[i] * .7 + g * .7 + 1; up = (i != np.roll(i, 1, 0)); return out(v + up * 1.2 - (i != np.roll(i, -1, 0)) * .5, R)
@@ -64,7 +63,7 @@ def taches(rs, R):
 def anneaux(rs, R): Y, X = np.mgrid[0:N, 0:N] - 7.5; d = np.maximum(np.hypot(X, Y), np.maximum(abs(X), abs(Y)) * .92); return out(np.array([6.8, 5.4, 2.2, 4.6, 6, 2, 3.8, 1.4, 2.6, 2.6, 2.6, 2.6])[np.clip(d.astype(int), 0, 11)] + (Y < 0) * .3 - (rs.rand(N, N) > .95), R)
 def yeux(rs, R):
     Y, X = np.mgrid[0:N, 0:N] - 7.5; d = np.hypot(X, Y); a = np.arctan2(Y, X); v = 2.4 + vn(rs, 8, .8) + (np.cos(a * 8) > .55) * (d > 4.6) * 1.1; v = np.where(d < 4.8, 1, v); v = np.where(d < 3.9, 5.2 - (Y > 0) * .6, v); v = np.where(d < 2.4, 7, v); return out(np.where((d > 4.8) & (d < 5.9), 4.4 - Y * .25, v), R)
-def miroir(rs, R): Y, X = np.mgrid[0:N, 0:N]; k = (X + Y) % N; v = 4.2 + (k < 3) * 2 + (k == 4) * 1.6 + ((k > 9) & (k < 11)) * 1.2 - (k > 12) * .5; v[0] = 7; v[:, 0] = 6.5; v[-1] = 2; v[:, -1] = 2.4; return out(v, R)
+def miroir(rs, R): Y, X = np.mgrid[0:N, 0:N]; k = (X + Y) % N; v = 4.2 + (k < 3) * 2 + (k == 4) * 1.6 + ((k > 9) & (k < 11)) * 1.2 - (k > 12) * .5 + vn(rs, 4, .5); return out(v, R)
 def circuits(rs, R):
     v = 1.8 + vn(rs, 4, .5); v[0] = 3.4; v[:, 0] = 3; v[-1] = .6; v[:, -1] = .8
     for _ in range(5):

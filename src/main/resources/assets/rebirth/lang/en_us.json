@@ -1660,5 +1660,10 @@
   "block.rebirth.mousse_des_songes": "Mousse des songes",
   "block.rebirth.calcaire_d_alpha": "Calcaire d'Alpha",
   "block.rebirth.chute_lumineuse": "Chute lumineuse",
-  "block.rebirth.analyseur_terrain": "Analyseur de terrain"
+  "block.rebirth.analyseur_terrain": "Analyseur de terrain",
+  "espece.rebirth.luminelle": "Luminelle",
+  "espece.rebirth.porte_jardin": "Porte-jardin",
+  "espece.rebirth.grand_voilier": "Grand voilier",
+  "espece.rebirth.veilleur": "Veilleur",
+  "espece.rebirth.semeuse": "Semeuse"
 }

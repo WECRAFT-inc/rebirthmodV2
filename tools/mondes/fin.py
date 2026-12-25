@@ -303,7 +303,7 @@ def raffiner(b, th=None, rng=None):
         clos = feu & np.logical_and.reduce([_voisin(plein, k) for k in DIR])
         for i in np.unique(a[clos]):
             if base[i].startswith("rebirth:feuillage_vif_"): a[clos & (a == i)] = b.id("rebirth:velours_" + base[i].split("_")[-1] + "_1")
-            elif base[i].startswith("rebirth:feuillage_"): a[clos & (a == i)] = b.id(base[i].replace("feuillage_", "velours_"))
+            elif base[i].startswith("rebirth:feuillage_") and base[i][-1] in "123": a[clos & (a == i)] = b.id(base[i].replace("feuillage_", "velours_"))
     pl = (th or {}).get("plantes")
     if pl:
         rng = rng or np.random.default_rng(1); sols = {q.replace("minecraft:", "").split("[")[0] for q in list(th["mousse"]) + list(th.get("sols", ()))}; m = masque(lambda e: e in sols) & _voisin(masque(lambda e: e in ("air", "")), "up"); m[:, -1] = False; x, y, z = np.nonzero(m)

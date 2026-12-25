@@ -7,7 +7,7 @@ import donnees2  # noqa: F401  (complète W et F)
 from donnees import W, F
 import textures as T, modeles as M, ecrire as E
 from ecrire import A, D, R, dump
-LIBRE = {"sable", "mousse", "alveoles", "craquele", "bulles", "taches", "facettes", "feuilles", "craie", "polygones", "veine", "meandres", "ouate", "paillettes", "peau_claire", "nacre"}   # sans sens : on les tourne au hasard, le damier disparaît
+LIBRE = {"plaques", "sable", "mousse", "alveoles", "craquele", "bulles", "taches", "facettes", "feuilles", "craie", "polygones", "veine", "meandres", "ouate", "paillettes", "peau_claire", "nacre"}   # sans sens : on les tourne au hasard, le damier disparaît
 SOFT = {"sable": "shovel", "terre": "shovel", "neige": "shovel", "bois": "axe", "mousse": "hoe", "laine": "hoe", "herbe": None}
 VIDE = {"mercure", "cancri_55_f"}
 HEURE = {"proxima_b": 23250, "ross_128_b": 18000, "toi_700_d": 12500, "teegarden_b": 13000, "trappist_1b": 12700, "trappist_1e": 1200, "trappist_1g": 700, "lhs_1140_b": 6000, "gliese_581c": 5200, "wasp_12_b": 11800, "k2_18_b": 1500, "gj_1214_b": 6000, "cancri_55_e": 13200, "teegarden_c": 18000, "lhs_1140_c": 13400, "wolf_1061_d": 1000, "gliese_1061_c": 11400, "kepler_1649_b": 6000, "trappist_1f": 5000, "kepler_186_d": 12000}

@@ -1,1 +1,1 @@
-{"variants": {"": [{"model": "rebirth:block/monde/email"}, {"model": "rebirth:block/monde/email_b"}]}}
+{"variants": {"": [{"model": "rebirth:block/monde/email"}, {"model": "rebirth:block/monde/email", "y": 90}, {"model": "rebirth:block/monde/email", "y": 180}, {"model": "rebirth:block/monde/email", "y": 270}, {"model": "rebirth:block/monde/email_b"}, {"model": "rebirth:block/monde/email_b", "y": 90}, {"model": "rebirth:block/monde/email_b", "y": 180}, {"model": "rebirth:block/monde/email_b", "y": 270}]}}
