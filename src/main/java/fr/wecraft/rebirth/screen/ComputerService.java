@@ -38,7 +38,7 @@ public final class ComputerService {
         int screens = relays.stream().mapToInt(r -> r.screens().size()).sum();
         String mode = first == null ? "default" : first.mode(), page = first == null ? "overview" : first.page(), text = first == null ? "" : first.text();
         MeridianService svc = MeridianService.get();
-        MeridianLink link = svc == null ? null : svc.link();
+        MeridianLink link = svc == null || fr.wecraft.rebirth.atlas.Atlas.down() && !player.hasPermissions(2) ? null : svc.link();
         if (link == null || !link.online()) {
             PacketDistributor.sendToPlayer(player, new ScreenPayloads.OpenComputer(pos, "", mode, page, text, relays.size(), screens));
             return;

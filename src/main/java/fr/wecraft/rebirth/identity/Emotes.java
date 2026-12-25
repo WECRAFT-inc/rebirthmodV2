@@ -35,6 +35,8 @@ public final class Emotes {
     private Emotes() {}
 
     public static final String NONE = "", ATTENTION = "attention", MARCH = "march";
+    /** Ordinateur de bord éteint : tête tombée, bras ballants (posé et levé par atlas.Atlas). */
+    public static final String OFF = "eteint";
     private static final ResourceLocation MARCH_SPEED = RebirthMod.id("march_pace");
     private static final Map<UUID, String> STANCE = new HashMap<>();
     private static final Map<UUID, Vec3> ANCHOR = new HashMap<>();
@@ -68,7 +70,7 @@ public final class Emotes {
 
     private static int run(CommandContext<CommandSourceStack> c, String what) {
         ServerPlayer p = c.getSource().getPlayer();
-        if (p == null) return 0;
+        if (p == null || OFF.equals(stance(p))) return 0;
         switch (what) {
             case "salute" -> salute(p);
             case ATTENTION -> {
@@ -105,7 +107,7 @@ public final class Emotes {
 
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post e) {
-        if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        if (!(e.getEntity() instanceof ServerPlayer p) || OFF.equals(stance(p))) return;
         String s = STANCE.get(p.getUUID());
         if (s == null) return;
         if (ATTENTION.equals(s)) {

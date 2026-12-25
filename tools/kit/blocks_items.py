@@ -85,6 +85,13 @@ def repair_parts(m):
     for i in range(9): t = math.radians(40 * i); m.cbox((-2.8 + math.cos(t) * 3.7 - .6, 8.4 + math.sin(t) * 3.7 - .6, -1.2), (-2.8 + math.cos(t) * 3.7 + .6, 8.4 + math.sin(t) * 3.7 + .6, .0), "steel", .2)
     with m.at(3, 8, .4, rz=-10): m.cbox((-2.4, -3.4, -.3), (2.4, 3.4, .3), "green", .3, axis="z"); m.box((-1.2, -.6, .3), (1.2, 1.8, .9), "black"); [m.box((-2 + i * .9, -3, .3), (-1.5 + i * .9, -2.2, .5), "gold") for i in range(5)]; m.box((-1.8, 2.3, .3), (-.8, 2.9, .5), "led_green", glow=True); m.cyl(1.4, 2.5, .6, .5, .6, "copper", "z", 8)
     m.torus(-3, 5.4, 2.4, 1.6, .6, "copper", n=14, m=6); m.cyl(2.4, 5, 2.4, .7, 2, "steel", "x", 8); m.cyl(1.2, 5, 2.4, 1.2, .8, "iron", "x", 6)
+@reg(**S_)
+def hull_module(m):
+    """Module de coque : tuile blindée à bords fuyants, isolant jaune, longerons et poignées de pose."""
+    m.cbox((-6.6, 2, -1.2), (6.6, 14, .6), "iron", 1.2, axis="z"); m.cbox((-6, 2.6, .6), (6, 13.4, 2), "white_p", 1.6, axis="z"); m.cbox((-4.4, 4.2, 2), (4.4, 11.8, 2.6), "white", .8, axis="z")
+    m.box((-6.05, 3.6, -2.4), (6.05, 12.4, -1.2), "sand"); [m.box((x - .5, 2.6, -3), (x + .5, 13.4, -1.4), "steel") for x in (-4.4, 0, 4.4)]
+    [m.cyl(x, y, 1.9, .6, .6, "steel", "z", 6) for x in (-5, 5) for y in (4, 12)]; m.box((-3.6, 5, 2.6), (3.6, 6, 2.72), "hazard", faces=("south",)); m.box((-3, 9.6, 2.6), (.4, 11, 2.75), "dark", faces=("south",)); m.box((1.4, 10, 2.6), (3, 10.6, 2.9), "led_amber", glow=True)
+    for q in (-1, 1): m.sweep(m.path([(q * 5.6, 6, 1.4), (q * 7.4, 6.4, 1.6), (q * 7.4, 9.6, 1.6), (q * 5.6, 10, 1.4)], .7), .45, "amber", 5)
 # ---------------------------------------------------------------- outils
 def crosse(m, z, y0, y1, c="rubber", w=1.05, trig="orange"):
     with m.at(0, y1, z, rx=14): m.cbox((-w, y0 - y1, -1.5), (w, 0, 1.5), c, .6); m.cbox((-w * 1.15, y0 - y1 - .5, -1.7), (w * 1.15, y0 - y1 + .5, 1.7), "char", .3)

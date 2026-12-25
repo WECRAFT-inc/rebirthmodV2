@@ -127,7 +127,7 @@ public class UniformLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         if (m.rightArm.visible) decal(pose, buffers, light, m.rightArm, ClientUniforms.decal("service:" + t), -side, top1, false, k);
         if (m.leftArm.visible) {
             decal(pose, buffers, light, m.leftArm, ClientUniforms.decal("mission"), side, top1, true, k);
-            if (s.unit() != null && !s.unit().isEmpty()) decal(pose, buffers, light, m.leftArm, ClientUniforms.decal("unit:" + s.unit()), side, top2, true, k);
+            if (s.unit() != null && !s.unit().isEmpty()) decal(pose, buffers, light, m.leftArm, ClientUniforms.decal("unit:" + s.unit()), relief && UniformGear.shortSleeves(t) ? (slim ? 2f : 3f) + 0.34f : side, top2, true, k);   // manche courte : à même le bras
         }
     }
 

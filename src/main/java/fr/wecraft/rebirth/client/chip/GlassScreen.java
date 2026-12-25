@@ -163,6 +163,7 @@ public abstract class GlassScreen extends Screen {
     protected void endList(GuiGraphics g, float used) { close(g, list, used); }
 
     protected float listAt(String key) { Roll l = lists.get(key); return l == null ? 0 : l.at; }
+    protected void listTo(String key, float at) { Roll l = lists.get(key); if (l != null) l.at = l.aim = Math.max(0, at); }
     protected void listTop(String key) { Roll l = lists.get(key); if (l != null) l.at = l.aim = 0; }
 
     /** Zone qui défile sous la souris : la plus petite (une liste dans une autre), sinon la seule zone de l'écran. */

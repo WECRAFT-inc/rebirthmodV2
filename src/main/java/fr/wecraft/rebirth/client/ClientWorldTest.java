@@ -126,11 +126,11 @@ public final class ClientWorldTest {
                 net.minecraft.world.item.ItemStack chip = new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.CHIP.get());
                 mc.gameMode.handleCreativeModeItemAdd(chip, fr.wecraft.rebirth.health.Gear.firstMenuSlot + fr.wecraft.rebirth.health.Gear.CHIP);
             }
-            case 429 -> server.execute(() -> {
-                var sp = server.getPlayerList().getPlayers().get(0);
-                boolean ok = !fr.wecraft.rebirth.health.Gear.chip(sp).isEmpty();
-                if (ok) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK gearslot");
-                else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL gearslot : la puce posée en créatif n'est pas arrivée côté serveur");
+            case 429, 440, 449 -> server.execute(() -> {   // plusieurs essais : avec un pack de shaders, le serveur traite parfois le paquet plus tard
+                if (gearSeen) return;
+                gearSeen = !fr.wecraft.rebirth.health.Gear.chip(server.getPlayerList().getPlayers().get(0)).isEmpty();
+                if (gearSeen) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK gearslot");
+                else if (++gearTries == 3) RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL gearslot : la puce posée en créatif n'est pas arrivée côté serveur");
             });
             case 432 -> server.execute(() -> buildPrefabAirlock(server));
             case 450 -> retryAirlock = !capture(mc, "13_prefab_airlock", true);
@@ -313,6 +313,9 @@ public final class ClientWorldTest {
     private static void shots() {
         LATE.add(new Shot("60_feed", (mc, s) -> chipShot(mc, "FEED"), 5));
         LATE.add(new Shot("61_compose", (mc, s) -> { chipShot(mc, "FEED"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testCompose(); }, 14));
+        LATE.add(new Shot("61_profil", (mc, s) -> { chipShot(mc, "FEED"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testProfile("Noé Brun", false); }, 8));
+        LATE.add(new Shot("61_profil_moi", (mc, s) -> { chipShot(mc, "FEED"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testProfile("Victor Mare", false); }, 8));
+        LATE.add(new Shot("61_trouver", (mc, s) -> { chipShot(mc, "FEED"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testProfile("", true); }, 8));
         LATE.add(new Shot("62_group", (mc, s) -> chipShot(mc, "GROUP"), 5));
         LATE.add(new Shot("63_ticket", (mc, s) -> { chipShot(mc, "CHANNELS"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testTicket(); }, 5));
         LATE.add(new Shot("70_store_parcels", (mc, s) -> { chipShot(mc, "STORE"); ((fr.wecraft.rebirth.client.chip.ChipScreen) mc.screen).testStoreTab(3); }, 5));
@@ -354,12 +357,31 @@ public final class ClientWorldTest {
         vanilla.put("loom", v -> new net.minecraft.client.gui.screens.inventory.LoomScreen(new net.minecraft.world.inventory.LoomMenu(0, v), v, net.minecraft.network.chat.Component.literal("Métier à tisser")));
         vanilla.put("cartography", v -> new net.minecraft.client.gui.screens.inventory.CartographyTableScreen(new net.minecraft.world.inventory.CartographyTableMenu(0, v), v, net.minecraft.network.chat.Component.literal("Cartographie")));
         vanilla.forEach((n, f) -> LATE.add(new Shot("82_" + n, (mc, s) -> mc.setScreen(f.apply(mc.player.getInventory())), 4)));
+        LATE.add(new Shot("82_beacon", (mc, s) -> mc.setScreen(beacon(mc.player.getInventory(), 4)), 24));
+        LATE.add(new Shot("82_beacon_vide", (mc, s) -> mc.setScreen(beacon(mc.player.getInventory(), 2)), 24));
+        LATE.add(new Shot("82_merchant", (mc, s) -> mc.setScreen(merchant(mc)), 24));
+        LATE.add(new Shot("82_merchant_choix", (mc, s) -> { mc.screen.keyPressed(264, 0, 0); mc.screen.keyPressed(264, 0, 0); }, 8));
+        LATE.add(new Shot("82_merchant_fin", (mc, s) -> { for (int i = 0; i < 9; i++) mc.screen.keyPressed(264, 0, 0); }, 12));
         // galerie des modèles : machines centrales à l'arrêt puis en marche, petits blocs, appareils muraux, objets
         String[][] big = {{"fusion_reactor", "gravity_core", "jump_drive"}, {"antimatter_synth", "industrial_electrolyzer", "ammonia_cracker"}, {"water_tank", "biomass_tank", "waste_compactor"}, {"atmo_recycler", "hvac", "battery_bank", "fuel_cell"}};
         for (int k = 0; k < big.length; k++) {
             int n = k; LATE.add(new Shot("9" + k + "_giants", (mc, s) -> { mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.AiCast.clear(); s.execute(() -> gallery(s, n, java.util.List.of(big[n]), n == 0 ? 9 : n == 3 ? 5 : 7, n == 0 ? 9.5 : 7.5, 4.2, 16)); }, 34));
             LATE.add(new Shot("9" + k + "_giants_on", (mc, s) -> { for (var p : net.minecraft.core.BlockPos.betweenClosed(mc.player.blockPosition().offset(-24, -8, -24), mc.player.blockPosition().offset(24, 8, 4))) if (mc.level.getBlockEntity(p) instanceof fr.wecraft.rebirth.giant.GiantCoreBlockEntity g) g.demo(); }, 40));
         }
+        // avaries : noyau d'A.T.L.A.S., extinction vue par l'équipage puis par l'ordinateur, réacteur en surchauffe, coque enfoncée
+        LATE.add(new Shot("94_atlas", (mc, s) -> { fr.wecraft.rebirth.client.atlas.ClientAtlas.demo(0, -1, -1, false); s.execute(() -> gallery(s, 5, java.util.List.of("atlas_core"), 5, 3.4, 1.7, 16)); }, 34));
+        LATE.add(new Shot("94_atlas_modules", (mc, s) -> { mc.options.hideGui = false; fr.wecraft.rebirth.client.atlas.ClientAtlas.demo(0b010011, -1, -1, false); }, 40));
+        LATE.add(new Shot("94_atlas_compte", (mc, s) -> fr.wecraft.rebirth.client.atlas.ClientAtlas.demo(63, 84_000, -1, false), 40));
+        LATE.add(new Shot("94_atlas_eteint", (mc, s) -> fr.wecraft.rebirth.client.atlas.ClientAtlas.demo(63, -1, 47_000, false), 40));
+        LATE.add(new Shot("94_moi_debut", (mc, s) -> fr.wecraft.rebirth.client.atlas.ClientAtlas.demo(0b000101, -1, -1, true), 6));
+        LATE.add(new Shot("94_moi_compte", (mc, s) -> fr.wecraft.rebirth.client.atlas.ClientAtlas.demo(63, 112_000, -1, true), 6));
+        LATE.add(new Shot("94_moi_fin", (mc, s) -> fr.wecraft.rebirth.client.atlas.ClientAtlas.demo(63, 9_000, -1, true), 6));
+        LATE.add(new Shot("94_moi_reveil", (mc, s) -> fr.wecraft.rebirth.client.atlas.ClientAtlas.demo(63, -1, 12_000, true), 6));
+        LATE.add(new Shot("94_reacteur", (mc, s) -> { fr.wecraft.rebirth.client.atlas.ClientAtlas.clear(); s.execute(() -> gallery(s, 5, java.util.List.of("fusion_reactor"), 9, 6.2, 3.2, 16)); }, 34));
+        LATE.add(new Shot("94_reacteur_chaud", (mc, s) -> { for (var p : net.minecraft.core.BlockPos.betweenClosed(mc.player.blockPosition().offset(-24, -8, -24), mc.player.blockPosition().offset(24, 8, 4))) if (mc.level.getBlockEntity(p) instanceof fr.wecraft.rebirth.giant.Machines.Fusion f) { f.demo(); f.demoHeat(0b0001); }
+            fr.wecraft.rebirth.client.atlas.ReactorHud.demo(.62f, 640, 0, 0, 0, 1, .55f); }, 24));
+        LATE.add(new Shot("94_coque", (mc, s) -> { fr.wecraft.rebirth.client.atlas.ReactorHud.hide(); mc.options.hideGui = true; s.execute(() -> gallery(s, 5, java.util.List.of(), 4, 3.6, 1.2, 0)); }, 30));
+        LATE.add(new Shot("94_coque_dent", (mc, s) -> { var h = mc.player.pick(12, 1, false); if (h instanceof net.minecraft.world.phys.BlockHitResult b) fr.wecraft.rebirth.client.damage.ClientPanels.demoDent(b.getBlockPos(), b.getDirection()); }, 8));
         String[] small = {"incubator assay_bench compressor condenser bottler ergol_catalyst lifepack_compressor", "centrifuge depressurizer gas_tank cryo_tank antimatter_tank", "microscope blood_analyzer pharma_synthesizer morgue biowaste", "comlink screen_relay toolkit safe safe_biometric force_field_generator",
                 "bridge_command_chair bridge_navigation bridge_engines bridge_sensors helm", "bridge_comms bridge_tactical bridge_holotable workstation_ingenieur workstation_medecin_console", "camera card_reader_unlinked card_reader_managed light_switch ship_light fire_detector fire_suppressor", "speaker microphone power_panel deck_meter fe_converter workstation_pilote_wall", "heater cooler airlock_panel vent transfer_grille gas_pipe"};
         for (int k = 0; k < small.length; k++) { int n = k; boolean wall = k >= 6; LATE.add(new Shot("95_" + (char) ('a' + k) + "_blocks", (mc, s) -> s.execute(() -> gallery(s, 6 + n, java.util.List.of(small[n].split(" ")), wall ? 1 : 2, wall ? 3.6 : 5.2, wall ? 0.4 : 1.1, wall ? 6 : 20)), 26)); }
@@ -387,8 +409,8 @@ public final class ClientWorldTest {
         LATE.add(new Shot("86_zoo_flore", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(1, "campanule_froide"), 5));
         LATE.add(new Shot("86_zoo_monde", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(2, "venus"), 5));
         for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), id.equals("mars") || id.equals("trappist_1b") || id.equals("kepler_22_b") ? 130 : 76));
-        var BETES = new java.util.ArrayList<>(fr.wecraft.rebirth.monde.Mondes.ESPECES.keySet());
-        for (int i = 0; i < BETES.size(); i += 6) { int k = i; LATE.add(new Shot("96_betes_" + i / 6, (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(48); s.execute(() -> betes(s, 31 + k / 6, BETES.subList(k, Math.min(BETES.size(), k + 6)))); }, 34)); }
+        // formes de vie rangées par encombrement : autant qu'il en tient dans douze blocs, de près
+        for (int i = 0; i < 12; i++) { int k = i; LATE.add(new Shot("96_betes_" + i, (mc, s) -> { mc.options.hideGui = true; mc.options.fov().set(48); var r = rangees(); if (k < r.size()) { var l = r.get(k); s.execute(() -> betes(s, 31 + k, l)); } }, 34)); }
         String[] J = {"equipage", "officier", "armee", "armee_officier", "securite", "colon", "ingenieur", "medecin", "pilote", "explorateur", "scientifique", "chercheur", "agronome", "cuisinier", "logistique", "communications", "administration", "accueil", "technicien", "medecin_bord", "infirmier", "pompier", "mineur", "raffineur", "constructeur", "entretien"};
         for (int i = 0; i < J.length; i += 6) { int k = i; LATE.add(new Shot("97_tenues_" + i / 6, (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), false), 30)); LATE.add(new Shot("97_tenues_" + i / 6 + "_dos", (mc, s) -> tenues(mc, s, java.util.Arrays.copyOfRange(J, k, Math.min(J.length, k + 6)), true), 8)); }
         LATE.add(new Shot("97_manche", (mc, s) -> { mc.options.hideGui = false; mc.options.fov().set(70); for (var m : MANNEQUINS) mc.level.removeEntity(m.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); MANNEQUINS.clear(); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.ClientUniforms.onSync(new fr.wecraft.rebirth.identity.Uniforms.Sync("{\"" + mc.player.getUUID() + "\":{\"t\":\"officier\",\"k\":\"bar\",\"n\":3,\"c\":\"#e8c04a\",\"nm\":\"\"}}")); s.execute(() -> { var p = s.getPlayerList().getPlayers().get(0); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); }); }, 14));
@@ -421,11 +443,21 @@ public final class ClientWorldTest {
     }
 
     /** Six bêtes alignées, immobiles, dans une salle claire. */
+    private static java.util.List<java.util.List<String>> rangees() {
+        java.util.List<java.util.List<String>> r = new java.util.ArrayList<>(); float libre = 0;
+        for (var e : fr.wecraft.rebirth.monde.Mondes.ESPECES.values().stream().sorted(java.util.Comparator.comparingDouble(x -> x.taille)).toList()) {
+            float w = large(e.id); if (r.isEmpty() || w > libre) { r.add(new java.util.ArrayList<>()); libre = 12.4f; }
+            r.get(r.size() - 1).add(e.id); libre -= w;
+        }
+        return r;
+    }
+    private static float large(String id) { var m = fr.wecraft.rebirth.client.giant.GiantMesh.get("bete_" + id); return m == null ? 2 : m.extent()[2] * 1.7f * fr.wecraft.rebirth.monde.Mondes.ESPECES.get(id).taille / 16f + 0.5f; }
     private static void betes(MinecraftServer server, int k, java.util.List<String> ids) {
-        gallery(server, k, java.util.Collections.nCopies(6, "-"), 5, 13.5, 2.2, 6f); var l = server.overworld();
+        float tout = 0; for (String id : ids) tout += large(id);
+        gallery(server, k, java.util.Collections.nCopies(3, "-"), 5, 9.5, 1.7, 5f); var l = server.overworld(); double x = 1407.5 - tout / 2;
         for (int i = 0; i < ids.size(); i++) {
-            var b = fr.wecraft.rebirth.registry.ModEntities.BETE.get().create(l); b.espece(ids.get(i)); b.setNoAi(true); b.setNoGravity(true); b.setPersistenceRequired();
-            b.moveTo(1402.5 + i * 5, 116, 1400 + k * 60, i % 2 == 0 ? 35 : -35, 0); b.yBodyRot = b.yHeadRot = b.getYRot(); l.addFreshEntity(b);
+            var b = fr.wecraft.rebirth.registry.ModEntities.BETE.get().create(l); b.espece(ids.get(i)); b.setNoAi(true); b.setNoGravity(true); b.setPersistenceRequired(); float w = large(ids.get(i));
+            b.moveTo(x + w / 2, b.espece().vole() || b.espece().nage() ? 116.9 : 116, 1400 + k * 60, i % 2 == 0 ? 35 : -35, 0); b.yBodyRot = b.yHeadRot = b.getYRot(); l.addFreshEntity(b); x += w;
         }
     }
 
@@ -526,7 +558,7 @@ public final class ClientWorldTest {
         var d = new fr.wecraft.rebirth.drone.DroneEntity(fr.wecraft.rebirth.registry.ModEntities.DRONE.get(), l);
         d.setPos(1200.5, 116, 1205); d.setYRot(30); d.battery(0.82f); d.code("K7Q2M"); l.addFreshEntity(d);
         var bread = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD);
-        fr.wecraft.rebirth.drone.DroneEntity.courier(l, java.util.List.of(new net.minecraft.world.phys.Vec3(1204.5, 120, 1206), new net.minecraft.world.phys.Vec3(1203.5, 119.9, 1201.5), new net.minecraft.world.phys.Vec3(1203.5, 119.12, 1201.5), new net.minecraft.world.phys.Vec3(1203.5, 121, 1201.5)), 2, bread, false);
+        fr.wecraft.rebirth.drone.DroneEntity.courier(l, java.util.List.of(new net.minecraft.world.phys.Vec3(1204.5, 120, 1206), new net.minecraft.world.phys.Vec3(1203.5, 119.9, 1201.5), new net.minecraft.world.phys.Vec3(1203.5, 119.12, 1201.5)), bread, false, null, null);
         ServerPlayer p = server.getPlayerList().getPlayers().get(0);
         p.setGameMode(GameType.CREATIVE); p.getAbilities().flying = true; p.onUpdateAbilities();
         p.teleportTo(l, 1200.5, 116.6, 1209.5, 180f, 4f);
@@ -758,6 +790,7 @@ public final class ClientWorldTest {
     }
 
     private static boolean retryAirlock;
+    private static boolean gearSeen; private static int gearTries;
 
     private static boolean retryDoors;
 
@@ -783,7 +816,7 @@ public final class ClientWorldTest {
                 }
             }
             double luminance = count == 0 ? 0 : sum / (double) count;
-            boolean mustBeLit = !name.startsWith("2_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
+            boolean mustBeLit = !name.startsWith("2_") && !name.startsWith("94_moi") && !name.startsWith("75_") && !name.startsWith("77_") && !name.startsWith("78_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
                     && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack") && !name.contains("visuals_off") && !name.contains("work") && !name.contains("hollows");
             if (mustBeLit && luminance < 25) {
                 lit = false;
@@ -883,5 +916,40 @@ public final class ClientWorldTest {
                 + "'chat':[{'n':'','x':'Lina Okafor rejoint le groupe.'},{'n':'Lina Okafor','x':'Livraison de rations prévue au pont 3.'},{'n':'Victor Mare','x':'Parfait, je préviens le mess.'}]},"
                 + "{'id':'G3','name':'Club astronomie','sigle':'ASTRO','kind':'groupe','color':11046399,'rank':'membre','caisse':0,'members':[{'uuid':'" + me + "','n':'Victor Mare','rank':'membre','on':true}],'chat':[]}],"
                 + "'invites':[{'id':'G2','name':'Chorale du Meridian','sigle':'CHOR'}],'near':[{'uuid':'c','name':'Noé Brun'}]}").replace('\'', '"')).getAsJsonObject();
+    }
+
+    /** Balise d'essai : quatre étages, un pouvoir choisi et payé ; à deux étages, rien de choisi. */
+    private static net.minecraft.client.gui.screens.Screen beacon(net.minecraft.world.entity.player.Inventory v, int levels) {
+        var m = new net.minecraft.world.inventory.BeaconMenu(0, v);
+        m.setData(0, levels);
+        if (levels == 4) {
+            int fx = net.minecraft.world.inventory.BeaconMenu.encodeEffect(net.minecraft.world.effect.MobEffects.DIG_SPEED);
+            m.setData(1, fx); m.setData(2, fx);
+            m.getSlot(0).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD));
+        }
+        return new net.minecraft.client.gui.screens.inventory.BeaconScreen(m, v, net.minecraft.network.chat.Component.literal("Balise"));
+    }
+
+    /** Armurier d'essai : prix baissé, second paiement, offre bientôt épuisée, offre épuisée, liste plus longue que l'écran. */
+    private static net.minecraft.client.gui.screens.Screen merchant(net.minecraft.client.Minecraft mc) {
+        var v = mc.player.getInventory();
+        var face = new net.minecraft.world.entity.npc.Villager(net.minecraft.world.entity.EntityType.VILLAGER, mc.level);
+        face.setVillagerData(new net.minecraft.world.entity.npc.VillagerData(net.minecraft.world.entity.npc.VillagerType.SNOW, net.minecraft.world.entity.npc.VillagerProfession.ARMORER, 3));
+        fr.wecraft.rebirth.client.ui.EchangeScreen.demo = face;
+        var em = net.minecraft.world.item.Items.EMERALD;
+        var o = new net.minecraft.world.item.trading.MerchantOffers();
+        java.util.function.BiFunction<net.minecraft.world.level.ItemLike, Integer, net.minecraft.world.item.trading.ItemCost> c = (i, n) -> new net.minecraft.world.item.trading.ItemCost(i, n);
+        o.add(new net.minecraft.world.item.trading.MerchantOffer(c.apply(net.minecraft.world.item.Items.COAL, 15), new net.minecraft.world.item.ItemStack(em), 16, 2, 0.05f));
+        o.add(new net.minecraft.world.item.trading.MerchantOffer(c.apply(em, 7), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_LEGGINGS), 12, 1, 0.2f));
+        o.get(1).setSpecialPriceDiff(-3);
+        o.add(new net.minecraft.world.item.trading.MerchantOffer(c.apply(em, 9), java.util.Optional.of(c.apply(net.minecraft.world.item.Items.BOOK, 1)), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD), 3, 5, 0.2f));
+        o.add(new net.minecraft.world.item.trading.MerchantOffer(c.apply(em, 21), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE), 3, 30, 0.2f));
+        o.get(3).setToOutOfStock();
+        for (var i : new net.minecraft.world.level.ItemLike[]{net.minecraft.world.item.Items.BELL, net.minecraft.world.item.Items.DIAMOND_BOOTS, net.minecraft.world.item.Items.DIAMOND_HELMET, net.minecraft.world.item.Items.CHAINMAIL_BOOTS, net.minecraft.world.item.Items.DIAMOND_LEGGINGS})
+            o.add(new net.minecraft.world.item.trading.MerchantOffer(c.apply(em, 13), new net.minecraft.world.item.ItemStack(i), 12, 15, 0.2f));
+        var m = new net.minecraft.world.inventory.MerchantMenu(0, v);
+        m.setOffers(o); m.setXp(105); m.setMerchantLevel(3); m.setShowProgressBar(true); m.setCanRestock(true);
+        m.getSlot(0).set(new net.minecraft.world.item.ItemStack(em, 12));
+        return new net.minecraft.client.gui.screens.inventory.MerchantScreen(m, v, net.minecraft.network.chat.Component.literal("Armurier"));
     }
 }

@@ -44,4 +44,9 @@ for (const [k, dir] of Object.entries(SRC)) {
     }
   }
 }
-console.log(`Simulateur d'uniformes : ${copied} textures copiées.`);
+/* Tenues en volume : les maillages et leurs deux textures. */
+const relief = join(root, "worker/public/sim/relief");
+mkdirSync(relief, { recursive: true });
+for (const f of readdirSync(join(RES, "assets/rebirth/giant"))) if (/^(uniforme_\w+|armure_(eva|et|hazmat))\.rbm$/.test(f)) { copyFileSync(join(RES, "assets/rebirth/giant", f), join(relief, f)); copied++; }
+for (const f of ["uniforme.png", "armure.png"]) { copyFileSync(join(RES, "assets/rebirth/textures/giant", f), join(relief, f)); copied++; }
+console.log(`Simulateur d'uniformes : ${copied} fichiers copiés.`);

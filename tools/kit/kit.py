@@ -123,7 +123,7 @@ class Model:
     def group(s, name, pivot=(0, 0, 0), axis="y", speed=1, bob=0, pulse=0, dir=None):
         """Partie animée. pivot : dans le repère courant ; speed : tours relatifs ; bob : amplitude du flottement ; pulse : respiration de l'échelle."""
         p = s.M @ np.array(pivot, float) + s.O
-        s.groups.append(dict(name=name, pivot=tuple(p), axis=axis, speed=speed, bob=bob, pulse=pulse, dir=None if dir is None else tuple(s.M @ np.array(dir, float)))); return s._G(s, len(s.groups) - 1)
+        s.groups.append(dict(name=name, pivot=tuple(p), axis=axis, speed=speed, bob=bob, pulse=pulse, parent=s.grp, dir=None if dir is None else tuple(s.M @ np.array(dir, float)))); return s._G(s, len(s.groups) - 1)
     # ---- primitives
     def add(s, P, mat, glow=0, alpha=1, stretch=False, tint=None, deco=False):
         """Enregistre un contour plan (sens direct vu de l'extérieur, premier côté = bas de l'image)."""
@@ -295,7 +295,7 @@ class Model:
     def bake(s, radius=9, floor=0, strength=1.):
         s.unstick(); F = s.q; n = len(F); occ = []
         for P, mat, nn, g, al, gr, st, tint, fl in F:
-            for i in range(1, len(P) - 1, 2): q = [P[0], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]]; o = np.zeros(37, np.float32); o[:12] = np.concatenate(q); o[20:23] = nn; o[35] = g; o[36] = al; occ.append((o, len(occ)))
+            for i in range(1, len(P) - 1, 2): q = [P[0], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]]; o = np.zeros(37, np.float32); o[:12] = np.concatenate(q); o[20:23] = nn; o[35] = g; o[36] = .5 if mat.startswith("x_") else al; occ.append((o, len(occ)))
         own = []; [own.extend([k_] * len(range(1, len(f[0]) - 1, 2))) for k_, f in enumerate(F)]; O = np.array([o for o, _ in occ], np.float32); own = np.array(own, np.int32)
         pts, nrm, who, info = [], [], [], []; tot = 0
         for k_, (P, mat, nn, g, al, gr, st, tint, fl) in enumerate(F):
@@ -325,8 +325,8 @@ class Model:
                 if not g: q = np.round((.5 + .5 * lit) * 7) / 7; im = im.copy(); q = np.repeat(np.repeat(q, f, 0), f, 1); im[..., :3] = np.clip(im[..., :3] * q[..., None], 0, 255)
             else:
                 ng = s.edges(A, lo, L, W, H) if (len(P) != 4 or not mask.all()) and min(W, H) >= 4 else None
-                im = s.peintre(mat, W, H, P[0], nn, u, v, lo, L, lit, s.groups[gr]["name"].split(":")[-1] if gr < len(s.groups) else "", s.D) if getattr(s, "peintre", None) and not mat.startswith(("led_", "plasma_", "glass")) and mat != "lamp" else PX.paint(mat, W, H, key, lit if not g else np.ones((H, W)), mask, up, None, getattr(s, "tone", 0), ng)
-            if al < .99 and not mat.startswith("glass"): im = im.copy(); im[..., 3] = int(al * 255)
+                im = s.peintre(mat, W, H, P[0], nn, u, v, lo, L, lit, s.groups[gr]["name"].split(":")[-1] if gr < len(s.groups) else "", s.D) if getattr(s, "peintre", None) and not mat.startswith(("led_", "plasma_", "glass")) and mat != "lamp" and (mat[0] == "~" or not getattr(s, "articule", False)) else PX.paint(mat, W, H, key, lit if not g else np.ones((H, W)), mask, up, None, getattr(s, "tone", 0), ng)
+            if al < .99 and not mat.startswith(("glass", "~")): im = im.copy(); im[..., 3] = (im[..., 3] * al).astype(np.uint8) if mat.startswith("x_") else int(al * 255)
             if fl: im = im[:, ::-1]
             x, y, w, hh = AT.place(np.ascontiguousarray(im)); uv = [((x + min(w - .02, max(.02, (a[0] - lo[0]) / L[0] * w))) / S, (y + min(hh - .02, max(.02, (1 - (a[1] - lo[1]) / L[1]) * hh))) / SH) for a in A]
             for i in range(1, len(P) - 1, 2):
@@ -375,8 +375,9 @@ class Model:
     def rbm(s):
         """Fichier binaire : groupes puis quadrilatères (positions au 1/64, UV sur 16 bits, normale, couleurs)."""
         v3 = any(g.get("dir") for g in s.groups)          # RBM3 : le flottement suit une direction propre au groupe
-        out = [b"RBM3" if v3 else b"RBM2", struct.pack("<HI", len(s.groups), len(s.a))]
-        for g in s.groups: out.append(struct.pack("<3fBfff", *g["pivot"], "xyz".index(g["axis"]), g["speed"], g.get("bob", 0), g.get("pulse", 0)) + (struct.pack("<3f", *(g.get("dir") or (0, 1, 0))) if v3 else b""))
+        v4 = getattr(s, "articule", False)                # RBM4 : chaque groupe suit son parent (mâchoire et tête, genou et cuisse)
+        out = [b"RBM4" if v4 else b"RBM3" if v3 else b"RBM2", struct.pack("<HI", len(s.groups), len(s.a))]
+        for g in s.groups: out.append(struct.pack("<3fBfff", *g["pivot"], "xyz".index(g["axis"]), g["speed"], g.get("bob", 0), g.get("pulse", 0)) + (struct.pack("<3f", *(g.get("dir") or (0, 1, 0))) if v3 and not v4 else b"") + (struct.pack("<B", g.get("parent", 0)) if v4 else b""))
         for q, g in zip(s.a, s.g):
             fl = (1 if q[35] > 0 else 0) | (2 if q[36] < .99 else 0) | (4 if q[23] < 0 else 0)
             out.append(struct.pack("<BBB3b", int(g), fl, int(round(q[36] * 255)), *[int(round(v * 127)) for v in q[20:23]]))

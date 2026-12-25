@@ -50,10 +50,14 @@ public class DroneEntity extends Entity {
     @Nullable UUID pilot;
     float fwd, strafe, lift;
     private int health = 3;
-    /** Trajet de livraison : points à suivre ; {@code drop} : index où le colis est pris ou laissé. */
+    /** Trajet de livraison : points à suivre, client à rejoindre, chemin parcouru (pour le retour), portes ouvertes en passant. */
     private List<Vec3> route;
-    private int leg, drop, wait;
-    private boolean taking;
+    private final List<Vec3> trail = new ArrayList<>();
+    private int leg, wait, replans, held;
+    private boolean taking, back;
+    @Nullable private UUID client;
+    @Nullable private Runnable done;
+    private final Map<net.minecraft.core.BlockPos, Integer> opened = new java.util.HashMap<>();
     /** Client : régime et angle des rotors, inclinaison. */
     public float rotor, prevRotor, power, bank, prevBank, nose, prevNose;
     private int lerp; private double lx, ly, lz; private float lyaw, lpitch;
@@ -81,19 +85,44 @@ public class DroneEntity extends Entity {
 
     public static int count() { return BY_CODE.size(); }
 
-    /** Lance un drone de livraison visible sur ce trajet ; {@code taking} : il emporte l'objet au point {@code drop}, sinon il l'y dépose. */
-    public static void courier(ServerLevel l, List<Vec3> route, int drop, ItemStack item, boolean taking) {
-        if (route.size() < 2) return;
+    /**
+     * Lance un drone de livraison. Il suit {@code go}, rejoint {@code who} là où il se trouve à ce moment (null : il s'arrête au
+     * dernier point), prend ({@code taking}) ou laisse l'objet, puis rentre par le même chemin. {@code done} : à la remise.
+     */
+    public static DroneEntity courier(ServerLevel l, List<Vec3> go, ItemStack item, boolean taking, @Nullable ServerPlayer who, @Nullable Runnable done) {
         DroneEntity d = new DroneEntity(ModEntities.DRONE.get(), l);
-        d.route = new ArrayList<>(route); d.drop = drop; d.taking = taking; d.noPhysics = true;
-        d.setPos(route.get(0));
+        d.route = new ArrayList<>(go); d.taking = taking; d.noPhysics = true; d.client = who == null ? null : who.getUUID(); d.done = done;
+        d.setPos(go.get(0)); d.trail.add(go.get(0));
         if (!taking) d.cargo(item.copy()); else d.pending = item.copy();
         d.entityData.set(FLYING, true);
-        Vec3 dir = route.get(1).subtract(route.get(0));
+        Vec3 dir = go.size() > 1 ? go.get(1).subtract(go.get(0)) : new Vec3(0, 0, 1);
         d.setYRot((float) Math.toDegrees(Math.atan2(-dir.x, dir.z)));
         l.addFreshEntity(d);
+        return d;
     }
     private ItemStack pending = ItemStack.EMPTY;
+
+    /** Vitesse de croisière des livraisons (blocs par tick). */
+    public static final double CRUISE = 0.42;
+
+    /** Points de vol au-dessus d'un chemin à pied : à hauteur de tête, lignes droites fusionnées, virages arrondis. */
+    public static List<Vec3> above(List<net.minecraft.core.BlockPos> path) {
+        List<Vec3> p = new ArrayList<>(), out = new ArrayList<>();
+        for (net.minecraft.core.BlockPos b : path) {
+            Vec3 v = Vec3.atBottomCenterOf(b).add(0, 1.45, 0);
+            int n = p.size();
+            if (n > 1 && p.get(n - 1).subtract(p.get(n - 2)).normalize().distanceToSqr(v.subtract(p.get(n - 1)).normalize()) < 1e-4) p.set(n - 1, v); else p.add(v);
+        }
+        for (int i = 0; i < p.size(); i++) {
+            Vec3 c = p.get(i);
+            if (i == 0 || i == p.size() - 1) { out.add(c); continue; }
+            Vec3 a = p.get(i - 1).subtract(c), b = p.get(i + 1).subtract(c);
+            out.add(c.add(a.normalize().scale(Math.min(0.45, a.length() / 2)))); out.add(c.add(b.normalize().scale(Math.min(0.45, b.length() / 2))));
+        }
+        return out;
+    }
+
+    public static double length(List<Vec3> r) { double n = 0; for (int i = 1; i < r.size(); i++) n += r.get(i).distanceTo(r.get(i - 1)); return n; }
 
     /* ============================================================ vie */
 
@@ -125,28 +154,101 @@ public class DroneEntity extends Entity {
     }
 
     private void courierTick() {
-        if (leg >= route.size() - 1 || tickCount > 20 * 60) { discard(); return; }
+        if (tickCount > 20 * 60 * 8) { leaveRoute(); return; }
+        closeBehind(false);
         if (wait > 0) {
             setDeltaMovement(Vec3.ZERO);
             if (--wait == 12) {
                 if (taking) cargo(pending); else cargo(ItemStack.EMPTY);
                 level().playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_FRAME_ADD_ITEM, getSoundSource(), 0.8f, 1.1f);
+                if (done != null) { done.run(); done = null; }
             }
-            if (wait == 0) leg++;
+            if (wait == 0) { back = true; java.util.Collections.reverse(trail); route = new ArrayList<>(trail); leg = 0; }
+            return;
+        }
+        if (leg >= route.size() - 1) {
+            if (back) { leaveRoute(); return; }
+            Vec3 more = meet();
+            if (more != null) { route.add(more); return; }
+            wait = 26;
             return;
         }
         Vec3 to = route.get(leg + 1), d = to.subtract(position());
-        boolean last = leg + 1 == drop;
-        double len = d.length(), v = Math.min(last ? Math.max(0.06, Math.min(0.42, len * 0.12)) : 0.42, len);
-        if (len < 0.08) { if (last) { wait = 26; } else leg++; return; }
+        double len = d.length();
+        if (len < 0.06) { if (!back) trail.add(to); leg++; return; }
+        if (doorAhead(d.normalize())) { setDeltaMovement(Vec3.ZERO); hum(); return; }
+        boolean last = leg + 1 == route.size() - 1;
+        double v = Math.min(last ? Math.max(0.06, Math.min(CRUISE, len * 0.12)) : CRUISE, len);
         Vec3 step = d.scale(v / len);
         setDeltaMovement(step);
         setPos(position().add(step));
-        if (d.horizontalDistanceSqr() > 0.05) {
+        if (d.horizontalDistanceSqr() > 0.01) {
             float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
-            setYRot(getYRot() + net.minecraft.util.Mth.wrapDegrees(yaw - getYRot()) * 0.18f);
+            setYRot(getYRot() + net.minecraft.util.Mth.wrapDegrees(yaw - getYRot()) * 0.22f);
         }
-        if (tickCount % 4 == 0) level().playSound(null, getX(), getY(), getZ(), SoundEvents.BEE_LOOP, getSoundSource(), 0.3f, 1.8f);
+        hum();
+    }
+
+    private void hum() { if (tickCount % 4 == 0) level().playSound(null, getX(), getY(), getZ(), SoundEvents.BEE_LOOP, getSoundSource(), 0.3f, 1.8f); }
+
+    /** Le client a bougé pendant le vol : on le rejoint, en vue directe ou en reprenant les couloirs. Null : on est devant lui. */
+    @Nullable
+    private Vec3 meet() {
+        ServerPlayer p = client == null || level().getServer() == null ? null : level().getServer().getPlayerList().getPlayer(client);
+        if (p == null || p.level() != level() || !p.isAlive() || replans > 10) return null;
+        Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize(), at = p.getEyePosition().add(look.scale(1.4)).add(0, -0.35, 0);
+        double d = at.distanceTo(position());
+        if (d < 1.1 || p.getEyePosition().distanceTo(position()) < 1.9) return null;
+        replans++;
+        if (d < 9 && p.hasLineOfSight(this)) return at;
+        List<Vec3> r = above(fr.wecraft.rebirth.chip.ChipGps.fly((ServerLevel) level(), net.minecraft.core.BlockPos.containing(getX(), getY() - 1.2, getZ()), p.blockPosition()));
+        if (r.size() < 2) return null;
+        route.addAll(r.subList(0, r.size() - 1));
+        return r.get(r.size() - 1);
+    }
+
+    /** Porte fermée devant : publique, on l'ouvre et on attend ; réservée, on passe au travers. Vrai : patienter. */
+    private boolean doorAhead(Vec3 dir) {
+        for (double k = 0.4; k <= 2.4; k += 0.5) {
+            net.minecraft.core.BlockPos b = net.minecraft.core.BlockPos.containing(position().add(dir.scale(k)));
+            var st = level().getBlockState(b);
+            if (st.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door) {
+                if (!st.getValue(net.minecraft.world.level.block.DoorBlock.OPEN) && st.is(net.minecraft.tags.BlockTags.WOODEN_DOORS)) { door.setOpen(this, level(), st, b, true); opened.put(b, tickCount); }
+                continue;
+            }
+            if (!(st.getBlock() instanceof fr.wecraft.rebirth.door.PressureDoorBlock) || !(level().getBlockEntity(b) instanceof fr.wecraft.rebirth.door.PressureDoorBlockEntity be)) continue;
+            var c = be.controller();
+            if (c == null || c.isOpen() && c.progress(1) > 0.55f || !c.isOpen() && !fr.wecraft.rebirth.door.Doors.everyone(c)) continue;
+            if (!c.isOpen()) { if (!c.setOpen(true)) continue; opened.put(c.getBlockPos(), tickCount); }
+            if (k > 1.5 || ++held > 120) return false;   // encore loin, ou porte trop lente : on continue
+            return true;
+        }
+        held = 0;
+        return false;
+    }
+
+    /** Referme derrière lui les portes qu'il a ouvertes, sauf si quelqu'un s'y trouve. */
+    private void closeBehind(boolean all) {
+        if (opened.isEmpty()) return;
+        opened.entrySet().removeIf(e -> {
+            var st = level().getBlockState(e.getKey());
+            if (st.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door) {
+                if (!all && (tickCount - e.getValue() < 20 || Vec3.atCenterOf(e.getKey()).distanceTo(position()) < 2.6)) return false;
+                door.setOpen(this, level(), st, e.getKey(), false);
+                return true;
+            }
+            if (!(level().getBlockEntity(e.getKey()) instanceof fr.wecraft.rebirth.door.PressureDoorBlockEntity c)) return true;
+            var box = c.box();
+            if (!all && (tickCount - e.getValue() < 30 || box.inflate(1.6).contains(position()) || !level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box.inflate(1.2)).isEmpty())) return tickCount - e.getValue() > 400;
+            if (c.isOpen()) c.setOpen(false);
+            return true;
+        });
+    }
+
+    private void leaveRoute() {
+        if (done != null) { done.run(); done = null; }
+        closeBehind(true);
+        discard();
     }
 
     private void clientTick() {

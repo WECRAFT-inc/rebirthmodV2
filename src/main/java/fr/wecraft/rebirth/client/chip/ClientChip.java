@@ -49,7 +49,7 @@ public final class ClientChip {
     public static void onApp(String app, String json) {
         try {
             JsonObject o = JsonParser.parseString(json).getAsJsonObject();
-            if (app.equals("jump")) fr.wecraft.rebirth.client.ClientJump.on(o); else if (app.equals("relay")) RelayScreen.on(o); else if (app.equals("toast")) toast(ChipData.str(o, "x", ""), ChipData.bool(o, "ok")); else apps.put(app, o);
+            if (app.equals("jump")) fr.wecraft.rebirth.client.ClientJump.on(o); else if (app.equals("atlas")) fr.wecraft.rebirth.client.atlas.ClientAtlas.on(o); else if (app.equals("reactor")) fr.wecraft.rebirth.client.atlas.ReactorHud.on(o); else if (app.equals("relay")) RelayScreen.on(o); else if (app.equals("toast")) toast(ChipData.str(o, "x", ""), ChipData.bool(o, "ok")); else apps.put(app, o);
         } catch (Exception ignored) { }
     }
 

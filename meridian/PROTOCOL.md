@@ -160,7 +160,7 @@ Les commandes non acquittées sont gardées (500 max) et renvoyées à la reconn
 | `countdown` | `target` (section), `ms` | Affiche le compte à rebours d'éjection. |
 | `countdown.cancel` | `target` | L'efface. |
 | `section.eject` | `section`, `rooms` | Largue le module (faux anneau, module en dérive). |
-| `fault` | `id`, `key`, `target`, `on`, `silent` | Déclenche ou résout une avarie (catalogue dans `shared/core.js`, `FAULTS`). |
+| `fault` | `id`, `key`, `target`, `on`, `silent` | Déclenche ou résout une avarie (catalogue dans `shared/core.js`, `FAULTS`). Si le mod ne peut pas (pas de réacteur, pas de paroi sur le vide…), l'`ack` porte `ok: false` et `msg` : l'avarie passe « non déclenchée » avec cette raison. |
 | `env.set` | `room`, `env` | Force des valeurs d'environnement (poste admin). |
 | `stocks.set` | `stocks` | Ajuste les réserves. |
 
@@ -173,6 +173,16 @@ Les maladies intégrées au mod sont décrites dans `shared/maladies.json`, écr
 ```
 
 `kind` : `crit`, `atmos`, `door`, `crew`, `alarm`, `sys`, `info`.
+
+### 2.7 bis Avaries réglées en jeu et ordinateur de bord éteint (mod → Worker)
+
+```json
+{ "type": "fault.done", "key": "airlock.open", "target": "121", "how": "réparé par Awa Mbaye" }
+{ "type": "atlas", "phase": "countdown", "until": 1766631600000, "modules": 6 }
+```
+
+- `fault.done` : l'avarie active la plus récente de ce type est close, avec la phrase `how`. `key` peut contenir plusieurs clés séparées par `|` (un même dégât en jeu correspond parfois à deux avaries du catalogue) ; `target` est facultatif.
+- `atlas` : `phase` vaut `ok`, `hostile` (hors de contrôle), `countdown` (six modules retirés) ou `off` (éteint) ; `until` est l'heure de fin en ms, `modules` le nombre de modules retirés. En phase `off`, le Worker refuse les commandes des consoles (poste admin excepté) jusqu'à `until` + 60 s, même si le message de rétablissement se perd.
 
 ### 2.8 Navigation (mod ↔ Worker)
 

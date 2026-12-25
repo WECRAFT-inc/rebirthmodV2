@@ -180,6 +180,7 @@ public final class ModItems {
 
     /* ================================================================ Grosse mise à jour */
     public static final DeferredItem<fr.wecraft.rebirth.power.ToolkitItem> TOOLKIT = ITEMS.registerItem("toolkit", p -> new fr.wecraft.rebirth.power.ToolkitItem(p.stacksTo(1)));
+    public static final DeferredItem<Item> HULL_MODULE = ITEMS.registerSimpleItem("hull_module", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> REPAIR_PARTS = ITEMS.registerSimpleItem("repair_parts");
     public static final DeferredItem<BlockItem> POWER_PANEL = ITEMS.registerSimpleBlockItem("power_panel", ModBlocks.POWER_PANEL);
     public static final DeferredItem<BlockItem> DECK_METER = ITEMS.registerSimpleBlockItem("deck_meter", ModBlocks.DECK_METER);
@@ -268,10 +269,11 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> DISTRESS_BEACON = ITEMS.registerItem("distress_beacon", p -> new BlockItem(ModBlocks.DISTRESS_BEACON.get(), p.stacksTo(1)));
     /** Plan remis à qui reste en arrière : sans lui, la balise ne se fabrique pas. */
     public static final DeferredItem<Item> BEACON_PLAN = ITEMS.registerItem("beacon_plan", p -> new Item(p.stacksTo(1)));
+    public static final DeferredItem<BlockItem> ATLAS_CORE = ITEMS.registerItem("atlas_core", p -> new BlockItem(ModBlocks.ATLAS_CORE.get(), p.stacksTo(1)));
     public static final DeferredItem<BlockItem> MERIDIAN_LOCKER = ITEMS.registerItem("meridian_locker", p -> new BlockItem(ModBlocks.MERIDIAN_LOCKER.get(), p.stacksTo(1)));
     public static final DeferredItem<BlockItem> MERIDIAN_RELAY = ITEMS.registerItem("meridian_relay", p -> new BlockItem(ModBlocks.MERIDIAN_RELAY.get(), p.stacksTo(1)));
     public static final DeferredItem<BlockItem> GRAVITY_CORE = ITEMS.registerItem("gravity_core", p -> new BlockItem(ModBlocks.GRAVITY_CORE.get(), p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
-    public static java.util.List<DeferredItem<BlockItem>> giants() { return java.util.List.of(GRAVITY_CORE, FUSION_REACTOR, FUEL_CELL, BATTERY_BANK, INDUSTRIAL_ELECTROLYZER, ATMO_RECYCLER, HVAC, WATER_TANK, JUMP_DRIVE, ANTIMATTER_SYNTH, WASTE_COMPACTOR, BIOMASS_TANK, AMMONIA_CRACKER); }
+    public static java.util.List<DeferredItem<BlockItem>> giants() { return java.util.List.of(ATLAS_CORE, GRAVITY_CORE, FUSION_REACTOR, FUEL_CELL, BATTERY_BANK, INDUSTRIAL_ELECTROLYZER, ATMO_RECYCLER, HVAC, WATER_TANK, JUMP_DRIVE, ANTIMATTER_SYNTH, WASTE_COMPACTOR, BIOMASS_TANK, AMMONIA_CRACKER); }
     public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> BANDAGE = ITEMS.registerItem("bandage", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(16), fr.wecraft.rebirth.health.MedicalItem.Kind.BANDAGE));
     public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> SPLINT = ITEMS.registerItem("splint", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(8), fr.wecraft.rebirth.health.MedicalItem.Kind.SPLINT));
     public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> MEDKIT = ITEMS.registerItem("medkit", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(4), fr.wecraft.rebirth.health.MedicalItem.Kind.MEDKIT));

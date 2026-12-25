@@ -26,6 +26,8 @@ public final class UpdateClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             for (var t : fr.wecraft.rebirth.registry.ModBlockEntities.giants()) register(e, t.get());
         });
+        fr.wecraft.rebirth.client.atlas.ClientAtlas.init(modBus);
+        fr.wecraft.rebirth.client.atlas.ReactorHud.init(modBus);
         modBus.addListener((RegisterClientReloadListenersEvent e) ->
                 e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> { fr.wecraft.rebirth.client.giant.BoxModel.clear(); fr.wecraft.rebirth.client.giant.GiantMesh.clear(); }));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.PLAYER_HEALTH, RebirthMod.id("body"), new fr.wecraft.rebirth.client.health.BodyHud()));

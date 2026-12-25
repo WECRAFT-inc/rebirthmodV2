@@ -34,7 +34,7 @@ public final class GiantMesh {
     private static final int V = 9, Q = V * 4 + 3;
 
     private static final class Part {
-        float px, py, pz, speed, bob, pulse, dx, dy = 1, dz; char axis;
+        float px, py, pz, speed, bob, pulse, dx, dy = 1, dz; char axis; int parent;
         /** Opaque, lumineux, vitré, vitré lumineux ; puis les mêmes, teintés à la demande (métier, grade). */
         final float[][] quads = new float[KINDS][];
         final float[][] area = new float[KINDS][];
@@ -63,7 +63,7 @@ public final class GiantMesh {
         try (DataInputStream in = new DataInputStream(new GZIPInputStream(res.get().open()))) {
             ByteBuffer b = ByteBuffer.wrap(in.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
             int tete = b.getInt();
-            if (tete != 0x324D4252 && tete != 0x334D4252) throw new IOException("en-tête inconnu");
+            if (tete != 0x324D4252 && tete != 0x334D4252 && tete != 0x344D4252) throw new IOException("en-tête inconnu");
             int groups = b.getShort() & 0xFFFF, n = b.getInt();
             Part[] ps = new Part[groups];
             for (int g = 0; g < groups; g++) {
@@ -71,6 +71,7 @@ public final class GiantMesh {
                 p.px = b.getFloat(); p.py = b.getFloat(); p.pz = b.getFloat(); p.axis = "xyz".charAt(b.get());
                 p.speed = b.getFloat(); p.bob = b.getFloat(); p.pulse = b.getFloat();
                 if (tete == 0x334D4252) { p.dx = b.getFloat(); p.dy = b.getFloat(); p.dz = b.getFloat(); }
+                if (tete == 0x344D4252) p.parent = b.get() & 0xFF;
             }
             @SuppressWarnings("unchecked") java.util.List<float[]>[][] lists = new java.util.List[groups][KINDS];
             for (var l : lists) for (int k = 0; k < KINDS; k++) l[k] = new java.util.ArrayList<>();
@@ -139,6 +140,14 @@ public final class GiantMesh {
         }
     }
 
+    private float[] box;
+    /** Encombrement au repos : bas, haut, et plus grand rayon autour de l'axe vertical. */
+    public float[] extent() {
+        if (box != null) return box;
+        float lo = Float.MAX_VALUE, hi = -Float.MAX_VALUE, r = 0;
+        for (Part p : parts) for (float[] f : p.quads) if (f != null) for (int i = 0; i < f.length; i += Q) for (int v = 0; v < 4; v++) { int o = i + v * V; lo = Math.min(lo, f[o + 1]); hi = Math.max(hi, f[o + 1]); r = Math.max(r, (float) Math.hypot(f[o], f[o + 2])); }
+        return box = hi < lo ? new float[]{0, 1, 1} : new float[]{lo, hi, r};
+    }
     public int groups() { return parts.length; }
     /** Réglages d'un groupe tels qu'écrits par le kit : pivot, axe (x, y, z), rôle ou vitesse, amplitude, phase. */
     public float[] pivot(int g) { return new float[]{parts[g].px, parts[g].py, parts[g].pz}; }
@@ -146,6 +155,8 @@ public final class GiantMesh {
     public float role(int g) { return parts[g].speed; }
     public float amplitude(int g) { return parts[g].bob; }
     public float phase(int g) { return parts[g].pulse; }
+    /** Groupe dont celui-ci suit le mouvement (0 : le corps). */
+    public int parent(int g) { return parts[g].parent; }
 
     public ResourceLocation texture() { return texture; }
     /** Un groupe dans un tampon choisi par l'appelant (hologramme) ; lit : lumière de chaque face. */
@@ -154,12 +165,14 @@ public final class GiantMesh {
     }
 
     /** Un membre d'être vivant, déjà placé par l'appelant ; toute la pièce prend la teinte (rouge quand il est blessé). */
-    public void limb(PoseStack.Pose pose, MultiBufferSource buffers, int light, int group, int tint) {
+    public void limb(PoseStack.Pose pose, MultiBufferSource buffers, int light, int group, int tint) { limb(pose, buffers, light, group, tint, 0); }
+    /** min : aire en dessous de laquelle une face ne se voit plus à cette distance. */
+    public void limb(PoseStack.Pose pose, MultiBufferSource buffers, int light, int group, int tint, float min) {
         for (int k = 0; k < KINDS; k++) {
             float[] f = parts[group].quads[k];
             if (f == null) continue;
             boolean glow = (k & 1) != 0;
-            draw(buffers.getBuffer((k & 2) == 0 ? RenderType.entityCutout(texture) : RenderType.entityTranslucent(texture)), pose, f, parts[group].area[k].length, glow ? LightTexture.FULL_BRIGHT : light, 1f, tint);
+            draw(buffers.getBuffer((k & 2) == 0 ? RenderType.entityCutout(texture) : RenderType.entityTranslucent(texture)), pose, f, count(parts[group].area[k], min), glow ? LightTexture.FULL_BRIGHT : light, 1f, tint);
         }
     }
 

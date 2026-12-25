@@ -65,7 +65,7 @@ nav .navq{padding:0 14px 10px}
 .omd .om-check{list-style:none;padding-left:0}.omd .om-check .box{display:inline-block;width:14px;height:14px;border:1px solid var(--ln2);margin-right:8px;vertical-align:-2px;text-align:center;font-size:11px;line-height:14px}
 .omd .schema{margin:10px 0 16px;overflow-x:auto}.omd .schema svg{max-width:100%;height:auto}
 .simgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.simgal figure{margin:0;border:1px solid var(--ln);background:var(--bg2);cursor:pointer;text-align:center;padding:6px}
-.simgal figure:hover{border-color:var(--cy)}.simgal img{width:100%;height:auto;display:block}.simgal figcaption{font-size:12px;color:var(--mu);padding-top:4px}
+.simgal figure:hover{border-color:var(--cy)}.simwait{position:absolute;left:14px;bottom:10px;margin:0;font-size:12px;color:var(--mu)}.simgal img{width:100%;height:auto;display:block}.simgal figcaption{font-size:12px;color:var(--mu);padding-top:4px}
 .fl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu)}.fl select,.fl input[type=text]{width:100%}.fl input[type=color]{width:100%;height:30px;padding:0;border:1px solid var(--ln);background:none}
 nav .navq input{width:100%;font-size:13px;padding:8px 10px}
 nav .nsec{margin-top:4px}
@@ -88,6 +88,7 @@ footer .tk div{display:inline-block;padding:7px 0;animation:tick 70s linear infi
 footer .tk span{margin-right:42px}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .banner{padding:8px 18px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:12.5px}
+.atb{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.atb small{letter-spacing:.02em;text-transform:none;font-weight:500;font-size:12.5px;color:var(--tx);opacity:.85}.atb b{margin-left:auto;font-size:20px;letter-spacing:.04em}.atd{display:inline-flex;gap:4px}.atd i{width:14px;height:6px;border-radius:2px;background:var(--red)}.atd i.x{background:transparent;box-shadow:inset 0 0 0 1px var(--red)}
 .banner.red{background:rgba(255,82,102,.14);color:var(--red);border-bottom:1px solid var(--red)}
 .banner.amb{background:rgba(245,168,58,.12);color:var(--amb);border-bottom:1px solid rgba(245,168,58,.5)}
 
@@ -380,6 +381,13 @@ nav a.esp svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;str
 nav a.esp .et{display:flex;flex-direction:column;min-width:0}nav a.esp .et b{font-size:14.5px;font-weight:600;color:inherit}
 nav a.esp .et small{font-size:11px;color:var(--dim);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 nav a.esp .bad.amb{background:var(--amb)}
+.simgrid{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px}.mangrid{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:14px}
+@media (max-width:860px){nav{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 4px;padding:8px 4px 0;overflow:visible}
+  nav .navq{padding:0 8px;min-width:0}nav .navdo{padding:0 8px 0 0}nav .navdo .b{padding:8px 10px;font-size:12.5px;white-space:nowrap}
+  nav .esps{grid-column:1/-1;flex-direction:row;overflow-x:auto;scrollbar-width:none;margin-top:6px}nav .esps::-webkit-scrollbar{display:none}
+  nav a.esp{flex:none;padding:8px 12px;gap:8px;border-left:0}nav a.esp svg{width:18px;height:18px}nav a.esp .et small{display:none}nav a.esp .et b{font-size:13.5px}
+  nav .navres,nav .navnone{grid-column:1/-1}nav .navres{display:flex;flex-direction:column;max-height:46vh;overflow:auto}nav .navres a{white-space:normal}
+  .simgrid,.mangrid{grid-template-columns:minmax(0,1fr)}.simgrid>:nth-child(2){order:-1}#simv{height:52vh!important}}
 .subtabs{display:flex;flex-wrap:wrap;gap:4px;margin:-4px 0 14px;border-bottom:1px solid var(--ln)}
 .subtabs a{padding:9px 14px;color:var(--mu);text-decoration:none;cursor:pointer;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
 .subtabs a:hover{color:var(--tx)}.subtabs a[aria-selected=true]{color:var(--cy);border-bottom-color:var(--cy)}
@@ -709,7 +717,11 @@ function render() {
   const demoBar = DEMO ? `<div class="demo"><b>MODE DÉMO</b><label class="mu" for="demo-who">Puce</label><select id="demo-who" data-fn="demoWho">${Object.values(DEMO.S.people).map(p => `<option value="${esc(p.id)}"${p.id === DEMO.actor ? " selected" : ""}>${esc(p.name)} · niv. ${p.admin ? "admin" : p.level}</option>`).join("")}</select><label class="mu" for="demo-term">Terminal</label><select id="demo-term" data-fn="demoTerm"><option value="">Aucun (toutes pages)</option>${Object.values(DEMO.S.terminals).map(t => `<option value="${esc(t.id)}"${t.id === DEMO.term ? " selected" : ""}>${esc(t.name)}</option>`).join("")}</select><span class="mu">Changez de puce pour tester les niveaux d’accès et les doubles codes.</span><a class="cy" href="?mindows" style="margin-left:auto">Bureau Mindows →</a><a class="cy" href="?connexion">Connexion admin →</a></div>` : "";
   const soloBar = !DEMO && V.me.realAdmin ? `<div class="demo"><b>TEST SOLO</b><label class="mu" for="solo-as">Incarner</label><select id="solo-as" data-fn="soloAs"><option value="">Poste admin · toutes permissions</option>${(V.me.roster || []).map(([id, n, lv]) => `<option value="${esc(id)}"${V.me.as === id ? " selected" : ""}>${esc(n)} · niv. ${lv}</option>`).join("")}</select><span class="mu">${V.me.as ? "Vous voyez et agissez exactement comme cette personne." : "Choisissez une personne pour tester ses droits, ou saisir le second code d’une éjection."}</span></div>` : "";
   const navItems = navHtml(alerts);
-  const banners = (V.computer && V.computer.refuse ? `<div class="banner red">Ordinateur de bord · ${esc(V.computer.message || "les commandes de l’équipage sont refusées")}</div>` : "") +
+  const at = V.atlas, atDots = at ? `<span class="atd">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${i < at.modules ? "x" : ""}"></i>`).join("")}</span>` : "";
+  const atBan = !at ? "" : at.phase === "off" ? `<div class="banner red atb"><span>Ordinateur de bord éteint</span><small>Commandes manuelles jusqu’au redémarrage</small>${atDots}<b class="m" data-cdm="${at.until}"></b></div>`
+    : at.phase === "countdown" ? `<div class="banner red atb"><span>Extinction de l’ordinateur de bord</span><small>Remettre un module l’interrompt</small>${atDots}<b class="m" data-cdm="${at.until}"></b></div>`
+    : `<div class="banner red atb"><span>L’ordinateur de bord n’obéit plus</span><small>Noyau A.T.L.A.S. : ${at.modules} module${at.modules > 1 ? "s" : ""} retiré${at.modules > 1 ? "s" : ""} sur 6</small>${atDots}</div>`;
+  const banners = atBan + (V.computer && V.computer.refuse ? `<div class="banner red">Ordinateur de bord · ${esc(V.computer.message || "les commandes de l’équipage sont refusées")}</div>` : "") +
     (V.ship.demo && LINK !== "demo" ? `<div class="banner amb">Vaisseau de démonstration · en attente de la structure envoyée par le mod</div>` : "");
   const tick = V.log.slice(0, 14).map(l => `<span>${fmtT(l.t)} · ${esc(l.who)} : ${esc(l.text)}</span>`).join("");
   morph(app, `
@@ -1514,7 +1526,7 @@ PAGE.admin = () => {
   const fl = active.map(f => `<div class="vrow"><span><b style="font-weight:600">${esc(MC.FAULT_INDEX[f.key]?.name || f.key)}</b> ${f.silent ? `<span class="pill vio" style="color:var(--vio);border-color:var(--vio)">silencieuse</span>` : ""}<div class="mu m" style="font-size:11.5px">${fmtT(f.t)} · ${f.target.kind === "ship" ? "vaisseau" : esc(f.target.kind === "room" ? roomName(f.target.id) : f.target.kind === "door" ? "porte " + f.target.id : V.sections[f.target.id]?.name || f.target.id)}</div></span>${btn("Résoudre", { type: "admin.clearFault", id: f.id }, { cls: "sm ghost" })}</div>`).join("") || `<p class="empty">Aucune avarie active.</p>`;
   const stocks = [["fuel", "Carburant"], ["water", "Eau"], ["food", "Vivres"], ["o2", "Oxygène"], ["parts", "Pièces"]].map(([k, l]) => `<label class="f">${l} · <span class="m">${n0(V.stocks[k])} %</span><input type="range" id="stk-${k}" min="0" max="100" value="${n0(V.stocks[k])}" data-fn="stock" data-arg="${k}"></label>`).join("");
   return `<div class="grid g-2"><div class="stack">${panel("Avaries déclenchables", "FLT.CAT", cats + `<p class="note">Une avarie silencieuse n’apparaît pas aux joueurs : le mod reçoit l’ordre mais aucune alarme n’est levée.</p>`)}</div><div class="stack">
-${panel("Avaries actives", "FLT." + active.length, fl)}
+${panel("Avaries actives", "FLT." + active.length, fl + V.faults.filter(f => f.refused && now() - f.t < 600000).slice(0, 3).map(f => `<div class="vrow"><span><b style="font-weight:600">${esc(MC.FAULT_INDEX[f.key]?.name || f.key)}</b> <span class="amb">non déclenchée</span><div class="mu" style="font-size:12px">${esc(f.refused)}</div></span></div>`).join(""))}
 ${panel("Comportement d’A.T.L.A.S.", "AI.CORE", `<div class="vrow"><span>Refuser les commandes de l’équipage</span><button class="sw" role="switch" aria-checked="${V.computer.refuse}" data-fn="aiToggle" aria-label="Refuser les commandes"></button></div><label class="f" style="margin-top:10px">Message affiché aux joueurs<input type="text" id="ai-msg" maxlength="140" placeholder="ORDINATEUR : la survie de la mission prime."></label><p class="note">Toutes les actions non admin sont alors rejetées avec ce message.</p>`)}
 ${panel("Réserves", "STK.SET", stocks)}
 ${(() => { const sec = V.security || { firewall: "2", hackLevel: 4, intrusions: [] }; const st = { running: "en cours", done: "aboutie", aborted: "interrompue" };

@@ -112,7 +112,7 @@ public class ToolkitItem extends BlockItem {
             }
             if (!f.kind.machine()) {
                 msg(sp, f.label + " : " + f.kind.label.toLowerCase(java.util.Locale.ROOT) + " (" + f.cause + "). Accroupi + clic droit pour "
-                        + (f.kind == fr.wecraft.rebirth.damage.Damage.Kind.CRACK ? "colmater" : "réparer") + " (1 lot de pièces de rechange).", false);
+                        + (f.kind == fr.wecraft.rebirth.damage.Damage.Kind.CRACK ? "colmater" : "réparer") + (f.kind == fr.wecraft.rebirth.damage.Damage.Kind.HULL ? " (1 module de coque)." : " (1 lot de pièces de rechange)."), false);
                 return InteractionResult.CONSUME;
             }
             return null;
@@ -156,6 +156,14 @@ public class ToolkitItem extends BlockItem {
                 || st.getBlock() instanceof fr.wecraft.rebirth.block.GasPipeBlock
                 || st.getBlock() instanceof fr.wecraft.rebirth.chip.ShipLightBlock || st.getBlock() instanceof fr.wecraft.rebirth.local.ExteriorShutterBlock
                 || st.getBlock() instanceof fr.wecraft.rebirth.window.WindowBlock;
+        // Sas mal verrouillé : accroupi, trois passes, une pièce de rechange pour commencer
+        if (be instanceof fr.wecraft.rebirth.door.PressureDoorBlockEntity pd && pd.controller() != null && pd.controller().loose() && player != null && player.isShiftKeyDown()) {
+            if (level.isClientSide || !(player instanceof ServerPlayer sp0)) return InteractionResult.SUCCESS;
+            if (player.getCooldowns().isOnCooldown(this)) return InteractionResult.CONSUME;
+            player.getCooldowns().addCooldown(this, 30);
+            msg(sp0, pd.controller().tighten(sp0), true);
+            return InteractionResult.CONSUME;
+        }
         // Porte détruite à la thermite : accroupi, trois passes, deux pièces de rechange par passe
         if (be instanceof fr.wecraft.rebirth.door.PressureDoorBlockEntity pd && pd.controller() != null && pd.controller().breached()
                 && player != null && player.isShiftKeyDown()) {

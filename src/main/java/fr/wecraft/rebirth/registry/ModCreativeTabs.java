@@ -59,6 +59,7 @@ public final class ModCreativeTabs {
                 // Énergie et machines centrales
                 out.accept(ModItems.TOOLKIT.get());
                 out.accept(ModItems.REPAIR_PARTS.get());
+                out.accept(ModItems.HULL_MODULE.get());
                 out.accept(ModItems.HEATER.get());
                 out.accept(ModItems.COOLER.get());
                 out.accept(ModItems.BIOWASTE.get());

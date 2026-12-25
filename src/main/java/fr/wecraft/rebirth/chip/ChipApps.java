@@ -276,7 +276,22 @@ public final class ChipApps {
         JsonArray fl = new JsonArray();
         for (String k : follow.keySet()) { JsonObject x = new JsonObject(); x.addProperty("n", follow.get(k).getAsString()); fl.add(x); }
         o.add("follow", fl);
+        // abonnés de chaque auteur (et de soi-même), pour les profils
+        Map<String, Integer> fans = new java.util.HashMap<>();
+        for (var e : d.root.getAsJsonObject("follow").entrySet()) for (String who : e.getValue().getAsJsonObject().keySet()) fans.merge(who, 1, Integer::sum);
+        JsonObject fo = new JsonObject();
+        for (JsonElement e : f) { JsonObject x = e.getAsJsonObject(); Integer n = fans.get(str(x, "by")); if (n != null) fo.addProperty(str(x, "n"), n); }
+        for (Map.Entry<String, String> c : fr.wecraft.rebirth.identity.Identity.knownContacts(p).entrySet()) { Integer n = fans.get(c.getKey()); if (n != null) fo.addProperty(c.getValue(), n); if (d.faces().has(c.getKey())) fc.add(c.getValue(), d.faces().get(c.getKey())); }
+        o.add("fans", fo);
+        o.addProperty("mine", fans.getOrDefault(id, 0));
         return o;
+    }
+
+    /** Identité derrière un nom affiché : auteur du fil ou contact connu ; vide si personne. */
+    private static String named(ServerPlayer p, SocialData d, String n) {
+        for (int i = d.feed().size() - 1; i >= 0; i--) if (str(d.feed().get(i).getAsJsonObject(), "n").equals(n)) return str(d.feed().get(i).getAsJsonObject(), "by");
+        for (Map.Entry<String, String> c : fr.wecraft.rebirth.identity.Identity.knownContacts(p).entrySet()) if (c.getValue().equals(n)) return c.getKey();
+        return "";
     }
 
     private static int at(SocialData d, String post) {
@@ -367,6 +382,14 @@ public final class ChipApps {
                     case "feed.follow" -> { JsonObject v = d.follow(id); if (mine) break; if (v.has(str(x, "by"))) v.remove(str(x, "by")); else v.addProperty(str(x, "by"), str(x, "n")); }
                     default -> { JsonArray l = x.getAsJsonArray("likes"); if (l.contains(me)) l.remove(me); else l.add(me); }
                 }
+                d.setDirty();
+            }
+            case "feed.who" -> {   // suivre (ou ne plus suivre) depuis un profil ou la liste des personnes
+                SocialData d = SocialData.get(s);
+                String who = named(p, d, str(a, "n"));
+                if (who.isEmpty() || who.equals(id)) break;
+                JsonObject v = d.follow(id);
+                if (v.has(who)) { v.remove(who); done = "Vous ne suivez plus " + str(a, "n") + "."; } else { v.addProperty(who, str(a, "n")); done = "Vous suivez " + str(a, "n") + "."; }
                 d.setDirty();
             }
             case "feed.unfollow" -> {

@@ -30,26 +30,61 @@ public class PressureDoorItem extends Item {
         this.h = h;
     }
 
+    /** Emplacement qu'occuperait la porte : case de départ, repère, première case gênante (null : la place est libre). */
+    public record Plan(BlockPos origin, Direction right, Direction up, Direction normal, @javax.annotation.Nullable BlockPos blocked) {}
+
+    public static boolean flat(ItemStack s) { return Boolean.TRUE.equals(s.get(fr.wecraft.rebirth.registry.ModDataComponents.DOOR_FLAT.get())); }
+
+    /**
+     * Debout, la porte fait face au poseur. À plat (réglage de l'objet, ou regard à la verticale sur un sol ou un plafond),
+     * elle part de la case visée vers l'avant et la droite : posée sur le sol, dans un trou, ou sous un plafond.
+     */
+    public Plan plan(BlockPlaceContext place, Player player) {
+        Direction facing = player.getDirection(), face = place.getClickedFace();
+        boolean flat = flat(place.getItemInHand()) || Math.abs(player.getXRot()) > 60 && face.getAxis() == Direction.Axis.Y;
+        Direction normal = !flat ? facing.getOpposite() : face.getAxis() == Direction.Axis.Y ? face : player.getXRot() < 0 ? Direction.DOWN : Direction.UP;
+        Direction right = facing.getClockWise();
+        Direction up = flat ? (normal == Direction.UP ? facing : facing.getOpposite()) : Direction.UP; // repère direct (droite × haut = normale)
+        BlockPos origin = place.getClickedPos();
+        if (flat && normal == Direction.DOWN) origin = origin.relative(facing, h - 1);   // au plafond aussi, elle s'étend devant le poseur
+        Level level = place.getLevel();
+        for (int u = 0; u < w; u++) for (int v = 0; v < h; v++) {
+            BlockPos q = origin.relative(right, u).relative(up, v);
+            BlockState s = level.getBlockState(q);
+            if (!(s.canBeReplaced() || s.isAir()) || !level.isInWorldBounds(q)) return new Plan(origin, right, up, normal, q);
+        }
+        return new Plan(origin, right, up, normal, null);
+    }
+
+    /** Accroupi + clic droit : debout ou à plat. */
+    private static void turn(Level level, Player player, ItemStack st) {
+        boolean flat = !flat(st);
+        if (flat) st.set(fr.wecraft.rebirth.registry.ModDataComponents.DOOR_FLAT.get(), true); else st.remove(fr.wecraft.rebirth.registry.ModDataComponents.DOOR_FLAT.get());
+        if (level.isClientSide) return;
+        player.displayClientMessage(Component.literal(flat ? "Pose à plat : au sol, dans un trou ou au plafond." : "Pose debout.").withStyle(ChatFormatting.AQUA), true);
+        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.SPYGLASS_USE, net.minecraft.sounds.SoundSource.PLAYERS, 0.7f, flat ? 0.9f : 1.2f);
+    }
+
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, net.minecraft.world.InteractionHand hand) {
+        ItemStack st = player.getItemInHand(hand);
+        if (!player.isSecondaryUseActive()) return super.use(level, player, hand);
+        turn(level, player, st);
+        return net.minecraft.world.InteractionResultHolder.sidedSuccess(st, level.isClientSide);
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         Level level = ctx.getLevel();
         Player player = ctx.getPlayer();
         if (player == null) return InteractionResult.PASS;
-        BlockPlaceContext place = new BlockPlaceContext(ctx);
-        BlockPos origin = place.getClickedPos();
-        Direction facing = player.getDirection();
-        boolean flat = Math.abs(player.getXRot()) > 60 && ctx.getClickedFace().getAxis() == Direction.Axis.Y;
-        Direction normal = flat ? ctx.getClickedFace() : facing.getOpposite();
-        Direction right = facing.getClockWise();
-        Direction up = flat ? (normal == Direction.UP ? facing : facing.getOpposite()) : Direction.UP; // repère direct (droite × haut = normale)
-        // Toutes les cases doivent être libres.
-        for (int u = 0; u < w; u++) for (int v = 0; v < h; v++) {
-            BlockPos q = origin.relative(right, u).relative(up, v);
-            BlockState s = level.getBlockState(q);
-            if (!(s.canBeReplaced() || s.isAir()) || !level.isInWorldBounds(q)) {
-                if (!level.isClientSide) player.displayClientMessage(Component.translatable("door.rebirth.no_room", w, h, q.toShortString()).withStyle(ChatFormatting.RED), true);
-                return InteractionResult.FAIL;
-            }
+        if (player.isSecondaryUseActive()) { turn(level, player, ctx.getItemInHand()); return InteractionResult.sidedSuccess(level.isClientSide); }
+        Plan plan = plan(new BlockPlaceContext(ctx), player);
+        BlockPos origin = plan.origin;
+        Direction normal = plan.normal, right = plan.right, up = plan.up;
+        if (plan.blocked != null) {
+            if (!level.isClientSide) player.displayClientMessage(Component.translatable("door.rebirth.no_room", w, h, plan.blocked.toShortString()).withStyle(ChatFormatting.RED), true);
+            return InteractionResult.FAIL;
         }
         if (level.isClientSide) return InteractionResult.SUCCESS;
         BlockState part = ModBlocks.PRESSURE_DOOR.get().defaultBlockState().setValue(PressureDoorBlock.AXIS, normal.getAxis());
@@ -92,6 +127,7 @@ public class PressureDoorItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.literal(flat(stack) ? "Pose : à plat (sol, trou, plafond)" : "Pose : debout").withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("door.rebirth.tip").withStyle(ChatFormatting.GRAY));
     }
 }

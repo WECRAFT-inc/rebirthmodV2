@@ -31,7 +31,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_SLIDE_CLOSE = SOUNDS.register("door.slide_close", () -> SoundEvent.createVariableRangeEvent(RebirthMod.id("door.slide_close")));
     static {
         // Sons des portes reprises de NTM Doors (LGPL-3.0)
-        for (String n : new String[]{"door_garage_move", "door_garage_stop", "door_latch", "door_lever", "door_seal_open", "door_seal_stop", "door_sliding_opened", "door_sliding_opening", "door_sliding_shut", "door_vault_scrape", "door_vault_thud", "door_wgh_big_start", "door_wgh_big_stop", "door_wgh_start", "door_wgh_stop"})
+        for (String n : new String[]{"door_garage_move", "door_garage_stop", "door_latch", "door_lever", "door_seal_open", "door_seal_stop", "door_sliding_opened", "door_sliding_opening", "door_sliding_shut", "door_transition_seal", "door_transition_seal_339", "door_transition_seal_240", "door_transition_seal_210", "door_transition_seal_170", "door_transition_seal_163", "door_transition_seal_94", "door_vault_scrape", "door_vault_thud", "door_wgh_big_start", "door_wgh_big_stop", "door_wgh_start", "door_wgh_stop"})
             SOUNDS.register("ntm." + n, () -> SoundEvent.createVariableRangeEvent(RebirthMod.id("ntm." + n)));
     }
     /** Support des messages vocaux enregistrés (le flux réel est fourni par le client). */

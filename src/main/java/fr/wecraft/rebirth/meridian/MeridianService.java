@@ -244,6 +244,20 @@ public final class MeridianService {
             return "Seules les pièces et sections déclarées par /ejectable peuvent être éjectées";
         }
         @Override public String fault(String faultId, String key, JsonObject target, boolean on, boolean silent) {
+            var srv = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            String at = target != null && target.has("id") ? target.get("id").getAsString() : "", what = target != null && target.has("kind") ? target.get("kind").getAsString() : "";
+            switch (key) {
+                case "computer.reboot" -> { return fr.wecraft.rebirth.atlas.Atlas.fault(srv, on); }
+                case "reactor.heat" -> { return fr.wecraft.rebirth.giant.Machines.Fusion.overheat(srv, on); }
+                case "bio.pathogen" -> { return fr.wecraft.rebirth.health.Outbreaks.virus(srv, "room".equals(what) ? snapshot.room(at) : null, on); }
+                case "airlock.open" -> {
+                    var door = "door".equals(what) ? fr.wecraft.rebirth.door.Doors.find(srv, at) : null;
+                    if (door == null) return on ? "Porte introuvable dans le monde." : null;
+                    door.setLoose(on);
+                    return null;
+                }
+                default -> {}
+            }
             {
                 Compartment room = target != null && "room".equals(target.has("kind") ? target.get("kind").getAsString() : "") ? snapshot.room(target.get("id").getAsString()) : null;
                 String r = fr.wecraft.rebirth.damage.Damage.fault(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), key, target, on, room);

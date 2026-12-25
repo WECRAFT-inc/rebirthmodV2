@@ -62,9 +62,15 @@ public final class ChipGps {
         return search(p, p.serverLevel(), target, q -> q.distManhattan(target) <= 2, 0);
     }
 
-    static Result search(ServerPlayer who, ServerLevel level, BlockPos center, Predicate<BlockPos> goal, int unused) {
+    /** Trajet d'un drone de livraison : les mêmes couloirs, toutes les portes comprises (il ouvre les publiques, traverse les autres). */
+    public static List<BlockPos> fly(ServerLevel level, BlockPos from, BlockPos to) {
+        return search(null, from, level, to, q -> q.distManhattan(to) <= 1, 0).path();
+    }
+
+    static Result search(ServerPlayer who, ServerLevel level, BlockPos center, Predicate<BlockPos> goal, int unused) { return search(who, who.blockPosition(), level, center, goal, unused); }
+
+    private static Result search(@javax.annotation.Nullable ServerPlayer who, BlockPos start, ServerLevel level, BlockPos center, Predicate<BlockPos> goal, int unused) {
         Walk w = new Walk(level, who);
-        BlockPos start = who.blockPosition();
         if (!w.standable(start)) { if (w.standable(start.above())) start = start.above(); else if (w.standable(start.below())) start = start.below(); }
         if (goal.test(start)) return new Result(List.of(start), "Vous êtes arrivé.");
         Long2DoubleOpenHashMap g = new Long2DoubleOpenHashMap(); g.defaultReturnValue(Double.MAX_VALUE);
@@ -89,7 +95,7 @@ public final class ChipGps {
                 long nl = nb[0];
                 BlockPos np = BlockPos.of(nl);
                 if (np.getY() < minY || np.getY() > maxY || closed.contains(nl)) continue;
-                double ng = gc + nb[1] / 10.0;
+                double ng = gc + nb[1] / 10.0 + (who == null && w.shut.contains(nl) ? 6 : 0);   // drone : plutôt les portes qui s'ouvrent à lui
                 if (ng < g.get(nl)) { g.put(nl, ng); from.put(nl, cl); open.add(new double[]{ng + h(np, center), nl}); }
             }
         }
@@ -131,6 +137,8 @@ public final class ChipGps {
         final Map<Long, Byte> pass = new HashMap<>();
         final Map<String, Boolean> doors = new HashMap<>();
         boolean blockedDoor;
+        /** Drone : cases de portes qu'il devra traverser sans les ouvrir. */
+        final LongOpenHashSet shut = new LongOpenHashSet();
         Walk(ServerLevel l, ServerPlayer w) { level = l; who = w; }
 
         boolean loaded(BlockPos p) { return level.isLoaded(p); }
@@ -151,6 +159,7 @@ public final class ChipGps {
                 if (level.getBlockEntity(p) instanceof PressureDoorBlockEntity be) {
                     PressureDoorBlockEntity ctl = be.controller();
                     if (ctl == null) return false;
+                    if (who == null) { if (!ctl.isOpen() && !Doors.everyone(ctl)) shut.add(p.asLong()); return true; }
                     if (ctl.isOpen() && !ctl.isLockedDown()) return true;
                     String id = ctl.doorId();
                     boolean ok = doors.computeIfAbsent(id == null ? "" : id, k -> !k.isEmpty() && !ctl.isLockedDown() && Doors.canOpen(who, k));
@@ -159,6 +168,7 @@ public final class ChipGps {
                 }
                 return false;
             }
+            if (who == null && st.getBlock() instanceof DoorBlock) return true;
             if (st.getBlock() instanceof DoorBlock) return st.getValue(BlockStateProperties.OPEN) || st.is(BlockTags.WOODEN_DOORS);
             if (st.getBlock() instanceof TrapDoorBlock) return st.getValue(BlockStateProperties.OPEN) || st.getCollisionShape(level, p).isEmpty();
             if (st.getBlock() instanceof FenceGateBlock) return true;

@@ -102,6 +102,7 @@ public final class RebirthConfig {
     public static final ModConfigSpec.DoubleValue ERGOL_CH4_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue LIFEPACK_O2_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue EVA_MINUTES, ET_MINUTES, OUTBREAKS_PER_HOUR;
+    public static final ModConfigSpec.IntValue ATLAS_SHUTDOWN, ATLAS_REBOOT, REACTOR_MELTDOWN;
     public static final ModConfigSpec.IntValue OUTBREAK_MIN_PLAYERS, DISCOVERY_REWARD;
     public static final ModConfigSpec.DoubleValue LIFEPACK_VACUUM_DAMAGE;
     public static final ModConfigSpec.BooleanValue BULLETS_BREAK_GLASS;
@@ -250,6 +251,9 @@ public final class RebirthConfig {
         OUTBREAK_MIN_PLAYERS = B.comment("Joueurs à bord (hors créatif) en dessous desquels aucun foyer ne se déclare seul.").defineInRange("foyersJoueursMin", 3, 1, 200);
         DISCOVERY_REWARD = B.comment("Prime versée au premier qui photographie une espèce (le cinquième pour une plante ou une roche). 0 : aucune.").defineInRange("primeDecouverte", 250, 0, 1_000_000);
         ET_MINUTES = B.comment("Minutes d'air de la réserve d'une combinaison E.T (Exploration de Terrain).").defineInRange("etMinutes", 20.0, 0.5, 600.0);
+        ATLAS_SHUTDOWN = B.comment("Extinction de l'ordinateur de bord : secondes qui lui restent une fois ses six modules retirés.").defineInRange("atlasExtinctionSecondes", 180, 10, 3600);
+        ATLAS_REBOOT = B.comment("Extinction de l'ordinateur de bord : secondes hors tension avant son redémarrage.").defineInRange("atlasRedemarrageSecondes", 60, 5, 3600);
+        REACTOR_MELTDOWN = B.comment("Réacteur en surchauffe : secondes avant la rupture si personne n'ouvre les vannes de purge.").defineInRange("reacteurRuptureSecondes", 360, 30, 7200);
         LIFEPACK_VACUUM_DAMAGE = B.comment("Dégâts par seconde dans le vide avec un simple lifepack (sans combinaison) : le corps n'est pas protégé.")
                 .defineInRange("lifepackVacuumDamage", 1.5, 0.0, 100.0);
         BULLETS_BREAK_GLASS = B.comment("Les balles ordinaires et perforantes brisent les vitres (les frangibles jamais).")

@@ -584,5 +584,59 @@
         "name": "rebirth:ntm/door_transition_seal"
       }
     ]
+  },
+  "ntm.door_transition_seal_339": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_transition_seal_339"
+      }
+    ]
+  },
+  "ntm.door_transition_seal_240": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_transition_seal_240"
+      }
+    ]
+  },
+  "ntm.door_transition_seal_210": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_transition_seal_210"
+      }
+    ]
+  },
+  "ntm.door_transition_seal_170": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_transition_seal_170"
+      }
+    ]
+  },
+  "ntm.door_transition_seal_163": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_transition_seal_163"
+      }
+    ]
+  },
+  "ntm.door_transition_seal_94": {
+    "category": "block",
+    "subtitle": "subtitles.rebirth.ntm_door",
+    "sounds": [
+      {
+        "name": "rebirth:ntm/door_transition_seal_94"
+      }
+    ]
   }
 }
