@@ -13,7 +13,7 @@ HYPOTHESES = {
  "kepler_452": [("kepler_452_c", "Kepler-452 c", 0.38, 84.0, 4.1, True, None, 430, "hypothétique", "")],
 }
 SYSTEMES = [
- (("sol", "Système solaire", "G2V", 5772, 1.0, 1.0, 0, 0, 0.0, "Le berceau ; envahi par le Rethium depuis l'ordre R-1."), [
+ (("sol", "Système solaire", "G2V", 5772, 1.0, 1.0, 0, 0, 0.0, "Le berceau. Le Rethium y est partout depuis l'ordre R-1 ; reste un passage, droit vers Alpha du Centaure."), [
    ("mercure", "Mercure", 0.387, 88.0, 0.055, False, 0.383, 440, "confirmée", "Écarts de 430 °C le jour à −180 °C la nuit."),
    ("venus", "Vénus", 0.723, 224.7, 0.815, False, 0.949, 737, "confirmée", "Effet de serre extrême, 92 bar de CO₂."),
    ("terre", "Terre", 1.0, 365.25, 1.0, False, 1.0, 288, "confirmée", "Monde d'origine, perdu au Rethium."),

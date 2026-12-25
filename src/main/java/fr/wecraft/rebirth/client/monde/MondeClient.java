@@ -334,7 +334,9 @@ public final class MondeClient {
 
     /** Ce que l'œil subit : éclat, retour en arrière, bords rougis quand la loi s'abat. */
     private static void voile(GuiGraphics g) {
-        Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return; Mondes.Monde m = Mondes.de(mc.level); if (m == null) return; int W = g.guiWidth(), H = g.guiHeight(); long t = mc.level.getGameTime();
+        Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return; Mondes.Monde m = Mondes.de(mc.level); int W = g.guiWidth(), H = g.guiHeight(); long t = mc.level.getGameTime();
+        if (System.currentTimeMillis() - jaugeAt < 6000 && jauge.alerte() == 2 && jauge.couleur() == 0xFFFF5B5B) { float p = 0.55f + 0.45f * (float) Math.sin(System.currentTimeMillis() * 0.007); int n = H / 7; for (int i = 0; i < n; i += 2) { int c = (int) (70 * p * (1 - i / (float) n)) << 24 | 0xFF3A2A; g.fill(0, i, W, i + 2, c); g.fill(0, H - i - 2, W, H - i, c); } }
+        if (m == null) return;
         if (m.loi.equals("miroirs") && Mondes.cycle("miroirs").actif(t)) { float k = Mondes.cycle("miroirs").part(t), a = Math.min(1, Math.min(k * 9, (1 - k) * 5)) * (Mondes.couvert(mc.level, mc.player) ? 0.16f : 0.62f * Math.max(0.25f, 1 - Math.max(0, mc.player.getXRot()) / 70f)); g.fill(0, 0, W, H, (int) (a * 255) << 24 | 0xFFFBF0); }
         long f = System.currentTimeMillis() - flashAt; if (flashAt > 0 && f < 700) { float a = 1 - f / 700f; g.fill(0, 0, W, H, (int) (a * 150) << 24 | (flashK == 1 ? 0xFFB4DC : 0xD8C8FF)); for (int i = 0; i < 7; i++) { int y = (int) ((i * 97 + f * 0.9) % H); g.fill(0, y, W, y + 1, (int) (a * 200) << 24 | 0xFFFFFF); } }
         if (m.loi.equals("resine") && prise != null) g.fill(0, 0, W, H, 0x66D88A20);
@@ -343,7 +345,6 @@ public final class MondeClient {
             float k = (vue - 0.55f) / 0.45f, q = k * (0.55f + 0.45f * (float) Math.sin(System.currentTimeMillis() * 0.0013)); int h = (int) (H * 0.52f * Math.max(k > 0.98f ? 0.8f : 0, q));
             for (int i = 0; i < h; i += 2) { int c = (int) (235 * Math.min(1, (h - i) / (H * 0.16f))) << 24; g.fill(0, i, W, i + 2, c); g.fill(0, H - i - 2, W, H - i, c); }
         }
-        if (jauge.alerte() == 2 && jauge.couleur() == 0xFFFF5B5B) { float p = 0.55f + 0.45f * (float) Math.sin(System.currentTimeMillis() * 0.007); int n = H / 7; for (int i = 0; i < n; i += 2) { int c = (int) (70 * p * (1 - i / (float) n)) << 24 | 0xFF3A2A; g.fill(0, i, W, i + 2, c); g.fill(0, H - i - 2, W, H - i, c); } }
     }
 
     private static void hud(GuiGraphics g) {

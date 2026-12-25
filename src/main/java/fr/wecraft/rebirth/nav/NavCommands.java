@@ -163,6 +163,21 @@ public final class NavCommands {
                         }))
                         .then(Commands.literal("planet").then(Commands.argument("planet", StringArgumentType.word()).suggests(PLANETS)
                                 .executes(NavCommands::visit)))
+                        // Le départ manqué : la charge en Rethium monte, le saut vers Alpha est dévié
+                        .then(Commands.literal("depart")
+                                .executes(c -> ok(c, Component.literal(Navigation.currentSystem() == null || !Depart.origine(Navigation.currentSystem().id) ? "Le vaisseau a quitté le système de départ." : String.format(Locale.FRANCE, "Charge en Rethium : %.0f %%%s", Depart.charge() * 100, Depart.monte() ? ", départ forcé dans " + Depart.reste() + " s." : ", stable."))))
+                                .then(Commands.literal("monter").executes(c -> depart(c, Depart.monter(Depart.MINUTES, c.getSource().getTextName()), "La charge monte : départ forcé dans " + Depart.MINUTES + " minutes."))
+                                        .then(Commands.argument("minutes", DoubleArgumentType.doubleArg(0.2, 600)).executes(c -> depart(c, Depart.monter(DoubleArgumentType.getDouble(c, "minutes"), c.getSource().getTextName()), "La charge monte."))))
+                                .then(Commands.literal("calmer").executes(c -> depart(c, Depart.calmer(c.getSource().getTextName()), "La charge retombe.")))
+                                .then(Commands.literal("partir").executes(c -> depart(c, Depart.partir(c.getSource().getTextName()), "Départ précipité.")))
+                                .then(Commands.literal("arrivee")
+                                        .then(Commands.literal("hasard").executes(c -> depart(c, Depart.viser(""), "Le saut dévié ressortira au hasard.")))
+                                        .then(Commands.argument("system", StringArgumentType.word()).suggests(SYSTEMS).executes(c -> depart(c, Depart.viser(StringArgumentType.getString(c, "system")), "Point de sortie du saut dévié : " + StringArgumentType.getString(c, "system") + ".")))))
+                        // Analyses de terrain : en donner une, ou l'oublier
+                        .then(Commands.literal("analyse")
+                                .then(Commands.literal("donner").then(Commands.argument("planet", StringArgumentType.word()).suggests(PLANETS).executes(c -> { Navigation.analyser(StringArgumentType.getString(c, "planet"), "A.T.L.A.S."); return ok(c, Component.literal("Analyse de terrain enregistrée.")); })))
+                                .then(Commands.literal("oublier").executes(c -> { Navigation.oublier(""); return ok(c, Component.literal("Toutes les analyses de terrain sont oubliées.")); })
+                                        .then(Commands.argument("planet", StringArgumentType.word()).suggests(PLANETS).executes(c -> { Navigation.oublier(StringArgumentType.getString(c, "planet")); return ok(c, Component.literal("Analyse oubliée.")); }))))
                         // Essais : entrée / sortie de planète, assis dans une navette Create
                         .then(Commands.literal("simuler")
                                 .then(Commands.literal("entree")
@@ -231,6 +246,8 @@ public final class NavCommands {
                                     fmt(fr.wecraft.rebirth.RebirthConfig.ANTIMATTER_TANK_CAPACITY_G.get())));
                         })))));
     }
+
+    private static int depart(CommandContext<CommandSourceStack> c, String err, String fait) { return err != null ? fail(c, Component.literal(err)) : ok(c, Component.literal(fait)); }
 
     private static int status(CommandContext<CommandSourceStack> c) {
         NavCatalog.StarSystem s = Navigation.currentSystem();

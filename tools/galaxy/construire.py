@@ -64,7 +64,7 @@ def build():
             "echelle": {"ua_blocs": AU, "croisiere_blocs_s": CRUISE, "loi_distance": "a_jeu = a^0,6 UA", "periode_terre_h": 48},
             "systemes": []}
     lieux = route.places(); chemin = [q for l in route.ETAPES for q in l]
-    cat = {"version": 6, "jump": dict(route.SAUTS), "ship": {"x": ANCHOR[0], "y": ANCHOR[1], "z": ANCHOR[2], "cruise": CRUISE}, "start": "sol", "goal": route.ARRIVEE,
+    cat = {"version": 7, "jump": dict(route.SAUTS), "ship": {"x": ANCHOR[0], "y": ANCHOR[1], "z": ANCHOR[2], "cruise": CRUISE}, "start": route.DEPART, "goal": route.ARRIVEE, "prevu": list(route.PREVU), "egares": list(route.ETAPES[1]),
            "routes": [list(e) for e in route.couloirs()], "systems": [], "perdus": []}
     total = detailed = 0
     for (sid, sname, spec, teff, rs, ms, ra, dec, dist, snote), planets in SYSTEMES:
@@ -112,10 +112,13 @@ def build():
                 info = [{"k": d.get("monde", "Particularité"), "v": d["particularites"][0], "show": True},
                         {"k": "Gravité", "v": fmt(d["g"], 2) + " g", "show": True},
                         {"k": "Température", "v": "≈ " + fmt(d["t"], 0) + " °C", "show": True},
-                        {"k": "Atmosphère", "v": f"{fmt(atm_total, 1)} kPa · " + ", ".join(k3 for k3 in d["atm"]), "show": True},
-                        {"k": "Respirable", "v": d["respirable"], "show": True},
+                        {"k": "Atmosphère", "v": ("traces de " + ", ".join(k3 for k3 in d["atm"]) if atm_total < .5 else ", ".join(k3 for k3 in d["atm"])) if d["atm"] else "aucune", "show": True},
+                        {"k": "Pression", "v": f"{fmt(atm_total, 1)} kPa", "show": True, "sol": True},
+                        {"k": "Respirable", "v": d["respirable"], "show": True, "sol": True},
                         {"k": "Zone habitable", "v": d["zone_habitable"], "show": True},
-                        {"k": "Dangers", "v": " ; ".join(d["catastrophes"]), "show": True}, {"k": "Abonde", "v": d["fiche"]["abonde"], "show": True}, {"k": "Manque", "v": d["fiche"]["manque"], "show": True}, {"k": "S'y installer", "v": d["fiche"]["prix"], "show": True}] + ([{"k": "Conseil", "v": d["conseil"], "show": True}, {"k": "À rapporter", "v": ", ".join(d["ressources"]), "show": True}] if d.get("conseil") else []) + info
+                        # ce qui suit ne se sait qu'une fois posé : l'analyseur de terrain le révèle (« sol »)
+                        *({"k": k4, "v": v4, "show": True, "sol": True} for k4, v4 in [("Dangers", " ; ".join(d["catastrophes"])), ("Abonde", d["fiche"]["abonde"]), ("Manque", d["fiche"]["manque"]), ("S'y installer", d["fiche"]["prix"])]
+                          + ([("Conseil", d["conseil"]), ("À rapporter", ", ".join(d["ressources"]))] if d.get("conseil") else []))] + info
                 if d.get("lore"): info.insert(0, {"k": "Meridian", "v": d["lore"], "show": True})
             else:
                 p.update({"style": style, "atmosphere": atm_color(style), "dimension": "rebirth:rethium", "rethium": True})
