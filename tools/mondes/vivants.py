@@ -4,7 +4,7 @@ import numpy as np
 from buildkit.assets import famille, _dir, _racines, _ramifier, _ecorce, _feuillage, _chapeau, _fronde, _PROFILS, fils, TAU
 from buildkit.toile import Toile
 from formes import base_, gam, haut_
-from fin import brin, poser, ramille, filament_
+from fin import brin, poser, ramille, penne_, filament_
 Y = np.array([0, 1., 0])
 def tacher(c, e, s, gr=5): return c.bruit(e, gr) > s
 def mini(T, p, r, h, profil="plat", rng=None, incl=.12):
@@ -77,7 +77,7 @@ def jeune_arbre(b, H, th, rng, g):
             for k in range(6): c = d + _dir(TAU * k / 6 + a0) * h * rng.uniform(.20, .32) + Y * h * rng.uniform(.06, .16); br.append(([d - Y * h * .20, (d + c) / 2 - Y * h * .04, c], ra[0], 1)); tetes.append((c, h * .10 + .8, .38, 5))
             tetes.append((d + Y * h * .2, h * .13 + .8, .38, 6))
         elif f == 4:
-            for k in range(7): v = _dir(TAU * k / 7 + a0); l = h * rng.uniform(.26, .42); arete(b, [d, d + v * l * .5 + Y * h * .16, d + v * l - Y * h * .04], gam(th, "tiges", "ramille", "bois")[k % 2], max(1, int(h * .13)))
+            for k in range(7): v = _dir(TAU * k / 7 + a0); l = h * rng.uniform(.26, .42); arete(b, [d, d + v * l * .5 + Y * h * .16, d + v * l - Y * h * .04], penne_(th["feuille"][1 + k % 2]), h * .10)
         else:
             for k in range(3):
                 y = h * (.36 + .28 * k); r = h * (.26 - .05 * k)
@@ -149,12 +149,12 @@ def touffe(b, H, th, rng, g, n=None):
 @famille(.95, 3, 6, tenue="fin")
 def rosette(b, H, th, rng, g):
     """Rosette charnue : des feuilles épaisses en étages, et une fois sur deux une hampe couverte de corolles."""
-    F = Toile(b); m = int(rng.integers(2, 4)); a0 = rng.uniform(0, TAU); ouv = rng.uniform(.75, 1.15); hampe = g % 2 == 0; L_ = H * (.62 if hampe else .85); co = gam(th, "corolles", "petale"); ti = gam(th, "tiges", "ramille", "bois"); P_ = []
+    F = Toile(b); m = int(rng.integers(2, 4)); a0 = rng.uniform(0, TAU); ouv = rng.uniform(.75, 1.15); hampe = g % 2 == 0; L_ = H * (.80 if hampe else 1.); co = gam(th, "corolles", "petale"); ti = [penne_(q) for q in gam(th, "charnu", "feuille")[1:4]]; P_ = []
     for k in range(m):
-        n = int(rng.integers(6, 9)) - k
+        n = int(rng.integers(7, 10) + H * .45) - 2 * k
         for i in range(n):
             u = _dir(a0 + TAU * (i + .5 * k) / n + rng.uniform(-.1, .1)); l = L_ * (1 - .16 * k) * rng.uniform(.85, 1.08); e = (.30 + .42 * k) / ouv; s = np.linspace(0, 1, 6); pts = [u * l * (.12 + .86 * q * np.cos(e * q)) + Y * (l * (np.sin(e * (.5 + q)) * q * 1.05) + .2) for q in s]; P_.append(pts)
-            if H > 5: F.trait(pts[:-1], [H * .045 + .5, H * .06 + .5, H * .055 + .5, H * .04 + .5, .55], t=(0, 1), n=max(8, int(l * 1.4)))
+            if H > 7: F.trait(pts[:3], [H * .02 + .7, H * .02 + .62, .55], t=(0, .7), n=max(6, int(l)))
     F.D[:, :int(-b.o[1]) - 1] = 9; F.peindre(gam(th, "charnu", "feuille"), lambda c: .12 + .62 * c.t + .18 * c.ny, grain=.25, graine=g)
     for i, p in enumerate(P_): brin(b, p, ti[i % len(ti)], gros=.75)
     if hampe:
@@ -209,7 +209,7 @@ def panaches(b, H, th, rng, g):
         for j in range(m): v = _dir(TAU * j / m + i); k = rng.uniform(.8, 1.15) * l; A.append(([p + v * r * .7, p + v * k * .42 + Y * k * .75, p + v * k * .95 + Y * k * .70, p + v * k * 1.25 + Y * k * rng.uniform(.05, .35)], j))
         C.masses(p + Y * .8, max(r * .8, .8))
     T.peindre(gam(th, "pied"), lambda c: .35 + .30 * np.sin(c.y * 1.7) + .25 * c.t, grain=.2, graine=g); C.peindre([th["lueur"]], mode="vide", graine=g)
-    for P_, j in A: e = brin(b, P_, pl[j % len(pl)]); e is not None and j % 2 == 0 and poser(b, e - Y, fi[j % len(fi)])
+    for P_, j in A: e = brin(b, P_, pl[j % len(pl)].replace("ramille_", "penne_"), gros=.75); e is not None and j % 2 == 0 and poser(b, e - Y, fi[j % len(fi)])
 
 @famille(.70, 3, 7, tenue="fin")
 def cierges(b, H, th, rng, g):
@@ -256,14 +256,22 @@ def arete(b, pts, bloc, larg):
     """Fronde en trait : une nervure, et des folioles perpendiculaires, une case sur deux, qui raccourcissent vers les deux bouts."""
     from buildkit.toile import courbe
     p = np.asarray(pts, float); L = np.linalg.norm(np.diff(p, axis=0), axis=1).sum(); c = courbe(p, max(6, int(L))); brin(b, p, bloc); d = (p[-1] - p[0]) * (1, 0, 1); w = np.cross(d / (np.linalg.norm(d) + 1e-6), Y)
+    if "penne_" in bloc:   # vraie fronde : les folioles sont dans la matière ; les grandes portent des pennes qui retombent
+        brin(b, p, bloc, gros=.72, remplace=True)
+        for i in range(2, len(c) - 1, 2):
+            e = larg * np.sin(np.pi * min(1., .16 + .84 * i / len(c)))
+            if e < 1.8: continue
+            u = c[i + 1] - c[i - 1]; u /= np.linalg.norm(u) + 1e-6
+            for s in (-1, 1): v = w * s + u * .55; brin(b, [c[i], c[i] + v * e * .55 + Y * e * .06, c[i] + v * e - Y * e * .34], bloc, gros=.45)
+        return
     for i in range(1, len(c)):
         e = larg * np.sin(np.pi * min(1., .20 + .78 * i / len(c))); u = c[min(i + 1, len(c) - 1)] - c[i - 1]; u /= np.linalg.norm(u) + 1e-6; s = 1 if i % 2 else -1
         if e >= .8: brin(b, [c[i], c[i] + (w * s + u * .55) * e - Y * e * .15], bloc)
 @famille(1.45, 2, 6, tenue="fin")
 def nid_de_fougeres(b, H, th, rng, g):
     """Fougère au ras du sol : six à dix frondes de tailles mêlées, trois crosses encore fermées, des petites tout autour."""
-    n = int(rng.integers(6, 11)); a0 = rng.uniform(0, TAU); ti = gam(th, "tiges", "ramille", "bois"); he = gam(th, "herbes", "herbe")
-    for i in range(n): k = rng.uniform(.6, 1.05); u = _dir(a0 + TAU * i / n + rng.uniform(-.2, .2)); arete(b, [(0, -1, 0), u * H * .35 * k + Y * H * .72 * k, u * H * .85 * k + Y * H * .80 * k, u * H * 1.2 * k + Y * H * .42 * k], ti[i % len(ti)], max(1, int(H * .30)))
+    n = int(rng.integers(6, 11)); a0 = rng.uniform(0, TAU); ti = [penne_(q) for q in th["feuille"][1:4]]; he = gam(th, "herbes", "herbe")
+    for i in range(n): k = rng.uniform(.6, 1.05); u = _dir(a0 + TAU * i / n + rng.uniform(-.2, .2)); arete(b, [(0, -1, 0), u * H * .35 * k + Y * H * .72 * k, u * H * .85 * k + Y * H * .80 * k, u * H * 1.2 * k + Y * H * .42 * k], ti[i % len(ti)], H * .26)
     for i in range(3): u = _dir(a0 + 2.1 * i); h = H * rng.uniform(.6, 1.); c = u * h * .22 + Y * h * .82; brin(b, [u * .3 - Y, u * h * .10 + Y * h * .5] + [c + (u * -np.cos(q * 5.2) + Y * np.sin(q * 5.2)) * h * .20 * (1 - .75 * q) for q in np.linspace(0, 1, 7)], ti[-1])
     for i in range(int(6 + H * 2)): poser(b, np.round(_dir(rng.uniform(0, TAU)) * H * 1.1 * np.sqrt(rng.random())), he[i % len(he)])
 
@@ -308,7 +316,7 @@ def gorgone(b, H, th, rng, g):
             if k < 5 and l > 1.2:
                 for s in ((-.52, .46) if k < 4 else (-.3, .35)): t = np.arctan2(d[0], d[1]) + s * rng.uniform(.75, 1.3); P.append((e, np.array([np.sin(t), np.cos(t)]), l * rng.uniform(.70, .88), max(r * .72, .5), k + 1))
         T.peindre(th["corail"], lambda c: .10 + .85 * c.t + .1 * c.bruit(4), grain=.3, mode="vide", graine=g + i)
-        for p, k in L_: e = brin(b, p, pl[(k + i) % len(pl)]); k >= 5 and e is not None and poser(b, e + Y, gam(th, "filaments", "lueur")[i % len(gam(th, "filaments", "lueur"))])
+        for p, k in L_: e = brin(b, p, pl[(k + i) % len(pl)].replace("ramille_", "penne_" if k >= 3 else "ramille_"), gros=.4 if k >= 3 else .8); k >= 5 and e is not None and poser(b, e + Y, gam(th, "filaments", "lueur")[i % len(gam(th, "filaments", "lueur"))])
 
 @famille(1.5, 3, 5)
 def polypes(b, H, th, rng, g):
@@ -325,7 +333,7 @@ def villosites(b, H, th, rng, g):
     for i, o in enumerate(spirale(n, H * .95, rng, g)):
         h = H * rng.uniform(.4, .95) * (1.1 - .4 * i / n); p = [o - Y * 2, o + Y * h * .5 + v * .15, o + v + Y * h]
         if h > 5 and i % 3 == 0: r = H * .035 + .55; T.trait(p, [r * 1.2, r, r * 1.1], t=(0, 1), n=8)
-        else: e = brin(b, p, pl[i % len(pl)], gros=.7); i % 2 == 0 and poser(b, e + Y, fi[i % len(fi)])
+        else: e = brin(b, p, fi[i % len(fi)] if i % 3 == 1 else pl[i % len(pl)], gros=.7); i % 2 == 0 and poser(b, e + Y, fi[i % len(fi)])
     T.peindre(gam(th, "chair", "corail"), lambda c: .1 + .75 * c.t + .15 * c.ny, grain=.3, mode="vide", graine=g)
 @famille(1.4, 3, 6, tenue="sol")
 def os_epars(b, H, th, rng, g):

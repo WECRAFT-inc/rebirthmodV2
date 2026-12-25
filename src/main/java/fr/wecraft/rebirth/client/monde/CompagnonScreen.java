@@ -67,7 +67,8 @@ public final class CompagnonScreen extends Screen {
         Gfx.roundRect(g, x + 10, y + 25, 102, H - 35, 5, 0x3814323C, 0x40050A0E); Gfx.roundStroke(g, x + 10, y + 25, 102, H - 35, 5, px, 0x405FD6E6); Compagnie.maquette(g, p.espece(), x + 12, y + 27, 98, H - 39, lacet, false);
         // le nom, puis ce qu'on sait de lui
         nom.render(g, mx, my, pt); Gfx.line(g, x + 121, y + 39, x + W - 12, y + 39, px, nom.isFocused() ? Hud.CY : 0x605FD6E6, 0x105FD6E6);
-        int ty = y + 45; long j = Compagnie.jours(p); Gfx.text(g, font, e.nom + (m == null ? "" : " · " + m.planete), x + 121, ty, 0xFF9FE4EE, false); ty += 12;
+        int ty = y + 45; long j = Compagnie.jours(p); Gfx.text(g, font, e.nom, x + 121, ty, 0xFF9FE4EE, false); ty += 11;
+        if (m != null) { for (var l : font.split(Gfx.ui(m.planete), W - 133)) { g.drawString(font, l, x + 121, ty, 0xFF8AA0AB, false); ty += 10; } } ty += 2;
         for (var l : font.split(Gfx.ui(sens(e.id)), W - 133)) { g.drawString(font, l, x + 121, ty, 0xFFD6E4E9, false); ty += 10; }
         ty += 2; Gfx.text(g, font, j <= 0 ? "Avec vous depuis aujourd'hui" : "Avec vous depuis " + j + (j > 1 ? " jours" : " jour"), x + 121, ty, 0xFF8AA0AB, false);
         String[] b = boutons(p); int h = bouton(mx, my); for (int i = 0; i < 3; i++) if (!b[i].isEmpty()) { int[] z = zone(i); if (i == 2 && sur) { Gfx.roundRect(g, z[0], z[1], z[2], 15, 4, 0x90501A1A, 0x90301010); Gfx.roundStroke(g, z[0], z[1], z[2], 15, 4, px, 0xFFFF7A6B); float tw = Gfx.width(font, b[i], false); Gfx.text(g, font, b[i], z[0] + (z[2] - tw) / 2f, z[1] + 3.5f, 0xFFFFC9C0, false); } else Hud.button(g, font, z[0], z[1], z[2], 15, b[i], h == i, true, true); }

@@ -332,7 +332,7 @@ public final class MondeClient {
     }
 
     /* ==================================================== interface */
-    private static boolean cache() { Minecraft mc = Minecraft.getInstance(); return mc.options.hideGui || mc.player == null || mc.level == null || Mondes.de(mc.level) == null || fr.wecraft.rebirth.client.chip.ChipPhotos.shooting(); }
+    private static boolean cache() { Minecraft mc = Minecraft.getInstance(); return mc.options.hideGui || mc.player == null || mc.level == null || fr.wecraft.rebirth.client.chip.ChipPhotos.shooting(); }
 
     /** Ce que l'œil subit : éclat, retour en arrière, bords rougis quand la loi s'abat. */
     private static void voile(GuiGraphics g) {
@@ -351,7 +351,7 @@ public final class MondeClient {
 
     private static void hud(GuiGraphics g) {
         if (cache()) return; int W = g.guiWidth(), H = g.guiHeight();
-        carton(g, W, H); lieu(g, W, H);
+        if (Mondes.de(Minecraft.getInstance().level) != null) { carton(g, W, H); lieu(g, W, H); }   // à bord, seule la jauge peut servir (charge en Rethium)
         if (jauge.titre().isEmpty() || System.currentTimeMillis() - jaugeAt > 6000) return;
         vue += (jauge.v() - vue) * 0.18f;
         int w = 176, x = Math.max(6, Math.min((W - w) / 2, W - 176 - w)), y = 5, h = 27, c = jauge.couleur(); boolean vif = jauge.alerte() > 0; float p = vif ? 0.6f + 0.4f * (float) Math.sin(System.currentTimeMillis() * (jauge.alerte() == 2 ? 0.012 : 0.007)) : 1;

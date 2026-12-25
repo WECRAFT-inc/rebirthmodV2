@@ -52,6 +52,7 @@ public final class InventoryLayout {
 
     public static void onInitPost(ScreenEvent.Init.Post e) {
         if (!(e.getScreen() instanceof InventoryScreen s) || !on()) return;
+        setInt(s, "topPos", Math.max(5, Math.min((s.height - H) / 2, s.height - 46 - H)));   // petit écran : la fenêtre monte pour laisser voir les jauges du bas
         for (Slot sl : s.getMenu().slots) {
             int i = sl.index, gi = Gear.gearIndex(sl);
             if (gi == Gear.CHIP) move(sl, 99, 25);

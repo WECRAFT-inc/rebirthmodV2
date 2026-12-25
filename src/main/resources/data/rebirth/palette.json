@@ -1499,6 +1499,13 @@
 "l": 0
 },
 {
+"id": "penne_jais",
+"nom": "Fronde de jais",
+"g": "penne",
+"c": "#272b39",
+"l": 0
+},
+{
 "id": "fougerette_jais",
 "nom": "Fougerette de jais",
 "g": "fougerette",
@@ -1555,6 +1562,13 @@
 "l": 0
 },
 {
+"id": "penne_cendre",
+"nom": "Fronde cendrée",
+"g": "penne",
+"c": "#6e6863",
+"l": 0
+},
+{
 "id": "fougerette_cendre",
 "nom": "Fougerette cendrée",
 "g": "fougerette",
@@ -1608,6 +1622,13 @@
 "nom": "Ramille d'ivoire",
 "g": "ramille",
 "c": "#b8a27a",
+"l": 0
+},
+{
+"id": "penne_ivoire",
+"nom": "Fronde d'ivoire",
+"g": "penne",
+"c": "#cdb88f",
 "l": 0
 },
 {
@@ -1695,6 +1716,13 @@
 "l": 0
 },
 {
+"id": "penne_rouille",
+"nom": "Fronde rouille",
+"g": "penne",
+"c": "#803426",
+"l": 0
+},
+{
 "id": "fougerette_rouille",
 "nom": "Fougerette rouille",
 "g": "fougerette",
@@ -1748,6 +1776,13 @@
 "nom": "Ramille ocre",
 "g": "ramille",
 "c": "#93501c",
+"l": 0
+},
+{
+"id": "penne_ocre",
+"nom": "Fronde ocre",
+"g": "penne",
+"c": "#b36625",
 "l": 0
 },
 {
@@ -1863,6 +1898,13 @@
 "l": 0
 },
 {
+"id": "penne_soufre",
+"nom": "Fronde soufre",
+"g": "penne",
+"c": "#bd9d27",
+"l": 0
+},
+{
 "id": "fougerette_soufre",
 "nom": "Fougerette soufre",
 "g": "fougerette",
@@ -1975,6 +2017,13 @@
 "l": 0
 },
 {
+"id": "penne_olivine",
+"nom": "Fronde olivine",
+"g": "penne",
+"c": "#5f712c",
+"l": 0
+},
+{
 "id": "fougerette_olivine",
 "nom": "Fougerette olivine",
 "g": "fougerette",
@@ -2028,6 +2077,13 @@
 "nom": "Ramille malachite",
 "g": "ramille",
 "c": "#184d3f",
+"l": 0
+},
+{
+"id": "penne_malachite",
+"nom": "Fronde malachite",
+"g": "penne",
+"c": "#226a50",
 "l": 0
 },
 {
@@ -2143,6 +2199,13 @@
 "l": 0
 },
 {
+"id": "penne_turquoise",
+"nom": "Fronde turquoise",
+"g": "penne",
+"c": "#176b74",
+"l": 0
+},
+{
 "id": "fougerette_turquoise",
 "nom": "Fougerette turquoise",
 "g": "fougerette",
@@ -2252,6 +2315,13 @@
 "nom": "Ramille céleste",
 "g": "ramille",
 "c": "#2a5685",
+"l": 0
+},
+{
+"id": "penne_celeste",
+"nom": "Fronde céleste",
+"g": "penne",
+"c": "#3d76aa",
 "l": 0
 },
 {
@@ -2367,6 +2437,13 @@
 "l": 0
 },
 {
+"id": "penne_lapis",
+"nom": "Fronde lapis",
+"g": "penne",
+"c": "#26358c",
+"l": 0
+},
+{
 "id": "fougerette_lapis",
 "nom": "Fougerette lapis",
 "g": "fougerette",
@@ -2448,6 +2525,13 @@
 "nom": "Ramille améthyste",
 "g": "ramille",
 "c": "#372368",
+"l": 0
+},
+{
+"id": "penne_amethyste",
+"nom": "Fronde améthyste",
+"g": "penne",
+"c": "#50348c",
 "l": 0
 },
 {
@@ -2563,6 +2647,13 @@
 "l": 0
 },
 {
+"id": "penne_orchidee",
+"nom": "Fronde orchidée",
+"g": "penne",
+"c": "#862f82",
+"l": 0
+},
+{
 "id": "fougerette_orchidee",
 "nom": "Fougerette orchidée",
 "g": "fougerette",
@@ -2675,6 +2766,13 @@
 "l": 0
 },
 {
+"id": "penne_garance",
+"nom": "Fronde garance",
+"g": "penne",
+"c": "#8c2031",
+"l": 0
+},
+{
 "id": "fougerette_garance",
 "nom": "Fougerette garance",
 "g": "fougerette",
@@ -2784,6 +2882,13 @@
 "nom": "Ramille rosée",
 "g": "ramille",
 "c": "#925856",
+"l": 0
+},
+{
+"id": "penne_rose",
+"nom": "Fronde rosée",
+"g": "penne",
+"c": "#b27670",
 "l": 0
 },
 {

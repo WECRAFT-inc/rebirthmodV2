@@ -350,7 +350,7 @@ public final class Genese {
         for (int k = 0; k < 9; k++) { int d = k == 0 ? 0 : (k & 1) == 1 ? -(k + 1) / 2 : k / 2, j = i + (d << 8); if (j < 512 || j >= H << 8) continue; int v = o[j], b = o[j - 256]; if ((v == 0 || eau && v == fluide) && b != 0 && b != fluide && !auSol(b) && !frele(b)) return j; } return -1;
     }
     private final Map<Integer, Boolean> freles = new ConcurrentHashMap<>();
-    private boolean frele(int e) { return freles.computeIfAbsent(e, q -> { String s = etats.get(q); for (String k : new String[]{"ramille_", "filament_", "liane_", "lampion_", "corolle_", "chapeau_", "pane", "[facing"}) if (s.contains(k)) return true; return false; }); }
+    private boolean frele(int e) { return freles.computeIfAbsent(e, q -> { String s = etats.get(q); for (String k : new String[]{"ramille_", "penne_", "filament_", "liane_", "lampion_", "corolle_", "chapeau_", "pane", "[facing"}) if (s.contains(k)) return true; return false; }); }
 
     /** La plus forte de plusieurs nappes de bruit : de grandes taches franches, jamais un mélange bloc par bloc. */
     private int tache(int[] b, double x, double y, double z, double ech, int G) {

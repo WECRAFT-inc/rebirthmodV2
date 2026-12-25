@@ -51,12 +51,16 @@ public class AnalyseurRenderer extends GiantRenderer<Analyseur> {
     private static void verdict(Analyseur be, Mondes.Monde m, PoseStack ps, MultiBufferSource buf, Font f, float t) {
         for (int i = 0; i < 5; i++) rect(ps, buf, 6 + i * 13, 18, 11, 4, i < m.note ? m.note >= 3 ? VE : AMB : 0xFF1B3340, 1); mot(ps, buf, f, "habitabilité " + m.note + " sur 5", 74, 16, MU, false);
         int p = (int) (t / 130) % 3, y = 29;
-        if (p == 0) { mot(ps, buf, f, "S'y installer", 6, y, CY, true); para(ps, buf, f, m.habitable, y + 11, 5, TX); }
-        else if (p == 1) { mot(ps, buf, f, "Abonde", 6, y, VE, true); y = para(ps, buf, f, m.abonde, y + 10, 2, TX) + 2; mot(ps, buf, f, "Manque", 6, y, AMB, true); para(ps, buf, f, m.manque, y + 10, 2, TX); }
-        else { mot(ps, buf, f, "Air", 6, y, CY, true); y = para(ps, buf, f, be.air(), y + 11, 2, TX) + 2; mot(ps, buf, f, "Ce qui tue", 6, y, 0xFFFF7A6B, true); para(ps, buf, f, m.danger, y + 10, 3, TX); }
+        if (p == 0) { mot(ps, buf, f, "S'y installer", 6, y, CY, true); para(ps, buf, f, m.habitable, y + 12, LH - 10, TX); }
+        else if (p == 1) { mot(ps, buf, f, "Abonde", 6, y, VE, true); y = para(ps, buf, f, m.abonde, y + 10, y + 32, TX) + 2; mot(ps, buf, f, "Manque", 6, y, AMB, true); para(ps, buf, f, m.manque, y + 10, LH - 7, TX); }
+        else { mot(ps, buf, f, "Air", 6, y, CY, true); y = para(ps, buf, f, be.air(), y + 10, y + 32, TX) + 2; mot(ps, buf, f, "Ce qui tue", 6, y, 0xFFFF7A6B, true); para(ps, buf, f, m.danger, y + 10, LH - 7, TX); }
         for (int i = 0; i < 3; i++) rect(ps, buf, LW / 2f - 12 + i * 9, LH - 5, 6, 1.6f, i == p ? CY : 0xFF1B3340, 1);
     }
-    private static int para(PoseStack ps, MultiBufferSource buf, Font f, String s, int y, int max, int c) { List<net.minecraft.util.FormattedCharSequence> l = f.split(Gfx.ui(s), LW - 12); for (int i = 0; i < Math.min(max, l.size()) && y < LH - 11; i++) { ligne(ps, buf, f, l.get(i), 6, y, c); y += 10; } return y; }
+/** Écrit aussi grand que la place le permet, entre deux hauteurs. */
+    private static int para(PoseStack ps, MultiBufferSource buf, Font f, String s, int y, int bas, int c) {
+        float k = 1.5f; var l = f.split(Gfx.ui(s), (int) ((LW - 12) / k)); while (k > 0.7f && l.size() * 10 * k > bas - y) { k -= 0.08f; l = f.split(Gfx.ui(s), (int) ((LW - 12) / k)); }
+        ps.pushPose(); ps.translate(6, y, 0); ps.scale(k, k, 1); for (int i = 0; i < l.size(); i++) ligne(ps, buf, f, l.get(i), 0, i * 10, c); ps.popPose(); return y + Math.round(l.size() * 10 * k);
+    }
     private static void mot(PoseStack ps, MultiBufferSource buf, Font f, String s, float x, float y, int c, boolean gras) { Component q = gras ? Gfx.bold(s) : Gfx.ui(s); ligne(ps, buf, f, q.getVisualOrderText(), x, y, c); }
     private static void gros(PoseStack ps, MultiBufferSource buf, Font f, String s, float x, float y, float k, int c) { ps.pushPose(); ps.translate(x, y, 0); ps.scale(k, k, 1); mot(ps, buf, f, s, 0, 0, c, true); ps.popPose(); }
     private static void ligne(PoseStack ps, MultiBufferSource buf, Font f, net.minecraft.util.FormattedCharSequence s, float x, float y, int c) { ps.pushPose(); ps.translate(0, 0, 0.7f); f.drawInBatch(s, x, y, c, false, ps.last().pose(), buf, Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT); ps.popPose(); }

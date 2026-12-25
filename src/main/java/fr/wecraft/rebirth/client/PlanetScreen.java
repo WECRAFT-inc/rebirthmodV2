@@ -100,7 +100,8 @@ public class PlanetScreen extends GlassScreen {
         // sous le globe : description du système
         int dy = gy + r + 10;
         if (p.has("orbit")) { small(g, "Orbite : " + fr(p.get("orbit").getAsDouble(), 1) + " h de vol", gx, dy, MU_); dy += 12; }
-        for (var q : wrap(s(sys, "desc"), r + 6)) { if (dy > py + ph - 16) break; g.drawString(font, q, gx, dy, MU_, false); dy += 10; }
+        float kd = 1; var ld = wrap(s(sys, "desc"), r + 6); while (kd > 0.62f && ld.size() * 10 * kd > py + ph - 8 - dy) { kd -= 0.06f; ld = wrap(s(sys, "desc"), (int) ((r + 6) / kd)); }   // tout le texte tient, quitte à être plus petit
+        g.pose().pushPose(); g.pose().translate(gx, dy, 0); g.pose().scale(kd, kd, 1); for (int i = 0; i < ld.size(); i++) g.drawString(font, ld.get(i), 0, i * 10, MU_, false); g.pose().popPose();
         endFrame(g, mouseX, mouseY, pt);
     }
 

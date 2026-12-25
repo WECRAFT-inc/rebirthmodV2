@@ -129,8 +129,8 @@ public final class Mondes {
             for (var e : JsonParser.parseReader(in).getAsJsonObject().getAsJsonArray("blocs")) {
                 JsonObject o = e.getAsJsonObject(); String g = o.get("g").getAsString(); Bloc b = new Bloc();
                 b.id = o.get("id").getAsString(); b.nom = o.get("nom").getAsString(); b.c1 = b.c2 = o.get("c").getAsString(); b.l = o.get("l").getAsInt(); b.x = "";
-                b.k = switch (g) { case "roche", "velours", "lueur" -> "plein"; case "herbe", "fougerette", "haute", "fleurettes", "bolets", "etoiles", "corolle", "chapeau" -> "plante"; case "galets", "litiere" -> "ras"; case "filament" -> "ramille"; case "liane_vive" -> "liane"; case "feuillage_vif" -> "feuillage"; case "cristal" -> "grappe"; default -> g; };
-                b.s = switch (g) { case "roche" -> "pierre"; case "velours" -> "mousse"; case "herbe", "liane", "liane_vive", "lampion", "fougerette", "haute", "fleurettes", "etoiles", "corolle", "litiere", "feuillage", "feuillage_vif" -> "herbe"; case "ramille" -> "bois"; case "bolets", "chapeau" -> "laine"; case "galets" -> "pierre"; default -> "verre"; };
+                b.k = switch (g) { case "roche", "velours", "lueur" -> "plein"; case "herbe", "fougerette", "haute", "fleurettes", "bolets", "etoiles", "corolle", "chapeau" -> "plante"; case "galets", "litiere" -> "ras"; case "filament", "penne" -> "ramille"; case "liane_vive" -> "liane"; case "feuillage_vif" -> "feuillage"; case "cristal" -> "grappe"; default -> g; };
+                b.s = switch (g) { case "roche" -> "pierre"; case "velours" -> "mousse"; case "herbe", "liane", "liane_vive", "lampion", "fougerette", "penne", "haute", "fleurettes", "etoiles", "corolle", "litiere", "feuillage", "feuillage_vif" -> "herbe"; case "ramille" -> "bois"; case "bolets", "chapeau" -> "laine"; case "galets" -> "pierre"; default -> "verre"; };
                 b.h = switch (g) { case "roche" -> 1.4f; case "velours" -> 0.5f; default -> 0.4f; }; r.add(b);
             }
         } catch (Exception ex) { throw new IllegalStateException("palette.json illisible", ex); }

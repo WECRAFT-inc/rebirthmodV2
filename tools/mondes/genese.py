@@ -177,7 +177,7 @@ def teintes(flore):
     for t in FI.TE:
         for g, n in (("feuillage", 3), ("velours", 3)):
             for i in range(1, n + 1): clair.append(f"rebirth:{g}_{t}_{i}>rebirth:{g}_{t}_{min(n, i + 1)}"); sombre.append(f"rebirth:{g}_{t}_{i}>rebirth:{g}_{t}_{max(1, i - 1)}"); voisin.append(f"rebirth:{g}_{t}_{i}>rebirth:{g}_{VOISINE[t]}_{i}")
-        for g in ("herbe", "fougerette", "haute", "ramille"): voisin.append(f"rebirth:{g}_{t}>rebirth:{g}_{VOISINE[t]}")
+        for g in ("herbe", "fougerette", "haute", "ramille", "penne"): voisin.append(f"rebirth:{g}_{t}>rebirth:{g}_{VOISINE[t]}")
         if t in FI.FLEURS and VOISINE[t] in FI.FLEURS:
             for g in ("corolle", "fleurettes", "chapeau", "bolets"): voisin.append(f"rebirth:{g}_{t}>rebirth:{g}_{VOISINE[t]}"); sombre.append(f"rebirth:{g}_{t}>rebirth:{g}_{VOISINE[t]}")
     return [clair, sombre, voisin] if flore else [clair, sombre]

@@ -11,11 +11,11 @@ def blocs():
     for t, c in TE.items():
         m = P.MASC.get(NOM[t], NOM[t])
         for i, q in enumerate(("sombre", "", "clair")): r.append((f"feuillage_{t}_{i + 1}", f"Feuillage {m} {q}".strip(), "feuillage", h(c[i + 1], .92), 0))
-        r += [(f"ramille_{t}", f"Ramille {NOM[t]}", "ramille", h(c[1], 1.1), 0), (f"fougerette_{t}", f"Fougerette {NOM[t]}", "fougerette", h(c[2]), 0), (f"haute_{t}", f"Haute herbe {NOM[t]}", "haute", h(c[2]), 0), (f"galets_{t}", f"Galets {NOM[t].replace('cendrée', 'cendrés').replace('rosée', 'rosés')}", "galets", h(c[2]), 0), (f"litiere_{t}", f"Litière {NOM[t]}", "litiere", h(c[2]), 0)]
+        r += [(f"ramille_{t}", f"Ramille {NOM[t]}", "ramille", h(c[1], 1.1), 0), (f"penne_{t}", f"Fronde {NOM[t]}", "penne", h(c[2]), 0), (f"fougerette_{t}", f"Fougerette {NOM[t]}", "fougerette", h(c[2]), 0), (f"haute_{t}", f"Haute herbe {NOM[t]}", "haute", h(c[2]), 0), (f"galets_{t}", f"Galets {NOM[t].replace('cendrée', 'cendrés').replace('rosée', 'rosés')}", "galets", h(c[2]), 0), (f"litiere_{t}", f"Litière {NOM[t]}", "litiere", h(c[2]), 0)]
         if t in FLEURS: r += [(f"fleurettes_{t}", f"Fleurettes {NOM[t].replace('rosée', 'rosées')}", "fleurettes", h(c[3]), 0), (f"bolets_{t}", f"Bolets {NOM[t].replace('rosée', 'rosés')}", "bolets", h(c[3]), 0), (f"corolle_{t}", f"Corolle {NOM[t]}", "corolle", h(c[3]), 5), (f"chapeau_{t}", f"Chapeau {P.MASC.get(NOM[t], NOM[t])}", "chapeau", h(c[3]), 4)]
         if t in VIFS: r += [(f"feuillage_vif_{t}", f"Feuillage lumineux {NOM[t]}", "feuillage_vif", h(c[3]), 6), (f"filament_{t}", f"Filament {NOM[t]}", "filament", h(c[4]), 7), (f"etoiles_{t}", f"Étoiles de terre {NOM[t]}", "etoiles", h(c[4]), 8), (f"liane_vive_{t}", f"Liane lumineuse {NOM[t]}", "liane_vive", h(c[3]), 9)]
     return r
-GENRES = {"feuillage", "ramille", "fougerette", "haute", "galets", "litiere", "fleurettes", "bolets", "feuillage_vif", "filament", "etoiles", "corolle", "chapeau", "liane_vive"}
+GENRES = {"feuillage", "ramille", "penne", "fougerette", "haute", "galets", "litiere", "fleurettes", "bolets", "feuillage_vif", "filament", "etoiles", "corolle", "chapeau", "liane_vive"}
 
 # ---------------------------------------------------------------- textures
 G = P.G; ton = P.ton
@@ -66,6 +66,18 @@ def fronde(c, s):
                 x, yy = X + s_ * j, y - j // 2
                 if 0 <= x < N and 0 <= yy < N: v[yy, x] = 2.2 + 3.4 * j / max(L, 1) + (s_ > 0) * .6; A[yy, x] = 255
     return _peint(v, [ton(c, k) for k in (.45, .62, .78, .94, 1.08, 1.24, 1.4)], A)
+def penne(c, s, L0):
+    """Un tronçon de fronde, qui se répète le long de la nervure : folioles couchées vers la pointe, serrées, la supérieure posée sur la suivante."""
+    r = G(s); v = np.zeros((N, N)); A = np.zeros((N, N))
+    for k in range(3, -1, -1):
+        for s_ in (-1, 1):
+            y0 = 4 * k + (2 if s_ > 0 else 0) + 1; L = L0 - (r.rand() < .35)
+            for j in range(1, L + 1):
+                x = (7 - j) if s_ < 0 else (8 + j); y = y0 - j // 2 + (j > L - 2)
+                if not 0 <= x < N: continue
+                for e in range(3 if 1 < j < L - 1 else 2 if j < L else 1): v[(y + e) % N, x] = (4.6, 3.2, 1.9)[e] + 1.5 * j / L; A[(y + e) % N, x] = 255
+    v[:, 7] = 1.2 + (np.arange(N) % 4 == 0); v[:, 8] = 2.2; A[:, 7:9] = 255
+    return _peint(v, [ton(c, k) for k in (.46, .62, .78, .92, 1.06, 1.22, 1.38)], A)
 def haute(c, s, haut):
     """Hautes tiges sur deux cases ; haut : la moitié du dessus, avec les épis."""
     r = G(s); v = np.zeros((32, N)); A = np.zeros((32, N))
@@ -127,6 +139,16 @@ def m_ramille(t, sorte, ep=1.6, luit=False):
     if sorte == "arete": e = B_((a, 8 - 22.63, a), (b, 8 + ep * .7, b), f(16), **k); e["rotation"] = M.rot("x", 45); return M.base({"t": t}, [e])
     if sorte == "plat": e = B_((a, a, 8 - 22.63), (b, b, 8 + ep * .7), {c: {"uv": [0, 0, 2 * ep, 16], "texture": "#t"} for c in ("up", "down")} | {c: {"uv": [0, 0, 16, 2 * ep], "texture": "#t"} for c in ("west", "east")} | {c: {"uv": [0, 0, 2 * ep, 2 * ep], "texture": "#t"} for c in ("north", "south")}, **k); e["rotation"] = M.rot("y", 45); return M.base({"t": t}, [e])
     return M.base({"t": t}, [B_(tuple(8 - q - ep * .92 for _ in range(3)), tuple(8 - q + ep * .92 for _ in range(3)), f(2 * ep), **k) for q in np.linspace(0, 16, 10)])
+def m_penne(t, sorte, w):
+    """La même géométrie que la ramille, plus deux nappes de folioles en croix le long du segment. w : demi-largeur."""
+    m = m_ramille(t, sorte, .6); a, b = 8 - w, 8 + w; u = [a, 0, b, 16]; F = lambda *f, r=0: {q: dict({"uv": u, "texture": "#t"}, **({"rotation": k} if k else {})) for q, k in (f if isinstance(f[0], tuple) else [(q, r) for q in f])}
+    if sorte in ("axe", "arete"):
+        y0 = -8 if sorte == "axe" else 8 - 22.63; e = [B_((a, y0, 8), (b, 8, 8), F("north", "south"), shade=False), B_((8, y0, a), (8, 8, b), F("west", "east"), shade=False)]
+        if sorte == "arete": e = [dict(q, rotation=M.rot("x", 45)) for q in e]
+    elif sorte == "plat": z0 = 8 - 22.63; e = [dict(q, rotation=M.rot("y", 45)) for q in (B_((a, 8, z0), (b, 8, 8), F(("up", 180), ("down", 0)), shade=False), B_((8, a, z0), (8, b, 8), F(("west", 90), ("east", 270)), shade=False))]
+    elif sorte == "coin": e = [dict(q, rotation=M.rot("y", g, (8 - d, 8 - d, 8 - d))) for d in (1, 7, 13) for g, q in ((45, B_((a - d, -d, 8 - d), (b - d, 15 - d, 8 - d), F("north", "south"), shade=False)), (45, B_((8 - d, -d, a - d), (8 - d, 15 - d, b - d), F("west", "east"), shade=False)))]
+    else: e = [M.plan(a, b, 2, 15, 45, (a, 0, b, 13)), M.plan(a, b, 2, 15, 45, (a, 0, b, 13), axe="z")]
+    m["elements"] += e; m["ambientocclusion"] = False; return m
 VERS = [(x, y, z) for y in (-1, 0, 1) for z in (-1, 0, 1) for x in (-1, 0, 1) if (x, y, z) != (0, 0, 0)]
 def nom_vers(d): return "rien" if tuple(d) == (0, 0, 0) else {-1: "b", 0: "", 1: "h"}[int(d[1])] + {-1: "n", 0: "", 1: "s"}[int(d[2])] + {-1: "o", 0: "", 1: "e"}[int(d[0])]
 def _tours():
@@ -227,6 +249,12 @@ def ecrire(d, id, nom, g, c, dump):
             ep = (.8 if f else 1.) if not gros else (1.5 if f else 2.1); m = {q: d.modele(f"{id}_{q}" + ("_gros" if gros else ""), m_ramille(t, q, ep, f)) for q in ("noeud", "axe", "arete", "coin", "plat")}
             for k in [(0, 0, 0)] + VERS: q, x, y = TOURS.get(k, ("noeud", 0, 0)); v[f"gros={str(gros).lower()},vers={nom_vers(k)}"] = dict({"model": m[q]}, **({"x": x} if x else {}), **({"y": y} if y else {}))
         d.etats(id, {"variants": v}); d.objet(id, m["axe"]); d.fini(id, nom, None if f else "axe")
+    elif g == "penne":
+        T = [d.png(id, penne(C, id, 7)), d.png(id + "_b", penne(C, id + "b", 4))]; v = {}
+        for n, (t, w) in enumerate(((T[1], 5.5), (T[0], 8.))):
+            m = {q: d.modele(f"{id}_{q}" + ("_gros" if n else ""), m_penne(t, q, w)) for q in ("noeud", "axe", "arete", "coin", "plat")}
+            for k in [(0, 0, 0)] + VERS: q, x, y = TOURS.get(k, ("noeud", 0, 0)); v[f"gros={'true' if n else 'false'},vers={nom_vers(k)}"] = dict({"model": m[q]}, **({"x": x} if x else {}), **({"y": y} if y else {}))
+        d.etats(id, {"variants": v}); d.objet(id, plat=T[0]); d.fini(id, nom, None)
     elif g == "liane_vive": t = d.png(id, liane_vive(TE[t_[-1]][3], id)); a, b = d.modele(id, M.liane(t, True)), d.modele(id + "_bout", M.liane(t, True, bout=True)); d.etats(id, {"variants": {"bout=false": {"model": a}, "bout=true": {"model": b}}}); d.objet(id, plat=t); d.fini(id, nom, None)
     elif g == "fougerette": t = d.png(id, fronde(C, id)); tous([d.modele(id, m_fougerette(t))]); d.objet(id, plat=t); d.fini(id, nom, None)
     elif g == "haute": a, b = d.png(id, haute(C, id, False)), d.png(id + "_haut", haute(C, id, True)); tous([d.modele(id, m_haute(a, b))]); d.objet(id, plat=b); d.fini(id, nom, None)
@@ -254,12 +282,13 @@ def teinte(bloc, parmi=None):
         a = oklab([[float(v) for v in c]])[0]; lab = {t: oklab([TE[t][2], TE[t][3]]) for t in q}; _proche[k] = min(q, key=lambda t: min(np.linalg.norm((v - a) * (.5, 1.6, 1.6)) for v in lab[t]))
     return _proche[k]
 def ramille(bloc): return "rebirth:ramille_" + teinte(bloc)
+def penne_(bloc): return "rebirth:penne_" + teinte(bloc)
 def filament_(bloc): return "rebirth:filament_" + teinte(bloc, VIFS)
 def brin(b, pts, bloc, n=None, remplace=False, gros=0.):
     """Trace une ligne d'un seul bloc d'épaisseur. Une ramille pointe vers la case d'où elle vient, en diagonale s'il le faut ; toute autre matière avance
     sans diagonale. gros : part de la longueur en forte section. Renvoie la dernière case."""
     from buildkit.toile import courbe
-    p = np.asarray(pts, float); L = np.linalg.norm(np.diff(p, axis=0), axis=1).sum(); n = n or max(4, int(L * 3)); c = courbe(p, n) if len(p) > 2 else np.linspace(p[0], p[1], n); dim = np.array(b.a.shape); ram = "ramille_" in bloc or "filament_" in bloc; i = None if ram else b.id(bloc); q = None; V = np.round(c).astype(int)
+    p = np.asarray(pts, float); L = np.linalg.norm(np.diff(p, axis=0), axis=1).sum(); n = n or max(4, int(L * 3)); c = courbe(p, n) if len(p) > 2 else np.linspace(p[0], p[1], n); dim = np.array(b.a.shape); ram = "ramille_" in bloc or "filament_" in bloc or "penne_" in bloc; i = None if ram else b.id(bloc); q = None; V = np.round(c).astype(int)
     if ram:   # on saute d'une case à la plus lointaine de ses voisines : la ligne va droit, en diagonale
         W, k = [V[0]], 0
         while k < len(V) - 1:
@@ -297,7 +326,7 @@ def _voisin(m, k):
 def raffiner(b, th=None, rng=None):
     """Dernière passe d'une forme : feuillages enfermés remplacés par du plein, petites plantes sur les mousses."""
     et = [e.replace("minecraft:", "") for e in b.etats]; base = [e.split("[")[0] for e in et]; a = b.a; masque = lambda f: np.isin(a, [i for i, e in enumerate(base) if f(e)])
-    fin_ = lambda e: e.startswith("rebirth:") and e[8:].split("_")[0] in ("ramille", "filament", "liane", "lampion", "herbe", "fougerette", "haute", "galets", "litiere", "fleurettes", "bolets", "etoiles", "corolle", "chapeau", "cristal") or "pane" in e or "fence" in e or "chain" in e
+    fin_ = lambda e: e.startswith("rebirth:") and e[8:].split("_")[0] in ("ramille", "penne", "filament", "liane", "lampion", "herbe", "fougerette", "haute", "galets", "litiere", "fleurettes", "bolets", "etoiles", "corolle", "chapeau", "cristal") or "pane" in e or "fence" in e or "chain" in e
     vide = masque(lambda e: e in ("air", "cave_air", "")); mince = masque(fin_); feu = masque(lambda e: e.startswith("rebirth:feuillage_") or e.endswith("_leaves")); plein = ~vide & ~mince
     if feu.any():
         clos = feu & np.logical_and.reduce([_voisin(plein, k) for k in DIR])
