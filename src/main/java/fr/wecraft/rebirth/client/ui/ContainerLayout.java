@@ -52,7 +52,14 @@ public final class ContainerLayout {
         try { var fld = AbstractContainerScreen.class.getDeclaredField(f); fld.setAccessible(true); fld.setInt(o, v); } catch (ReflectiveOperationException ignored) {}
     }
 
-    private static void move(Slot s, int x, int y) { ((SlotPosAccessor) s).rebirth$setX(x); ((SlotPosAccessor) s).rebirth$setY(y); }
+    static void move(Slot s, int x, int y) { ((SlotPosAccessor) s).rebirth$setX(x); ((SlotPosAccessor) s).rebirth$setY(y); }
+
+    /** Place une case du sac ou de la ceinture : sac en (x, y), ceinture sous un petit écart. */
+    static void bag(Slot s, int x, int y) {
+        int k = s.getContainerSlot();
+        if (k < 9) move(s, x + k * STEP, y + 3 * STEP + 5);
+        else if (k < 36) move(s, x + (k - 9) % 9 * STEP, y + (k - 9) / 9 * STEP);
+    }
 
     public static void onInitPre(ScreenEvent.Init.Pre e) {
         if (!(e.getScreen() instanceof AbstractContainerScreen<?> s) || !handles(s)) return;

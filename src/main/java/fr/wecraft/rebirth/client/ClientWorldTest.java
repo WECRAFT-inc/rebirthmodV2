@@ -357,6 +357,11 @@ public final class ClientWorldTest {
         vanilla.put("loom", v -> new net.minecraft.client.gui.screens.inventory.LoomScreen(new net.minecraft.world.inventory.LoomMenu(0, v), v, net.minecraft.network.chat.Component.literal("Métier à tisser")));
         vanilla.put("cartography", v -> new net.minecraft.client.gui.screens.inventory.CartographyTableScreen(new net.minecraft.world.inventory.CartographyTableMenu(0, v), v, net.minecraft.network.chat.Component.literal("Cartographie")));
         vanilla.forEach((n, f) -> LATE.add(new Shot("82_" + n, (mc, s) -> mc.setScreen(f.apply(mc.player.getInventory())), 4)));
+        LATE.add(new Shot("82_beacon", (mc, s) -> mc.setScreen(beacon(mc.player.getInventory(), 4)), 24));
+        LATE.add(new Shot("82_beacon_vide", (mc, s) -> mc.setScreen(beacon(mc.player.getInventory(), 2)), 24));
+        LATE.add(new Shot("82_merchant", (mc, s) -> mc.setScreen(merchant(mc)), 24));
+        LATE.add(new Shot("82_merchant_choix", (mc, s) -> { mc.screen.keyPressed(264, 0, 0); mc.screen.keyPressed(264, 0, 0); }, 8));
+        LATE.add(new Shot("82_merchant_fin", (mc, s) -> { for (int i = 0; i < 9; i++) mc.screen.keyPressed(264, 0, 0); }, 12));
         // galerie des modèles : machines centrales à l'arrêt puis en marche, petits blocs, appareils muraux, objets
         String[][] big = {{"fusion_reactor", "gravity_core", "jump_drive"}, {"antimatter_synth", "industrial_electrolyzer", "ammonia_cracker"}, {"water_tank", "biomass_tank", "waste_compactor"}, {"atmo_recycler", "hvac", "battery_bank", "fuel_cell"}};
         for (int k = 0; k < big.length; k++) {
@@ -900,5 +905,40 @@ public final class ClientWorldTest {
                 + "'chat':[{'n':'','x':'Lina Okafor rejoint le groupe.'},{'n':'Lina Okafor','x':'Livraison de rations prévue au pont 3.'},{'n':'Victor Mare','x':'Parfait, je préviens le mess.'}]},"
                 + "{'id':'G3','name':'Club astronomie','sigle':'ASTRO','kind':'groupe','color':11046399,'rank':'membre','caisse':0,'members':[{'uuid':'" + me + "','n':'Victor Mare','rank':'membre','on':true}],'chat':[]}],"
                 + "'invites':[{'id':'G2','name':'Chorale du Meridian','sigle':'CHOR'}],'near':[{'uuid':'c','name':'Noé Brun'}]}").replace('\'', '"')).getAsJsonObject();
+    }
+
+    /** Balise d'essai : quatre étages, un pouvoir choisi et payé ; à deux étages, rien de choisi. */
+    private static net.minecraft.client.gui.screens.Screen beacon(net.minecraft.world.entity.player.Inventory v, int levels) {
+        var m = new net.minecraft.world.inventory.BeaconMenu(0, v);
+        m.setData(0, levels);
+        if (levels == 4) {
+            int fx = net.minecraft.world.inventory.BeaconMenu.encodeEffect(net.minecraft.world.effect.MobEffects.DIG_SPEED);
+            m.setData(1, fx); m.setData(2, fx);
+            m.getSlot(0).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD));
+        }
+        return new net.minecraft.client.gui.screens.inventory.BeaconScreen(m, v, net.minecraft.network.chat.Component.literal("Balise"));
+    }
+
+    /** Armurier d'essai : prix baissé, second paiement, offre bientôt épuisée, offre épuisée, liste plus longue que l'écran. */
+    private static net.minecraft.client.gui.screens.Screen merchant(net.minecraft.client.Minecraft mc) {
+        var v = mc.player.getInventory();
+        var face = new net.minecraft.world.entity.npc.Villager(net.minecraft.world.entity.EntityType.VILLAGER, mc.level);
+        face.setVillagerData(new net.minecraft.world.entity.npc.VillagerData(net.minecraft.world.entity.npc.VillagerType.SNOW, net.minecraft.world.entity.npc.VillagerProfession.ARMORER, 3));
+        fr.wecraft.rebirth.client.ui.EchangeScreen.demo = face;
+        var em = net.minecraft.world.item.Items.EMERALD;
+        var o = new net.minecraft.world.item.trading.MerchantOffers();
+        java.util.function.BiFunction<net.minecraft.world.level.ItemLike, Integer, net.minecraft.world.item.trading.ItemCost> c = (i, n) -> new net.minecraft.world.item.trading.ItemCost(i, n);
+        o.add(new net.minecraft.world.item.trading.MerchantOffer(c.apply(net.minecraft.world.item.Items.COAL, 15), new net.minecraft.world.item.ItemStack(em), 16, 2, 0.05f));
+        o.add(new net.minecraft.world.item.trading.MerchantOffer(c.apply(em, 7), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_LEGGINGS), 12, 1, 0.2f));
+        o.get(1).setSpecialPriceDiff(-3);
+        o.add(new net.minecraft.world.item.trading.MerchantOffer(c.apply(em, 9), java.util.Optional.of(c.apply(net.minecraft.world.item.Items.BOOK, 1)), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD), 3, 5, 0.2f));
+        o.add(new net.minecraft.world.item.trading.MerchantOffer(c.apply(em, 21), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE), 3, 30, 0.2f));
+        o.get(3).setToOutOfStock();
+        for (var i : new net.minecraft.world.level.ItemLike[]{net.minecraft.world.item.Items.BELL, net.minecraft.world.item.Items.DIAMOND_BOOTS, net.minecraft.world.item.Items.DIAMOND_HELMET, net.minecraft.world.item.Items.CHAINMAIL_BOOTS, net.minecraft.world.item.Items.DIAMOND_LEGGINGS})
+            o.add(new net.minecraft.world.item.trading.MerchantOffer(c.apply(em, 13), new net.minecraft.world.item.ItemStack(i), 12, 15, 0.2f));
+        var m = new net.minecraft.world.inventory.MerchantMenu(0, v);
+        m.setOffers(o); m.setXp(105); m.setMerchantLevel(3); m.setShowProgressBar(true); m.setCanRestock(true);
+        m.getSlot(0).set(new net.minecraft.world.item.ItemStack(em, 12));
+        return new net.minecraft.client.gui.screens.inventory.MerchantScreen(m, v, net.minecraft.network.chat.Component.literal("Armurier"));
     }
 }
