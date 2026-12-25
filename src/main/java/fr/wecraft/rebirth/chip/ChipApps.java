@@ -358,6 +358,7 @@ public final class ChipApps {
                 }
                 d.face(who, ""); done = "Photo de profil retirée.";
             }
+            case "parcel.mode" -> { boolean m = ChipData.bool(a, "on"); fr.wecraft.rebirth.parcel.Parcels.hand(s, id, m); done = m ? "Vos achats vous seront remis en main propre." : "Vos achats iront au point relais le plus proche."; }
             case "parcel.take" -> err = fr.wecraft.rebirth.parcel.Parcels.take(p, id, a);
             case "msg.group", "msg.add", "msg.leave" -> { err = group(p, id, op, a); if (err == null && op.equals("msg.group")) done = "Groupe créé."; }
             case "vote.new", "vote.cast", "vote.close", "vote.del" -> {

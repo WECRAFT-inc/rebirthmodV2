@@ -64,7 +64,7 @@ public final class UniformGear {
             else if (q == 0 && !court) for (int i = 0; i < n; i++) draw(pose, buf, light, arm, r, CHEVRON + i, c, 0);
             if (UniformPainter.epaulettes(t) && !t.startsWith("ia_")) draw(pose, buf, light, arm, r, SHOULDER + k * 8 + (Math.min(4, n) - 1) * 2 + q, c, 0);
         }
-        if (body) draw(pose, buf, light, m.body, r, COLLAR + k * 3 + Math.min(3, n) - 1, c, 0);
+        if (body && !t.startsWith("ia_")) draw(pose, buf, light, m.body, r, COLLAR + k * 3 + Math.min(3, n) - 1, c, 0);
     }
 
     /** Manche vue à la première personne : uniforme ou combinaison. */

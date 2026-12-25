@@ -255,7 +255,7 @@ public final class Damage extends SavedData {
     /* ------------------------------------------------------------ causes */
 
     public void onOverload(ServerLevel level, BlockPos device, double ratio, RandomSource rnd) {
-        if (ratio < 1.25 || rnd.nextDouble() > Math.min(0.6, (ratio - 1.15) * 0.5)) return;
+        if (ratio < 1.25 || rnd.nextDouble() > Math.min(0.6, (ratio - 1.15) * 0.5) || broken(level, device) || !Rythme.grille(level.getServer())) return;
         inflict(level, device, Kind.BURNT, String.format(Locale.ROOT, "demande à %.0f %% du calibre du panneau", ratio * 100));
     }
 
@@ -263,8 +263,10 @@ public final class Damage extends SavedData {
         double perHour = RebirthConfig.MACHINE_FAILURES_PER_HOUR.get();
         if (perHour <= 0 || watts <= 0) return;
         double scale = Math.max(0.3, Math.min(3, watts / 5000.0));
-        if (rnd.nextDouble() < perHour * scale * stepSeconds / 3600.0)
+        if (rnd.nextDouble() < perHour * scale * stepSeconds / 3600.0 && !broken(level, pos) && Rythme.libre(level.getServer())) {
+            Rythme.noter(level.getServer());
             inflict(level, pos, rnd.nextDouble() < 0.3 ? Kind.SHORT : Kind.WORN, rnd.nextDouble() < 0.3 ? "court-circuit dans le câblage" : "usure normale");
+        }
     }
 
     public static void onExplosion(ExplosionEvent.Detonate e) {
@@ -437,7 +439,8 @@ public final class Damage extends SavedData {
                 case SHORT -> {
                     lv.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 8, .35, .25, .35, .25);
                     if (rnd.nextInt(3) == 0) lv.playSound(null, pos, SoundEvents.REDSTONE_TORCH_BURNOUT, SoundSource.BLOCKS, .5f, 1.4f + rnd.nextFloat() * .4f);
-                    if (rnd.nextDouble() < RebirthConfig.SHORT_FIRE_CHANCE.get()) fr.wecraft.rebirth.power.Appliances.sparkFireAt(lv, pos, rnd);
+                    // laissé un quart d'heure sans réparation, il finit par mettre le feu ; puis un départ par quart d'heure, pas davantage
+                    if (lv.getGameTime() - f.lastSpawn > 18_000 && rnd.nextDouble() < RebirthConfig.SHORT_FIRE_CHANCE.get()) { f.lastSpawn = lv.getGameTime(); d.setDirty(); fr.wecraft.rebirth.power.Appliances.sparkFireAt(lv, pos, rnd); }
                 }
                 case BURNT -> lv.sendParticles(ParticleTypes.SMOKE, x, y, z, 3, .2, .1, .2, .01);
                 case IMPACT -> { lv.sendParticles(ParticleTypes.SMOKE, x, y, z, 2, .25, .1, .25, .01); if (rnd.nextInt(4) == 0) lv.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 3, .3, .2, .3, .2); }
@@ -627,7 +630,7 @@ public final class Damage extends SavedData {
         switch (f.kind) {
             case STRUCT -> {
                 // La structure travaille : une fissure apparaît dans une pièce proche toutes les quelques minutes
-                if (now - f.lastSpawn > RebirthConfig.STRUCT_CRACK_INTERVAL_SECONDS.get() * 20) {
+                if (now - f.lastSpawn > Math.max(24_000, RebirthConfig.STRUCT_CRACK_INTERVAL_SECONDS.get() * 20) && d.count() < RebirthConfig.AVARIES_MAX.get() + 2) {
                     f.lastSpawn = now; d.setDirty();
                     Compartment best = null; double bd = Double.MAX_VALUE;
                     for (Compartment c : CompartmentManager.get(lv).all()) {
@@ -655,13 +658,13 @@ public final class Damage extends SavedData {
     /** Avaries spontanées (fissures, fuites, panneaux) dans les dimensions du vaisseau. */
     private static void randomFaults(MinecraftServer server, Damage d) {
         double crackH = RebirthConfig.HULL_CRACKS_PER_HOUR.get(), leakH = RebirthConfig.PIPE_LEAKS_PER_HOUR.get(), extH = RebirthConfig.EXTERIOR_FAULTS_PER_HOUR.get(), ventH = RebirthConfig.VENT_FAULTS_PER_HOUR.get();
-        if (crackH + leakH + extH + ventH <= 0) return;
+        if (crackH + leakH + extH + ventH <= 0 || !Rythme.libre(server)) return;
         for (ServerLevel lv : server.getAllLevels()) {
             if (!CompartmentManager.isVacuumDimension(lv) || lv.players().isEmpty()) continue;
             List<Compartment> rooms = new ArrayList<>();
             for (Compartment c : CompartmentManager.get(lv).all()) if (c.status() == Compartment.Status.SEALED && !c.positions().isEmpty()) rooms.add(c);
             if (rooms.isEmpty()) continue;
-            RandomSource rnd = lv.random;
+            RandomSource rnd = lv.random; int avant = d.count();
             if (rnd.nextDouble() < crackH / 3600.0) d.crack(lv, rooms.get(rnd.nextInt(rooms.size())), "micro-météorite");
             if (rnd.nextDouble() < leakH / 3600.0) d.leak(lv, rooms.get(rnd.nextInt(rooms.size())), "joint usé");
             if (rnd.nextDouble() < ventH / 3600.0) { boolean foul = rnd.nextBoolean(); d.vent(lv, rooms.get(rnd.nextInt(rooms.size())), foul ? Kind.FOUL : Kind.VENT, foul ? "filtre saturé" : "moteur de ventilation grippé"); }
@@ -670,6 +673,7 @@ public final class Damage extends SavedData {
                 d.exterior(lv, k == Kind.ENGINE ? null : centerOf(rooms.get(rnd.nextInt(rooms.size()))), k,
                         k == Kind.RING ? "fatigue des fixations" : k == Kind.ENGINE ? "vibrations du moteur" : "micro-météorite");
             }
+            if (d.count() > avant) { Rythme.noter(server); return; }
         }
     }
 

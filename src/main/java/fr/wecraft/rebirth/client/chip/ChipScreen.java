@@ -1411,8 +1411,11 @@ public class ChipScreen extends GlassScreen {
     /** Colis commandés : où ils en sont, et le chemin vers le point relais. */
     private void parcels(GuiGraphics g, int x, int y, int w, int h, JsonObject d) {
         JsonArray l = ChipData.arr(d, "parcels");
-        btn(g, x, y, 170, "GPS vers le point relais", CY, () -> { JsonObject a = act("gps"); a.addProperty("relay", true); ClientChip.send(a); ClientChip.overlay = true; go(App.GPS); });
-        small(g, trimSmall(smallWidth("Vos achats arrivent par drone au point relais le plus proche.") <= w - 180 ? "Vos achats arrivent par drone au point relais le plus proche." : "Livrés par drone au plus proche.", w - 180), x + 180, y + 5, FAINT);
+        boolean hand = !d.has("hand_over") || ChipData.bool(d, "hand_over"); int bw = Math.min(104, (w - 6) / 3);
+        for (int k = 0; k < 2; k++) { boolean on = (k == 0) == hand, main = k == 0; btn(g, x + k * (bw + 3), y, bw, main ? "En main propre" : "Point relais", on ? AMB : FAINT, () -> { if (on) return; JsonObject a = act("parcel.mode"); a.addProperty("on", main); ClientChip.send(a); }); }
+        int tx = x + 2 * (bw + 3) + 6, tw = w - (tx - x);
+        if (hand) small(g, trimSmall(smallWidth("Un drone vous rejoint, où que vous soyez à bord.") <= tw ? "Un drone vous rejoint, où que vous soyez à bord." : "Un drone vous rejoint.", tw), tx, y + 5, FAINT);
+        else btn(g, tx - 6, y, Math.min(tw + 6, 170), tw < 130 ? "GPS" : "GPS vers le point relais", CY, () -> { JsonObject a = act("gps"); a.addProperty("relay", true); ClientChip.send(a); ClientChip.overlay = true; go(App.GPS); });
         y += 21; h -= 21;
         if (l.isEmpty()) { empty(g, x, y, w, h, Icon.PARCEL, "Aucun colis en attente."); return; }
         beginClip(g, x, y, w, h);

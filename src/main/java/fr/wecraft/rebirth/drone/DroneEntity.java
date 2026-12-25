@@ -107,9 +107,18 @@ public class DroneEntity extends Entity {
 
     /** Points de vol au-dessus d'un chemin à pied : à hauteur de tête, lignes droites fusionnées, virages arrondis. */
     public static List<Vec3> above(List<net.minecraft.core.BlockPos> path) {
-        List<Vec3> p = new ArrayList<>(), out = new ArrayList<>();
+        List<Vec3> p = new ArrayList<>();
         for (net.minecraft.core.BlockPos b : path) {
             Vec3 v = Vec3.atBottomCenterOf(b).add(0, 1.45, 0);
+            p.add(v);
+        }
+        return smooth(p);
+    }
+
+    /** Lignes droites fusionnées, virages arrondis. */
+    public static List<Vec3> smooth(List<Vec3> raw) {
+        List<Vec3> p = new ArrayList<>(), out = new ArrayList<>();
+        for (Vec3 v : raw) {
             int n = p.size();
             if (n > 1 && p.get(n - 1).subtract(p.get(n - 2)).normalize().distanceToSqr(v.subtract(p.get(n - 1)).normalize()) < 1e-4) p.set(n - 1, v); else p.add(v);
         }
@@ -121,6 +130,46 @@ public class DroneEntity extends Entity {
         }
         return out;
     }
+
+    /**
+     * Fin d'un trajet, celle que quelqu'un peut voir : au plus {@code max} blocs, et seulement là où le monde vit (ailleurs, un
+     * drone resterait figé dans un tronçon endormi).
+     */
+    public static List<Vec3> seen(ServerLevel l, List<Vec3> way, double max) {
+        int i = way.size() - 1; double n = 0;
+        while (i > 0 && n < max && l.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(way.get(i - 1)))) { n += way.get(i).distanceTo(way.get(i - 1)); i--; }
+        if (i == 0) return way;
+        List<Vec3> out = new ArrayList<>(way.subList(i, way.size()));
+        if (n > max) {   // le dernier tronçon est coupé à la bonne longueur
+            Vec3 a = out.get(0), b = out.get(1), d = b.subtract(a); double k = Math.min(1, (n - max) / Math.max(1e-6, d.length())); out.set(0, a.add(d.scale(k)));
+        }
+        return out;
+    }
+
+    /** Chemin d'approche sans point relais : le bout le plus éloigné de l'air libre autour de {@code to} (26 blocs), et le vol jusqu'à lui. */
+    public static List<Vec3> around(ServerLevel l, Vec3 to) {
+        net.minecraft.core.BlockPos s = net.minecraft.core.BlockPos.containing(to), best = s;
+        Map<net.minecraft.core.BlockPos, net.minecraft.core.BlockPos> from = new java.util.HashMap<>(); Map<net.minecraft.core.BlockPos, Integer> far = new java.util.HashMap<>();
+        java.util.ArrayDeque<net.minecraft.core.BlockPos> q = new java.util.ArrayDeque<>(); q.add(s); from.put(s, s); far.put(s, 0);
+        while (!q.isEmpty() && from.size() < 9000) {
+            net.minecraft.core.BlockPos c = q.poll(); int n = far.get(c);
+            if (score(s, c, n) > score(s, best, far.get(best))) best = c;
+            if (n >= 26) continue;
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+                net.minecraft.core.BlockPos b = c.relative(d);
+                if (from.containsKey(b) || Math.abs(b.getY() - s.getY()) > 6 || !l.isLoaded(b)) continue;
+                var st = l.getBlockState(b);
+                if (!st.getCollisionShape(l, b).isEmpty() || !st.getFluidState().isEmpty()) continue;
+                from.put(b, c); far.put(b, n + 1); q.add(b);
+            }
+        }
+        List<Vec3> raw = new ArrayList<>();
+        for (net.minecraft.core.BlockPos c = best; ; c = from.get(c)) { raw.add(Vec3.atCenterOf(c)); if (c.equals(from.get(c))) break; }
+        if (raw.size() < 4) return List.of();
+        raw.set(raw.size() - 1, to);
+        return smooth(raw);
+    }
+    private static double score(net.minecraft.core.BlockPos s, net.minecraft.core.BlockPos c, int n) { return n + 0.6 * Math.max(0, c.getY() - s.getY()) + 0.35 * Math.sqrt(s.distSqr(c)); }
 
     public static double length(List<Vec3> r) { double n = 0; for (int i = 1; i < r.size(); i++) n += r.get(i).distanceTo(r.get(i - 1)); return n; }
 
@@ -154,7 +203,7 @@ public class DroneEntity extends Entity {
     }
 
     private void courierTick() {
-        if (tickCount > 20 * 60 * 8) { leaveRoute(); return; }
+        if (tickCount > 20 * 60 * 8 || leg < route.size() - 1 && !((ServerLevel) level()).isPositionEntityTicking(net.minecraft.core.BlockPos.containing(route.get(leg + 1)))) { leaveRoute(); return; }
         closeBehind(false);
         if (wait > 0) {
             setDeltaMovement(Vec3.ZERO);
@@ -283,6 +332,9 @@ public class DroneEntity extends Entity {
 
     /* ============================================================ manipulation */
 
+    /** Un drone de livraison ne survit pas à un redémarrage : son colis, lui, est gardé par le Store. */
+    @Override public boolean shouldBeSaved() { return route == null && super.shouldBeSaved(); }
+    @Override public boolean shouldRenderAtSqrDistance(double d) { return d < 96 * 96; }
     @Override public boolean isPickable() { return !isRemoved(); }
     @Override public boolean isPushable() { return false; }
     @Override protected MovementEmission getMovementEmission() { return MovementEmission.NONE; }

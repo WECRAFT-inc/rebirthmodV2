@@ -86,7 +86,12 @@ vec3 shadowLight(float NdotL) {
 #else
     if (NdotL <= 0.0) return vec3(0.0);
     vec3 p = distortShadow(shadowClip.xyz / shadowClip.w) * 0.5 + 0.5;
-    if (p.x <= 0.0 || p.x >= 1.0 || p.y <= 0.0 || p.y >= 1.0 || p.z >= 1.0) return vec3(1.0);
+    // Au-delà de la carte d'ombres, on ne sait plus ce qui est caché : la part éclairée d'un relief dépend de la hauteur du soleil.
+    // Rasant, presque tout est à l'ombre de quelque chose ; sans cela, l'horizon entier virait au blanc.
+    vec3 lw = normalize(mat3(gbufferModelViewInverse) * shadowLightPosition);
+    vec3 loin = vec3(mix(0.10, 0.94, smoothstep(0.02, 0.62, lw.y)));
+    float bord = smoothstep(0.80, 0.97, max(length(shadowClip.xy / shadowClip.w), length(viewPos) / shadowDistance));
+    if (bord >= 1.0 || p.x <= 0.0 || p.x >= 1.0 || p.y <= 0.0 || p.y >= 1.0 || p.z >= 1.0) return loin;
     p.z -= 0.00015;
     float r = SHADOW_SOFTNESS * (1.0 + float(SHADOW_QUALITY)) / float(shadowMapResolution);
     float ang = bayer4(gl_FragCoord.xy) * 6.2831853;
@@ -103,7 +108,7 @@ vec3 shadowLight(float NdotL) {
     opaque /= float(n);
     // Ombre colorée à travers le verre teinté
     vec3 tint = toLinear(texture2D(shadowcolor0, p.xy).rgb);
-    return mix(vec3(vis), tint * opaque, clamp(opaque - vis, 0.0, 1.0));
+    return mix(mix(vec3(vis), tint * opaque, clamp(opaque - vis, 0.0, 1.0)), loin, bord);
 #endif
 }
 

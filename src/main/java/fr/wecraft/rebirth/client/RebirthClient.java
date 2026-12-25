@@ -279,6 +279,11 @@ public class RebirthClient {
 
     /** Brume de planète : légère partout, épaisse sur les mondes envahis de Rethium. */
     private static void planetFog(ViewportEvent.RenderFog event) {
+        // Dans le vide, rien n'estompe rien : sans cela, la coque et les reliefs lointains devenaient des taches noires sur le ciel
+        var monde = Minecraft.getInstance().level;
+        if (monde != null && monde.effects() instanceof SpaceSkyEffects && event.getType() == net.minecraft.world.level.material.FogType.NONE) {
+            event.setNearPlaneDistance(1.0e6f); event.setFarPlaneDistance(2.0e6f); event.setCanceled(true); return;
+        }
         var home = PlanetSkyRenderer.home();
         if (home == null) return;
         boolean sky = event.getMode() == net.minecraft.client.renderer.FogRenderer.FogMode.FOG_SKY;

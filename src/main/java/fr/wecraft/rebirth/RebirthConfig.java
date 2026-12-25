@@ -109,6 +109,9 @@ public final class RebirthConfig {
     public static final ModConfigSpec.DoubleValue JUMP_CHARGE_J, JUMP_CHARGE_W, ANTIMATTER_GRAMS_PER_CRYSTAL, ANTIMATTER_SECONDS_PER_CRYSTAL;
     public static final ModConfigSpec.DoubleValue FUSION_OVERDRIVE_FAULTS_PER_HOUR, FUSION_RATED_W, INDUSTRIAL_ELECTROLYZER_MOL_PER_SECOND, RECYCLER_CO2_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue BIOWASTE_BASE_PER_HOUR, BIOWASTE_PER_CREW_PER_HOUR, BIOMASS_SECONDS_PER_BLOCK, BIOMASS_NH3_MOL, BIOMASS_CH4_MOL, CRACKER_NH3_MOL_PER_SECOND;
+    /** Rythme des avaries spontanées, tout le vaisseau confondu. */
+    public static final ModConfigSpec.DoubleValue AVARIES_MINUTES;
+    public static final ModConfigSpec.IntValue AVARIES_MAX;
     public static final ModConfigSpec.DoubleValue POWER_ROOM_RATING_W, POWER_SECTION_RATING_W, POWER_DECK_RATING_W, POWER_RANDOM_TRIPS_PER_HOUR, POWER_FIRES_PER_HOUR, MACHINE_FAILURES_PER_HOUR, SHORT_FIRE_CHANCE, HULL_CRACKS_PER_HOUR, PIPE_LEAKS_PER_HOUR, EXTERIOR_FAULTS_PER_HOUR, VENT_FAULTS_PER_HOUR, STRUCT_CRACK_INTERVAL_SECONDS;
 
     // --- Affichage ---
@@ -287,6 +290,10 @@ public final class RebirthConfig {
                 .defineInRange("powerRandomTripsPerHourShip", 0.25, 0.0, 100.0);
         POWER_FIRES_PER_HOUR = B.comment("Incendies électriques près d'un compteur : nombre moyen par heure, pour tout le vaisseau.")
                 .defineInRange("powerFiresPerHourShip", 0.1, 0.0, 100.0);
+        AVARIES_MINUTES = B.comment("Avaries spontanées (usure, fissures, fuites, plombs, ventilation, extérieur) : minutes au moins entre deux, pour tout le vaisseau.")
+                .defineInRange("minutesEntreAvaries", 45.0, 1.0, 1440.0);
+        AVARIES_MAX = B.comment("Avaries ouvertes à la fois : au-delà, plus aucune n'arrive seule tant que l'équipage n'a pas réparé. 0 : jamais d'avarie spontanée.")
+                .defineInRange("avariesOuvertes", 2, 0, 100);
         MACHINE_FAILURES_PER_HOUR = B.comment("Pannes d'usure : probabilité par heure de marche pour un appareil de 5 kW (×0,3 à ×3 selon la puissance). 0 = jamais.")
                 .defineInRange("machineFailuresPerHour", 0.02, 0.0, 100.0);
         SHORT_FIRE_CHANCE = B.comment("Court-circuit non réparé : probabilité par seconde de mettre le feu à côté.")

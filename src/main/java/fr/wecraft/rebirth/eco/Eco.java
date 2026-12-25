@@ -204,7 +204,7 @@ public final class Eco {
         ItemStack h = p.getMainHandItem();
         if (!h.isEmpty()) { JsonObject x = new JsonObject(); describe(x, h); o.add("hand", x); }
         o.add("groups", Work.treasuries(p));
-        o.add("parcels", Parcels.list(s, id, null));
+        o.add("parcels", Parcels.list(s, id, null)); o.addProperty("hand_over", Parcels.hand(s, id));
         return o;
     }
 

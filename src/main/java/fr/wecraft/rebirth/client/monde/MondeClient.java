@@ -200,7 +200,7 @@ public final class MondeClient {
     /** Jusqu'où l'on voit. */
     private static void brume(ViewportEvent.RenderFog e) {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || e.getType() != net.minecraft.world.level.material.FogType.NONE) return;
-        Mondes.Monde m = Mondes.de(mc.level); if (m == null) return;
+        Mondes.Monde m = Mondes.de(mc.level); if (m == null || mc.level.effects() instanceof fr.wecraft.rebirth.client.SpaceSkyEffects) return;   // sans air, pas de brume
         float far = mc.gameRenderer.getRenderDistance(), end; long t = mc.level.getGameTime(); Mondes.Cycle c = Mondes.cycle(m.loi); double y = mc.gameRenderer.getMainCamera().getPosition().y;
         switch (m.loi) {
             case "vapeur" -> end = sonarAt >= 0 && t - sonarAt < 60 ? 60 : 32; case "minuit" -> end = c.actif(t) ? 130 : 82 + 30 * (float) Math.sin(t * 0.0017);

@@ -40,28 +40,35 @@ public final class VitalsHud implements LayeredDraw.Layer {
 
     public static boolean enabled() { return !RebirthClientConfig.SPEC.isLoaded() || RebirthClientConfig.HUD_REBIRTH.get(); }
 
-    /* ================================================================ oxygène (consommation observée) */
-    private static double lastAmount = -1, rate;
-    private static long lastAt, lastDrop;
+    /* ================================================================ oxygène */
+    private static double lastAmount = -1, shownLeft = -1;
+    private static long lastDrop, shownAt;
 
     record O2(double amount, double cap, boolean tank, boolean consuming, double seconds) {}
 
+    /**
+     * Réserve d'air portée et temps qui reste. La respiration tire toujours le même débit (réglage du serveur) : le temps se
+     * calcule, il ne s'estime plus. Entre deux relevés du serveur, le compte descend seconde par seconde ; il ne remonte que si
+     * la réserve a vraiment été remplie.
+     */
     static O2 oxygen(Player p) {
         double amount = 0, cap = 0;
         boolean tank = false;
         ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
-        if (EvaSuitItem.isTank(chest)) { amount += LifepackItem.oxygen(chest); cap += EvaSuitItem.capacity(chest); tank = true; }
+        if (EvaSuitItem.isTank(chest)) { amount += Math.min(EvaSuitItem.capacity(chest), LifepackItem.oxygen(chest)); cap += EvaSuitItem.capacity(chest); tank = true; }
         ItemStack back = fr.wecraft.rebirth.health.Gear.lifepack(p);
         if (back.getItem() instanceof LifepackItem) { amount += LifepackItem.oxygen(back); cap += LifepackItem.capacity(); tank = true; }
         long now = System.currentTimeMillis();
-        if (lastAmount < 0) { lastAmount = amount; lastAt = now; }
-        else if (now - lastAt >= 1000) {
-            double drop = (lastAmount - amount) / ((now - lastAt) / 1000.0);
-            if (drop > 1e-6) { rate = rate <= 0 ? drop : rate * 0.7 + drop * 0.3; lastDrop = now; }
-            lastAmount = amount; lastAt = now;
+        if (lastAmount >= 0 && amount < lastAmount - 1e-9) lastDrop = now;
+        double left = amount / Math.max(1e-9, fr.wecraft.rebirth.RebirthConfig.LIFEPACK_O2_MOL_PER_SECOND.get());
+        boolean consuming = tank && now - lastDrop < 5000;
+        if (!consuming) shownLeft = left;
+        else {
+            double guess = shownLeft - Math.min(2, (now - shownAt) / 1000.0);
+            shownLeft = shownLeft < 0 || Math.abs(guess - left) > 4 ? left : Math.max(left - 1.2, Math.min(guess, left + 1.5));
         }
-        boolean consuming = tank && now - lastDrop < 3500 && rate > 0;
-        return new O2(amount, cap, tank, consuming, consuming ? amount / rate : 0);
+        shownAt = now; lastAmount = amount;
+        return new O2(amount, cap, tank, consuming, Math.max(0, shownLeft));
     }
 
     /* ================================================================ chemins lissés */

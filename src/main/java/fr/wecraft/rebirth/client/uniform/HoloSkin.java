@@ -30,9 +30,9 @@ public final class HoloSkin {
     private HoloSkin() {}
 
     private static final Map<ResourceLocation, ResourceLocation> DONE = new HashMap<>();
-    private static ResourceLocation rays;
+    private static final ResourceLocation[] RAYS = new ResourceLocation[2];
 
-    public static void clear() { DONE.clear(); rays = null; }
+    public static void clear() { DONE.clear(); RAYS[0] = RAYS[1] = null; }
 
     public static boolean on(AbstractClientPlayer p) {
         ClientUniforms.Spec s = ClientUniforms.get(p.getUUID());
@@ -46,9 +46,15 @@ public final class HoloSkin {
         return new PlayerSkin(texture(s.texture()), s.textureUrl(), null, null, s.model(), s.secure());
     }
 
-    /** Version bleue d'une texture de skin déjà chargée ; l'originale tant qu'on n'est pas sur le fil de rendu. */
-    public static ResourceLocation texture(ResourceLocation src) {
-        ResourceLocation r = DONE.get(src);
+    private static boolean rouge() { return fr.wecraft.rebirth.client.atlas.ClientAtlas.rebelle(); }
+
+    /** Version holographique d'une texture déjà chargée (skin, bête) ; l'originale tant qu'on n'est pas sur le fil de rendu. */
+    public static ResourceLocation texture(ResourceLocation src) { return cuire(src, false); }
+    /** Celle de l'uniforme : l'ivoire du drap ne doit pas virer au blanc, c'est le visage qui attire l'œil. */
+    static ResourceLocation tissu(ResourceLocation src) { return cuire(src, true); }
+
+    private static ResourceLocation cuire(ResourceLocation src, boolean tissu) {
+        boolean rouge = rouge(); ResourceLocation cle = src.withSuffix((tissu ? "/t" : "/s") + (rouge ? "r" : "b")), r = DONE.get(cle);
         if (r != null || !RenderSystem.isOnRenderThread()) return r != null ? r : src;
         Minecraft mc = Minecraft.getInstance();
         mc.getTextureManager().getTexture(src).bind();
@@ -57,29 +63,33 @@ public final class HoloSkin {
         NativeImage in = new NativeImage(w, h, false);
         in.downloadTexture(0, false);
         NativeImage out = new NativeImage(w, h, true);
-        boolean any = false;
+        // un skin très sombre ou très clair garde ses traits : on étale ses tons du plus foncé au plus clair
+        int[] hist = new int[256]; int n = 0;
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { int c = in.getPixelRGBA(x, y); if (c >>> 24 >= 10) { hist[lum(c)]++; n++; } }
+        if (n == 0) { in.close(); out.close(); return src; }
+        float lo = 0, hi = 1;
+        if (!tissu) { int a = 0, b = 255; for (int s = 0; a < 255 && (s += hist[a]) < n * 0.03; ) a++; for (int s = 0; b > 0 && (s += hist[b]) < n * 0.03; ) b--; if (b - a > 24) { lo = a / 255f; hi = b / 255f; } }
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
             int c = in.getPixelRGBA(x, y), a = c >>> 24;
             if (a < 10) continue;
-            any = true;
-            float l = ((c & 255) * 0.30f + (c >> 8 & 255) * 0.59f + (c >> 16 & 255) * 0.11f) / 255f;
-            l = (float) Math.pow(l, 0.75);
-            // du bleu profond au cyan presque blanc ; les traits sombres (yeux, lisérés) restent lisibles
-            int red = Math.round(14 + 150 * l * l), green = Math.round(58 + 178 * l), blue = Math.round(128 + 127 * l);
-            int al = Math.round(120 + 70 * l);
+            float l = Math.max(0, Math.min(1, (lum(c) / 255f - lo) / (hi - lo)));
+            l = tissu ? 0.06f + 0.56f * (float) Math.pow(l, 0.9) : (float) Math.pow(l, 0.72);
+            // du ton profond au presque blanc ; les traits sombres (yeux, lisérés) restent lisibles
+            int red = Math.round(rouge ? 96 + 159 * l : 12 + 150 * l * l), green = Math.round(rouge ? 8 + 170 * l * l : 52 + 184 * l), blue = Math.round(rouge ? 12 + 140 * l * l : 122 + 133 * l);
+            int al = Math.round(tissu ? 122 + 84 * l : 164 + 66 * l);
             out.setPixelRGBA(x, y, al << 24 | blue << 16 | green << 8 | red);
         }
         in.close();
-        if (!any) { out.close(); return src; }
-        ResourceLocation id = RebirthMod.id("dynamic/holo/" + Integer.toHexString(src.hashCode()));
+        ResourceLocation id = RebirthMod.id("dynamic/holo/" + Integer.toHexString(cle.hashCode()));
         mc.getTextureManager().register(id, new DynamicTexture(out));
-        DONE.put(src, id);
+        DONE.put(cle, id);
         return id;
     }
+    private static int lum(int c) { return Math.round((c & 255) * 0.30f + (c >> 8 & 255) * 0.59f + (c >> 16 & 255) * 0.11f); }
 
     /** Lignes de balayage fines et rais plus larges, dessinés une fois (se répète dans les deux sens). */
     private static ResourceLocation rays() {
-        if (rays != null) return rays;
+        boolean rouge = rouge(); int q = rouge ? 1 : 0; if (RAYS[q] != null) return RAYS[q];
         int W = 64, H = 256;
         NativeImage im = new NativeImage(W, H, true);
         java.util.Random r = new java.util.Random(5);
@@ -94,40 +104,40 @@ public final class HoloSkin {
             }
             for (int x = 0; x < W; x++) {
                 float k = Math.min(1, v * col[x] * (0.94f + 0.06f * r.nextFloat()));
-                im.setPixelRGBA(x, y, 255 << 24 | Math.round(255 * k) << 16 | Math.round(205 * k) << 8 | Math.round(90 * k));
+                im.setPixelRGBA(x, y, 255 << 24 | Math.round((rouge ? 56 : 255) * k) << 16 | Math.round((rouge ? 70 : 205) * k) << 8 | Math.round((rouge ? 255 : 90) * k));
             }
         }
-        rays = RebirthMod.id("dynamic/holo/rays");
-        Minecraft.getInstance().getTextureManager().register(rays, new DynamicTexture(im));
-        return rays;
+        RAYS[q] = RebirthMod.id("dynamic/holo/rays" + q);
+        Minecraft.getInstance().getTextureManager().register(RAYS[q], new DynamicTexture(im));
+        return RAYS[q];
     }
 
     /** Passes lumineuses par-dessus le corps bleu : lueur du skin, puis deux jeux de rais à des vitesses différentes. */
     static void render(PoseStack pose, MultiBufferSource buf, PlayerModel<AbstractClientPlayer> m, AbstractClientPlayer p) {
         float t = (System.currentTimeMillis() % 3_600_000L) / 1000f;
         float flick = 0.92f + 0.08f * (float) Math.sin(t * 21) * (float) Math.sin(t * 5.3f);
-        int glow = grey(0.34f * flick);
+        int glow = grey(0.46f * flick);
         m.renderToBuffer(pose, buf.getBuffer(RenderType.eyes(texture(p.getSkin().texture()))), 15728880, OverlayTexture.NO_OVERLAY, glow);
         Matrix4f inv = new Matrix4f(pose.last().pose()).invert();
-        m.renderToBuffer(pose, new Rays(buf.getBuffer(RenderType.eyes(rays())), inv, 0.55f, 0.42f, -t * 0.16f), 15728880, OverlayTexture.NO_OVERLAY, grey(flick));
-        m.renderToBuffer(pose, new Rays(buf.getBuffer(RenderType.eyes(rays())), inv, 1.1f, 0.27f, t * 0.09f), 15728880, OverlayTexture.NO_OVERLAY, grey(0.45f * flick));
+        m.renderToBuffer(pose, new Rays(buf.getBuffer(RenderType.eyes(rays())), inv, 0.55f, 0.42f, -t * 0.16f), 15728880, OverlayTexture.NO_OVERLAY, grey(0.62f * flick));
+        m.renderToBuffer(pose, new Rays(buf.getBuffer(RenderType.eyes(rays())), inv, 1.1f, 0.27f, t * 0.09f), 15728880, OverlayTexture.NO_OVERLAY, grey(0.30f * flick));
     }
 
     /** L'uniforme de l'ordinateur de bord, en hologramme lui aussi : bleu translucide, circuits vifs et mêmes rais que le corps. */
     static void uniform(PoseStack pose, MultiBufferSource buf, PlayerModel<AbstractClientPlayer> m) {
         fr.wecraft.rebirth.client.giant.GiantMesh u = UniformGear.mesh("ia_bord"); if (u == null) return;
         Matrix4f inv = new Matrix4f(pose.last().pose()).invert(); float t = (System.currentTimeMillis() % 3_600_000L) / 1000f, flick = 0.9f + 0.1f * (float) Math.sin(t * 21) * (float) Math.sin(t * 5.3f);
-        VertexConsumer body = buf.getBuffer(RenderType.entityTranslucentCull(texture(u.texture())));
+        VertexConsumer body = buf.getBuffer(RenderType.entityTranslucentCull(tissu(u.texture())));
         for (int g = 0; g < 8; g++) part(pose, body, SuitGear.limb(m, g), u, g, 0xFFFFFF);
-        VertexConsumer glow = buf.getBuffer(RenderType.eyes(texture(u.texture())));
-        for (int g = 0; g < 8; g++) part(pose, glow, SuitGear.limb(m, g), u, g, grey(0.30f * flick));
+        VertexConsumer glow = buf.getBuffer(RenderType.eyes(tissu(u.texture())));
+        for (int g = 0; g < 8; g++) part(pose, glow, SuitGear.limb(m, g), u, g, grey(0.13f * flick));
         VertexConsumer r = new Rays(buf.getBuffer(RenderType.eyes(rays())), inv, 0.55f, 0.42f, -t * 0.16f);
-        for (int g = 0; g < 8; g++) part(pose, r, SuitGear.limb(m, g), u, g, grey(0.85f * flick));
+        for (int g = 0; g < 8; g++) part(pose, r, SuitGear.limb(m, g), u, g, grey(0.50f * flick));
     }
     /** Un seul bras (première personne). */
     static void limb(PoseStack pose, MultiBufferSource buf, net.minecraft.client.model.geom.ModelPart arm, fr.wecraft.rebirth.client.giant.GiantMesh u, int g) {
-        part(pose, buf.getBuffer(RenderType.entityTranslucentCull(texture(u.texture()))), arm, u, g, 0xFFFFFF);
-        part(pose, buf.getBuffer(RenderType.eyes(texture(u.texture()))), arm, u, g, grey(0.35f));
+        part(pose, buf.getBuffer(RenderType.entityTranslucentCull(tissu(u.texture()))), arm, u, g, 0xFFFFFF);
+        part(pose, buf.getBuffer(RenderType.eyes(tissu(u.texture()))), arm, u, g, grey(0.16f));
     }
     private static void part(PoseStack pose, VertexConsumer vc, net.minecraft.client.model.geom.ModelPart p, fr.wecraft.rebirth.client.giant.GiantMesh u, int g, int tint) {
         if (!p.visible) return;
