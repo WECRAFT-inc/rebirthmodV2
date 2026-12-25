@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "rebirth:force_field_generator"
+    },
+    {
+      "item": "rebirth:baie_memoire"
+    },
+    {
+      "item": "rebirth:ventilateur_geant"
+    },
+    {
+      "item": "rebirth:paroi_bord"
+    },
+    {
+      "item": "rebirth:paroi_bord"
+    },
+    {
+      "item": "rebirth:paroi_bord_eclairee"
+    },
+    {
+      "item": "rebirth:plancher_bord"
+    },
+    {
+      "item": "rebirth:plafond_bord"
+    }
+  ],
+  "result": {
+    "id": "rebirth:module_bouclier",
+    "count": 1
+  }
+}

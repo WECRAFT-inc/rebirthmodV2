@@ -93,7 +93,7 @@ def catalogue(G):
         "deco": [list(d) for d in w["deco"] if joue(w, d)]} for w in W], "especes": F}
     dump(f"{D}/mondes.json", out, indent=1); print(len(W), "mondes,", sum(len(w["blocs"]) for w in W), "blocs,", len(F), "espèces")
 from fiches import VIE, NOTE, HABITABLE, ABONDE, MANQUE, ESSENCE, NOM_ESSENCE, DE
-OBJETS = {"block.rebirth.analyseur_terrain": "Analyseur de terrain", "block.rebirth.coeur_colonie": "Cœur de colonie", "item.rebirth.sonde_de_releve": "Sonde de relevé", "item.rebirth.catalyseur_boreal": "Catalyseur boréal", "item.rebirth.doublure_thermique": "Doublure thermique", "item.rebirth.sifflet": "Sifflet d'os"}
+OBJETS = {"block.rebirth.analyseur_terrain": "Analyseur de terrain", "block.rebirth.coeur_colonie": "Cœur de colonie", "item.rebirth.catalyseur_boreal": "Catalyseur boréal", "item.rebirth.doublure_thermique": "Doublure thermique", "item.rebirth.sifflet": "Sifflet d'os"}
 def fabrication():
     """Cinq choses à fabriquer, pas une de plus : les quatre essences (étiquettes d'objets), leurs recettes, leurs noms."""
     par = {w["id"]: w for w in W}
@@ -105,7 +105,6 @@ def fabrication():
     def forme(id, motif, cle, n=1): dump(f"{D}/recipe/{id}.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": motif, "key": cle, "result": {"id": "rebirth:" + id, "count": n}}, indent=2)
     forme("coeur_colonie", ["VGF", "MXT", "ISI"], {"V": E_("vie"), "F": E_("feu"), "M": E_("memoire"), "T": E_("froid"), "G": T("c:glass_blocks"), "X": I("rebirth:exotite"), "I": I("iron_block"), "S": T("minecraft:saplings")})
     forme("analyseur_terrain", ["ILI", "GRG", "IDI"], {"I": I("iron_ingot"), "L": I("lightning_rod"), "G": T("c:glass_panes"), "R": I("redstone_block"), "D": I("diamond")})
-    forme("sonde_de_releve", [" C ", "MRM", "IFI"], {"C": I("compass"), "M": E_("memoire"), "R": I("redstone_block"), "I": I("iron_ingot"), "F": I("firework_rocket")})
     forme("catalyseur_boreal", [" B ", "CXC", " B "], {"B": I("rebirth:cristal_boreal"), "C": I("copper_ingot"), "X": I("rebirth:exotite")})
     forme("doublure_thermique", ["LCL", "FTF", "LCL"], {"L": I("leather"), "C": I("copper_ingot"), "F": E_("feu"), "T": E_("froid")})
     forme("sifflet", [" S", "OV"], {"S": I("string"), "O": I("bone"), "V": E_("vie")})

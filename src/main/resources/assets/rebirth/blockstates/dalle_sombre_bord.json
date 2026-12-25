@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "rebirth:block/deco/dalle_sombre_bord"
+  },
+  "type=top": {
+   "model": "rebirth:block/deco/dalle_sombre_bord_haut"
+  },
+  "type=double": {
+   "model": "rebirth:block/deco/dalle_sombre_bord_double"
+  }
+ }
+}

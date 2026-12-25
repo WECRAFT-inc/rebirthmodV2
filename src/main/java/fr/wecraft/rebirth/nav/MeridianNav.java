@@ -53,7 +53,7 @@ public final class MeridianNav {
         o.addProperty("system", s == null ? null : s.id);
         o.addProperty("fuel", Math.round(Navigation.fuel() * 1000) / 1000.0);
         o.addProperty("fuelMode", Navigation.fuelMode());
-        JsonArray vu = new JsonArray(), releve = new JsonArray(); Navigation.visited().forEach(vu::add); Navigation.probed().forEach(releve::add); o.add("visited", vu); o.add("probed", releve);
+        JsonArray vu = new JsonArray(); Navigation.visited().forEach(vu::add); o.add("visited", vu);
         JsonObject an = new JsonObject(); Navigation.analyses().forEach(an::addProperty); o.add("analyses", an); o.add("depart", Depart.etat());
         o.addProperty("tanks", Navigation.tankCount());
         if (Navigation.jumping()) {

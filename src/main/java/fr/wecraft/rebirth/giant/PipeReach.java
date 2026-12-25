@@ -40,6 +40,9 @@ public final class PipeReach {
                 if (!seen.add(e.pos().asLong())) continue;
                 var be = level.getBlockEntity(e.pos());
                 if (be instanceof VentBlockEntity v) { if (!v.isOpen()) continue; Compartment c = cm.byVent(e.pos()); if (c != null && c.status() == Compartment.Status.SEALED) out.add(c); }
+                else if (Cuves.gaz(level, e.pos()) != null) {
+                    for (BlockPos c : Cuves.gaz(level, e.pos()).raccords()) for (Direction d : Direction.values()) { BlockPos n = c.relative(d); if (level.getBlockState(n).getBlock() instanceof GasPipeBlock && seen.add(n.asLong() ^ 0x5bd1e995L)) pipes.add(n); }
+                }
                 else if (be instanceof GasTankBlockEntity || be instanceof DirectionalPipeBlockEntity) {
                     for (Direction d : Direction.values()) {
                         BlockPos n = e.pos().relative(d);

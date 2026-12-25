@@ -110,31 +110,79 @@ public final class MondeDecor {
         @Override public String getSerializedName() { return nom; }
         public static Vers de(int x, int y, int z) { for (Vers v : values()) if (v.x == x && v.y == y && v.z == z) return v; return RIEN; }
     }
+    /** Quatre tailles, de la plus petite à la plus grosse. */
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty TAILLE = net.minecraft.world.level.block.state.properties.IntegerProperty.create("taille", 1, 4);
+
     /** Ramille ou filament : une tige mince qui part de la case d'où elle a poussé, en diagonale s'il le faut. On passe au travers ; coupée, la suite tombe. */
-    public static final class Ramille extends Block implements Mondes.Vivant, SimpleWaterloggedBlock {
-        public static final BooleanProperty EAU = BlockStateProperties.WATERLOGGED, GROS = BooleanProperty.create("gros"); public static final EnumProperty<Vers> VERS = EnumProperty.create("vers", Vers.class);
+    public static final class Ramille extends Tige {
+        public static final BooleanProperty GROS = BooleanProperty.create("gros");
         private static final VoxelShape FORME = Block.box(4, 4, 4, 12, 12, 12), DEBOUT = Block.box(5, 0, 5, 11, 12, 11);
-        private final Mondes.Bloc b;
-        public Ramille(BlockBehaviour.Properties p, Mondes.Bloc b) { super(p); this.b = b; registerDefaultState(stateDefinition.any().setValue(EAU, false).setValue(GROS, false).setValue(VERS, Vers.B)); }
-        @Override public Mondes.Bloc bloc() { return b; }
+        public Ramille(BlockBehaviour.Properties p, Mondes.Bloc b) { super(p, b); registerDefaultState(stateDefinition.any().setValue(EAU, false).setValue(GROS, false).setValue(VERS, Vers.B)); }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> d) { d.add(VERS, GROS, EAU); }
         @Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return s.getValue(VERS) == Vers.B ? DEBOUT : FORME; }
         /** Posée à la main, elle part de la face touchée ; accroupi, on la pose épaisse. */
-        @Override public BlockState getStateForPlacement(BlockPlaceContext c) {
-            Direction d = c.getClickedFace().getOpposite(); return defaultBlockState().setValue(EAU, c.getLevel().getFluidState(c.getClickedPos()).getType() == Fluids.WATER).setValue(GROS, c.isSecondaryUseActive()).setValue(VERS, Vers.de(d.getStepX(), d.getStepY(), d.getStepZ()));
-        }
-        @Override protected boolean canSurvive(BlockState s, LevelReader l, BlockPos p) { Vers v = s.getValue(VERS); return v == Vers.RIEN || !l.getBlockState(p.offset(v.x, v.y, v.z)).isAir(); }
+        @Override public BlockState getStateForPlacement(BlockPlaceContext c) { return partant(c).setValue(GROS, c.isSecondaryUseActive()); }
+    }
+    /** Branche : même tracé que la ramille, de six à treize pixels de section. Les deux plus grosses arrêtent le marcheur. */
+    public static final class Branche extends Tige {
+        private static final VoxelShape[] FORMES = new VoxelShape[4], DEBOUT = new VoxelShape[4];
+        static { double[] e = {3, 4.2, 5.4, 6.7}; for (int i = 0; i < 4; i++) { FORMES[i] = Block.box(8 - e[i], 8 - e[i], 8 - e[i], 8 + e[i], 8 + e[i], 8 + e[i]); DEBOUT[i] = Block.box(8 - e[i], 0, 8 - e[i], 8 + e[i], Math.min(16, 8 + e[i]), 8 + e[i]); } }
+        public Branche(BlockBehaviour.Properties p, Mondes.Bloc b) { super(p, b); registerDefaultState(stateDefinition.any().setValue(EAU, false).setValue(TAILLE, 2).setValue(VERS, Vers.B)); }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> d) { d.add(VERS, TAILLE, EAU); }
+        @Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return (s.getValue(VERS) == Vers.B ? DEBOUT : FORMES)[s.getValue(TAILLE) - 1]; }
+        @Override protected VoxelShape getCollisionShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return s.getValue(TAILLE) < 3 ? Shapes.empty() : getShape(s, l, p, c); }
+        /** Elle prend la taille de la branche qui la porte, un cran de moins si l'on est accroupi ; sur autre chose, la plus grosse. */
+        @Override public BlockState getStateForPlacement(BlockPlaceContext c) { BlockState q = c.getLevel().getBlockState(c.getClickedPos().relative(c.getClickedFace().getOpposite())); int t = q.hasProperty(TAILLE) ? q.getValue(TAILLE) : 4; return partant(c).setValue(TAILLE, Math.max(1, c.isSecondaryUseActive() ? t - 1 : t)); }
+    }
+    /** Houppe de feuillage ou bulbe, en quatre tailles, tournés vers ce qui les porte. On passe au travers. Reposer le même bloc dessus le fait grossir. */
+    public static final class Paquet extends Tige {
+        public static final EnumProperty<Vers> VERS6 = EnumProperty.create("vers", Vers.class, Vers.RIEN, Vers.B, Vers.H, Vers.N, Vers.S, Vers.E, Vers.O);
+        private static final VoxelShape[] FORMES = {Block.box(4, 2, 4, 12, 10, 12), Block.box(3, 1, 3, 13, 11, 13), Block.box(2, 1, 2, 14, 13, 14), Block.box(1, 0, 1, 15, 15, 15)};
+        public Paquet(BlockBehaviour.Properties p, Mondes.Bloc b) { super(p, b); registerDefaultState(stateDefinition.any().setValue(EAU, false).setValue(TAILLE, 2).setValue(VERS6, Vers.B)); }
+        @Override protected EnumProperty<Vers> vers() { return VERS6; }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> d) { d.add(VERS6, TAILLE, EAU); }
+        @Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return FORMES[s.getValue(TAILLE) - 1]; }
+        @Override protected boolean canBeReplaced(BlockState s, BlockPlaceContext c) { return grossit(this, s, c); }
+        @Override public BlockState getStateForPlacement(BlockPlaceContext c) { BlockState q = c.getLevel().getBlockState(c.getClickedPos()); return q.is(this) ? q.setValue(TAILLE, Math.min(4, q.getValue(TAILLE) + 1)) : partant(c).setValue(TAILLE, 1 + c.getLevel().random.nextInt(3)); }
+    }
+    static boolean grossit(Block b, BlockState s, BlockPlaceContext c) { return !c.isSecondaryUseActive() && c.getItemInHand().is(b.asItem()) && s.getValue(TAILLE) < 4; }
+    /** Pierres posées au sol, du gravier au rocher d'une case ; les deux petites se traversent, la troisième s'enjambe. */
+    public static final class Rocaille extends Block implements Mondes.Vivant, SimpleWaterloggedBlock {
+        public static final BooleanProperty EAU = BlockStateProperties.WATERLOGGED;
+        private static final VoxelShape[] FORMES = {Block.box(2, 0, 2, 14, 3, 14), Block.box(2, 0, 2, 14, 5, 14), Block.box(2, 0, 2, 14, 8, 14), Block.box(1, 0, 1, 15, 13, 15)};
+        private final Mondes.Bloc b;
+        public Rocaille(BlockBehaviour.Properties p, Mondes.Bloc b) { super(p); this.b = b; registerDefaultState(stateDefinition.any().setValue(EAU, false).setValue(TAILLE, 2)); }
+        @Override public Mondes.Bloc bloc() { return b; }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> d) { d.add(TAILLE, EAU); }
+        @Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return FORMES[s.getValue(TAILLE) - 1]; }
+        @Override protected VoxelShape getCollisionShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return s.getValue(TAILLE) < 3 ? Shapes.empty() : getShape(s, l, p, c); }
+        @Override protected boolean canBeReplaced(BlockState s, BlockPlaceContext c) { return grossit(this, s, c); }
+        @Override public BlockState getStateForPlacement(BlockPlaceContext c) { BlockState q = c.getLevel().getBlockState(c.getClickedPos()); return q.is(this) ? q.setValue(TAILLE, Math.min(4, q.getValue(TAILLE) + 1)) : defaultBlockState().setValue(TAILLE, 1).setValue(EAU, c.getLevel().getFluidState(c.getClickedPos()).getType() == Fluids.WATER); }
+        @Override protected boolean canSurvive(BlockState s, LevelReader l, BlockPos p) { return !l.getBlockState(p.below()).getCollisionShape(l, p.below()).isEmpty(); }
+        @Override protected BlockState updateShape(BlockState s, Direction d, BlockState n, LevelAccessor l, BlockPos p, BlockPos q) { if (s.getValue(EAU)) l.scheduleTick(p, Fluids.WATER, Fluids.WATER.getTickDelay(l)); return d == Direction.DOWN && !canSurvive(s, l, p) ? (s.getValue(EAU) ? Blocks.WATER : Blocks.AIR).defaultBlockState() : s; }
+        @Override protected FluidState getFluidState(BlockState s) { return s.getValue(EAU) ? Fluids.WATER.getSource(false) : super.getFluidState(s); }
+        @Override protected boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) { return !s.getValue(EAU); }
+    }
+    /** Ce qui part d'une case voisine et tombe avec elle. */
+    public abstract static class Tige extends Block implements Mondes.Vivant, SimpleWaterloggedBlock {
+        public static final BooleanProperty EAU = BlockStateProperties.WATERLOGGED; public static final EnumProperty<Vers> VERS = EnumProperty.create("vers", Vers.class);
+        protected final Mondes.Bloc b;
+        protected Tige(BlockBehaviour.Properties p, Mondes.Bloc b) { super(p); this.b = b; }
+        protected EnumProperty<Vers> vers() { return VERS; }
+        @Override public Mondes.Bloc bloc() { return b; }
+        protected BlockState partant(BlockPlaceContext c) { Direction d = c.getClickedFace().getOpposite(); return defaultBlockState().setValue(EAU, c.getLevel().getFluidState(c.getClickedPos()).getType() == Fluids.WATER).setValue(vers(), Vers.de(d.getStepX(), d.getStepY(), d.getStepZ())); }
+        @Override protected boolean canSurvive(BlockState s, LevelReader l, BlockPos p) { Vers v = s.getValue(vers()); return v == Vers.RIEN || !l.getBlockState(p.offset(v.x, v.y, v.z)).isAir(); }
         @Override protected BlockState updateShape(BlockState s, Direction d, BlockState n, LevelAccessor l, BlockPos p, BlockPos q) { if (s.getValue(EAU)) l.scheduleTick(p, Fluids.WATER, Fluids.WATER.getTickDelay(l)); if (!canSurvive(s, l, p)) l.scheduleTick(p, this, 2); return s; }
         /** Les voisines en diagonale ne reçoivent pas d'avis de voisinage : on leur en donne un. */
         @Override protected void onRemove(BlockState s, Level l, BlockPos p, BlockState n, boolean m) {
-            if (!n.is(this) && !l.isClientSide) for (Vers v : Vers.values()) if (v != Vers.RIEN) { BlockPos q = p.offset(v.x, v.y, v.z); BlockState k = l.getBlockState(q); if (k.getBlock() instanceof Ramille) { Vers w = k.getValue(VERS); if (w.x == -v.x && w.y == -v.y && w.z == -v.z) l.scheduleTick(q, k.getBlock(), 2); } }
+            if (!n.is(this) && !l.isClientSide) for (Vers v : Vers.values()) if (v != Vers.RIEN) { BlockPos q = p.offset(v.x, v.y, v.z); BlockState k = l.getBlockState(q); if (k.getBlock() instanceof Tige t) { Vers w = k.getValue(t.vers()); if (w.x == -v.x && w.y == -v.y && w.z == -v.z) l.scheduleTick(q, k.getBlock(), 2); } }
             super.onRemove(s, l, p, n, m);
         }
         @Override protected void tick(BlockState s, ServerLevel l, BlockPos p, RandomSource r) { if (!canSurvive(s, l, p)) l.destroyBlock(p, r.nextInt(4) == 0); }
         @Override protected FluidState getFluidState(BlockState s) { return s.getValue(EAU) ? Fluids.WATER.getSource(false) : super.getFluidState(s); }
         @Override protected boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) { return !s.getValue(EAU); }
-        @Override protected BlockState rotate(BlockState s, net.minecraft.world.level.block.Rotation r) { Vers v = s.getValue(VERS); return s.setValue(VERS, switch (r) { case CLOCKWISE_90 -> Vers.de(-v.z, v.y, v.x); case CLOCKWISE_180 -> Vers.de(-v.x, v.y, -v.z); case COUNTERCLOCKWISE_90 -> Vers.de(v.z, v.y, -v.x); default -> v; }); }
-        @Override protected BlockState mirror(BlockState s, net.minecraft.world.level.block.Mirror m) { Vers v = s.getValue(VERS); return s.setValue(VERS, switch (m) { case LEFT_RIGHT -> Vers.de(v.x, v.y, -v.z); case FRONT_BACK -> Vers.de(-v.x, v.y, v.z); default -> v; }); }
+        @Override protected BlockState rotate(BlockState s, net.minecraft.world.level.block.Rotation r) { Vers v = s.getValue(vers()); return s.setValue(vers(), switch (r) { case CLOCKWISE_90 -> Vers.de(-v.z, v.y, v.x); case CLOCKWISE_180 -> Vers.de(-v.x, v.y, -v.z); case COUNTERCLOCKWISE_90 -> Vers.de(v.z, v.y, -v.x); default -> v; }); }
+        @Override protected BlockState mirror(BlockState s, net.minecraft.world.level.block.Mirror m) { Vers v = s.getValue(vers()); return s.setValue(vers(), switch (m) { case LEFT_RIGHT -> Vers.de(v.x, v.y, -v.z); case FRONT_BACK -> Vers.de(-v.x, v.y, v.z); default -> v; }); }
         @Override public void animateTick(BlockState s, Level l, BlockPos p, RandomSource r) { if (b.l > 0 && r.nextInt(40) == 0) l.addParticle(ParticleTypes.GLOW, p.getX() + r.nextDouble(), p.getY() + r.nextDouble(), p.getZ() + r.nextDouble(), 0, 0.005, 0); }
     }
 

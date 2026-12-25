@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_acoustique_222"
+  }
+ }
+}

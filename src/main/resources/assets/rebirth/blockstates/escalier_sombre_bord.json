@@ -1,0 +1,209 @@
+{
+ "variants": {
+  "facing=east,half=bottom,shape=straight": {
+   "model": "rebirth:block/deco/escalier_sombre_bord"
+  },
+  "facing=east,half=bottom,shape=inner_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int",
+   "y": 270,
+   "uvlock": true
+  },
+  "facing=east,half=bottom,shape=inner_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int"
+  },
+  "facing=east,half=bottom,shape=outer_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext",
+   "y": 270,
+   "uvlock": true
+  },
+  "facing=east,half=bottom,shape=outer_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext"
+  },
+  "facing=east,half=top,shape=straight": {
+   "model": "rebirth:block/deco/escalier_sombre_bord",
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=east,half=top,shape=inner_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int",
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=east,half=top,shape=inner_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int",
+   "y": 90,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=east,half=top,shape=outer_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext",
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=east,half=top,shape=outer_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext",
+   "y": 90,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=south,half=bottom,shape=straight": {
+   "model": "rebirth:block/deco/escalier_sombre_bord",
+   "y": 90,
+   "uvlock": true
+  },
+  "facing=south,half=bottom,shape=inner_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int"
+  },
+  "facing=south,half=bottom,shape=inner_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int",
+   "y": 90,
+   "uvlock": true
+  },
+  "facing=south,half=bottom,shape=outer_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext"
+  },
+  "facing=south,half=bottom,shape=outer_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext",
+   "y": 90,
+   "uvlock": true
+  },
+  "facing=south,half=top,shape=straight": {
+   "model": "rebirth:block/deco/escalier_sombre_bord",
+   "y": 90,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=south,half=top,shape=inner_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int",
+   "y": 90,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=south,half=top,shape=inner_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int",
+   "y": 180,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=south,half=top,shape=outer_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext",
+   "y": 90,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=south,half=top,shape=outer_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext",
+   "y": 180,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=west,half=bottom,shape=straight": {
+   "model": "rebirth:block/deco/escalier_sombre_bord",
+   "y": 180,
+   "uvlock": true
+  },
+  "facing=west,half=bottom,shape=inner_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int",
+   "y": 90,
+   "uvlock": true
+  },
+  "facing=west,half=bottom,shape=inner_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int",
+   "y": 180,
+   "uvlock": true
+  },
+  "facing=west,half=bottom,shape=outer_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext",
+   "y": 90,
+   "uvlock": true
+  },
+  "facing=west,half=bottom,shape=outer_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext",
+   "y": 180,
+   "uvlock": true
+  },
+  "facing=west,half=top,shape=straight": {
+   "model": "rebirth:block/deco/escalier_sombre_bord",
+   "y": 180,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=west,half=top,shape=inner_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int",
+   "y": 180,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=west,half=top,shape=inner_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int",
+   "y": 270,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=west,half=top,shape=outer_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext",
+   "y": 180,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=west,half=top,shape=outer_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext",
+   "y": 270,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=north,half=bottom,shape=straight": {
+   "model": "rebirth:block/deco/escalier_sombre_bord",
+   "y": 270,
+   "uvlock": true
+  },
+  "facing=north,half=bottom,shape=inner_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int",
+   "y": 180,
+   "uvlock": true
+  },
+  "facing=north,half=bottom,shape=inner_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int",
+   "y": 270,
+   "uvlock": true
+  },
+  "facing=north,half=bottom,shape=outer_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext",
+   "y": 180,
+   "uvlock": true
+  },
+  "facing=north,half=bottom,shape=outer_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext",
+   "y": 270,
+   "uvlock": true
+  },
+  "facing=north,half=top,shape=straight": {
+   "model": "rebirth:block/deco/escalier_sombre_bord",
+   "y": 270,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=north,half=top,shape=inner_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int",
+   "y": 270,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=north,half=top,shape=inner_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_int",
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=north,half=top,shape=outer_left": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext",
+   "y": 270,
+   "x": 180,
+   "uvlock": true
+  },
+  "facing=north,half=top,shape=outer_right": {
+   "model": "rebirth:block/deco/escalier_sombre_bord_ext",
+   "x": 180,
+   "uvlock": true
+  }
+ }
+}

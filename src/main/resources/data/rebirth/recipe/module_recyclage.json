@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "rebirth:waste_compactor"
+    },
+    {
+      "item": "rebirth:biomass_tank"
+    },
+    {
+      "item": "rebirth:ammonia_cracker"
+    },
+    {
+      "item": "rebirth:paroi_bord"
+    },
+    {
+      "item": "rebirth:paroi_bord"
+    },
+    {
+      "item": "rebirth:paroi_bord_eclairee"
+    },
+    {
+      "item": "rebirth:plancher_bord"
+    },
+    {
+      "item": "rebirth:plafond_bord"
+    }
+  ],
+  "result": {
+    "id": "rebirth:module_recyclage",
+    "count": 1
+  }
+}

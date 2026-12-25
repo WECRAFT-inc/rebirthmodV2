@@ -99,6 +99,9 @@ public final class Mondes {
             case "plante", "touffe" -> p.instabreak().noCollission().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).replaceable();
             case "ras" -> p.instabreak().noCollission().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).replaceable();
             case "ramille" -> p.strength(0.1f).noCollission().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
+            case "paquet" -> p.strength(0.1f).noCollission().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
+            case "branche" -> p.strength(0.6f).noOcclusion().isValidSpawn((s, l, q, t) -> false).isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q) -> false).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
+            case "rocaille" -> p.strength(0.5f).noOcclusion().isValidSpawn((s, l, q, t) -> false).isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q) -> false).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
             case "feuillage" -> p.strength(0.2f).noOcclusion().isValidSpawn((s, l, q, t) -> false).isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q) -> false).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).ignitedByLava();
             case "liane", "lampion" -> p.strength(0.1f).noCollission().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
             case "chute" -> p.strength(0.2f).noCollission().noOcclusion().isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q) -> false).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
@@ -114,7 +117,7 @@ public final class Mondes {
         }
         DeferredBlock<Block> d = ModBlocks.BLOCKS.register(b.id, () -> switch (b.k) {
             case "plante", "touffe", "cristal", "ras" -> new MondePlante(p, b);
-            case "ramille" -> new MondeDecor.Ramille(p, b); case "feuillage" -> new MondeDecor.Feuillage(p, b);
+            case "ramille" -> new MondeDecor.Ramille(p, b); case "branche" -> new MondeDecor.Branche(p, b); case "paquet" -> new MondeDecor.Paquet(p, b); case "rocaille" -> new MondeDecor.Rocaille(p, b); case "feuillage" -> new MondeDecor.Feuillage(p, b);
             case "liane" -> new MondeDecor.Liane(p, b); case "lampion" -> new MondeDecor.Lampion(p, b); case "chute" -> new MondeDecor.Chute(p, b);
             case "grappe" -> new MondeDecor.Grappe(p, b); case "tapis" -> new MondeDecor.Tapis(p, b); case "colonne" -> new MondeDecor.Colonne(p, b);
             default -> m == null ? new MondeDecor.Matiere(p, b) : new MondeBloc(p, m, b);
@@ -129,8 +132,8 @@ public final class Mondes {
             for (var e : JsonParser.parseReader(in).getAsJsonObject().getAsJsonArray("blocs")) {
                 JsonObject o = e.getAsJsonObject(); String g = o.get("g").getAsString(); Bloc b = new Bloc();
                 b.id = o.get("id").getAsString(); b.nom = o.get("nom").getAsString(); b.c1 = b.c2 = o.get("c").getAsString(); b.l = o.get("l").getAsInt(); b.x = "";
-                b.k = switch (g) { case "roche", "velours", "lueur" -> "plein"; case "herbe", "fougerette", "haute", "fleurettes", "bolets", "etoiles", "corolle", "chapeau" -> "plante"; case "galets", "litiere" -> "ras"; case "filament", "penne" -> "ramille"; case "liane_vive" -> "liane"; case "feuillage_vif" -> "feuillage"; case "cristal" -> "grappe"; default -> g; };
-                b.s = switch (g) { case "roche" -> "pierre"; case "velours" -> "mousse"; case "herbe", "liane", "liane_vive", "lampion", "fougerette", "penne", "haute", "fleurettes", "etoiles", "corolle", "litiere", "feuillage", "feuillage_vif" -> "herbe"; case "ramille" -> "bois"; case "bolets", "chapeau" -> "laine"; case "galets" -> "pierre"; default -> "verre"; };
+                b.k = switch (g) { case "roche", "velours", "lueur" -> "plein"; case "herbe", "fougerette", "haute", "fleurettes", "bolets", "etoiles", "corolle", "chapeau" -> "plante"; case "galets", "litiere" -> "ras"; case "filament", "penne" -> "ramille"; case "houppe", "bulbe" -> "paquet"; case "liane_vive" -> "liane"; case "feuillage_vif" -> "feuillage"; case "cristal" -> "grappe"; default -> g; };
+                b.s = switch (g) { case "roche" -> "pierre"; case "velours" -> "mousse"; case "herbe", "liane", "liane_vive", "lampion", "fougerette", "penne", "haute", "fleurettes", "etoiles", "corolle", "litiere", "feuillage", "feuillage_vif", "houppe" -> "herbe"; case "ramille", "branche" -> "bois"; case "bolets", "chapeau", "bulbe" -> "laine"; case "galets", "rocaille" -> "pierre"; default -> "verre"; };
                 b.h = switch (g) { case "roche" -> 1.4f; case "velours" -> 0.5f; default -> 0.4f; }; r.add(b);
             }
         } catch (Exception ex) { throw new IllegalStateException("palette.json illisible", ex); }

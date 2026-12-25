@@ -129,6 +129,7 @@ public final class ShipInventory {
                     }
                     // gaz
                     if (be instanceof GasTankBlockEntity g && seen.add(g)) o2kg += g.gas().get(Substance.O2) * 0.032;
+                    if (be instanceof fr.wecraft.rebirth.giant.Cuves.Gaz g && seen.add(g)) o2kg += g.gas().get(Substance.O2) * 0.032;
                     // liquides
                     for (Direction d : new Direction[]{null, Direction.UP, Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST}) {
                         IFluidHandler f = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, d);

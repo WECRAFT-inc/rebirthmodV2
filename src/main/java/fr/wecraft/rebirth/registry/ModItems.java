@@ -39,12 +39,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> AIR_DUCT = ITEMS.registerSimpleBlockItem("air_duct", ModBlocks.AIR_DUCT);
     public static final DeferredItem<BlockItem> DIRECTIONAL_PIPE = ITEMS.registerSimpleBlockItem("directional_pipe", ModBlocks.DIRECTIONAL_PIPE);
     public static final DeferredItem<BlockItem> DEPRESSURIZER = ITEMS.registerSimpleBlockItem("depressurizer", ModBlocks.DEPRESSURIZER);
-    public static final DeferredItem<BlockItem> GAS_TANK = ITEMS.registerSimpleBlockItem("gas_tank", ModBlocks.GAS_TANK);
-    public static final DeferredItem<BlockItem> CRYO_TANK = ITEMS.registerSimpleBlockItem("cryo_tank", ModBlocks.CRYO_TANK);
+    public static final DeferredItem<BlockItem> GAS_TANK = ITEMS.registerItem("gas_tank", p -> new BlockItem(ModBlocks.CUVE_GAZ.get(), p));
+    public static final DeferredItem<BlockItem> CRYO_TANK = ITEMS.registerItem("cryo_tank", p -> new BlockItem(ModBlocks.CUVE_CRYO.get(), p));
     public static final DeferredItem<BlockItem> COMPRESSOR = ITEMS.registerSimpleBlockItem("compressor", ModBlocks.COMPRESSOR);
     public static final DeferredItem<BlockItem> CONDENSER = ITEMS.registerSimpleBlockItem("condenser", ModBlocks.CONDENSER);
     public static final DeferredItem<BlockItem> BOTTLER = ITEMS.registerSimpleBlockItem("bottler", ModBlocks.BOTTLER);
-    public static final DeferredItem<BlockItem> ERGOL_CATALYST = ITEMS.registerSimpleBlockItem("ergol_catalyst", ModBlocks.ERGOL_CATALYST);
+    public static final DeferredItem<BlockItem> ERGOL_CATALYST = ITEMS.registerItem("ergol_catalyst", p -> new BlockItem(ModBlocks.CATALYSEUR_ERGOL.get(), p));
     public static final DeferredItem<BlockItem> CENTRIFUGE = ITEMS.registerSimpleBlockItem("centrifuge", ModBlocks.CENTRIFUGE);
     public static final DeferredItem<BlockItem> LIFEPACK_COMPRESSOR = ITEMS.registerSimpleBlockItem("lifepack_compressor", ModBlocks.LIFEPACK_COMPRESSOR);
 
@@ -69,7 +69,7 @@ public final class ModItems {
     public static final DeferredItem<Item> SAFELINE = ITEMS.registerItem("safeline", p -> new fr.wecraft.rebirth.item.SafelineItem(p.stacksTo(16)));
 
     public static final DeferredItem<fr.wecraft.rebirth.item.AntimatterTankItem> ANTIMATTER_TANK = ITEMS.registerItem("antimatter_tank",
-            p -> new fr.wecraft.rebirth.item.AntimatterTankItem(ModBlocks.ANTIMATTER_TANK.get(), p.stacksTo(1)));
+            p -> new fr.wecraft.rebirth.item.AntimatterTankItem(ModBlocks.CUVE_NOIRE.get(), p.stacksTo(1)));
     public static final DeferredItem<BlockItem> COMLINK = ITEMS.registerSimpleBlockItem("comlink", ModBlocks.COMLINK);
     /** Capsule de matière noire (fournie par les admins : aucune production pour l'instant). */
     public static final DeferredItem<Item> ANTIMATTER_CAPSULE = ITEMS.registerItem("antimatter_capsule",
@@ -184,7 +184,7 @@ public final class ModItems {
     public static final DeferredItem<Item> REPAIR_PARTS = ITEMS.registerSimpleItem("repair_parts");
     public static final DeferredItem<BlockItem> POWER_PANEL = ITEMS.registerSimpleBlockItem("power_panel", ModBlocks.POWER_PANEL);
     public static final DeferredItem<BlockItem> DECK_METER = ITEMS.registerSimpleBlockItem("deck_meter", ModBlocks.DECK_METER);
-    public static final DeferredItem<BlockItem> FORCE_FIELD_GENERATOR = ITEMS.registerSimpleBlockItem("force_field_generator", ModBlocks.FORCE_FIELD_GENERATOR);
+    public static final DeferredItem<BlockItem> FORCE_FIELD_GENERATOR = ITEMS.registerItem("force_field_generator", p -> new BlockItem(ModBlocks.PROJECTEUR_BOUCLIER.get(), p));
     public static final DeferredItem<BlockItem> FE_CONVERTER = ITEMS.registerSimpleBlockItem("fe_converter", ModBlocks.FE_CONVERTER);
     public static final DeferredItem<BlockItem> WATER_PIPE = ITEMS.registerSimpleBlockItem("water_pipe", ModBlocks.WATER_PIPE);
     public static final DeferredItem<BlockItem> EXOTITE_ORE = ITEMS.registerSimpleBlockItem("exotite_ore", ModBlocks.EXOTITE_ORE);
@@ -277,17 +277,15 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> COEUR_COLONIE = ITEMS.registerItem("coeur_colonie", p -> new BlockItem(ModBlocks.COEUR_COLONIE.get(), p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
     public static final DeferredItem<Item> SIFFLET = ITEMS.registerItem("sifflet", p -> new fr.wecraft.rebirth.monde.Objets.Sifflet(p.stacksTo(1)));
     public static final DeferredItem<Item> DOUBLURE = ITEMS.registerItem("doublure_thermique", p -> new fr.wecraft.rebirth.monde.Objets.Doublure(p.stacksTo(4)));
-    public static final DeferredItem<Item> SONDE = ITEMS.registerItem("sonde_de_releve", p -> new fr.wecraft.rebirth.monde.Objets.Sonde(p.stacksTo(4).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
     public static final DeferredItem<Item> CATALYSEUR = ITEMS.registerItem("catalyseur_boreal", p -> new fr.wecraft.rebirth.monde.Objets.Catalyseur(p.stacksTo(4).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
     /** Blocs de salle : un objet chacun, dans l'ordre de l'onglet créatif. */
     public static final java.util.List<DeferredItem<BlockItem>> SALLES = ModBlocks.salles().stream().map(b -> ITEMS.registerSimpleBlockItem(b.getId().getPath(), b)).toList();
-    public static final DeferredItem<Item> MODULE_ATLAS = ITEMS.registerItem("module_atlas", p -> new fr.wecraft.rebirth.salle.ModuleItem("atlas", p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
-    public static final DeferredItem<Item> MODULE_REACTEUR = ITEMS.registerItem("module_reacteur", p -> new fr.wecraft.rebirth.salle.ModuleItem("reacteur", p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
-    public static final DeferredItem<Item> MODULE_SAUT = ITEMS.registerItem("module_saut", p -> new fr.wecraft.rebirth.salle.ModuleItem("saut", p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
-    public static final DeferredItem<Item> MODULE_VIE = ITEMS.registerItem("module_vie", p -> new fr.wecraft.rebirth.salle.ModuleItem("vie", p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
-    public static java.util.List<DeferredItem<Item>> modules() { return java.util.List.of(MODULE_ATLAS, MODULE_REACTEUR, MODULE_SAUT, MODULE_VIE); }
-    public static Item module(String salle) { return switch (salle) { case "atlas" -> MODULE_ATLAS.get(); case "reacteur" -> MODULE_REACTEUR.get(); case "saut" -> MODULE_SAUT.get(); default -> MODULE_VIE.get(); }; }
-    public static java.util.List<DeferredItem<? extends Item>> objetsDesMondes() { return java.util.List.of(ANALYSEUR_TERRAIN, COEUR_COLONIE, SONDE, CATALYSEUR, DOUBLURE, SIFFLET); }
+    /** Un module par salle préfabriquée. */
+    private static final java.util.Map<String, DeferredItem<Item>> MODULES = new java.util.LinkedHashMap<>();
+    static { for (String id : fr.wecraft.rebirth.salle.Salle.IDS) MODULES.put(id, ITEMS.registerItem("module_" + id, p -> new fr.wecraft.rebirth.salle.ModuleItem(id, p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)))); }
+    public static java.util.Collection<DeferredItem<Item>> modules() { return MODULES.values(); }
+    public static Item module(String salle) { return MODULES.get(salle).get(); }
+    public static java.util.List<DeferredItem<? extends Item>> objetsDesMondes() { return java.util.List.of(ANALYSEUR_TERRAIN, COEUR_COLONIE, CATALYSEUR, DOUBLURE, SIFFLET); }
     public static java.util.List<DeferredItem<BlockItem>> giants() { return java.util.List.of(ATLAS_CORE, GRAVITY_CORE, FUSION_REACTOR, FUEL_CELL, BATTERY_BANK, INDUSTRIAL_ELECTROLYZER, ATMO_RECYCLER, HVAC, WATER_TANK, JUMP_DRIVE, ANTIMATTER_SYNTH, WASTE_COMPACTOR, BIOMASS_TANK, AMMONIA_CRACKER); }
     public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> BANDAGE = ITEMS.registerItem("bandage", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(16), fr.wecraft.rebirth.health.MedicalItem.Kind.BANDAGE));
     public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> SPLINT = ITEMS.registerItem("splint", p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(8), fr.wecraft.rebirth.health.MedicalItem.Kind.SPLINT));

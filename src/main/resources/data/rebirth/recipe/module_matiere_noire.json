@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "rebirth:antimatter_synth"
+    },
+    {
+      "item": "rebirth:antimatter_tank"
+    },
+    {
+      "item": "rebirth:baie_memoire"
+    },
+    {
+      "item": "rebirth:paroi_bord"
+    },
+    {
+      "item": "rebirth:paroi_bord"
+    },
+    {
+      "item": "rebirth:paroi_bord_eclairee"
+    },
+    {
+      "item": "rebirth:plancher_bord"
+    },
+    {
+      "item": "rebirth:plafond_bord"
+    }
+  ],
+  "result": {
+    "id": "rebirth:module_matiere_noire",
+    "count": 1
+  }
+}

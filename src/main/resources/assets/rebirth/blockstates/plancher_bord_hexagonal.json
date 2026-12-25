@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_hexagonal_222"
+  }
+ }
+}

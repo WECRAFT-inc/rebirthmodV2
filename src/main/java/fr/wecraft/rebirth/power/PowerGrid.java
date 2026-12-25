@@ -565,12 +565,14 @@ public final class PowerGrid extends SavedData {
         // 6. Avaries : plomb qui saute sans raison, incendie électrique près d'un compteur
         double perStep = STEP / 20.0 / 3600.0;
         if (!panels.isEmpty() || !breakers.isEmpty()) {
-            if (rnd.nextDouble() < RebirthConfig.POWER_RANDOM_TRIPS_PER_HOUR.get() * perStep) {
+            if (rnd.nextDouble() < RebirthConfig.POWER_RANDOM_TRIPS_PER_HOUR.get() * perStep && fr.wecraft.rebirth.damage.Rythme.libre(server)) {
                 List<Breaker> cands = new ArrayList<>();
                 for (Breaker b : new ArrayList<>(breakers.values())) if (b.closed() && b.load > 0) cands.add(b);
+                if (!cands.isEmpty()) fr.wecraft.rebirth.damage.Rythme.noter(server);
                 if (!cands.isEmpty()) trip(server, cands.get(rnd.nextInt(cands.size())), "déclenchement intempestif", rnd);
             }
-            if (!panels.isEmpty() && rnd.nextDouble() < RebirthConfig.POWER_FIRES_PER_HOUR.get() * perStep) {
+            if (!panels.isEmpty() && rnd.nextDouble() < RebirthConfig.POWER_FIRES_PER_HOUR.get() * perStep && fr.wecraft.rebirth.damage.Rythme.libre(server)) {
+                fr.wecraft.rebirth.damage.Rythme.noter(server);
                 List<String> ks = new ArrayList<>(panels.keySet());
                 electricalFire(server, ks.get(rnd.nextInt(ks.size())), rnd);
             }

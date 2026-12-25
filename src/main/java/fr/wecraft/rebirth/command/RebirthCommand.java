@@ -95,6 +95,7 @@ public final class RebirthCommand {
                 .then(Commands.literal("decompression")
                         .then(Commands.literal("on").executes(ctx -> setDecompression(ctx, true)))
                         .then(Commands.literal("off").executes(ctx -> setDecompression(ctx, false))))
+                .then(fr.wecraft.rebirth.damage.Rythme.commande())
                 .then(Commands.literal("list").executes(RebirthCommand::list))
                 .then(Commands.literal("rescan").executes(RebirthCommand::rescan))
                 .then(Commands.literal("atmo")

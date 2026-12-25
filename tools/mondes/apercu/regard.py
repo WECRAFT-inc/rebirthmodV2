@@ -94,7 +94,7 @@ class Scene:
         so = np.fromfile(base + ".sol", "<i2"); so = so.reshape(s.S, s.S, -1); s.bas = so[..., :2]; s.haut = so[..., 2:] if so.shape[2] > 2 else s.bas; s.sol, s.bio = s.bas[..., 0], s.bas[..., 1]; s.preparer()
     def deborder(s):
         """Le lancer de rayons ne lit que la case où il est : on y ajoute la fin des ramilles venues d'à côté."""
-        ram = {i: dict(kv.split("=") for kv in e.split("[")[1][:-1].split(",")) for i, e in enumerate(s.etats) if e.startswith(("rebirth:ramille_", "rebirth:penne_", "rebirth:filament_")) and "vers=" in e}
+        ram = {i: dict(kv.split("=") for kv in e.split("[")[1][:-1].split(",")) for i, e in enumerate(s.etats) if e.startswith(("rebirth:ramille_", "rebirth:penne_", "rebirth:filament_", "rebirth:branche_", "rebirth:houppe_", "rebirth:bulbe_")) and "vers=" in e}
         feu = {i for i, e in enumerate(s.etats) if e.startswith("rebirth:feuillage_")} if s.touffu else set()
         if not ram and not feu: return
         aj = {}
@@ -112,7 +112,7 @@ class Scene:
         idx = {}
         for q, l in aj.items():
             e = s.etats[s.a[q]]; b = e.split("[")[0]
-            if not (b == "minecraft:air" or any(k in b for k in ("ramille", "penne", "filament", "herbe_", "fougerette", "haute_", "liane", "lampion", "etoiles", "bolets", "fleurettes", "galets", "litiere"))): continue
+            if not (b == "minecraft:air" or any(k in b for k in ("ramille", "branche", "houppe", "bulbe", "rocaille", "penne", "filament", "herbe_", "fougerette", "haute_", "liane", "lampion", "etoiles", "bolets", "fleurettes", "galets", "litiere"))): continue
             n = "|".join([e, *sorted(l)])
             if n not in idx: idx[n] = len(s.etats); s.etats.append(n)
             s.a[q] = idx[n]

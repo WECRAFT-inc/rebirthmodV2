@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "rebirth:plancher_bord_guide"
+    },
+    {
+      "item": "rebirth:paroi_bord_double"
+    },
+    {
+      "item": "rebirth:paroi_bord"
+    },
+    {
+      "item": "rebirth:paroi_bord"
+    },
+    {
+      "item": "rebirth:paroi_bord_eclairee"
+    },
+    {
+      "item": "rebirth:plancher_bord"
+    },
+    {
+      "item": "rebirth:plafond_bord"
+    }
+  ],
+  "result": {
+    "id": "rebirth:module_couloir",
+    "count": 1
+  }
+}

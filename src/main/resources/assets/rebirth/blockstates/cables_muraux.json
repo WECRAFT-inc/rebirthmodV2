@@ -1,0 +1,64 @@
+{
+ "variants": {
+  "droite=false,facing=north,gauche=false": {
+   "model": "rebirth:block/cables_muraux"
+  },
+  "droite=false,facing=east,gauche=false": {
+   "model": "rebirth:block/cables_muraux",
+   "y": 90
+  },
+  "droite=false,facing=south,gauche=false": {
+   "model": "rebirth:block/cables_muraux",
+   "y": 180
+  },
+  "droite=false,facing=west,gauche=false": {
+   "model": "rebirth:block/cables_muraux",
+   "y": 270
+  },
+  "droite=false,facing=north,gauche=true": {
+   "model": "rebirth:block/cables_muraux_g"
+  },
+  "droite=false,facing=east,gauche=true": {
+   "model": "rebirth:block/cables_muraux_g",
+   "y": 90
+  },
+  "droite=false,facing=south,gauche=true": {
+   "model": "rebirth:block/cables_muraux_g",
+   "y": 180
+  },
+  "droite=false,facing=west,gauche=true": {
+   "model": "rebirth:block/cables_muraux_g",
+   "y": 270
+  },
+  "droite=true,facing=north,gauche=false": {
+   "model": "rebirth:block/cables_muraux_d"
+  },
+  "droite=true,facing=east,gauche=false": {
+   "model": "rebirth:block/cables_muraux_d",
+   "y": 90
+  },
+  "droite=true,facing=south,gauche=false": {
+   "model": "rebirth:block/cables_muraux_d",
+   "y": 180
+  },
+  "droite=true,facing=west,gauche=false": {
+   "model": "rebirth:block/cables_muraux_d",
+   "y": 270
+  },
+  "droite=true,facing=north,gauche=true": {
+   "model": "rebirth:block/cables_muraux_m"
+  },
+  "droite=true,facing=east,gauche=true": {
+   "model": "rebirth:block/cables_muraux_m",
+   "y": 90
+  },
+  "droite=true,facing=south,gauche=true": {
+   "model": "rebirth:block/cables_muraux_m",
+   "y": 180
+  },
+  "droite=true,facing=west,gauche=true": {
+   "model": "rebirth:block/cables_muraux_m",
+   "y": 270
+  }
+ }
+}

@@ -328,7 +328,7 @@
       "title": "Catalyseur à ergol",
       "item": "rebirth:ergol_catalyst",
       "text": [
-        "= Méthane liquide + oxygène liquide = ergol, le carburant du jetpack.",
+        "= Méthane liquide + oxygène liquide = ergol, le carburant du jetpack. Une grosse machine, 5 × 4 × 3, avec son écran.",
         "# Pas à pas",
         "@ rebirth:ergol_catalyst | Posez le catalyseur : il puise méthane et oxygène dans les réserves du bord.",
         "@ rebirth:jetpack | Clic avec le jetpack dessus : il fait le plein.",
@@ -336,8 +336,8 @@
         "! Le catalyseur puise lui-même méthane et oxygène dans les réserves centrales (il ne prend l'oxygène que si la réserve dépasse 2 000 mol, pour ne pas priver l'équipage).",
         "Mélange méthane liquide et oxygène liquide en proportion stœchiométrique (1 mol de CH₄ pour 2 mol d'O₂) : le carburant Ergol.",
         "",
-        "- Les liquides entrent par n'importe quelle face (condenseurs collés, tuyaux, bouteilles).",
-        "- L'ergol se soutire par n'importe quelle face (bouteille cryogénique, tuyaux).",
+        "- Les liquides entrent par ses brides du bas (tuyaux) ou à la bouteille.",
+        "- L'ergol se soutire aux mêmes brides, ou à la bouteille cryogénique.",
         "- Volume conservé : ≈ 1 mB de CH₄ liquide + 1,5 mB d'O₂ liquide → 2,5 mB d'ergol (densités réelles).",
         "- Refroidissement : 20 FE/t."
       ]
@@ -785,7 +785,8 @@
         "@ rebirth:analyseur_terrain | Posez-le à même le sol. Il s'ancre, la tarière descend à vingt-quatre mètres, puis la tourelle aspire l'air : une minute et quart en tout.",
         "@ rebirth:analyseur_terrain | Lisez l'écran, ou faites un clic droit : la fiche du monde s'ouvre, complète.",
         "",
-        "- Avant lui, la carte, la fiche des planètes et le bestiaire ne donnent que la gravité, la température et les gaz du ciel, sans leurs quantités.",
+        "- Avant lui, la carte, la fiche des planètes et le carnet d'exploration ne donnent que la gravité, la température et les gaz du ciel, sans leurs quantités.",
+        "- Quand le relevé tombe, la fiche du monde s'affiche pour tous ceux qui y sont ; elle revient ensuite à chaque atterrissage, et reste au carnet d'exploration.",
         "- Après lui, partout à bord : la note sur cinq, le prix à payer, ce qui abonde, ce qui manque, l'air exact, les dangers.",
         "- Un monde ne s'analyse qu'une fois. L'appareil se récupère à la pioche et repart avec vous.",
         "- Il a sa propre batterie : ni câble, ni réseau.",
@@ -810,7 +811,6 @@
         "",
         "# Ce qu'on en fait",
         "@ rebirth:coeur_colonie | Cœur de colonie : dans un rayon de 24 blocs, l'air est respirable et la loi du monde ne s'applique plus. Tout l'équipage est prévenu quand il s'allume.",
-        "@ rebirth:sonde_de_releve | Sonde de relevé : clic droit, elle part. Trois minutes plus tard, on sait quels mondes tournent autour des étoiles situées à deux sauts, et ce qui s'en voit de loin.",
         "@ rebirth:catalyseur_boreal | Catalyseur boréal : dans le condenseur, les seize cristaux d'exotite suivants donnent deux fois plus de matière noire.",
         "@ rebirth:doublure_thermique | Doublure thermique : clic droit, combinaison portée, et elle est cousue dans le torse. Le grand froid et la grande chaleur l'usent deux fois et demie moins vite.",
         "@ rebirth:sifflet | Sifflet : fait descendre votre compagnon de l'épaule, ou le rappelle d'où qu'il soit.",
@@ -821,17 +821,18 @@
     {
       "id": "bestiaire",
       "category": "Navigation",
-      "title": "Bestiaire",
+      "title": "Carnet d'exploration",
       "item": "rebirth:portable_camera",
       "text": [
         "= Photographiez une bête ou une plante avec la puce : la première observation du vaisseau est payée, la seconde complète la fiche.",
         "# Pas à pas",
         "@ rebirth:chip | Puce, appareil photo : visez la bête. Son cadre s'allume quand elle est assez grande dans l'image.",
-        "@ rebirth:chip | Prenez la photo : l'espèce entre au bestiaire, à votre nom.",
+        "@ rebirth:chip | Prenez la photo : l'espèce entre au carnet, à votre nom.",
         "@ rebirth:chip | Une seconde photo, de n'importe qui, révèle son comportement.",
         "",
         "- 51 espèces animales, chacune avec sa façon de marcher, de voler ou de nager ; 336 plantes, roches et cristaux à trouver, sur 40 mondes.",
-        "- Appli Bestiaire : onglets Faune, Flore et Mondes. Une espèce jamais vue n'est qu'une silhouette.",
+        "- Appli Carnet de la puce. Au départ il est vierge : la page d'un monde s'ouvre quand quelqu'un s'y pose, avec son nom et rien d'autre.",
+        "- Une fois le terrain analysé, la page s'écrit (ce qui y tue, comment y vivre) et les onglets Faune et Flore montrent les espèces qu'il reste à trouver, en silhouette.",
         "- Le premier à poser le pied sur un monde y laisse aussi son nom.",
         "- Une plante ou une roche rapporte un cinquième de la prime d'une bête.",
         "> Beaucoup de bêtes fuient ou chargent au bruit : approchez au pas. Dix petites espèces s'apprivoisent : page « Compagnons d'épaule »."
@@ -898,6 +899,7 @@
       "item": "rebirth:antimatter_tank",
       "text": [
         "= Les cuves de matière noire sont le réservoir des sauts : 10 g chacune, additionnées.",
+        "La cuve est une grosse machine, 3 × 5 × 3 : on voit la matière noire tenue dans son champ, et son écran affiche la charge.",
         "# Pas à pas",
         "@ rebirth:antimatter_capsule | Clic droit sur la cuve avec une capsule : +2 g.",
         "@ rebirth:antimatter_tank | Clic droit : charge de cette cuve et carburant total.",
@@ -1568,6 +1570,9 @@
         "- Réservoir d'eau (3×4×3) : 256 000 mB.",
         "- Générateur de gravité central (5×5×5) : toute la coque.",
         "",
+        "# Réserves",
+        "- Citerne de gaz (3×5×3), citerne cryogénique (3×3×5), cuve de matière noire (3×5×3), catalyseur à ergol (5×4×3), projecteur de bouclier (5×6×5) : chacun a son écran, à jour en direct.",
+        "",
         "# Réacteur en surchauffe",
         "- La température monte, la puissance baisse, l'alarme sonne. Quatre vannes de purge entourent la dalle du réacteur.",
         "- Clic droit maintenu sur une vanne : elle s'ouvre, et se referme seule au bout de 50 secondes. Une seule ne suffit pas : il en faut deux ouvertes ensemble, donc deux personnes, ou une qui court.",
@@ -1576,7 +1581,7 @@
         "",
         "> On pose un seul bloc : la machine occupe toute son emprise devant vous. Clic droit dessus : état et ports.",
         "> Réacteur et générateur de gravité ont grandi : ceux déjà posés se complètent si la place autour est libre.",
-        "> Quatre salles toutes faites, avec passerelles, bobines et interrupteurs : page « Salles préfabriquées »."
+        "> Une salle toute faite pour chacune, avec ses bobines et ses interrupteurs : page « Salles préfabriquées »."
       ]
     },
     {
@@ -1585,19 +1590,40 @@
       "title": "Salles préfabriquées",
       "item": "rebirth:module_atlas",
       "text": [
-        "= Un module contient une salle entière avec sa machine : on vise un mur, elle se monte derrière.",
+        "= Un module contient une pièce entière, meublée : on vise un mur, elle se monte derrière. Vingt-neuf modules, dans l'onglet « Salles préfabriquées ».",
         "# Pas à pas",
         "@ rebirth:module_atlas | Module en main, visez un mur. Un cadre montre l'emprise : bleu, la place est libre ; orange, des blocs gênent (ils sont cerclés de rouge).",
         "@ rebirth:module_atlas | Clic droit : la salle se monte en quelques secondes, du sol au plafond, puis les machines.",
         "@ rebirth:interrupteur_lame | Gardez le clic droit sur l'interrupteur à cadre pour l'abaisser ou le relever : il donne ou coupe le courant de la machine.",
         "",
-        "# Les quatre salles (largeur × hauteur × profondeur)",
-        "@ rebirth:module_atlas | Salle A.T.L.A.S., 17 × 13 × 17 : le noyau au milieu d'une fosse, un pont, la couronne de mémoire au-dessus, quatorze baies.",
-        "@ rebirth:module_reacteur | Salle du réacteur, 21 × 13 × 23 : le réacteur au centre, une galerie tout autour, un pont ouvert juste au-dessus du plasma.",
-        "@ rebirth:module_saut | Salle de saut, 21 × 13 × 27 : le moteur couché dans un long hall, huit bobines, une galerie qui en fait le tour.",
-        "@ rebirth:module_vie | Support de vie, 21 × 10 × 14 : recycleur, électrolyseur, réservoir et climatisation, chacun son interrupteur.",
+        "# Salles de machines (largeur × hauteur × profondeur)",
+        "@ rebirth:module_atlas | Salle A.T.L.A.S., 17 × 13 × 17 : le noyau sur sa plateforme, au milieu d'une fosse ; on y va par un pont, sous la couronne de mémoire.",
+        "@ rebirth:module_reacteur | Salle du réacteur, 21 × 13 × 23 : le réacteur au centre, quatre bobines autour ; deux escaliers mènent à la galerie et au pont, ouvert juste au-dessus du plasma.",
+        "@ rebirth:module_saut | Salle de saut, 21 × 13 × 27 : le moteur couché dans un long hall, deux rangées de bobines à ses flancs, une galerie qui en fait le tour.",
+        "@ rebirth:module_vie | Support de vie, 21 × 10 × 14 : recycleur, électrolyseur, réservoir et climatisation en ligne, chacun son interrupteur ; on marche au-dessus des câbles.",
+        "@ rebirth:module_gravite | Salle de gravité, 17 × 11 × 17 : le cœur de gravité au centre, quatre bobines, et une galerie de surveillance à mi-hauteur.",
+        "@ rebirth:module_energie | Salle d'énergie, 19 × 8 × 11 : trois réserves électriques et deux piles de secours, leurs tableaux et leurs interrupteurs à portée de main.",
+        "@ rebirth:module_matiere_noire | Salle de la matière noire, 19 × 9 × 18 : le condenseur au milieu, deux cuves au fond : la réserve des sauts, derrière des garde-corps.",
+        "@ rebirth:module_bouclier | Salle du bouclier, 17 × 11 × 17 : le projecteur de champ de force sous sa coupole, ses condensateurs autour, le poste de tir en face.",
+        "@ rebirth:module_ergols | Salle des ergols, 25 × 8 × 14 : le catalyseur entre deux citernes cryogéniques et deux cuves de gaz : tout le carburant des navettes.",
+        "@ rebirth:module_recyclage | Salle de recyclage, 19 × 8 × 11 : compacteur, cuve à biomasse et craqueur d'ammoniac : rien ne se perd à bord.",
+        "",
+        "# Pièces du vaisseau",
+        "@ rebirth:module_mess | Mess de l'équipage, 19 × 7 × 17 : seize couverts, une cuisine ouverte au fond, des plantes et une grande vitre.",
+        "@ rebirth:module_quartiers | Quartiers d'équipage, 15 × 6 × 15 : six cabines de part et d'autre d'un couloir : une couchette, un bureau, une armoire chacune.",
+        "@ rebirth:module_infirmerie | Infirmerie, 17 × 7 × 15 : quatre lits, un poste de soins, une paillasse d'analyses et de quoi se laver les mains.",
+        "@ rebirth:module_commandement | Poste de commandement, 19 × 8 × 15 : la barre devant la grande verrière, les six postes en arc, la table holographique au centre.",
+        "@ rebirth:module_soute | Soute, 21 × 10 × 19 : de quoi ranger pour des mois : rayonnages, palettes, bidons, et une allée de dégagement balisée.",
+        "@ rebirth:module_laboratoire | Laboratoire, 15 × 7 × 13 : deux paillasses, les cinq appareils du labo, une hotte et un coin de culture.",
+        "@ rebirth:module_reunion | Salle de briefing, 13 × 6 × 13 : une longue table, dix sièges, un mur d'écrans.",
+        "@ rebirth:module_securite | Poste de sécurité, 15 × 6 × 11 : le bureau de garde, un mur d'écrans, les casiers et une cellule derrière sa vitre.",
+        "@ rebirth:module_serre | Serre hydroponique, 15 × 7 × 17 : quatre rangées de culture sous lumière, un mur végétal, une allée de caillebotis.",
+        "@ rebirth:module_sanitaires | Sanitaires, 11 × 6 × 11 : trois douches, trois toilettes, une rangée de lavabos sous les miroirs.",
+        "@ rebirth:module_couloir | Tronçon de couloir, 5 × 6 × 10 : neuf blocs de couloir : cliquez au bout pour poser la suite, sur un côté pour ouvrir une salle.",
+        "@ rebirth:module_carrefour | Carrefour, 11 × 6 × 11 : un nœud de couloirs, un banc, un arbre : chaque côté s'ouvre en y posant un module.",
         "- Accroupi + clic droit avec le module : la salle complète, ou seulement son équipement si vos murs sont déjà là.",
         "- La plaque à droite de l'entrée démonte la salle (accroupi + clic, deux fois) et rend le lieu tel qu'il était.",
+        "- Couloir et carrefour se clipsent : cliquez sur le bout d'un couloir, ou sur un mur de carrefour, et la suite s'aligne seule.",
         "",
         "# Ce qui entoure une machine",
         "@ rebirth:bobine_tesla | Bobine : des arcs sautent vers la machine et d'une bobine à l'autre tant qu'elle tourne. On ne touche pas.",
@@ -1610,9 +1636,82 @@
         "",
         "# Pour bâtir",
         "@ rebirth:passerelle | Passerelle : les garde-corps se dressent seuls au bord du vide. Accroupi + clic, main vide : en ajouter ou en ôter un.",
-        "@ rebirth:paroi_bord | Parois de bord : les plaques de 3 × 3 blocs se raccordent seules, où qu'on les pose.",
+        "@ rebirth:paroi_bord | Parois de bord : des plaques de 3 × 3 blocs qui se suivent. Voir « Bâtir avec les plaques ».",
         "@ rebirth:paroi_bord_eclairee | Paroi éclairée : sa ligne de lumière suit le cycle du bord et rougit pendant une alerte.",
         "> Organisateur : en créatif, le module remplace ce qui gêne, et la salle montée devient incassable. Aussi : /rebirth salle poser <salle>, /rebirth salle demonter."
+      ]
+    },
+    {
+      "id": "bases",
+      "category": "Machines centrales",
+      "title": "Bases de terrain",
+      "item": "rebirth:module_base_sas",
+      "text": [
+        "= Sept modules qui se clipsent les uns aux autres : de quoi vivre sur une planète, à l'abri et à l'air.",
+        "# Pas à pas",
+        "@ rebirth:module_base_sas | Commencez par le sas : visez le sol, il se pose à plat, sur ses pieds, même dans une pente.",
+        "@ rebirth:module_base_noeud | Visez un côté du sas : le nœud s'y aligne et le passage s'ouvre tout seul.",
+        "@ rebirth:module_base_tunnel | Continuez ainsi, module après module. Le cadre bleu montre où il ira.",
+        "",
+        "# Les modules",
+        "@ rebirth:module_base_sas | Sas d'entrée, 7 × 6 × 8 : le premier module d'une base : deux portes, de quoi ranger les combinaisons. Les autres se clipsent dessus.",
+        "@ rebirth:module_base_tunnel | Tunnel, 5 × 6 × 8 : relie deux modules ; vitré sur toute sa longueur.",
+        "@ rebirth:module_base_habitat | Habitat, 13 × 6 × 13 : quatre couchettes, une table, une petite cuisine : de quoi vivre à quatre.",
+        "@ rebirth:module_base_labo | Laboratoire, 13 × 6 × 13 : les appareils du labo, un poste de calcul et des caisses d'échantillons.",
+        "@ rebirth:module_base_serre | Serre, 13 × 7 × 13 : toit et flancs vitrés : on y cultive en regardant dehors.",
+        "@ rebirth:module_base_energie | Énergie et air, 13 × 8 × 13 : batteries, pile de secours, recyclage de l'air et réserve d'eau : une base qui tient seule.",
+        "@ rebirth:module_base_noeud | Nœud, 9 × 6 × 9 : quatre côtés, quatre modules : le centre d'une base qui s'étend.",
+        "",
+        "# Bon à savoir",
+        "- Le sas a deux portes : fermez l'une avant d'ouvrir l'autre.",
+        "- Le module Énergie et air suffit à une petite base : batteries, pile de secours, recyclage et eau.",
+        "- La plaque près de l'entrée démonte le module et rend le terrain tel qu'il était.",
+        "> Sous un climat dangereux, gardez la combinaison tant que le sas n'est pas fermé et l'air établi."
+      ]
+    },
+    {
+      "id": "plaques",
+      "category": "Équipage",
+      "title": "Bâtir avec les plaques",
+      "item": "rebirth:paroi_bord",
+      "text": [
+        "= Murs, sols et plafonds de bord sont dessinés par plaques de 3 × 3 blocs. Elles se suivent selon ce que vous posez et ce qu'il y a autour.",
+        "# Pas à pas",
+        "@ rebirth:paroi_bord | Posez un premier bloc : c'est le coin en bas à gauche de la plaque, vu de face.",
+        "@ rebirth:paroi_bord | Posez à côté ou au-dessus : le dessin continue, dans tous les sens, même d'une matière à l'autre.",
+        "@ rebirth:plancher_bord | Même règle au sol et au plafond.",
+        "@ rebirth:door_tool | Le dessin tombe mal ? Clic au tournevis sur le mur : toutes les plaques reliées glissent d'un cran.",
+        "",
+        "- Accroupi en posant : une nouvelle plaque commence là, sans suivre les voisines.",
+        "- Une paroi rejoint aussi les murs des salles préfabriquées : on peut bâtir tout le vaisseau avec.",
+        "- Recettes : au tailleur de pierre, à partir d'une paroi de bord."
+      ]
+    },
+    {
+      "id": "deco_bord",
+      "category": "Équipage",
+      "title": "Mobilier et décoration de bord",
+      "item": "rebirth:table_mess",
+      "text": [
+        "= Cent blocs pour meubler tout le vaisseau, les mêmes que dans les salles préfabriquées. Onglet « Déco ».",
+        "- Tables, étagères, pupitres, tuyaux et garde-corps se raccordent à leurs voisins.",
+        "- On s'assied d'un clic droit sur les sièges, bancs et couchettes ; un clic allume ou éteint les lampes.",
+        "- Recettes : au tailleur de pierre, à partir d'une paroi de bord.",
+        "",
+        "@ rebirth:paroi_bord_lisse | Murs : paroi de bord lisse, paroi de bord à deux panneaux, paroi technique, paroi à conduites, paroi capitonnée, paroi de bord sombre, paroi nervurée, paroi d'infirmerie, paroi de soute, paroi acoustique, paroi alvéolée, montant de bord clair.",
+        "@ rebirth:plancher_bord_clair | Sols : plancher clair, sol caoutchouc, moquette de quartier, sol hexagonal, plancher de soute, carrelage d'infirmerie, plancher à caillebotis, plancher à ligne guide.",
+        "@ rebirth:plafond_bord_clair | Plafonds : plafond clair, plafond à conduites, plafond acoustique, plafond lumineux.",
+        "@ rebirth:dalle_bord | Structure : dalle claire, escalier clair, dalle sombre, escalier sombre, dalle de plancher, escalier de plancher, poutre d'acier, poutre en treillis, colonne de bord, renfort d'angle, gaine de ventilation, échelle de bord, rampe de conduites, chemin de câbles mural, trappe de visite, bouche de reprise, grosse conduite, garde-corps.",
+        "@ rebirth:reglette_bord | Lumières : réglette lumineuse, applique, projecteur, balise encastrée, gyrophare, tube lumineux, lampe de bureau, lampadaire, suspension.",
+        "@ rebirth:table_mess | Mess : table du mess, banc du mess, chaise de bord, tabouret, plan de travail, évier, plaques de cuisson, distributeur de repas, réfrigérateur, machine à café, plateau-repas, placard haut.",
+        "@ rebirth:canape_bord | Quartiers : banquette, fauteuil, table basse, couchette, casiers, armoire, étagère, bureau.",
+        "@ rebirth:lavabo_bord | Sanitaires : lavabo, toilettes, douche, miroir éclairé, poubelle.",
+        "@ rebirth:lit_medical | Soins et laboratoire : lit médical, potence à perfusion, armoire à pharmacie, chariot de soins, moniteur de soins.",
+        "@ rebirth:caisse_bord | Soute : caisse de soute, caisse de matières dangereuses, cartons de vivres, bidon, palette, rayonnage, bouteilles de gaz.",
+        "@ rebirth:baie_serveur | Technique : baie informatique, pupitre technique, écran mural, tableau électrique, projecteur holographique.",
+        "@ rebirth:bac_plantes | Plantes : bac à plantes, plante en pot, mur végétal, arbuste en bac.",
+        "@ rebirth:panneau_sortie | Signaux : panneau de sortie, extincteur mural, borne d'appel.",
+        "@ rebirth:verriere_bord | Vitrage : verrière de bord."
       ]
     },
     {
@@ -2011,7 +2110,12 @@
         "- Brèche : la paroi est arrachée. Reboucher avec des blocs (ou plaque de colmatage à la trousse), puis repressuriser.",
         "",
         "# Fuite de carburant",
-        "- Une cuve de matière noire siffle légèrement et se vide : la réparer à la trousse (1 lot)."
+        "- Une cuve de matière noire siffle légèrement et se vide : la réparer à la trousse (1 lot).",
+        "",
+        "# Le rythme des pannes",
+        "- Une panne spontanée toutes les 45 minutes au plus, et jamais plus de deux ouvertes en même temps, pour tout le vaisseau.",
+        "- Ce qu'on provoque (console, sabotage, explosion, incendie) n'est pas compté.",
+        "> Organisateur : /rebirth avaries rythme <minutes> [ouvertes], et /rebirth avaries reparer pour tout remettre en état."
       ]
     },
     {
@@ -2673,6 +2777,7 @@
         "@ rebirth:force_field_generator | Accroupi + clic : charge et solidité.",
         "@ rebirth:battery_bank | Vidé, il tombe 20 secondes : gardez du courant.",
         "",
+        "Une grosse machine, 5 × 6 × 5 : un projecteur sous une coupole, et un écran qui montre la charge.",
         "Tient un bouclier en alvéoles autour de tout le Meridian, au plus près de la coque.",
         "",
         "# Fonctionnement",
@@ -2818,11 +2923,12 @@
         "@ rebirth:door_tool | Accroupi + clic : autre modèle de même taille.",
         "@ rebirth:window_hublot | Sur une fenêtre : autre finition du cadre.",
         "",
-        "Chaque modèle de porte a son objet (onglet Déco : un par style et par taille, et les 23 portes animées). Le tournevis sert aux variantes.",
+        "Chaque modèle de porte a son objet (onglet « Portes et fenêtres » : un par style et par taille, et les 23 portes animées). Le tournevis sert aux variantes.",
         "- Clic sur une porte : variante de couleur du même modèle (portes animées à plusieurs habillages).",
         "- Accroupi + clic : autre modèle de la même taille.",
         "- Sur une fenêtre : finition du cadre.",
-        "- Une porte cassée rend l'objet de son modèle."
+        "- Une porte cassée rend l'objet de son modèle.",
+        "- Sur un mur, un sol ou un plafond de bord : fait glisser d'un cran les plaques reliées (voir « Bâtir avec les plaques »)."
       ]
     },
     {
@@ -2991,24 +3097,20 @@
     },
     {
       "id": "gas_tank",
-      "category": "Anciennes machines (déco)",
+      "category": "Machines centrales",
       "title": "Cuve de gaz",
       "item": "rebirth:gas_tank",
       "text": [
-        "= Ancienne machine : un réservoir de 2 m³ pour les tuyaux posés à la main.",
-        "! Ancienne machine : plus nécessaire à l'air du vaisseau (réserves centrales). Utile seulement pour des cuves posées à la main.",
-        "Réservoir de 2 m³, raccordable aux tuyaux sur ses six faces, sans limite de pression.",
+        "= Une grande citerne de gaz, 3 × 5 × 3, avec son écran : ce qu'elle contient, à quelle pression.",
+        "# Pas à pas",
+        "@ rebirth:gas_tank | Posez le bloc : la citerne prend sa place devant vous.",
+        "@ rebirth:gas_cylinder | Clic avec une bouteille : la citerne et la bouteille s'équilibrent.",
+        "@ rebirth:gas_tank | Accroupi + clic : ouvre ou ferme la vanne.",
         "",
-        "- Clic droit : pression, quantité (mol), composition.",
-        "- Accroupi + clic droit : ouvre/ferme la vanne (dessus vert = ouverte, rouge = fermée). Fermée, la cuve est isolée du réseau.",
-        "- Clic droit avec une bouteille de gaz : la cuve et la bouteille s'équilibrent (on vide ou on remplit la bouteille selon les pressions).",
-        "",
-        "# Purger en 1 clic",
-        "Reliez la cuve à une bouche extérieure ou à un dépressuriseur, puis ouvrez la vanne : son contenu part dans l'espace.",
-        "",
-        "# Remplir haute pression",
-        "Un tuyau passif ne remplit la cuve qu'à la pression du réseau. Pour stocker davantage, mettez un Compresseur entre les deux.",
-        "! Casser une cuve libère son contenu dans la pièce voisine."
+        "- L'écran montre la pression, la quantité et la part de chaque gaz.",
+        "- Les tuyaux se branchent sur ses brides ; vanne fermée, elle est isolée du réseau.",
+        "! Cassée, elle libère son contenu dans la pièce.",
+        "> Les petites cuves déjà posées marchent toujours ; elles s'appellent « ancien petit modèle »."
       ]
     },
     {
@@ -3070,15 +3172,15 @@
     },
     {
       "id": "cryo_tank",
-      "category": "Anciennes machines (déco)",
+      "category": "Machines centrales",
       "title": "Cuve cryogénique",
       "item": "rebirth:cryo_tank",
       "text": [
-        "= Ancienne machine : une cuve pour les liquides très froids.",
-        "! Ancienne machine : plus nécessaire à l'air du vaisseau (réserves centrales). Utile seulement pour des cuves posées à la main.",
-        "Stocke 64 000 mB d'un liquide du mod (O₂, N₂, H₂, CH₄ liquides ou ergol).",
-        "- Remplissage : condenseur collé, tuyaux à fluides, ou clic droit avec une bouteille cryogénique pleine.",
-        "- Vidange : tuyaux à fluides, ou clic droit avec une bouteille cryogénique vide."
+        "= Une citerne couchée, 3 × 3 × 5, pour les liquides très froids : oxygène, azote, hydrogène, méthane, ergol.",
+        "- L'écran donne le liquide, le volume et la température.",
+        "- Clic avec une bouteille cryogénique : on la remplit, ou on la vide dedans.",
+        "- Tuyaux à fluides sur ses brides.",
+        "> Les petites cuves déjà posées marchent toujours."
       ]
     },
     {

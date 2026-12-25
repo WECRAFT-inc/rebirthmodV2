@@ -74,11 +74,24 @@ public final class Chantiers extends SavedData {
             if (l.isOutsideBuildHeight(q) || !l.getWorldBorder().isWithinBounds(q)) return q;
             if (force || nue && mur) continue;
             BlockState st = l.getBlockState(q);
-            if (st.isAir() || st.canBeReplaced()) continue;
+            if (st.isAir() || st.canBeReplaced() || s.serie.equals("base") && terrain(l, q, st)) continue;
             if (p == 0 && l.getBlockEntity(q) == null && !fr.wecraft.rebirth.zone.Protected.at(l, q)) continue;          // la paroi d'entrée prend la place du mur visé
             return q;
         }
         return null;
+    }
+
+    /** Sol, roche et plantes d'un monde : une base s'y fait sa place. Ni minerai rare, ni bloc posé par quelqu'un. */
+    private static boolean terrain(ServerLevel l, BlockPos p, BlockState s) {
+        return l.getBlockEntity(p) == null && s.getDestroySpeed(l, p) >= 0 && !fr.wecraft.rebirth.zone.Protected.at(l, p) && (s.getBlock() instanceof fr.wecraft.rebirth.monde.Mondes.Vivant || s.is(net.minecraft.tags.BlockTags.OVERWORLD_CARVER_REPLACEABLES) || s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(net.minecraft.tags.BlockTags.ICE));
+    }
+    /** Pieds d'une base : sous chaque coin et au milieu des grands côtés, jusqu'au sol, douze blocs au plus. */
+    private static List<BlockPos> pieds(ServerLevel l, Salle s, Salle.Lieu g) {
+        List<BlockPos> r = new ArrayList<>(); if (!s.serie.equals("base")) return r; int R = s.largeur / 2, D = s.profondeur - 1;
+        for (int x : s.largeur > 9 ? new int[]{-R, 0, R} : new int[]{-R, R}) for (int p : s.profondeur > 9 ? new int[]{0, D / 2, D} : new int[]{0, D}) {
+            List<BlockPos> c = new ArrayList<>(); BlockPos q = g.at(x, s.bas - 1, p); int n = 0; while (n < 12 && !l.isOutsideBuildHeight(q) && (l.getBlockState(q).isAir() || l.getBlockState(q).canBeReplaced())) { c.add(q); q = q.below(); n++; } if (n < 12) r.addAll(c);
+        }
+        return r;
     }
 
     public Pose commencer(ServerLevel l, Salle s, Salle.Lieu g, boolean nue, String qui, java.util.UUID id) {
@@ -87,7 +100,7 @@ public final class Chantiers extends SavedData {
         // photographie du lieu : tout ce que la salle va toucher
         java.util.LinkedHashSet<BlockPos> touche = new java.util.LinkedHashSet<>();
         for (Salle.Bloc b : q.ordre()) touche.add(g.at(b.x(), b.y(), b.p()));
-        for (Salle.Machine m : s.machines) touche.addAll(s.cases(g, m));
+        for (Salle.Machine m : s.machines) touche.addAll(s.cases(g, m)); if (!nue) for (Salle.Porte d : s.portes) touche.addAll(s.cases(g, d)); List<BlockPos> pieds = nue ? List.of() : pieds(l, s, g); touche.addAll(pieds);
         for (int y = s.bas; y <= s.haut; y++) for (int p = 0; p < s.profondeur; p++) for (int x = -r; x <= r; x++) {
             boolean mur = p == 0 || p == s.profondeur - 1 || Math.abs(x) == r || y == s.bas || y == s.haut;
             if (nue && mur) continue;
@@ -99,6 +112,7 @@ public final class Chantiers extends SavedData {
         }
         // le volume se vide d'abord : ce qui doit rester libre le devient
         for (BlockPos c : touche) if (!l.getBlockState(c).isAir()) l.setBlock(c, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+        for (BlockPos c : pieds) l.setBlock(c, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(fr.wecraft.rebirth.RebirthMod.id("poutre_treillis")).defaultBlockState(), Block.UPDATE_CLIENTS);
         poses.add(q); setDirty(); return q;
     }
 
@@ -130,6 +144,8 @@ public final class Chantiers extends SavedData {
             Vec3 v = q.salle.boite(q.lieu, m).getCenter(); l.sendParticles(ParticleTypes.ELECTRIC_SPARK, v.x, v.y, v.z, 16, 0.6, 0.8, 0.6, 0.3); l.playSound(null, v.x, v.y, v.z, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.8f, 0.6f + r.nextFloat() * 0.3f);
             return;
         }
+        // portes, sur les cases laissées libres
+        if (!q.nue) for (Salle.Porte d : q.salle.portes) { Direction dr = q.lieu.dir().getClockWise(); BlockPos p = q.lieu.at(d.x(), d.y(), d.p()); boolean libre = true; for (BlockPos c : q.salle.cases(q.lieu, d)) libre &= l.getBlockState(c).isAir(); if (libre) fr.wecraft.rebirth.door.Doors.placeForTest(l, p, d.w(), d.h(), q.lieu.dir().getOpposite(), dr, Direction.UP); }
         // dernière passe : garde-corps, voisins, air de la pièce
         for (Salle.Bloc b : o) { BlockPos p = q.lieu.at(b.x(), b.y(), b.p()); if (b.etat().getBlock() instanceof Passerelle || b.etat().getBlock() instanceof EscalierPasserelle) { BlockState s = l.getBlockState(p), t = s.getBlock() instanceof Passerelle ? Passerelle.regler(s, l, p) : s.getBlock() instanceof EscalierPasserelle ? EscalierPasserelle.regler(s, l, p) : s; if (t != s) l.setBlock(p, t, Block.UPDATE_CLIENTS); } }
         for (Salle.Bloc b : o) if (b.coque()) { BlockPos p = q.lieu.at(b.x(), b.y(), b.p()); l.updateNeighborsAt(p, l.getBlockState(p).getBlock()); }

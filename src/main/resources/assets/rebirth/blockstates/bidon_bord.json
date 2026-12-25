@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/bidon_bord"
+  },
+  "facing=east": {
+   "model": "rebirth:block/bidon_bord",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/bidon_bord",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/bidon_bord",
+   "y": 270
+  }
+ }
+}

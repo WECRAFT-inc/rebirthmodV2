@@ -105,7 +105,7 @@ public final class Lois {
 
     private static void arrivee(ServerPlayer p, Etat s, Mondes.Monde m) {
         s.monde = m.id; s.j = 0; s.passe.clear(); s.sante.clear(); s.sent = ""; s.dernier = null; s.immobile = 0; s.gueule = null; s.saisi = s.libre = s.famille = s.sonar = s.amorti = s.repos = 0;
-        PacketDistributor.sendToPlayer(p, MondePayloads.Jauge.VIDE); PacketDistributor.sendToPlayer(p, new MondePayloads.Arrivee(m.id));
+        PacketDistributor.sendToPlayer(p, MondePayloads.Jauge.VIDE); PacketDistributor.sendToPlayer(p, new MondePayloads.Arrivee(m.id, fr.wecraft.rebirth.nav.Navigation.analyse(m.id), false));
         Bestiaire.get(p.server).monde(p, m.id);
     }
 

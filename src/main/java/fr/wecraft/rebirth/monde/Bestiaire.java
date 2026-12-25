@@ -18,7 +18,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Le bestiaire de l'équipage : ce qui a été photographié, par qui, avec la photo. Une espèce se découvre avec l'appareil de la
+ * Le carnet d'exploration de l'équipage : ce qui a été photographié, par qui, avec la photo. Une espèce se découvre avec l'appareil de la
  * puce ; le serveur vérifie qu'elle était bien là. Une seconde photo, par n'importe qui, complète la fiche.
  */
 public final class Bestiaire extends SavedData {
@@ -30,10 +30,10 @@ public final class Bestiaire extends SavedData {
     @Override public CompoundTag save(CompoundTag t, HolderLookup.Provider r) { t.putString("json", root.toString()); return t; }
     private JsonObject part(String k) { if (!root.has(k)) root.add(k, new JsonObject()); return root.getAsJsonObject(k); }
 
-    /** Ce que la puce affiche : le bestiaire, et les mondes dont le terrain a été analysé (« an » : qui). */
+    /** Ce que la puce affiche : le carnet, et les mondes dont le terrain a été analysé (« an » : qui). */
     public static JsonObject pour(MinecraftServer s) { JsonObject o = get(s).root.deepCopy(), a = new JsonObject(); fr.wecraft.rebirth.nav.Navigation.analyses().forEach(a::addProperty); o.add("an", a); return o; }
 
-    /** Premier pas sur un monde : son nom entre au bestiaire. */
+    /** Premier pas sur un monde : son nom entre au carnet. */
     void monde(ServerPlayer p, String id) {
         JsonObject m = part("mondes"); if (m.has(id) || p.isSpectator()) return;
         JsonObject o = new JsonObject(); o.addProperty("by", Identity.shipName(p)); o.addProperty("t", System.currentTimeMillis()); m.add(id, o); setDirty();
@@ -54,14 +54,14 @@ public final class Bestiaire extends SavedData {
             int prime = Mondes.ESPECES.containsKey(id) ? RebirthConfig.DISCOVERY_REWARD.get() : RebirthConfig.DISCOVERY_REWARD.get() / 5;
             var who = Identity.shipIdentity(p);
             boolean paye = prime > 0 && who != null && fr.wecraft.rebirth.eco.Eco.add(p.server, who.toString(), prime, "Découverte : " + nom);
-            for (ServerPlayer q : p.server.getPlayerList().getPlayers()) { q.sendSystemMessage(Component.literal("Nouvelle espèce au bestiaire : ").withStyle(ChatFormatting.GRAY).append(Component.literal(nom).withStyle(ChatFormatting.AQUA)).append(Component.literal(", par " + qui + ".").withStyle(ChatFormatting.GRAY))); }
+            for (ServerPlayer q : p.server.getPlayerList().getPlayers()) { q.sendSystemMessage(Component.literal("Carnet d'exploration, nouvelle espèce : ").withStyle(ChatFormatting.GRAY).append(Component.literal(nom).withStyle(ChatFormatting.AQUA)).append(Component.literal(", par " + qui + ".").withStyle(ChatFormatting.GRAY))); }
             p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.6f, 1.2f);
             return nom + " : première observation" + (paye ? ", prime de " + fr.wecraft.rebirth.eco.Eco.fmt(prime) : "") + ".";
         }
         int c = o.get("c").getAsInt() + 1; o.addProperty("c", c);
         if (qui.equals(o.get("by").getAsString())) o.addProperty("p", photo);   // le découvreur peut améliorer sa photo
         setDirty();
-        return c == 2 && Mondes.ESPECES.containsKey(id) ? nom + " : la fiche est complète." : nom + " : observation " + c + ".";
+        return c == 2 && Mondes.ESPECES.containsKey(id) && fr.wecraft.rebirth.nav.Navigation.analyse(Mondes.ESPECES.get(id).monde) ? nom + " : la fiche est complète." : nom + " : observation " + c + ".";
     }
     public static String nom(String id) { var e = Mondes.ESPECES.get(id); if (e != null) return e.nom; var m = Mondes.FLORE.get(id); if (m != null) for (Mondes.Bloc b : m.blocs) if (b.id.equals(id)) return b.nom; return id; }
 }

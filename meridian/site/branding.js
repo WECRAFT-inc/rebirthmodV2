@@ -237,6 +237,83 @@ ${g}
 </svg>`;
 }
 
+/* ---------- Meridian : identité du vaisseau ----------
+   Le globe coupé par son méridien, percé par la flèche du vaisseau (même tracé que sur les cartes d'identité).
+   Motif de la famille : la ligne de méridien graduée, qui court du haut au bas de chaque toile. */
+function meridianMarkG(fg, accent, id) {
+  return `<defs><mask id="${id}k"><rect x="-10" y="-10" width="140" height="140" fill="#fff"/><path d="M60 -4 L79.5 79.5 L60 65 L40.5 79.5 Z" fill="#000"/></mask><clipPath id="${id}g"><circle cx="60" cy="68.4" r="43.2"/></clipPath></defs>
+<g mask="url(#${id}k)"><circle cx="60" cy="68.4" r="43.2" fill="none" stroke="${fg}" stroke-width="7.2"/><g clip-path="url(#${id}g)" fill="none" stroke="${fg}"><ellipse cx="60" cy="68.4" rx="19.4" ry="43.2" stroke-width="4.4"/><path d="M16 68.4 H104" stroke-width="3.8"/></g></g>
+<path d="M60 3.6 L74.4 74.4 L60 62.4 L45.6 74.4 Z" fill="${accent}"/>`;
+}
+const mrId = () => "mr" + Math.random().toString(36).slice(2, 7);
+/* Le nom, étiré à la largeur voulue : jamais plus large que la place donnée. */
+const mrText = (x, y, size, txt, fill, sp = 0, anchor = "middle", w = 700, extra = "") => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${BRAND_FONT}" font-size="${size}" font-weight="${w}" letter-spacing="${sp}" fill="${fill}" ${extra}>${brandEsc(txt)}</text>`;
+/* Graduation de longitude : un trait tous les dix degrés, plus long tous les trente. */
+const mrTicks = (x, y0, y1, dir, col, step = 14) => { let g = ""; for (let i = 0, y = y0; y <= y1 + .1; y += step, i++) g += `<path d="M${x} ${y.toFixed(1)} h${dir * (i % 3 ? 6 : 13)}" stroke="${col}" stroke-width="${i % 3 ? 1.6 : 2.4}"/>`; return g; };
+const mrGlobe = (cx, cy, r, col, op = .3) => { let g = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="2.4"/>`; for (const k of [.24, .5, .74, .92]) g += `<ellipse cx="${cx}" cy="${cy}" rx="${r * k}" ry="${r}" fill="none" stroke="${col}" stroke-width="1.6"/>`; for (const a of [-.75, -.5, -.25, 0, .25, .5, .75]) { const h = Math.sqrt(1 - a * a) * r; g += `<path d="M${cx - h} ${cy + a * r} H${cx + h}" stroke="${col}" stroke-width="1.6"/>`; } return `<g opacity="${op}">${g}</g>`; };
+
+/* Oriflamme du vaisseau, droite ou en pointe : le logo, la ligne graduée, le nom à la verticale, le numéro. */
+function meridianPennant(opts = {}) {
+  const B = brandOf(opts.brand), P = BRAND_PAL, r = opts.ratio || 8 / 3, W = 300, H = Math.round(W * r), pointed = opts.pointed !== false, id = mrId();
+  const words = B.mission.toUpperCase().split(" "), nom = words[0], num = words.slice(1).join(" "), bas = pointed ? 92 : 52, tall = r > 2.2;
+  const mark = tall ? 190 : 150, top = tall ? 54 : 40, y0 = top + mark + (tall ? 34 : 22), y1 = H - bas - (tall ? 128 : 62), L = y1 - y0;
+  const fond = pointed ? `M0 0 H${W} V${H - 92} L${W / 2} ${H} L0 ${H - 92} Z` : `M0 0 H${W} V${H} H0 Z`;
+  let g = `<defs><clipPath id="${id}c"><path d="${fond}"/></clipPath><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a2e"/><stop offset="1" stop-color="#16345e"/></linearGradient></defs>
+<g clip-path="url(#${id}c)"><rect width="${W}" height="${H}" fill="url(#${id}f)"/>${mrGlobe(W / 2, H + 40, W * 1.02, P.sky, .28)}
+<rect width="${W}" height="20" fill="${P.signal}"/><rect y="20" width="${W}" height="6" fill="${P.night}"/>
+<path d="M13 40 V${H} M${W - 13} 40 V${H}" stroke="${P.signal}" stroke-width="3" opacity=".75"/>
+<g transform="translate(${(W - mark) / 2} ${top}) scale(${mark / 120})">${meridianMarkG(P.ivory, P.signal, id)}</g>`;
+  if (tall) {
+    const fs = Math.min(104, L / (nom.length * .74)), sp = Math.max(4, (L - nom.length * fs * .64) / nom.length), cx = W / 2 + fs * .35;
+    g += `${mrTicks(34, y0, y1, 1, P.sky)}${mrTicks(W - 34, y0, y1, -1, P.sky)}<g transform="translate(${cx} ${(y0 + y1) / 2 + sp / 2}) rotate(-90)">${mrText(0, 0, fs.toFixed(1), nom, P.ivory, sp.toFixed(1))}</g>`;
+    if (num) g += `<path d="M${W / 2 - 62} ${y1 + 22} H${W / 2 + 62}" stroke="${P.signal}" stroke-width="4"/>` + mrText(W / 2 + 6, y1 + 92, 72, num, P.signal, 12);
+  } else g += mrText(W / 2 + 3, y0 + 40, Math.min(52, 330 / nom.length), nom, P.ivory, 5) + (num ? mrText(W / 2 + 5, y0 + 104, 62, num, P.signal, 10) : "");
+  if (!pointed) g += `<rect y="${H - 34}" width="${W}" height="34" fill="${P.horizon}"/>${Array.from({ length: 15 }, (_, i) => `<rect x="${i * 20 + 4}" y="${H - 34}" width="12" height="34" fill="${P.sky}" opacity=".7"/>`).join("")}<rect y="${H - 41}" width="${W}" height="7" fill="${P.signal}"/>`;
+  else g += `<path d="M0 ${H - 92} L${W / 2} ${H} L${W} ${H - 92}" fill="none" stroke="${P.signal}" stroke-width="14"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Oriflamme du ${brandEsc(B.mission)}">${g}</g></svg>`;
+}
+
+/* Écusson du vaisseau : une couronne de longitudes, le logo au centre, l'indicatif et la devise en couronne. */
+function meridianCrest(opts = {}) {
+  const B = brandOf(opts.brand), P = BRAND_PAL, id = mrId(); let t = "";
+  for (let a = 0; a < 360; a += 5) { const l = a % 30 === 0 ? 13 : 7, c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); t += `<path d="M${(200 + c * 140).toFixed(1)} ${(200 + s * 140).toFixed(1)} L${(200 + c * (140 - l)).toFixed(1)} ${(200 + s * (140 - l)).toFixed(1)}" stroke="${a % 30 ? P.sky : P.signal}" stroke-width="${a % 30 ? 2 : 4}"/>`; }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Écusson du ${brandEsc(B.mission)}">
+<defs><path id="${id}t" d="M 48 200 A 152 152 0 0 1 352 200"/><path id="${id}b" d="M 29 200 A 171 171 0 0 0 371 200"/><radialGradient id="${id}f" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#1f4470"/><stop offset="1" stop-color="${P.night}"/></radialGradient></defs>
+<circle cx="200" cy="200" r="197" fill="${P.signal}"/><circle cx="200" cy="200" r="190" fill="#0f2038"/><circle cx="200" cy="200" r="145" fill="${P.ivory}"/><circle cx="200" cy="200" r="140" fill="url(#${id}f)"/>
+${t}<g transform="translate(98 84) scale(1.7)">${meridianMarkG(P.ivory, P.signal, id)}</g>
+<text font-family="${BRAND_FONT}" font-weight="700" font-size="35" letter-spacing="7" fill="${P.ivory}"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">${brandEsc(B.mission.toUpperCase())}</textPath></text>
+<text font-family="${BRAND_FONT}" font-weight="700" font-size="18" letter-spacing="4" fill="${P.sky}"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">${brandEsc(B.motto.toUpperCase())}</textPath></text>
+<rect x="22" y="196" width="24" height="8" fill="${P.signal}"/><rect x="354" y="196" width="24" height="8" fill="${P.signal}"/></svg>`;
+}
+
+/* Bannière du vaisseau (3:1) : le globe en grand derrière, le logo sur son méridien, le nom et l'indicatif. */
+function meridianBanner(opts = {}) {
+  const B = brandOf(opts.brand), P = BRAND_PAL, id = mrId(), fs = Math.min(150, 940 / Math.max(1, B.mission.length) / .74);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 500" role="img" aria-label="Bannière du ${brandEsc(B.mission)}">
+<defs><linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c182a"/><stop offset="1" stop-color="#1a3f6e"/></linearGradient><clipPath id="${id}c"><rect width="1500" height="500"/></clipPath></defs>
+<g clip-path="url(#${id}c)"><rect width="1500" height="500" fill="url(#${id}f)"/>${mrGlobe(1240, 270, 430, P.sky, .34)}
+<rect width="1500" height="16" fill="${P.signal}"/><rect y="484" width="1500" height="16" fill="${P.signal}"/>
+<circle cx="1240" cy="262" r="186" fill="#12294a"/><g transform="translate(1066 58) scale(2.9)">${meridianMarkG(P.ivory, P.signal, id)}</g>
+${mrText(84, 234, fs.toFixed(0), B.mission.toUpperCase(), P.ivory, 6, "start")}
+<rect x="88" y="272" width="870" height="5" fill="${P.signal}"/>${Array.from({ length: 30 }, (_, i) => `<path d="M${90 + i * 30} 277 v${i % 5 ? 9 : 20}" stroke="${P.sky}" stroke-width="${i % 5 ? 2.5 : 4}"/>`).join("")}
+${mrText(88, 362, 40, B.motto.toUpperCase(), P.sky, 9, "start", 600)}${mrText(964, 362, 40, B.code, P.signal, 6, "end")}
+</g></svg>`;
+}
+/* Logotype horizontal, sombre ou clair. */
+function meridianLockup(opts = {}) {
+  const B = brandOf(opts.brand), P = BRAND_PAL, dark = opts.dark !== false, id = mrId(), nom = B.mission.toUpperCase().split(" ")[0], num = B.mission.toUpperCase().split(" ").slice(1).join(" ");
+  const bg = dark ? "#0f2038" : P.ivory, fg = dark ? P.ivory : "#0f2038", ac = dark ? P.signal : P.horizon;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" role="img" aria-label="${brandEsc(B.mission)}"><rect width="600" height="200" fill="${bg}"/>
+<g transform="translate(26 26) scale(1.2)">${meridianMarkG(fg, ac, id)}</g>${mrText(190, 112, Math.min(num ? 56 : 74, (num ? 400 : 470) / nom.length), nom, fg, num ? 4 : 5, "start")}
+<rect x="193" y="130" width="380" height="4" fill="${ac}"/>${num ? mrText(578, 112, Math.min(56, 400 / nom.length), num, ac, 4, "end") : ""}${mrText(193, 160, 17, B.motto.toUpperCase(), fg, 4.4, "start", 600)}</svg>`;
+}
+function meridianStacked(opts = {}) {
+  const B = brandOf(opts.brand), P = BRAND_PAL, id = mrId(), w = B.mission.toUpperCase().split(" ");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="${brandEsc(B.mission)}, logotype vertical"><rect width="400" height="400" fill="#0f2038"/><rect x="10" y="10" width="380" height="380" fill="none" stroke="${P.horizon}" stroke-width="4"/>
+<g transform="translate(100 30) scale(1.667)">${meridianMarkG(P.ivory, P.signal, id)}</g>${mrText(203, 304, Math.min(62, 480 / w[0].length), w[0], P.ivory, 6)}
+<path d="M40 340 H150 M250 340 H360" stroke="${P.signal}" stroke-width="4"/>${mrText(203, 356, 46, w.slice(1).join(" ") || B.code, P.signal, 6)}</svg>`;
+}
+
 /* Fond plein (toiles en jeu, écussons isolés). */
 function brandPlaque(inner, vw, vh, w, h, bg = BRAND_PAL.night, pad = 0.08) {
   const s = Math.min(w * (1 - 2 * pad) / vw, h * (1 - 2 * pad) / vh);
@@ -251,6 +328,12 @@ const BRAND_BOARDS = [
   ["lockup-light", "Alterra · version claire", "Impression, fonds clairs.", (b) => alterraLockup({ brand: b, dark: false })],
   ["stacked", "Alterra · logotype vertical", "Avatar, icône, tampon.", (b) => alterraStacked({ brand: b })],
   ["pennant", "Oriflamme", "Couloirs, hangar, écrans en portrait. En jeu : 2, 3, 4, 5, 7 et 9 blocs de haut.", (b) => missionPennant({ brand: b })],
+  ["mr-crest", "Meridian · écusson", "Équipage du vaisseau, sas, uniformes de bord.", (b) => meridianCrest({ brand: b })],
+  ["mr-banner", "Meridian · bannière", "Passerelle, hangar, salle de réunion.", (b) => meridianBanner({ brand: b })],
+  ["mr-lockup", "Meridian · logotype horizontal", "Écrans, documents de bord, panneaux.", (b) => meridianLockup({ brand: b })],
+  ["mr-lockup-light", "Meridian · version claire", "Impression, fonds clairs.", (b) => meridianLockup({ brand: b, dark: false })],
+  ["mr-stacked", "Meridian · logotype vertical", "Avatar, icône, tampon.", (b) => meridianStacked({ brand: b })],
+  ["mr-pennant", "Meridian · oriflamme", "Coursives, quartiers. En jeu, droite ou en pointe : 2, 3, 4, 5, 7 et 9 blocs de haut.", (b) => meridianPennant({ brand: b })],
   ["mark", "Alterra · monogramme", "Petits formats, gravure sur les portes et les caisses.", () => brandPlaque(alterraMark(120), 120, 120, 400, 400, BRAND_PAL.night, 0.14)]
 ];
 
@@ -263,6 +346,13 @@ const BRAND_PAINTINGS = (b) => {
   for (const n of [1, 2, 3]) { out.push([`alterra_${n}`, 3 * n, n, () => alterraLockup({ brand: b, ratio: 3 })]); out.push([`alterra_clair_${n}`, 3 * n, n, () => alterraLockup({ brand: b, ratio: 3, dark: false })]); }
   for (const n of [1, 2, 3, 4]) out.push([`alterra_vertical_${n}`, n, n, () => alterraStacked({ brand: b })]);
   for (const n of [1, 2, 3]) out.push([`alterra_monogramme_${n}`, n, n, () => brandPlaque(alterraMark(120), 120, 120, 400, 400, BRAND_PAL.night, 0.14)]);
+  for (const h of [2, 3, 4, 5, 7, 9]) { const w = Math.max(1, Math.round(h * 0.375)); out.push([`meridian_pointe_${h}`, w, h, () => meridianPennant({ brand: b, ratio: h / w })]); }
+  for (const h of [2, 3, 4, 5, 7, 9]) { const w = Math.max(1, Math.round(h * 0.375)); out.push([`meridian_oriflamme_${h}`, w, h, () => meridianPennant({ brand: b, ratio: h / w, pointed: false })]); }
+  for (const n of [1, 2, 3, 4]) out.push([`meridian_ecusson_${n}`, n, n, () => meridianCrest({ brand: b })]);
+  for (const n of [1, 2, 3, 4, 5]) out.push([`meridian_banniere_${n}`, 3 * n, n, () => meridianBanner({ brand: b })]);
+  for (const n of [1, 2, 3]) { out.push([`meridian_logo_${n}`, 3 * n, n, () => meridianLockup({ brand: b })]); out.push([`meridian_logo_clair_${n}`, 3 * n, n, () => meridianLockup({ brand: b, dark: false })]); }
+  for (const n of [1, 2, 3, 4]) out.push([`meridian_vertical_${n}`, n, n, () => meridianStacked({ brand: b })]);
+  for (const n of [1, 2, 3]) out.push([`meridian_monogramme_${n}`, n, n, () => brandPlaque(meridianMarkG(BRAND_PAL.ivory, BRAND_PAL.signal, mrId()), 120, 120, 400, 400, "#0f2038", 0.12)]);
   for (const [k] of BRAND_SERVICES) for (const n of [1, 2]) out.push([`service_${k}_${n}`, n, n, () => brandPlaque(servicePatch(k, { brand: b }), 120, 150, 400, 400, BRAND_PAL.night, 0.06)]);
   return out;
 };

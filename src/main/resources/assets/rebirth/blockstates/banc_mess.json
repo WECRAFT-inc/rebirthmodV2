@@ -1,0 +1,64 @@
+{
+ "variants": {
+  "droite=false,facing=north,gauche=false": {
+   "model": "rebirth:block/banc_mess"
+  },
+  "droite=false,facing=east,gauche=false": {
+   "model": "rebirth:block/banc_mess",
+   "y": 90
+  },
+  "droite=false,facing=south,gauche=false": {
+   "model": "rebirth:block/banc_mess",
+   "y": 180
+  },
+  "droite=false,facing=west,gauche=false": {
+   "model": "rebirth:block/banc_mess",
+   "y": 270
+  },
+  "droite=false,facing=north,gauche=true": {
+   "model": "rebirth:block/banc_mess_g"
+  },
+  "droite=false,facing=east,gauche=true": {
+   "model": "rebirth:block/banc_mess_g",
+   "y": 90
+  },
+  "droite=false,facing=south,gauche=true": {
+   "model": "rebirth:block/banc_mess_g",
+   "y": 180
+  },
+  "droite=false,facing=west,gauche=true": {
+   "model": "rebirth:block/banc_mess_g",
+   "y": 270
+  },
+  "droite=true,facing=north,gauche=false": {
+   "model": "rebirth:block/banc_mess_d"
+  },
+  "droite=true,facing=east,gauche=false": {
+   "model": "rebirth:block/banc_mess_d",
+   "y": 90
+  },
+  "droite=true,facing=south,gauche=false": {
+   "model": "rebirth:block/banc_mess_d",
+   "y": 180
+  },
+  "droite=true,facing=west,gauche=false": {
+   "model": "rebirth:block/banc_mess_d",
+   "y": 270
+  },
+  "droite=true,facing=north,gauche=true": {
+   "model": "rebirth:block/banc_mess_m"
+  },
+  "droite=true,facing=east,gauche=true": {
+   "model": "rebirth:block/banc_mess_m",
+   "y": 90
+  },
+  "droite=true,facing=south,gauche=true": {
+   "model": "rebirth:block/banc_mess_m",
+   "y": 180
+  },
+  "droite=true,facing=west,gauche=true": {
+   "model": "rebirth:block/banc_mess_m",
+   "y": 270
+  }
+ }
+}

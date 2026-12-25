@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "rebirth:paroi_bord"
+ },
+ "result": {
+  "id": "rebirth:plafond_bord_clair",
+  "count": 1
+ }
+}

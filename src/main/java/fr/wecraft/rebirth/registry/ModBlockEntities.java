@@ -117,6 +117,11 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Machines.Recycler>> ATMO_RECYCLER = be("atmo_recycler", fr.wecraft.rebirth.giant.Machines.Recycler::new, () -> java.util.List.of(ModBlocks.ATMO_RECYCLER.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Machines.Hvac>> HVAC = be("hvac", fr.wecraft.rebirth.giant.Machines.Hvac::new, () -> java.util.List.of(ModBlocks.HVAC.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Machines.WaterTank>> WATER_TANK = be("water_tank", fr.wecraft.rebirth.giant.Machines.WaterTank::new, () -> java.util.List.of(ModBlocks.WATER_TANK.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Cuves.Gaz>> CUVE_GAZ = be("cuve_gaz", fr.wecraft.rebirth.giant.Cuves.Gaz::new, () -> java.util.List.of(ModBlocks.CUVE_GAZ.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Cuves.Cryo>> CUVE_CRYO = be("cuve_cryo", fr.wecraft.rebirth.giant.Cuves.Cryo::new, () -> java.util.List.of(ModBlocks.CUVE_CRYO.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Cuves.Noire>> CUVE_NOIRE = be("cuve_noire", fr.wecraft.rebirth.giant.Cuves.Noire::new, () -> java.util.List.of(ModBlocks.CUVE_NOIRE.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Cuves.Ergol>> CATALYSEUR_ERGOL = be("catalyseur_ergol", fr.wecraft.rebirth.giant.Cuves.Ergol::new, () -> java.util.List.of(ModBlocks.CATALYSEUR_ERGOL.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Cuves.Bouclier>> PROJECTEUR_BOUCLIER = be("projecteur_bouclier", fr.wecraft.rebirth.giant.Cuves.Bouclier::new, () -> java.util.List.of(ModBlocks.PROJECTEUR_BOUCLIER.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.JumpDrive>> JUMP_DRIVE = be("jump_drive", fr.wecraft.rebirth.giant.JumpDrive::new, () -> java.util.List.of(ModBlocks.JUMP_DRIVE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.AntimatterSynth>> ANTIMATTER_SYNTH = be("antimatter_synth", fr.wecraft.rebirth.giant.AntimatterSynth::new, () -> java.util.List.of(ModBlocks.ANTIMATTER_SYNTH.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Nitrogen.Compactor>> WASTE_COMPACTOR = be("waste_compactor", fr.wecraft.rebirth.giant.Nitrogen.Compactor::new, () -> java.util.List.of(ModBlocks.WASTE_COMPACTOR.get()));
@@ -139,6 +144,8 @@ public final class ModBlockEntities {
     /** Pièces mobiles des blocs sans données. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.block.VivantBlockEntity>> VIVANT = be("vivant", fr.wecraft.rebirth.block.VivantBlockEntity::new,
             () -> java.util.List.of(ModBlocks.ANTIMATTER_TANK.get(), ModBlocks.HELM.get(), ModBlocks.BRIDGE_NAVIGATION.get(), ModBlocks.BRIDGE_ENGINES.get(), ModBlocks.BRIDGE_SENSORS.get(), ModBlocks.BRIDGE_COMMS.get(), ModBlocks.BRIDGE_TACTICAL.get()));
+    /** Machines à écran vivant. */
+    public static java.util.List<DeferredHolder<BlockEntityType<?>, ? extends BlockEntityType<? extends fr.wecraft.rebirth.giant.GiantCoreBlockEntity>>> cadrans() { return java.util.List.of(CUVE_GAZ, CUVE_CRYO, CUVE_NOIRE, CATALYSEUR_ERGOL, PROJECTEUR_BOUCLIER); }
     /** Types des cœurs de machines géantes (pour le rendu). */
     public static java.util.List<DeferredHolder<BlockEntityType<?>, ? extends BlockEntityType<? extends fr.wecraft.rebirth.giant.GiantCoreBlockEntity>>> giants() {
         return java.util.List.of(RELAY_POINT, DISTRESS_BEACON, FUSION_REACTOR, FUEL_CELL, BATTERY_BANK, INDUSTRIAL_ELECTROLYZER, ATMO_RECYCLER, HVAC, WATER_TANK, JUMP_DRIVE, ANTIMATTER_SYNTH, WASTE_COMPACTOR, BIOMASS_TANK, AMMONIA_CRACKER, GRAVITY_CORE, COEUR_COLONIE,

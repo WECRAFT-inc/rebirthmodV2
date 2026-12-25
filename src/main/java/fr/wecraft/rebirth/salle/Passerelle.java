@@ -53,10 +53,11 @@ public class Passerelle extends Block {
     @Override protected boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) { return true; }
     @Override protected float getShadeBrightness(BlockState s, BlockGetter l, BlockPos p) { return 1f; }
 
-    /** Faut-il un garde-corps de ce côté ? Non contre un mur, une autre passerelle, un escalier ou un sol de plain-pied. */
+    /** Faut-il un garde-corps de ce côté ? Non contre un mur, une autre passerelle, un escalier, une échelle ou un sol de plain-pied. */
     private static boolean vide(LevelAccessor l, BlockPos p, Direction d) {
         BlockPos q = p.relative(d); BlockState a = l.getBlockState(q);
         if (a.getBlock() instanceof Passerelle || a.getBlock() instanceof EscalierPasserelle) return false;
+        if (a.is(net.minecraft.tags.BlockTags.CLIMBABLE)) return false;   // on y arrive par une échelle
         if (!a.getCollisionShape(l, q).isEmpty()) return false;
         BlockPos u = q.below(); BlockState b = l.getBlockState(u);
         return !(b.getBlock() instanceof EscalierPasserelle) && !b.isFaceSturdy(l, u, Direction.UP);

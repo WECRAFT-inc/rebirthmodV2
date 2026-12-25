@@ -45,6 +45,8 @@ public final class ShipLights {
     }
 
     /** Ambiance voulue pour un éclairage (côté éclairé = facing). */
+    /** Captures d'essai : le monde de test n'a pas de quoi alimenter vingt-neuf salles. */
+    public static boolean essai;
     public static Ambiance current(Level level, BlockPos pos, Direction facing) {
         if (!(level instanceof ServerLevel sl)) return Ambiance.JOUR;
         String room = null;
@@ -57,7 +59,7 @@ public final class ShipLights {
         if (isOff(sl, pos)) return Ambiance.ETEINT;           // éteint à l'interrupteur
         int power = fr.wecraft.rebirth.power.PowerGrid.get(sl.getServer()).lightState(sl, pos);
         if (power == 0) return Ambiance.ETEINT;
-        if (power == 1) return Ambiance.ALERTE_ROUGE;      // éclairage de secours (délestage, pénurie)
+        if (power == 1 && !essai) return Ambiance.ALERTE_ROUGE;      // éclairage de secours (délestage, pénurie)
         Ambiance a = alertColor(ChipData.alarmFor(room));
         return a != null ? a : phaseAmbiance();
     }

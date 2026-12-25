@@ -60,6 +60,8 @@ public final class ClientAtlas {
     public static void clear() { host = you = in = false; mask = 0; off = back = -1; java.util.Arrays.fill(pull, 0); hostAt = hitAt = deadAt = aliveAt = 0; }
 
     private static long left(long v) { return v < 0 ? -1 : Math.max(0, v - (System.currentTimeMillis() - at)); }
+    /** L'ordinateur n'obéit plus : ses hologrammes virent au rouge. */
+    public static boolean rebelle() { return host && back < 0; }
     public static boolean down() { return back >= 0; }
     public static boolean dying() { return off >= 0; }
     private static String clock(long ms) { long s = (ms + 999) / 1000; return s / 60 + ":" + String.format("%02d", s % 60); }

@@ -158,16 +158,25 @@ public final class Parcels extends SavedData {
     /** Expédie un objet à cette identité, au point relais le plus proche d'elle. Renvoie la phrase à afficher. */
     public static String ship(ServerPlayer p, String id, ItemStack item, String from) {
         Parcels d = get(p.server);
-        JsonObject to = d.nearest(p.level(), p.position()), c = new JsonObject();
+        boolean hand = hand(p.server, id);
+        JsonObject to = hand ? null : d.nearest(p.level(), p.position()), c = new JsonObject();
         int n = d.root.get("next").getAsInt();
         d.root.addProperty("next", n + 1);
         String k = "C" + n;
         c.addProperty("id", k); c.addProperty("to", id); c.addProperty("pt", to == null ? "" : str(to, "id")); c.addProperty("st", "fly"); c.addProperty("from", from);
         c.addProperty("t", System.currentTimeMillis()); c.addProperty("eta", System.currentTimeMillis() + EcoConfig.delivery * 1000L);
+        if (hand) c.addProperty("main", true);
         d.goods.put(k, item.copy());
         d.parcels().add(c);
         d.setDirty();
-        return to == null ? "Commande passée : un drone vous l'apporte." : "Commande passée : un drone l'emporte au " + name(to) + ".";
+        return to == null ? "Commande passée : un drone vous l'apporte dans " + EcoConfig.delivery + " s." : "Commande passée : un drone l'emporte au " + name(to) + ".";
+    }
+
+    /** Livraison en main propre (le drone rejoint l'acheteur où qu'il soit à bord) ou au point relais. En main propre au départ. */
+    public static boolean hand(MinecraftServer s, String id) { JsonObject r = get(s).root; return !r.has("relais") || !r.getAsJsonObject("relais").has(id); }
+    public static void hand(MinecraftServer s, String id, boolean on) {
+        Parcels d = get(s); if (!d.root.has("relais")) d.root.add("relais", new JsonObject());
+        if (on) d.root.getAsJsonObject("relais").remove(id); else d.root.getAsJsonObject("relais").addProperty(id, true); d.setDirty();
     }
 
     /** Trop de colis en attente : on ne commande plus avant d'en retirer. */
@@ -285,6 +294,7 @@ public final class Parcels extends SavedData {
     public static void collect(ServerPlayer p, ItemStack item) {
         List<Vec3> way = approach(p);
         if (way.size() > 1) DroneEntity.courier(p.serverLevel(), way, item, true, p, null);
+        p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.4f, 1.2f);
     }
 
     /** Du point relais le plus proche jusqu'au joueur, par les couloirs ; sans point relais ni chemin, le drone descend d'au-dessus de lui. */
@@ -296,8 +306,9 @@ public final class Parcels extends SavedData {
             List<BlockPos> path = fr.wecraft.rebirth.chip.ChipGps.fly(l, front(o), p.blockPosition());
             if (!path.isEmpty()) { out.addAll(takeoff(l, o)); List<Vec3> w = DroneEntity.above(path); out.addAll(w.size() > 2 ? w.subList(0, w.size() - 1) : w); }
         }
-        if (out.isEmpty()) {
-            Vec3 end = p.getEyePosition().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(1.4)).add(0, -0.35, 0);
+        out = new ArrayList<>(DroneEntity.seen(l, out.isEmpty() ? DroneEntity.around(l, p.getEyePosition().add(0, -0.35, 0)) : out, 64));
+        if (out.size() < 2) {
+            out.clear(); Vec3 end = p.getEyePosition().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(1.4)).add(0, -0.35, 0);
             out.add(end.add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(6)).add(0, 4, 0)); out.add(end);
         }
         return out;
@@ -308,7 +319,10 @@ public final class Parcels extends SavedData {
         Direction f = facing(pt);
         Vec3 pad = Vec3.atBottomCenterOf(pos(pt)).add(0, 3.12, 0);
         double up = l.getBlockState(BlockPos.containing(pad.add(0, 1, 0))).isAir() ? 0.8 : 0.3;
-        return List.of(pad.add(f.getStepX() * 7, up, f.getStepZ() * 7), pad.add(0, up, 0), pad);
+        List<Vec3> way = new ArrayList<>(DroneEntity.around(l, pad.add(f.getStepX() * 1.3, up, f.getStepZ() * 1.3)));
+        if (way.isEmpty()) way.add(pad.add(f.getStepX() * 7, up, f.getStepZ() * 7));
+        way.add(pad.add(0, up, 0)); way.add(pad);
+        return way;
     }
 
     @Nullable private static ServerLevel level(MinecraftServer s, String dim) { ResourceLocation r = ResourceLocation.tryParse(dim); return r == null ? null : s.getLevel(ResourceKey.create(Registries.DIMENSION, r)); }
@@ -331,8 +345,8 @@ public final class Parcels extends SavedData {
                 if (l != null && !shown.contains(id) && l.isLoaded(pos(pt)) && !l.players().isEmpty()) {
                     // le drone vient du point relais voisin ; il part assez tôt pour arriver à l'heure dite
                     JsonObject from = neighbour(pt);
-                    List<Vec3> way = from == null ? List.of() : between(l, from, pt);
-                    if (way.isEmpty()) way = land(l, pt);
+                    List<Vec3> way = from == null ? List.of() : DroneEntity.seen(l, between(l, from, pt), 90);
+                    if (way.size() < 2) way = land(l, pt);
                     long fly = (long) (DroneEntity.length(way) / DroneEntity.CRUISE * 50) + 2500;
                     if (now + fly >= eta) {
                         shown.add(id); air.add(id);
@@ -350,21 +364,25 @@ public final class Parcels extends SavedData {
                     p.displayClientMessage(Component.literal("Colis arrivé au " + name(pt) + " : " + g.getCount() + " × " + fr.wecraft.rebirth.util.Noms.de(g)).withStyle(ChatFormatting.GREEN), false);
                     p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6f, 1.5f);
                 }
-            } else if (now >= eta) {   // aucun point relais installé : le drone livre la personne
-                JsonObject any = points().isEmpty() ? null : points().get(0).getAsJsonObject();
-                if (any != null) { c.addProperty("pt", str(any, "id")); c.addProperty("eta", now + 6000); setDirty(); continue; }
+            } else {   // en main propre : le drone rejoint la personne où qu'elle soit
+                JsonObject any = points().isEmpty() || ChipData.bool(c, "main") ? null : points().get(0).getAsJsonObject();
+                if (any != null) { c.addProperty("pt", str(any, "id")); c.addProperty("eta", Math.max(eta, now + 6000)); setDirty(); continue; }
                 ServerPlayer p = Eco.online(s, str(c, "to"));
-                if (p == null || !p.isAlive()) continue;
-                if (shown.add(id)) {
-                    DroneEntity.courier(p.serverLevel(), approach(p), g, false, p, null);
-                    c.addProperty("eta", now + 5000);
+                if (p == null || !p.isAlive() || p.isSpectator()) continue;
+                if (!shown.contains(id)) {
+                    if (now < eta - 12_000) continue;
+                    List<Vec3> way = approach(p);
+                    long fly = (long) (DroneEntity.length(way) / DroneEntity.CRUISE * 50) + 2500;
+                    if (now + fly < eta) continue;
+                    shown.add(id); air.add(id); c.addProperty("eta", now + fly);
+                    DroneEntity.courier(p.serverLevel(), way, g, false, p, () -> air.remove(id));
                     continue;
                 }
-                shown.remove(id);
-                goods.remove(id);
-                parcels().remove(i--);
+                if (air.contains(id) && now < eta + 45_000) continue;
+                air.remove(id); shown.remove(id); goods.remove(id); parcels().remove(i--);
                 setDirty();
                 Eco.give(p, g);
+                p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6f, 1.5f);
                 p.displayClientMessage(Component.literal("Livraison : " + g.getCount() + " × " + fr.wecraft.rebirth.util.Noms.de(g)).withStyle(ChatFormatting.GREEN), false);
             }
         }

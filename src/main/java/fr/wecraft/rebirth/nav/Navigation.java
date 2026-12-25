@@ -262,18 +262,6 @@ public final class Navigation {
     /** Le vaisseau est là : on s'en souvient, la carte trace la route parcourue. */
     private static void visit() { if (state != null && state.current != null && state.visited.add(state.current)) { state.setDirty(); MeridianNav.markDirty(); } }
     static java.util.Set<String> visited() { return state == null ? java.util.Set.of() : state.visited; }
-    static java.util.Set<String> probed() { return state == null ? java.util.Set.of() : state.probed; }
-    /** Systèmes qu'une sonde lancée d'ici irait relever : ceux qui sont à deux couloirs et dont on ne sait rien. */
-    public static List<NavCatalog.StarSystem> probeTargets() {
-        List<NavCatalog.StarSystem> r = new ArrayList<>(); NavCatalog.StarSystem s = currentSystem(); if (state == null || s == null) return r;
-        java.util.Set<String> pres = new java.util.LinkedHashSet<>(catalog().neighbours(s.id)); for (String v : state.visited) pres.addAll(catalog().neighbours(v));
-        for (String a : catalog().neighbours(s.id)) for (String b : catalog().neighbours(a)) if (!b.equals(s.id) && !pres.contains(b) && !state.visited.contains(b) && !state.probed.contains(b)) { NavCatalog.StarSystem t = catalog().system(b); if (t != null && !r.contains(t)) r.add(t); }
-        return r;
-    }
-    /** Lance une sonde ; elle revient après ce temps, même si le serveur redémarre entre-temps. */
-    public static void probe(MinecraftServer s, List<String> ids, int ticks) { if (state == null) return; state.probing = String.join(",", ids); state.probeAt = s.overworld().getGameTime() + ticks; state.setDirty(); }
-    /** Ticks avant le retour de la sonde ; 0 : aucune en route. */
-    public static long probeLeft(MinecraftServer s) { return state == null || state.probing.isEmpty() ? 0 : Math.max(1, state.probeAt - s.overworld().getGameTime()); }
     /** Un analyseur de terrain a rendu son verdict sur ce monde : tout le vaisseau en profite. */
     public static void analyser(String planete, String par) { if (state != null && !state.analyses.containsKey(planete)) { state.analyses.put(planete, par); state.setDirty(); MeridianNav.changed(); dire(null); } }
     public static boolean analyse(String planete) { return state != null && state.analyses.containsKey(planete); }
@@ -282,13 +270,6 @@ public final class Navigation {
     public static void oublier(String planete) { if (state == null) return; if (planete.isEmpty()) state.analyses.clear(); else state.analyses.remove(planete); state.setDirty(); MeridianNav.changed(); dire(null); }
     /** Envoie aux clients la liste des mondes analysés ; null : à tous. */
     private static void dire(@Nullable ServerPlayer p) { var m = new fr.wecraft.rebirth.monde.MondePayloads.Analyses(String.join(",", analyses().keySet())); if (p != null) PacketDistributor.sendToPlayer(p, m); else PacketDistributor.sendToAllPlayers(m); }
-    private static void tickProbe(MinecraftServer s) {
-        if (state == null || state.probing.isEmpty() || s.overworld().getGameTime() < state.probeAt) return;
-        List<String> ids = List.of(state.probing.split(",")); state.probing = ""; state.probed.addAll(ids); state.setDirty(); MeridianNav.changed();
-        String noms = String.join(", ", ids.stream().map(q -> catalog().system(q)).filter(java.util.Objects::nonNull).map(q -> q.name).toList());
-        s.getPlayerList().broadcastSystemMessage(net.minecraft.network.chat.Component.literal("Relevé reçu : " + noms + ". Voir la carte interstellaire.").withStyle(net.minecraft.ChatFormatting.AQUA), false);
-    }
-
     /** Raison pour laquelle ce système n'est pas atteignable, ou null. */
     @Nullable
     public static String unreachable(NavCatalog.StarSystem to) {
@@ -697,7 +678,7 @@ public final class Navigation {
 
     @SubscribeEvent
     public void onTick(ServerTickEvent.Post e) {
-        if (e.getServer().getTickCount() % 20 == 7) { tickProbe(e.getServer()); Depart.tick(e.getServer()); }
+        if (e.getServer().getTickCount() % 20 == 7) { Depart.tick(e.getServer()); }
         if (state == null) return;
         MinecraftServer srv = e.getServer();
         long now = srv.getTickCount();

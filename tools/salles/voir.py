@@ -24,10 +24,11 @@ class Textures:
 TX = Textures(); _MOD, _BS = {}, {}
 def quad(P, UV, n, col=(1, 1, 1), glow=0, alpha=1): return (np.asarray(P, float), UV, np.asarray(n, float), col, glow, alpha)
 def objq(path):
-    V, T, N, C, out, mt = [], [], [], [], [], ""
+    V, T, N, C, out, mt = [], [], [], [], [], ""; tx = "rebirth:block/kit"
     for l in open(os.path.join(RES, path.replace(":", "/"))):
         a = l.split()
         if not a: continue
+        if a[0] == "mtllib" and "deco.mtl" in l: tx = "rebirth:block/kit_deco"
         if a[0] == "v": V.append(list(map(float, a[1:4])))
         elif a[0] == "vt": T.append(list(map(float, a[1:3])))
         elif a[0] == "vn": N.append(list(map(float, a[1:4])))
@@ -35,7 +36,7 @@ def objq(path):
         elif a[0] == "usemtl": mt = a[1]
         elif a[0] == "f":
             ix = [[int(q) for q in p.split("/")] for p in a[1:]]; ix += [ix[-1]] * (4 - len(ix))
-            out.append(("rebirth:block/kit", [V[i[0] - 1] for i in ix], [T[i[1] - 1] for i in ix], N[ix[0][2] - 1], [C[i[3] - 1] if len(i) > 3 else (1, 1, 1) for i in ix], mt == "kit_glow", mt == "kit_glass"))
+            out.append((tx, [V[i[0] - 1] for i in ix], [T[i[1] - 1] for i in ix], N[ix[0][2] - 1], [C[i[3] - 1] if len(i) > 3 else (1, 1, 1) for i in ix], mt == "kit_glow", mt == "kit_glass"))
     return out
 FACE = dict(north=((1, 0, 0), (0, 0, 0), (0, 1, 0), (1, 1, 0), (0, 0, -1)), south=((0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1), (0, 0, 1)), east=((1, 0, 1), (1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 0)), west=((0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0), (-1, 0, 0)),
             up=((0, 1, 1), (1, 1, 1), (1, 1, 0), (0, 1, 0), (0, 1, 0)), down=((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1), (0, -1, 0)))

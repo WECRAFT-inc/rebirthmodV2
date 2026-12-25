@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_medical_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_medical_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_medical_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_medical_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_medical_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_medical_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_medical_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_medical_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_medical_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_medical_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_medical_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_medical_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_medical_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_medical_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_medical_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_medical_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_medical_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_medical_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_medical_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_medical_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_medical_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_medical_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_medical_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_medical_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_medical_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_medical_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_medical_222"
+  }
+ }
+}

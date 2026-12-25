@@ -51,6 +51,7 @@ public final class O2Boost {
                     var be = level.getBlockEntity(e);
                     if (be instanceof fr.wecraft.rebirth.giant.Machines.Electrolyzer) out.add(e);
                     else if (be instanceof fr.wecraft.rebirth.giant.GiantPartBlockEntity gp && gp.coreBe() instanceof fr.wecraft.rebirth.giant.Machines.Electrolyzer el) { if (seen.add(el.getBlockPos().asLong() ^ 0x5A5A5A5AL)) out.add(el.getBlockPos()); }
+                    else if (fr.wecraft.rebirth.giant.Cuves.gaz(level, e) != null) { queue.add(e); for (var q : fr.wecraft.rebirth.giant.Cuves.gaz(level, e).raccords()) if (seen.add(q.asLong())) queue.add(q); }
                     else if (be instanceof fr.wecraft.rebirth.blockentity.GasTankBlockEntity || be instanceof fr.wecraft.rebirth.blockentity.DirectionalPipeBlockEntity) queue.add(e);
                 }
             }

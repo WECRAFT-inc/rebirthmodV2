@@ -64,6 +64,10 @@ public final class PlanetTextures {
         return rl;
     }
 
+    /** Les pixels de cette texture, pour la peindre ailleurs que dans l'espace. */
+    @javax.annotation.Nullable
+    public static NativeImage pixels(String id, String style, int atmosphere) { return Minecraft.getInstance().getTextureManager().getTexture(get(id, style, atmosphere)) instanceof DynamicTexture t ? t.getPixels() : null; }
+
     public static void clear() {
         for (ResourceLocation rl : CACHE.values()) Minecraft.getInstance().getTextureManager().release(rl);
         CACHE.clear();

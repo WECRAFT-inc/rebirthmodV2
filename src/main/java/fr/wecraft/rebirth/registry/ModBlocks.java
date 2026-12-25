@@ -231,6 +231,17 @@ public final class ModBlocks {
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Machines.RECYCLER, () -> ModBlockEntities.ATMO_RECYCLER.get(), fr.wecraft.rebirth.giant.Machines.Recycler::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> HVAC = BLOCKS.register("hvac",
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Machines.HVAC, () -> ModBlockEntities.HVAC.get(), fr.wecraft.rebirth.giant.Machines.Hvac::new));
+    /** Autrefois un bloc chacun : cuves, catalyseur et bouclier en vraie grandeur. */
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> CUVE_GAZ = BLOCKS.register("cuve_gaz",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Cuves.GAZ, () -> ModBlockEntities.CUVE_GAZ.get(), fr.wecraft.rebirth.giant.Cuves.Gaz::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> CUVE_CRYO = BLOCKS.register("cuve_cryo",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Cuves.CRYO, () -> ModBlockEntities.CUVE_CRYO.get(), fr.wecraft.rebirth.giant.Cuves.Cryo::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> CUVE_NOIRE = BLOCKS.register("cuve_noire",
+            () -> new fr.wecraft.rebirth.giant.Cuves.NoireBlock(giant()));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> CATALYSEUR_ERGOL = BLOCKS.register("catalyseur_ergol",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Cuves.ERGOL, () -> ModBlockEntities.CATALYSEUR_ERGOL.get(), fr.wecraft.rebirth.giant.Cuves.Ergol::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> PROJECTEUR_BOUCLIER = BLOCKS.register("projecteur_bouclier",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Cuves.BOUCLIER, () -> ModBlockEntities.PROJECTEUR_BOUCLIER.get(), fr.wecraft.rebirth.giant.Cuves.Bouclier::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> WATER_TANK = BLOCKS.register("water_tank",
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Machines.WATER_TANK, () -> ModBlockEntities.WATER_TANK.get(), fr.wecraft.rebirth.giant.Machines.WaterTank::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> JUMP_DRIVE = BLOCKS.register("jump_drive",
@@ -261,8 +272,8 @@ public final class ModBlocks {
     public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PAROI_BORD_TRAPPE = BLOCKS.register("paroi_bord_trappe", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
     public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PAROI_BORD_VENTILEE = BLOCKS.register("paroi_bord_ventilee", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
     public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> MONTANT_BORD = BLOCKS.register("montant_bord", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
-    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PLANCHER_BORD = BLOCKS.register("plancher_bord", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
-    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PLAFOND_BORD = BLOCKS.register("plafond_bord", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi()));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PLANCHER_BORD = BLOCKS.register("plancher_bord", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi(), fr.wecraft.rebirth.salle.Habillage.Pan.SOL));
+    public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.Paroi> PLAFOND_BORD = BLOCKS.register("plafond_bord", () -> new fr.wecraft.rebirth.salle.Habillage.Paroi(paroi(), fr.wecraft.rebirth.salle.Habillage.Pan.PLAFOND));
     public static final DeferredBlock<fr.wecraft.rebirth.salle.Habillage.ParoiEclairee> PAROI_BORD_ECLAIREE = BLOCKS.register("paroi_bord_eclairee",
             () -> new fr.wecraft.rebirth.salle.Habillage.ParoiEclairee(paroi().lightLevel(s -> s.getValue(fr.wecraft.rebirth.chip.ShipLightBlock.AMBIANCE).light)));
     public static final DeferredBlock<fr.wecraft.rebirth.salle.Passerelle> PASSERELLE = BLOCKS.register("passerelle", () -> new fr.wecraft.rebirth.salle.Passerelle(device().strength(3f, 9f).sound(SoundType.CHAIN)));

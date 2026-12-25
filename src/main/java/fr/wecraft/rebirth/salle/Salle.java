@@ -38,12 +38,20 @@ public final class Salle {
     }
 
     public final String id, nom, texte;
+    /** machines, vaisseau ou base (à poser sur un monde). */
+    public final String serie;
+    /** Se centre de lui-même sur le mur visé, à la hauteur de son plancher. */
+    public final boolean clipse;
+    /** Portes posées avec la salle : coin bas gauche vu de l'entrée, largeur, hauteur. */
+    public record Porte(int x, int y, int p, int w, int h) {}
+    public final List<Porte> portes = new ArrayList<>();
     public final int largeur, profondeur, bas, haut;
     public final List<Bloc> blocs = new ArrayList<>();
     public final List<Machine> machines = new ArrayList<>();
 
     private static Map<String, Salle> toutes;
-    public static final List<String> IDS = List.of("atlas", "reacteur", "saut", "vie");
+    public static final List<String> IDS = new ArrayList<>();
+    static { try (var in = Salle.class.getResourceAsStream("/data/rebirth/salles/index.json")) { for (var e : JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonArray()) IDS.add(e.getAsString()); } catch (Exception e) { throw new IllegalStateException("liste des salles illisible", e); } }
     public static synchronized Map<String, Salle> toutes() {
         if (toutes == null) {
             Map<String, Salle> m = new LinkedHashMap<>();
@@ -57,7 +65,8 @@ public final class Salle {
     public static Salle de(String id) { return toutes().get(id); }
 
     private Salle(JsonObject j) throws Exception {
-        id = j.get("id").getAsString(); nom = j.get("nom").getAsString(); texte = j.get("texte").getAsString();
+        id = j.get("id").getAsString(); nom = j.get("nom").getAsString(); texte = j.get("texte").getAsString(); serie = j.get("serie").getAsString(); clipse = j.get("clipse").getAsBoolean();
+        for (var e : j.getAsJsonArray("portes")) { JsonArray a = e.getAsJsonArray(); portes.add(new Porte(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(), a.get(3).getAsInt(), a.get(4).getAsInt())); }
         largeur = j.get("largeur").getAsInt(); profondeur = j.get("profondeur").getAsInt(); bas = j.get("bas").getAsInt(); haut = j.get("haut").getAsInt();
         List<BlockState> pal = new ArrayList<>();
         for (var s : j.getAsJsonArray("palette")) pal.add(BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), s.getAsString(), false).blockState());
@@ -69,6 +78,8 @@ public final class Salle {
         }
     }
 
+    /** Cases d'une porte. */
+    public List<BlockPos> cases(Lieu l, Porte q) { List<BlockPos> r = new ArrayList<>(); for (int u = 0; u < q.w; u++) for (int v = 0; v < q.h; v++) r.add(l.at(q.x + u, q.y + v, q.p)); return r; }
     public int hauteur() { return haut - bas + 1; }
     /** Boîte du monde occupée par la salle, murs compris. */
     public AABB boite(Lieu l) { int r = largeur / 2; return AABB.encapsulatingFullBlocks(l.at(-r, bas, 0), l.at(r, haut, profondeur - 1)); }

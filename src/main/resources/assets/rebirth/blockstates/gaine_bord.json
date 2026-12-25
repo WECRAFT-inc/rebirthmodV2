@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "rebirth:block/gaine_bord"
+  },
+  "axis=z": {
+   "model": "rebirth:block/gaine_bord",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "rebirth:block/gaine_bord",
+   "y": 90,
+   "x": 90
+  }
+ }
+}

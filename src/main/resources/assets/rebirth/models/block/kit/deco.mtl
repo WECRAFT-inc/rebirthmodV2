@@ -1,0 +1,14 @@
+newmtl kit
+Ka 0 0 0
+Kd 1 1 1
+map_Kd rebirth:block/kit_deco
+
+newmtl kit_glow
+Ka 1 1 1
+Kd 1 1 1
+map_Kd rebirth:block/kit_deco
+
+newmtl kit_glass
+Ka 0 0 0
+Kd 1 1 1
+map_Kd rebirth:block/kit_deco

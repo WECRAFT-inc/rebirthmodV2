@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "rebirth:battery_bank"
+    },
+    {
+      "item": "rebirth:fuel_cell"
+    },
+    {
+      "item": "rebirth:atmo_recycler"
+    },
+    {
+      "item": "rebirth:balise_bord"
+    },
+    {
+      "item": "rebirth:paroi_bord"
+    },
+    {
+      "item": "rebirth:paroi_bord"
+    },
+    {
+      "item": "rebirth:paroi_bord_eclairee"
+    },
+    {
+      "item": "rebirth:plancher_bord"
+    },
+    {
+      "item": "rebirth:plafond_bord"
+    }
+  ],
+  "result": {
+    "id": "rebirth:module_base_energie",
+    "count": 1
+  }
+}

@@ -1,0 +1,1515 @@
+[
+ {
+  "id": "paroi_bord_lisse",
+  "nom": "Paroi de bord lisse",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_double",
+  "nom": "Paroi de bord à deux panneaux",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_technique",
+  "nom": "Paroi technique",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_conduites",
+  "nom": "Paroi à conduites",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_capitonnee",
+  "nom": "Paroi capitonnée",
+  "g": "mur",
+  "o": "mur",
+  "h": 3,
+  "s": "tissu"
+ },
+ {
+  "id": "paroi_bord_sombre",
+  "nom": "Paroi de bord sombre",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_nervuree",
+  "nom": "Paroi nervurée",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_medicale",
+  "nom": "Paroi d'infirmerie",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_soute",
+  "nom": "Paroi de soute",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_acoustique",
+  "nom": "Paroi acoustique",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_alveolee",
+  "nom": "Paroi alvéolée",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "montant_bord_clair",
+  "nom": "Montant de bord clair",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "plancher_bord_clair",
+  "nom": "Plancher clair",
+  "g": "sol",
+  "o": "sol",
+  "h": 3
+ },
+ {
+  "id": "plancher_bord_caoutchouc",
+  "nom": "Sol caoutchouc",
+  "g": "sol",
+  "o": "sol",
+  "h": 3,
+  "s": "caoutchouc"
+ },
+ {
+  "id": "moquette_bord",
+  "nom": "Moquette de quartier",
+  "g": "sol",
+  "o": "sol",
+  "h": 3,
+  "s": "tissu"
+ },
+ {
+  "id": "plancher_bord_hexagonal",
+  "nom": "Sol hexagonal",
+  "g": "sol",
+  "o": "sol",
+  "h": 3
+ },
+ {
+  "id": "plancher_bord_soute",
+  "nom": "Plancher de soute",
+  "g": "sol",
+  "o": "sol",
+  "h": 3
+ },
+ {
+  "id": "plancher_bord_medical",
+  "nom": "Carrelage d'infirmerie",
+  "g": "sol",
+  "o": "sol",
+  "h": 3
+ },
+ {
+  "id": "plancher_bord_caillebotis",
+  "nom": "Plancher à caillebotis",
+  "g": "sol",
+  "o": "sol",
+  "h": 3
+ },
+ {
+  "id": "plafond_bord_clair",
+  "nom": "Plafond clair",
+  "g": "plafond",
+  "o": "plafond",
+  "h": 3
+ },
+ {
+  "id": "plafond_bord_conduites",
+  "nom": "Plafond à conduites",
+  "g": "plafond",
+  "o": "plafond",
+  "h": 3
+ },
+ {
+  "id": "plafond_bord_acoustique",
+  "nom": "Plafond acoustique",
+  "g": "plafond",
+  "o": "plafond",
+  "h": 3
+ },
+ {
+  "id": "plancher_bord_guide",
+  "nom": "Plancher à ligne guide",
+  "g": "guide",
+  "o": "sol",
+  "h": 3
+ },
+ {
+  "id": "verriere_bord",
+  "nom": "Verrière de bord",
+  "g": "vitre",
+  "o": "portes",
+  "h": 3,
+  "s": "verre"
+ },
+ {
+  "id": "plafond_bord_lumineux",
+  "nom": "Plafond lumineux",
+  "g": "lumineux",
+  "o": "plafond",
+  "h": 2,
+  "l": 14
+ },
+ {
+  "id": "dalle_bord",
+  "nom": "Dalle claire",
+  "g": "dalle",
+  "o": "structure",
+  "h": 3
+ },
+ {
+  "id": "escalier_bord",
+  "nom": "Escalier clair",
+  "g": "escalier",
+  "o": "structure",
+  "h": 3
+ },
+ {
+  "id": "dalle_sombre_bord",
+  "nom": "Dalle sombre",
+  "g": "dalle",
+  "o": "structure",
+  "h": 3
+ },
+ {
+  "id": "escalier_sombre_bord",
+  "nom": "Escalier sombre",
+  "g": "escalier",
+  "o": "structure",
+  "h": 3
+ },
+ {
+  "id": "dalle_plancher_bord",
+  "nom": "Dalle de plancher",
+  "g": "dalle",
+  "o": "structure",
+  "h": 3
+ },
+ {
+  "id": "escalier_plancher_bord",
+  "nom": "Escalier de plancher",
+  "g": "escalier",
+  "o": "structure",
+  "h": 3
+ },
+ {
+  "id": "poutre_bord",
+  "nom": "Poutre d'acier",
+  "g": "axe",
+  "o": "structure",
+  "f": [
+   [
+    -5.0,
+    0,
+    -6.3,
+    5.0,
+    16.0,
+    6.3
+   ]
+  ]
+ },
+ {
+  "id": "poutre_treillis",
+  "nom": "Poutre en treillis",
+  "g": "axe",
+  "o": "structure",
+  "f": [
+   [
+    -6.5,
+    0,
+    -6.5,
+    6.5,
+    16.4,
+    6.5
+   ]
+  ]
+ },
+ {
+  "id": "colonne_bord",
+  "nom": "Colonne de bord",
+  "g": "colonne",
+  "o": "structure",
+  "f": [
+   [
+    -6,
+    0,
+    -6,
+    6,
+    16,
+    6
+   ]
+  ]
+ },
+ {
+  "id": "renfort_bord",
+  "nom": "Renfort d'angle",
+  "g": "mural",
+  "o": "structure",
+  "f": [
+   [
+    -4.4,
+    0,
+    -8.0,
+    4.4,
+    16.0,
+    7.6
+   ]
+  ]
+ },
+ {
+  "id": "gaine_bord",
+  "nom": "Gaine de ventilation",
+  "g": "axe",
+  "o": "structure",
+  "f": [
+   [
+    -7.2,
+    0,
+    -7.2,
+    7.2,
+    16.0,
+    7.2
+   ]
+  ]
+ },
+ {
+  "id": "echelle_bord",
+  "nom": "Échelle de bord",
+  "g": "mural",
+  "o": "structure",
+  "f": [
+   [
+    -6.2,
+    0,
+    -8,
+    6.2,
+    16,
+    -4.4
+   ]
+  ],
+  "passe": true
+ },
+ {
+  "id": "rampe_conduites",
+  "nom": "Rampe de conduites",
+  "g": "rang_mural",
+  "o": "structure",
+  "f": [
+   [
+    -8.0,
+    0,
+    -8.0,
+    8.0,
+    15.2,
+    -2.5
+   ]
+  ],
+  "passe": true
+ },
+ {
+  "id": "cables_muraux",
+  "nom": "Chemin de câbles mural",
+  "g": "rang_mural",
+  "o": "structure",
+  "f": [
+   [
+    -8.0,
+    4.0,
+    -8.1,
+    8.0,
+    12.0,
+    -4.2
+   ]
+  ],
+  "passe": true
+ },
+ {
+  "id": "trappe_visite",
+  "nom": "Trappe de visite",
+  "g": "mural",
+  "o": "structure",
+  "f": [
+   [
+    -7.0,
+    1.0,
+    -8.0,
+    7.0,
+    15.0,
+    -4.5
+   ]
+  ]
+ },
+ {
+  "id": "grille_murale",
+  "nom": "Bouche de reprise",
+  "g": "mural",
+  "o": "structure",
+  "f": [
+   [
+    -7.4,
+    0,
+    -8.0,
+    7.4,
+    15.4,
+    -4.6
+   ]
+  ]
+ },
+ {
+  "id": "reglette_bord",
+  "nom": "Réglette lumineuse",
+  "g": "rang",
+  "o": "lumiere",
+  "f": [
+   [
+    -8.0,
+    12.0,
+    -2.6,
+    8.0,
+    16.0,
+    2.6
+   ]
+  ],
+  "l": 14,
+  "passe": true
+ },
+ {
+  "id": "applique_bord",
+  "nom": "Applique",
+  "g": "mural",
+  "o": "lumiere",
+  "f": [
+   [
+    -3.0,
+    3.8,
+    -8.0,
+    3.0,
+    13.2,
+    -3.4
+   ]
+  ],
+  "l": 13,
+  "inter": true,
+  "passe": true
+ },
+ {
+  "id": "spot_bord",
+  "nom": "Projecteur",
+  "g": "libre",
+  "o": "lumiere",
+  "f": [
+   [
+    -4.2,
+    0,
+    -4.2,
+    4.2,
+    9.4,
+    4.2
+   ]
+  ],
+  "l": 15,
+  "inter": true,
+  "passe": true
+ },
+ {
+  "id": "balise_bord",
+  "nom": "Balise encastrée",
+  "g": "libre",
+  "o": "lumiere",
+  "f": [
+   [
+    -3.4,
+    0,
+    -3.4,
+    3.4,
+    2.0,
+    3.4
+   ]
+  ],
+  "l": 8,
+  "inter": true,
+  "passe": true
+ },
+ {
+  "id": "gyrophare_bord",
+  "nom": "Gyrophare",
+  "g": "libre",
+  "o": "lumiere",
+  "f": [
+   [
+    -4.4,
+    0,
+    -4.4,
+    4.4,
+    8.4,
+    4.4
+   ]
+  ],
+  "l": 9,
+  "inter": true,
+  "passe": true
+ },
+ {
+  "id": "tube_lumineux",
+  "nom": "Tube lumineux",
+  "g": "mural",
+  "o": "lumiere",
+  "f": [
+   [
+    -2.4,
+    0,
+    -8.0,
+    2.4,
+    16.0,
+    -4.8
+   ]
+  ],
+  "l": 11,
+  "inter": true,
+  "passe": true
+ },
+ {
+  "id": "lampe_bureau",
+  "nom": "Lampe de bureau",
+  "g": "meuble",
+  "o": "lumiere",
+  "f": [
+   [
+    -4.2,
+    0,
+    -4.2,
+    5.0,
+    12.5,
+    3.0
+   ]
+  ],
+  "l": 11,
+  "inter": true,
+  "passe": true
+ },
+ {
+  "id": "lampadaire_bord",
+  "nom": "Lampadaire",
+  "g": "haut",
+  "o": "lumiere",
+  "f": [
+   [
+    -3,
+    0,
+    -3,
+    3,
+    30,
+    3
+   ]
+  ],
+  "l": 14
+ },
+ {
+  "id": "suspension_bord",
+  "nom": "Suspension",
+  "g": "meuble",
+  "o": "lumiere",
+  "f": [
+   [
+    -6.0,
+    4.0,
+    -6.0,
+    6.0,
+    16.0,
+    6.0
+   ]
+  ],
+  "l": 14,
+  "inter": true,
+  "passe": true
+ },
+ {
+  "id": "table_mess",
+  "nom": "Table du mess",
+  "g": "rang",
+  "o": "mess",
+  "f": [
+   [
+    -8,
+    13.4,
+    -7.8,
+    8,
+    15.6,
+    7.8
+   ],
+   [
+    -3,
+    0,
+    -3,
+    3,
+    13.4,
+    3
+   ]
+  ]
+ },
+ {
+  "id": "banc_mess",
+  "nom": "Banc du mess",
+  "g": "rang",
+  "o": "mess",
+  "f": [
+   [
+    -8,
+    0,
+    -4.8,
+    8,
+    9.6,
+    4.8
+   ]
+  ],
+  "assise": 5.6
+ },
+ {
+  "id": "chaise_bord",
+  "nom": "Chaise de bord",
+  "g": "meuble",
+  "o": "mess",
+  "f": [
+   [
+    -5.6,
+    0,
+    -5.4,
+    5.6,
+    9.8,
+    5.6
+   ],
+   [
+    -5.4,
+    9.8,
+    -7.4,
+    5.4,
+    16,
+    -4
+   ]
+  ],
+  "assise": 6
+ },
+ {
+  "id": "tabouret_bord",
+  "nom": "Tabouret",
+  "g": "meuble",
+  "o": "mess",
+  "f": [
+   [
+    -4.6,
+    0,
+    -4.6,
+    4.6,
+    12.4,
+    4.6
+   ]
+  ],
+  "assise": 7.8
+ },
+ {
+  "id": "comptoir_bord",
+  "nom": "Plan de travail",
+  "g": "rang",
+  "o": "mess",
+  "f": [
+   [
+    -8,
+    0,
+    -8,
+    8,
+    16,
+    7.2
+   ]
+  ]
+ },
+ {
+  "id": "evier_bord",
+  "nom": "Évier",
+  "g": "meuble",
+  "o": "mess",
+  "f": [
+   [
+    -8,
+    0,
+    -8,
+    8,
+    16,
+    7.2
+   ]
+  ]
+ },
+ {
+  "id": "cuisson_bord",
+  "nom": "Plaques de cuisson",
+  "g": "meuble",
+  "o": "mess",
+  "f": [
+   [
+    -8,
+    0,
+    -8,
+    8,
+    16,
+    7.2
+   ]
+  ],
+  "l": 4
+ },
+ {
+  "id": "distributeur_repas",
+  "nom": "Distributeur de repas",
+  "g": "haut",
+  "o": "mess",
+  "f": [
+   [
+    -7.8,
+    0,
+    -8.0,
+    7.8,
+    32.0,
+    7.4
+   ]
+  ],
+  "l": 7
+ },
+ {
+  "id": "refrigerateur_bord",
+  "nom": "Réfrigérateur",
+  "g": "haut",
+  "o": "mess",
+  "f": [
+   [
+    -7.6,
+    0,
+    -8.0,
+    7.6,
+    32.0,
+    7.3
+   ]
+  ]
+ },
+ {
+  "id": "machine_cafe",
+  "nom": "Machine à café",
+  "g": "meuble",
+  "o": "mess",
+  "f": [
+   [
+    -5.4,
+    0,
+    -6.0,
+    5.4,
+    14.3,
+    5.0
+   ]
+  ],
+  "l": 2
+ },
+ {
+  "id": "plateau_repas",
+  "nom": "Plateau-repas",
+  "g": "meuble",
+  "o": "mess",
+  "f": [
+   [
+    -6.4,
+    0,
+    -4.6,
+    6.4,
+    3.3,
+    4.6
+   ]
+  ],
+  "passe": true
+ },
+ {
+  "id": "placard_haut",
+  "nom": "Placard haut",
+  "g": "rang_mural",
+  "o": "mess",
+  "f": [
+   [
+    -8.0,
+    2.2,
+    -8.0,
+    8.0,
+    16.0,
+    0.9
+   ]
+  ],
+  "l": 5
+ },
+ {
+  "id": "canape_bord",
+  "nom": "Banquette",
+  "g": "rang",
+  "o": "quartiers",
+  "f": [
+   [
+    -8,
+    0,
+    -8,
+    8,
+    8.6,
+    7
+   ],
+   [
+    -8,
+    8.6,
+    -8,
+    8,
+    16,
+    -3.4
+   ]
+  ],
+  "assise": 5.2
+ },
+ {
+  "id": "fauteuil_bord",
+  "nom": "Fauteuil",
+  "g": "meuble",
+  "o": "quartiers",
+  "f": [
+   [
+    -8,
+    0,
+    -7,
+    8,
+    9,
+    6.4
+   ],
+   [
+    -6,
+    9,
+    -8,
+    6,
+    16,
+    -4
+   ]
+  ],
+  "assise": 5.6
+ },
+ {
+  "id": "table_basse",
+  "nom": "Table basse",
+  "g": "meuble",
+  "o": "quartiers",
+  "f": [
+   [
+    -7.0,
+    0,
+    -7.0,
+    7.0,
+    10.0,
+    7.0
+   ]
+  ],
+  "l": 3
+ },
+ {
+  "id": "couchette_bord",
+  "nom": "Couchette",
+  "g": "long",
+  "o": "quartiers",
+  "f": [
+   [
+    -8,
+    0,
+    -24,
+    8,
+    8.4,
+    8
+   ]
+  ],
+  "l": 3,
+  "assise": 5
+ },
+ {
+  "id": "casier_bord",
+  "nom": "Casiers",
+  "g": "haut",
+  "o": "quartiers",
+  "f": [
+   [
+    -7.8,
+    0,
+    -8.0,
+    7.8,
+    32.0,
+    6.3
+   ]
+  ]
+ },
+ {
+  "id": "armoire_bord",
+  "nom": "Armoire",
+  "g": "haut",
+  "o": "quartiers",
+  "f": [
+   [
+    -7.8,
+    0,
+    -8.0,
+    7.8,
+    32.0,
+    6.9
+   ]
+  ],
+  "l": 3
+ },
+ {
+  "id": "etagere_bord",
+  "nom": "Étagère",
+  "g": "rang_mural",
+  "o": "quartiers",
+  "f": [
+   [
+    -8.0,
+    0,
+    -8.0,
+    8.0,
+    12.5,
+    -0.4
+   ]
+  ]
+ },
+ {
+  "id": "bureau_bord",
+  "nom": "Bureau",
+  "g": "rang",
+  "o": "quartiers",
+  "f": [
+   [
+    -8,
+    13.4,
+    -8,
+    8,
+    15,
+    7.6
+   ],
+   [
+    -8,
+    0,
+    -8,
+    8,
+    13.4,
+    -7
+   ]
+  ]
+ },
+ {
+  "id": "lavabo_bord",
+  "nom": "Lavabo",
+  "g": "meuble",
+  "o": "sanitaire",
+  "f": [
+   [
+    -7,
+    9.6,
+    -8,
+    7,
+    14.2,
+    4.6
+   ],
+   [
+    -3,
+    0,
+    -8,
+    3,
+    9.6,
+    -3
+   ]
+  ]
+ },
+ {
+  "id": "toilettes_bord",
+  "nom": "Toilettes",
+  "g": "meuble",
+  "o": "sanitaire",
+  "f": [
+   [
+    -5.4,
+    0,
+    -8,
+    5.4,
+    8.8,
+    6.8
+   ],
+   [
+    -6,
+    8.8,
+    -8,
+    6,
+    16,
+    -4
+   ]
+  ],
+  "assise": 5.2
+ },
+ {
+  "id": "douche_bord",
+  "nom": "Douche",
+  "g": "haut",
+  "o": "sanitaire",
+  "f": [
+   [
+    -8,
+    0,
+    -8,
+    8,
+    1.4,
+    8
+   ],
+   [
+    -8,
+    1.4,
+    -8,
+    8,
+    32,
+    -6.6
+   ],
+   [
+    -8,
+    1.4,
+    -8,
+    -7,
+    32,
+    8
+   ],
+   [
+    7,
+    1.4,
+    -8,
+    8,
+    32,
+    8
+   ]
+  ],
+  "l": 6
+ },
+ {
+  "id": "miroir_bord",
+  "nom": "Miroir éclairé",
+  "g": "mural",
+  "o": "sanitaire",
+  "f": [
+   [
+    -7.0,
+    0,
+    -8.0,
+    7.0,
+    16.0,
+    -6.0
+   ]
+  ],
+  "l": 7,
+  "passe": true
+ },
+ {
+  "id": "poubelle_bord",
+  "nom": "Poubelle",
+  "g": "meuble",
+  "o": "sanitaire",
+  "f": [
+   [
+    -5.0,
+    0,
+    -5.0,
+    5.0,
+    14.6,
+    6.0
+   ]
+  ]
+ },
+ {
+  "id": "lit_medical",
+  "nom": "Lit médical",
+  "g": "long",
+  "o": "soins",
+  "f": [
+   [
+    -7,
+    0,
+    -23,
+    7,
+    9.6,
+    7.4
+   ]
+  ],
+  "l": 3,
+  "assise": 6.2
+ },
+ {
+  "id": "potence_medicale",
+  "nom": "Potence à perfusion",
+  "g": "haut",
+  "o": "soins",
+  "f": [
+   [
+    -5.5,
+    0,
+    -5.8,
+    5.5,
+    29.2,
+    5.8
+   ]
+  ],
+  "passe": true
+ },
+ {
+  "id": "pharmacie_murale",
+  "nom": "Armoire à pharmacie",
+  "g": "mural",
+  "o": "soins",
+  "f": [
+   [
+    -7.0,
+    1.0,
+    -8.0,
+    7.0,
+    15.1,
+    -2.9
+   ]
+  ]
+ },
+ {
+  "id": "chariot_medical",
+  "nom": "Chariot de soins",
+  "g": "meuble",
+  "o": "soins",
+  "f": [
+   [
+    -6.0,
+    0,
+    -5.0,
+    8.0,
+    15.8,
+    5.0
+   ]
+  ]
+ },
+ {
+  "id": "moniteur_medical",
+  "nom": "Moniteur de soins",
+  "g": "mural",
+  "o": "soins",
+  "f": [
+   [
+    -6.6,
+    2.4,
+    -8.0,
+    6.6,
+    13.6,
+    -3.2
+   ]
+  ],
+  "l": 7
+ },
+ {
+  "id": "caisse_bord",
+  "nom": "Caisse de soute",
+  "g": "meuble",
+  "o": "soute",
+  "f": [
+   [
+    -7.8,
+    0,
+    -7.8,
+    7.8,
+    16.0,
+    7.8
+   ]
+  ]
+ },
+ {
+  "id": "caisse_danger",
+  "nom": "Caisse de matières dangereuses",
+  "g": "meuble",
+  "o": "soute",
+  "f": [
+   [
+    -7.8,
+    0,
+    -7.8,
+    7.8,
+    16.0,
+    7.8
+   ]
+  ]
+ },
+ {
+  "id": "cartons_bord",
+  "nom": "Cartons de vivres",
+  "g": "meuble",
+  "o": "soute",
+  "f": [
+   [
+    -7.6,
+    0,
+    -7.6,
+    7.8,
+    13.5,
+    7.7
+   ]
+  ]
+ },
+ {
+  "id": "bidon_bord",
+  "nom": "Bidon",
+  "g": "meuble",
+  "o": "soute",
+  "f": [
+   [
+    -6.6,
+    0,
+    -6.6,
+    6.6,
+    16,
+    6.6
+   ]
+  ]
+ },
+ {
+  "id": "palette_bord",
+  "nom": "Palette",
+  "g": "meuble",
+  "o": "soute",
+  "f": [
+   [
+    -8.0,
+    0,
+    -8.0,
+    8.0,
+    4.8,
+    8.0
+   ]
+  ]
+ },
+ {
+  "id": "rayonnage_bord",
+  "nom": "Rayonnage",
+  "g": "haut",
+  "o": "soute",
+  "f": [
+   [
+    -8.0,
+    0,
+    -8.0,
+    8.0,
+    32.0,
+    7.2
+   ]
+  ]
+ },
+ {
+  "id": "bouteilles_bord",
+  "nom": "Bouteilles de gaz",
+  "g": "haut",
+  "o": "soute",
+  "f": [
+   [
+    -7.6,
+    0,
+    -7.0,
+    7.6,
+    27.3,
+    4.6
+   ]
+  ]
+ },
+ {
+  "id": "baie_serveur",
+  "nom": "Baie informatique",
+  "g": "haut",
+  "o": "technique",
+  "f": [
+   [
+    -7.8,
+    0,
+    -8.0,
+    7.8,
+    32.0,
+    6.9
+   ]
+  ],
+  "l": 6
+ },
+ {
+  "id": "pupitre_bord",
+  "nom": "Pupitre technique",
+  "g": "rang",
+  "o": "technique",
+  "f": [
+   [
+    -8,
+    0,
+    -7.6,
+    8,
+    11,
+    3
+   ],
+   [
+    -8,
+    11,
+    -7.6,
+    8,
+    14,
+    5.6
+   ],
+   [
+    -8,
+    14,
+    -7.6,
+    8,
+    16,
+    -1
+   ]
+  ],
+  "l": 6
+ },
+ {
+  "id": "ecran_bord",
+  "nom": "Écran mural",
+  "g": "rang_mural",
+  "o": "technique",
+  "f": [
+   [
+    -7.9,
+    1.2,
+    -8.0,
+    7.9,
+    14.8,
+    -5.8
+   ]
+  ],
+  "l": 8,
+  "passe": true
+ },
+ {
+  "id": "tableau_electrique",
+  "nom": "Tableau électrique",
+  "g": "mural",
+  "o": "technique",
+  "f": [
+   [
+    -6.6,
+    0,
+    -8.0,
+    6.6,
+    16.1,
+    -2.9
+   ]
+  ],
+  "l": 4
+ },
+ {
+  "id": "holo_bord",
+  "nom": "Projecteur holographique",
+  "g": "meuble",
+  "o": "technique",
+  "f": [
+   [
+    -7.1,
+    0,
+    -7.1,
+    7.1,
+    14.8,
+    7.1
+   ]
+  ],
+  "l": 9
+ },
+ {
+  "id": "bac_plantes",
+  "nom": "Bac à plantes",
+  "g": "rang",
+  "o": "vert",
+  "f": [
+   [
+    -8,
+    0,
+    -6,
+    8,
+    9.4,
+    6
+   ]
+  ],
+  "l": 4,
+  "s": "plante"
+ },
+ {
+  "id": "plante_bord",
+  "nom": "Plante en pot",
+  "g": "meuble",
+  "o": "vert",
+  "f": [
+   [
+    -4.8,
+    0,
+    -4.8,
+    4.8,
+    13,
+    4.8
+   ]
+  ],
+  "s": "plante"
+ },
+ {
+  "id": "mur_vegetal",
+  "nom": "Mur végétal",
+  "g": "mural",
+  "o": "vert",
+  "f": [
+   [
+    -8,
+    0,
+    -8,
+    8,
+    16,
+    -4.4
+   ]
+  ],
+  "s": "plante"
+ },
+ {
+  "id": "arbuste_bord",
+  "nom": "Arbuste en bac",
+  "g": "haut",
+  "o": "vert",
+  "f": [
+   [
+    -6.4,
+    0,
+    -6.4,
+    6.4,
+    8.6,
+    6.4
+   ],
+   [
+    -4,
+    8.6,
+    -4,
+    4,
+    30,
+    4
+   ]
+  ],
+  "l": 3,
+  "s": "plante"
+ },
+ {
+  "id": "panneau_sortie",
+  "nom": "Panneau de sortie",
+  "g": "mural",
+  "o": "signaux",
+  "f": [
+   [
+    -7.4,
+    4.6,
+    -8.0,
+    7.4,
+    12.0,
+    -6.0
+   ]
+  ],
+  "l": 7,
+  "passe": true
+ },
+ {
+  "id": "extincteur_mural",
+  "nom": "Extincteur mural",
+  "g": "mural",
+  "o": "signaux",
+  "f": [
+   [
+    -4.4,
+    1.0,
+    -8.0,
+    4.4,
+    15.4,
+    -2.4
+   ]
+  ],
+  "passe": true
+ },
+ {
+  "id": "borne_bord",
+  "nom": "Borne d'appel",
+  "g": "mural",
+  "o": "signaux",
+  "f": [
+   [
+    -3.4,
+    0,
+    -8.0,
+    3.4,
+    16.0,
+    -5.8
+   ]
+  ],
+  "l": 4,
+  "passe": true
+ },
+ {
+  "id": "conduite_bord",
+  "nom": "Grosse conduite",
+  "g": "tuyau",
+  "o": "structure",
+  "f": [
+   [
+    -5,
+    3,
+    -5,
+    5,
+    13,
+    5
+   ]
+  ]
+ },
+ {
+  "id": "garde_corps_bord",
+  "nom": "Garde-corps",
+  "g": "garde",
+  "o": "structure",
+  "f": [
+   [
+    -8,
+    0,
+    6.2,
+    8,
+    16,
+    8
+   ]
+  ],
+  "s": "grille"
+ }
+]

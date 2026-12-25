@@ -1,0 +1,39 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "north": "true"
+   },
+   "apply": {
+    "model": "rebirth:block/garde_corps_bord"
+   }
+  },
+  {
+   "when": {
+    "east": "true"
+   },
+   "apply": {
+    "model": "rebirth:block/garde_corps_bord",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "south": "true"
+   },
+   "apply": {
+    "model": "rebirth:block/garde_corps_bord",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "west": "true"
+   },
+   "apply": {
+    "model": "rebirth:block/garde_corps_bord",
+    "y": 270
+   }
+  }
+ ]
+}

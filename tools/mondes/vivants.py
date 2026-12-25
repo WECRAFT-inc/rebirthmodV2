@@ -4,7 +4,7 @@ import numpy as np
 from buildkit.assets import famille, _dir, _racines, _ramifier, _ecorce, _feuillage, _chapeau, _fronde, _PROFILS, fils, TAU
 from buildkit.toile import Toile
 from formes import base_, gam, haut_
-from fin import brin, poser, ramille, penne_, filament_
+from fin import brin, poser, ramille, penne_, filament_, teinte
 Y = np.array([0, 1., 0])
 def tacher(c, e, s, gr=5): return c.bruit(e, gr) > s
 def mini(T, p, r, h, profil="plat", rng=None, incl=.12):
@@ -139,12 +139,12 @@ def polypores(b, H, th, rng, g):
 @famille(.95, 2, 5, tenue="fin")
 def touffe(b, H, th, rng, g, n=None):
     """Grandes graminées : des lames d'un trait, arquées chacune à sa façon, des épis plus hauts, l'herbe serrée au pied."""
-    n = n or int(11 + H * 1.1); a0 = rng.uniform(0, TAU); vent = _dir(rng.uniform(0, TAU)) * H * rng.uniform(0, .22); ti = gam(th, "tiges", "ramille", "bois"); ep = gam(th, "epi", "fleurs", "petale")
+    n = n or int(11 + H * 1.1); a0 = rng.uniform(0, TAU); vent = _dir(rng.uniform(0, TAU)) * H * rng.uniform(0, .22); ti = gam(th, "tiges", "ramille", "bois"); ep = gam(th, "epi", "fleurs", "petale"); pe = [penne_(q) for q in ti]
     for i in range(n):
-        a = a0 + 2.399963 * i; q = np.sqrt((i + .5) / n); h = H * rng.uniform(.40, .90) * (1.05 - .35 * q); o = _dir(a) * H * .20 * q; l = h * rng.uniform(.25, .75) * (.35 + q); brin(b, [o - Y, o + _dir(a) * l * .18 + Y * h * .62, o + _dir(a) * l * .62 + vent * .6 + Y * h * .95, o + _dir(a) * l + vent + Y * h * rng.uniform(.55, .92)], ti[i % len(ti)])
+        a = a0 + 2.399963 * i; q = np.sqrt((i + .5) / n); h = H * rng.uniform(.40, .90) * (1.05 - .35 * q); o = _dir(a) * H * .20 * q; l = h * rng.uniform(.25, .75) * (.35 + q); brin(b, [o - Y, o + _dir(a) * l * .18 + Y * h * .62, o + _dir(a) * l * .62 + vent * .6 + Y * h * .95, o + _dir(a) * l + vent + Y * h * rng.uniform(.55, .92)], (pe if i % 4 else ti)[i % len(ti)], gros=.45)
     for i in range(int(rng.integers(2, 6))):
-        a = rng.uniform(0, TAU); h = H * rng.uniform(.80, 1.); p = _dir(a) * H * .16 + vent * .7 + Y * h; brin(b, [_dir(a) * H * .05 - Y, _dir(a) * H * .10 + Y * h * .5, p], ti[0])
-        for k in range(3): poser(b, p + Y * (1 - k) + _dir(2.1 * k + i) * (k > 0), gam(th, "herbes", "herbe")[0] if k == 0 else ep[-1 - i % 2].replace("feuillage", "ramille").rstrip("_123")) if False else poser(b, p + Y * (k + 1), gam(th, "herbes", "herbe")[0]) if k == 0 else None
+        a = rng.uniform(0, TAU); h = H * rng.uniform(.80, 1.); p = _dir(a) * H * .16 + vent * .7 + Y * h; brin(b, [_dir(a) * H * .05 - Y, _dir(a) * H * .10 + Y * h * .5, p], pe[0], gros=.5)
+        for k in range(2): poser(b, np.round(p) + Y * (k + 1), f"rebirth:houppe_{teinte(ep[-1 - i % 2])}[taille={2 - k},vers=b]")
     for i in range(int(8 + H * 2)): p = _dir(rng.uniform(0, TAU)) * H * .55 * np.sqrt(rng.random()); poser(b, np.round(p), gam(th, "herbes", "herbe")[i % len(gam(th, "herbes", "herbe"))])
 
 @famille(.95, 3, 6, tenue="fin")
@@ -295,7 +295,7 @@ def anemone(b, H, th, rng, g):
     T = Toile(b); r = H * .18 + .8; h = H * .40; c = Y * h; T.trait([(0, -3, 0), (0, h * .5, 0), (0, h, 0)], [r * 1.25, r * .85, r * 1.15], t=(0, 1), k=.6); n = int(12 + H * 2.4); v = _dir(rng.uniform(0, TAU)) * H * rng.uniform(.05, .28); pl = gam(th, "plumes", "tiges", "bois"); fi = gam(th, "filaments", "lueur")
     T.peindre(gam(th, "chair", "corail"), lambda k: .2 + .4 * k.t + .25 * np.sin(np.arctan2(k.z, k.x) * 9) + .1 * k.bruit(4), grain=.3, graine=g)
     for i in range(n):
-        q = np.sqrt((i + .5) / n); u = _dir(2.399963 * i); o = c + u * r * 1.05 * q; l = H * rng.uniform(.34, .62); e = brin(b, [o, o + u * l * .35 * q + Y * l * .55, o + u * l * (.35 + .7 * q) + v + Y * l * (1.05 - .75 * q)], pl[i % len(pl)]); poser(b, e + Y, fi[i % len(fi)])
+        q = np.sqrt((i + .5) / n); u = _dir(2.399963 * i); o = c + u * r * 1.05 * q; l = H * rng.uniform(.34, .62); e = brin(b, [o, o + u * l * .35 * q + Y * l * .55, o + u * l * (.35 + .7 * q) + v + Y * l * (1.05 - .75 * q)], pl[i % len(pl)], gros=.7); i % 3 == 0 and poser(b, e + Y, fi[i % len(fi)])
 
 @famille(.80, 3, 6)
 def eponge(b, H, th, rng, g):

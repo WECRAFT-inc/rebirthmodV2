@@ -344,13 +344,13 @@ public final class Genese {
     private final Map<Integer, Boolean> pieds = new ConcurrentHashMap<>();
     /** Herbe, fleur, galet : ce qui repose sur le sol et doit le suivre quand la forme est posée dans une pente. */
     private boolean auSol(int e) { return pieds.computeIfAbsent(e, q -> { String s = etats.get(q); if (!s.startsWith("rebirth:")) return false; s = s.substring(8); for (String k : AU_SOL) if (s.startsWith(k)) return true; return false; }); }
-    private static final String[] AU_SOL = {"herbe_", "fougerette_", "haute_", "galets_", "litiere_", "fleurettes_", "bolets_", "etoiles_"};
+    private static final String[] AU_SOL = {"herbe_", "fougerette_", "haute_", "galets_", "litiere_", "fleurettes_", "bolets_", "etoiles_", "rocaille_"};
     /** La case libre la plus proche au-dessus d'un appui, dans la même colonne ; −1 s'il n'y en a pas. */
     private int pied(short[] o, int i, boolean eau) {
         for (int k = 0; k < 9; k++) { int d = k == 0 ? 0 : (k & 1) == 1 ? -(k + 1) / 2 : k / 2, j = i + (d << 8); if (j < 512 || j >= H << 8) continue; int v = o[j], b = o[j - 256]; if ((v == 0 || eau && v == fluide) && b != 0 && b != fluide && !auSol(b) && !frele(b)) return j; } return -1;
     }
     private final Map<Integer, Boolean> freles = new ConcurrentHashMap<>();
-    private boolean frele(int e) { return freles.computeIfAbsent(e, q -> { String s = etats.get(q); for (String k : new String[]{"ramille_", "penne_", "filament_", "liane_", "lampion_", "corolle_", "chapeau_", "pane", "[facing"}) if (s.contains(k)) return true; return false; }); }
+    private boolean frele(int e) { return freles.computeIfAbsent(e, q -> { String s = etats.get(q); for (String k : new String[]{"ramille_", "branche_", "houppe_", "bulbe_", "penne_", "filament_", "liane_", "lampion_", "corolle_", "chapeau_", "pane", "[facing"}) if (s.contains(k)) return true; return false; }); }
 
     /** La plus forte de plusieurs nappes de bruit : de grandes taches franches, jamais un mélange bloc par bloc. */
     private int tache(int[] b, double x, double y, double z, double ech, int G) {

@@ -201,7 +201,7 @@ Depuis la version 6, le catalogue décrit la route : vingt-quatre systèmes et l
 Mod → Worker, à chaque changement (et au plus tard à chaque télémétrie) :
 
 ```json
-{ "type": "nav", "system": "luyten", "visited": ["sol", "luyten"], "probed": ["gj_1214"], "fuel": 14.5, "fuelMode": "tanks", "tanks": 3,
+{ "type": "nav", "system": "luyten", "visited": ["sol", "luyten"], "fuel": 14.5, "fuelMode": "tanks", "tanks": 3,
   "analyses": { "luyten_b": "Lina Okafor" }, "depart": { "charge": 1, "reste": 0, "total": 0, "vers": "" },
   "jump": { "to": "teegarden", "seconds": 1188, "elapsedMs": 4200 },
   "comlinks": [ { "id": "COM-1A2F", "name": "Navette Hirondelle", "dim": "minecraft:overworld",
@@ -210,7 +210,7 @@ Mod → Worker, à chaque changement (et au plus tard à chaque télémétrie) :
 
 `call` (facultatif) : départ annoncé, le mod attend les personnes hors du vaisseau. `{ "to": "teegarden", "left": 212, "out": ["Nom à bord"] }`, `left` en secondes. Absent quand aucun départ n'est annoncé.
 
-`visited` : systèmes où le vaisseau est passé. `probed` : systèmes relevés par une sonde. La console donne la fiche complète de ceux-là et de leurs voisins directs ; des autres, le nom et le nombre de mondes (`navKnown`).
+`visited` : systèmes où le vaisseau est passé. La console donne la fiche complète de ceux-là et de leurs voisins directs ; des autres, le nom et le nombre de mondes (`navKnown`).
 
 `analyses` : mondes dont un analyseur de terrain a rendu le relevé, avec le nom de qui l'a posé. Sans relevé, la console retire aux joueurs la `fiche` du monde et ses lignes d'information marquées `sol: true`.
 
