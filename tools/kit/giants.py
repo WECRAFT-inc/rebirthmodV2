@@ -100,4 +100,4 @@ if __name__ == "__main__":
         tile([m.render(24, 16, 800), m.render(-35, 32, 800), m.render(0, 4, 800), m.render(180, 20, 800)], f"/tmp/kit/{n}.png"); print(n, q, "faces", lo.round(1), hi.round(1))
     save_atlas(); print("atlas", AT.cur)
     for n in names:
-        if n in ICONE: AT.reset(3072, 4096); m = ICONE[n]().bake(14); m.rbm(); flat(m, n, (24, 214), 64)
+        if n in ICONE: AT.reset(3072, 4096); m = ICONE[n]().bake(14); flat(m, n, (24, 214), 64)

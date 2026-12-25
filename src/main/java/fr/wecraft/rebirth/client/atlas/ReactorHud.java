@@ -66,12 +66,12 @@ public final class ReactorHud {
         float fh = Math.max(4, bh * Mth.clamp(shown, 0, 1)); Gfx.roundRect(g, bx, by + bh - fh, 9, fh, 3, Gfx.mix(0xFFFFB02E, 0xFFFF3B30, Mth.clamp(shown, 0, 1)), 0xFFE07A1C);
         Gfx.line(g, bx - 1, by + bh * .25f, bx + 12, by + bh * .25f, 1.4f, RED, RED);
         // quatre vannes autour de la dalle, vues de dessus
-        float cx = x + 78, cy = y + 64;
+        float cx = x + 78, cy = y + 61;
         float[][] p = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
         Gfx.roundStroke(g, cx - 13, cy - 13, 26, 26, 13, hair() * 1.6f, al(c, 0x90)); Gfx.roundStroke(g, cx - 7, cy - 7, 14, 14, 7, hair() * 1.6f, al(c, blink ? 0xFF : 0x70));
         int open = 0;
         for (int i = 0; i < 4; i++) {
-            float vx = cx + p[i][0] * 32, vy = cy + p[i][1] * 29, r = 8; boolean o = valve[i] > 0; if (o) open++;
+            float vx = cx + p[i][0] * 32, vy = cy + p[i][1] * 28, r = 8; boolean o = valve[i] > 0; if (o) open++;
             int vc = o ? CY : c;
             Gfx.line(g, cx + p[i][0] * 14, cy + p[i][1] * 14, vx - p[i][0] * r, vy - p[i][1] * r, 1.6f, al(vc, 0x90), al(vc, 0x90));
             Gfx.roundRect(g, vx - r, vy - r, 2 * r, 2 * r, r, o ? 0xE0123038 : 0xE0261A10, o ? 0xE00C2027 : 0xE01B120B); Gfx.roundStroke(g, vx - r, vy - r, 2 * r, 2 * r, r, hair() * 1.4f, vc);
@@ -81,7 +81,7 @@ public final class ReactorHud {
             }
         }
         String s = open == 0 ? "Ouvrir les vannes" : open == 1 ? "Une seule ne suffit pas" : "Refroidissement";
-        small(g, s, Math.round(cx - smallWidth(s) / 2f), y + 21, open >= 2 ? CY : MUTED);
+        small(g, s, Math.round(cx - smallWidth(s) / 2f), y + h - 13, open >= 2 ? CY : MUTED);
         g.pose().popPose();
     }
 

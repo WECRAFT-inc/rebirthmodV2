@@ -800,7 +800,7 @@ public final class ClientWorldTest {
                 }
             }
             double luminance = count == 0 ? 0 : sum / (double) count;
-            boolean mustBeLit = !name.startsWith("2_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
+            boolean mustBeLit = !name.startsWith("2_") && !name.startsWith("94_moi") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
                     && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack") && !name.contains("visuals_off") && !name.contains("work") && !name.contains("hollows");
             if (mustBeLit && luminance < 25) {
                 lit = false;

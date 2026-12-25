@@ -94,7 +94,7 @@ public final class ClientAtlas {
         else if (off >= 0) { title = "Extinction de l'ordinateur de bord"; sub = "Remettre un module interrompt la procédure"; clock = clock(left(off)); c = left(off) < 30_000 ? RED : AMB; frac = left(off) / (float) total; }
         else if (host && (mask != 0 || now - hostAt < 25_000)) { title = "L'ordinateur de bord n'obéit plus"; sub = "Noyau A.T.L.A.S. : retirez les six modules mémoire"; c = RED; }
         else return;
-        int tw = clock.isEmpty() ? 0 : Math.round(boldWidth(clock, 1.7f)) + 12, w = Math.min(g.guiWidth() - 20, Math.max(236, 50 + smallWidth(sub) + tw)), h = 40, x = (g.guiWidth() - w) / 2, y = 10;
+        int tw = clock.isEmpty() ? 0 : Math.round(boldWidth(clock, 1.7f)) + 12, w = Math.min(g.guiWidth() - 20, Math.max(236, 50 + smallWidth(sub) + tw)), h = 40, x = (g.guiWidth() - w) / 2, y = fr.wecraft.rebirth.client.ClientJump.left() > 0 ? 90 : 28;   // sous les notifications, et sous l'annonce de saut
         boolean blink = now / 400 % 2 == 0;
         g.pose().pushPose(); g.pose().translate(0, 0, 300);
         Gfx.glow(g, x, y, w, h, 8, (c & 0xFFFFFF) | (blink ? 0x50000000 : 0x28000000), 9);
