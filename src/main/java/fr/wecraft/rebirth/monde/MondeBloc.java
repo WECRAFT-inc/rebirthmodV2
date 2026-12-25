@@ -52,6 +52,7 @@ public class MondeBloc extends Block implements Mondes.Vivant {
             case "lueur" -> { if (!s.getValue(ACTIF)) sl.setBlock(p, s.setValue(ACTIF, true), 3); if (!sl.getBlockTicks().hasScheduledTick(p, this)) sl.scheduleTick(p, this, 100); }
             case "vesse" -> eclater(sl, p);
             case "gueule" -> { if (e instanceof ServerPlayer pl) Lois.saisir(pl, p); }
+            case "fusion" -> { if (e instanceof LivingEntity v && !e.isSteppingCarefully() && !e.fireImmune() && !(e instanceof Bete) && e.tickCount % 10 == 0) { v.hurt(l.damageSources().hotFloor(), 2); if (e instanceof ServerPlayer pl) Lois.use(pl, 0.004); } }
             default -> {}
         }
     }
@@ -96,6 +97,7 @@ public class MondeBloc extends Block implements Mondes.Vivant {
     /** Sable fluide : on y nage tant qu'on avance, on y coule dès qu'on s'arrête. */
     @Override
     protected void entityInside(BlockState s, Level l, BlockPos p, Entity e) {
+        if (bloc.x.equals("coque")) { if (l.isClientSide && e instanceof Player && l.random.nextInt(3) == 0) { for (int i = 0; i < 4; i++) l.addParticle(ParticleTypes.BUBBLE_POP, e.getRandomX(0.8), e.getRandomY(), e.getRandomZ(0.8), 0, 0.02, 0); if (l.random.nextInt(4) == 0) l.playLocalSound(p, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, SoundSource.BLOCKS, 0.8f, 0.7f, false); } return; }
         if (!bloc.x.equals("fluide") || e instanceof Bete || e.isSpectator()) return;
         Vec3 v = e.getDeltaMovement();
         if (e instanceof Player pl && pl.getAbilities().flying) return;
@@ -156,6 +158,9 @@ public class MondeBloc extends Block implements Mondes.Vivant {
             case "crampon" -> { if (libre && r.nextInt(3) == 0) l.addParticle(ParticleTypes.REVERSE_PORTAL, x, y + 0.4, z, 0, -0.03, 0); }
             case "uranite" -> { if (libre) l.addParticle(ParticleTypes.GLOW, x, y + r.nextDouble() * 0.6, z, 0, 0.01, 0); }
             case "chronal", "ancre_temps" -> { if (libre && r.nextInt(2) == 0) l.addParticle(ParticleTypes.ENCHANT, x, y + 0.8, z, (r.nextDouble() - 0.5) * 0.6, -0.4, (r.nextDouble() - 0.5) * 0.6); }
+            case "voile" -> { if (r.nextInt(26) == 0) l.addParticle(ParticleTypes.GLOW, x, p.getY() + r.nextDouble(), z, 0, 0.02, 0); }
+            case "resine" -> { if (l.getBlockState(p.below()).isAir() && r.nextInt(5) == 0) l.addParticle(ParticleTypes.FALLING_HONEY, x, p.getY() - 0.05, z, 0, 0, 0); }
+            case "fusion" -> { if (libre && r.nextInt(14) == 0) l.addParticle(ParticleTypes.LAVA, x, y, z, 0, 0, 0); }
             case "glande" -> { if (libre && r.nextInt(3) == 0) l.addParticle(ParticleTypes.FALLING_HONEY, x, y + 0.02, z, 0, 0, 0); }
             case "paratonnerre", "pointe" -> { if (libre && r.nextInt(6) == 0) l.addParticle(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, 0.06, 0); }
             case "croute" -> { if (r.nextInt(30) == 0 && libre) l.addParticle(ParticleTypes.LAVA, x, y, z, 0, 0, 0); }

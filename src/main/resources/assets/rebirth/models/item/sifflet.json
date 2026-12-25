@@ -1,0 +1,118 @@
+{
+ "loader": "neoforge:obj",
+ "model": "rebirth:models/block/kit/sifflet.obj",
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "rebirth:block/kit_particle"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    212,
+    0
+   ],
+   "translation": [
+    -0.776,
+    1.547,
+    0.0
+   ],
+   "scale": [
+    0.792,
+    0.792,
+    0.792
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.686,
+    0.0
+   ],
+   "scale": [
+    0.674,
+    0.674,
+    0.674
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.363,
+    0.363,
+    0.363
+   ]
+  },
+  "thirdperson_righthand": {
+   "translation": [
+    0,
+    2.8,
+    0.6
+   ],
+   "scale": [
+    0.467,
+    0.467,
+    0.467
+   ]
+  },
+  "thirdperson_lefthand": {
+   "translation": [
+    0,
+    2.8,
+    0.6
+   ],
+   "scale": [
+    0.467,
+    0.467,
+    0.467
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    6,
+    196,
+    0
+   ],
+   "translation": [
+    0.6,
+    3.4,
+    0
+   ],
+   "scale": [
+    0.29,
+    0.29,
+    0.29
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    6,
+    196,
+    0
+   ],
+   "translation": [
+    0.6,
+    3.4,
+    0
+   ],
+   "scale": [
+    0.29,
+    0.29,
+    0.29
+   ]
+  }
+ }
+}

@@ -119,3 +119,45 @@ for _w in D.W:
     for _b in _w["blocs"]:
         if _b[0] in FEU: _b[5]["x"] = "feu"
         elif _b[0] in ONDE: _b[5]["x"] = "onde"
+
+# ---------------------------------------------------------------- la vie suit les mondes vivants : là où rien ne vit, rien ne marche
+from donnees import F, f as _f
+_E = {q["id"]: q for q in F}
+def va(id, monde, nom, vu, observe, **k): _E[id].update(monde=monde, nom=nom, vu=vu, observe=observe, **k)
+va("marcheur_sourd", "kepler_22_b", "Marcheur sourd", "Un rocher qui a changé de place depuis hier.", "Il n'a pas d'ouïe : il vous sent marcher. Il va d'île en île, et ses traces sont le seul chemin sûr.")
+va("lievre_de_sel", "toi_700_e", "Lièvre des craies", "Blanc sur la craie, et déjà parti.", "Il se couche une minute avant que la meute ne sorte : quand il n'y a plus de lièvres, rentrez.")
+va("salamandre_de_croute", "gj_1214_b", "Salamandre des sources", "Elle traverse l'eau bouillante comme une flaque.", "Ses six coussinets ne font aucun bruit : là où elle passe, l'Écouteur n'entend rien.")
+va("bal_masque", "trappist_1e", "Danseuse de cendre", "Trois pattes fines, un masque pâle, et rien dessous.", "Ce n'est pas vivant : la cendre se lève à minuit, danse, et retombe. Personne ne sait pourquoi.")
+va("raie_des_neiges", "k2_18_b", "Raie de banquise", "Elle glisse d'une plaque à l'autre sans une ride.", "Elle se pose toujours sur la glace la plus épaisse. Suivez-la pour traverser.")
+va("faucheur_de_nuages", "proxima_b", "Faucheur du terminateur", "Une aile sans corps, tranchante sur les bords.", "Il replie ses ailes vingt secondes avant l'éruption : c'est l'alarme la plus fiable de la planète.")
+va("tortue_de_scorie", "luyten_b", "Tortue de plomb", "Elle porte son abri sur le dos.", "Sa carapace arrête les radiations. À moins de trois pas d'elle, votre dose ne monte plus.")
+va("voilier_d_acide", "kepler_62_e", "Voilier des lentilles", "Il ne se pose jamais.", "Il tourne au-dessus des tapis qui vont tenir. Là où il n'y en a pas, il n'y a pas de sol.")
+va("sauteur_de_maree", "alpha_centauri", "Sauteur des prés", "Il saute toujours au même moment que les autres.", "Il ne fuit personne : ici, rien n'a jamais couru après lui.", conduite="paisible")
+va("scarabee_dynamo", "ross_128_b", "Scarabée-dynamo", "Sa carapace crépite dans le noir.", "Il se charge toute la nuit et se vide sur le premier venu. Les traqueurs l'évitent.")
+va("cerf_volant", "alpha_centauri", "Cerf-volant des vallées", "Il ne bat jamais des ailes.", "Il suit les rivières à hauteur d'arbre. On raconte qu'il a reconnu le Meridian.")
+va("puce_tambour", "teegarden_b", "Puce-tambour", "Une boule qui rebondit de chapeau en chapeau.", "Elle ne retombe jamais sur une vesse-de-loup. Suivez-la, elle connaît le chemin.")
+va("belier_de_fer", "toi_700_e", "Bélier des tours", "Ses cornes pointent toujours vers le nord.", "Le troupeau dort debout, en haut des tours de craie. Il a une bonne raison.")
+va("crabe_diamant", "lhs_1140_b", "Crabe-diamant", "Il porte une fortune sur le dos.", "Il campe sur les évents d'oxygène : un éclat au fond de l'eau, et vous pouvez respirer.")
+va("larve_celeste", "tau_ceti_f", "Larve montante", "Elle sort du sol et monte, lentement.", "C'est ainsi que la planète respire. En attraper une fait mal à tout le monde.")
+va("gardien_de_stele", "kepler_186_f", "Gardien de stèle", "Une pierre taillée qui se lève.", "Une machine, pas une bête. Elle ne se réveille que si l'on se trompe, et se rendort dès qu'on s'éloigne.")
+va("papillon_d_hier", "kepler_62_f", "Papillon d'hier", "On le voit toujours deux fois.", "Il est mort depuis longtemps : c'est la boucle qui le rejoue.")
+def petit(id, nom, monde, teinte, taille, ami, vu, observe, vole=False): _f(id, nom, monde, "petit", teinte, taille, 10, .24, "petit_vol" if vole else "petit", vu, observe); F[-1]["ami"] = "rebirth:" + ami; F[-1]["petit"] = True
+_f("veneur", "Veneur", "toi_700_e", "traqueur", "#a83a34", 1.35, 160, .36, "meute", "Quatre yeux d'ambre, et trois autres paires derrière.", "Ni balle ni lame ne l'arrêtent vraiment. La fleur de guet, la hauteur et le jour, oui.")
+_f("grand_cerf", "Grand cerf d'Alpha", "alpha_centauri", "echassier", "#8fc4c0", 1.35, 60, .2, "paisible", "Un arbre entier sur la tête, et des lampes au bout des branches.", "Il vient voir les nouveaux arrivants, les regarde longtemps, puis s'incline.")
+_f("phasme_geant", "Phasme géant", "kepler_442b", "echassier", "#86a040", 1.5, 40, .1, "paisible", "Une branche morte. Puis la branche avance.", "Les mastodontes ne l'approchent jamais : s'arrêter sous lui, c'est être à l'abri du troupeau.")
+_f("anguille_tcherenkov", "Anguille Tcherenkov", "luyten_b", "poisson", "#2f7dff", 1.5, 34, .5, "nageur", "Un trait bleu sous la surface.", "Elle chasse ce qui est le plus irradié. Entrez dans l'eau sain, elle passera à côté.")
+petit("lumignon", "Lumignon", "alpha_centauri", "#f6c680", .5, "fleur_d_alpha", "Deux yeux énormes, et une lampe au bout de la queue.", "Sa lampe s'allume quand il est content. Sur une épaule, elle ne s'éteint presque jamais.")
+petit("heliote", "Héliote", "proxima_b", "#f0a040", .55, "fleur_du_matin", "Une fleur avec quatre pattes.", "Sa collerette suit l'étoile. Elle se referme quand une éruption approche.")
+petit("petit_chapelier", "Petit chapelier", "teegarden_b", "#e2504a", .55, "hyphe", "Un champignon qui a des bottes.", "Il s'enfonce sous son chapeau dès qu'une vesse va éclater.")
+petit("noctule_de_verre", "Noctule de verre", "ross_128_b", "#8fd8f0", .55, "campanule_froide", "On voit son cœur battre à travers elle.", "Elle voit les traqueurs dans le noir, et se met à crier quand il en vient un.", True)
+petit("poulpe_de_poche", "Poulpe de poche", "lhs_1140_b", "#f0708a", .5, "algue_ruban", "Il se promène avec sa propre mer sur la tête.", "Il change de couleur quand l'air vient à manquer : le vôtre, pas le sien.")
+petit("rainette_lotus", "Rainette-lotus", "kepler_62_e", "#74cc5c", .5, "lotus", "Un nénuphar qui cligne des yeux.", "Elle coasse une seconde avant que le tapis ne cède.")
+petit("fouine_des_dunes", "Fouine des dunes", "kepler_22_b", "#e6b878", .55, "roseau_de_sable", "Un long ruban couleur de sable, et deux voiles pour oreilles.", "Elle dort en écharpe. Si elle se dresse, quelque chose nage sous la dune.")
+petit("faux_bourdon", "Faux-bourdon", "kepler_1649_c", "#f0a020", .55, "goutte_de_miel", "Trois fois trop gros pour ses ailes.", "Les ouvrières le tolèrent. Avec lui sur l'épaule, elles vous laissent dix secondes de plus.", True)
+petit("oreillard", "Oreillard", "gj_1214_b", "#b4d4d0", .55, "oreille_de_roche", "Tout en oreilles.", "Il entend l'Écouteur à cent pas, et se blottit contre votre cou.")
+
+# ---------------------------------------------------------------- sur un monde sans vie, ce qui pousse est du cristal, du givre ou du sel : les noms le disent
+_NOM = {"lichen_fer": "Rouille dressée", "pousse_de_sel": "Pointes de sel", "barbe_de_nuage": "Barbe de givre", "lys_d_acide": "Corolle de soufre", "ballon_vegetal": "Bulle de ponce", "cactus_bobine": "Épine-bobine", "racine_ancre": "Pierre d'ancrage", "herbe_couchee": "Aiguilles couchées", "chardon_des_vents": "Gypse des vents",
+        "peau_tendue": "Croûte tendue", "membrane": "Croûte vibrante", "baguette": "Baguette de quartz", "cuir_brun": "Croûte brune", "corde": "Fibre d'amiante", "fougere_seche": "Dendrite de cuivre", "fleur_de_seconde": "Cristal de seconde", "herbe_arretee": "Aiguilles arrêtées", "bois_de_suie": "Colonne de suie", "algue_de_verre": "Ruban de glace",
+        "ombelle": "Ombelle de verre", "mousse_des_morts": "Efflorescence grise"}
+for _w in D.W: _w["blocs"] = [(b_[0], _NOM.get(b_[0], b_[1])) + tuple(b_[2:]) for b_ in _w["blocs"]]

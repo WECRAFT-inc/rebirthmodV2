@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "CXC",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "rebirth:cristal_boreal"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "X": {
+      "item": "rebirth:exotite"
+    }
+  },
+  "result": {
+    "id": "rebirth:catalyseur_boreal",
+    "count": 1
+  }
+}

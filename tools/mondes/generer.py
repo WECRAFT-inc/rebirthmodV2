@@ -92,7 +92,27 @@ def catalogue(G):
         "biomes": dict(G.MONDES[w["id"]].noms) if G else {}, "blocs": [{"id": b[0], "nom": b[1], "c1": b[3], "c2": b[4], "k": b[5].get("k", "plein"), "l": b[5].get("l", 0), "h": b[5].get("h", 1.2), "s": b[5].get("s", "pierre"), "x": b[5].get("x", "")} for b in w["blocs"]],
         "deco": [list(d) for d in w["deco"] if joue(w, d)]} for w in W], "especes": F}
     dump(f"{D}/mondes.json", out, indent=1); print(len(W), "mondes,", sum(len(w["blocs"]) for w in W), "blocs,", len(F), "espèces")
-from fiches import VIE, NOTE, HABITABLE, ABONDE, MANQUE
+from fiches import VIE, NOTE, HABITABLE, ABONDE, MANQUE, ESSENCE, NOM_ESSENCE, DE
+OBJETS = {"block.rebirth.coeur_colonie": "Cœur de colonie", "item.rebirth.sonde_de_releve": "Sonde de relevé", "item.rebirth.catalyseur_boreal": "Catalyseur boréal", "item.rebirth.doublure_thermique": "Doublure thermique", "item.rebirth.sifflet": "Sifflet d'os"}
+def fabrication():
+    """Cinq choses à fabriquer, pas une de plus : les quatre essences (étiquettes d'objets), leurs recettes, leurs noms."""
+    par = {w["id"]: w for w in W}
+    for e, l in ESSENCE.items():
+        v = []
+        for m in l: v += ["rebirth:" + par[m]["butin"]] + ["rebirth:" + b[0] for b in par[m]["blocs"] if b[5].get("k") == "grappe"]
+        dump(f"{D}/tags/item/essence/{e}.json", {"replace": False, "values": sorted(set(v))}, indent=2)
+    I, T = (lambda i: {"item": i if ":" in i else "minecraft:" + i}), (lambda t: {"tag": t}); E_ = lambda e: T("rebirth:essence/" + e)
+    def forme(id, motif, cle, n=1): dump(f"{D}/recipe/{id}.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": motif, "key": cle, "result": {"id": "rebirth:" + id, "count": n}}, indent=2)
+    forme("coeur_colonie", ["VGF", "MXT", "ISI"], {"V": E_("vie"), "F": E_("feu"), "M": E_("memoire"), "T": E_("froid"), "G": T("c:glass_blocks"), "X": I("rebirth:exotite"), "I": I("iron_block"), "S": T("minecraft:saplings")})
+    forme("sonde_de_releve", [" C ", "MRM", "IFI"], {"C": I("compass"), "M": E_("memoire"), "R": I("redstone_block"), "I": I("iron_ingot"), "F": I("firework_rocket")})
+    forme("catalyseur_boreal", [" B ", "CXC", " B "], {"B": I("rebirth:cristal_boreal"), "C": I("copper_ingot"), "X": I("rebirth:exotite")})
+    forme("doublure_thermique", ["LCL", "FTF", "LCL"], {"L": I("leather"), "C": I("copper_ingot"), "F": E_("feu"), "T": E_("froid")})
+    forme("sifflet", [" S", "OV"], {"S": I("string"), "O": I("bone"), "V": E_("vie")})
+    for L in ("fr_fr", "en_us"):
+        q = f"{A}/lang/{L}.json"; j = json.load(open(q)); j.update(OBJETS); j.update({"tag.item.rebirth.essence." + e: n for e, n in NOM_ESSENCE.items()}); dump(q, j, indent=2)
+    q = f"{R}/data/minecraft/tags/block/mineable/pickaxe.json"; j = json.load(open(q)); j["values"] = [v for v in j["values"] if v != "rebirth:coeur_colonie"] + ["rebirth:coeur_colonie"]; dump(q, j, indent=2)
+    dump(f"{D}/loot_table/blocks/coeur_colonie.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:item", "name": "rebirth:coeur_colonie"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    dump(f"{A}/models/item/coeur_colonie.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "rebirth:item/coeur_colonie"}})
 if __name__ == "__main__":
     import sys
-    E.publier([E.palette(), blocs()]); catalogue(None if "blocs" in sys.argv else dimensions())
+    E.publier([E.palette(), blocs()]); catalogue(None if "blocs" in sys.argv else dimensions()); fabrication()

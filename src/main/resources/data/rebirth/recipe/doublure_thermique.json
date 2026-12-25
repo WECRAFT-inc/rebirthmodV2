@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LCL",
+    "FTF",
+    "LCL"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "F": {
+      "tag": "rebirth:essence/feu"
+    },
+    "T": {
+      "tag": "rebirth:essence/froid"
+    }
+  },
+  "result": {
+    "id": "rebirth:doublure_thermique",
+    "count": 1
+  }
+}

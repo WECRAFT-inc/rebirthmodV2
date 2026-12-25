@@ -38,6 +38,7 @@ public class AntimatterSynth extends GiantCoreBlockEntity {
     };
     double progress; // 0..1
     double want;
+    int catalyse;   // cristaux restants à rendement double
 
     public AntimatterSynth(BlockPos p, BlockState s) { super(ModBlockEntities.ANTIMATTER_SYNTH.get(), p, s); }
     @Override public GiantSpec spec() { return SPEC; }
@@ -59,6 +60,7 @@ public class AntimatterSynth extends GiantCoreBlockEntity {
                 progress = 0;
                 input.extractItem(0, 1, false);
                 double g = RebirthConfig.ANTIMATTER_GRAMS_PER_CRYSTAL.get();
+                if (catalyse > 0) { catalyse--; g *= 2; }
                 Navigation.setTank(level, tank, Navigation.tank(level, tank) + g);
             }
             if (ticks % 20 == 0) fr.wecraft.rebirth.atmosphere.Thermal.addJoules(level, worldPosition, 120_000);
@@ -82,6 +84,11 @@ public class AntimatterSynth extends GiantCoreBlockEntity {
             player.setItemInHand(InteractionHand.MAIN_HAND, rest);
             return InteractionResult.CONSUME;
         }
+        if (h.is(ModItems.CATALYSEUR.get())) {
+            if (catalyse > 48) { player.displayClientMessage(Component.literal("Le catalyseur en place suffit encore pour " + catalyse + " cristaux."), true); return InteractionResult.CONSUME; }
+            catalyse += fr.wecraft.rebirth.monde.Objets.Catalyseur.CHARGES; h.consume(1, player); setChanged();
+            player.displayClientMessage(Component.literal("Catalyseur boréal en place : " + catalyse + " cristaux à rendement double."), true); return InteractionResult.CONSUME;
+        }
         return super.use(player);
     }
 
@@ -90,6 +97,7 @@ public class AntimatterSynth extends GiantCoreBlockEntity {
         l.add(Component.literal(String.format(java.util.Locale.ROOT, "Exotite en attente : %d · cycle %.0f %%", input.getStackInSlot(0).getCount(), progress * 100)));
         l.add(Component.literal(String.format(java.util.Locale.ROOT, "%.3f g de matière noire par cristal, %.0f s par cristal, 600 kW.",
                 RebirthConfig.ANTIMATTER_GRAMS_PER_CRYSTAL.get(), RebirthConfig.ANTIMATTER_SECONDS_PER_CRYSTAL.get())).withStyle(ChatFormatting.GRAY));
+        if (catalyse > 0) l.add(Component.literal("Catalyseur boréal : " + catalyse + " cristaux à rendement double.").withStyle(ChatFormatting.AQUA));
         l.add(Component.literal("Clic droit avec de l'exotite (ou trémie en façade, en bas). Il faut une cuve de matière noire à moins de 16 blocs.").withStyle(ChatFormatting.DARK_GRAY));
     }
 
@@ -98,6 +106,6 @@ public class AntimatterSynth extends GiantCoreBlockEntity {
         if (level != null) Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), input.getStackInSlot(0));
     }
 
-    @Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); t.put("in", input.serializeNBT(r)); t.putDouble("p", progress); }
-    @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) { super.loadAdditional(t, r); if (t.contains("in")) input.deserializeNBT(r, t.getCompound("in")); progress = t.getDouble("p"); }
+    @Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); t.put("in", input.serializeNBT(r)); t.putDouble("p", progress); t.putInt("cat", catalyse); }
+    @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) { super.loadAdditional(t, r); if (t.contains("in")) input.deserializeNBT(r, t.getCompound("in")); progress = t.getDouble("p"); catalyse = t.getInt("cat"); }
 }

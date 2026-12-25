@@ -50,6 +50,8 @@ public class RebirthMod {
         fr.wecraft.rebirth.registry.ModFeatures.register(modBus);
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(fr.wecraft.rebirth.registry.ModEntities.BETE.get(), fr.wecraft.rebirth.monde.Bete.attributs().build()));
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.monde.Lois.class);
+        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.monde.Compagnon.class);
+        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.monde.Colonie.class);
         ModFluids.TYPES.register(modBus);
         ModFluids.FLUIDS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);

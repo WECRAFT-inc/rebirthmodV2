@@ -66,8 +66,10 @@ public class RebirthClient {
         // Uniformes : calque ajouté aux deux silhouettes de joueur
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers e) -> {
             for (net.minecraft.client.resources.PlayerSkin.Model skin : e.getSkins()) {
-                if (e.getSkin(skin) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer r)
+                if (e.getSkin(skin) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer r) {
                     r.addLayer(new fr.wecraft.rebirth.client.uniform.UniformLayer(r, e.getEntityModels()));
+                    r.addLayer(new fr.wecraft.rebirth.client.monde.EpauleLayer(r));
+                }
             }
         });
         modBus.addListener(RebirthClient::registerSkies);

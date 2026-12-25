@@ -44,6 +44,8 @@ public final class Mondes {
         /** Qui pourrait s'installer là, et à quel prix ; ce que le sol donne à foison ; ce qu'on n'y trouve pas. */
         public String habitable = "", abonde = "", manque = "";
         public boolean nuit, vie;
+        /** Habitabilité, de 0 (on n'y passe que des minutes) à 5 (on peut s'y arrêter). */
+        public int note;
         /** Biomes : identifiant → nom. */
         public Map<String, String> biomes = new LinkedHashMap<>();
         public int mer;
@@ -54,10 +56,13 @@ public final class Mondes {
     }
     public static final class Espece {
         public String id, nom, monde, corps, teinte, conduite, vu, observe;
+        /** Ce qu'elle accepte de manger dans la main ; vide : elle ne s'apprivoise pas. Petite : elle voyage sur l'épaule. */
+        public String ami = "";
+        public boolean petit;
         public float taille, vitesse;
         public int vie;
         public int couleur() { return Integer.parseInt(teinte.substring(1), 16); }
-        public boolean vole() { return conduite.equals("volant") || conduite.equals("flotteur") || corps.equals("guepe"); }
+        public boolean vole() { return conduite.equals("volant") || conduite.equals("flotteur") || conduite.equals("petit_vol") || corps.equals("guepe"); }
         public boolean nage() { return conduite.equals("nageur"); }
     }
 
@@ -100,7 +105,7 @@ public final class Mondes {
             default -> {
                 p.strength(b.h, b.h * 3);
                 if (b.k.equals("verre")) p.noOcclusion().isValidSpawn((s, l, q, t) -> false).isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q) -> false);
-                if (b.x.equals("fluide")) p.isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q) -> false).noCollission();
+                if (b.x.equals("fluide") || b.x.equals("coque") || b.x.equals("voile")) p.isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q) -> false).noCollission();
                 if (b.s.equals("pierre") || b.s.equals("metal")) p.requiresCorrectToolForDrops();
             }
         }
@@ -171,10 +176,20 @@ public final class Mondes {
         public float part(long t) { return actif(t) ? (float) -avant(t) / action : 0; }
         public long numero(long t) { return Math.floorDiv(t, total); }
     }
-    public static final Map<String, Cycle> CYCLES = Map.of(
+    public static final Map<String, Cycle> CYCLES = new java.util.HashMap<>(Map.of(
             "miroirs", new Cycle(3000, 240, 200), "minuit", new Cycle(14400, 600, 1800), "pluie_verre", new Cycle(3600, 200, 500), "vents", new Cycle(600, 80, 100),
-            "tambour", new Cycle(200, 20, 6), "chronal", new Cycle(2400, 160, 10), "carbone", new Cycle(600, 100, 4), "arrachement", new Cycle(4800, 300, 240), "terminateur", new Cycle(9600, 400, 500));
+            "tambour", new Cycle(200, 20, 6), "chronal", new Cycle(2400, 160, 10), "carbone", new Cycle(600, 100, 4), "arrachement", new Cycle(4800, 300, 240), "terminateur", new Cycle(9600, 400, 500)));
+    static { CYCLES.put("aurore", new Cycle(5400, 300, 560)); CYCLES.put("debris", new Cycle(4800, 280, 520)); }
     @Nullable public static Cycle cycle(String loi) { return CYCLES.get(loi); }
+
+    /** Vrai la nuit, là où le jour tourne. */
+    public static boolean nuit(Level l) { long h = l.getDayTime() % 24000; return !l.dimensionType().hasFixedTime() && h > 13000 && h < 23000; }
+    /** Ticks avant la tombée de la nuit (0 pendant la nuit). */
+    public static long avantNuit(Level l) { long h = l.getDayTime() % 24000; return nuit(l) ? 0 : h >= 23000 ? 37000 - h : 13000 - h; }
+    /** Hauteur de la nappe de gaz lourd : elle monte de vingt-six blocs et redescend en quatre minutes. */
+    public static double nappe(int mer, long t) { return mer + 5 + 13 * (1 - Math.cos(2 * Math.PI * (t % 4800) / 4800.0)); }
+    /** Vrai tant qu'elle monte. */
+    public static boolean nappeMonte(long t) { return t % 4800 < 2400; }
 
     /** Pesanteur du monde aux marées (0,2 à 1,8 g), période de deux minutes. */
     public static double maree(long t) { return 1.0 + 0.8 * Math.sin(2 * Math.PI * (t % 2400) / 2400.0); }

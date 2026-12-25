@@ -259,7 +259,7 @@ public final class ModCreativeTabs {
             .title(Component.translatable("itemGroup.rebirth.mondes"))
             .icon(() -> new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.monde.Mondes.bloc("cristal_chronal")))
             .withTabsBefore(ARMORY.getId())
-            .displayItems((params, out) -> { for (var b : fr.wecraft.rebirth.monde.Mondes.blocs()) out.accept(b.get()); })
+            .displayItems((params, out) -> { for (var o : ModItems.objetsDesMondes()) out.accept(o.get()); for (var b : fr.wecraft.rebirth.monde.Mondes.blocs()) out.accept(b.get()); })
             .build());
 
     /** Matières communes aux planètes : quinze teintes, huit formes. */

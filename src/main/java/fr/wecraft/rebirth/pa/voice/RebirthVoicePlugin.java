@@ -134,6 +134,7 @@ public class RebirthVoicePlugin implements VoicechatPlugin, PaVoice {
         if (con == null) return;
         UUID who = con.getPlayer().getUuid();
         if (fr.wecraft.rebirth.atlas.Atlas.frozen(who)) { e.cancel(); return; }   // ordinateur de bord éteint
+        if (!e.getPacket().isWhispering()) fr.wecraft.rebirth.monde.LoisNeuves.entendre(who);
         if (fr.wecraft.rebirth.identity.ShipAi.live(who)) {
             try { cast(who, e.getPacket().getOpusEncodedData()); } catch (Exception ex) { castChannels.keySet().removeIf(k -> k.startsWith(who + ">")); }
             e.cancel();   // sinon ses voisins l'entendraient deux fois

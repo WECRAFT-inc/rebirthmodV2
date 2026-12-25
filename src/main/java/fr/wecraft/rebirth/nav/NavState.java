@@ -34,6 +34,9 @@ public final class NavState extends SavedData {
     boolean anomalyNext;
     /** Systèmes où le vaisseau est passé, dans l'ordre ; systèmes relevés par une sonde. */
     final java.util.Set<String> visited = new java.util.LinkedHashSet<>(), probed = new java.util.LinkedHashSet<>();
+    /** Sonde en route : systèmes qu'elle relève (séparés par des virgules) et heure de jeu de son retour. */
+    String probing = "";
+    long probeAt;
     String jumpDirection = "north";
     long jumpElapsedMs;
     /** Meridian mobile : position dans le système, cap relatif (rad), vitesses et consignes (voir ShipMotion). */
@@ -108,6 +111,7 @@ public final class NavState extends SavedData {
         tag.putBoolean("anomalyNext", anomalyNext);
         tag.putString("visited", String.join(",", visited));
         tag.putString("probed", String.join(",", probed));
+        tag.putString("probing", probing); tag.putLong("probeAt", probeAt);
         tag.putDouble("manualFuel", manualFuel);
         CompoundTag t = new CompoundTag();
         tanks.forEach(t::putDouble);
@@ -164,6 +168,7 @@ public final class NavState extends SavedData {
         s.anomalyNext = tag.getBoolean("anomalyNext");
         for (String q : tag.getString("visited").split(",")) if (!q.isEmpty()) s.visited.add(q);
         for (String q : tag.getString("probed").split(",")) if (!q.isEmpty()) s.probed.add(q);
+        s.probing = tag.getString("probing"); s.probeAt = tag.getLong("probeAt");
         if (tag.contains("motion")) {
             CompoundTag m = tag.getCompound("motion");
             s.poseSet = m.getBoolean("set");

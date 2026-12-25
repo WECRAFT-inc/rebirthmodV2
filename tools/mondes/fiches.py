@@ -45,3 +45,11 @@ _F = {
  "kepler_452_b": (2, "Vivre sans fer, sur un monde de fer.", "Fer à foison, exotite", "Eau, vivres"),
 }
 NOTE = {k: v[0] for k, v in _F.items()}; HABITABLE = {k: v[1] for k, v in _F.items()}; ABONDE = {k: v[2] for k, v in _F.items()}; MANQUE = {k: v[3] for k, v in _F.items()}
+
+# ---- quatre essences pour le cœur de colonie : chaque monde en donne une, et toute route menant à Alpha passe par les quatre
+ESSENCE = {"vie": ["alpha_centauri", "proxima_b", "ross_128_b", "teegarden_b", "gj_1214_b", "tau_ceti_f", "lhs_1140_b", "kepler_62_e", "kepler_1649_c", "kepler_442b", "toi_700_d", "toi_700_e", "kepler_22_b"],
+ "feu": ["mercure", "venus", "gliese_581c", "tau_ceti_e", "lhs_1140_c", "trappist_1b", "cancri_55_e", "kepler_1649_b", "wasp_12_b", "wolf_1061_d"],
+ "froid": ["mars", "teegarden_c", "hd_188753_ab", "k2_18_b", "trappist_1f", "trappist_1g", "cancri_55_f", "gliese_667_cc"],
+ "memoire": ["luyten_b", "wolf_1061_c", "kepler_62_f", "gliese_1061_c", "gliese_1061_d", "trappist_1e", "kepler_186_d", "kepler_186_f", "kepler_452_b"]}
+NOM_ESSENCE = {"vie": "Essence de vie", "feu": "Essence de feu", "froid": "Essence de froid", "memoire": "Essence de mémoire"}
+DE = {m: e for e, l in ESSENCE.items() for m in l}

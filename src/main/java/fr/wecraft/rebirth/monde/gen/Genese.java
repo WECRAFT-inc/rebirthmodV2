@@ -186,19 +186,33 @@ public final class Genese {
         }
     }
     /** Bulle d'une case : {x, y, z, rayon, biome du dedans} ou null. */
-    double[] bulle(int i, int k) {
+    double[] bulle(int i, int k) { double[] r = bulles.computeIfAbsent(cle(i, k), c -> { double[] q = souffler(i, k); return q == null ? SANS : q; }); return r == SANS ? null : r; }
+    private static final double[] SANS = {};
+    private final java.util.concurrent.ConcurrentHashMap<Long, double[]> bulles = new java.util.concurrent.ConcurrentHashMap<>();
+    private double[] souffler(int i, int k) {
         double E = vol.d("ech", 92); if (blanc(i, 0, k, g + 340) > vol.d("part", .72)) return null; double R = 15 + 17 * blanc(i, 3, k, g + 340), x = (i + .5 + (blanc(i, 1, k, g + 340) - .5) * .42) * E, z = (k + .5 + (blanc(i, 2, k, g + 340) - .5) * .42) * E;
         Travail t = new Travail(); double y = 0; int n = 0; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { double v = 0; poids(x + a * R * .8, z + b * R * .8, t.w); for (int q = 0; q < biomes.size(); q++) if (t.w[q] > .004) v += t.w[q] * biomes.get(q).relief.hauteur(x + a * R * .8, z + b * R * .8, t.r, t.eau); y += v; n++; }
         int d0 = vol.i("dedans", 1), nb = biomes.size() - d0; return new double[]{x, Math.round(y / n) + R * .28 + 1, z, R, d0 + Math.min(nb - 1, (int) (blanc(i, 4, k, g + 340) * nb))};
     }
-    /** Vrai si ce point est dans une bulle d'air (planète aux bulles). */
-    public boolean dansBulle(double x, double y, double z) { if (!forme.equals("bulles")) return false; double E = vol.d("ech", 92); int I = (int) Math.floor(x / E), L = (int) Math.floor(z / E); for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { double[] q = bulle(I + a, L + b); if (q != null && (x - q[0]) * (x - q[0]) + (y - q[1]) * (y - q[1]) + (z - q[2]) * (z - q[2]) < q[3] * q[3]) return true; } return false; }
+    /** Clé de la bulle d'air qui contient ce point ; 0 hors de toute bulle. */
+    public long bulleDe(double x, double y, double z) {
+        if (!forme.equals("bulles")) return 0; double E = vol.d("ech", 92); int I = (int) Math.floor(x / E), L = (int) Math.floor(z / E);
+        for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { double[] q = bulle(I + a, L + b); if (q != null && (x - q[0]) * (x - q[0]) + (y - q[1]) * (y - q[1]) + (z - q[2]) * (z - q[2]) < q[3] * q[3]) return cle(I + a, L + b) * 2 + 1; }
+        return 0;
+    }
+    public boolean dansBulle(double x, double y, double z) { return bulleDe(x, y, z) != 0; }
+    /** Distance à la coque la plus proche ; 999 si aucune bulle alentour. */
+    public double versBulle(double x, double y, double z) {
+        if (!forme.equals("bulles")) return 999; double E = vol.d("ech", 92), m = 999; int I = (int) Math.floor(x / E), L = (int) Math.floor(z / E);
+        for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) { double[] q = bulle(I + a, L + b); if (q != null) m = Math.min(m, Math.sqrt((x - q[0]) * (x - q[0]) + (y - q[1]) * (y - q[1]) + (z - q[2]) * (z - q[2])) - q[3]); }
+        return m;
+    }
 
     private static long cle(int a, int b) { return (long) a << 32 | b & 0xFFFFFFFFL; }
     private Carreau carreau(int cx, int cz) { long k = cle(cx, cz); Carreau c = carreaux.get(k); if (c == null) { if (carreaux.size() > 1400) carreaux.clear(); c = new Carreau(cx, cz); carreaux.put(k, c); } return c; }
 
     /** Rend la mémoire quand plus personne n'explore cette planète. */
-    public void oublier() { carreaux.clear(); poses.clear(); }
+    public void oublier() { carreaux.clear(); poses.clear(); bulles.clear(); }
     /** Nom de la forme générale : îles, étages, voûte, alvéoles, arches, bulles ; vide pour un relief simple. */
     public String forme() { return forme; }
     /** Hauteur du sol (dernier bloc plein du terrain, sans les arbres). etage 0 : là où l'on marche ; 1 : au-dessus (îles, dessus de la voûte). −1 : le vide. */

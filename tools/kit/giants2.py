@@ -34,6 +34,42 @@ def gravity_core():
     console(m, 28, 1.8, "s_grav", 13, "violet", -28, 3.6, 16); console(m, -28, 1.8, "s_grav", 13, "violet", 28, 3.6, 16)
     return m
 
+# ================================================================ cœur de colonie (3 × 4 × 3) : une graine posée, un arbre sous verre, quatre essences en orbite
+@reg
+def coeur_colonie():
+    m = Model("coeur_colonie"); Z = -24; r_ = __import__("random").Random(7)
+    with m.at(0, 0, Z):
+        m.lathe([(22.5, 0), (23, 1), (23, 2.6), (21, 3.8)], ["dark", "iron", "char"], 16, (None, "char")); m.lathe([(17.6, 3.8), (17.6, 4.4)], "led_amber", 16, glow=1); m.lathe([(16.4, 3.8), (16, 8), (13.4, 11), (13, 14), (15.6, 16.4), (15.6, 18), (14, 18.8)], ["char_p", "steel_p", "copper", "iron", "copper", "steel"], 16, (None, "dark"))
+        # quatre pétales : la graine s'est ouverte en se posant
+        def petale(i):
+            P = m.path([(0, 3.4, 13), (0, 6.4, 18.5), (0, 13, 22), (0, 21, 21), (0, 27, 17.4)], 3.4); n = len(P) - 1
+            for k_, (a, b) in enumerate(zip(P, P[1:])):
+                a, b = np.array(a), np.array(b); d = b - a; L = np.linalg.norm(d); w = 6.6 * math.sin(math.pi * (.30 + .62 * k_ / n)); c = (a + b) / 2
+                with m.at(*c, rx=math.degrees(math.atan2(d[2], d[1]))): m.cbox((-w, -L / 2 - .2, -.9), (w, L / 2 + .2, .9), "white_p" if k_ % 2 else "pearl_p", .8, .5, .5); m.box((-.5, -L / 2, .9), (.5, L / 2, 1.15), "led_green", glow=True, faces=("south",)); m.box((-w + .5, -L / 2, -1.15), (w - .5, L / 2, -.9), "copper", faces=("north",))
+            m.cbox((-3.4, 2, 11), (3.4, 6, 16), "iron", 1, .8); m.cyl(0, 4.4, 14.4, 1.5, 8, "steel", "x", 8)
+        m.radial(4, petale, .5)
+        m.radial(4, lambda i: (m.hose([(0, 6, 15.4), (0, 3.4, 19), (0, 1.6, 21.6)], 1.1), m.cbox((-2.4, 5, 14.6), (2.4, 10, 16.6), "char", .6), m.box((-1.7, 6, 16.6), (1.7, 7, 16.8), "led_cyan", glow=True, faces=("south",)), m.box((-1.7, 7.8, 16.6), (.6, 8.6, 16.8), "led_amber", glow=True, faces=("south",))))
+        # la terre, la mousse, les pierres apportées d'ailleurs
+        m.lathe([(13.6, 18), (12.6, 19.6), (8, 21)], ["tan_d", "olive"], 14, (None, "green"))
+        for x, z, w, h_, c in ((7.4, 3, 2.4, 2.6, "violet"), (-6.8, 5, 2.8, 2, "orange"), (-3, -8, 2.4, 3, "cyan"), (5, -6.6, 2, 1.8, "sand")): m.cbox((x - w / 2, 19, z - w / 2), (x + w / 2, 19.6 + h_, z + w / 2), c, .5)
+        # l'arbre
+        tr = [(0, 20, 0), (1.2, 25, .4), (-.6, 30, 1), (.8, 35, -.4)]; m.sweep(m.path(tr, 2), 1.7, "tan_d", 8); br = [((1, 26, .4), (6, 31, 3), (9.4, 32.6, 3.4)), ((-.4, 29.4, 1), (-5, 33, 2), (-8.4, 37, .6)), ((.2, 32, .4), (3, 37.6, -4), (4.4, 41, -6)), ((.8, 35, -.4), (.4, 40, 1.6), (-1.6, 44, 2.4)), ((.4, 27, .4), (-3.6, 29.6, -5), (-6.4, 32, -7))]
+        for b in br: m.sweep(m.path(b, 1.6), .9, "tan_d", 6)
+        with m.group("feuilles", (0, 36, 0), "y", 0, bob=.35):
+            for (x, y, z), w in (((9.4, 33.6, 3.4), 6.4), ((-8.4, 38, .6), 7.4), ((4.4, 42, -6), 6.6), ((-1.6, 45, 2.4), 8), ((-6.4, 33, -7), 5.6), ((1.4, 40, 4.6), 5.6)):
+                for k_ in range(5): dx, dy, dz = (r_.uniform(-.34, .34) * w for _ in range(3)); e = w * r_.uniform(.36, .62); m.c(x + dx, y + dy * .7, z + dz, e, e * .8, e, ("green", "lime", "green", "teal")[k_ % 4])
+                m.c(x + r_.uniform(-2, 2), y - w * .34, z + r_.uniform(-2, 2), .9, 1.3, .9, "led_amber", glow=True); m.c(x + r_.uniform(-2, 2), y + w * .3, z + r_.uniform(-2, 2), .8, .8, .8, "led_green", glow=True)
+        m.lathe([(15.2, 18.6), (15.6, 28), (14.6, 38), (11.4, 46), (6, 50.4), (2.2, 51.6)], "glass_c", 16, glow=0, alpha=.22); m.lathe([(2.6, 51), (3.2, 52.2), (1.6, 54.6), (.6, 58)], ["copper", "steel", "copper"], 10); m.ball(0, 59, 0, 1.3, "led_amber", 8, 5, glow=1)
+        m.radial(8, lambda i: m.sweep(m.path([(0, 18.6, 15.5), (0, 28, 15.9), (0, 38, 14.9), (0, 46, 11.6), (0, 50.8, 5.8)], 4), .34, "copper", 4))
+        # quatre essences en orbite, chacune sur son anneau
+        for n_, (y, rr, sp, c, l_) in enumerate(((30, 19.2, 1.4, "green", "led_green"), (36, 18.8, -1.9, "orange", "led_amber"), (24, 19, 2.3, "cyan", "led_cyan"), (42, 16.4, -2.7, "violet", "led_violet"))):
+            with m.group("orbite%d" % n_, (0, y, 0), "y", sp, bob=.4, pulse=0):
+                with m.at(0, y, 0, rx=(8, -7, -9, 10)[n_], rz=(6, 9, -8, -6)[n_], ry=97 * n_):
+                    m.torus(0, 0, 0, rr, .28, "steel", n=32, m=4)
+                    with m.at(0, 0, rr, ry=0): m.cbox((-1.7, -1.7, -1.4), (1.7, 1.7, 1.4), "iron", .5, .4); m.c(0, 0, 0, 2.2, 5.6, 2.2, l_, glow=True); m.c(0, 0, 0, 3, 3.8, 3, c, alpha=.55); m.c(0, 0, 0, 1.2, 7.4, 1.2, l_, glow=True)
+                    with m.at(0, 0, -rr): m.cbox((-1.2, -.9, -1), (1.2, .9, 1), "copper", .4, .3)
+    return m
+
 # ================================================================ 3. moteur de saut (7 × 7 × 12)
 @reg
 def jump_drive():

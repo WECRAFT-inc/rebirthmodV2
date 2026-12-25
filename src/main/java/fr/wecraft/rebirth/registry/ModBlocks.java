@@ -255,6 +255,8 @@ public final class ModBlocks {
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.parcel.RelayPoint.LOCKER, () -> ModBlockEntities.RELAY_POINT.get(), fr.wecraft.rebirth.parcel.RelayPoint::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> MERIDIAN_RELAY = BLOCKS.register("meridian_relay",
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.parcel.RelayPoint.RELAY, () -> ModBlockEntities.RELAY_POINT.get(), fr.wecraft.rebirth.parcel.RelayPoint::new));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> COEUR_COLONIE = BLOCKS.register("coeur_colonie",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant().lightLevel(s -> 12), fr.wecraft.rebirth.monde.Colonie.SPEC, () -> ModBlockEntities.COEUR_COLONIE.get(), fr.wecraft.rebirth.monde.Colonie::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> GRAVITY_CORE = BLOCKS.register("gravity_core",
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.GravityCore.SPEC, () -> ModBlockEntities.GRAVITY_CORE.get(), fr.wecraft.rebirth.giant.GravityCore::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> ANTIMATTER_SYNTH = BLOCKS.register("antimatter_synth",

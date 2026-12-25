@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VGF",
+    "MXT",
+    "ISI"
+  ],
+  "key": {
+    "V": {
+      "tag": "rebirth:essence/vie"
+    },
+    "F": {
+      "tag": "rebirth:essence/feu"
+    },
+    "M": {
+      "tag": "rebirth:essence/memoire"
+    },
+    "T": {
+      "tag": "rebirth:essence/froid"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "X": {
+      "item": "rebirth:exotite"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "S": {
+      "tag": "minecraft:saplings"
+    }
+  },
+  "result": {
+    "id": "rebirth:coeur_colonie",
+    "count": 1
+  }
+}
