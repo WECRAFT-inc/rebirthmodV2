@@ -381,6 +381,13 @@ nav a.esp svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;str
 nav a.esp .et{display:flex;flex-direction:column;min-width:0}nav a.esp .et b{font-size:14.5px;font-weight:600;color:inherit}
 nav a.esp .et small{font-size:11px;color:var(--dim);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 nav a.esp .bad.amb{background:var(--amb)}
+.simgrid{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px}.mangrid{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:14px}
+@media (max-width:860px){nav{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 4px;padding:8px 4px 0;overflow:visible}
+  nav .navq{padding:0 8px;min-width:0}nav .navdo{padding:0 8px 0 0}nav .navdo .b{padding:8px 10px;font-size:12.5px;white-space:nowrap}
+  nav .esps{grid-column:1/-1;flex-direction:row;overflow-x:auto;scrollbar-width:none;margin-top:6px}nav .esps::-webkit-scrollbar{display:none}
+  nav a.esp{flex:none;padding:8px 12px;gap:8px;border-left:0}nav a.esp svg{width:18px;height:18px}nav a.esp .et small{display:none}nav a.esp .et b{font-size:13.5px}
+  nav .navres,nav .navnone{grid-column:1/-1}nav .navres{display:flex;flex-direction:column;max-height:46vh;overflow:auto}nav .navres a{white-space:normal}
+  .simgrid,.mangrid{grid-template-columns:minmax(0,1fr)}.simgrid>:nth-child(2){order:-1}#simv{height:52vh!important}}
 .subtabs{display:flex;flex-wrap:wrap;gap:4px;margin:-4px 0 14px;border-bottom:1px solid var(--ln)}
 .subtabs a{padding:9px 14px;color:var(--mu);text-decoration:none;cursor:pointer;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
 .subtabs a:hover{color:var(--tx)}.subtabs a[aria-selected=true]{color:var(--cy);border-bottom-color:var(--cy)}

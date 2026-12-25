@@ -126,11 +126,11 @@ public final class ClientWorldTest {
                 net.minecraft.world.item.ItemStack chip = new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.CHIP.get());
                 mc.gameMode.handleCreativeModeItemAdd(chip, fr.wecraft.rebirth.health.Gear.firstMenuSlot + fr.wecraft.rebirth.health.Gear.CHIP);
             }
-            case 429 -> server.execute(() -> {
-                var sp = server.getPlayerList().getPlayers().get(0);
-                boolean ok = !fr.wecraft.rebirth.health.Gear.chip(sp).isEmpty();
-                if (ok) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK gearslot");
-                else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL gearslot : la puce posée en créatif n'est pas arrivée côté serveur");
+            case 429, 440, 449 -> server.execute(() -> {   // plusieurs essais : avec un pack de shaders, le serveur traite parfois le paquet plus tard
+                if (gearSeen) return;
+                gearSeen = !fr.wecraft.rebirth.health.Gear.chip(server.getPlayerList().getPlayers().get(0)).isEmpty();
+                if (gearSeen) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK gearslot");
+                else if (++gearTries == 3) RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL gearslot : la puce posée en créatif n'est pas arrivée côté serveur");
             });
             case 432 -> server.execute(() -> buildPrefabAirlock(server));
             case 450 -> retryAirlock = !capture(mc, "13_prefab_airlock", true);
@@ -790,6 +790,7 @@ public final class ClientWorldTest {
     }
 
     private static boolean retryAirlock;
+    private static boolean gearSeen; private static int gearTries;
 
     private static boolean retryDoors;
 

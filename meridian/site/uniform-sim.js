@@ -632,7 +632,7 @@ function orgaPage() {
   if (tab === "sim") return tabs + orgaSim();
   const md = ORGA_MANUAL_HTML || (ORGA_MANUAL_HTML = orgaMd(ORGA_MANUAL));
   const toc = md.toc.map(([id, t], i) => `<a class="vrow" href="#${id}" data-fn="orgaToc" data-arg="${id}" style="cursor:pointer;text-decoration:none;color:inherit"><span>${esc(t)}</span><span class="m dim">${String(i + 1).padStart(2, "0")}</span></a>`).join("");
-  return tabs + `<div class="grid" style="grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:14px">${panel("Sommaire", "ORG.MAN", toc + `<p class="note">Réservé aux admins et à l’organisation. Ce manuel décrit tout le fonctionnement du vaisseau et l’inventaire du mod.</p>`)}${panel("Meridian III — manuel de fonctionnement", "ORG.DOC", `<div class="omd">${md.html}</div>`)}</div>`;
+  return tabs + `<div class="mangrid">${panel("Sommaire", "ORG.MAN", toc + `<p class="note">Réservé aux admins et à l’organisation. Ce manuel décrit tout le fonctionnement du vaisseau et l’inventaire du mod.</p>`)}${panel("Meridian III — manuel de fonctionnement", "ORG.DOC", `<div class="omd">${md.html}</div>`)}</div>`;
 }
 let ORGA_MANUAL_HTML = null;
 
@@ -670,7 +670,7 @@ function orgaSim() {
     <div class="btns" style="margin-top:10px">${[["face", "Face", -0.5], ["dos", "Dos", Math.PI - 0.5], ["profil", "Profil", Math.PI / 2], ["autre", "Autre profil", -Math.PI / 2]].map(([k, l, y]) => btn(l, null, { fn: "simView", arg: String(y), cls: "sm ghost" })).join("")}${btn("Galerie de tous les uniformes", null, { fn: "simGallery", cls: "sm" })}</div>
     <p class="note">Glisser pour tourner. Les tenues sont les modèles en volume du mod, avec leurs textures : ce que vous voyez est ce que le jeu affichera. Le pack « uniformes basiques » montre l’ancien dessin à plat.</p>`;
   const gal = SIM.gallery ? panel("Galerie des uniformes", "UNI." + SIM.gallery.length, `<div class="simgal">${SIM.gallery.map(([t, url]) => `<figure data-fn="simPick" data-arg="${t}"><img src="${url}" alt="${esc(MC.UNIFORM_TEMPLATES[t])}"><figcaption>${esc(MC.UNIFORM_TEMPLATES[t])}</figcaption></figure>`).join("")}${SIM.gallery.length < Object.keys(MC.UNIFORM_TEMPLATES).length - 1 ? `<p class="mu">Rendu en cours…</p>` : ""}</div>`) : "";
-  return `<div class="grid" style="grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px">${panel("Tenue", "UNI.SET", ctl)}${panel("Aperçu en jeu", "UNI.3D", viewer)}</div>${gal}`;
+  return `<div class="simgrid">${panel("Tenue", "UNI.SET", ctl)}${panel("Aperçu en jeu", "UNI.3D", viewer)}</div>${gal}`;
 }
 
 /* Actions du simulateur (branchées dans FN par la console). */
