@@ -299,7 +299,7 @@ public final class Lois {
             }
             case "vents" -> {
                 boolean ok = Mondes.couvert(l, p) || p.isShiftKeyDown() && xs.equals("ancre") || abrite(l, p, t);
-                if (c.actif(t)) { if (!ok) amorti(p, 0); jauge(p, s, "Rafale", 1 - c.part(t), ok ? "Vous tenez" : "Racine-ancre, ou derrière un mur", ok ? BON : DANGER, 2); }
+                if (c.actif(t)) { if (!ok) amorti(p, 0); jauge(p, s, "Rafale", 1 - c.part(t), ok ? "Vous tenez" : "Pierre d'ancrage, ou derrière un mur", ok ? BON : DANGER, 2); }
                 else if (c.annonce(t)) { if (c.avant(t) == 79) orgue(p, l); jauge(p, s, "Rafale dans " + sec(c.avant(t)), 1 - c.avant(t) / 80.0, "Les orgues chantent : agrippez-vous", VIF, 1); }
                 else jauge(p, s, "Prochaine rafale", 1 - c.avant(t) / 500.0, sec(c.avant(t)), CALME, 0);
             }
@@ -310,7 +310,7 @@ public final class Lois {
                     if (Mondes.x(sous).isEmpty() && sous.is(Mondes.bloc("os_de_monde")) && !p.isShiftKeyDown() && p.onGround()) { effet(p, MobEffects.MOVEMENT_SLOWDOWN, 50, 2); mal(p, 2); }
                     for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(40), e -> !(e instanceof Player) && e.onGround())) { e.push(0, 0.55, 0); e.hurtMarked = true; }
                 }
-                jauge(p, s, "Battement", 1 - Math.max(0, c.avant(t)) / 194.0, xs.equals("membrane") ? "La membrane va vous lancer" : sous.is(Mondes.bloc("os_de_monde")) ? "Sur l'os, accroupissez-vous" : "Dans " + sec(c.avant(t)), xs.equals("membrane") ? BON : c.annonce(t) ? VIF : CALME, c.annonce(t) ? 1 : 0);
+                jauge(p, s, "Battement", 1 - Math.max(0, c.avant(t)) / 194.0, xs.equals("membrane") ? "La croûte va vous lancer" : sous.is(Mondes.bloc("os_de_monde")) ? "Sur l'os, accroupissez-vous" : "Dans " + sec(c.avant(t)), xs.equals("membrane") ? BON : c.annonce(t) ? VIF : CALME, c.annonce(t) ? 1 : 0);
             }
             case "radiation" -> {
                 if (demi) {

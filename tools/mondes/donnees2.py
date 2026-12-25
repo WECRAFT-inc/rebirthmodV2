@@ -159,5 +159,5 @@ petit("oreillard", "Oreillard", "gj_1214_b", "#b4d4d0", .55, "oreille_de_roche",
 # ---------------------------------------------------------------- sur un monde sans vie, ce qui pousse est du cristal, du givre ou du sel : les noms le disent
 _NOM = {"lichen_fer": "Rouille dressée", "pousse_de_sel": "Pointes de sel", "barbe_de_nuage": "Barbe de givre", "lys_d_acide": "Corolle de soufre", "ballon_vegetal": "Bulle de ponce", "cactus_bobine": "Épine-bobine", "racine_ancre": "Pierre d'ancrage", "herbe_couchee": "Aiguilles couchées", "chardon_des_vents": "Gypse des vents",
         "peau_tendue": "Croûte tendue", "membrane": "Croûte vibrante", "baguette": "Baguette de quartz", "cuir_brun": "Croûte brune", "corde": "Fibre d'amiante", "fougere_seche": "Dendrite de cuivre", "fleur_de_seconde": "Cristal de seconde", "herbe_arretee": "Aiguilles arrêtées", "bois_de_suie": "Colonne de suie", "algue_de_verre": "Ruban de glace",
-        "ombelle": "Ombelle de verre", "mousse_des_morts": "Efflorescence grise"}
+        "ombelle": "Ombelle de verre", "mousse_des_morts": "Efflorescence grise", "fleur_de_veille": "Rose de veille"}
 for _w in D.W: _w["blocs"] = [(b_[0], _NOM.get(b_[0], b_[1])) + tuple(b_[2:]) for b_ in _w["blocs"]]

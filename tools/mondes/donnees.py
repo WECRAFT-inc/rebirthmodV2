@@ -118,13 +118,13 @@ w("wolf_1061_c", "Wolf 1061 c", "Le canyon des vents", "vents", [
   b("gres_peigne", "Grès peigné", "strates", "#b06a40", "#e8a870", h=.8), b("sable_poli", "Sable poli", "sable", "#c88a58", "#f0c090", s="sable", h=.5),
   b("racine_ancre", "Racine-ancre", "fibres", "#5a4030", "#a88058", x="ancre", s="bois", h=2), b("orgue_de_pierre", "Orgue de pierre", "colonnes", "#8a5038", "#d89068", x="orgue", h=1.5), P("herbe_couchee", "Herbe couchée", "herbes", "#8a7040", "#d8c080")],
   ("canyons", 1.1), "#f0c8a0", "#e0b088", 1.6, 18, {"N2": 90, "CO2": 5, "O2": 8}, "vent",
-  "Le vent passe toujours aux mêmes heures. La roche a pris sa forme, l'herbe aussi.", "Une rafale emporte un homme debout par-dessus la corniche.", "Quand les orgues chantent, vous avez quatre secondes : accroupi sur une racine-ancre, ou derrière un mur.", "orgue_de_pierre",
+  "Le vent passe toujours aux mêmes heures. La roche a fini par prendre sa forme.", "Une rafale emporte un homme debout par-dessus la corniche.", "Quand les orgues chantent, vous avez quatre secondes : accroupi sur une pierre d'ancrage, ou derrière un mur.", "orgue_de_pierre",
   [("orgues", "orgue_de_pierre", "", 8), ("racines", "racine_ancre", "", 5), ("touffes", "herbe_couchee", "", 2)])
 w("gliese_1061_d", "Gliese 1061 d", "Le tambour", "tambour", [
   b("peau_tendue", "Peau tendue", "sable", "#8a5a44", "#b87c60", s="laine", h=.6), b("os_de_monde", "Os de monde", "plaques", "#c8b898", "#f4ead0", h=1.5),
   b("membrane", "Membrane", "anneaux", "#a04838", "#ffb090", x="membrane", s="laine", h=.6), P("baguette", "Baguette", "cristaux", "#a88860", "#f0dcb0")],
   ("plaques", .9), "#e8b098", "#c89080", 1.1, 14, {"N2": 72, "CO2": 5, "O2": 7}, "poussiere",
-  "Toutes les dix secondes, le monde frappe un coup.", "Au coup, tout ce qui est posé saute. Sur l'os, on tombe ; sur la membrane, on vole.", "Sautez de membrane en membrane, en mesure : c'est le seul chemin vers les plateaux.", "membrane",
+  "Toutes les dix secondes, le monde frappe un coup.", "Au coup, tout ce qui est posé saute. Sur l'os, on tombe ; sur la croûte vibrante, on vole.", "Sautez de croûte en croûte, en mesure : c'est le seul chemin vers les plateaux.", "membrane",
   [("nappe", "membrane", "", 2), ("dalle_dressee", "os_de_monde", "", 9), ("touffes", "baguette", "", 5)])
 w("luyten_b", "Luyten b", "Le marais bleu", "radiation", [
   b("vase_bleue", "Vase bleue", "bulles", "#1a3a5a", "#4aa8ff", s="terre", h=.5, l=3), b("argile_lourde", "Argile lourde", "strates", "#2a3440", "#50687c"),
@@ -212,7 +212,7 @@ f("sauteur_de_maree", "Sauteur de marée", "gliese_667_cc", "coureur", "#e08898"
 f("scarabee_dynamo", "Scarabée-dynamo", "tau_ceti_e", "cloporte", "#f0b050", .9, 18, .18, "etincelle", "Sa carapace crépite.", "Il se charge comme vous, et se vide sur le premier venu.")
 f("anticorps", "Anticorps", "tau_ceti_f", "globule", "#fff0e0", .9, 14, .26, "hostile", "Une boule pâle hérissée de griffes, qui roule droit sur vous.", "Il ne vit qu'une minute. Le sol les fabrique quand on le blesse.")
 f("cerf_volant", "Cerf-volant des gorges", "wolf_1061_c", "raie", "#f0a878", .9, 12, .24, "volant", "Il ne bat jamais des ailes.", "Quand il descend se coller à la roche, comptez jusqu'à quatre : la rafale arrive.")
-f("puce_tambour", "Puce-tambour", "gliese_1061_d", "globule", "#e09070", .7, 10, .24, "bondisseur", "Une boule qui rebondit en rythme.", "Elle retombe toujours sur une membrane. Suivez-la, elle connaît le chemin.")
+f("puce_tambour", "Puce-tambour", "gliese_1061_d", "globule", "#e09070", .7, 10, .24, "bondisseur", "Une boule qui rebondit en rythme.", "Elle retombe toujours en mesure. Suivez-la, elle connaît le chemin.")
 f("heron_bleu", "Héron bleu", "luyten_b", "echassier", "#4a9ae0", 1.3, 22, .18, "paisible", "Trois pattes dans une eau qui tuerait n'importe qui.", "Ses os sont en plomb. Il se tient là où la dose est la plus faible.")
 f("gardien_de_stele", "Gardien de stèle", "kepler_186_f", "tortue", "#4a4a58", 1.3, 46, .14, "gardien", "Une pierre taillée qui se lève.", "Il ne se réveille que si l'on se trompe, et se rendort dès qu'on s'éloigne.")
 f("glisseur_vert", "Glisseur vert", "kepler_62_e", "poisson", "#80d870", 1.0, 14, .5, "nageur", "Il passe sous les tapis et les soulève.", "Là où il fait surface, le tapis tiendra une seconde de plus.")

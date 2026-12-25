@@ -103,6 +103,10 @@ def charger():
     d = os.path.join(ICI, "planetes")
     for f in sorted(os.listdir(d)):
         if f.endswith(".py") and not f.startswith("_"): importlib.import_module("planetes." + f[:-3])
+    # filons communs à toutes les régions d'un monde : ce que sa fiche annonce doit s'y trouver
+    commun = {"alpha_centauri": [F("minecraft:coal_block", .20, 2.4), F("minecraft:raw_iron_block", .22, 2.4), F("minecraft:raw_copper_block", .20, 2.4), F("minecraft:raw_gold_block", .05, 1.8), F("rebirth:exotite_ore", .012, 1.4)], "ross_128_b": [F("minecraft:coal_block", .40, 2.8)], "kepler_442b": [F("minecraft:coal_block", .35, 2.6)]}
+    for id, L in commun.items():
+        for b in MONDES[id].c["biomes"]: b["filons"] = [*b.get("filons", ()), *L]
 if __name__ == "__main__":
     import genese; genese.charger(); q = sys.argv[1:]
     for id, m in genese.MONDES.items():

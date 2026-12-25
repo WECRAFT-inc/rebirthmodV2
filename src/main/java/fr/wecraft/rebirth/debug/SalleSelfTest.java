@@ -52,7 +52,8 @@ final class SalleSelfTest {
         }
         for (Salle.Machine m : s.machines) for (BlockPos p : s.cases(g, m)) {
             var be = l.getBlockEntity(p); boolean coeur = p.equals(g.at(m.x(), m.y(), m.p()));
-            if (coeur ? !(be instanceof GiantCoreBlockEntity k && k.facing() == s.facade(g, m)) : !(be instanceof GiantPartBlockEntity k && g.at(m.x(), m.y(), m.p()).equals(k.core()))) return n + " : machine " + m.bloc().spec.id() + " incomplète en " + p.toShortString();
+            boolean bon = coeur ? be instanceof GiantCoreBlockEntity w && w.facing() == s.facade(g, m) : be instanceof GiantPartBlockEntity z && g.at(m.x(), m.y(), m.p()).equals(z.core());
+            if (!bon) return n + " : machine " + m.bloc().spec.id() + " incomplète en " + p.toShortString();
         }
         for (int y = 0; y < 2; y++) for (int x = -1; x <= 1; x++) if (!l.getBlockState(g.at(x, y, 0)).isAir()) return n + " : entrée bouchée";
         c.demonter(l, q);
