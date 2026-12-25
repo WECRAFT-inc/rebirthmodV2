@@ -257,7 +257,7 @@ public final class Accessoires {
             super.serverTick(l); if (ticks % 20 != 0) return;
             tire = 0; if (!running) return;
             CompartmentManager cm = CompartmentManager.get(l); Compartment c = cm.at(at(0, 1, 1)); if (c == null) return;
-            double trop = c.temperature - Thermal.setpoint(c); if (trop <= 0.3) return;
+            double trop = c.temperature() - Thermal.setpoint(c); if (trop <= 0.3) return;
             tire = Math.min(FROID_W, trop * Thermal.capacity(c)); Thermal.addJoules(c, -tire);
         }
         @Override protected void clientTick() {
