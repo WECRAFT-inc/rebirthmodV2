@@ -186,18 +186,30 @@ Les maladies intégrées au mod sont décrites dans `shared/maladies.json`, écr
 
 ### 2.8 Navigation (mod ↔ Worker)
 
-Le mod fait autorité sur la position (système actuel), l'antimatière et le saut en cours ; le Worker fait autorité sur le **catalogue** (systèmes, planètes, champs de météorites), modifiable depuis la console. Le catalogue d'origine est `shared/nav-default.json`, copié dans le mod à la compilation (`data/rebirth/nav/default.json`).
+Le mod fait autorité sur la position (système actuel), l'antimatière et le saut en cours ; le Worker fait autorité sur le **catalogue** (systèmes, planètes, champs de météorites), modifiable depuis la console. Le catalogue d'origine est `shared/nav-default.json`, copié dans le mod à la compilation (`data/rebirth/nav/default.json`). Il est produit par `tools/galaxy/construire.py`.
+
+Depuis la version 6, le catalogue décrit la route : vingt-quatre systèmes et les couloirs sans Rethium qui les relient.
+
+| Champ | Contenu |
+|---|---|
+| `start`, `goal` | Système de départ (`sol`) et objectif (`alpha_centauri`). |
+| `routes` | Couloirs, dans les deux sens : `[["sol", "gliese_581"], …]`. Un saut n'en sort pas. Un système ajouté à la main sans aucun couloir n'obéit qu'à la portée (`jump.maxLy`). |
+| `perdus` | Systèmes noyés dans le Rethium, `[id, nom]` : montrés puis effacés par l'animation du filtre R-1. |
+| `systems[].real` | Distance réelle au Soleil, en années-lumière ; `x` et `y` sont des positions de carte, en distance de saut. |
+| `planets[].fiche` | Monde où l'on peut descendre : `titre`, `note` (0 à 5), `vie`, `prix` (ce que coûte d'y vivre), `abonde`, `manque`. |
 
 Mod → Worker, à chaque changement (et au plus tard à chaque télémétrie) :
 
 ```json
-{ "type": "nav", "system": "rex_magna_1", "fuel": 14.5, "fuelMode": "tanks", "tanks": 3,
-  "jump": { "to": "kronos", "seconds": 89, "elapsedMs": 4200 },
+{ "type": "nav", "system": "luyten", "visited": ["sol", "luyten"], "probed": ["gj_1214"], "fuel": 14.5, "fuelMode": "tanks", "tanks": 3,
+  "jump": { "to": "teegarden", "seconds": 1188, "elapsedMs": 4200 },
   "comlinks": [ { "id": "COM-1A2F", "name": "Navette Hirondelle", "dim": "minecraft:overworld",
                   "x": 812.5, "y": 120, "z": -40, "seen": 1762358400000, "shuttle": true } ] }
 ```
 
-`call` (facultatif) : départ annoncé, le mod attend les personnes hors du vaisseau. `{ "to": "kronos", "left": 212, "out": ["Nom à bord"] }`, `left` en secondes. Absent quand aucun départ n'est annoncé.
+`call` (facultatif) : départ annoncé, le mod attend les personnes hors du vaisseau. `{ "to": "teegarden", "left": 212, "out": ["Nom à bord"] }`, `left` en secondes. Absent quand aucun départ n'est annoncé.
+
+`visited` : systèmes où le vaisseau est passé. `probed` : systèmes relevés par une sonde. La console donne la fiche complète de ceux-là et de leurs voisins directs ; des autres, le nom et le nombre de mondes (`navKnown`).
 
 `jump` vaut `null` hors saut. `elapsedMs` compte depuis le début de l'animation (3 s d'entrée incluses). `seen` est en millisecondes epoch.
 
@@ -211,7 +223,7 @@ Worker → mod (commandes `cmd`, acquittées comme les autres) :
 | `nav.call.cancel` | `by` | Annule le départ annoncé. |
 | `nav.set` | `system` | Arrivée immédiate, sans animation. |
 | `nav.fuel` | `mode` (`tanks`\|`manual`), `value` | Antimatière calculée depuis les cuves ou fixée. |
-| `nav.catalog` | `catalog` (objet complet) | Remplace le catalogue. Seul le dernier en attente est conservé. `version` : 5 depuis les trente mondes. Un catalogue plus ancien, du côté du mod comme de la console, est complété à la lecture (`navAdopt`) : trente planètes reprennent la fiche d'origine (dimension, air, température, lignes, style) ; les systèmes ajoutés et les règles de saut restent. |
+| `nav.catalog` | `catalog` (objet complet) | Remplace le catalogue. Seul le dernier en attente est conservé. `version` : 6 depuis la route des vingt-quatre systèmes. Un catalogue plus ancien, du côté du mod comme de la console, est remplacé par celui d'origine. |
 | `comlink.rename` | `id`, `name` | Renomme une liaison com (le bloc prend le nom). |
 
 Après chaque commande de navigation, le mod renvoie un message `nav` pour que la console se recale sur l'état réel.

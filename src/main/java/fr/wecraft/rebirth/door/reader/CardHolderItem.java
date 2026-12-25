@@ -115,7 +115,7 @@ public class CardHolderItem extends Item {
         lines.add(Component.literal(count(l) + " / " + CAPACITY + " cartes").withStyle(ChatFormatting.AQUA));
         for (ItemStack c : l) {
             String id = c.getItem() instanceof AccessCardItem ? AccessCardItem.existingId(c) : "";
-            String what = c.getItem() instanceof AccessCardItem ? (id.isEmpty() ? "carte vierge" : "carte n° " + id) : c.getHoverName().getString();
+            String what = c.getItem() instanceof AccessCardItem ? (id.isEmpty() ? "carte vierge" : "carte n° " + id) : fr.wecraft.rebirth.util.Noms.de(c);
             lines.add(Component.literal(" • " + what + (c.getCount() > 1 ? " ×" + c.getCount() : "")).withStyle(ChatFormatting.GRAY));
         }
         lines.add(Component.literal("Clic droit sur un lecteur : ouvre si une carte rangée est liée à la porte.").withStyle(ChatFormatting.DARK_GRAY));

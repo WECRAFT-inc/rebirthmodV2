@@ -236,8 +236,8 @@
       "note": 0,
       "vie": false,
       "prix": "Suivre l'ombre sans jamais s'arrêter.",
-      "abonde": "Fer, étain",
-      "manque": "Eau, air, tout ce qui vit"
+      "abonde": "Fer, étain, un peu de glace au fond des cratères",
+      "manque": "Air, tout ce qui vit"
      },
      "info": [
       {
@@ -277,12 +277,12 @@
       },
       {
        "k": "Abonde",
-       "v": "Fer, étain",
+       "v": "Fer, étain, un peu de glace au fond des cratères",
        "show": true
       },
       {
        "k": "Manque",
-       "v": "Eau, air, tout ce qui vit",
+       "v": "Air, tout ce qui vit",
        "show": true
       },
       {
@@ -1736,7 +1736,7 @@
      "info": [
       {
        "k": "Le canyon des vents",
-       "v": "Le vent passe toujours aux mêmes heures. La roche a pris sa forme, l'herbe aussi.",
+       "v": "Le vent passe toujours aux mêmes heures. La roche a fini par prendre sa forme.",
        "show": true
       },
       {
@@ -1786,7 +1786,7 @@
       },
       {
        "k": "Conseil",
-       "v": "Quand les orgues chantent, vous avez quatre secondes : accroupi sur une racine-ancre, ou derrière un mur.",
+       "v": "Quand les orgues chantent, vous avez quatre secondes : accroupi sur une pierre d'ancrage, ou derrière un mur.",
        "show": true
       },
       {
@@ -4674,7 +4674,7 @@
       "note": 1,
       "vie": false,
       "prix": "Un coup de tambour toutes les dix secondes, jour et nuit.",
-      "abonde": "Quartz, os, cuir",
+      "abonde": "Quartz, os",
       "manque": "Eau, métaux"
      },
      "info": [
@@ -4710,12 +4710,12 @@
       },
       {
        "k": "Dangers",
-       "v": "Au coup, tout ce qui est posé saute. Sur l'os, on tombe ; sur la membrane, on vole.",
+       "v": "Au coup, tout ce qui est posé saute. Sur l'os, on tombe ; sur la croûte vibrante, on vole.",
        "show": true
       },
       {
        "k": "Abonde",
-       "v": "Quartz, os, cuir",
+       "v": "Quartz, os",
        "show": true
       },
       {
@@ -4730,12 +4730,12 @@
       },
       {
        "k": "Conseil",
-       "v": "Sautez de membrane en membrane, en mesure : c'est le seul chemin vers les plateaux.",
+       "v": "Sautez de croûte en croûte, en mesure : c'est le seul chemin vers les plateaux.",
        "show": true
       },
       {
        "k": "À rapporter",
-       "v": "Membrane",
+       "v": "Croûte vibrante",
        "show": true
       },
       {

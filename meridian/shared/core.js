@@ -325,12 +325,6 @@ export function navMigrate(state) {
   if (J && J.baseSeconds === 30 && J.secondsPerLy === 6) Object.assign(J, { baseSeconds: 300, secondsPerLy: 120, maxSeconds: 3600 });
   if (J && !J.maxSeconds) J.maxSeconds = 3600;
 }
-/* Version 5 du catalogue : trente planètes ont leur propre sol. On reprend ces fiches sans toucher aux systèmes ajoutés ni aux règles. */
-export function navAdopt(cat) {
-  const by = {}; for (const s of NAV_JSON.systems) for (const p of s.planets) if (p.env && p.dimension !== RETHIUM_DIM) by[p.id] = p;
-  for (const s of cat.systems || []) for (const p of s.planets || []) { const d = by[p.id]; if (d) for (const k of ["dimension", "rethium", "env", "atmosphere", "style", "info"]) p[k] = clone(d[k]); }
-  cat.version = NAV_JSON.version; return cat;
-}
 export function navSystem(cat, id) { return (cat.systems || []).find(s => s.id === id) || null; }
 /* Couloirs sans Rethium : un saut en suit un. Un système ajouté à la main, sans aucun couloir, n'obéit qu'à la distance. */
 export function navNeighbours(cat, id) { return (cat.routes || []).filter(r => r[0] === id || r[1] === id).map(r => r[0] === id ? r[1] : r[0]); }

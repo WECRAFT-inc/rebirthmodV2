@@ -208,7 +208,7 @@ public final class CraftRules {
             e.add(id.toString());
             String name;
             try {
-                name = new ItemStack(it).getHoverName().getString();
+                name = fr.wecraft.rebirth.util.Noms.de(new ItemStack(it));
             } catch (Exception ex) {
                 name = "";
             }

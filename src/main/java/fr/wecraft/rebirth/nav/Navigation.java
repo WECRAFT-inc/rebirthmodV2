@@ -633,11 +633,6 @@ public final class Navigation {
             }
         }
         NavCatalog def = NavCatalog.loadDefault();
-        if (c != null && c.version == 4 && def.version == 5) {
-            RebirthMod.LOGGER.info("Catalogue de navigation : {} mondes ont maintenant leur propre sol", c.adoptWorlds(def));
-            state.catalogJson = c.toJson();
-            state.setDirty();
-        }
         if (c != null && c.version < def.version) {
             // Nouvelle version du catalogue d'origine (étoiles, orbites…) : on remplace l'ancienne copie.
             RebirthMod.LOGGER.info("Catalogue de navigation : passage de la version {} à {} (catalogue d'origine)", c.version, def.version);

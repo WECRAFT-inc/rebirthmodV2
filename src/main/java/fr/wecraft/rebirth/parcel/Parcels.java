@@ -347,7 +347,7 @@ public final class Parcels extends SavedData {
                 shown.remove(id);
                 ServerPlayer p = Eco.online(s, str(c, "to"));
                 if (p != null) {
-                    p.displayClientMessage(Component.literal("Colis arrivé au " + name(pt) + " : " + g.getCount() + " × " + g.getHoverName().getString()).withStyle(ChatFormatting.GREEN), false);
+                    p.displayClientMessage(Component.literal("Colis arrivé au " + name(pt) + " : " + g.getCount() + " × " + fr.wecraft.rebirth.util.Noms.de(g)).withStyle(ChatFormatting.GREEN), false);
                     p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6f, 1.5f);
                 }
             } else if (now >= eta) {   // aucun point relais installé : le drone livre la personne
@@ -365,7 +365,7 @@ public final class Parcels extends SavedData {
                 parcels().remove(i--);
                 setDirty();
                 Eco.give(p, g);
-                p.displayClientMessage(Component.literal("Livraison : " + g.getCount() + " × " + g.getHoverName().getString()).withStyle(ChatFormatting.GREEN), false);
+                p.displayClientMessage(Component.literal("Livraison : " + g.getCount() + " × " + fr.wecraft.rebirth.util.Noms.de(g)).withStyle(ChatFormatting.GREEN), false);
             }
         }
     }

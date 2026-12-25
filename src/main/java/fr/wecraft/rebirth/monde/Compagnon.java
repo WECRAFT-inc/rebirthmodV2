@@ -50,7 +50,7 @@ public final class Compagnon {
         ItemStack s = p.getMainHandItem(); Mondes.Espece e = b.espece();
         if (p.getUUID().equals(b.maitre())) { b.discard(); monter(p, true); return; }
         if (b.maitre() != null) { Lois.info(p, "Il a déjà choisi quelqu'un."); return; }
-        if (!aime(e, s)) { Lois.info(p, "Tendez-lui " + BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(e.ami)).getDescription().getString().toLowerCase(java.util.Locale.ROOT) + ", sans courir."); return; }
+        if (!aime(e, s)) { Lois.info(p, "Tendez-lui " + fr.wecraft.rebirth.util.Noms.de(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(e.ami)).getDescription()).toLowerCase(java.util.Locale.ROOT) + ", sans courir."); return; }
         if (en(p)) { Lois.info(p, nom(p) + " n'est pas d'accord."); return; }
         s.consume(1, p); ServerLevel l = p.serverLevel(); l.playSound(null, b, SoundEvents.FOX_EAT, SoundSource.NEUTRAL, 0.8f, 1.5f);
         if (!p.isCreative() && b.getRandom().nextInt(3) != 0) { l.sendParticles(ParticleTypes.HAPPY_VILLAGER, b.getX(), b.getY() + 0.5, b.getZ(), 6, 0.3, 0.3, 0.3, 0); return; }

@@ -1,4 +1,4 @@
-"""Les trente mondes : blocs, relief, ciel, loi du lieu, formes de vie. Lu par generer.py, qui en tire textures, modèles, dimensions,
+"""Les mondes d'origine (suite dans donnees2.py) : blocs, relief, ciel, loi du lieu, formes de vie. Lu par generer.py, qui en tire textures, modèles, dimensions,
 catalogue et data/rebirth/mondes.json (lu par le mod). Blocs : (id, nom, recette de texture, couleur 1, couleur 2, options)
 options : k genre (plein, plante, cristal, verre), l lumière 0-15, h dureté, s son, x comportement, d ce qu'il donne."""
 W = []

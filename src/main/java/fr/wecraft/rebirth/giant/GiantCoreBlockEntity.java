@@ -167,5 +167,5 @@ public abstract class GiantCoreBlockEntity extends net.minecraft.world.level.blo
     @Override
     protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) { super.loadAdditional(t, r); running = t.getBoolean("run"); loadClient(t); }
 
-    @Override public String powerLabel() { return getBlockState().getBlock().getName().getString(); }
+    @Override public String powerLabel() { return fr.wecraft.rebirth.util.Noms.de(getBlockState()); }
 }

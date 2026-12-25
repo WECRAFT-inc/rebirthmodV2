@@ -256,7 +256,7 @@ public final class ModCreativeTabs {
             })
             .build());
 
-    /** Les trente mondes : sols, roches, plantes et blocs à effet. */
+    /** Les quarante mondes : sols, roches, plantes et blocs à effet. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MONDES = TABS.register("mondes", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rebirth.mondes"))
             .icon(() -> new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.monde.Mondes.bloc("cristal_chronal")))

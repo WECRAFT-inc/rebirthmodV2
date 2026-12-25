@@ -6,6 +6,7 @@ import java.util.List;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import fr.wecraft.rebirth.client.ClearTypes;
 import fr.wecraft.rebirth.salle.ModuleItem;
 import fr.wecraft.rebirth.salle.Salle;
 import net.minecraft.ChatFormatting;
@@ -37,12 +38,15 @@ public final class ClientSalle {
         if (!g.equals(lieu) || !id.equals(s.id) || nue != n || t - quand > 20 || t < quand) { lieu = g; id = s.id; nue = n; quand = t; chercher(mc, s, g, n); }
         boolean libre = nb == 0; float r = libre ? 0.35f : 1f, v = libre ? 0.9f : 0.55f, b = libre ? 1f : 0.25f;
         Vec3 cam = e.getCamera().getPosition(); PoseStack pose = e.getPoseStack(); pose.pushPose(); pose.translate(-cam.x, -cam.y, -cam.z);
-        var buf = mc.renderBuffers().bufferSource(); VertexConsumer vc = buf.getBuffer(RenderType.lines());
-        AABB box = s.boite(g); LevelRenderer.renderLineBox(pose, vc, box.inflate(0.01), r, v, b, 1f); LevelRenderer.renderLineBox(pose, vc, box.deflate(1), r, v, b, 0.35f);
-        LevelRenderer.renderLineBox(pose, vc, AABB.encapsulatingFullBlocks(g.at(-1, 0, 0), g.at(1, 2, 0)).inflate(0.02), 1f, 0.8f, 0.2f, 1f);                                                     // l'entrée
-        for (Salle.Machine m : s.machines) LevelRenderer.renderLineBox(pose, vc, s.boite(g, m).deflate(0.05), 1f, 1f, 1f, m.bloc().spec.w() * m.bloc().spec.d() >= 6 && m.bloc().spec.h() > 2 ? 0.8f : 0.25f);
-        for (BlockPos q : GENES) LevelRenderer.renderLineBox(pose, vc, new AABB(q).inflate(0.004), 1f, 0.2f, 0.2f, 0.9f);
-        pose.popPose(); buf.endBatch(RenderType.lines());
+        var buf = mc.renderBuffers().bufferSource();
+        dessiner(pose, buf.getBuffer(ClearTypes.TRAITS), s, g, r, v, b, 0.42f); buf.endBatch(ClearTypes.TRAITS);                                                                                     // au travers du mur, en retrait
+        dessiner(pose, buf.getBuffer(RenderType.lines()), s, g, r, v, b, 1f); pose.popPose(); buf.endBatch(RenderType.lines());
+    }
+    private static void dessiner(PoseStack pose, VertexConsumer vc, Salle s, Salle.Lieu g, float r, float v, float b, float k) {
+        AABB box = s.boite(g); LevelRenderer.renderLineBox(pose, vc, box.inflate(0.01), r, v, b, k); LevelRenderer.renderLineBox(pose, vc, box.deflate(1), r, v, b, 0.35f * k);
+        LevelRenderer.renderLineBox(pose, vc, AABB.encapsulatingFullBlocks(g.at(-1, 0, 0), g.at(1, 2, 0)).inflate(0.02), 1f, 0.8f, 0.2f, k);                                                     // l'entrée
+        for (Salle.Machine m : s.machines) LevelRenderer.renderLineBox(pose, vc, s.boite(g, m).deflate(0.05), 1f, 1f, 1f, m.bloc().spec.w() * m.bloc().spec.d() >= 6 && m.bloc().spec.h() > 2 ? 0.8f * k : 0.25f * k);
+        for (BlockPos q : GENES) LevelRenderer.renderLineBox(pose, vc, new AABB(q).inflate(0.004), 1f, 0.2f, 0.2f, 0.9f * k);
     }
     private static void chercher(Minecraft mc, Salle s, Salle.Lieu g, boolean nue) {
         GENES.clear(); nb = 0; int r = s.largeur / 2;

@@ -47,7 +47,7 @@ public final class Objets {
             if (SuitKind.of(t) == null) { Lois.info(p, "Portez d'abord le torse d'une combinaison."); return; }
             if (LoisNeuves.doublee(t)) { Lois.info(p, "Cette combinaison est déjà doublée."); return; }
             CustomData.update(DataComponents.CUSTOM_DATA, t, d -> d.putBoolean(LoisNeuves.DOUBLURE, true)); s.consume(1, p);
-            p.playNotifySound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1f, 0.8f); Lois.info(p, "Doublure thermique cousue : " + t.getHoverName().getString() + ".");
+            p.playNotifySound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1f, 0.8f); Lois.info(p, "Doublure thermique cousue : " + fr.wecraft.rebirth.util.Noms.de(t) + ".");
         }
     }
 

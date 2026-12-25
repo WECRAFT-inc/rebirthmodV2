@@ -1,4 +1,4 @@
-"""Formes de vie des trente mondes : trente-trois corps, un par espèce, montés en caissons et peints mèche à mèche (voir vivant.py).
+"""Formes de vie des mondes : quarante-six corps, un par espèce, montés en caissons et peints mèche à mèche (voir vivant.py).
 python3 tools/kit/betes.py [id,id…] : écrit giant/bete_*.rbm, textures/giant/bete.png et des aperçus dans /tmp/kit.
 Avant vers +z, sol à y = 0, seize pixels par bloc. Chaque groupe dit son rôle au rendu : speed = rôle, bob = amplitude, pulse = phase."""
 import os, sys

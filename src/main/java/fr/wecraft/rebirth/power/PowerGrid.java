@@ -411,7 +411,7 @@ public final class PowerGrid extends SavedData {
             if (be instanceof PowerNode n) {
                 if (n.powerOffer() > 0 || n.batteryCharge() > 0 || n.batteryDischarge() > 0) { if (sources.add(k)) setDirty(); }
                 d = n.powerDemand(); vital = n.vitalPower() || st.is(SURVIVAL); label = n.powerLabel();
-            } else if (st.is(APPLIANCES)) { d = Appliances.demand(lv, pos, st, be); vital = st.is(SURVIVAL); label = st.getBlock().getName().getString(); }
+            } else if (st.is(APPLIANCES)) { d = Appliances.demand(lv, pos, st, be); vital = st.is(SURVIVAL); label = fr.wecraft.rebirth.util.Noms.de(st); }
             else { stale.add(k); continue; }
             String[] pl = placeOf(server, k, lv, pos, now);
             String meter = roomMeter(pl[0]);

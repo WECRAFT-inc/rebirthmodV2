@@ -131,7 +131,7 @@ public final class Appliances {
         if (!core.equals(pos)) pos = core;
         boolean on = PowerGrid.get(sl.getServer()).toggle(sl, pos);
         sl.playSound(null, pos, net.minecraft.sounds.SoundEvents.STONE_BUTTON_CLICK_ON, net.minecraft.sounds.SoundSource.BLOCKS, .5f, on ? 1.2f : .8f);
-        p.displayClientMessage(Component.literal(st.getBlock().getName().getString() + (on ? " allumé." : " éteint.")).withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY), true);
+        p.displayClientMessage(Component.literal(fr.wecraft.rebirth.util.Noms.de(st) + (on ? " allumé." : " éteint.")).withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY), true);
         send(p, sl, pos);
     }
 

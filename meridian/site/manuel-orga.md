@@ -136,8 +136,8 @@ Plus nécessaires à l'air du vaisseau : rangés dans l'onglet créatif « ancie
 ### Matière noire et saut
 
 - **Cuve de matière noire pressurisée** : 10 g chacune ; la somme des cuves = le carburant. Capsule de matière noire : +2 g.
-- **Condenseur de matière noire** (5×4×7, 600 kW) : cristaux d'exotite → matière noire vers la cuve la plus proche (16 blocs). L'exotite se mine sur Io-2b, HD 188753 Ab et Néo-Titan (pioche en diamant).
-- Un saut consomme 0,15 g par année-lumière.
+- **Condenseur de matière noire** (5×4×7, 600 kW) : cristaux d'exotite → matière noire vers la cuve la plus proche (16 blocs). L'exotite abonde sur WASP-12 b et Teegarden c ; un peu sur Kepler-452 b, Luyten b, Tau Ceti e, TRAPPIST-1 b, 55 Cancri e, LHS 1140 c et Alpha du Centaure (pioche en diamant). Un catalyseur boréal double le rendement de seize cristaux.
+- Un saut consomme 0,12 g par année-lumière, soit 2 à 4 g par étape de la route.
 - Le moteur de saut n'a pas besoin d'être chargé : son état (charge, alimentation) est mémorisé, et il continue de se charger quand personne n'est à côté.
 
 ## Gravité, coque, sas et EVA
@@ -263,31 +263,54 @@ Une avarie à **jouer** : l'orga la déclenche (« Ordinateur de bord hors de co
 
 Recette : 2 cuivre + 1 fer + 2 redstone → 2 lots. Fréquences par défaut réglables dans la configuration du mod (pannes de machines, fissures, fuites, avaries extérieures par heure).
 
+### Salles préfabriquées
+
+Quatre modules contiennent une salle entière avec sa machine, ses passerelles, ses bobines et ses interrupteurs (onglets « Rebirth » et « Décoration »).
+
+| Module | Largeur × hauteur × profondeur | Contenu |
+| --- | --- | --- |
+| Salle A.T.L.A.S. | 17 × 13 × 17, dont 4 sous les pieds | Noyau sur sa plateforme, fosse, pont, couronne, quatre bobines, quatorze baies mémoire |
+| Salle du réacteur | 21 × 13 × 23 | Réacteur, deux escaliers, galerie, pont ouvert au-dessus du plasma, deux interrupteurs |
+| Salle de saut | 21 × 13 × 27 | Moteur de saut, huit bobines, galerie sur trois côtés, deux interrupteurs |
+| Support de vie | 21 × 10 × 14, dont 2 sous les pieds | Recycleur, électrolyseur, réservoir, climatisation, un interrupteur chacun |
+
+- **Poser** : module en main, viser un mur ; la salle se monte derrière, le sol à hauteur des pieds. Le cadre bleu montre l'emprise, le rouge ce qui gêne. En créatif, ce qui gêne est remplacé.
+- **Avec ou sans murs** : accroupi + clic droit. Sans les murs, seul l'équipement est posé, pour une salle déjà bâtie aux mêmes dimensions.
+- **Retour en arrière** : la plaque à droite de l'entrée démonte tout (accroupi + clic, deux fois) et rend le lieu, blocs et coffres compris. Aussi : `/rebirth salle demonter`, à l'intérieur.
+- **Protection** : montée par un organisateur, la salle devient une zone incassable, comme le reste du vaisseau.
+- **Interrupteur à cadre** : clic droit maintenu pour l'abaisser ou le relever. Il coupe la machine sur le réseau ; la console et lui montrent toujours le même état. Relevé, le réacteur ne fournit plus rien ; A.T.L.A.S., lui, passe sur ses batteries de secours.
+- **Autour** : armoire électrique (état de la machine), baie mémoire (journal technique du bord, en morceaux), soufflerie (jusqu'à 40 kW de chaleur évacués), bobines (décor ; les toucher fait mal). Posés à la main, ils suivent la machine la plus proche, à 18 blocs au plus.
+- `/rebirth salle poser <atlas|reacteur|saut|vie> [equipement_seul]` monte une salle devant soi.
+
 ## Navigation
 
 Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour de lui, au poste de pilotage dans un système, par l'hyperespace d'un système à l'autre (tunnel de lumière rouge et cyan pendant le saut). Le Système solaire et plusieurs systèmes à disque de débris ont des **ceintures d'astéroïdes**, visibles quand le vaisseau les traverse.
 
 - **Moteur de saut** (7×7×12) : se charge sur le réseau (800 kW) jusqu'à 150 MJ ; le saut part quand il est chargé et alimenté. Une avarie « moteur » (EVA) l'empêche.
-- **Carburant** : matière noire, 0,15 g par année-lumière (galaxie réelle), prélevée dans toutes les cuves. Portée maximale 2 000 al par saut : c'est le carburant qui limite.
-- **Durée** : 5 min + 3 s par année-lumière, plafonnée à 1 h. Un saut en cours à la fin d'une session reprend à la suivante.
+- **Carburant** : matière noire, 0,12 g par année-lumière, prélevée dans toutes les cuves. Un saut ne suit que les couloirs de la route, 32 al au plus.
+- **Durée** : 5 min + 40 s par année-lumière (de 11 à 26 min selon l'étape). Un saut en cours à la fin d'une session reprend à la suivante.
 - **Le saut ne téléporte rien** : pendant l'animation, l'univers se replace pour que le Meridian sorte en bordure du système visé, du côté d'où il vient, la proue vers l'étoile. Les navettes, scaphandriers et objets à moins de 256 blocs du vaisseau sont emportés avec lui ; ce qui est plus loin reste dans le système de départ (espace profond) jusqu'à son retour.
 - **Anomalie** : `/hyperspace anomalie nextjump` (admin) fait sortir le prochain saut dans un système situé à peu près entre le départ et la destination (créé s'il n'en existe pas). `/hyperspace anomalie annuler` désarme.
-- **Lancer** : carte interstellaire de la console (systèmes atteignables en surbrillance), ou `/rebirth nav jump <système>` (op). Saut forcé : `/rebirth forcehyperspace`.
+- **Lancer** : carte interstellaire de la console (systèmes au bout d'un couloir en surbrillance), ou `/rebirth nav jump <système>` (op). Saut forcé : `/rebirth forcehyperspace`.
 - **Personnes dehors** : si quelqu'un est sur une planète du système, ou à plus de 256 blocs du vaisseau, le départ attend cinq minutes. Tous les écrans affichent « Saut imminent : veuillez regagner le vaisseau » avec le compte à rebours, et la puce des absents montre un rappel que « Ne pas déranger » ne coupe pas. Tout le monde rentré : départ dans dix secondes. Sur les cartes de la console, un bandeau donne les noms des absents, avec « Partir maintenant » et « Annuler le départ » (droit de lancer un saut). Le saut forcé n'attend personne.
 - **Restés en arrière** : au départ, un écran leur propose trois suites. Fabriquer une balise et tenir bon ; fabriquer une balise et regarder les étoiles (l'interface s'efface, une touche rend la main) ; reprendre à bord avec un nouveau départ (affaires laissées sur place, personnage porté disparu au journal).
 - **Balise de détresse** : se fabrique avec le plan reçu à ce moment-là. Posée à découvert, elle apparaît sur la carte de la console comme une liaison com « SOS · nom », et prévient la passerelle toutes les cinq minutes.
-- **La galaxie** : 45 systèmes réels et 120 planètes réelles (base `meridian/shared/galaxie-reelle.json`), du Système solaire à Kepler-452 (1 800 al). 13 planètes ont une fiche complète (gravité, air, dangers…), les autres sont envahies de Rethium. `/rebirth nav catalogue ancien` recharge l'ancienne région de fiction (Rex Magna, Kronos…), `catalogue reel` la galaxie réelle.
+- **La route** : 24 systèmes, tous réels, reliés par des couloirs sans Rethium. À l'ouverture de la carte, le filtre R-1 efface les systèmes noyés ; un bouton le rejoue. Alpha du Centaure est l'objectif, à neuf ou dix sauts : une mer de Rethium ferme le passage direct. Deux ou trois départs partent de chaque système, les voies se croisent sans jamais se fermer.
+- **Choisir** : un clic sur un système donne ses mondes, leur note sur cinq, le prix à payer pour y vivre, ce qui abonde et ce qui manque. Un système jamais approché n'a qu'un relevé incomplet ; une **sonde de relevé** complète ceux qui sont à deux sauts, en trois minutes.
+- **Chaque système** a des planètes au Rethium et au moins un monde praticable, sauf le Système solaire, laissé à titre indicatif.
+- **Régler** : l'éditeur de systèmes de la console a un champ « Couloirs » ; un système ajouté se relie ainsi aux autres. `/rebirth nav catalogue ancien` recharge l'ancienne région de fiction, `catalogue reel` la route.
 
 ### Planètes
 
 - Chaque planète est un cube géant entouré de couches d'atmosphère ; on y entre en traversant l'atmosphère (à pied ou en navette).
-- Chaque planète a sa gravité et son air : respirable sur Proxima b (AUBE), mortel ailleurs sans lifepack ou masque.
+- Chaque planète a sa gravité, sa température et son air. Seule Alpha du Centaure se vit sans condition ; ailleurs, l'air se paie toujours de quelque chose.
 - Sur place, la brume et l'horizon prennent la couleur de l'atmosphère ; les mondes envahis de Rethium sont noyés dans une brume épaisse.
 - On repart en montant tout en haut de la dimension. Resté en arrière après un saut : on ressort dans l'espace profond, récupéré quand le vaisseau revient.
 - **Rethium** : beaucoup de planètes non habitables en ont ; une navette qui n'en sort pas en 15 s explose.
 - **Fiches des planètes** : `/planetes`, table holographique (accroupi + clic droit) ou bouton « Fiche » du poste d'astrogation. Globe, température, gravité, pression, air, équipement à prévoir, et les lignes de la carte cochées « visible » dans la console. Au sol, la jauge de température du HUD affiche celle de la fiche.
 - **Liaison com** : balise posée sur une navette, visible en direct sur la carte stellaire de la console.
-- **Mondes des planètes** : 30 planètes ont chacune leur monde (voir « Les trente mondes ») ; les 107 planètes envahies de Rethium mènent à un même vide noyé de brume violette, où l'on arrive en haut (chute ralentie).
+- **Mondes des planètes** : 40 planètes ont chacune leur monde (voir « Les quarante mondes ») ; toutes les planètes au Rethium mènent à un même vide noyé de brume violette, où l'on arrive en haut (chute ralentie).
+- **Froid et chaud extrêmes** : au-delà de 80 °C ou sous −55 °C, la combinaison s'use d'elle-même (huit minutes à plus de 350 °C, trois fois plus à l'ombre). Une doublure thermique cousue dans le torse ralentit cette usure de deux fois et demie.
 - **Entrée atmosphérique** : une navette qui plonge vers une planète chauffe 3 s avant de basculer ; les gens à bord voient la cinématique (plasma, tremblement, éclair, atmosphère qui s'ouvre).
 - **Bouclier** : le générateur de champ de force (220 kW) tient un bouclier hexagonal autour du Meridian ; il arrête les projectiles, s'use aux impacts et s'effondre 20 s s'il est vidé. Il entoure tout le vaisseau construit (enveloppe apprise au chargement des tronçons) ; `/rebirth bouclier recalculer` la remesure, et une zone de vol réglée (`/rebirth nav vol zone`) a priorité.
 - **Se rendre près d'une planète** : `/rebirth nav tp <planète>` (op), au-dessus de l'atmosphère d'une planète du système en cours.
@@ -296,49 +319,75 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
 - **Simuler une entrée ou une sortie** (assis dans un vaisseau Create) : `/rebirth nav simuler entree rethium` ou `entree planete` joue la descente (cinématique, avec ou sans Rethium) ; `/rebirth nav simuler sortie` la remontée.
 - **Temps des astres** : `/rebirth temps vitesse <facteur>` (op) accélère orbites, rotation et ciel des planètes (3600 = une heure par seconde, 0 = figé) ; `avance <heures>` fait un saut dans le temps ; `normal` remet l'horloge à la vitesse réelle.
 
-### Les trente mondes
+### Les quarante mondes
 
-Chaque monde a son relief, ses blocs (134 en tout), ses plantes, ses bêtes et **une loi** : une règle du lieu, expliquée par le carton d'arrivée et suivie par la jauge en haut de l'écran. Les joueurs n'ont rien à demander au staff. Les lois ne touchent ni le créatif ni les spectateurs. `/rebirth nav tp <planète>` mène au-dessus de l'une d'elles.
+Chaque monde a ses régions (trois au moins), son ciel, ses blocs (333 en tout) et **une loi** : une règle du lieu, expliquée par le carton d'arrivée et suivie par la jauge en haut de l'écran. Les joueurs n'ont rien à demander au staff. Les lois ne touchent ni le créatif ni les spectateurs. `/rebirth nav tp <planète>` mène au-dessus de l'une d'elles.
 
-| Planète | Monde | Ce qui tue | Comment y vivre |
-| --- | --- | --- | --- |
-| Mars | Le Silence rouge | La jauge de silence monte quand personne n'est à moins de vingt blocs. Pleine, elle appelle des voix, puis le noir. | Restez à deux. La pierre sourde coupe le bourdonnement : adossez-vous-y. |
-| Proxima b (AUBE) | La ligne du matin | Trop à l'est, la chaleur ; trop à l'ouest, le gel. Les éruptions de l'étoile brûlent quiconque voit le ciel. | Suivez la flèche du terminateur. Pendant une éruption, mettez un toit au-dessus de vous. |
-| Ross 128 b | La nuit vivante | Dans le noir, l'ombre s'épaissit autour de vous et finit par mordre. | Marchez sur la mousse-lueur : elle s'allume sous vos pas. Gardez une lampe. |
-| Teegarden b | Le réseau | Les vesses-de-loup éclatent au contact et vous lancent dans un nuage de spores. | Accroupissez-vous sur un nœud rose : le réseau vous dépose au nœud suivant, dans la direction de votre regard. |
-| Gliese 581 c | Les miroirs | Pendant l'éclat, qui voit le ciel sans baisser les yeux est aveuglé, puis brûlé. | Comptez les secondes avant l'éclat ; mettez-vous sous un toit, ou accroupi, le regard au sol. |
-| TRAPPIST-1 b | La croûte | La croûte cède une seconde après votre passage. | Accroupi, vous ne pesez rien : elle tient. Debout, ne vous arrêtez jamais. |
-| TRAPPIST-1 e (CENDRILLON) | Minuit | Entre deux minuits, les tempêtes de cendre ramènent la vue à quelques pas. | À minuit, cueillez les roses de verre : au dernier coup, elles se brisent toutes. |
-| TRAPPIST-1 g | Les geysers | Un geyser vous projette à vingt blocs ; sans combinaison, l'eau gèle sur vous. | Montez sur un évent quand il siffle : c'est l'ascenseur vers les plateaux. |
-| LHS 1140 b (THALASSA) | L'œil d'eau | Plus on plonge, plus l'eau serre ; seule la combinaison EVA tient au fond. | Un évent d'oxygène remplit vos réserves : reliez-les comme des pierres de gué. |
-| TOI-700 d | Le jardin carnivore | Une gueule refermée serre plus fort chaque fois que vous vous débattez. | Immobile et accroupi, elle vous relâche. Un équipier peut aussi la frapper. |
-| K2-18 b | Le ciel qui brûle | Un coup de feu, une torche, un joueur en flammes, et l'air s'embrase autour de vous. | Rangez les torches et les armes. Les poches d'hydrogène se cassent à la main, doucement. |
-| HD 188753 Ab | La pluie de verre | La pluie de verre traverse les combinaisons de qui reste à découvert. | Un plafond d'un bloc suffit. Après l'averse, ramassez les éclats plantés. |
-| Kepler-442b | Les géants | Un coup de feu ou une course trop près d'eux, et tout le troupeau charge. | Approchez au pas. À l'arrêt, ils vous oublient, et se laissent photographier. |
-| Mercure | Les ombres longues | Au soleil la combinaison cuit ; la nuit, elle gèle. Le changement prend trois minutes. | Le jour, d'ombre en ombre. La nuit, restez près d'une pierre encore chaude, au soleil d'hier. |
-| Vénus | L'enclume | Plus vous descendez, plus la combinaison s'écrase ; l'acide fait le reste. | Vivez sur les îles. Les plongées au sol se comptent en dizaines de secondes. |
-| Gliese 667 Cc | Les marées de gravité | À marée basse on saute par-dessus les arches ; à marée haute, une chute de trois blocs casse une jambe. | Regardez la jauge avant de sauter. La pierre de lest garde un poids normal à qui s'y tient. |
-| Tau Ceti e | Le désert statique | À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami. | Touchez un paratonnerre pour vous vider : l'éclair recharge la batterie de la combinaison. |
-| Tau Ceti f | La chair | Creuser le blesse. Il se referme, puis il envoie ses anticorps. | Prenez peu, loin des autres. Une glande donnée au sol le calme. |
-| Wolf 1061 c | Le canyon des vents | Une rafale emporte un homme debout par-dessus la corniche. | Quand les orgues chantent, vous avez quatre secondes : accroupi sur une racine-ancre, ou derrière un mur. |
-| Gliese 1061 d | Le tambour | Au coup, tout ce qui est posé saute. Sur l'os, on tombe ; sur la membrane, on vole. | Sautez de membrane en membrane, en mesure : c'est le seul chemin vers les plateaux. |
-| Luyten b | Le marais bleu | La dose monte près de l'uranite et ne redescend que lentement. | Quatre blocs de distance suffisent. Le plomb natif, tenu en main ou posé entre vous et la source, protège. |
-| Kepler-186 f | Les stèles | Une réponse fausse referme la stèle et réveille ses gardiens. | Regardez la stèle s'allumer, puis touchez ses faces dans le même ordre. Quatre manches ouvrent la cache. |
-| Kepler-62 e | Les tapis | Un tapis porte trois secondes, puis coule avec vous. | Ne vous arrêtez que sur les nénuphars durs et les îles de tourbe. |
-| Kepler-62 f | La boucle | Toutes les deux minutes, la boucle vous ramène dix secondes en arrière, où que vous soyez. | Une ancre chronale vous garde dans le présent. Un cristal chronal, touché, vous rend aussi la santé d'il y a quinze secondes. |
-| Kepler-1649 c | La ruche | Casser la cire donne l'alarme : l'essaim arrive en dix secondes. | Frottez-vous à une fleur-phéromone : pendant une minute, vous êtes de la famille. |
-| Kepler-22 b | Les sables liquides | Qui s'arrête s'enfonce. | Courez d'une roche-île à l'autre. Pris au piège, sautez sans cesse, ou lancez un câble. |
-| Kepler-452 b | Les collines aimantées | Le fer que vous portez vous traîne vers la magnétite, et la carte ne marche plus. | Laissez armures et outils en fer à la navette. Le cuivre, l'or et les combinaisons ne craignent rien. |
-| 55 Cancri e | Le monde de carbone | La foudre tombe toutes les trente secondes, sur le point le plus haut. | Plantez une pointe de graphite et éloignez-vous : là où l'éclair frappe, le charbon devient diamant. |
-| WASP-12 b | L'arrachement | Pendant l'arrachement, il n'y a plus de poids et tout monte vers le ciel. | Accrochez-vous à un crampon naturel, ou à un câble SAFELINE, avant la fin du compte à rebours. |
-| GJ 1214 b | La vapeur | On se perd avant de se fatiguer, et ce qui vit ici vous entend. | Accroupissez-vous d'un coup : votre sonar dessine ce qui vit alentour. Les pierres d'écho portent quatre fois plus loin. |
+- 15 mondes abritent la vie ; les autres sont faits de roche, de glace, de verre, de métal ou de cristaux.
+- La note dit ce qu'il en coûte de s'y installer : 5, rien ; 4, presque chez soi ; 3, à une condition ; 2, on peut y tenir ; 1, une escale ; 0, quelques minutes.
+- Un monde regorge d'une ressource et manque d'une autre. C'est voulu : la route se choisit aussi pour ce qu'il reste en soute.
+- Alpha du Centaure est la planète des quatre images, recréée, avec une rive où bâtir.
+
+| Planète | Monde | Note | Ce qui tue | Comment y vivre | Abonde | Manque |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mars | Le Silence rouge | 1/5 | La jauge de silence monte quand personne n'est à moins de vingt blocs. Pleine, elle appelle des voix, puis le noir. | Restez à deux. La pierre sourde coupe le bourdonnement : adossez-vous-y. | Fer, glace de la calotte | Air, vivres, bois |
+| Proxima b (AUBE) | La ligne du matin | 4/5 | Trop à l'est, la chaleur ; trop à l'ouest, le gel. Les éruptions de l'étoile brûlent quiconque voit le ciel. | Suivez la flèche du terminateur. Pendant une éruption, mettez un toit au-dessus de vous. | Cuivre, bois de cuivre, eau du terminateur | Exotite |
+| Ross 128 b | La nuit vivante | 2/5 | Dans le noir, l'ombre s'épaissit autour de vous et finit par mordre. | Marchez sur la mousse-lueur : elle s'allume sous vos pas. Gardez une lampe. | Bois, matières lumineuses, charbon | Métaux |
+| Teegarden b | Le réseau | 3/5 | Les vesses-de-loup éclatent au contact et vous lancent dans un nuage de spores. | Accroupissez-vous sur un nœud rose : le réseau vous dépose au nœud suivant, dans la direction de votre regard. | Vivres (champignons), fibres | Métaux, pierre |
+| Gliese 581 c | Les miroirs | 0/5 | Pendant l'éclat, qui voit le ciel sans baisser les yeux est aveuglé, puis brûlé. | Comptez les secondes avant l'éclat ; mettez-vous sous un toit, ou accroupi, le regard au sol. | Quartz, sel | Eau, métaux, vivres |
+| TRAPPIST-1 b | La croûte | 0/5 | La croûte cède une seconde après votre passage. | Accroupi, vous ne pesez rien : elle tient. Debout, ne vous arrêtez jamais. | Cuivre, soufre, un peu d'exotite | Eau, tout ce qui vit |
+| TRAPPIST-1 e (CENDRILLON) | Minuit | 2/5 | Entre deux minuits, les tempêtes de cendre ramènent la vue à quelques pas. | À minuit, cueillez les roses de verre : au dernier coup, elles se brisent toutes. | Charbon, suie, verre | Vivres, eau |
+| TRAPPIST-1 g | Les geysers | 1/5 | Un geyser vous projette à vingt blocs ; sans combinaison, l'eau gèle sur vous. | Montez sur un évent quand il siffle : c'est l'ascenseur vers les plateaux. | Glace : l'eau de cent vaisseaux | Métaux, vivres |
+| LHS 1140 b (THALASSA) | L'œil d'eau | 2/5 | Plus on plonge, plus l'eau serre ; seule la combinaison EVA tient au fond. | Un évent d'oxygène remplit vos réserves : reliez-les comme des pierres de gué. | Eau, oxygène, vivres, nacre | Sol ferme, métaux |
+| TOI-700 d | Le jardin carnivore | 1/5 | Une gueule refermée serre plus fort chaque fois que vous vous débattez. | Immobile et accroupi, elle vous relâche. Un équipier peut aussi la frapper. | Bois, fibres, vivres | Métaux, sommeil |
+| K2-18 b | Le ciel qui brûle | 1/5 | Un coup de feu, une torche, un joueur en flammes, et l'air s'embrase autour de vous. | Rangez les torches et les armes. Les poches d'hydrogène se cassent à la main, doucement. | Hydrogène, méthane, glace | Oxygène, métaux |
+| HD 188753 Ab | La pluie de verre | 0/5 | La pluie de verre traverse les combinaisons de qui reste à découvert. | Un plafond d'un bloc suffit. Après l'averse, ramassez les éclats plantés. | Quartz, améthyste, hydrogène | Sol, eau, métaux |
+| Kepler-442b | Les géants | 3/5 | Un coup de feu ou une course trop près d'eux, et tout le troupeau charge. | Approchez au pas. À l'arrêt, ils vous oublient, et se laissent photographier. | Bois, vivres, fibres, charbon | Métaux, exotite |
+| Mercure | Les ombres longues | 0/5 | Au soleil la combinaison cuit ; la nuit, elle gèle. Le changement prend trois minutes. | Le jour, d'ombre en ombre. La nuit, restez près d'une pierre encore chaude, au soleil d'hier. | Fer, étain, un peu de glace au fond des cratères | Air, tout ce qui vit |
+| Vénus | L'enclume | 1/5 | Plus vous descendez, plus la combinaison s'écrase ; l'acide fait le reste. | Vivez sur les îles. Les plongées au sol se comptent en dizaines de secondes. | Pyrite, or, soufre | Eau, sol ferme |
+| Gliese 667 Cc | Les marées de gravité | 2/5 | À marée basse on saute par-dessus les arches ; à marée haute, une chute de trois blocs casse une jambe. | Regardez la jauge avant de sauter. La pierre de lest garde un poids normal à qui s'y tient. | Quartz, eau, pierre légère | Vivres, métaux |
+| Tau Ceti e | Le désert statique | 1/5 | À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami. | Touchez un paratonnerre pour vous vider : l'éclair recharge la batterie de la combinaison. | Cuivre à foison, un peu d'exotite | Eau, vivres |
+| Tau Ceti f | La chair | 1/5 | Creuser le blesse. Il se referme, puis il envoie ses anticorps. | Prenez peu, loin des autres. Une glande donnée au sol le calme. | Os (engrais), graisse, vivres | Bois, métaux |
+| Wolf 1061 c | Le canyon des vents | 2/5 | Une rafale emporte un homme debout par-dessus la corniche. | Quand les orgues chantent, vous avez quatre secondes : accroupi sur une pierre d'ancrage, ou derrière un mur. | Or | Eau, bois |
+| Gliese 1061 d | Le tambour | 1/5 | Au coup, tout ce qui est posé saute. Sur l'os, on tombe ; sur la croûte vibrante, on vole. | Sautez de croûte en croûte, en mesure : c'est le seul chemin vers les plateaux. | Quartz, os | Eau, métaux |
+| Luyten b | Le marais bleu | 1/5 | La dose monte près de l'uranite et ne redescend que lentement. | Quatre blocs de distance suffisent. Le plomb natif, tenu en main ou posé entre vous et la source, protège. | Uranium, plomb, eau (à filtrer), un peu d'exotite | Vivres sains |
+| Kepler-186 f | Les stèles | 2/5 | Une réponse fausse referme la stèle et réveille ses gardiens. | Regardez la stèle s'allumer, puis touchez ses faces dans le même ordre. Quatre manches ouvrent la cache. | Cuivre, charbon, pierre taillée | Vivres, exotite |
+| Kepler-62 e | Les tapis | 3/5 | Un tapis porte trois secondes, puis coule avec vous. | Ne vous arrêtez que sur les nénuphars durs et les îles de tourbe. | Eau, vivres, fibres | Pierre, métaux |
+| Kepler-62 f | La boucle | 1/5 | Toutes les deux minutes, la boucle vous ramène dix secondes en arrière, où que vous soyez. | Une ancre chronale vous garde dans le présent. Un cristal chronal, touché, vous rend aussi la santé d'il y a quinze secondes. | Or, laiton | Vivres, eau |
+| Kepler-1649 c | La ruche | 2/5 | Casser la cire donne l'alarme : l'essaim arrive en dix secondes. | Frottez-vous à une fleur-phéromone : pendant une minute, vous êtes de la famille. | Vivres (miel), cire | Métaux, pierre |
+| Kepler-22 b | Les sables liquides | 3/5 | Qui s'arrête s'enfonce. | Courez d'une roche-île à l'autre. Pris au piège, sautez sans cesse, ou lancez un câble. | Or, grès, bois des îles | Eau |
+| Kepler-452 b | Les collines aimantées | 2/5 | Le fer que vous portez vous traîne vers la magnétite, et la carte ne marche plus. | Laissez armures et outils en fer à la navette. Le cuivre, l'or et les combinaisons ne craignent rien. | Fer à foison, exotite | Eau, vivres |
+| 55 Cancri e | Le monde de carbone | 0/5 | La foudre tombe toutes les trente secondes, sur le point le plus haut. | Plantez une pointe de graphite et éloignez-vous : là où l'éclair frappe, le charbon devient diamant. | Charbon à foison, diamant, un peu d'exotite | Eau, fer |
+| WASP-12 b | L'arrachement | 0/5 | Pendant l'arrachement, il n'y a plus de poids et tout monte vers le ciel. | Accrochez-vous à un crampon naturel, ou à un câble SAFELINE, avant la fin du compte à rebours. | Exotite à foison, or | Sol, eau, avenir |
+| GJ 1214 b | La vapeur | 2/5 | On se perd avant de se fatiguer, et ce qui vit ici vous entend. | Accroupissez-vous d'un coup : votre sonar dessine ce qui vit alentour. Les pierres d'écho portent quatre fois plus loin. | Eau en quantité, bois, cuivre | Lumière, exotite |
+| Alpha Centauri Ab | Terre promise | 5/5 | Aucun. C'est le seul monde du voyage dont on peut dire cela. | Retirez votre casque. Vous êtes arrivés. | Tout, en quantité raisonnable | Rien |
+| TOI-700 e | La meute | 4/5 | La meute vous flaire, vous encercle, et rien de ce que vous portez ne l'arrête. | Dormez en hauteur, sur les tours de craie. Une fleur de guet allumée les tient à distance ; ne courez jamais. | Terre fertile, bois, vivres, craie | Métaux, exotite |
+| Teegarden c | Le rideau du ciel | 0/5 | Quand le rideau balaie la plaine, il boit les batteries : lampe, combinaison, tout s'éteint. | Mettez-vous sous un toit de pierre pendant l'orage. Entre deux orages, le cœur d'un voile recharge ce que l'orage a pris. | Exotite à foison, glace | Vivres, métaux, énergie |
+| Lune de 55 Cancri f | Les bulles | 2/5 | Hors des bulles, il n'y a rien à respirer. Dedans, l'air est bon, mais il n'y en a que pour quelques-uns. | Allez de bulle en bulle. Traverser une coque ne la casse pas : elle se referme derrière vous. | Quartz, air des bulles, terreau | Métaux, exotite |
+| LHS 1140 c | Le feu bleu | 0/5 | Un gaz plus lourd que l'air remplit les creux, monte, redescend. Dedans, on s'endort en trois respirations. | Restez au-dessus de la nappe. Quand la jauge monte, montez aussi : elle redescend toujours. | Soufre à foison, fer, un peu d'exotite | Eau, air |
+| Wolf 1061 d | L'anneau tombé | 0/5 | Il en tombe encore : une pluie de blocs, annoncée par une traînée dans le ciel. | Sous un arc, ou sous trois blocs de pierre, on ne risque rien. Après l'averse, les cratères neufs sont pleins de métal. | Métal météorique, fer, or, glace | Vivres, air |
+| Gliese 1061 c | Le temps de l'ambre | 2/5 | Elle coule encore, lentement. Qui s'attarde sous les arbres est pris, recouvert, gardé. | Ne vous arrêtez pas sous ce qui goutte. Un équipier pris dans l'ambre se libère à la pioche, et vite. | Charbon, ambre, résine, bois pétrifié | Métaux, vivres |
+| Kepler-1649 b | La verrerie | 0/5 | Quatre cents degrés : même la meilleure combinaison s'use à vue d'œil. On y va pour des minutes, pas pour des heures. | Comptez votre intégrité, pas votre oxygène. L'ombre des vagues de verre divise l'usure par trois. | Quartz, verre, cuivre | Eau, temps |
+| TRAPPIST-1 f | La nef de glace | 2/5 | La voûte écoute. Trop de bruit, et ses aiguilles tombent. | Marchez, ne courez pas ; creusez loin des lustres. Si la glace chante, collez-vous à un pilier. | Glace, sel, mer sous la glace | Métaux, vivres |
+| Kepler-186 d | Le cimetière des géants | 1/5 | Leurs os chantent, très bas. Celui qui se tait assez longtemps finit par s'endormir debout. | Parlez. À la radio, à voix haute, à n'importe qui. Le silence endort, une voix réveille tout le monde à vingt blocs. | Os et craie : l'engrais de toute une colonie | Métaux, bois |
+
+### Ce que les mondes permettent de fabriquer
+
+Cinq objets, pas plus. Le reste du butin sert à bâtir, à décorer et à vendre.
+
+- **Cœur de colonie** : quatre essences (vie, feu, froid, mémoire), une par sorte de monde. Toute route menant à Alpha du Centaure croise les quatre. Posé, il rend l'air respirable et suspend la loi du monde dans un rayon de 24 blocs ; tout l'équipage l'apprend. Une étiquette nommée le baptise.
+- **Sonde de relevé** : complète en trois minutes les fiches des systèmes à deux sauts.
+- **Catalyseur boréal** : dans le condenseur, seize cristaux d'exotite comptent double.
+- **Doublure thermique** : cousue dans une combinaison, contre l'usure du froid et du chaud.
+- **Sifflet** : pose ou rappelle un compagnon.
 
 ### Bestiaire
 
-- 33 espèces animales, au corps modelé et articulé une par une, plus les plantes et roches rares. Appli **Bestiaire** de la puce : onglets Faune, Flore, Mondes.
+- 46 espèces animales, au corps modelé et articulé une par une, plus les plantes et roches rares. Elles ne vivent que sur les mondes vivants. Appli **Bestiaire** de la puce : onglets Faune, Flore, Mondes.
 - Une espèce entre au bestiaire quand quelqu'un la photographie avec la puce (elle doit être dans le cadre, assez grande). La première observation est signée et payée : config `primeDecouverte` (250 par défaut, un cinquième pour une plante ou une roche, 0 pour rien).
 - La deuxième photo, de n'importe qui, révèle le comportement de l'animal.
 - Les photos du bestiaire ne s'effacent pas avec l'âge.
+- **Compagnons d'épaule** : neuf petites espèces s'apprivoisent avec leur plante préférée. Elles voyagent sur l'épaule, visibles de tous, préviennent d'un danger précis et suivent leur maître après sa mort. Un seul par personne.
 
 ### Passerelle
 
@@ -566,7 +615,7 @@ Estimation à vérifier en session de test (fuites et repressurisations non comp
 
 ## Inventaire du mod
 
-Le mod ajoute 95 blocs d'équipement, 134 blocs de planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
+Le mod ajoute 112 blocs d'équipement, 333 blocs de planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
 
 | Système | Blocs et objets |
 | --- | --- |
@@ -591,7 +640,8 @@ Le mod ajoute 95 blocs d'équipement, 134 blocs de planètes et plus de soixante
 | Morts | Table d'autopsie, Tiroirs de morgue ; objet : Housse mortuaire |
 | Armement | 5 armes, 9 munitions (9 mm, .45 ACP et leurs frangibles, 5,56 mm et perforantes, calibre 12 chevrotine et balle, .338 Lapua), cellule d'énergie ; pièces : canon, canon long, mécanisme, carcasse, crosse, lunette |
 | Éclairage et fenêtres | Éclairage de bord, Interrupteur, Rideau extérieur à lamelles |
-| Mondes | 134 blocs et plantes des trente planètes (onglet créatif « Rebirth : les trente mondes ») |
+| Salles | Modules préfabriqués (A.T.L.A.S., réacteur, saut, support de vie), Interrupteur à cadre, Bobine haute tension, Armoire électrique, Baie mémoire, Soufflerie, Couronne A.T.L.A.S., Passerelle et son escalier, Chemin de câbles, Câbles pendants, Parois de bord (lisse, à trappe, ventilée, éclairée), Montant, Plancher et Plafond techniques |
+| Mondes | 333 blocs, plantes et cristaux des quarante planètes (onglet créatif « Rebirth : les quarante mondes ») ; objets : Cœur de colonie, Sonde de relevé, Catalyseur boréal, Doublure thermique, Sifflet |
 
 ### Systèmes sans bloc propre
 

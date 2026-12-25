@@ -145,19 +145,6 @@ public final class NavCatalog {
         public boolean show = true;
     }
 
-    /** Reprend du catalogue d'origine les mondes qui ont désormais leur propre sol, sans toucher au reste (systèmes ajoutés, orbites, règles de saut). */
-    public int adoptWorlds(NavCatalog def) {
-        int n = 0;
-        for (StarSystem s : systems) for (Planet p : s.planets) {
-            Planet d = def.planet(p.id);
-            if (d == null || d.env == null || RETHIUM_DIMENSION.equals(d.dimension)) continue;
-            p.dimension = d.dimension; p.rethium = d.rethium; p.env = d.env; p.atmosphere = d.atmosphere; p.style = d.style; p.info = d.info;
-            n++;
-        }
-        version = def.version;
-        return n;
-    }
-
     // ------------------------------------------------------------------ accès
 
     @Nullable

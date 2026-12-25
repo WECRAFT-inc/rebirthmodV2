@@ -53,7 +53,7 @@ public class SecurityGateBlockEntity extends BlockEntity {
         var inv = pl.getInventory();
         for (List<ItemStack> l : List.of(inv.items, inv.armor, inv.offhand))
             for (ItemStack s : l) if (!s.isEmpty() && s.is(DETECTABLE)) {
-                String n = s.getHoverName().getString();
+                String n = fr.wecraft.rebirth.util.Noms.de(s);
                 if (!out.contains(n)) out.add(n);
             }
         return out;

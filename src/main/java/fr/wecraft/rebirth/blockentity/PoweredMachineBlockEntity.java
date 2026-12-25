@@ -54,7 +54,7 @@ public abstract class PoweredMachineBlockEntity extends BlockEntity implements f
     static final int TRICKLE = 40;
 
     @Override public double powerDemand() { return wantFe * fr.wecraft.rebirth.power.FeConverterBlockEntity.W_PER_FE_TICK; }
-    @Override public String powerLabel() { return getBlockState().getBlock().getName().getString(); }
+    @Override public String powerLabel() { return fr.wecraft.rebirth.util.Noms.de(getBlockState()); }
 
     public static <T extends PoweredMachineBlockEntity> void serverTick(Level level, BlockPos pos, BlockState state, T be) {
         if (!(level instanceof ServerLevel server)) return;

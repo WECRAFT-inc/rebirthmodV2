@@ -496,7 +496,8 @@ public final class ClientWorldTest {
         LATE.add(new Shot("S_dehors", (mc, s) -> {}, 90));
         // compagnons d'épaule, de face, de dos, apeurés, endormis
         String[] A = fr.wecraft.rebirth.monde.Mondes.ESPECES.values().stream().filter(e -> !e.ami.isEmpty()).map(e -> e.id).toArray(String[]::new);
-        for (int i = 0; i < A.length; i++) { int k = i; LATE.add(new Shot("E_" + A[i], (mc, s) -> { suitLook(mc, s, "et", "explorateur", "star", 2, k % 3 == 2); fr.wecraft.rebirth.client.monde.EpauleLayer.montrer(mc.player.getId(), A[k], k == 4 ? 1 : k == 5 ? 3 : k == 6 ? 2 : 0); }, k == 0 ? 30 : 18)); }
+        for (int i = 0; i < A.length; i++) { int k = i; LATE.add(new Shot("E_" + A[i], (mc, s) -> { suitLook(mc, s, k % 3 == 0 ? "et" : k % 3 == 1 ? "" : "eva", k % 2 == 0 ? "medecin_bord" : "scientifique", "star", 2, k == 2 || k == 7); mc.options.fov().set(34); fr.wecraft.rebirth.client.monde.EpauleLayer.montrer(mc.player.getId(), A[k], k == 4 ? 1 : k == 5 ? 3 : k == 6 ? 2 : 0); }, k == 0 ? 30 : 18)); }
+        LATE.add(new Shot("E_fouine_dort", (mc, s) -> { suitLook(mc, s, "", "scientifique", "star", 2, true); mc.options.fov().set(34); fr.wecraft.rebirth.client.monde.EpauleLayer.montrer(mc.player.getId(), "fouine_des_dunes", 3); }, 60));
         LATE.add(new Shot("G_mondes", (mc, s) -> { fr.wecraft.rebirth.client.monde.EpauleLayer.vider(); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.hideGui = true; mc.options.fov().set(60); s.execute(() -> gallery(s, 5, java.util.List.of("coeur_colonie", "couronne_atlas"), 6, 7.2, 1.7, 6)); }, 60));
         LATE.add(new Shot("G_salles", (mc, s) -> s.execute(() -> gallery(s, 6, java.util.List.of("interrupteur_lame", "bobine_tesla", "armoire_electrique", "baie_memoire", "passerelle", "passerelle_escalier", "chemin_de_cables", "cables_pendants"), 2, 8.4, 1.7, 6)), 50));
         LATE.add(new Shot("G_objets", (mc, s) -> { mc.options.hideGui = false; var box = new net.minecraft.world.SimpleContainer(54); int i = 0;
@@ -562,7 +563,7 @@ public final class ClientWorldTest {
             ServerPlayer p = server.getPlayerList().getPlayers().get(0); p.closeContainer();   // un conteneur resté ouvert ne transmet pas l'armure
             String[] ids = !suit.equals("hazmat") ? new String[]{suit + "_helmet", suit + "_suit", suit + "_leggings", suit + "_boots"} : new String[]{"hazmat_hood", "hazmat_suit", "hazmat_leggings", "hazmat_boots"};
             var slots = new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
-            for (int i = 0; i < 4; i++) p.setItemSlot(slots[i], new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(ids[i]))));
+            for (int i = 0; i < 4; i++) p.setItemSlot(slots[i], suit.isEmpty() ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(ids[i]))));
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(suit.equals("eva") ? "ar7" : "extinguisher"))));
             p.getAbilities().flying = false; p.onUpdateAbilities(); p.teleportTo(server.overworld(), 1406, 116, 1400 + 6 * 60 + 7, back ? 150f : 20f, 6f);
         });

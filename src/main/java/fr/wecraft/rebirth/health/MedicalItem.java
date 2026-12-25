@@ -58,7 +58,7 @@ public class MedicalItem extends Item {
     public InteractionResult useOn(net.minecraft.world.item.context.UseOnContext ctx) {
         if (kind != Kind.SWAB || ctx.getPlayer() == null) return InteractionResult.PASS;
         if (!(ctx.getPlayer() instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
-        swab(sp, ctx.getItemInHand(), Outbreaks.swab(sp.serverLevel(), ctx.getClickedPos(), sp.getRandom()), sp.level().getBlockState(ctx.getClickedPos()).getBlock().getName().getString());
+        swab(sp, ctx.getItemInHand(), Outbreaks.swab(sp.serverLevel(), ctx.getClickedPos(), sp.getRandom()), fr.wecraft.rebirth.util.Noms.de(sp.level().getBlockState(ctx.getClickedPos())));
         return InteractionResult.CONSUME;
     }
 
@@ -80,7 +80,7 @@ public class MedicalItem extends Item {
     @Override
     public InteractionResult interactLivingEntity(ItemStack st, Player player, LivingEntity target, InteractionHand hand) {
         if (kind == Kind.SWAB && !(target instanceof Player)) {   // créature : les microbes de son monde
-            if (player instanceof ServerPlayer sp) swab(sp, player.getItemInHand(hand), Outbreaks.onPlanet(sp.serverLevel(), sp.getRandom(), 0.6), target.getName().getString());
+            if (player instanceof ServerPlayer sp) swab(sp, player.getItemInHand(hand), Outbreaks.onPlanet(sp.serverLevel(), sp.getRandom(), 0.6), fr.wecraft.rebirth.util.Noms.de(target.getName()));
             return InteractionResult.sidedSuccess(player.level().isClientSide);
         }
         if (!(target instanceof Player tp)) return InteractionResult.PASS;

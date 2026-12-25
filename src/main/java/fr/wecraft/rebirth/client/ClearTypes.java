@@ -25,6 +25,11 @@ public final class ClearTypes extends RenderType {
                     .setTextureState(new TextureStateShard(t, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(NO_CULL)
                     .setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).setWriteMaskState(COLOR_WRITE).createCompositeState(false)));
 
+    /** Traits visibles à travers les blocs : l'aperçu d'une salle qui se montera derrière un mur. */
+    public static final RenderType TRAITS = create("rebirth_traits", DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.LINES, 1536, false, false,
+            CompositeState.builder().setShaderState(RENDERTYPE_LINES_SHADER).setLineState(new LineStateShard(java.util.OptionalDouble.empty())).setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setDepthTestState(NO_DEPTH_TEST).setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
+
     public static RenderType screen(ResourceLocation tex) { return SCREEN.apply(tex); }
     public static RenderType glass(ResourceLocation tex) { return GLASS.apply(tex); }
 

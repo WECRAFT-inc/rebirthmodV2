@@ -48,6 +48,7 @@ public class PlaqueModule extends Block {
             return InteractionResult.CONSUME;
         }
         if (!droit) { p.displayClientMessage(Component.literal("Seul un organisateur, ou celui qui l'a posée, peut démonter cette salle.").withStyle(ChatFormatting.RED), true); return InteractionResult.CONSUME; }
+        if (!p.isCreative()) for (Salle.Machine m : q.salle.machines) if (!l.getBlockState(q.lieu.at(m.x(), m.y(), m.p())).is(m.bloc())) { p.displayClientMessage(Component.literal("Il manque : " + fr.wecraft.rebirth.util.Noms.de(m.bloc().getName()) + ". Remettez-la en place d'abord.").withStyle(ChatFormatting.RED), true); return InteractionResult.CONSUME; }
         int now = l.getServer().getTickCount(); Integer t = CONFIRME.get(p.getUUID());
         if (t == null || now - t > 100 || now - t < 6) { if (t == null || now - t > 100) CONFIRME.put(p.getUUID(), now); p.displayClientMessage(Component.literal("Démonter " + q.salle.nom + " ? Refaites le geste pour confirmer.").withStyle(ChatFormatting.GOLD), true); return InteractionResult.CONSUME; }
         CONFIRME.remove(p.getUUID()); Chantiers.de(l).demonter(l, q);

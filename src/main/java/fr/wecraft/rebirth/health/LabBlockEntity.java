@@ -253,13 +253,13 @@ public class LabBlockEntity extends BlockEntity implements PowerNode {
             JsonArray ag = new JsonArray(); agents(input).forEach(ag::add); i.add("inf", ag);
             o.add("in", i);
         }
-        if (!output.isEmpty()) { JsonObject i = new JsonObject(); i.addProperty("item", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(output.getItem()).toString()); i.addProperty("n", output.getCount()); i.addProperty("label", output.getHoverName().getString()); o.add("out", i); }
+        if (!output.isEmpty()) { JsonObject i = new JsonObject(); i.addProperty("item", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(output.getItem()).toString()); i.addProperty("n", output.getCount()); i.addProperty("label", fr.wecraft.rebirth.util.Noms.de(output)); o.add("out", i); }
         JsonArray inv = new JsonArray();
         for (int i = 0; i < p.getInventory().items.size(); i++) {
             ItemStack s = p.getInventory().items.get(i);
             if (s.isEmpty() || !accepts(s)) continue;
             JsonObject x = new JsonObject();
-            x.addProperty("i", i); x.addProperty("item", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString()); x.addProperty("label", s.getHoverName().getString()); x.addProperty("who", tag(s).getString("who"));
+            x.addProperty("i", i); x.addProperty("item", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString()); x.addProperty("label", fr.wecraft.rebirth.util.Noms.de(s)); x.addProperty("who", tag(s).getString("who"));
             inv.add(x);
         }
         o.add("inv", inv);

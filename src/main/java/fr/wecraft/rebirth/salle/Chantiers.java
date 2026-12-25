@@ -41,6 +41,8 @@ public final class Chantiers extends SavedData {
         public final Salle salle; public final Salle.Lieu lieu; public final boolean nue; public final String qui; public final java.util.UUID id; public final long quand;
         /** Avancement : nombre d'éléments posés, blocs puis machines. */
         int fait; boolean fini;
+        /** Posée par un organisateur : une fois montée, la salle devient une zone incassable, comme le reste du vaisseau. */
+        boolean staff; int zone;
         private final LongArrayList cases = new LongArrayList(); private final IntArrayList etats = new IntArrayList(); private final List<BlockState> palette = new ArrayList<>(); private final List<CompoundTag> contenus = new ArrayList<>();
         private List<Salle.Bloc> ordre;
         Pose(Salle s, Salle.Lieu l, boolean nue, String qui, java.util.UUID id, long quand) { salle = s; lieu = l; this.nue = nue; this.qui = qui; this.id = id; this.quand = quand; }
@@ -73,14 +75,14 @@ public final class Chantiers extends SavedData {
             if (force || nue && mur) continue;
             BlockState st = l.getBlockState(q);
             if (st.isAir() || st.canBeReplaced()) continue;
-            if (p == 0 && l.getBlockEntity(q) == null) continue;          // la paroi d'entrée prend la place du mur visé
+            if (p == 0 && l.getBlockEntity(q) == null && !fr.wecraft.rebirth.zone.Protected.at(l, q)) continue;          // la paroi d'entrée prend la place du mur visé
             return q;
         }
         return null;
     }
 
     public Pose commencer(ServerLevel l, Salle s, Salle.Lieu g, boolean nue, String qui, java.util.UUID id) {
-        Pose q = new Pose(s, g, nue, qui, id, System.currentTimeMillis());
+        Pose q = new Pose(s, g, nue, qui, id, System.currentTimeMillis()); var pose = l.getServer().getPlayerList().getPlayer(id); q.staff = pose != null && (pose.isCreative() || pose.hasPermissions(2));
         Map<BlockState, Integer> ix = new HashMap<>(); int r = s.largeur / 2;
         // photographie du lieu : tout ce que la salle va toucher
         java.util.LinkedHashSet<BlockPos> touche = new java.util.LinkedHashSet<>();
@@ -134,13 +136,15 @@ public final class Chantiers extends SavedData {
         fr.wecraft.rebirth.atmosphere.CompartmentManager.get(l).markAllDirty();
         Vec3 v = q.salle.boite(q.lieu).getCenter(); l.playSound(null, v.x, v.y, v.z, ModSounds.LAME_FERME.get(), SoundSource.BLOCKS, 2f, 0.8f);
         q.fini = true;
-        var p = l.getServer().getPlayerList().getPlayer(q.id); if (p != null) p.displayClientMessage(net.minecraft.network.chat.Component.literal(q.salle.nom + " montée. La plaque à droite de l'entrée permet de la démonter.").withStyle(net.minecraft.ChatFormatting.AQUA), false);
+        if (q.staff && !q.nue) { int r2 = q.salle.largeur / 2; q.zone = fr.wecraft.rebirth.zone.Protected.get(l.getServer()).add(l, q.lieu.at(-r2, q.salle.bas, 0), q.lieu.at(r2, q.salle.haut, q.salle.profondeur - 1), q.salle.nom).id(); }
+        var p = l.getServer().getPlayerList().getPlayer(q.id); if (p != null) p.displayClientMessage(net.minecraft.network.chat.Component.literal(q.salle.nom + " montée" + (q.zone > 0 ? ", et protégée comme le reste du vaisseau" : "") + ". La plaque à droite de l'entrée permet de la démonter.").withStyle(net.minecraft.ChatFormatting.AQUA), false);
     }
     /** Tout d'un coup (auto-tests, commandes). */
     public void finir(ServerLevel l, Pose q) { for (int i = 0; i < 100000 && !q.fini; i++) avancer(l, q, Integer.MAX_VALUE - 8); setDirty(); }
 
     /** Démonte la salle et rend le lieu à son état d'avant. */
     public void demonter(ServerLevel l, Pose q) {
+        if (q.zone > 0) fr.wecraft.rebirth.zone.Protected.get(l.getServer()).remove(q.zone);
         for (Salle.Machine m : q.salle.machines) { BlockPos p = q.lieu.at(m.x(), m.y(), m.p()); if (l.getBlockState(p).is(m.bloc())) l.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS); }
         for (int k = 0; k < 2; k++) for (int i = 0; i < q.cases.size(); i++) {
             BlockPos p = BlockPos.of(q.cases.getLong(i)); BlockState s = q.palette.get(q.etats.getInt(i));
@@ -160,7 +164,7 @@ public final class Chantiers extends SavedData {
         for (Tag x : t.getList("poses", Tag.TAG_COMPOUND)) {
             CompoundTag n = (CompoundTag) x; Salle s = Salle.de(n.getString("salle")); if (s == null) continue;
             Pose q = new Pose(s, new Salle.Lieu(BlockPos.of(n.getLong("o")), Direction.from2DDataValue(n.getByte("dir"))), n.getBoolean("nue"), n.getString("qui"), n.hasUUID("id") ? n.getUUID("id") : new java.util.UUID(0, 0), n.getLong("quand"));
-            q.fait = n.getInt("fait"); q.fini = n.getBoolean("fini"); for (long l : n.getLongArray("cases")) q.cases.add(l); for (int i : n.getIntArray("etats")) q.etats.add(i);
+            q.fait = n.getInt("fait"); q.fini = n.getBoolean("fini"); q.staff = n.getBoolean("staff"); q.zone = n.getInt("zone"); for (long l : n.getLongArray("cases")) q.cases.add(l); for (int i : n.getIntArray("etats")) q.etats.add(i);
             for (Tag b : n.getList("palette", Tag.TAG_COMPOUND)) q.palette.add(NbtUtils.readBlockState(blocs, (CompoundTag) b)); for (Tag b : n.getList("contenus", Tag.TAG_COMPOUND)) q.contenus.add((CompoundTag) b);
             c.poses.add(q);
         }
@@ -169,7 +173,7 @@ public final class Chantiers extends SavedData {
     @Override public CompoundTag save(CompoundTag t, HolderLookup.Provider r) {
         ListTag l = new ListTag();
         for (Pose q : poses) {
-            CompoundTag n = new CompoundTag(); n.putString("salle", q.salle.id); n.putLong("o", q.lieu.o().asLong()); n.putByte("dir", (byte) q.lieu.dir().get2DDataValue()); n.putBoolean("nue", q.nue); n.putString("qui", q.qui); n.putUUID("id", q.id); n.putLong("quand", q.quand); n.putInt("fait", q.fait); n.putBoolean("fini", q.fini);
+            CompoundTag n = new CompoundTag(); n.putString("salle", q.salle.id); n.putLong("o", q.lieu.o().asLong()); n.putByte("dir", (byte) q.lieu.dir().get2DDataValue()); n.putBoolean("nue", q.nue); n.putString("qui", q.qui); n.putUUID("id", q.id); n.putLong("quand", q.quand); n.putInt("fait", q.fait); n.putBoolean("fini", q.fini); n.putBoolean("staff", q.staff); n.putInt("zone", q.zone);
             n.putLongArray("cases", q.cases.toLongArray()); n.putIntArray("etats", q.etats.toIntArray()); ListTag p = new ListTag(); for (BlockState s : q.palette) p.add(NbtUtils.writeBlockState(s)); n.put("palette", p); ListTag b = new ListTag(); b.addAll(q.contenus); n.put("contenus", b); l.add(n);
         }
         t.put("poses", l); return t;
