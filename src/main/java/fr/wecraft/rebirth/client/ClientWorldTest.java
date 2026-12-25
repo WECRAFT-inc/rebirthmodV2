@@ -491,7 +491,7 @@ public final class ClientWorldTest {
         mc.options.hideGui = false; mc.gameMode.setLocalMode(GameType.CREATIVE);
         var R = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB; net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(mc.player.connection.enabledFeatures(), true, mc.level.registryAccess());
         if (id.equals("main")) {
-            java.util.Map<net.minecraft.world.item.Item, String> ou = new java.util.HashMap<>(); List<String> doubles = new java.util.ArrayList<>(), hors = new java.util.ArrayList<>(); StringBuilder n = new StringBuilder();
+            java.util.Map<net.minecraft.world.item.Item, String> ou = new java.util.HashMap<>(); java.util.List<String> doubles = new java.util.ArrayList<>(), hors = new java.util.ArrayList<>(); StringBuilder n = new StringBuilder();
             for (var e : R.entrySet()) { if (!e.getKey().location().getNamespace().equals(RebirthMod.MODID)) continue; String t = e.getKey().location().getPath(); n.append(t).append('=').append(e.getValue().getDisplayItems().size()).append(' '); for (var st : e.getValue().getDisplayItems()) { String q = ou.put(st.getItem(), t); if (q != null && !q.equals(t)) doubles.add(st.getItem() + ":" + q + "+" + t); } }
             for (var it : net.minecraft.core.registries.BuiltInRegistries.ITEM) if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it).getNamespace().equals(RebirthMod.MODID) && !ou.containsKey(it)) hors.add(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it).getPath());
             RebirthMod.LOGGER.info("REBIRTH_ONGLETS {}| doubles {} | sans onglet {}", n, doubles, hors);
