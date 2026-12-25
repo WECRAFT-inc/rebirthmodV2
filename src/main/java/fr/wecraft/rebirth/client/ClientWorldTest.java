@@ -338,8 +338,10 @@ public final class ClientWorldTest {
                 var st = b.defaultBlockState().setValue(fr.wecraft.rebirth.giant.GiantCoreBlock.FACING, net.minecraft.core.Direction.SOUTH); l.setBlock(at, st, 3); b.setPlacedBy(l, at, st, null, net.minecraft.world.item.ItemStack.EMPTY);
             });
         }, 30));
-        LATE.add(new Shot("77_ai_uniform", (mc, s) -> { fr.wecraft.rebirth.client.ClientJump.clear(); aiLook(mc, "ia_bord"); }, 8));
+        LATE.add(new Shot("77_ai_uniform", (mc, s) -> { fr.wecraft.rebirth.client.ClientJump.clear(); mc.player.getInventory().clearContent(); mc.options.hideGui = true; mc.options.fov().set(34); aiLook(mc, "ia_bord"); }, 8));
         LATE.add(new Shot("78_ai_holo", (mc, s) -> aiLook(mc, "ia_holo"), 8));
+        LATE.add(new Shot("78_ai_rouge", (mc, s) -> { fr.wecraft.rebirth.client.atlas.ClientAtlas.demo(1, -1, -1, false); aiLook(mc, "ia_holo"); }, 8));
+        LATE.add(new Shot("78_ai_retour", (mc, s) -> { fr.wecraft.rebirth.client.atlas.ClientAtlas.clear(); mc.options.hideGui = false; mc.options.fov().set(70); }, 4));
         LATE.add(new Shot("79_ai_cast", (mc, s) -> { mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.AiCast.forTest(mc.player, "A.T.L.A.S."); }, 14));
         LATE.add(new Shot("76_stranded", (mc, s) -> { fr.wecraft.rebirth.client.ClientJump.clear(); fr.wecraft.rebirth.client.identity.ClientIdentity.onPanel("stranded", "{\"system\":\"Kepler-22\",\"place\":\"Vespera\"}"); }, 5));
         LATE.add(new Shot("64_mod_flags", (mc, s) -> mod(mc, "flags"), 5));
@@ -371,6 +373,11 @@ public final class ClientWorldTest {
         for (int k = 0; k < big.length; k++) {
             int n = k; LATE.add(new Shot("9" + k + "_giants", (mc, s) -> { mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.AiCast.clear(); s.execute(() -> gallery(s, n, java.util.List.of(big[n]), n == 0 ? 9 : n == 3 ? 5 : 7, n == 0 ? 9.5 : 7.5, 4.2, 16)); }, 34));
             LATE.add(new Shot("9" + k + "_giants_on", (mc, s) -> { for (var p : net.minecraft.core.BlockPos.betweenClosed(mc.player.blockPosition().offset(-24, -8, -24), mc.player.blockPosition().offset(24, 8, 4))) if (mc.level.getBlockEntity(p) instanceof fr.wecraft.rebirth.giant.GiantCoreBlockEntity g) g.demo(); }, 40));
+        }
+        String[][] neuves = {{"cuve_gaz", "cuve_cryo", "cuve_noire"}, {"catalyseur_ergol", "projecteur_bouclier"}};
+        for (int k = 0; k < 2; k++) {
+            int n = k; LATE.add(new Shot("93_reserves_" + k, (mc, s) -> s.execute(() -> gallery(s, 20 + n, java.util.List.of(neuves[n]), n == 0 ? 5 : 8, 7.2, 3.4, 8)), 34));
+            LATE.add(new Shot("93_reserves_" + k + "_on", (mc, s) -> { for (var p : net.minecraft.core.BlockPos.betweenClosed(mc.player.blockPosition().offset(-24, -8, -24), mc.player.blockPosition().offset(24, 8, 4))) if (mc.level.getBlockEntity(p) instanceof fr.wecraft.rebirth.giant.GiantCoreBlockEntity g) g.demo(); }, 40));
         }
         // avaries : noyau d'A.T.L.A.S., extinction vue par l'équipage puis par l'ordinateur, réacteur en surchauffe, coque enfoncée
         LATE.add(new Shot("94_atlas", (mc, s) -> { fr.wecraft.rebirth.client.atlas.ClientAtlas.demo(0, -1, -1, false); s.execute(() -> gallery(s, 5, java.util.List.of("atlas_core"), 5, 3.4, 1.7, 16)); }, 34));
@@ -481,7 +488,7 @@ public final class ClientWorldTest {
     private static void salleVue(Minecraft mc, MinecraftServer s, int i, double[] c, double[] v, int fov) {
         mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); mc.options.fov().set(fov);
         s.execute(() -> {
-            var l = s.overworld(); BlockPos o = salleO(i); var ch = fr.wecraft.rebirth.salle.Chantiers.de(l); var plan = fr.wecraft.rebirth.salle.Salle.de(fr.wecraft.rebirth.salle.Salle.IDS.get(i));
+            fr.wecraft.rebirth.chip.ShipLights.essai = true; var l = s.overworld(); BlockPos o = salleO(i); var ch = fr.wecraft.rebirth.salle.Chantiers.de(l); var plan = fr.wecraft.rebirth.salle.Salle.de(fr.wecraft.rebirth.salle.Salle.IDS.get(i));
             if (ch.a(o.offset(0, 1, -3)) == null) ch.finir(l, ch.commencer(l, plan, new fr.wecraft.rebirth.salle.Salle.Lieu(o, net.minecraft.core.Direction.NORTH), false, "essai", new java.util.UUID(1, 1)));
             var p = s.getPlayerList().getPlayers().get(0); p.closeContainer(); p.setGameMode(GameType.CREATIVE); p.getInventory().clearContent(); p.getAbilities().flying = true; p.onUpdateAbilities();
             double dx = v[0] - c[0], dy = v[1] - c[1], dz = v[2] - c[2]; p.teleportTo(l, o.getX() + c[0], o.getY() + c[1] - 1.62, o.getZ() + c[2], (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
@@ -499,10 +506,11 @@ public final class ClientWorldTest {
         try { var f = net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class.getDeclaredField("selectedTab"); f.setAccessible(true); f.set(null, R.get(RebirthMod.id(id))); } catch (ReflectiveOperationException e) { RebirthMod.LOGGER.warn("onglet {}", id, e); }
         mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), false));
     }
+    private static BlockPos base;
     private static void baseMars(Minecraft mc, MinecraftServer s, boolean dedans) {
         mc.setScreen(null); mc.options.hideGui = true; mc.options.fov().set(80); fr.wecraft.rebirth.client.monde.MondeClient.muet = true;
         s.execute(() -> {
-            var l = s.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, RebirthMod.id("mars"))); Vec3 a = fr.wecraft.rebirth.monde.Lois.arrivee(l, new Vec3(900, 100, 900)); var P = fr.wecraft.rebirth.monde.terrain.Planete.de(l); int h = 0; for (int x = -20; x <= 20; x += 5) for (int z = -40; z <= 4; z += 4) h = Math.max(h, P.sol((int) a.x + x, (int) a.z + z, false)); BlockPos o = BlockPos.containing(a.x, h + 1, a.z); var ch = fr.wecraft.rebirth.salle.Chantiers.de(l); var N = net.minecraft.core.Direction.NORTH;
+            var l = s.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, RebirthMod.id("mars"))); Vec3 a = fr.wecraft.rebirth.monde.Lois.arrivee(l, new Vec3(900, 100, 900)); var P = fr.wecraft.rebirth.monde.terrain.Planete.de(l); int h = 0; for (int x = -20; x <= 20; x += 5) for (int z = -40; z <= 4; z += 4) h = Math.max(h, P.sol((int) a.x + x, (int) a.z + z, false)); BlockPos o = dedans && base != null ? base : BlockPos.containing(a.x, h + 1, a.z); base = o; var ch = fr.wecraft.rebirth.salle.Chantiers.de(l); var N = net.minecraft.core.Direction.NORTH;
             if (!dedans) { Object[][] B = {{"base_sas", o, N}, {"base_noeud", o.north(7), N}, {"base_habitat", o.north(11).west(4), net.minecraft.core.Direction.WEST}, {"base_serre", o.north(11).east(4), net.minecraft.core.Direction.EAST}, {"base_tunnel", o.north(15), N}, {"base_energie", o.north(22), N}}; for (Object[] b : B) ch.finir(l, ch.commencer(l, fr.wecraft.rebirth.salle.Salle.de((String) b[0]), new fr.wecraft.rebirth.salle.Salle.Lieu((BlockPos) b[1], (net.minecraft.core.Direction) b[2]), false, "essai", new java.util.UUID(1, 1))); }
             s.overworld().setDayTime(4000); var p = s.getPlayerList().getPlayers().get(0); p.setGameMode(GameType.CREATIVE); p.getInventory().clearContent(); p.getAbilities().flying = true; p.onUpdateAbilities(); if (dedans) p.teleportTo(l, o.getX() + .5, o.getY() + .1, o.getZ() - 7.6, 180, 4); else p.teleportTo(l, o.getX() + 19, o.getY() + 11, o.getZ() + 9, 140, 26);
         });

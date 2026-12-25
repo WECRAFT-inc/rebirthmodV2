@@ -115,6 +115,7 @@ public final class Cuves {
         }
         /** Démontée : son contenu s'échappe dans la pièce. */
         @Override protected void removed() { super.removed(); if (level instanceof ServerLevel l) { CompartmentManager m = CompartmentManager.get(l); Compartment c = m.adjacentTo(worldPosition); if (c != null) { c.gas().addAll(gas()); m.setDirty(); } } }
+        @Override public void demo() { super.demo(); gas().add(Substance.O2, buffer.volume() * 5200); }
         @Override protected void saveClient(CompoundTag t) { t.put("gas", gas().save()); t.putBoolean("ouverte", ouverte); }
         @Override protected void loadClient(CompoundTag t) { if (t.contains("gas")) { gas().clear(); gas().addAll(GasMix.load(t.getCompound("gas"))); } if (t.contains("ouverte")) ouverte = t.getBoolean("ouverte"); }
     }
@@ -134,6 +135,7 @@ public final class Cuves {
         }
         @Override public String runSound() { return null; }
         @Override public float[] vitre() { return new float[]{2.6f, 22.6f, 7.35f, 17.4f, 12.8f}; }
+        @Override public void demo() { super.demo(); tank.setFluid(ModFluids.LIQUID_OXYGEN.stack(tank.getCapacity() * 7 / 10)); }
         private double plein() { return tank.getFluidAmount() / (double) tank.getCapacity(); }
         @Override public Lecture lecture() { return Lecture.un("NIVEAU", f("%.0f %%", plein() * 100), tank.isEmpty() ? "vide" : tank.getFluid().getHoverName().getString(), BL, plein()); }
         @Override public InteractionResult use(Player p) {
@@ -172,6 +174,7 @@ public final class Cuves {
             l.add(Component.translatable("info.rebirth.antimatter.ship", f("%.2f", Navigation.fuel()), Navigation.tankCount(), Component.translatable("info.rebirth.antimatter.mode." + Navigation.fuelMode())).withStyle(ChatFormatting.GRAY));
         }
         @Override protected void removed() { super.removed(); if (level instanceof ServerLevel) { dernier = Navigation.tank(level, worldPosition); Navigation.removeTank(level, worldPosition); MeridianNav.changed(); } }
+        @Override public void demo() { super.demo(); grammes = max() * 0.74; }
         @Override protected void saveClient(CompoundTag t) { t.putDouble("g", grammes); }
         @Override protected void loadClient(CompoundTag t) { grammes = t.getDouble("g"); }
     }
@@ -242,6 +245,7 @@ public final class Cuves {
         @Override protected void info(List<Component> l) { l.add(Component.translatable("info.rebirth.ergol.tanks", lox.getFluidAmount(), ch4.getFluidAmount(), ergol.getFluidAmount(), CAP)); l.add(Component.translatable("info.rebirth.ergol.hint")); }
         @Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); t.putDouble("dO", dO); t.putDouble("dC", dC); t.putDouble("dE", dE); }
         @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) { super.loadAdditional(t, r); dO = t.getDouble("dO"); dC = t.getDouble("dC"); dE = t.getDouble("dE"); }
+        @Override public void demo() { super.demo(); lox.setFluid(ModFluids.LIQUID_OXYGEN.stack(CAP * 6 / 10)); ch4.setFluid(ModFluids.LIQUID_METHANE.stack(CAP * 8 / 10)); ergol.setFluid(ModFluids.ERGOL.stack(CAP * 45 / 100)); }
         @Override protected void saveClient(CompoundTag t) { t.putInt("lox", lox.getFluidAmount()); t.putInt("ch4", ch4.getFluidAmount()); t.putInt("ergol", ergol.getFluidAmount()); }
         @Override protected void loadClient(CompoundTag t) { lox.setFluid(ModFluids.LIQUID_OXYGEN.stack(t.getInt("lox"))); ch4.setFluid(ModFluids.LIQUID_METHANE.stack(t.getInt("ch4"))); ergol.setFluid(ModFluids.ERGOL.stack(t.getInt("ergol"))); }
     }

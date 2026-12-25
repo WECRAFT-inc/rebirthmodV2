@@ -73,8 +73,8 @@ public final class HoloSkin {
             int c = in.getPixelRGBA(x, y), a = c >>> 24;
             if (a < 10) continue;
             float l = Math.max(0, Math.min(1, (lum(c) / 255f - lo) / (hi - lo)));
-            l = tissu ? 0.06f + 0.56f * (float) Math.pow(l, 0.9) : (float) Math.pow(l, 0.72);
-            // du ton profond au presque blanc ; les traits sombres (yeux, lisérés) restent lisibles
+            l = tissu ? 0.06f + 0.56f * (float) Math.pow(l, 0.9) : 0.05f + 0.80f * (float) Math.pow(l, 0.95);
+            // du ton profond au bleu clair, jamais jusqu'au blanc : les passes lumineuses s'ajoutent par-dessus et mangeraient les traits du visage
             int red = Math.round(rouge ? 96 + 159 * l : 12 + 150 * l * l), green = Math.round(rouge ? 8 + 170 * l * l : 52 + 184 * l), blue = Math.round(rouge ? 12 + 140 * l * l : 122 + 133 * l);
             int al = Math.round(tissu ? 122 + 84 * l : 164 + 66 * l);
             out.setPixelRGBA(x, y, al << 24 | blue << 16 | green << 8 | red);
@@ -116,10 +116,10 @@ public final class HoloSkin {
     static void render(PoseStack pose, MultiBufferSource buf, PlayerModel<AbstractClientPlayer> m, AbstractClientPlayer p) {
         float t = (System.currentTimeMillis() % 3_600_000L) / 1000f;
         float flick = 0.92f + 0.08f * (float) Math.sin(t * 21) * (float) Math.sin(t * 5.3f);
-        int glow = grey(0.46f * flick);
+        int glow = grey(0.24f * flick);
         m.renderToBuffer(pose, buf.getBuffer(RenderType.eyes(texture(p.getSkin().texture()))), 15728880, OverlayTexture.NO_OVERLAY, glow);
         Matrix4f inv = new Matrix4f(pose.last().pose()).invert();
-        m.renderToBuffer(pose, new Rays(buf.getBuffer(RenderType.eyes(rays())), inv, 0.55f, 0.42f, -t * 0.16f), 15728880, OverlayTexture.NO_OVERLAY, grey(0.62f * flick));
+        m.renderToBuffer(pose, new Rays(buf.getBuffer(RenderType.eyes(rays())), inv, 0.55f, 0.42f, -t * 0.16f), 15728880, OverlayTexture.NO_OVERLAY, grey(0.46f * flick));
         m.renderToBuffer(pose, new Rays(buf.getBuffer(RenderType.eyes(rays())), inv, 1.1f, 0.27f, t * 0.09f), 15728880, OverlayTexture.NO_OVERLAY, grey(0.30f * flick));
     }
 

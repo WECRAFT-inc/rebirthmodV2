@@ -117,20 +117,21 @@ L'eau sert d'abord à produire l'oxygène ; l'azote vient des déchets de l'équ
 
 L'azote repressurise les pièces vidées et alimente les diffuseurs anti-incendie ; l'hydrogène repart vers la fusion ou le recycleur.
 
-### Gaz et liquides (anciennes machines, déco)
+### Gaz et liquides
 
-Plus nécessaires à l'air du vaisseau : rangés dans l'onglet créatif « anciennes machines », sans recette. Ils ne servent plus qu'à des cuves posées à la main.
+Plus nécessaires à l’air du vaisseau. Les citernes et le catalyseur sont de grosses machines avec écran ; le reste (compresseur, condenseur, embouteilleur, dépressuriseur, tuyau directionnel) est du décor sans recette, dans l’onglet « anciennes machines ».
 
 
 | Bloc | Rôle |
 | --- | --- |
 | Tuyau de gaz | Passif : pressions et mélanges s'égalisent (400 mol/s au plus) |
 | Tuyau directionnel | Clapet anti-retour ; pompe jusqu'à 40 mol/s s'il est alimenté |
-| Cuve de gaz | 2 m³, vanne au-dessus (accroupi + clic) |
+| Citerne de gaz (3×5×3) | Écran : pression, quantité, gaz ; vanne (accroupi + clic) |
 | Compresseur | Jusqu'à 20 MPa |
 | Condenseur | Liquéfie O₂, N₂, CH₄ ou H₂ (accroupi + clic pour choisir) ; réservoir de 16 000 mB |
-| Cuve cryogénique, embouteilleur | Stockent et mettent en bouteille les liquides |
-| Catalyseur à ergol | CH₄ liquide + 2 O₂ liquide → Ergol |
+| Citerne cryogénique (3×3×5) | Un liquide très froid ; écran, bouteilles et tuyaux |
+| Embouteilleur | Met les liquides en bouteille |
+| Catalyseur à ergol (5×4×3) | CH₄ liquide + 2 O₂ liquide → Ergol |
 | Dépressuriseur | Vide une pièce vers l'extérieur |
 
 ### Matière noire et saut
@@ -206,6 +207,8 @@ Les combinaisons se voient en relief sur le joueur. Leurs liserés prennent la c
 
 ## Avaries et réparations
 
+**Rythme** : une avarie spontanée toutes les 45 minutes au plus, et jamais plus de deux ouvertes en même temps, pour tout le vaisseau. Ce que l'on provoque (console, sabotage, explosion, incendie) n'est pas compté. `/rebirth avaries` montre l'état, `/rebirth avaries rythme <minutes> [ouvertes]` change la règle (0 ouverte : plus aucune panne spontanée), `/rebirth avaries reparer` remet tout en état d'un coup.
+
 Toutes les réparations se font à la trousse à outils, accroupi + clic, et consomment des pièces de rechange (1 lot ; 2 pour un panneau extérieur ; rien pour l'usure). A.T.L.A.S. signale chaque avarie au journal et sur la page Avaries, avec ses coordonnées.
 
 | Avarie | Comment la repérer | Effet | Réparation |
@@ -265,14 +268,53 @@ Recette : 2 cuivre + 1 fer + 2 redstone → 2 lots. Fréquences par défaut rég
 
 ### Salles préfabriquées
 
-Quatre modules contiennent une salle entière avec sa machine, ses passerelles, ses bobines et ses interrupteurs (onglets « Rebirth » et « Décoration »).
+Vingt-neuf modules contiennent chacun une pièce entière et meublée (onglet « Rebirth · Salles préfabriquées »).
+
+#### Salles de machines
 
 | Module | Largeur × hauteur × profondeur | Contenu |
 | --- | --- | --- |
-| Salle A.T.L.A.S. | 17 × 13 × 17, dont 4 sous les pieds | Noyau sur sa plateforme, fosse, pont, couronne, quatre bobines, quatorze baies mémoire |
-| Salle du réacteur | 21 × 13 × 23 | Réacteur, deux escaliers, galerie, pont ouvert au-dessus du plasma, deux interrupteurs |
-| Salle de saut | 21 × 13 × 27 | Moteur de saut, huit bobines, galerie sur trois côtés, deux interrupteurs |
-| Support de vie | 21 × 10 × 14, dont 2 sous les pieds | Recycleur, électrolyseur, réservoir, climatisation, un interrupteur chacun |
+| Salle A.T.L.A.S. | 17 × 13 × 17 | Le noyau sur sa plateforme, au milieu d'une fosse ; on y va par un pont, sous la couronne de mémoire. |
+| Salle du réacteur | 21 × 13 × 23 | Le réacteur au centre, quatre bobines autour ; deux escaliers mènent à la galerie et au pont, ouvert juste au-dessus du plasma. |
+| Salle de saut | 21 × 13 × 27 | Le moteur couché dans un long hall, deux rangées de bobines à ses flancs, une galerie qui en fait le tour. |
+| Support de vie | 21 × 10 × 14 | Recycleur, électrolyseur, réservoir et climatisation en ligne, chacun son interrupteur ; on marche au-dessus des câbles. |
+| Salle de gravité | 17 × 11 × 17 | Le cœur de gravité au centre, quatre bobines, et une galerie de surveillance à mi-hauteur. |
+| Salle d'énergie | 19 × 8 × 11 | Trois réserves électriques et deux piles de secours, leurs tableaux et leurs interrupteurs à portée de main. |
+| Salle de la matière noire | 19 × 9 × 18 | Le condenseur au milieu, deux cuves au fond : la réserve des sauts, derrière des garde-corps. |
+| Salle du bouclier | 17 × 11 × 17 | Le projecteur de champ de force sous sa coupole, ses condensateurs autour, le poste de tir en face. |
+| Salle des ergols | 25 × 8 × 14 | Le catalyseur entre deux citernes cryogéniques et deux cuves de gaz : tout le carburant des navettes. |
+| Salle de recyclage | 19 × 8 × 11 | Compacteur, cuve à biomasse et craqueur d'ammoniac : rien ne se perd à bord. |
+
+#### Pièces du vaisseau
+
+| Module | Largeur × hauteur × profondeur | Contenu |
+| --- | --- | --- |
+| Mess de l'équipage | 19 × 7 × 17 | Seize couverts, une cuisine ouverte au fond, des plantes et une grande vitre. |
+| Quartiers d'équipage | 15 × 6 × 15 | Six cabines de part et d'autre d'un couloir : une couchette, un bureau, une armoire chacune. |
+| Infirmerie | 17 × 7 × 15 | Quatre lits, un poste de soins, une paillasse d'analyses et de quoi se laver les mains. |
+| Poste de commandement | 19 × 8 × 15 | La barre devant la grande verrière, les six postes en arc, la table holographique au centre. |
+| Soute | 21 × 10 × 19 | De quoi ranger pour des mois : rayonnages, palettes, bidons, et une allée de dégagement balisée. |
+| Laboratoire | 15 × 7 × 13 | Deux paillasses, les cinq appareils du labo, une hotte et un coin de culture. |
+| Salle de briefing | 13 × 6 × 13 | Une longue table, dix sièges, un mur d'écrans. |
+| Poste de sécurité | 15 × 6 × 11 | Le bureau de garde, un mur d'écrans, les casiers et une cellule derrière sa vitre. |
+| Serre hydroponique | 15 × 7 × 17 | Quatre rangées de culture sous lumière, un mur végétal, une allée de caillebotis. |
+| Sanitaires | 11 × 6 × 11 | Trois douches, trois toilettes, une rangée de lavabos sous les miroirs. |
+| Tronçon de couloir | 5 × 6 × 10 | Neuf blocs de couloir : cliquez au bout pour poser la suite, sur un côté pour ouvrir une salle. |
+| Carrefour | 11 × 6 × 11 | Un nœud de couloirs, un banc, un arbre : chaque côté s'ouvre en y posant un module. |
+
+#### Bases de terrain
+
+Elles se clipsent les unes aux autres : on commence par le sas, posé au sol sur ses pieds même dans une pente, puis on vise un côté pour y accrocher la suite. Le passage s'ouvre tout seul.
+
+| Module | Largeur × hauteur × profondeur | Contenu |
+| --- | --- | --- |
+| Base : sas d'entrée | 7 × 6 × 8 | Le premier module d'une base : deux portes, de quoi ranger les combinaisons. Les autres se clipsent dessus. |
+| Base : tunnel | 5 × 6 × 8 | Relie deux modules ; vitré sur toute sa longueur. |
+| Base : habitat | 13 × 6 × 13 | Quatre couchettes, une table, une petite cuisine : de quoi vivre à quatre. |
+| Base : laboratoire | 13 × 6 × 13 | Les appareils du labo, un poste de calcul et des caisses d'échantillons. |
+| Base : serre | 13 × 7 × 13 | Toit et flancs vitrés : on y cultive en regardant dehors. |
+| Base : énergie et air | 13 × 8 × 13 | Batteries, pile de secours, recyclage de l'air et réserve d'eau : une base qui tient seule. |
+| Base : nœud | 9 × 6 × 9 | Quatre côtés, quatre modules : le centre d'une base qui s'étend. |
 
 - **Poser** : module en main, viser un mur ; la salle se monte derrière, le sol à hauteur des pieds. Le cadre bleu montre l'emprise, le rouge ce qui gêne. En créatif, ce qui gêne est remplacé.
 - **Avec ou sans murs** : accroupi + clic droit. Sans les murs, seul l'équipement est posé, pour une salle déjà bâtie aux mêmes dimensions.
@@ -280,7 +322,15 @@ Quatre modules contiennent une salle entière avec sa machine, ses passerelles, 
 - **Protection** : montée par un organisateur, la salle devient une zone incassable, comme le reste du vaisseau.
 - **Interrupteur à cadre** : clic droit maintenu pour l'abaisser ou le relever. Il coupe la machine sur le réseau ; la console et lui montrent toujours le même état. Relevé, le réacteur ne fournit plus rien ; A.T.L.A.S., lui, passe sur ses batteries de secours.
 - **Autour** : armoire électrique (état de la machine), baie mémoire (journal technique du bord, en morceaux), soufflerie (jusqu'à 40 kW de chaleur évacués), bobines (décor ; les toucher fait mal). Posés à la main, ils suivent la machine la plus proche, à 18 blocs au plus.
-- `/rebirth salle poser <atlas|reacteur|saut|vie> [equipement_seul]` monte une salle devant soi.
+- **Couloir et carrefour** se clipsent comme les bases : bout à bout, ou sur un mur pour y ouvrir une salle.
+- `/rebirth salle poser <salle> [equipement_seul]` monte une salle devant soi ; la commande propose les vingt-neuf noms.
+
+### Bâtir avec les plaques et le mobilier de bord
+
+- **Plaques** : murs, sols et plafonds de bord sont dessinés par plaques de 3 × 3 blocs. Un bloc posé continue la plaque voisine, dans tous les sens et d'une matière à l'autre ; seul, il devient le coin en bas à gauche d'une nouvelle plaque, vu de face. Accroupi : on commence une plaque sans suivre les voisines.
+- **Recaler** : au tournevis de configuration, un clic sur le mur fait glisser d'un cran toutes les plaques reliées.
+- **Mobilier** : cent blocs, les mêmes que dans les salles (onglet « Rebirth · Déco ») : douze murs, neuf sols, quatre plafonds, une verrière, des dalles et escaliers, et tout ce qui meuble un mess, des quartiers, une infirmerie, une soute, une serre. Les sièges s'utilisent, les lampes s'allument au clic, tables et tuyaux se raccordent.
+- Recettes : au tailleur de pierre, à partir d'une paroi de bord.
 
 ## Navigation
 
@@ -479,7 +529,7 @@ Pavés à code, lecteurs biométriques et lecteurs polyvalents verrouillent une 
 
 ### Portes, fenêtres et tournevis
 
-- **Un objet par modèle de porte** (onglet Déco : chaque style dans chaque taille, et les 23 portes animées). **Tournevis** : clic = variante de couleur, accroupi + clic = autre modèle de la même taille.
+- **Un objet par modèle de porte** (onglet « Rebirth · Portes et fenêtres » : chaque style dans chaque taille, et les 23 portes animées). **Tournevis** : clic = variante de couleur, accroupi + clic = autre modèle de la même taille.
 - **23 portes animées reprises de NTM Doors** (coffre-fort 5×5, accès sécurisé, porte blindée coulissante 7×4, sas rond, porte coupe-feu, confinement, bureau…) avec leurs sons, dans le même système (étanchéité, lecteurs, console). Leurs sons suivent le volume des alarmes, ou leur propre volume (réglage du volume des alarmes).
 - **Joint de transition** (NTM) : sas circulaire 26×24 animé (24 s), et copies réduites 13×12, 7×6, 4×3, 5×5, 3×3, 1×1, chacune avec un son à sa vitesse. Il se pose debout ou à plat, dans un sol (accroupi + clic droit avec l'objet en main). Les icônes des portes montrent le vrai modèle 3D.
 - **Plaques de porte** (toute porte d'au moins deux blocs de haut ; clic sur la porte ou sur le mur à côté) : nom de la pièce ou de l'occupant et fonction, à droite, à gauche ou au-dessus ; accroupi + plaque pour la retirer. **Panneaux de bord** (direction, zone, fonction, nom ; 1 à 4 blocs ; 16 pictogrammes ; flèche) et **plaques mémorielles** (laiton). Modifiables par celui qui les a posés, l'orga ou en créatif.
@@ -626,17 +676,17 @@ Estimation à vérifier en session de test (fuites et repressurisations non comp
 
 ## Inventaire du mod
 
-Le mod ajoute 112 blocs d'équipement, 336 blocs de planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
+Le mod ajoute 118 blocs d'équipement, 101 blocs de décoration de bord, 336 blocs propres aux planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
 
 | Système | Blocs et objets |
 | --- | --- |
-| Machines centrales | Réacteur à fusion, Pile à combustible de secours, Banc de batteries, Électrolyseur industriel, Recycleur atmosphérique, Centrale de climatisation, Réservoir d'eau, Générateur de gravité central, Moteur de saut, Condenseur de matière noire |
+| Machines centrales | Réacteur à fusion, Pile à combustible de secours, Banc de batteries, Électrolyseur industriel, Recycleur atmosphérique, Centrale de climatisation, Réservoir d'eau, Générateur de gravité central, Moteur de saut, Condenseur de matière noire, Citerne de gaz (3×5×3), Citerne cryogénique (3×3×5), Cuve de matière noire (3×5×3), Catalyseur à ergol (5×4×3), Projecteur de bouclier (5×6×5), les cinq derniers avec un écran à jour en direct |
 | Électricité | Compteur de pont, Compteur de pièce, Convertisseur FE, Trousse à outils |
 | Aération et climat | Bouche (grille) d'aération, Gaine d'aération (déco), Grille de transfert d'air, Chauffage électrique, Refroidisseur électrique |
-| Gaz et liquides (déco, sauf catalyseur à ergol) | Tuyau de gaz, Tuyau directionnel, Cuve de gaz, Compresseur, Condenseur, Cuve cryogénique, Embouteilleur, Catalyseur à ergol, Dépressuriseur, Conduite d'eau ; objets : Bouteille de gaz, Bouteille cryogénique |
+| Gaz et liquides (déco) | Tuyau de gaz, Tuyau directionnel, Compresseur, Condenseur, Embouteilleur, Dépressuriseur, anciens petits modèles des cuves (déjà posés seulement), Conduite d'eau ; objets : Bouteille de gaz, Bouteille cryogénique |
 | Filtration | Centrifugeuse à particules ; objets : Cartouche filtrante, Cartouche encrassée, Poudre de carbone |
 | Azote | Compacteur de déchets, Cuve à biomasse, Craqueur d'ammoniac, Déchets biologiques compactés ; objet : Engrais azoté |
-| Carburant et saut | Cuve de matière noire pressurisée, Minerai d'exotite ; objets : Capsule de matière noire, Cristal d'exotite |
+| Carburant et saut | Minerai d'exotite ; objets : Capsule de matière noire, Cristal d'exotite |
 | Coque, portes, sas | Porte pressurisée (22 tailles), Panneau de sas, Plaque de colmatage ; objets : Pièces de rechange, Module de coque |
 | EVA et survie | Poignée SAFELINE, Compresseur LIFEPACK ; objets : Câble SAFELINE, Lifepack, combinaison EVA (4 pièces), combinaison E.T (4 pièces) |
 | Incendie | Foyer d'incendie, Détecteur incendie, Diffuseur anti-incendie (azote) ; objet : Extincteur à CO₂ |
@@ -651,8 +701,23 @@ Le mod ajoute 112 blocs d'équipement, 336 blocs de planètes et plus de soixant
 | Morts | Table d'autopsie, Tiroirs de morgue ; objet : Housse mortuaire |
 | Armement | 5 armes, 9 munitions (9 mm, .45 ACP et leurs frangibles, 5,56 mm et perforantes, calibre 12 chevrotine et balle, .338 Lapua), cellule d'énergie ; pièces : canon, canon long, mécanisme, carcasse, crosse, lunette |
 | Éclairage et fenêtres | Éclairage de bord, Interrupteur, Rideau extérieur à lamelles |
-| Salles | Modules préfabriqués (A.T.L.A.S., réacteur, saut, support de vie), Interrupteur à cadre, Bobine haute tension, Armoire électrique, Baie mémoire, Soufflerie, Couronne A.T.L.A.S., Passerelle et son escalier, Chemin de câbles, Câbles pendants, Parois de bord (lisse, à trappe, ventilée, éclairée), Montant, Plancher et Plafond techniques |
-| Mondes | 333 blocs, plantes et cristaux des quarante planètes (onglet créatif « Rebirth : les quarante mondes ») ; objets : Cœur de colonie, Catalyseur boréal, Doublure thermique, Sifflet |
+| Salles | Vingt-neuf modules préfabriqués (dix salles de machines, douze pièces, sept modules de base), Interrupteur à cadre, Bobine haute tension, Armoire électrique, Baie mémoire, Soufflerie, Couronne A.T.L.A.S., Passerelle et son escalier, Chemin de câbles, Câbles pendants, Parois de bord (lisse, à trappe, ventilée, éclairée), Montant, Plancher et Plafond techniques |
+| Mondes | 333 blocs, plantes et cristaux des quarante planètes (onglet créatif « Rebirth · Les quarante mondes ») ; objets : Cœur de colonie, Catalyseur boréal, Doublure thermique, Sifflet |
+
+### Onglets créatifs
+
+Chaque objet n'est que dans un onglet.
+
+| Onglet | Contenu |
+| --- | --- |
+| Rebirth · Utils | Machines, réseaux, écrans, postes, passerelle, sécurité et portique, laboratoire |
+| Rebirth · Outils | Outils, cartes, combinaisons, soins, bâtons lumineux, drone, armes et munitions |
+| Rebirth · Portes et fenêtres | Toutes les portes, fenêtres, verrières, volets et sas |
+| Rebirth · Déco | Parois, sols, plafonds, mobilier, éclairage, panneaux |
+| Rebirth · Salles préfabriquées | Les vingt-neuf modules |
+| Rebirth · Identité visuelle | Écusson d'unité, toiles et tableaux de la mission, d'Alterra, des services et du Meridian |
+| Rebirth · Les quarante mondes, Matières | Blocs propres à chaque monde ; matières communes aux planètes |
+| Rebirth · Anciennes machines à gaz | Décor, sans recette |
 
 ### Systèmes sans bloc propre
 

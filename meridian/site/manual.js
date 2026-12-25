@@ -143,11 +143,13 @@ ingenieur: [
 - Pièce percée ou qui se vide vite : ses bouches se verrouillent seules (volets rouges) et se rouvrent 10 s après le colmatage.
 - « Couper l’air » d’une pièce : mode PAUSE, ou fermer ses grilles (page Réseaux).
 - Température d’une pièce en particulier : chauffage ou refroidisseur de pièce (électriques).`],
-["Tuyaux et cuves (déco)", `> Plus nécessaires à l’air du vaisseau : ils ne servent qu’à relier des cuves posées à la main.
+["Tuyaux, citernes et salles", `> Plus nécessaires à l’air du vaisseau : ils ne servent qu’à relier des cuves posées à la main.
 - Tuyau : passif. Les pressions s’égalisent (400 mol/s au plus), les compositions se mélangent.
 - Tuyau directionnel : clapet anti-retour sans énergie, pompe jusqu’à 40 mol/s avec du FE.
 - Ports des machines : entrée à l’arrière (bleu), sortie au-dessus (orange), sortie secondaire sur le côté. Chaque port contient 1 m³ et s’arrête à 1 000 kPa.
-- Cuve de gaz : 2 m³, six faces, vanne au-dessus (accroupi + clic droit).
+- Citerne de gaz (3 × 5 × 3) : son écran donne la pression, la quantité et les gaz ; vanne : accroupi + clic droit.
+- Citerne cryogénique (3 × 3 × 5) : un liquide très froid, à la bouteille ou par tuyaux.
+- Salles préfabriquées : vingt-neuf modules, du réacteur au mess ; sept d’entre eux se clipsent pour former une base sur une planète.
 - Compresseur : jusqu’à 20 MPa, au prix du travail de compression réel.
 > Clic droit sur un tuyau : tous les volumes reliés, avec leur pression et leur composition.`],
 ["Pressuriser ou vider une pièce", `« Pressuriser » ne crée pas d’air : les bouches de la pièce passent en REMPLIR VITE et puisent dans les réserves centrales. « Vider » les passe en VIDER (l’air repart en réserve) ; une pièce sans bouche est vidée d’un coup. « Arrêter » les remet en NORMAL.
@@ -228,7 +230,7 @@ pilote: [
 - Un saut parti dans ces conditions n’arrive pas où il devait. Relevez votre position avant toute chose.
 - Loin du plan de vol, vingt-quatre systèmes restent atteignables, deux ou trois couloirs partant de chacun. La voie du milieu donne du carburant, les bords de l’eau, des vivres et des métaux.
 > Le prix à payer pour vivre sur un monde ne se lit pas de loin : posez-y un analyseur de terrain.`],
-["Matière noire", `- Chaque Cuve de matière noire pressurisée contient 10 g ; la somme des cuves donne le carburant du vaisseau.
+["Matière noire", `- Chaque Cuve de matière noire pressurisée (3 × 5 × 3, avec son écran) contient 10 g ; la somme des cuves donne le carburant du vaisseau.
 - Une capsule ajoute 2 g. Le condenseur en produit à partir d’exotite, rapportée de certains mondes.
 > Avant un saut, vérifiez qu’il en restera assez pour le suivant.`],
 ["Étoiles", `Le vaisseau n’est jamais au centre d’un système : il arrive quelque part sur son orbite.

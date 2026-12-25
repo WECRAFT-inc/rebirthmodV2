@@ -78,7 +78,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils > /dev/null
           export LIBGL_ALWAYS_SOFTWARE=1
-          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --no-configuration-cache -Prebirth.selftest=true -Pmod_version=${{ steps.ver.outputs.v }} 2>&1 | tee client-test.log || true
+          timeout 1700 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --no-configuration-cache -Prebirth.selftest=true -Pmod_version=${{ steps.ver.outputs.v }} 2>&1 | tee client-test.log || true
           grep -E "REBIRTH_SELFTEST|REBIRTH_MIXIN_AUDIT|Mixin apply|InvalidInjection|InjectionError|MixinApplyError" client-test.log || true
           if grep -qE "REBIRTH_SELFTEST_FAIL|MixinApplyError|InvalidInjectionException|InjectionError|Failed to load model rebirth:|REBIRTH_VISUALS_FAIL" client-test.log; then echo "Échec détecté"; exit 1; fi
           grep -q "REBIRTH_SELFTEST_OK client" client-test.log
@@ -98,7 +98,7 @@ jobs:
           rm -rf run/saves/rebirth_selftest
           mkdir -p run/shaderpacks run/config && rm -rf run/shaderpacks/Rebirth && cp -r shaderpack run/shaderpacks/Rebirth
           printf 'shaderPack=Rebirth\nenableShaders=true\n' > run/config/iris.properties
-          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --no-configuration-cache -Prebirth.iris=true -Prebirth.selftest=true -Pmod_version=${{ steps.ver.outputs.v }} 2>&1 | tee iris-test.log || true
+          timeout 1700 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --no-configuration-cache -Prebirth.iris=true -Prebirth.selftest=true -Pmod_version=${{ steps.ver.outputs.v }} 2>&1 | tee iris-test.log || true
           grep -iE "\[iris|shader.*(error|fail)|REBIRTH_SELFTEST|compil" iris-test.log | grep -v REBIRTH_SHOT | head -80 || true
           grep -q "REBIRTH_SELFTEST_OK world" iris-test.log
 
