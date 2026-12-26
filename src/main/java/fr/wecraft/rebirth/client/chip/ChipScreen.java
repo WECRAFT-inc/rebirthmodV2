@@ -1186,7 +1186,7 @@ public class ChipScreen extends GlassScreen {
                 Gfx.roundRect(g, x, yy, w - 2, 44, 6, al(AMB, 0x26), al(AMB, 0x14)); Gfx.roundStroke(g, x, yy, w - 2, 44, 6, hair(), al(AMB, 0x80)); caps(g, "Terrain non analysé", x + 9, yy + 7, AMB);
                 para(g, "Posez-y un analyseur de terrain : cette page s'écrira d'elle-même.", x + 9, yy + 19, w - 20, TXT); endList(g, yy + 50 - y0); return;
             }
-            yy = para(g, m.texte, x, yy, w, TXT) + 5; caps(g, "Ce qui tue", x, yy, RED); yy = para(g, m.danger, x, yy + 10, w, MUTED) + 5; caps(g, "Pour y vivre", x, yy, GREEN); yy = para(g, m.conseil, x, yy + 10, w, TXT) + 5;
+            yy = para(g, m.texte, x, yy, w, TXT) + 5; if (!m.merveille.isEmpty()) { caps(g, "À voir : " + m.merveille, x, yy, CY); yy = para(g, m.raison, x, yy + 10, w, TXT) + 5; } caps(g, "Ce qui tue", x, yy, RED); yy = para(g, m.danger, x, yy + 10, w, MUTED) + 5; caps(g, "Pour y vivre", x, yy, GREEN); yy = para(g, m.conseil, x, yy + 10, w, TXT) + 5;
             caps(g, "Relevé de terrain", x, yy, CY); yy += 11;
             for (int i = 0; i < 5; i++) Gfx.para(g, x + i * 13, yy + 1, 11, 4, 1.2f, i < m.note ? m.note >= 3 ? GREEN : AMB : ROW, i < m.note ? m.note >= 3 ? GREEN : AMB : ROW); small(g, "habitabilité " + m.note + " sur 5 · analysé par " + ChipData.obj(d, "an").get(m.id).getAsString(), x + 70, yy, FAINT); yy += 11;
             yy = para(g, m.habitable, x, yy, w, TXT) + 3; small(g, "Abonde", x, yy + 1, GREEN); yy = para(g, m.abonde, x + 42, yy, w - 42, TXT) + 2; small(g, "Manque", x, yy + 1, AMB); yy = para(g, m.manque, x + 42, yy, w - 42, TXT) + 5;

@@ -43,6 +43,8 @@ public final class Mondes {
         public String id, planete, titre, loi, brume, brins, texte, danger, conseil, butin;
         /** Qui pourrait s'installer là, et à quel prix ; ce que le sol donne à foison ; ce qu'on n'y trouve pas. */
         public String habitable = "", abonde = "", manque = "";
+        /** Ce qu'on ressent en arrivant ; la merveille du lieu et la raison qui la fait tenir. */
+        public String impression = "", merveille = "", raison = "";
         public boolean nuit, vie;
         /** Habitabilité, de 0 (on n'y passe que des minutes) à 5 (on peut s'y arrêter). */
         public int note;

@@ -69,7 +69,7 @@ def dimensions():
             if not any(q in f for q in ("rethium", "io_2b", "neo_titan")): os.remove(f)
     base = json.load(open(f"{D}/dimension_type/planet_locked.json")); base["effects"] = "rebirth:planete"
     for f in glob.glob(f"{D}/dimension_type/planet_[0-9]*.json"): os.remove(f)
-    for t in set(HEURE.values()): dump(f"{D}/dimension_type/planet_{t}.json", dict(base, fixed_time=t, ambient_light=.12 if t == 18000 else .16 if 12000 < t < 23000 else 0.0), indent=2)
+    for t in set(HEURE.values()): dump(f"{D}/dimension_type/planet_{t}.json", dict(base, fixed_time=t, ambient_light=.20 if t == 18000 else .30 if t in (13200, 13400) else .18 if 12000 < t < 23000 else 0.0), indent=2)
     q = {k: v for k, v in base.items() if k != "fixed_time"}; dump(f"{D}/dimension_type/planet.json", q, indent=2); dump(f"{D}/dimension_type/planet_douce.json", dict(q, ambient_light=.09), indent=2); dump(f"{D}/dimension_type/planet_vide.json", dict(q, effects="rebirth:space", ambient_light=.06), indent=2)
     for w in W:
         m = genese.MONDES[w["id"]]; ids = []
@@ -88,11 +88,12 @@ def joue(w, d):
     return d[0] in ("noeud", "event", "affleurement", "racines") or x and d[0] in ("semis", "aiguille") or d[1] == "membrane"
 def catalogue(G):
     """Ce que le mod lit : mondes, blocs, biomes nommés, espèces."""
-    out = {"mondes": [{**{k: w[k] for k in ("id", "planete", "titre", "loi", "brume", "brins", "texte", "danger", "conseil", "butin")}, "nuit": w["nuit"], "mer": G.MONDES[w["id"]].c["mer"] if G else 0, "vie": w["id"] in VIE, "note": NOTE.get(w["id"], 0), "habitable": HABITABLE.get(w["id"], ""), "abonde": ABONDE.get(w["id"], ""), "manque": MANQUE.get(w["id"], ""),
+    out = {"mondes": [{**{k: w[k] for k in ("id", "planete", "titre", "loi", "brume", "brins", "texte", "danger", "conseil", "butin")}, "impression": IMPRESSION[w["id"]], "merveille": MERVEILLE[w["id"]][0], "raison": MERVEILLE[w["id"]][1], "nuit": w["nuit"], "mer": G.MONDES[w["id"]].c["mer"] if G else 0, "vie": w["id"] in VIE, "note": NOTE.get(w["id"], 0), "habitable": HABITABLE.get(w["id"], ""), "abonde": ABONDE.get(w["id"], ""), "manque": MANQUE.get(w["id"], ""),
         "biomes": dict(G.MONDES[w["id"]].noms) if G else {}, "blocs": [{"id": b[0], "nom": b[1], "c1": b[3], "c2": b[4], "k": b[5].get("k", "plein"), "l": b[5].get("l", 0), "h": b[5].get("h", 1.2), "s": b[5].get("s", "pierre"), "x": b[5].get("x", "")} for b in w["blocs"]],
         "deco": [list(d) for d in w["deco"] if joue(w, d)]} for w in W], "especes": F}
     dump(f"{D}/mondes.json", out, indent=1); print(len(W), "mondes,", sum(len(w["blocs"]) for w in W), "blocs,", len(F), "espèces")
 from fiches import VIE, NOTE, HABITABLE, ABONDE, MANQUE, ESSENCE, NOM_ESSENCE, DE
+from scenes import IMPRESSION, MERVEILLE
 OBJETS = {"block.rebirth.analyseur_terrain": "Analyseur de terrain", "block.rebirth.coeur_colonie": "Cœur de colonie", "item.rebirth.catalyseur_boreal": "Catalyseur boréal", "item.rebirth.doublure_thermique": "Doublure thermique", "item.rebirth.sifflet": "Sifflet d'os"}
 def fabrication():
     """Cinq choses à fabriquer, pas une de plus : les quatre essences (étiquettes d'objets), leurs recettes, leurs noms."""

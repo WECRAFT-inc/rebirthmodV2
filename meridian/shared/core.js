@@ -419,7 +419,7 @@ function cleanPlanet(p, old) {
     spin: num(p.spin, 0.4), size: Math.max(16, Math.min(4096, num(p.size, 160))),
     pos: [num((p.pos || [])[0], 0), num((p.pos || [])[1], 100), num((p.pos || [])[2], 0)],
     dimension: clean(p.dimension, 80) || RETHIUM_DIM, ring: !!p.ring,
-    info: (p.info || []).filter(i => i && (i.k || i.v)).slice(0, 30).map(i => ({ k: clean(i.k, 40), v: clean(i.v, 200), show: i.show !== false, ...(i.sol ? { sol: true } : {}) }))
+    info: (p.info || []).filter(i => i && (i.k || i.v)).slice(0, 30).map(i => ({ k: clean(i.k, 40), v: clean(i.v, 320), show: i.show !== false, ...(i.sol ? { sol: true } : {}) }))
   };
   const fi = p.fiche !== undefined ? p.fiche : old && old.fiche;
   if (fi && typeof fi === "object") out.fiche = { titre: clean(fi.titre, 60), note: Math.max(0, Math.min(5, num(fi.note, 0))), vie: !!fi.vie, prix: clean(fi.prix, 200), abonde: clean(fi.abonde, 200), manque: clean(fi.manque, 200) };

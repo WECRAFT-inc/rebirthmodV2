@@ -323,7 +323,16 @@ def fabriquer(nom, hauteur, th, graine=0, **options):
     elif tenue == "sol": tenir(b); purger(b)
     elif tenue != "fin": nettoyer(b, 5); purger(b)
     if tenue != "fin": finir(b, miettes=0)
-    import tailles; b = _large(b, 2); tailles.etoffer(b, th, np.random.default_rng(graine * 31 + hauteur), nom, "bulbe" if nom in ("anemone", "villosites", "gorgone", "tentacules", "dendrite") else "houppe"); raffiner(b, th, np.random.default_rng(graine + hauteur)); return A.rogner(b)
+    import tailles; b = _large(b, 2); tailles.etoffer(b, th, np.random.default_rng(graine * 31 + hauteur), nom, "bulbe" if nom in ("anemone", "villosites", "gorgone", "tentacules", "dendrite") else "houppe", GRAND <= hauteur); GRAND <= hauteur and alleger(b, graine); raffiner(b, th, np.random.default_rng(graine + hauteur)); return A.rogner(b)
+GRAND = 55   # au-delà, une forme se lit de loin : des masses pleines, et le détail fin par endroits seulement
+def alleger(b, graine=0):
+    """Les grandes couronnes : six feuilles sur dix deviennent des cubes pleins, par nappes. De loin la masse est nette, de près il reste des bouquets ; et la carte graphique respire."""
+    from buildkit.bruit import fbm
+    for i, e in enumerate(list(b.etats)):
+        n = e.replace("minecraft:", "")
+        if n.startswith("rebirth:feuillage_") and n[-1] in "123" and "vif" not in n:
+            k = np.nonzero(b.a == i)
+            if len(k[0]): q = fbm(*(v.astype(np.float32) for v in k), 7, 2, graine + 9) > -.07; b.a[k[0][q], k[1][q], k[2][q]] = b.id(n.replace("feuillage_", "velours_"))
 def _large(b, n):
     """Agrandit la grille de n cases de chaque côté, pour que la dernière passe ait la place de déborder."""
     b.a = np.pad(b.a, ((n, n), (0, n), (n, n))); b.o = np.asarray(b.o) - (n, 0, n); b.dim = b.a.shape; return b

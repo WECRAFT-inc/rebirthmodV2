@@ -40,6 +40,16 @@ public final class Actif {
         }
     }
 
+    /** Colonnes de la forme qui touchent terre : pour chacune, sa case la plus basse. Sert à prolonger les pieds d'un géant posé dans une pente. */
+    void pieds(int ax, int ay, int az, int t, boolean m, int[] etats, int x0, int z0, Pose p) {
+        for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) {
+            int u = x - ax, v = z - az, lx, lz;
+            switch (t) { case 1 -> { lx = v; lz = -u; } case 2 -> { lx = -u; lz = -v; } case 3 -> { lx = -v; lz = u; } default -> { lx = u; lz = v; } }
+            if (m) lx = -lx;
+            lx -= ox; lz -= oz; if (lx < 0 || lz < 0 || lx >= dx || lz >= dz) continue; int i = debut[lx * dz + lz]; if (i < debut[lx * dz + lz + 1] && oy + y0[i] <= 0) p.bloc(x, ay + oy + y0[i], z, etats[pal[i]]);
+        }
+    }
+
     /* ---------------- états tournés */
     private static final String[] COTES = {"north", "east", "south", "west"};
     private static String cote(String s, int t, boolean m) { for (int i = 0; i < 4; i++) if (COTES[i].equals(s)) { int k = m && i % 2 == 1 ? 4 - i : i; return COTES[(k + t) % 4]; } return s; }

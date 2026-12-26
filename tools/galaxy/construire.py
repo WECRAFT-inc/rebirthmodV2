@@ -117,7 +117,7 @@ def build():
                         {"k": "Respirable", "v": d["respirable"], "show": True, "sol": True},
                         {"k": "Zone habitable", "v": d["zone_habitable"], "show": True},
                         # ce qui suit ne se sait qu'une fois posé : l'analyseur de terrain le révèle (« sol »)
-                        *({"k": k4, "v": v4, "show": True, "sol": True} for k4, v4 in [("Dangers", " ; ".join(d["catastrophes"])), ("Abonde", d["fiche"]["abonde"]), ("Manque", d["fiche"]["manque"]), ("S'y installer", d["fiche"]["prix"])]
+                        *({"k": k4, "v": v4, "show": True, "sol": True} for k4, v4 in [("À voir", " : ".join(d["merveille"])), ("Dangers", " ; ".join(d["catastrophes"])), ("Abonde", d["fiche"]["abonde"]), ("Manque", d["fiche"]["manque"]), ("S'y installer", d["fiche"]["prix"])]
                           + ([("Conseil", d["conseil"]), ("À rapporter", ", ".join(d["ressources"]))] if d.get("conseil") else []))] + info
                 if d.get("lore"): info.insert(0, {"k": "Meridian", "v": d["lore"], "show": True})
             else:

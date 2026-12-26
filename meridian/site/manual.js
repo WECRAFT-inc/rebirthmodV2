@@ -244,6 +244,7 @@ explorateur: [
 ["Descendre sur une planète", `- Entrez dans l’atmosphère (les couches translucides) : vous passez sur la planète.
 - Une navette passe entière avec ses passagers.
 - Chaque planète a sa gravité et son air : respirable sur Proxima b ou à l’équateur de Gliese 581 c, mortel ailleurs sans lifepack.
+- À pied, vous vous posez face à ce que le lieu a de plus grand. Les falaises se passent par les sentes, bandes de sol lisse.
 - Pour repartir : montez tout en haut, vous ressortez dans l’espace au-dessus de la planète.`],
 ["Rethium", `Beaucoup de planètes non habitables ont une atmosphère chargée de Rethium, un gaz qui ronge les coques.
 ! 15 secondes après l’arrivée, la navette explose avec ses passagers. Ressortez avant.`],

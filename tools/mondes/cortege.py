@@ -28,7 +28,7 @@ C = {
  "hd_188753_ab": {"nuees": ("sel", "eaux.nu", 1.1, E_(sauf=("gours", "barre"))), "silicate": ("cristal", "eaux.nu", 1.2), "orages": ("metal", "eaux.orx", 1.)},
  "kepler_442b": {"grande_prairie": ("prairie", "eaux.gr", 1.35, E_(plus=[("arbre_etage", (18, 30), .8, 2.)])), "bois_de_petales": ("foret", "eaux.bl", 1.15, E_(plus=[("arbre_tresse", (28, 44), .5, 2.)])), "roseliere": ("marais", "eaux.gr", 1.2)},
  "kepler_62_e": {"tapis": ("marais", "eaux.nf", 1.1), "mats": ("marais", "eaux.nf", 1.1), "mer_libre": ("corail", "eaux.nf", 1.1, E_(eau=True))},
- "kepler_22_b": {"mer_de_sable": ("desert+os", "eaux.sa", .55, E_(fins=.7)), "iles_rouges": ("savane", "eaux.sa", 1.2), "cote": ("savane", "eaux.sa", 1.)},
+ "kepler_22_b": {"mer_de_sable": ("desert", "eaux.sa", .22, E_(fins=.4)), "iles_rouges": ("savane", "eaux.sa", 1.2), "cote": ("savane", "eaux.sa", 1.)},
  "gj_1214_b": {"vasques": ("marais+sel", "eaux.et", .8, E_(sauf=("congere", "lampes"))), "sous_bois": ("foret", "eaux.et", 1.25, E_(plus=[("arbre_tresse", (28, 46), .5, 2.), ("gours", (3, 5), .6, 1.4)])), "cheminees": ("lave+savane", "eaux.et", .7, E_(sauf=("hornito", "lave_cordee")))},
  "lhs_1140_c": {"coulees": ("lave", "eaux.fb", 1.1), "soufriere_vive": ("lave+sel", "eaux.fb", .9, E_(sauf=("congere", "gours"))), "lac_acide": ("lave", "eaux.fb", 1.1)},
  "tau_ceti_f": {"peau": ("chair", "etranges.ch", 1.1), "visceres": ("chair", "etranges.gl_", 1.2), "os_a_nu": ("os+chair", "etranges.ch", .9)},

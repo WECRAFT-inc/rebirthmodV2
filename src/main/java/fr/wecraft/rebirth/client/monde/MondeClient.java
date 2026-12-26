@@ -376,19 +376,19 @@ public final class MondeClient {
 
     /** Carton : le monde et son nom. Une fois le terrain analysé, sa loi, ce qui y tue et comment y vivre ; il revient à chaque atterrissage. */
     private static void carton(GuiGraphics g, int W, int H) {
-        if (arrivee == null || muet) return; float s = (System.currentTimeMillis() - arriveeAt) / 1000f, fin = connu ? 16 : 7; if (s > fin) { arrivee = null; return; }
+        if (arrivee == null || muet) return; float s = (System.currentTimeMillis() - arriveeAt) / 1000f, fin = connu ? 16 : 10; if (s > fin) { arrivee = null; return; }
         float a = Math.min(1, Math.min((s - 0.6f) / 0.9f, (fin - s) / 1.2f)); if (a <= 0.03f) return;
-        int d = connu ? 58 : 44, x = Math.max(18, W / 14), w = Math.min(connu ? 270 : 210, W - 2 * x), tx = x + d + 8, tw = w - d - 8; var F = ChipUi.font();
-        List<net.minecraft.util.FormattedCharSequence> l1 = connu ? ChipUi.wrap(arrivee.texte, w) : ChipUi.wrap("Terrain inconnu : un analyseur ouvrira sa page du carnet.", tw), l2 = connu ? ChipUi.wrap(arrivee.danger, w) : List.of(), l3 = connu ? ChipUi.wrap(arrivee.conseil, w) : List.of();
-        int h = connu ? d + 6 + (l1.size() + l2.size() + l3.size()) * 10 + 34 : Math.max(d, 30 + l1.size() * 10) + 4, y = Math.max(20, Math.min(H / 4, H - h - 60));
+        int d = connu ? 58 : 44, x = Math.max(18, W / 14), w = Math.min(270, W - 2 * x), tx = x + d + 8, tw = w - d - 8; var F = ChipUi.font();
+        List<net.minecraft.util.FormattedCharSequence> l1 = connu ? ChipUi.wrap(arrivee.texte, w) : ChipUi.wrap(arrivee.impression, tw), l2 = connu ? ChipUi.wrap(arrivee.danger, w) : List.of(), l3 = connu ? ChipUi.wrap(arrivee.conseil, w) : List.of();
+        int h = connu ? d + 6 + (l1.size() + l2.size() + l3.size()) * 10 + 34 : Math.max(d, 42 + l1.size() * 10) + 4, y = Math.max(20, Math.min(H / 4, H - h - 60));
         float gl = (1 - Math.min(1, (s - 0.6f) / 0.9f)) * -14; g.pose().pushPose(); g.pose().translate(gl, 0, 0);
         int X = x + w + 8; Gfx.quad(g, x - 14, y - 10, X, y - 10, X, y + h, x - 14, y + h, Gfx.a(0xD0060C10, a), Gfx.a(0xA8060C10, a), Gfx.a(0xA8060C10, a), Gfx.a(0xD0060C10, a)); Gfx.quad(g, X, y - 10, X + 60, y - 10, X + 60, y + h, X, y + h, Gfx.a(0xA8060C10, a), Gfx.a(0x00060C10, a), Gfx.a(0x00060C10, a), Gfx.a(0xA8060C10, a));
         Gfx.line(g, x - 7, y - 2, x - 7, y - 2 + (h - 8) * Math.min(1, (s - 0.6f) / 1.4f), 2 * ChipUi.hair(), Gfx.a(ChipUi.CY, a), Gfx.a(ChipUi.CY, a * 0.2f));
         fr.wecraft.rebirth.client.AstreCube.monde(g, arrivee, x - 2, y - 4, d, a);
         if (!connu) {
             float k = Math.min(2.2f, tw / (float) Math.max(1, F.width(arrivee.planete))); ChipUi.bold(g, arrivee.planete, tx, y + 2, k, Gfx.a(0xFFFFFFFF, a)); int yy = y + 26;
-            for (var q : l1) { g.drawString(F, q, tx, yy, Gfx.a(0xFFB9CBD2, a), false); yy += 10; }
-            g.pose().popPose(); return;
+            for (var q : l1) { g.drawString(F, q, tx, yy, Gfx.a(0xFFD6E4E9, a), false); yy += 10; }
+            ChipUi.small(g, ChipUi.trimSmall("Un analyseur de terrain ouvrira sa page du carnet.", tw), tx, yy + 3, Gfx.a(0xFF9FC4CE, a)); g.pose().popPose(); return;
         }
         ChipUi.caps(g, neuf ? "Terrain analysé" : arrivee.planete, tx, y + 3, Gfx.a(neuf ? 0xFF5CE69A : 0xFF9FC4CE, a)); String t = neuf ? arrivee.planete : arrivee.titre; ChipUi.bold(g, t, tx, y + 14, Math.min(2.1f, tw / (float) Math.max(1, F.width(t))), Gfx.a(0xFFFFFFFF, a));
         for (int i = 0; i < 5; i++) { int c = Gfx.a(i < arrivee.note ? arrivee.note >= 3 ? 0xFF5CE69A : 0xFFF2B33D : 0x40BFE4EC, a); Gfx.para(g, tx + i * 13, y + 38, 11, 4, 1.2f, c, c); } ChipUi.small(g, "habitabilité " + arrivee.note + " sur 5", tx + 70, y + 37, Gfx.a(0xFF9FC4CE, a));

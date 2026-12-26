@@ -78,7 +78,7 @@ def _vers(e):
     v = e.split("vers=")[1].rstrip("]").split(",")[0]
     return (0, 0, 0) if v == "rien" else (("e" in v) - v.endswith("o"), ("h" in v) - (v[0] == "b"), ("s" in v) - ("n" in v))
 FEUILLU = ("feuillage_", "velours_", "penne_", "corolle_", "chapeau_", "liane_", "lampion_", "filament_", "houppe_", "bulbe_", "lueur_", "verre_", "cristal_", "bolets_", "fleurettes_", "etoiles_")
-def etoffer(b, th, rng, fam="", bout="houppe"):
+def etoffer(b, th, rng, fam="", bout="houppe", grand=False):
     """1. Un rameau est d'autant plus gros qu'il porte de rameaux. 2. Ses bouts et ses longues parties nues reçoivent des houppes ou des bulbes. 3. Les
     feuillages se bordent de houppes. 4. Les roches s'entourent de rocailles et en portent sur leurs replats."""
     import fin as F
@@ -134,7 +134,7 @@ def etoffer(b, th, rng, fam="", bout="houppe"):
         m = np.isin(a, list(F_))
         for k, w in D6.items():
             s = np.zeros_like(m); src = tuple(slice(max(0, -v), dim[i] - max(0, v)) for i, v in enumerate(w)); dst = tuple(slice(max(0, v), dim[i] - max(0, -v)) for i, v in enumerate(w)); s[src] = m[dst]   # la case dont la voisine vers w est une feuille
-            c = np.argwhere(s & vide & (rng.random(m.shape) < (.11 if k != "h" else .06)))
+            c = np.argwhere(s & vide & (rng.random(m.shape) < (.11 if k != "h" else .06) * (.3 if grand else 1)))
             for p in map(tuple, c):
                 if p[1] > sol: met(p, f"rebirth:houppe_{F_[int(a[tuple(np.add(p, w))])]}[taille={int(rng.choice([1, 2, 2, 3, 3, 4]))},vers={k}]")
     # 4. les roches : des pierres de toutes tailles au pied et sur les replats

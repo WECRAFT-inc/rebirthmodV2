@@ -4,9 +4,10 @@ import static fr.wecraft.rebirth.monde.gen.Bruit.*;
 
 /** Formes du sol, en blocs autour de la hauteur de base du biome. Chaque biome en choisit une et la règle ; le moteur fond les voisines. */
 final class Relief {
-    final String forme; final double base, A, E, a, b, c, rug, monts, montsE, montsS; final int g;
-    Relief(Json.Obj o, int g) {
-        this.g = g; forme = o.s("forme", "plaine"); base = o.d("base", 90); A = o.d("amp", 12); E = o.d("ech", 90); a = o.d("a", Double.NaN); b = o.d("b", Double.NaN); c = o.d("c", Double.NaN);
+    final String forme; final double base, A, E, a, b, c, rug, monts, montsE, montsS; final int g; private final Grand[] grands;
+    /** g : graine du biome ; monde : graine de la planète, commune à tout le grand relief. */
+    Relief(Json.Obj o, int g, int monde) {
+        java.util.List<Json.Obj> l = o.os("grands"); grands = new Grand[l.size()]; for (int i = 0; i < grands.length; i++) grands[i] = new Grand(l.get(i), monde); this.g = g; forme = o.s("forme", "plaine"); base = o.d("base", 90); A = o.d("amp", 12); E = o.d("ech", 90); a = o.d("a", Double.NaN); b = o.d("b", Double.NaN); c = o.d("c", Double.NaN);
         rug = o.d("rug", 1.2); monts = o.d("monts", 0); montsE = o.d("montsE", 260); montsS = o.d("montsS", .22);
     }
     private static double v(double x, double d) { return Double.isNaN(x) ? d : x; }
@@ -23,6 +24,7 @@ final class Relief {
     double hauteur(double x, double z, double[] r, double[] eau) {
         double h = base + forme(x, z, r, eau);
         if (monts > 0) { double m = lisse((fbm(x, z, montsE, 3, g + 700) - montsS) / .28); if (m > 0) h += monts * m * (.35 + .9 * massif(x, z, g + 710, 70, .75)); }
+        for (Grand q : grands) h += q.hauteur(x, z, r);
         return rug > 0 ? h + rug * fbm(x, z, 11, 2, g + 40) : h;
     }
 

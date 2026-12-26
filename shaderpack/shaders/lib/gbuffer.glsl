@@ -135,6 +135,7 @@ vec3 lighting(vec3 albedo, vec3 n, vec2 lm, float emissive, float surcouche, flo
     vec3 skyTint = toLinear(skyColor);
     skyTint = mix(vec3(luma(skyTint)), skyTint, 0.45);
     vec3 skyAmb = mix(vec3(0.025, 0.032, 0.06), skyTint * 0.5 + 0.08, dayF) * skyL;
+    skyAmb += teinte * 0.055 * (1.0 - dayF) * airDuLieu() * skyL;   // la nuit d'un monde a sa couleur : on y devine les formes
     float bl = lm.x;
     vec3 warm = mix(vec3(1.0), vec3(1.0, 0.68, 0.42), 0.6 * BLOCKLIGHT_WARMTH);
     vec3 blockCol = warm * (pow(bl, 4.0) * 2.0 + pow(bl, 1.6) * 0.22);
@@ -155,7 +156,7 @@ vec3 waveNormal(vec3 wp) {
 }
 
 void main() {
-#ifdef BASIC
+#if defined BASIC || defined ECLAIR
     vec4 c = glcolor;
 #else
     vec4 c = texture2D(texture, texcoord) * glcolor;
@@ -163,7 +164,11 @@ void main() {
 #ifdef ENTITY
     c.rgb = mix(c.rgb, entityColor.rgb, entityColor.a);
 #endif
+#ifdef ECLAIR
+    if (c.a < 0.004) discard;   // aurores, halos, faisceaux : ils s'éteignent en fondu, sans bord net
+#else
     if (c.a < 0.1) discard;
+#endif
     vec2 lm = clamp((lmcoord - 1.0 / 32.0) * 16.0 / 15.0, 0.0, 1.0);
     vec3 albedo = toLinear(c.rgb);
     vec3 n = normalize(normal);

@@ -57,7 +57,12 @@
       "conseil": "Le jour, d'ombre en ombre. La nuit, restez près d'une pierre encore chaude, au soleil d'hier.",
       "ressources": [
        "Roche vitrifiée"
-      ]
+      ],
+      "merveille": [
+       "Les enceintes",
+       "Des cratères dont le rempart monte à cent mètres. Sans vent ni pluie pour les user, ils sont aussi nets qu'au jour du choc."
+      ],
+      "impression": "Un seul rayon de soleil sépare la fournaise du gel. On avance d'ombre en ombre, au pied de murs qui n'ont jamais bougé."
      },
      "installation": {
       "titre": "Les ombres longues",
@@ -102,7 +107,12 @@
       "conseil": "Vivez sur les îles. Les plongées au sol se comptent en dizaines de secondes.",
       "ressources": [
        "Neige de plomb"
-      ]
+      ],
+      "merveille": [
+       "Les radeaux d'écume",
+       "Une roche mousseuse, pleine de gaz léger. Sous quatre-vingt-dix atmosphères, l'air est assez épais pour la porter, comme l'eau porte une pierre ponce."
+      ],
+      "impression": "Le ciel pèse. Tout ce qui est en bas est bas, écrasé, fondu ; tout ce qui est en haut est rose et tient sur rien."
      },
      "installation": {
       "titre": "L'enclume",
@@ -160,7 +170,12 @@
       "ressources": [
        "Pierre sourde"
       ],
-      "conseil": "Restez à deux. La pierre sourde coupe le bourdonnement : adossez-vous-y."
+      "conseil": "Restez à deux. La pierre sourde coupe le bourdonnement : adossez-vous-y.",
+      "merveille": [
+       "Les témoins",
+       "Le reste du plateau est parti en poussière, vent après vent, pendant trois milliards d'années. Ces tours sont les derniers morceaux de l'ancien sol."
+      ],
+      "impression": "Rien ne bouge, rien ne répond. Des monuments sans auteur, et entre eux une distance que la voix ne franchit pas."
      },
      "installation": {
       "titre": "Le Silence rouge",
@@ -282,7 +297,12 @@
       "ressources": [
        "Fleur du matin"
       ],
-      "conseil": "Suivez la flèche du terminateur. Pendant une éruption, mettez un toit au-dessus de vous."
+      "conseil": "Suivez la flèche du terminateur. Pendant une éruption, mettez un toit au-dessus de vous.",
+      "merveille": [
+       "Les arbres-panneaux",
+       "Le soleil ne se couche pas, il reste au ras du sol. Chaque arbre dresse ses feuilles face à lui, et les plus vieux font de l'ombre à une vallée."
+      ],
+      "impression": "C'est toujours l'aube. D'un côté l'horizon brûle, de l'autre il gèle, et la forêt entière regarde du même côté."
      },
      "installation": {
       "titre": "La ligne du matin",
@@ -341,7 +361,12 @@
       "conseil": "Retirez votre casque. Vous êtes arrivés.",
       "ressources": [
        "Prisme d'Alpha"
-      ]
+      ],
+      "merveille": [
+       "Les monts suspendus",
+       "Des algues de l'air, gonflées d'hydrogène, ont germé dans la roche et l'ont soulevée avec elles. Leurs racines enserrent la montagne ; quand une outre crève, l'île descend un peu, et une autre pousse."
+      ],
+      "impression": "On lève la tête, et on continue de la lever. Des montagnes passent au-dessus des arbres. Pour la première fois du voyage, rien ne vous en veut."
      },
      "installation": {
       "titre": "Terre promise",
@@ -602,7 +627,12 @@
       "ressources": [
        "Campanule froide"
       ],
-      "conseil": "Marchez sur la mousse-lueur : elle s'allume sous vos pas. Gardez une lampe."
+      "conseil": "Marchez sur la mousse-lueur : elle s'allume sous vos pas. Gardez une lampe.",
+      "merveille": [
+       "L'arbre-lanterne",
+       "Sans soleil, tout vient de la chaleur du sol. Le plus vieil arbre pompe cette chaleur et la rend en lumière ; la vie entière tourne autour de lui, à distance de ce qu'il éclaire."
+      ],
+      "impression": "Il fait nuit depuis toujours et la forêt s'en est chargée. Chaque arbre est une lampe ; entre deux lampes, quelque chose attend."
      },
      "installation": {
       "titre": "La nuit vivante",
@@ -706,10 +736,15 @@
       "catastrophes": [
        "À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami."
       ],
-      "conseil": "Touchez un paratonnerre pour vous vider : l'éclair recharge la batterie de la combinaison.",
+      "conseil": "Touchez un cuivre dressé pour vous vider : l'éclair recharge la batterie de la combinaison.",
       "ressources": [
        "Cuivre dressé"
-      ]
+      ],
+      "merveille": [
+       "La forêt d'éclairs",
+       "La foudre fond le sable en tubes de verre, toujours au même endroit : le métal du tube attire l'éclair suivant. Chaque arbre de verre est une centaine de coups de foudre."
+      ],
+      "impression": "L'air grésille. Tout ce qui dépasse a déjà été frappé, et vous dépassez."
      },
      "installation": {
       "titre": "Le désert statique",
@@ -754,7 +789,12 @@
       "conseil": "Prenez peu, loin des autres. Une glande donnée au sol le calme.",
       "ressources": [
        "Glande"
-      ]
+      ],
+      "merveille": [
+       "La bouche",
+       "La bête n'a jamais fini de grandir : ses os percent sa peau là où elle s'étire, et ses vieilles dents affleurent aux endroits où elle a cessé de manger."
+      ],
+      "impression": "Ce n'est pas un paysage. Il respire, il est chaud, et il sait que vous êtes entré."
      },
      "installation": {
       "titre": "La chair",
@@ -834,7 +874,12 @@
       "conseil": "Ne vous arrêtez pas sous ce qui goutte. Un équipier pris dans l'ambre se libère à la pioche, et vite.",
       "ressources": [
        "Larmes d'ambre"
-      ]
+      ],
+      "merveille": [
+       "Le prisonnier",
+       "Des arbres blessés ont saigné leur résine pendant mille ans. Elle a tout recouvert, bêtes comprises, sans rien abîmer. Certaines ont les ailes ouvertes."
+      ],
+      "impression": "Une forêt entière retient son souffle derrière une vitre jaune. La vitre coule encore."
      },
      "installation": {
       "titre": "Le temps de l'ambre",
@@ -879,7 +924,12 @@
       "conseil": "Sautez de croûte en croûte, en mesure : c'est le seul chemin vers les plateaux.",
       "ressources": [
        "Croûte vibrante"
-      ]
+      ],
+      "merveille": [
+       "Les peaux tendues",
+       "La planète est creuse et bat comme un tambour, à cause de sa lune. À chaque coup, la croûte s'étire entre les os d'un ancien squelette de roche : la peau est restée tendue."
+      ],
+      "impression": "Un coup. On compte. Un coup. Au bout d'une heure, votre cœur s'est mis au pas."
      },
      "installation": {
       "titre": "Le tambour",
@@ -1021,7 +1071,12 @@
       "conseil": "Quatre blocs de distance suffisent. Le plomb natif, tenu en main ou posé entre vous et la source, protège.",
       "ressources": [
        "Uranite bleue"
-      ]
+      ],
+      "merveille": [
+       "La forêt sur pilotis",
+       "Le plomb du sol brûle les racines : les arbres se tiennent hors de l'eau, sur des échasses qu'ils refont chaque saison. On marche dessous comme sous une halle."
+      ],
+      "impression": "L'eau éclaire les arbres par en dessous. C'est beau, et c'est ce qui vous tue."
      },
      "installation": {
       "titre": "Le marais bleu",
@@ -1087,7 +1142,12 @@
       "ressources": [
        "Nœud mycélien"
       ],
-      "conseil": "Accroupissez-vous sur un nœud rose : le réseau vous dépose au nœud suivant, dans la direction de votre regard."
+      "conseil": "Accroupissez-vous sur un nœud rose : le réseau vous dépose au nœud suivant, dans la direction de votre regard.",
+      "merveille": [
+       "Les grands chapeaux",
+       "Un seul organisme, dont chaque champignon est un doigt. Il pousse en hauteur sur les crêtes pour semer ses spores au vent : plus la crête est haute, plus le chapeau est grand."
+      ],
+      "impression": "Vous êtes minuscule, et vous êtes attendu. Le sol prévient les arbres, les arbres se penchent."
      },
      "installation": {
       "titre": "Le réseau",
@@ -1131,7 +1191,12 @@
       "conseil": "Mettez-vous sous un toit de pierre pendant l'orage. Entre deux orages, le cœur d'un voile recharge ce que l'orage a pris.",
       "ressources": [
        "Cristal boréal"
-      ]
+      ],
+      "merveille": [
+       "Les rideaux",
+       "La planète n'a presque pas de champ magnétique : les aurores touchent le sol. Là où elles reviennent chaque nuit, la glace garde leur couleur et la rend."
+      ],
+      "impression": "Le ciel descend jusqu'à vos pieds. On traverse la lumière sans rien sentir, puis la lampe s'éteint."
      },
      "installation": {
       "titre": "Le rideau du ciel",
@@ -1225,7 +1290,12 @@
       "conseil": "Quand les orgues chantent, vous avez quatre secondes : accroupi sur une pierre d'ancrage, ou derrière un mur.",
       "ressources": [
        "Orgue de pierre"
-      ]
+      ],
+      "merveille": [
+       "Les vis de grès",
+       "Un tourbillon se forme toujours au même endroit, derrière la même crête. Le sable qu'il porte s'y colle depuis des siècles : la colonne a la forme du vent."
+      ],
+      "impression": "Le vent a tout couché dans le même sens, sauf la pierre. On marche dans des couloirs, plié en deux, entre des murs qui sifflent."
      },
      "installation": {
       "titre": "Le canyon des vents",
@@ -1269,7 +1339,12 @@
       "conseil": "Sous un arc, ou sous trois blocs de pierre, on ne risque rien. Après l'averse, les cratères neufs sont pleins de métal.",
       "ressources": [
        "Métal météorique"
-      ]
+      ],
+      "merveille": [
+       "L'anneau couché",
+       "Une lune trop proche s'est brisée en anneau, puis l'anneau a freiné et s'est abattu d'un bloc. Les tronçons les plus longs se sont plantés aux deux bouts : ce sont les arches."
+      ],
+      "impression": "Le ciel est déjà tombé une fois. Il en reste des morceaux grands comme des villes, et il en tombe encore."
      },
      "installation": {
       "titre": "L'anneau tombé",
@@ -1537,7 +1612,12 @@
       "ressources": [
        "Miroir de sel"
       ],
-      "conseil": "Comptez les secondes avant l'éclat ; mettez-vous sous un toit, ou accroupi, le regard au sol."
+      "conseil": "Comptez les secondes avant l'éclat ; mettez-vous sous un toit, ou accroupi, le regard au sol.",
+      "merveille": [
+       "Les miroirs dressés",
+       "Le sel cristallise en feuillets. Là où le sol se soulève, un feuillet sort d'un bloc, poli par le vent. L'éclat de midi se concentre à son pied."
+      ],
+      "impression": "Un silence blanc, si plat qu'on y entend sa propre combinaison. Une seule chose dépasse, et elle vous renvoie votre image."
      },
      "installation": {
       "titre": "Les miroirs",
@@ -1680,7 +1760,12 @@
       "conseil": "Regardez la jauge avant de sauter. La pierre de lest garde un poids normal à qui s'y tient.",
       "ressources": [
        "Pierre de lest"
-      ]
+      ],
+      "merveille": [
+       "L'archipel suspendu",
+       "Trois soleils tirent la planète. Trois fois par heure leurs forces s'additionnent, et la roche la plus légère, une ponce pleine de vide, décolle ; elle ne pèse jamais assez longtemps pour redescendre."
+      ],
+      "impression": "La pierre hésite entre tomber et partir. Votre corps aussi."
      },
      "installation": {
       "titre": "Les marées de gravité",
@@ -1934,7 +2019,12 @@
       "ressources": [
        "Soufre en fleur"
       ],
-      "conseil": "Accroupi, vous ne pesez rien : elle tient. Debout, ne vous arrêtez jamais."
+      "conseil": "Accroupi, vous ne pesez rien : elle tient. Debout, ne vous arrêtez jamais.",
+      "merveille": [
+       "Les orgues",
+       "Une coulée épaisse refroidit lentement et se fend en prismes à six pans. La lave d'en dessous les a poussées dehors, d'un bloc, comme des touches."
+      ],
+      "impression": "Le sol sonne creux. On court d'un pilier à l'autre, avec sous les pieds un orange qui respire."
      },
      "installation": {
       "titre": "La croûte",
@@ -2007,7 +2097,12 @@
       "ressources": [
        "Rose de verre"
       ],
-      "conseil": "À minuit, cueillez les roses de verre : au dernier coup, elles se brisent toutes."
+      "conseil": "À minuit, cueillez les roses de verre : au dernier coup, elles se brisent toutes.",
+      "merveille": [
+       "La forêt de suie",
+       "Elle a brûlé en une nuit, debout, faute d'oxygène pour finir. Sous la cendre, les racines vivent encore : c'est ce qui fleurit à minuit."
+      ],
+      "impression": "Il neige gris sur une forêt morte. On marche entre des troncs qu'on ne peut pas entourer à dix, et tout est tendre comme du charbon."
      },
      "installation": {
       "titre": "Minuit",
@@ -2052,7 +2147,12 @@
       "conseil": "Marchez, ne courez pas ; creusez loin des lustres. Si la glace chante, collez-vous à un pilier.",
       "ressources": [
        "Chandelles de glace"
-      ]
+      ],
+      "merveille": [
+       "La nef",
+       "L'océan a gelé en surface, puis s'est retiré dessous : il reste la voûte. Les piliers sont d'anciens tourbillons, pris pendant qu'ils tournaient."
+      ],
+      "impression": "Une cathédrale sans dieu, et qui écoute. On y chuchote sans que personne l'ait demandé."
      },
      "installation": {
       "titre": "La nef de glace",
@@ -2096,7 +2196,12 @@
       "ressources": [
        "Glace ancienne"
       ],
-      "conseil": "Montez sur un évent quand il siffle : c'est l'ascenseur vers les plateaux."
+      "conseil": "Montez sur un évent quand il siffle : c'est l'ascenseur vers les plateaux.",
+      "merveille": [
+       "Les geysers pris",
+       "L'eau jaillit à cent mètres par moins soixante : elle gèle avant de retomber. Chaque souffle ajoute une couche à l'arbre de glace laissé par le précédent."
+      ],
+      "impression": "Quelque chose de très grand respire sous la glace. Tous les quarts d'heure, il souffle."
      },
      "installation": {
       "titre": "Les geysers",
@@ -2175,7 +2280,12 @@
       "conseil": "Plantez une pointe de graphite et éloignez-vous : là où l'éclair frappe, le charbon devient diamant.",
       "ressources": [
        "Fulgurite de diamant"
-      ]
+      ],
+      "merveille": [
+       "La nef de diamant",
+       "Le carbone, à cette pression, n'a pas le choix : il devient diamant. Il pousse par paires, chaque prisme penché vers celui d'en face jusqu'à le toucher."
+      ],
+      "impression": "Tout est noir, sauf ce qui a été assez serré. L'orage cherche le point le plus haut ; ne le soyez pas."
      },
      "installation": {
       "titre": "Le monde de carbone",
@@ -2246,7 +2356,12 @@
       "conseil": "Allez de bulle en bulle. Traverser une coque ne la casse pas : elle se referme derrière vous.",
       "ressources": [
        "Coque irisée"
-      ]
+      ],
+      "merveille": [
+       "Les bulles",
+       "Des œufs de verre semés par une vie disparue. La coque laisse passer la lumière et garde l'air ; au centre, le jardin refait le sien, à condition d'être peu nombreux."
+      ],
+      "impression": "Dehors, rien, pas même un son. Puis une vitre ronde, et derrière, un jardin qui n'attend personne."
      },
      "installation": {
       "titre": "Les bulles",
@@ -2528,7 +2643,12 @@
       "conseil": "Accroupissez-vous d'un coup : votre sonar dessine ce qui vit alentour. Les pierres d'écho portent quatre fois plus loin.",
       "ressources": [
        "Pierre d'écho"
-      ]
+      ],
+      "merveille": [
+       "Les montagnes d'eau",
+       "L'eau sort bouillante et chargée de pierre. En refroidissant, elle la dépose au bord : la source a bâti elle-même la colline d'où elle coule."
+      ],
+      "impression": "On n'y voit pas à dix pas. On devine un tronc à sa chaleur, une falaise à son écho."
      },
      "installation": {
       "titre": "La vapeur",
@@ -2608,7 +2728,12 @@
       "conseil": "Restez au-dessus de la nappe. Quand la jauge monte, montez aussi : elle redescend toujours.",
       "ressources": [
        "Aiguilles de soufre"
-      ]
+      ],
+      "merveille": [
+       "Les cônes bleus",
+       "Le soufre remonte par les volcans et prend feu en touchant l'air. Une flamme de soufre est bleue ; on ne la voit que de nuit, et de près il est trop tard."
+      ],
+      "impression": "La nuit, on jurerait une ville. Il n'y a personne : c'est le sol qui brûle, sans bruit et sans fumée."
      },
      "installation": {
       "titre": "Le feu bleu",
@@ -2653,7 +2778,12 @@
       "ressources": [
        "Corail-tour"
       ],
-      "conseil": "Un évent d'oxygène remplit vos réserves : reliez-les comme des pierres de gué."
+      "conseil": "Un évent d'oxygène remplit vos réserves : reliez-les comme des pierres de gué.",
+      "merveille": [
+       "Les coraux en tables",
+       "La lumière est rare sous l'eau : chaque corail bâtit un plateau au-dessus du précédent pour la lui prendre. Les plus vieux ont soixante étages de guerre lente."
+      ],
+      "impression": "On coule longtemps avant de voir le fond, et le fond est un jardin. Personne n'a jamais fait de bruit ici."
      },
      "installation": {
       "titre": "L'œil d'eau",
@@ -2880,7 +3010,12 @@
       "conseil": "Dormez en hauteur, sur les tours de craie. Une fleur de guet allumée les tient à distance ; ne courez jamais.",
       "ressources": [
        "Fleur de guet"
-      ]
+      ],
+      "merveille": [
+       "La haute futaie",
+       "Mille ans sans feu ni hache. Les troncs montent droit pour la lumière et le sol reste nu : on y voit loin, et on y est vu de loin. La meute chasse là."
+      ],
+      "impression": "On pourrait vivre ici. C'est exactement ce que pense la forêt, et elle vous regarde entrer."
      },
      "installation": {
       "titre": "La meute",
@@ -2925,7 +3060,12 @@
       "ressources": [
        "Gueule végétale"
       ],
-      "conseil": "Immobile et accroupi, elle vous relâche. Un équipier peut aussi la frapper."
+      "conseil": "Immobile et accroupi, elle vous relâche. Un équipier peut aussi la frapper.",
+      "merveille": [
+       "Les urnes",
+       "Sous une lumière trop faible pour nourrir une feuille, les plantes ont trouvé autre chose. Les plus hautes urnes contiennent plus de suc qu'une citerne, et des os."
+      ],
+      "impression": "C'est luxuriant, tiède, sucré. Rien ne pique, rien ne grogne. Tout attend que vous fassiez un pas de plus."
      },
      "installation": {
       "titre": "Le jardin carnivore",
@@ -3006,7 +3146,12 @@
       "ressources": [
        "Poche d'hydrogène"
       ],
-      "conseil": "Rangez les torches et les armes. Les poches d'hydrogène se cassent à la main, doucement."
+      "conseil": "Rangez les torches et les armes. Les poches d'hydrogène se cassent à la main, doucement.",
+      "merveille": [
+       "Les porteuses",
+       "Une algue qui se gonfle de l'hydrogène de l'air chaud et s'élève. Ses racines n'ont pas lâché la roche où elle avait germé : elle l'emporte, et ce qui pousse dessus avec."
+      ],
+      "impression": "Un monde gris et doux où l'on parle bas : une étincelle suffirait."
      },
      "installation": {
       "titre": "Le ciel qui brûle",
@@ -3149,7 +3294,12 @@
       "ressources": [
        "Éclats plantés"
       ],
-      "conseil": "Un plafond d'un bloc suffit. Après l'averse, ramassez les éclats plantés."
+      "conseil": "Un plafond d'un bloc suffit. Après l'averse, ramassez les éclats plantés.",
+      "merveille": [
+       "Les nuées solides",
+       "Plus on descend, plus l'hydrogène est dense. À cette hauteur, il porte une neige de silice qui s'agglomère : un nuage, assez dur pour qu'on y marche, assez léger pour ne pas couler."
+      ],
+      "impression": "Pas de sol. On passe d'un nuage à l'autre sans regarder dessous, et la pluie coupe."
      },
      "installation": {
       "titre": "La pluie de verre",
@@ -3298,7 +3448,12 @@
       "conseil": "Comptez votre intégrité, pas votre oxygène. L'ombre des vagues de verre divise l'usure par trois.",
       "ressources": [
        "Larmes de verre"
-      ]
+      ],
+      "merveille": [
+       "La déferlante",
+       "Quand l'étoile se rapproche, la dune fond et le vent la soulève. Elle fige en retombant. Chaque été en ajoute une, toujours dans le même sens."
+      ],
+      "impression": "Une mer en furie, arrêtée net, et si chaude que l'air ondule. C'est magnifique ; il vous reste quatre minutes."
      },
      "installation": {
       "titre": "La verrerie",
@@ -3343,7 +3498,12 @@
       "conseil": "Frottez-vous à une fleur-phéromone : pendant une minute, vous êtes de la famille.",
       "ressources": [
        "Miel noir"
-      ]
+      ],
+      "merveille": [
+       "Les grandes salles",
+       "Les plus vieilles alvéoles n'ont jamais servi à pondre : elles aèrent la ruche. La cire des étages du dessus y a coulé en colonnes, et c'est là que pousse ce que l'essaim cultive."
+      ],
+      "impression": "On marche à l'intérieur de quelque chose de construit, à l'échelle de quelqu'un d'autre. Le bourdonnement vient de partout."
      },
      "installation": {
       "titre": "La ruche",
@@ -3451,7 +3611,12 @@
       "conseil": "Parlez. À la radio, à voix haute, à n'importe qui. Le silence endort, une voix réveille tout le monde à vingt blocs.",
       "ressources": [
        "Cristal de moelle"
-      ]
+      ],
+      "merveille": [
+       "Les gisants",
+       "Ils sont venus mourir ici, tous tournés vers le même point du ciel. Leur os est creux et percé : quand le vent s'y prend, il chante."
+      ],
+      "impression": "On traverse une cage thoracique en une minute de marche. Aucun n'a de blessure."
      },
      "installation": {
       "titre": "Le cimetière des géants",
@@ -3510,7 +3675,12 @@
       "conseil": "Regardez le cristal s'allumer, puis touchez ses faces dans le même ordre. Après quatre manches, il se fend et livre ce qu'il contient.",
       "ressources": [
        "Cube de pyrite"
-      ]
+      ],
+      "merveille": [
+       "Les vieux cubes",
+       "La pyrite cristallise en cubes, et un cube nourrit le suivant. Les plus anciens ont l'âge de la planète et la taille d'un immeuble ; leur cœur a gardé la charge de chaque éclair."
+      ],
+      "impression": "Personne n'a taillé ces angles. C'est ce qui met mal à l'aise."
      },
      "installation": {
       "titre": "Les pierres qui retiennent",
@@ -3576,7 +3746,12 @@
       "conseil": "Courez d'une roche-île à l'autre. Pris au piège, sautez sans cesse, ou lancez un câble.",
       "ressources": [
        "Roche-île"
-      ]
+      ],
+      "merveille": [
+       "Les îles-falaises",
+       "Le sable ronge leur pied à chaque marée et le vent bâtit leur sommet. Elles poussent par le haut et maigrissent par le bas ; on y monte par les racines des palmiers."
+      ],
+      "impression": "La mer avance. Elle fait le bruit d'un sablier, et les îles sont trop loin pour s'arrêter en route."
      },
      "installation": {
       "titre": "Les sables liquides",
@@ -3698,7 +3873,12 @@
       "conseil": "Ne vous arrêtez que sur les nénuphars durs et les îles de tourbe.",
       "ressources": [
        "Nénuphar dur"
-      ]
+      ],
+      "merveille": [
+       "Les plantes-navires",
+       "Rien n'a de racines au fond, alors les plantes ont appris le vent. Leurs flotteurs portent, leurs feuilles se tendent : ce sont elles qui font dériver les tapis."
+      ],
+      "impression": "Tout tangue. Un pays entier passe à l'horizon, toutes voiles dehors, et ce pays, c'est le vôtre."
      },
      "installation": {
       "titre": "Les tapis",
@@ -3742,7 +3922,12 @@
       "conseil": "Une ancre chronale vous garde dans le présent. Un cristal chronal, touché, vous rend aussi la santé d'il y a quinze secondes.",
       "ressources": [
        "Cristal chronal"
-      ]
+      ],
+      "merveille": [
+       "L'instant retenu",
+       "Le cœur de la planète tourne en sens inverse et bloque le temps par endroits. Ce qui explosait explose encore ; ce qui tombait n'a pas encore touché le sol."
+      ],
+      "impression": "Une seconde s'est arrêtée ici. Le bloc n'a pas fini de tomber, la goutte n'a pas fini d'éclater."
      },
      "installation": {
       "titre": "La boucle",
@@ -3808,7 +3993,12 @@
       "ressources": [
        "Tige géante"
       ],
-      "conseil": "Approchez au pas. À l'arrêt, ils vous oublient, et se laissent photographier."
+      "conseil": "Approchez au pas. À l'arrêt, ils vous oublient, et se laissent photographier.",
+      "merveille": [
+       "L'herbe haute",
+       "Un air dense, une terre épaisse et six mois de jour : l'herbe n'a jamais eu de raison de s'arrêter. Les bêtes ont grandi pour l'atteindre."
+      ],
+      "impression": "Vous êtes l'insecte. L'herbe se referme au-dessus de vous, et ce qui la fait trembler, plus loin, est en train de brouter."
      },
      "installation": {
       "titre": "Les géants",
@@ -3887,7 +4077,12 @@
       "conseil": "Accrochez-vous à un crampon naturel, ou à un câble SAFELINE, avant la fin du compte à rebours.",
       "ressources": [
        "Crampon naturel"
-      ]
+      ],
+      "merveille": [
+       "Les îles arrachées",
+       "L'étoile tire si fort que la croûte s'est décollée par morceaux. Ils flottent à la hauteur où les deux poids s'annulent, étirés vers le haut comme du verre chaud."
+      ],
+      "impression": "Tout monte. Les pierres, la lumière, votre estomac."
      },
      "installation": {
       "titre": "L'arrachement",
@@ -3967,7 +4162,12 @@
       "conseil": "Laissez armures et outils en fer à la navette. Le cuivre, l'or et les combinaisons ne craignent rien.",
       "ressources": [
        "Magnétite"
-      ]
+      ],
+      "merveille": [
+       "Les fleurs de limaille",
+       "Une pierre d'aimant dresse la limaille le long de ses lignes de champ. Les orages les ont soudées. On voit donc, en vrai, ce que d'habitude on dessine."
+      ],
+      "impression": "La boussole tourne, le couteau tire vers la colline. Ici, c'est le paysage qui vous veut."
      },
      "installation": {
       "titre": "Les collines aimantées",

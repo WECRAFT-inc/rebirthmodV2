@@ -279,6 +279,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "Les enceintes : Des cratères dont le rempart monte à cent mètres. Sans vent ni pluie pour les user, ils sont aussi nets qu'au jour du choc.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Au soleil la combinaison cuit ; la nuit, elle gèle. Le changement prend trois minutes.",
        "show": true,
@@ -421,6 +427,12 @@
        "k": "Zone habitable",
        "v": "Oui",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les radeaux d'écume : Une roche mousseuse, pleine de gaz léger. Sous quatre-vingt-dix atmosphères, l'air est assez épais pour la porter, comme l'eau porte une pierre ponce.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -628,6 +640,12 @@
        "k": "Zone habitable",
        "v": "Bord externe",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les témoins : Le reste du plateau est parti en poussière, vent après vent, pendant trois milliards d'années. Ces tours sont les derniers morceaux de l'ancien sol.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -1164,6 +1182,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "Les miroirs dressés : Le sel cristallise en feuillets. Là où le sol se soulève, un feuillet sort d'un bloc, poli par le vent. L'éclat de midi se concentre à son pied.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Pendant l'éclat, qui voit le ciel sans baisser les yeux est aveuglé, puis brûlé.",
        "show": true,
@@ -1391,6 +1415,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "La forêt sur pilotis : Le plomb du sol brûle les racines : les arbres se tiennent hors de l'eau, sur des échasses qu'ils refont chaque saison. On marche dessous comme sous une halle.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "La dose monte près de l'uranite et ne redescend que lentement.",
        "show": true,
@@ -1557,6 +1587,12 @@
        "k": "Zone habitable",
        "v": "Bord interne (tempérée)",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "L'arbre-lanterne : Sans soleil, tout vient de la chaleur du sol. Le plus vieil arbre pompe cette chaleur et la rend en lumière ; la vie entière tourne autour de lui, à distance de ce qu'il éclaire.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -1851,6 +1887,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "Les vis de grès : Un tourbillon se forme toujours au même endroit, derrière la même crête. Le sable qu'il porte s'y colle depuis des siècles : la colonne a la forme du vent.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Une rafale emporte un homme debout par-dessus la corniche.",
        "show": true,
@@ -1992,6 +2034,12 @@
        "k": "Zone habitable",
        "v": "Hors de la zone habitable",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "L'anneau couché : Une lune trop proche s'est brisée en anneau, puis l'anneau a freiné et s'est abattu d'un bloc. Les tronçons les plus longs se sont plantés aux deux bouts : ce sont les arches.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -2163,6 +2211,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "Les grands chapeaux : Un seul organisme, dont chaque champignon est un doigt. Il pousse en hauteur sur les crêtes pour semer ses spores au vent : plus la crête est haute, plus le chapeau est grand.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Les vesses-de-loup éclatent au contact et vous lancent dans un nuage de spores.",
        "show": true,
@@ -2304,6 +2358,12 @@
        "k": "Zone habitable",
        "v": "Hors de la zone habitable",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les rideaux : La planète n'a presque pas de champ magnétique : les aurores touchent le sol. Là où elles reviennent chaque nuit, la glace garde leur couleur et la rend.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -2593,6 +2653,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "L'archipel suspendu : Trois soleils tirent la planète. Trois fois par heure leurs forces s'additionnent, et la roche la plus légère, une ponce pleine de vide, décolle ; elle ne pèse jamais assez longtemps pour redescendre.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "À marée basse on saute par-dessus les arches ; à marée haute, une chute de trois blocs casse une jambe.",
        "show": true,
@@ -2759,6 +2825,12 @@
        "k": "Zone habitable",
        "v": "Hors de la zone habitable",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les montagnes d'eau : L'eau sort bouillante et chargée de pierre. En refroidissant, elle la dépose au bord : la source a bâti elle-même la colline d'où elle coule.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -3121,6 +3193,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "La forêt d'éclairs : La foudre fond le sable en tubes de verre, toujours au même endroit : le métal du tube attire l'éclair suivant. Chaque arbre de verre est une centaine de coups de foudre.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami.",
        "show": true,
@@ -3146,7 +3224,7 @@
       },
       {
        "k": "Conseil",
-       "v": "Touchez un paratonnerre pour vous vider : l'éclair recharge la batterie de la combinaison.",
+       "v": "Touchez un cuivre dressé pour vous vider : l'éclair recharge la batterie de la combinaison.",
        "show": true,
        "sol": true
       },
@@ -3268,6 +3346,12 @@
        "k": "Zone habitable",
        "v": "Oui",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "La bouche : La bête n'a jamais fini de grandir : ses os percent sa peau là où elle s'étire, et ses vieilles dents affleurent aux endroits où elle a cessé de manger.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -3447,6 +3531,12 @@
        "k": "Zone habitable",
        "v": "Non",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les nuées solides : Plus on descend, plus l'hydrogène est dense. À cette hauteur, il porte une neige de silice qui s'agglomère : un nuage, assez dur pour qu'on y marche, assez léger pour ne pas couler.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -3747,6 +3837,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "Les porteuses : Une algue qui se gonfle de l'hydrogène de l'air chaud et s'élève. Ses racines n'ont pas lâché la roche où elle avait germé : elle l'emporte, et ce qui pousse dessus avec.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Un coup de feu, une torche, un joueur en flammes, et l'air s'embrase autour de vous.",
        "show": true,
@@ -3916,6 +4012,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "Les cônes bleus : Le soufre remonte par les volcans et prend feu en touchant l'air. Une flamme de soufre est bleue ; on ne la voit que de nuit, et de près il est trop tard.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Un gaz plus lourd que l'air remplit les creux, monte, redescend. Dedans, on s'endort en trois respirations.",
        "show": true,
@@ -4063,6 +4165,12 @@
        "k": "Zone habitable",
        "v": "Oui",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les coraux en tables : La lumière est rare sous l'eau : chaque corail bâtit un plateau au-dessus du précédent pour la lui prendre. Les plus vieux ont soixante étages de guerre lente.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -4475,6 +4583,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "Les plantes-navires : Rien n'a de racines au fond, alors les plantes ont appris le vent. Leurs flotteurs portent, leurs feuilles se tendent : ce sont elles qui font dériver les tapis.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Un tapis porte trois secondes, puis coule avec vous.",
        "show": true,
@@ -4616,6 +4730,12 @@
        "k": "Zone habitable",
        "v": "Oui",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "L'instant retenu : Le cœur de la planète tourne en sens inverse et bloque le temps par endroits. Ce qui explosait explose encore ; ce qui tombait n'a pas encore touché le sol.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -4846,6 +4966,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "Le prisonnier : Des arbres blessés ont saigné leur résine pendant mille ans. Elle a tout recouvert, bêtes comprises, sans rien abîmer. Certaines ont les ailes ouvertes.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Elle coule encore, lentement. Qui s'attarde sous les arbres est pris, recouvert, gardé.",
        "show": true,
@@ -4988,6 +5114,12 @@
        "k": "Zone habitable",
        "v": "Oui",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les peaux tendues : La planète est creuse et bat comme un tambour, à cause de sa lune. À chaque coup, la croûte s'étire entre les os d'un ancien squelette de roche : la peau est restée tendue.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -5156,6 +5288,12 @@
        "k": "Zone habitable",
        "v": "Non (trop chaud)",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les orgues : Une coulée épaisse refroidit lentement et se fend en prismes à six pans. La lave d'en dessous les a poussées dehors, d'un bloc, comme des touches.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -5425,6 +5563,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "La forêt de suie : Elle a brûlé en une nuit, debout, faute d'oxygène pour finir. Sous la cendre, les racines vivent encore : c'est ce qui fleurit à minuit.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Entre deux minuits, les tempêtes de cendre ramènent la vue à quelques pas.",
        "show": true,
@@ -5569,6 +5713,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "La nef : L'océan a gelé en surface, puis s'est retiré dessous : il reste la voûte. Les piliers sont d'anciens tourbillons, pris pendant qu'ils tournaient.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "La voûte écoute. Trop de bruit, et ses aiguilles tombent.",
        "show": true,
@@ -5710,6 +5860,12 @@
        "k": "Zone habitable",
        "v": "Bord externe",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les geysers pris : L'eau jaillit à cent mètres par moins soixante : elle gèle avant de retomber. Chaque souffle ajoute une couche à l'arbre de glace laissé par le précédent.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -6058,6 +6214,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "Les gisants : Ils sont venus mourir ici, tous tournés vers le même point du ciel. Leur os est creux et percé : quand le vent s'y prend, il chante.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Leurs os chantent, très bas. Celui qui se tait assez longtemps finit par s'endormir debout.",
        "show": true,
@@ -6261,6 +6423,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "Les vieux cubes : La pyrite cristallise en cubes, et un cube nourrit le suivant. Les plus anciens ont l'âge de la planète et la taille d'un immeuble ; leur cœur a gardé la charge de chaque éclair.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Se tromper d'ordre le referme, et réveille deux gardiens.",
        "show": true,
@@ -6427,6 +6595,12 @@
        "k": "Zone habitable",
        "v": "Hors de la zone habitable",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "La nef de diamant : Le carbone, à cette pression, n'a pas le choix : il devient diamant. Il pousse par paires, chaque prisme penché vers celui d'en face jusqu'à le toucher.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -6689,6 +6863,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "Les bulles : Des œufs de verre semés par une vie disparue. La coque laisse passer la lumière et garde l'air ; au centre, le jardin refait le sien, à condition d'être peu nombreux.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Hors des bulles, il n'y a rien à respirer. Dedans, l'air est bon, mais il n'y en a que pour quelques-uns.",
        "show": true,
@@ -6916,6 +7096,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "La déferlante : Quand l'étoile se rapproche, la dune fond et le vent la soulève. Elle fige en retombant. Chaque été en ajoute une, toujours dans le même sens.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Quatre cents degrés : même la meilleure combinaison s'use à vue d'œil. On y va pour des minutes, pas pour des heures.",
        "show": true,
@@ -7058,6 +7244,12 @@
        "k": "Zone habitable",
        "v": "Oui",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les grandes salles : Les plus vieilles alvéoles n'ont jamais servi à pondre : elles aèrent la ruche. La cire des étages du dessus y a coulé en colonnes, et c'est là que pousse ce que l'essaim cultive.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -7293,6 +7485,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "Les îles-falaises : Le sable ronge leur pied à chaque marée et le vent bâtit leur sommet. Elles poussent par le haut et maigrissent par le bas ; on y monte par les racines des palmiers.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Qui s'arrête s'enfonce.",
        "show": true,
@@ -7523,6 +7721,12 @@
        "k": "Zone habitable",
        "v": "Hors de la zone habitable",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les îles arrachées : L'étoile tire si fort que la croûte s'est décollée par morceaux. Ils flottent à la hauteur où les deux poids s'annulent, étirés vers le haut comme du verre chaud.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -7758,6 +7962,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "L'herbe haute : Un air dense, une terre épaisse et six mois de jour : l'herbe n'a jamais eu de raison de s'arrêter. Les bêtes ont grandi pour l'atteindre.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "Un coup de feu ou une course trop près d'eux, et tout le troupeau charge.",
        "show": true,
@@ -7989,6 +8199,12 @@
        "k": "Zone habitable",
        "v": "Oui",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les fleurs de limaille : Une pierre d'aimant dresse la limaille le long de ses lignes de champ. Les orages les ont soudées. On voit donc, en vrai, ce que d'habitude on dessine.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -8342,6 +8558,12 @@
        "show": true
       },
       {
+       "k": "À voir",
+       "v": "La haute futaie : Mille ans sans feu ni hache. Les troncs montent droit pour la lumière et le sol reste nu : on y voit loin, et on y est vu de loin. La meute chasse là.",
+       "show": true,
+       "sol": true
+      },
+      {
        "k": "Dangers",
        "v": "La meute vous flaire, vous encercle, et rien de ce que vous portez ne l'arrête.",
        "show": true,
@@ -8484,6 +8706,12 @@
        "k": "Zone habitable",
        "v": "Oui",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les urnes : Sous une lumière trop faible pour nourrir une feuille, les plantes ont trouvé autre chose. Les plus hautes urnes contiennent plus de suc qu'une citerne, et des os.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -8658,6 +8886,12 @@
        "k": "Zone habitable",
        "v": "Oui",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les arbres-panneaux : Le soleil ne se couche pas, il reste au ras du sol. Chaque arbre dresse ses feuilles face à lui, et les plus vieux font de l'ombre à une vallée.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",
@@ -8861,6 +9095,12 @@
        "k": "Zone habitable",
        "v": "Oui",
        "show": true
+      },
+      {
+       "k": "À voir",
+       "v": "Les monts suspendus : Des algues de l'air, gonflées d'hydrogène, ont germé dans la roche et l'ont soulevée avec elles. Leurs racines enserrent la montagne ; quand une outre crève, l'île descend un peu, et une autre pousse.",
+       "show": true,
+       "sol": true
       },
       {
        "k": "Dangers",

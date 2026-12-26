@@ -5,6 +5,7 @@ import numpy as np
 ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI); sys.path.insert(0, os.environ.get("BUILDKIT", "/home/claude/bskill/Build-skill"))
 import palette as PAL, fin as FI
 from fiches import VIE
+import vite  # noqa: F401  (avant les familles)
 import buildkit.assets as BA, buildkit.build as BB, buildkit.assets_batis, buildkit.statues, buildkit.lieux
 from buildkit.couleurs import declarer, table
 from buildkit.gammes import oklab
@@ -182,7 +183,7 @@ def teintes(flore):
             for g in ("corolle", "fleurettes", "chapeau", "bolets"): voisin.append(f"rebirth:{g}_{t}>rebirth:{g}_{VOISINE[t]}"); sombre.append(f"rebirth:{g}_{t}>rebirth:{g}_{VOISINE[t]}")
     return [clair, sombre, voisin] if flore else [clair, sombre]
 def ecrire(m):
-    import actifs as AC, formes, vivants, roches, variable  # noqa: F401  (elles enregistrent leurs familles)
+    import actifs as AC, formes, vivants, roches, variable, titans  # noqa: F401  (elles enregistrent leurs familles)
     c = json.loads(json.dumps({k: v for k, v in m.c.items() if k != "biomes"})); c["biomes"] = []; tot = 0
     if c.get("forme", "") not in ("iles", "bulles"): c.setdefault("sentes", dict(ech=150, larg=.075))
     c.setdefault("teintes", teintes(m.flore))
@@ -200,6 +201,7 @@ def charger():
     for f in sorted(os.listdir(d)):
         if f.endswith(".py") and not f.startswith("_"): importlib.import_module("planetes." + f[:-3])
     import cortege as CO; CO.appliquer(sys.modules[__name__]) if not getattr(CO, "fait", False) else None; CO.fait = True
+    import scenes as SC; SC.appliquer(sys.modules[__name__]) if not getattr(SC, "fait", False) else None; SC.fait = True
     # filons communs à toutes les régions d'un monde : ce que sa fiche annonce doit s'y trouver
     commun = {"alpha_centauri": [F("minecraft:coal_block", .20, 2.4), F("minecraft:raw_iron_block", .22, 2.4), F("minecraft:raw_copper_block", .20, 2.4), F("minecraft:raw_gold_block", .05, 1.8), F("rebirth:exotite_ore", .012, 1.4)], "ross_128_b": [F("minecraft:coal_block", .40, 2.8)], "kepler_442b": [F("minecraft:coal_block", .35, 2.6)]}
     for id, L in commun.items():

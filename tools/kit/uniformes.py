@@ -299,32 +299,33 @@ def ia(m, g):
     L = lambda a, b: B(a, b, K, glow=True)
     if g == "body":
         B((-4.5, -12, -2.5), (4.5, .1, 2.5), F); B((-1.7, -5, 2.2), (1.7, .2, 2.62), "u_chemise")
-        # gilet croisé, six boutons de nacre
-        C((-2.7, -10.6, 2.3), (2.7, -4.4, 2.95), V_, .4)
+        # gilet croisé à encolure en V, taillé d'une pièce : la cravate passe dessous ; six boutons de nacre
         for q in (-1, 1):
-            with m.at(q * 1.35, -3.9, 2.6, rz=q * -19): B((-.75, -1.6, -.2), (.75, 1.9, .38), V_)
-            with m.at(q * 1.5, -10.7, 2.6, rz=q * 12): B((-1.4, -.7, -.3), (1.3, .5, .34), V_)
-            for i_ in range(3): B((q * .75 - .26, -6 - i_ * 1.5 - .26, 2.9), (q * .75 + .26, -6 - i_ * 1.5 + .26, 3.16), "u_ia_nacre")
-        # chemise fermée, cravate nouée, col à pointes : tout se lit sous le menton, rien ne passe derrière la tête
-        B((-2.6, -5.4, 2.2), (2.6, .02, 2.62), "u_chemise"); pan(m, [(-.62, -.35), (.62, -.35), (.46, -1.75), (-.46, -1.75)], 2.6, .72, "u_ia_cravate"); pan(m, [(-.42, -1.7), (.42, -1.7), (.66, -5.2), (-.66, -5.2)], 2.6, .5, "u_ia_cravate"); B((-.24, -3.3, 3), (.24, -2.85, 3.22), K, glow=True)
+            Q = lambda P: [(q * x, y) for x, y in P]
+            pan(m, Q(((.52, -4.0), (1.12, -2.0), (1.95, -2.0), (1.95, -4.0))), 2.6, .42, V_); pan(m, Q(((0, -4.95), (.52, -4.0), (1.95, -4.0), (1.95, -11.05), (1.0, -11.5), (0, -10.35))), 2.6, .42, V_)
+            for i_ in range(3): B((q * .75 - .26, -6 - i_ * 1.5 - .26, 2.98), (q * .75 + .26, -6 - i_ * 1.5 + .26, 3.24), "u_ia_nacre")
+        B((-1.6, -12.2, 2.3), (1.6, -10.2, 2.64), "u_ia_pant")
+        # chemise fermée, cravate nouée puis glissée dans le gilet : rien ne passe derrière la tête
+        B((-2.6, -5.4, 2.2), (2.6, .02, 2.62), "u_chemise"); pan(m, [(-.62, -.35), (.62, -.35), (.46, -1.75), (-.46, -1.75)], 2.6, .72, "u_ia_cravate"); pan(m, [(-.42, -1.7), (.42, -1.7), (.6, -5.0), (-.6, -5.0)], 2.6, .3, "u_ia_cravate"); B((-.24, -3.3, 2.88), (.24, -2.85, 3.1), K, glow=True)
         for q in (-1, 1): pan(m, [(q * x, y) for x, y in ((.12, .02), (2.5, .02), (2.35, -1.15), (1.15, -2.05), (.5, -.75))], 2.55, .62, "u_chemise")
         # sous le col, l'anneau de lumière : un fil au ras du cou, sur les côtés et dans le dos
         B((-4.3, -.3, -2.75), (4.3, .06, -2.1), "u_chemise"); L((-4.34, .02, -2.8), (4.34, .16, -2.62)); [L((q * 4.2, .02, -2.7), (q * 4.36, .16, 2.3)) for q in (-1, 1)]
         # redingote : devants ouverts, grands revers, col rabattu, taille pincée
         for q in (-1, 1):
-            B((q * 2.5, -12, 2.2), (q * 4.75, -.1, 3.1), F); B((q * 4.35, -12, -2.7), (q * 4.82, .05, 2.9), F)
+            # le devant suit le revers jusqu'à la taille, puis tombe droit : aucun jour entre les deux
+            pan(m, [(q * x, y) for x, y in ((1.55, -12), (4.75, -12), (4.75, -.1), (2.5, -.1), (2.1, -.95), (1.55, -3.7))], 2.2, .9, F); B((q * 4.35, -12, -2.7), (q * 4.82, .05, 2.9), F)
             # revers à cran : le grand pan descend jusqu'à la taille, le col rabattu le recouvre et passe sur l'épaule
-            pan(m, [(q * x, y) for x, y in ((2.0, -.9), (3.3, -1.9), (4.35, -2.25), (3.55, -4.3), (1.15, -7.3), (.95, -6.9))], 2.95, .62, R)
+            pan(m, [(q * x, y) for x, y in ((2.0, -.9), (3.3, -1.9), (4.35, -2.25), (3.55, -4.3), (1.5, -6.85), (1.5, -3.75))], 2.95, .62, R)
             pan(m, [(q * x, y) for x, y in ((2.35, .04), (4.62, .04), (4.62, -.75), (4.1, -1.75), (3.25, -1.65), (1.95, -1.0))], 2.95, .84, R)
             B((q * 3.55, -.5, -2.7), (q * 4.92, .2, 3.0), R)
-            B((q * 3.5 - 1.05, -9.2, 3), (q * 3.5 + 1.05, -8.5, 3.45), F); [B((q * 2.9 - .34, y - .34, 3), (q * 2.9 + .34, y + .34, 3.42), "u_ia_nacre") for y in (-8, -10.2)]
+            B((q * 3.45 - 1.15, -9.2, 3), (q * 3.45 + 1.15, -8.5, 3.45), F); [B((q * 2.05 - .34, y - .34, 3), (q * 2.05 + .34, y + .34, 3.42), "u_ia_nacre") for y in (-7.45, -10.2)]
         B((-4.7, -1.5, -3.15), (4.7, .14, -2.5), R); B((-4.7, -1.75, -3.05), (4.7, -1.5, -2.5), F)
         # dos : martingale, deux boutons, couture médiane où passe un fil de lumière
         B((-4.6, -12, -2.95), (4.6, .05, -2.35), F); B((-3.6, -9.4, -3.3), (3.6, -8.3, -2.8), R); [B((q * 2.7 - .36, -9.2, -3.55), (q * 2.7 + .36, -8.5, -3.2), "u_ia_nacre") for q in (-1, 1)]; B((-.22, -8.2, -3.1), (.22, -.3, -2.85), R); L((-.09, -4.6, -3.16), (.09, -.5, -3.02)); B((-.3, -12.1, -3.08), (.3, -9.5, -2.85), "u_ia_pant")
         # la fleur et la montre : ce que font les hommes
         x, y, z = -3.35, -2.5, 3.66; [B((x + dx - .34, y + dy - .34, z - .1), (x + dx + .34, y + dy + .34, z + .16), "u_ia_nacre") for dx, dy in ((.5, 0), (-.5, 0), (0, .5), (0, -.5))]; B((x - .24, y - .24, z), (x + .24, y + .24, z + .3), K, glow=True); B((x - .1, y - 1.6, z - .15), (x + .1, y - .4, z + .02), "green")
-        for i_ in range(6): t = i_ / 5; B((.75 + 1.3 * t - .13, -7.45 - 1.1 * math.sin(t * 2.4) - .13, 2.95), (.75 + 1.3 * t + .13, -7.45 - 1.1 * math.sin(t * 2.4) + .13, 3.2), "laiton")
-        m.cyl(2.15, -8.3, 3.05, .62, .4, "laiton", axis="z", n=8); m.cyl(2.15, -8.3, 3.27, .4, .16, K, axis="z", n=8, glow=1)
+        for i_ in range(5): t = i_ / 5; B((.75 + 1.3 * t - .13, -7.45 - 1.1 * math.sin(t * 2.4) - .13, 2.98 + .5 * t), (.75 + 1.3 * t + .13, -7.45 - 1.1 * math.sin(t * 2.4) + .13, 3.24 + .5 * t), "laiton")
+        m.cyl(2.15, -8.45, 3.44, .62, .3, "laiton", axis="z", n=8); m.cyl(2.15, -8.45, 3.6, .4, .16, K, axis="z", n=8, glow=1)
     elif g in ("rarm", "larm"):
         with cote(m, g):
             B((-3.35, -8.9, -2.35), (1.32, 2.3, 2.35), F); C((-3.6, .4, -2.55), (1.4, 2.75, 2.55), F, .6); B((-3.55, -8.9, -2.52), (1.46, -6.9, 2.52), R); [B((-3.75, -8.4 + i_ * .62, -1.5), (-3.45, -8 + i_ * .62, -1.1), "u_ia_nacre") for i_ in range(2)]

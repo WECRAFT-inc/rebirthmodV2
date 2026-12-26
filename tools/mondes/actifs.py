@@ -35,11 +35,12 @@ def ecrire(b, chemin):
 
 def forme(nom, fam, h, theme, graine=0, **opt):
     """Fabrique (ou retrouve) une forme ; renvoie son nom. theme : nom de thème ou dictionnaire de rôles."""
-    th = THEMES[theme] if isinstance(theme, str) and theme in THEMES else theme; cle = hashlib.md5(json.dumps([fam if isinstance(fam, str) else fam.__name__, h, th, graine, opt, VERSION.get(fam, 0), PASSE], sort_keys=True, default=str).encode()).hexdigest(); VUS[nom] = cle; p = os.path.join(SORTIE, nom + ".act")
+    th = THEMES[theme] if isinstance(theme, str) and theme in THEMES else theme; cle = hashlib.md5(json.dumps([fam if isinstance(fam, str) else fam.__name__, h, th, graine, opt, VERSION.get(fam, 0), PASSE, *([GROS] if h >= fin.GRAND else [])], sort_keys=True, default=str).encode()).hexdigest(); VUS[nom] = cle; p = os.path.join(SORTIE, nom + ".act")
     if _c.get(nom) == cle and os.path.exists(p): return nom
     os.makedirs(SORTIE, exist_ok=True); b = fin.fabriquer(fam, h, th, graine, **opt); t = ecrire(b, p); _c[nom] = cle; len(_c) % 25 == 0 and json.dump(_c, open(CACHE, "w"), indent=0, sort_keys=True); os.environ.get("BAVARD") and print(f"  {nom} : {t[0]}x{t[1]}x{t[2]}, {t[3]} blocs, {os.path.getsize(p) // 1024} Ko", flush=True); return nom
+GROS = 1   # la même chose pour les seules formes de cinquante-cinq blocs et plus
 PASSE = 2   # à augmenter quand la dernière passe (fin.raffiner, tailles.etoffer) change : toutes les formes sont refaites
-VERSION = {'arbre_tresse': 3, 'nid_de_fougeres': 3, 'jeune_arbre': 3, 'rosette': 5, 'panaches': 3, 'gorgone': 3, 'villosites': 3, 'anemone': 2, 'bouquet_fleurs': 2, 'buisson_fleuri': 2, 'champignons_touffe': 3, 'lampes': 2, 'liane_rideau': 2, 'souche': 2, 'touffe': 2, 'dendrite': 2}
+VERSION = {'arbre_monde': 2, 'porteuse': 3, 'arbre_tresse': 3, 'nid_de_fougeres': 3, 'jeune_arbre': 3, 'rosette': 5, 'panaches': 3, 'gorgone': 3, 'villosites': 3, 'anemone': 2, 'bouquet_fleurs': 2, 'buisson_fleuri': 2, 'champignons_touffe': 3, 'lampes': 2, 'liane_rideau': 2, 'souche': 2, 'touffe': 2, 'dendrite': 2}
 def garder(): json.dump({k: _c[k] for k in sorted(_c)}, open(CACHE, "w"), indent=0, sort_keys=True)
 def menage():
     """Retire les formes que plus aucun monde n'utilise."""
