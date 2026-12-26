@@ -710,10 +710,11 @@ public final class ClientWorldTest {
     }
 
     /** Vue d'un monde : on attend que le terrain soit chargé et dessiné, dix-huit secondes au plus. */
-    private static long attente;
+    private static long attente, calme;
     private static boolean attendre(Minecraft mc, String nom) {
         if (!nom.startsWith("M_") && !nom.startsWith("A_alpha")) return false; long t = System.currentTimeMillis(); if (attente == 0) attente = t; int r = mc.options.getEffectiveRenderDistance(); boolean pret = mc.level != null && mc.level.dimension().location().getPath().equals(nom.startsWith("A_") ? "alpha_centauri" : nom.substring(2)) && !(mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) && mc.level.getChunkSource().getLoadedChunksCount() >= 2.7 * r * r && mc.levelRenderer.hasRenderedAllSections();
-        if (!pret && t - attente < 18_000) return true; RebirthMod.LOGGER.info("REBIRTH_STATE vue {} : {} tronçons après {} ms{}", nom, mc.level == null ? 0 : mc.level.getChunkSource().getLoadedChunksCount(), t - attente, pret ? "" : ", incomplète"); attente = 0; return false;
+        if (!pret) calme = 0; else if (calme == 0) calme = t;
+        if (t - attente < 18_000 && (!pret || t - calme < (net.neoforged.fml.ModList.get().isLoaded("iris") ? 7_000 : 1_000))) return true; RebirthMod.LOGGER.info("REBIRTH_STATE vue {} : {} tronçons après {} ms{}", nom, mc.level == null ? 0 : mc.level.getChunkSource().getLoadedChunksCount(), t - attente, pret ? "" : ", incomplète"); attente = calme = 0; return false;
     }
 
     private static String PARCELS() {
