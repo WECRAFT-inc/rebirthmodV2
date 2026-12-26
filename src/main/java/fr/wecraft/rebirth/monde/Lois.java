@@ -590,33 +590,42 @@ public final class Lois {
         return base;
     }
 
+    /** Jusqu'où l'on voit, brume du monde comprise. */
+    private static double voit(String loi) { return switch (loi) { case "vapeur" -> 32; case "minuit" -> 80; case "nuit" -> 84; case "carnivore" -> 105; case "carbone", "radiation" -> 110; case "nef", "croute" -> 120; case "silence", "chair", "mycelium" -> 130; case "hydrogene" -> 140; case "resine", "sommeil" -> 150; default -> 180; }; }
+    /** À appeler quand quelqu'un approche : le point d'arrivée se cherche en arrière-plan. */
+    public static java.util.concurrent.CompletableFuture<List<fr.wecraft.rebirth.monde.gen.Arrivee.Lieu>> prevoir(ServerLevel l, Vec3 pos) {
+        Mondes.Monde m = Mondes.de(l); return m == null ? java.util.concurrent.CompletableFuture.completedFuture(List.of()) : fr.wecraft.rebirth.monde.terrain.Planete.de(m.id).lieux(pos.x, pos.z, m.loi.equals("enclume"), voit(m.loi));
+    }
+    private static final List<Object[]> VUES = new ArrayList<>();
     /**
-     * Où poser quelqu'un qui arrive : un endroit dégagé, au sec, sur une île plutôt que dans le gouffre, sous une bulle quand il n'y a
-     * d'air que là. On juge le relief d'après le générateur, sans faire naître de terrain ; seuls les meilleurs endroits sont chargés.
+     * Où poser quelqu'un qui arrive : un endroit dégagé, au sec, face à ce que le lieu a de plus grand ; sur une île plutôt que dans le
+     * gouffre, sous une bulle quand il n'y a d'air que là. Le générateur propose, le vrai terrain confirme.
      */
     public static Vec3 arrivee(ServerLevel l, Vec3 pos) {
         Mondes.Monde m = Mondes.de(l); if (m == null) return pos;
-        var q = fr.wecraft.rebirth.monde.terrain.Planete.de(m.id); boolean haut = m.loi.equals("enclume"); record Lieu(int x, int y, int z, int n) {}
-        List<Lieu> t = new ArrayList<>();
-        for (int i = 0; i < (haut ? 700 : 90) && (i < 90 || t.size() < 30); i++) {
-            double a = i * 2.4, r = 9 * Math.sqrt(i); int x = Mth.floor(pos.x + Math.cos(a) * r), z = Mth.floor(pos.z + Math.sin(a) * r), y = q.sol(x, z, haut), n = -i / 9; if (y < 8 || y <= q.g.mer + 1 || haut && y < 158) continue;
-            for (int k = 0; k < 16; k++) { double u = k * Math.PI / 4 + (k > 7 ? 0.4 : 0), R = k > 7 ? 13 : 5; int h = q.sol(Mth.floor(x + Math.cos(u) * R), Mth.floor(z + Math.sin(u) * R), haut); if (h <= y + (k > 7 ? 5 : 2)) n++; if (Math.abs(h - y) <= 3) n++; }
-            if (q.g.dansBulle(x + 0.5, y + 1, z + 0.5)) n += 60;
-            t.add(new Lieu(x, y, z, n));
-        }
-        t.sort(java.util.Comparator.comparingInt(k -> -k.n()));
+        List<fr.wecraft.rebirth.monde.gen.Arrivee.Lieu> t; try { t = prevoir(l, pos).join(); } catch (RuntimeException e) { RebirthMod.LOGGER.error("Point d'arrivée introuvable sur {}", m.id, e); t = List.of(); }
         for (int i = 0; i < Math.min(14, t.size()); i++) {
-            Lieu k = t.get(i); l.getChunk(k.x() >> 4, k.z() >> 4); BlockPos p = new BlockPos(k.x(), k.y(), k.z()); BlockState b = l.getBlockState(p.below()); String c = Mondes.x(b);
-            boolean bon = b.isFaceSturdy(l, p.below(), net.minecraft.core.Direction.UP) && !List.of("fluide", "gueule", "vesse", "tapis", "croute", "geyser", "fusion", "resine").contains(c); for (int j = 0; j < 3 && bon; j++) bon = l.getBlockState(p.above(j)).getCollisionShape(l, p.above(j)).isEmpty() && l.getFluidState(p.above(j)).isEmpty();
-            if (bon) return new Vec3(k.x() + 0.5, k.y() + 0.1, k.z() + 0.5);
+            var k = t.get(i); BlockPos p = new BlockPos(k.x(), k.y(), k.z()); if (!posable(l, p)) continue;
+            for (int j = 1; j < 20 && l.hasNearbyAlivePlayer(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 1.1); j++) { BlockPos q = new BlockPos(k.x() + Mth.floor(Math.cos(j * 2.4) * 1.5 * Math.sqrt(j) + 0.5), k.y(), k.z() + Mth.floor(Math.sin(j * 2.4) * 1.5 * Math.sqrt(j) + 0.5)); for (int h = 1; h >= -1; h--) if (posable(l, q.above(h))) { p = q.above(h); break; } }   // un équipage arrive côte à côte, pas empilé
+            synchronized (VUES) { VUES.add(new Object[]{l.dimension(), p, k.cap(), k.pente()}); if (VUES.size() > 40) VUES.remove(0); }
+            return new Vec3(p.getX() + 0.5, p.getY() + 0.1, p.getZ() + 0.5);
         }
         int x = Mth.floor(pos.x), z = Mth.floor(pos.z); l.getChunk(x >> 4, z >> 4); return new Vec3(x + 0.5, Math.max(8, l.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z)) + 0.1, z + 0.5);
     }
+    private static boolean posable(ServerLevel l, BlockPos p) {
+        l.getChunk(p.getX() >> 4, p.getZ() >> 4); BlockState b = l.getBlockState(p.below());
+        if (!b.isFaceSturdy(l, p.below(), net.minecraft.core.Direction.UP) || List.of("fluide", "gueule", "vesse", "tapis", "croute", "geyser", "fusion", "resine").contains(Mondes.x(b))) return false;
+        for (int j = 0; j < 3; j++) if (!l.getBlockState(p.above(j)).getCollisionShape(l, p.above(j)).isEmpty() || !l.getFluidState(p.above(j)).isEmpty()) return false; return true;
+    }
 
-    /** Où regarder en se posant : la plus grande chose à moins de cent soixante blocs. {cap, inclinaison}, ou null. */
+    /** Où regarder en se posant, choisi avec le point d'arrivée : {cap, inclinaison}, ou null. */
     @Nullable public static float[] regard(ServerLevel l, Vec3 pos) {
-        Mondes.Monde m = Mondes.de(l); if (m == null) return null; int[] g = fr.wecraft.rebirth.monde.terrain.Planete.de(m.id).g.geant(Mth.floor(pos.x), Mth.floor(pos.z), 160); if (g == null) return null;
-        double dx = g[0] + 0.5 - pos.x, dz = g[2] + 0.5 - pos.z, d = Math.hypot(dx, dz), dy = g[1] - g[3] * 0.42 - pos.y - 1.6; return new float[]{(float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90, (float) Mth.clamp(-Mth.atan2(dy, d) * Mth.RAD_TO_DEG, -32, 6)};
+        synchronized (VUES) { for (int i = VUES.size() - 1; i >= 0; i--) { Object[] v = VUES.get(i); if (v[0] == l.dimension() && ((BlockPos) v[1]).distToCenterSqr(pos.x, pos.y, pos.z) < 4) return new float[]{(float) v[2], (float) v[3]}; } } return null;
+    }
+    /** Où faire entrer une navette de cette taille : au-dessus des montagnes et des géants. */
+    public static Vec3 survol(ServerLevel l, Vec3 at, double large, double haute, int sortie) {
+        Mondes.Monde m = Mondes.de(l); if (m == null) return at; int[] q = fr.wecraft.rebirth.monde.gen.Arrivee.survol(fr.wecraft.rebirth.monde.terrain.Planete.de(m.id).g, at.x, at.z, large, (int) (sortie - haute * 2 - 44));
+        return new Vec3(q[0] + 0.5, Math.min(Math.max(at.y, q[2] + 24 + haute), Math.max(q[2] + haute, sortie - haute - 12)), q[1] + 0.5);
     }
 
     /** Vérifications sans joueur : horloges, blocs, étiquettes de comportement. */

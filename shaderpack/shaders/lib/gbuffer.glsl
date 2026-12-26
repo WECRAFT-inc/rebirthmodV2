@@ -155,7 +155,7 @@ vec3 waveNormal(vec3 wp) {
 }
 
 void main() {
-#ifdef BASIC
+#if defined BASIC || defined ECLAIR
     vec4 c = glcolor;
 #else
     vec4 c = texture2D(texture, texcoord) * glcolor;
@@ -163,7 +163,11 @@ void main() {
 #ifdef ENTITY
     c.rgb = mix(c.rgb, entityColor.rgb, entityColor.a);
 #endif
+#ifdef ECLAIR
+    if (c.a < 0.004) discard;   // aurores, halos, faisceaux : ils s'éteignent en fondu, sans bord net
+#else
     if (c.a < 0.1) discard;
+#endif
     vec2 lm = clamp((lmcoord - 1.0 / 32.0) * 16.0 / 15.0, 0.0, 1.0);
     vec3 albedo = toLinear(c.rgb);
     vec3 n = normalize(normal);

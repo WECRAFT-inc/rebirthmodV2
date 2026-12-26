@@ -320,9 +320,9 @@ public final class Genese {
         if (!q.terrasse) for (Groupe o : groupes) { if (o == q) break; if (!o.grand || o.plafond != q.plafond || o.etage != q.etage) continue; if (heurte(o, x, z, q.grand ? a.rayon : (int) (a.dy * .07 + 1.5), q.grand ? Math.min(q.serre, o.serre) : 0)) return RIEN; }
         return new Pose(q, v, x, y + q.dy, z, t, m, a.rayon, c);
     }
-    /** La plus imposante des grandes formes autour d'un point : {x, sommet, z, hauteur}, ou null. C'est vers elle qu'on se tourne en arrivant. */
-    public int[] geant(int x, int z, int portee) {
-        int[] r = null; double best = 0; for (Groupe q : groupes) { if (q.hm < 55 || q.plafond || q.interieur || q.eau) continue; for (int i = (int) Math.floor((x - portee) / q.cote); i <= Math.floor((x + portee) / q.cote); i++) for (int k = (int) Math.floor((z - portee) / q.cote); k <= Math.floor((z + portee) / q.cote); k++) { Pose p = pose(q, i, k); if (p == null) continue; double d = Math.hypot(p.x - x, p.z - z); if (d > portee || d < p.r * .6 + 14) continue; Actif a = q.a[p.v]; double n = a.dy * (q.site.isEmpty() ? .7 : 1.) * (1.15 - d / (portee * 1.3)); if (n > best) { best = n; r = new int[]{p.x, p.y + a.oy + a.dy, p.z, a.dy}; } } } return r;
+    /** Les grandes formes autour d'un point : {x, sommet, z, hauteur, rayon, pied, 1 si le lieu a été choisi pour elle}. */
+    List<int[]> geants(int x, int z, int portee) {
+        List<int[]> r = new ArrayList<>(); for (Groupe q : groupes) { if (q.hm < 40 || q.plafond || q.interieur || q.eau) continue; for (int i = (int) Math.floor((x - portee) / q.cote); i <= Math.floor((x + portee) / q.cote); i++) for (int k = (int) Math.floor((z - portee) / q.cote); k <= Math.floor((z + portee) / q.cote); k++) { Pose p = pose(q, i, k); if (p == null || Math.hypot(p.x - x, p.z - z) > portee) continue; Actif a = q.a[p.v]; r.add(new int[]{p.x, p.y + a.oy + a.dy, p.z, a.dy, p.r, p.y + a.oy, q.site.isEmpty() ? 0 : 1}); } } return r;
     }
     /** Une forme déjà retenue de ce groupe est-elle trop près ? part 0 : on ne regarde que son tronc. */
     private boolean heurte(Groupe o, int x, int z, int r, double part) {

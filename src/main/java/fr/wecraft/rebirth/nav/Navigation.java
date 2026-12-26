@@ -750,6 +750,7 @@ public final class Navigation {
         for (ServerPlayer o : ((ServerLevel) pl.level()).players())
             if (near.contains(o.position()))
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(o, new EntryPayload(target.name, col, target.rethium, ENTRY_TICKS));
+        if (!rethium) fr.wecraft.rebirth.monde.Lois.prevoir(level(srv, target.dimension), arrivalPoint(target, center(target, true), true));
         sims.add(new Sim(sub, pl.getUUID(), (ServerLevel) pl.level(), target, srv.getTickCount()));
         return (sub != null ? "Navette « " + SableCompat.name(sub) + " »" : "Pas de navette autour : vous passez seul") + " → " + target.name
                 + (rethium ? " (Rethium)" : "") + " dans " + ENTRY_TICKS / 20 + " s.";
@@ -794,7 +795,7 @@ public final class Navigation {
                 UUID id = SableCompat.id(sm.sub());
                 AABB b = SableCompat.bounds(sm.sub());
                 Vec3 at = arrivalPoint(p, center(p, true), true);
-                if (!p.rethium) at = new Vec3(at.x, Math.max(at.y, ground(dest, at).y + 48 + (b != null ? b.getYsize() : 0)), at.z);
+                if (!p.rethium) at = above(dest, at, b);
                 if (SableCompat.warp(sm.sub(), dest, at) && id != null) {
                     cooldown.put(id, now + COOLDOWN_TICKS);
                     putOrigin(id, p.id);
@@ -897,6 +898,8 @@ public final class Navigation {
             ServerLevel dest = level(srv, p.dimension);
             if (dest == null) return;
             ServerLevel space = from;
+            // Quelqu'un approche : son point d'arrivée se prépare, pour qu'il se pose sans attente face à un beau lieu
+            if (!p.rethium) { AABB near = box.inflate(160); for (ServerPlayer pl : space.players()) if (near.contains(pl.position())) fr.wecraft.rebirth.monde.Lois.prevoir(dest, arrivalPoint(p, pl.position(), framed)); }
             // Navettes Sable : elles passent entières, passagers compris
             java.util.List<AABB> aboard = new java.util.ArrayList<>();
             for (Object sub : SableCompat.intersecting(space, box)) {
@@ -924,7 +927,7 @@ public final class Navigation {
                 entering.remove(id);
                 Vec3 at = arrivalPoint(p, b != null ? b.getCenter() : center(p, framed), framed);
                 // Toujours bien au-dessus du terrain construit (chunk chargé avant de lire la hauteur).
-                if (!p.rethium) at = new Vec3(at.x, Math.max(at.y, ground(dest, at).y + 48 + (b != null ? b.getYsize() : 0)), at.z);
+                if (!p.rethium) at = above(dest, at, b);
                 if (SableCompat.warp(sub, dest, at)) {
                     cooldown.put(id, now + COOLDOWN_TICKS);
                     putOrigin(id, p.id);
@@ -954,6 +957,13 @@ public final class Navigation {
                 }
             }
         }
+    }
+
+    /** En navette : on arrive au-dessus du relief et de ce qui y pousse. */
+    private static Vec3 above(ServerLevel dest, Vec3 at, @Nullable AABB b) {
+        double h = b == null ? 0 : b.getYsize();
+        if (fr.wecraft.rebirth.monde.Mondes.de(dest) != null) return fr.wecraft.rebirth.monde.Lois.survol(dest, at, b == null ? 4 : Math.max(b.getXsize(), b.getZsize()) / 2, h, exitHeight(dest));
+        return new Vec3(at.x, Math.max(at.y, ground(dest, at).y + 48 + h), at.z);
     }
 
     /** À pied : on arrive posé au sol (les navettes, elles, arrivent en altitude). */
