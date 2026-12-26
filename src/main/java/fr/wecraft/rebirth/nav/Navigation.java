@@ -640,6 +640,8 @@ public final class Navigation {
             state.catalogJson = null;
             state.setDirty();
         }
+        if (c != null) for (var sy : c.systems) for (var pl : sy.planets) if (pl.info != null && pl.info.stream().noneMatch(i -> "À voir".equals(i.k)))   // catalogue retouché à la console : on lui ajoute seulement les merveilles
+            for (var so : def.systems) for (var po : so.planets) if (po.id.equals(pl.id) && po.info != null) for (var i : po.info) if ("À voir".equals(i.k)) pl.info.add(i);
         catalog = c != null ? c : def;
         if (state.current == null || catalog.system(state.current) == null) {
             state.current = catalog.start;
@@ -966,7 +968,8 @@ public final class Navigation {
     private static void send(Entity ent, ServerLevel dest, Vec3 pos, long now) {
         cooldown.put(ent.getUUID(), now + COOLDOWN_TICKS);
         for (Entity passenger : ent.getIndirectPassengers()) cooldown.put(passenger.getUUID(), now + COOLDOWN_TICKS);
-        ent.changeDimension(new DimensionTransition(dest, pos, ent.getDeltaMovement().scale(0.2), ent.getYRot(), ent.getXRot(),
+        float[] vue = ent instanceof ServerPlayer && !ent.isPassenger() ? fr.wecraft.rebirth.monde.Lois.regard(dest, pos) : null;   // à pied, on arrive face à ce que le lieu a de plus grand
+        ent.changeDimension(new DimensionTransition(dest, pos, ent.getDeltaMovement().scale(0.2), vue == null ? ent.getYRot() : vue[0], vue == null ? ent.getXRot() : vue[1],
                 DimensionTransition.DO_NOTHING));
     }
 

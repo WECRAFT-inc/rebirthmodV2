@@ -31,15 +31,16 @@ public final class Genese {
     public final class Biome {
         public final String id; final int n; final double poids, tache, etire, tacheD, colonnes, pente, corniche, strOnd, strEch, strPart; final Relief relief; final int[] falaise, dessus, fond, rive, plafond, sous, sente, grF, grD; final double[] prF, prD;
         final int coeur, epSous, fenteB, croute, crouteB, croutEp; final int[] strates; final List<Semis> semis = new ArrayList<>(); final List<Liane> lianes = new ArrayList<>(); final List<Cristal> cristaux = new ArrayList<>(); final List<Filon> filons = new ArrayList<>();
-        final double fEch, fLarg, fProf; final boolean fDroit; final int couche, coucheEp; final double chN; final int chMin; final int[] chute;
+        final double fEch, fLarg, fProf; final boolean fDroit; final int couche, coucheEp; final double chN; final int chMin; final int[] chute, cime; final double cimeY, peupleE, melange; final int peuples;
         Biome(Json.Obj o, int n) {
-            this.n = n; id = o.s("id", "b" + n); poids = o.d("poids", 1); relief = new Relief(o.o("relief"), g + 1000 * (n + 1)); falaise = etats(o.t("falaise")); dessus = etats(o.t("dessus")); fond = etats(o.t("fond")); rive = etats(o.t("rive")); plafond = etats(o.t("plafond")); sous = etats(o.t("sous")); sente = etats(o.t("sente"));
+            this.n = n; id = o.s("id", "b" + n); poids = o.d("poids", 1); relief = new Relief(o.o("relief"), g + 1000 * (n + 1), g); falaise = etats(o.t("falaise")); dessus = etats(o.t("dessus")); fond = etats(o.t("fond")); rive = etats(o.t("rive")); plafond = etats(o.t("plafond")); sous = etats(o.t("sous")); sente = etats(o.t("sente"));
             coeur = etat(o.s("coeur", "minecraft:stone")); epSous = o.i("epSous", 2); tache = o.d("tache", 13); etire = o.d("etire", 2.6); tacheD = o.d("tacheDessus", 9); colonnes = o.d("colonnes", 1); pente = o.d("pente", 1.5); corniche = o.d("corniche", 0);
             Json.Obj s = o.o("strates"); strates = s == null ? new int[0] : table(etats(s.t("blocs")), s.d("ep", 3), g + 77 * n); strOnd = s == null ? 0 : s.d("ondul", 4); strEch = s == null ? 60 : s.d("ech", 70); strPart = s == null ? 0 : s.d("part", .8);
             Json.Obj f = o.o("fissures"); fEch = f == null ? 0 : f.d("ech", 60); fLarg = f == null ? 0 : f.d("larg", .02); fProf = f == null ? 0 : f.d("prof", 5); fDroit = f != null && f.b("droit"); fenteB = f == null ? 0 : etat(f.s("bloc", "minecraft:magma_block"));
             Json.Obj c = o.o("croute"); croute = c == null ? 0 : etat(c.s("bloc", "")); crouteB = c == null ? 0 : etat(c.s("dessous", "minecraft:lava")); croutEp = c == null ? 0 : c.i("ep", 2);
             Json.Obj q = o.o("couche"); couche = q == null ? 0 : etat(q.s("bloc", "")); coucheEp = q == null ? 0 : q.i("ep", 3);
             Json.Obj h = o.o("chutes"); chN = h == null ? 0 : h.d("n", 6); chMin = h == null ? 0 : h.i("min", 12); chute = h == null ? new int[0] : etats(h.t("blocs"));
+            Json.Obj cm = o.o("cimes"); cime = cm == null ? new int[0] : etats(cm.t("blocs")); cimeY = cm == null ? 0 : cm.d("y", 170); Json.Obj pe = o.o("peuples"); peuples = pe == null ? 0 : pe.i("n", 2); peupleE = pe == null ? 100 : pe.d("ech", 110); melange = pe == null ? 0 : pe.d("melange", .05);
             List<Object> gd = o.l("grains"), gf = o.l("grainsFalaise"); grD = new int[gd.size()]; prD = new double[grD.length]; grF = new int[gf.size()]; prF = new double[grF.length]; for (int i = 0; i < grD.length; i++) { List<?> l = (List<?>) gd.get(i); grD[i] = etat((String) l.get(0)); prD[i] = (Double) l.get(1); } for (int i = 0; i < grF.length; i++) { List<?> l = (List<?>) gf.get(i); grF[i] = etat((String) l.get(0)); prF[i] = (Double) l.get(1); }
             for (Json.Obj x : o.os("semis")) semis.add(new Semis(x)); for (Json.Obj x : o.os("lianes")) lianes.add(new Liane(x)); for (Json.Obj x : o.os("cristaux")) cristaux.add(new Cristal(x)); for (Json.Obj x : o.os("filons")) filons.add(new Filon(x));
         }
@@ -54,11 +55,11 @@ public final class Genese {
 
     /** Une famille de grandes formes d'un biome : une case de grille par candidat. */
     private final class Groupe {
-        final int k, biome, etage, dy, libre; final Actif[] a; final int[][][] pal; final double cote, pente, ech, seuil; final boolean eau, plafond, grand, terrasse, fixe, flotte, interieur; final int rayon, hm; final int[] sols;
+        final int k, biome, etage, dy, libre; final Actif[] a; final int[][][] pal; final double cote, pente, ech, seuil; final boolean eau, plafond, grand, terrasse, fixe, flotte, interieur; final int rayon, hm, peuple; final String site; final double serre; final int[] sols;
         Groupe(Json.Obj o, int k, int biome) {
             this.k = k; this.biome = biome; String[] t = o.t("a"); a = new Actif[t.length]; pal = new int[t.length][8 * (teintes.size() + 1)][]; int R = 0, h = 0;
             for (int i = 0; i < t.length; i++) { a[i] = actif(t[i]); R = Math.max(R, a[i].rayon); h = Math.max(h, a[i].dy + a[i].oy); for (int q = 0; q < pal[i].length; q++) { pal[i][q] = new int[a[i].palette.length]; for (int e = 0; e < pal[i][q].length; e++) pal[i][q][e] = etat(teinter(Actif.tourner(a[i].palette[e], q & 3, (q & 7) > 3), q >> 3)); } }
-            rayon = R; hm = h; cote = 100 / Math.sqrt(Math.max(.02, o.d("n", 1))); pente = o.d("pente", 2); ech = o.d("ech", hm >= 13 ? 52 : 17); seuil = o.d("seuil", hm >= 13 ? -.22 : -.22); etage = o.i("etage", 0); dy = o.i("dy", 0); libre = o.i("libre", 0); eau = o.b("eau"); plafond = o.b("plafond"); terrasse = o.b("terrasse"); fixe = o.b("fixe"); interieur = o.b("interieur"); flotte = o.b("flotte"); grand = o.m.containsKey("grand") ? o.b("grand") : hm >= 20; sols = etats(o.t("sols"));
+            rayon = R; hm = h; cote = 100 / Math.sqrt(Math.max(.02, o.d("n", 1))); pente = o.d("pente", 2); ech = o.d("ech", hm >= 13 ? 52 : 17); seuil = o.d("seuil", hm >= 13 ? -.22 : -.22); etage = o.i("etage", 0); dy = o.i("dy", 0); libre = o.i("libre", 0); eau = o.b("eau"); plafond = o.b("plafond"); terrasse = o.b("terrasse"); fixe = o.b("fixe"); interieur = o.b("interieur"); flotte = o.b("flotte"); grand = o.m.containsKey("grand") ? o.b("grand") : hm >= 20; sols = etats(o.t("sols")); peuple = o.i("peuple", -1); site = o.s("site", ""); serre = o.d("serre", .82);
         }
     }
     /** Le même bloc dans une teinte voisine : une même forme ne ressort jamais deux fois pareille. */
@@ -114,25 +115,42 @@ public final class Genese {
     /** Hauteur brute : relief de chaque biome présent, mêlé par son poids ; puis rivière et fissures. */
     private double brut(double x, double z, Travail t) {
         double h = mele(x, z, t), sn = t.eau[0] >= 0 ? 0 : sentier(x, z); t.fente = 0;
-        if (sn > 0) {   // la sente : le relief y est moyenné sur un cercle, large si la pente est forte ; elle se marche d'un bout à l'autre
-            Travail u = T2.get(); double p = h, l = 0, mn = h, mx = h; for (int i = 0; i < 6; i++) { double a = i * Math.PI / 3 + .4, v = mele(x + 21 * Math.cos(a), z + 21 * Math.sin(a), u); l += v; mn = Math.min(mn, v); mx = Math.max(mx, v); p += mele(x + 7 * Math.cos(a + .5), z + 7 * Math.sin(a + .5), u); }
-            h = mel(h, mel(p / 7, l / 6 * .7 + p / 7 * .3, lisse((mx - mn - 5) / 14)), sn);
-        }
+        if (sn > 0) h = mel(h, chemin(x, z), sn);   // la sente : un relief adouci, d'autant plus que la pente est forte ; elle se marche d'un bout à l'autre
         t.sente = sn;
         if (riv != null) { double e = riv.d("ech", 260), l = riv.d("larg", .035), v = Math.abs(fbm(x + 22 * fbm(x, z, 70, 2, g + 31), z + 22 * fbm(x, z, 70, 2, g + 32), e, 2, g + 30)), f = mer - riv.d("prof", 4), V = riv.d("vallee", 5); if (v < l * (1 + V)) { double k = (v - l) / (l * V), a = h; h = v < l ? Math.min(h, f + 1.5 * fbm(x, z, 14, 2, g + 33) + (mer - f) * lisse((v / l - .72) / .28)) : Math.min(h, mel(mer + 1, Math.max(h, mer + 1), lisse(k) * (.35 + .65 * k))); if (sn > .3 && h < mer) h = Math.max(h, mel(h, Math.min(a, mer), lisse((sn - .3) / .35))); } }   // un gué là où la sente coupe la rivière
         Biome b = biomes.get(t.bio); if (b.fEch > 0 && sn < .6) { double v = b.fDroit ? traces(x, z, b) : Math.min(Math.abs(fbm(x + 5 * fbm(x, z, 17, 2, g + 35), z + 5 * fbm(x, z, 17, 2, g + 36), b.fEch, 2, g + 34 + b.n)), 1.5 * Math.abs(fbm(x, z, b.fEch * .55, 2, g + 37 + b.n))) / b.fLarg; if (v < 1) { t.fente = (1 - v) * Math.min(1, (t.w[t.bio] - .4) * 3); if (t.fente > 0) h -= b.fProf * Math.min(1, t.fente * 2.2); else t.fente = 0; } }
         return h;
     }
+    /* Le relief adouci des sentes : hauteurs relevées tous les huit blocs, floutées trois fois, gardées par dalles de 256 blocs. */
+    private static final int PAS = 8, DN = 32; private static final double[] FLOU = {1., 2.2, 4.6, 9.};
+    private final ConcurrentHashMap<Long, float[]>[] dalles = nappes();
+    @SuppressWarnings("unchecked") private static ConcurrentHashMap<Long, float[]>[] nappes() { ConcurrentHashMap<Long, float[]>[] r = new ConcurrentHashMap[FLOU.length + 1]; for (int i = 0; i < r.length; i++) r[i] = new ConcurrentHashMap<>(); return r; }
+    private float[] dalle(int n, int a, int b) {
+        long k = cle(a, b); float[] d = dalles[n].get(k); if (d != null) return d; d = new float[DN * DN];
+        if (n == 0) { Travail u = T2.get(); for (int i = 0; i < DN; i++) for (int q = 0; q < DN; q++) d[i * DN + q] = (float) mele((a * DN + i) * PAS, (b * DN + q) * PAS, u); }
+        else {
+            double s = FLOU[n - 1]; int R = (int) Math.ceil(s * 2.4), L = DN + 2 * R; double[] w = new double[2 * R + 1]; double t = 0; for (int i = -R; i <= R; i++) t += w[i + R] = Math.exp(-i * i / (2 * s * s)); double[] m = new double[L * DN];
+            for (int i = 0; i < L; i++) { int I = i - R, ta = Math.floorDiv(I, DN), ia = Math.floorMod(I, DN); float[] q0 = dalle(0, a + ta, b - 1), q1 = dalle(0, a + ta, b), q2 = dalle(0, a + ta, b + 1); for (int q = 0; q < DN; q++) { double v = 0; for (int c = -R; c <= R; c++) { int z = q + c; float[] f = z < 0 ? q0 : z >= DN ? q2 : q1; v += w[c + R] * f[ia * DN + (z + DN) % DN]; } m[i * DN + q] = v / t; } }
+            for (int i = 0; i < DN; i++) for (int q = 0; q < DN; q++) { double v = 0; for (int c = -R; c <= R; c++) v += w[c + R] * m[(i + R + c) * DN + q]; d[i * DN + q] = (float) (v / t); }
+        }
+        if (dalles[n].size() > 500) dalles[n].clear(); dalles[n].put(k, d); return d;
+    }
+    private double nappe(int n, double x, double z) { x /= PAS; z /= PAS; int i = (int) Math.floor(x), k = (int) Math.floor(z); double u = x - i, v = z - k; return mel(mel(noeud(n, i, k), noeud(n, i, k + 1), v), mel(noeud(n, i + 1, k), noeud(n, i + 1, k + 1), v), u); }
+    private double noeud(int n, int i, int k) { return dalle(n, Math.floorDiv(i, DN), Math.floorDiv(k, DN))[Math.floorMod(i, DN) * DN + Math.floorMod(k, DN)]; }
+    private double raideur(int n, double x, double z) { double a = nappe(n, x + 6, z) - nappe(n, x - 6, z), b = nappe(n, x, z + 6) - nappe(n, x, z - 6); return Math.sqrt(a * a + b * b) / 12; }
+    private double chemin(double x, double z) { double h = nappe(1, x, z); for (int n = 1; n < FLOU.length; n++) { double k = lisse((raideur(n, x, z) - .30) / .30); if (k <= 0) break; h = mel(h, nappe(n + 1, x, z), k); } return h; }
     /** Relief des biomes présents, mêlés par leur poids. */
     private double mele(double x, double z, Travail t) {
         t.bio = poids(x, z, t.w); double h = 0, eau = -1; t.eau[0] = -1;
         for (int i = 0; i < biomes.size(); i++) if (t.w[i] > .004) { t.eau[0] = -1; h += t.w[i] * biomes.get(i).relief.hauteur(x, z, t.r, t.eau); if (i == t.bio && t.w[i] > .93) eau = t.eau[0]; }
         t.eau[0] = eau; return h;
     }
-    /** Le réseau de sentes, passages d'animaux qui relient tout : 1 au milieu, 0 dehors. */
+    /** Le réseau de sentes, passages d'animaux qui relient tout : 1 au milieu, 0 dehors. En terrain rude, un second réseau, plus serré, passe les falaises. */
     double sentier(double x, double z) {
-        if (snEch <= 0) return 0; double v = Math.abs(fbm(x + 18 * fbm(x, z, 60, 2, g + 41), z + 18 * fbm(x, z, 60, 2, g + 42), snEch, 2, g + 43)) / snLarg; return v >= 1 ? 0 : lisse((1 - v) * 1.9);
+        if (snEch <= 0) return 0; double a = piste(x, z, snEch, snLarg, 41); if (a >= 1) return a; double b = piste(x, z, snEch * .52, snLarg * 1.7, 51); if (b <= a) return a;
+        double r = lisse((Math.max(raideur(2, x, z), 1.35 * raideur(3, x, z)) - .17) / .15); return Math.max(a, lisse(b * r * 1.15));
     }
+    private double piste(double x, double z, double e, double l, int k) { double v = Math.abs(fbm(x + 18 * fbm(x, z, 60, 2, g + k), z + 18 * fbm(x, z, 60, 2, g + k + 1), e, 2, g + k + 2)) / l; return v >= 1 ? 0 : lisse((1 - v) * 1.9); }
     /** Une forme posée là barrerait-elle une sente ? */
     private boolean surSentier(int x, int z, double r) {
         if (snEch <= 0) return false; if (sentier(x + .5, z + .5) > .15) return true; if (r > 1.5) for (int i = 0; i < 6; i++) if (sentier(x + .5 + r * .75 * Math.cos(i * 1.047), z + .5 + r * .75 * Math.sin(i * 1.047)) > .5) return true; return false;
@@ -204,7 +222,7 @@ public final class Genese {
                 double[] p = ile(I + a, L + b, c); if (p == null) continue;
                 for (int k = 0; k < 4; k++) {
                     int c2 = k < 3 ? c : c + 1; if (c2 >= n || blanc(I + a, 40 + k, L + b, g + 300 + 31 * c) > part) continue; double[] q = ile(I + a + (k == 0 || k == 2 ? 1 : 0), L + b + (k == 1 || k == 2 ? 1 : 0), c2); if (q == null) continue;
-                    double dx = q[0] - p[0], dz = q[1] - p[1], len = Math.hypot(dx, dz), vide = len - (p[3] + q[3]) * .8; if (len < 12 || vide > 46 || Math.abs(q[2] - p[2]) > .8 * Math.max(6, len - (p[3] + q[3]) * .45)) continue;
+                    double dx = q[0] - p[0], dz = q[1] - p[1], len = Math.hypot(dx, dz), vide = len - (p[3] + q[3]) * .8; if (len < 12 || vide > Math.max(46, E * .56) || Math.abs(q[2] - p[2]) > .8 * Math.max(6, len - (p[3] + q[3]) * .45)) continue;
                     double u = ((x + .5 - p[0]) * dx + (z + .5 - p[1]) * dz) / (len * len); if (u < 0 || u > 1) continue; double lat = ((x + .5 - p[0]) * dz - (z + .5 - p[1]) * dx) / len + 7 * Math.sin(Math.PI * u) * fbm(u * len, k * 9.1 + p[0] * .01, 26, 2, g + 345), w = 1.9 + 1.1 * fbm(x, z, 11, 2, g + 346) + 4.5 * Math.pow(Math.abs(2 * u - 1), 4); if (Math.abs(lat) > w) continue;
                     double m0 = p[3] * .45 / len, m1 = 1 - q[3] * .45 / len, v = borne((u - m0) / Math.max(.05, m1 - m0), 0, 1); int top = (int) Math.round(mel(p[2], q[2], v) + 1.4 - 3 * Math.sin(Math.PI * v) * Math.min(1, vide / 20)); if (top <= haut[o]) continue;
                     double ep = 2.2 + 2.6 * (1 - Math.abs(lat) / w) + 4 * Math.pow(Math.abs(2 * u - 1), 6) + 1.6 * fbm(x, z, 5, 2, g + 347); if (haut[o] >= top - ep - 1 && u > .02 && u < .98 && haut[o] >= top - 1) continue; remplir(o, Math.max(4, (int) Math.round(top - ep)), top); haut[o] = (short) top; bioHaut[o] = (byte) dessus(u < .5 ? p[0] : q[0], u < .5 ? p[1] : q[1], c, t.w); if (forme.equals("iles")) pn[o] = .3f;
@@ -237,7 +255,7 @@ public final class Genese {
     private static final double[] SANS = {};
     private final java.util.concurrent.ConcurrentHashMap<Long, double[]> bulles = new java.util.concurrent.ConcurrentHashMap<>();
     private double[] souffler(int i, int k) {
-        double E = vol.d("ech", 92); if (blanc(i, 0, k, g + 340) > vol.d("part", .72)) return null; double R = 15 + 17 * blanc(i, 3, k, g + 340), x = (i + .5 + (blanc(i, 1, k, g + 340) - .5) * .42) * E, z = (k + .5 + (blanc(i, 2, k, g + 340) - .5) * .42) * E;
+        double E = vol.d("ech", 92); if (blanc(i, 0, k, g + 340) > vol.d("part", .72)) return null; double R = vol.d("r0", 15) + vol.d("r1", 17) * blanc(i, 3, k, g + 340), x = (i + .5 + (blanc(i, 1, k, g + 340) - .5) * .42) * E, z = (k + .5 + (blanc(i, 2, k, g + 340) - .5) * .42) * E;
         Travail t = new Travail(); double y = 0; int n = 0; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { double v = 0; poids(x + a * R * .8, z + b * R * .8, t.w); for (int q = 0; q < biomes.size(); q++) if (t.w[q] > .004) v += t.w[q] * biomes.get(q).relief.hauteur(x + a * R * .8, z + b * R * .8, t.r, t.eau); y += v; n++; }
         int d0 = vol.i("dedans", 1), nb = biomes.size() - d0; return new double[]{x, Math.round(y / n) + R * .28 + 1, z, R, d0 + Math.min(nb - 1, (int) (blanc(i, 4, k, g + 340) * nb))};
     }
@@ -259,7 +277,7 @@ public final class Genese {
     private Carreau carreau(int cx, int cz) { long k = cle(cx, cz); Carreau c = carreaux.get(k); if (c == null) { if (carreaux.size() > 1400) carreaux.clear(); c = new Carreau(cx, cz); carreaux.put(k, c); } return c; }
 
     /** Rend la mémoire quand plus personne n'explore cette planète. */
-    public void oublier() { carreaux.clear(); poses.clear(); bulles.clear(); }
+    public void oublier() { carreaux.clear(); poses.clear(); bulles.clear(); for (var d : dalles) d.clear(); }
     /** Nom de la forme générale : îles, étages, voûte, alvéoles, arches, bulles ; vide pour un relief simple. */
     public String forme() { return forme; }
     /** Hauteur du sol (dernier bloc plein du terrain, sans les arbres). etage 0 : là où l'on marche ; 1 : au-dessus (îles, dessus de la voûte). −1 : le vide. */
@@ -272,8 +290,19 @@ public final class Genese {
     private Pose pose(Groupe q, int i, int k) {
         long c = (long) q.k << 52 ^ (long) (i & 0x3FFFFFF) << 26 ^ k & 0x3FFFFFF; Pose p = poses.get(c); if (p == null) { if (poses.size() > 200_000) poses.clear(); p = choisir(q, i, k); poses.put(c, p); } return p == RIEN ? null : p;
     }
+    /** Le peuplement qui domine ici : une espèce, à toutes les tailles, par nappes d'une centaine de blocs. */
+    private int peuplement(Biome b, double x, double z) { int r = 0; double m = -9; for (int s = 0; s < b.peuples; s++) { double v = fbm(x + 9 * fbm(x, z, 22, 2, g + 820), z + 9 * fbm(x, z, 22, 2, g + 821), b.peupleE, 2, g + 830 + 40 * b.n + s); if (v > m) { m = v; r = s; } } return r; }
+    /** Ce que vaut un emplacement pour un géant. */
+    private double note(Groupe q, int x, int z, Travail w) {
+        double h = brut(x + .5, z + .5, w); if (w.bio != q.biome) return -1000; if (w.sente > .15) return -950; if (h < mer + 1 && !q.eau) return -999; double m = 0, mn = 1e9, mx = -1e9; for (int u = 0; u < 6; u++) { double v = brut(x + 26 * Math.cos(u * 1.0472), z + 26 * Math.sin(u * 1.0472), w); m += v / 6; mn = Math.min(mn, v); mx = Math.max(mx, v); }
+        return switch (q.site) { case "haut" -> (h - m) * 1.6 + h * .3; case "bas" -> (m - h) * 1.2 - h * .4 - Math.abs(mx - mn) * .2; case "bord" -> Math.min(60, h - mn) - 1.6 * Math.abs(mx - h); default -> -(mx - mn) + h * .04; };
+    }
     private Pose choisir(Groupe q, int i, int k) {
         int G = g + 5000 + 97 * q.k; int x = (int) Math.floor((i + .08 + .84 * blanc(i, 1, k, G)) * q.cote), z = (int) Math.floor((k + .08 + .84 * blanc(i, 2, k, G)) * q.cote), v = (int) (blanc(i, 3, k, G) * q.a.length) % q.a.length, t = q.fixe ? 0 : (int) (blanc(i, 4, k, G) * 4) & 3; boolean m = !q.fixe && blanc(i, 5, k, G) < .5; Actif a = q.a[v]; int R = Math.max((int) (a.dy * .045) + 1, a.dy < a.rayon * 1.3 ? (int) ((a.rayon - 1) * .4) : 1), nc = teintes.size() + 1, c = nc == 1 ? 0 : blanc(i, 7, k, G) < .42 ? 0 : 1 + (int) (blanc(i, 8, k, G) * (nc - 1)) % (nc - 1);
+        if (!q.site.isEmpty() && q.etage == 0 && !q.plafond && !q.interieur) {   // un géant ne pousse pas n'importe où : crête, bord de falaise, fond de vallée ou replat
+            Travail w = new Travail(); double best = -1e9; int bx = x, bz = z; for (int u = 0; u < 9; u++) { int X = (int) Math.floor((i + .10 + .80 * blanc(i, 20 + 2 * u, k, G)) * q.cote), Z = (int) Math.floor((k + .10 + .80 * blanc(i, 21 + 2 * u, k, G)) * q.cote); double n = note(q, X, Z, w); if (n > best) { best = n; bx = X; bz = Z; } } if (best < -900) return RIEN; x = bx; z = bz;
+        }
+        if (q.peuple >= 0 && peuplement(biomes.get(q.biome), x, z) != q.peuple && blanc(i, 9, k, G) > biomes.get(q.biome).melange) return RIEN;
         if (fbm(x, z, q.ech, 2, g + 7000 + (q.hm >= 13 ? 0 : 31 * q.k)) < q.seuil + (q.hm >= 45 ? .08 : 0)) return RIEN;
         int y;
         if (q.terrasse) {
@@ -288,8 +317,12 @@ public final class Genese {
             y = s + 1; if (q.plafond) y = s;
         }
         for (Groupe o : lieux) if (o != q && !(q.terrasse && o.k >= q.k) && heurte(o, x, z, q.grand || q.terrasse ? a.rayon : 1, 1)) return RIEN;
-        if (!q.terrasse) for (Groupe o : groupes) { if (o == q) break; if (!o.grand || o.plafond != q.plafond || o.etage != q.etage) continue; if (heurte(o, x, z, q.grand ? a.rayon : (int) (a.dy * .07 + 1.5), q.grand ? .82 : 0)) return RIEN; }
+        if (!q.terrasse) for (Groupe o : groupes) { if (o == q) break; if (!o.grand || o.plafond != q.plafond || o.etage != q.etage) continue; if (heurte(o, x, z, q.grand ? a.rayon : (int) (a.dy * .07 + 1.5), q.grand ? Math.min(q.serre, o.serre) : 0)) return RIEN; }
         return new Pose(q, v, x, y + q.dy, z, t, m, a.rayon, c);
+    }
+    /** La plus imposante des grandes formes autour d'un point : {x, sommet, z, hauteur}, ou null. C'est vers elle qu'on se tourne en arrivant. */
+    public int[] geant(int x, int z, int portee) {
+        int[] r = null; double best = 0; for (Groupe q : groupes) { if (q.hm < 55 || q.plafond || q.interieur || q.eau) continue; for (int i = (int) Math.floor((x - portee) / q.cote); i <= Math.floor((x + portee) / q.cote); i++) for (int k = (int) Math.floor((z - portee) / q.cote); k <= Math.floor((z + portee) / q.cote); k++) { Pose p = pose(q, i, k); if (p == null) continue; double d = Math.hypot(p.x - x, p.z - z); if (d > portee || d < p.r * .6 + 14) continue; Actif a = q.a[p.v]; double n = a.dy * (q.site.isEmpty() ? .7 : 1.) * (1.15 - d / (portee * 1.3)); if (n > best) { best = n; r = new int[]{p.x, p.y + a.oy + a.dy, p.z, a.dy}; } } } return r;
     }
     /** Une forme déjà retenue de ce groupe est-elle trop près ? part 0 : on ne regarde que son tronc. */
     private boolean heurte(Groupe o, int x, int z, int r, double part) {
@@ -322,6 +355,7 @@ public final class Genese {
                     else if (y < mer && b.fond.length > 0 || c.eau[o] >= 0 && y < c.eau[o] && b.fond.length > 0) e = tache(b.fond, wx, 0, wz, b.tacheD, g + 300 + b.n * 20);
                     else if (mer > 0 && b.rive.length > 0 && y <= mer + 1 + 1.5 * fbm(wx, wz, 14, 2, g + 13)) e = tache(b.rive, wx, 0, wz, b.tacheD, g + 301 + b.n * 20);
                     else if (c.sen[o] > 58 && !ile && b.sente.length > 0) e = tache(b.sente, wx, 0, wz, 4, g + 304 + b.n * 20);
+                    else if (b.cime.length > 0 && y > b.cimeY + 11 * fbm(wx, wz, 46, 2, g + 18)) e = tache(b.cime, wx, 0, wz, b.tacheD, g + 305 + b.n * 20);
                     else { e = tache(b.dessus, wx, 0, wz, b.tacheD, g + 302 + b.n * 20); for (int i = 0; i < b.grD.length; i++) if (blanc(wx, y, wz, g + 80 + i) < b.prD[i]) e = b.grD[i]; }
                     if (b.couche > 0) { for (int i = 1; i < b.coucheEp && c.plein(o, y - i); i++) out[y - i << 8 | col] = (short) b.couche; out[y << 8 | col] = (short) e; y -= b.coucheEp - 1; prof += b.coucheEp - 1; continue; }
                 } else if (nu || prof <= 1) {
@@ -338,6 +372,8 @@ public final class Genese {
         filons(c, X, Z, out); if (c.bulles != null) coques(c, X, Z, out);
         int[] hautMax = {top}; List<Pose> l = autour(lieux, X + 8, Z + 8, 0, true); l.addAll(autour(groupes, X + 8, Z + 8, 0, false));
         for (Pose p : l) { boolean eau = p.gr.eau; Actif a = p.gr.a[p.v]; a.poser(p.x, p.y, p.z, p.t, p.m, p.gr.pal[p.v][p.t + (p.m ? 4 : 0) + 8 * p.c], X, Z, (x, y, z, e) -> { if (y < 2 || y >= H) return; int i = y << 8 | (z & 15) << 4 | x & 15; if (auSol(e)) { i = pied(out, i, eau); if (i < 0) return; } if (out[i] == 0 || eau && out[i] == fluide) { out[i] = (short) e; if (y > hautMax[0]) hautMax[0] = y; } }); }
+        for (Pose p : l) if (p.gr.grand && !p.gr.plafond && !p.gr.flotte && !p.gr.interieur) p.gr.a[p.v].pieds(p.x, p.y, p.z, p.t, p.m, p.gr.pal[p.v][p.t + (p.m ? 4 : 0) + 8 * p.c], X, Z, (x, y, z, e) -> {   // les pieds d'un géant descendent jusqu'au sol, même dans une pente ; jamais dans le vide
+            int i = (z & 15) << 4 | x & 15, bas = y - 1; if (auSol(e) || frele(e)) return; while (bas > 2 && bas > y - 56 && (out[bas << 8 | i] == 0 || out[bas << 8 | i] == fluide)) bas--; if (bas <= 2 || bas <= y - 56) return; for (int v = y - 1; v > bas; v--) out[v << 8 | i] = (short) e; });
         top = Math.min(H - 1, hautMax[0]); semis(c, X, Z, out); decor(c, X, Z, out, top); return top;
     }
 
@@ -385,6 +421,7 @@ public final class Genese {
             int o = (x + 1) * K + z + 1; for (int et = 0; et < 2; et++) {
                 int y = et == 0 ? forme.equals("iles") ? c.haut[o] : c.h[o] : c.haut[o]; if (et == 1 && (forme.equals("iles") || c.haut[o] == c.h[o]) || y < 2 || y > H - 8) continue; while (c.plein(o, y + 1) && y < H - 8) y++; while (y > 2 && !c.plein(o, y)) y--;
                 int bi = c.bioHaut != null && (et == 1 || forme.equals("iles")) ? c.bioHaut[o] : c.bio[o], s = out[y << 8 | z << 4 | x], wx = X + x, wz = Z + z; Biome b = biomes.get(bi); boolean eau = out[y + 1 << 8 | z << 4 | x] == fluide; if (!eau && !air(out, x, y + 1, z)) continue; if (!eau && out[y << 8 | z << 4 | x] == fluide) continue;
+                if (b.cime.length > 0 && !eau) { boolean nu = false; for (int k : b.cime) if (k == s) nu = true; if (nu) continue; }   // rien ne pousse sur les cimes
                 for (int n = 0; n < b.semis.size(); n++) {
                     Semis q = b.semis.get(n); if (q.eau != eau || q.etage >= 0 && q.etage != et) continue; if (q.sols.length > 0) { boolean ok = false; for (int k : q.sols) if (k == s) ok = true; if (!ok) continue; }
                     double d = fbm(wx, wz, q.ech, 2, g + 420 + n + 40 * b.n); if (d < q.seuil || blanc(wx, n, wz, g + 400) > q.part * borne(1 + 2.2 * d, 0, 3) * (et == 0 && c.sen[o] > 50 ? .12 : 1)) continue; boolean ok = true; for (int k = 0; k < q.pile.length; k++) { int v = out[y + 1 + k << 8 | z << 4 | x]; if (v != 0 && !(eau && v == fluide)) ok = false; } if (!ok) continue;

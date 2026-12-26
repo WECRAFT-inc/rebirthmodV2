@@ -426,7 +426,7 @@ public final class ClientWorldTest {
         LATE.add(new Shot("A_alpha_ciel", (mc, s) -> alpha(mc, s, 355.5, 95.8, 24.5, Float.NaN, Float.NaN, 14500), 200));
         LATE.add(new Shot("A_alpha_marais", (mc, s) -> alpha(mc, s, 341.5, 88.3, 354.5, 120.6f, 2f, 18000), 220));
         LATE.add(new Shot("A_alpha_iles", (mc, s) -> alpha(mc, s, 85.5, 243.2, 59.5, 17.7f, 8f, 1500), 240));
-        for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), id.equals("mars") || id.equals("trappist_1b") || id.equals("kepler_22_b") || id.equals("kepler_1649_c") ? 150 : 76));
+        for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), id.equals("mars") || id.equals("trappist_1b") || id.equals("kepler_22_b") || id.equals("kepler_1649_c") ? 170 : 120));
         // l'analyseur de terrain posé sur un monde vivant : au travail, puis son verdict, page par page
         LATE.add(new Shot("A_analyse_fore", (mc, s) -> { monde(mc, s, "ross_128_b"); s.execute(() -> analyseur(s, 700, "")); }, 90));
         LATE.add(new Shot("A_analyse_verdict", (mc, s) -> s.execute(() -> analyseur(s, 1500, "N2 76 %  O2 21 %  CO2 1 %  ·  104 kPa")), 40));
@@ -631,7 +631,8 @@ public final class ClientWorldTest {
             var l = s.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, RebirthMod.id(id))); if (l == null) { RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL monde absent {}", id); return; }
             if (id.equals("mars")) fr.wecraft.rebirth.nav.Navigation.analyser(id, "Lina Okafor");
             long t0 = System.currentTimeMillis(); var p = s.getPlayerList().getPlayers().get(0); p.closeContainer(); p.getInventory().armor.clear(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); p.setGameMode(GameType.CREATIVE);
-            Vec3 arr = fr.wecraft.rebirth.monde.Lois.arrivee(l, new Vec3(200, 100, 200)); double[] vu = belvedere(l, id, arr); Vec3 at = new Vec3(vu[0], vu[1], vu[2]); float cap = (float) vu[3]; p.teleportTo(l, at.x, at.y + 1.2, at.z, cap, 6f); p.getAbilities().flying = true; p.onUpdateAbilities();
+            Vec3 arr = fr.wecraft.rebirth.monde.Lois.arrivee(l, new Vec3(200, 100, 200)); double[] vu = belvedere(l, id, arr); long t1 = System.currentTimeMillis(); float[] reg = fr.wecraft.rebirth.monde.Lois.regard(l, arr); long t2 = System.currentTimeMillis() - t1;   // ce que voit celui qui se pose : le point d'arrivée, face à la plus grande chose
+            Vec3 at = reg == null ? new Vec3(vu[0], vu[1], vu[2]) : arr.add(0, 1.6, 0); float cap = reg == null ? (float) vu[3] : reg[0]; RebirthMod.LOGGER.info("REBIRTH_STATE géant de {} : {} en {} ms", id, reg == null ? "aucun" : Math.round(reg[1]), t2); p.teleportTo(l, at.x, at.y + 1.2, at.z, cap, reg == null ? 6f : Math.max(-22f, reg[1])); p.getAbilities().flying = true; p.onUpdateAbilities();
             int n = 0; for (var e : fr.wecraft.rebirth.monde.Mondes.ESPECES.values()) if (e.monde.equals(id)) { var b = fr.wecraft.rebirth.registry.ModEntities.BETE.get().create(l); double a = Math.toRadians(cap + 90 + (n % 2 == 0 ? -13 : 15)), d = 7 + e.taille * 3.4 + n * 2; double x = at.x + Math.cos(a) * d, z = at.z + Math.sin(a) * d; int y = fr.wecraft.rebirth.monde.terrain.Planete.de(l).sol((int) Math.floor(x), (int) Math.floor(z), id.equals("venus")); b.moveTo(x, e.vole() ? Math.max(y, at.y) + 2.6 : y, z, 240 - n * 60, 0); b.espece(e.id); b.setNoAi(true); l.addFreshEntity(b); n++; }
             RebirthMod.LOGGER.info("REBIRTH_STATE monde {} en {} ms à {}", id, System.currentTimeMillis() - t0, at);
         });

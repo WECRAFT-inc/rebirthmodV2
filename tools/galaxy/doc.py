@@ -20,6 +20,8 @@ for s in sorted(nav["systems"], key=lambda s: etape[s["id"]]):
         sy, p = P[q["id"]]; f = p["fiche"]; i = p["installation"]; atm = ", ".join(f"{k} {fr(v)} kPa" for k, v in (f.get("atm") or {}).items()) or "aucune"
         out += [f"### {p['nom']} ({s['name']})", "", f"- **{i['titre']}** · note {i['note']}/5 · {'vivant' if i['vie'] else 'sans vie'} · {p['type']}, {p['statut']} · {fr(p['a_UA'], 4)} UA, année de {fr(p['periode_j'])} j", f"- Gravité {fr(f['g'])} g · {fr(f['t'], 0)} °C · atmosphère : {atm} · respirable : {f['respirable'][0].lower() + f['respirable'][1:]}"]
         if f.get("particularites"): out.append("- " + " ; ".join(f["particularites"]))
+        if f.get("impression"): out.append(f"- *{f['impression']}*")
+        if f.get("merveille"): out.append(f"- À voir — **{f['merveille'][0]}** : {f['merveille'][1]}")
         if f.get("catastrophes"): out.append("- Danger : " + " ; ".join(f["catastrophes"]))
         out += [f"- Prix à payer : {i['prix']} Abonde : {i['abonde'][0].lower() + i['abonde'][1:]}. Manque : {i['manque'][0].lower() + i['manque'][1:]}."]
         if f.get("lore"): out.append(f"- Lore : {f['lore']}")

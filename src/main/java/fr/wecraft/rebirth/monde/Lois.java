@@ -613,6 +613,12 @@ public final class Lois {
         int x = Mth.floor(pos.x), z = Mth.floor(pos.z); l.getChunk(x >> 4, z >> 4); return new Vec3(x + 0.5, Math.max(8, l.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z)) + 0.1, z + 0.5);
     }
 
+    /** Où regarder en se posant : la plus grande chose à moins de cent soixante blocs. {cap, inclinaison}, ou null. */
+    @Nullable public static float[] regard(ServerLevel l, Vec3 pos) {
+        Mondes.Monde m = Mondes.de(l); if (m == null) return null; int[] g = fr.wecraft.rebirth.monde.terrain.Planete.de(m.id).g.geant(Mth.floor(pos.x), Mth.floor(pos.z), 160); if (g == null) return null;
+        double dx = g[0] + 0.5 - pos.x, dz = g[2] + 0.5 - pos.z, d = Math.hypot(dx, dz), dy = g[1] - g[3] * 0.42 - pos.y - 1.6; return new float[]{(float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90, (float) Mth.clamp(-Mth.atan2(dy, d) * Mth.RAD_TO_DEG, -32, 6)};
+    }
+
     /** Vérifications sans joueur : horloges, blocs, étiquettes de comportement. */
     public static String selfTest(ServerLevel l) {
         if (Mondes.MONDES.size() != 40) return "mondes : " + Mondes.MONDES.size();

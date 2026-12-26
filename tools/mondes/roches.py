@@ -14,7 +14,7 @@ def peau(T, th, g, H, mousse=.5, gamme=None, strate=0., pas=2.6, lueurs=()):
         lueurs=[*lueurs, *((m[i % len(m)], .94, lambda c, i=i: (c.ny > .42) & (c.bruit(6.5, 20) > .30 - .55 * mousse) & (np.floor(c.bruit(4, 31) * 4 + 8) % len(m) == i)) for i in range(len(m)) if mousse > 0)])
 def grappes(b, th, rng, part=.2, haut=None):
     """Grappes de cristal modélisées sur les faces libres de la roche."""
-    import fin; cr = gam(th, "cristaux_fins", "lampions", "lueur"); a = b.a; plein = np.isin(a, [i for i, e in enumerate(b.etats) if e not in ("air", "minecraft:air") and "glass" not in e and "verre" not in e and "cristal" not in e and "[" not in e]); vide = a == 0
+    import fin; cr = th.get("cristaux_fins") or th.get("lampions") or [th["lueur"]]; a = b.a; plein = np.isin(a, [i for i, e in enumerate(b.etats) if e not in ("air", "minecraft:air") and "glass" not in e and "verre" not in e and "cristal" not in e and "[" not in e]); vide = a == 0
     for f, (ax, s) in {"up": (1, 1), "north": (2, -1), "south": (2, 1), "west": (0, -1), "east": (0, 1)}.items():
         v = np.roll(plein, s, ax) & vide; i = np.argwhere(v); i = i[(i[:, 1] + b.o[1] >= 0) & (i[:, 1] > 0)]
         for k in i[rng.random(len(i)) < (part if f == "up" else part * .5)]:
