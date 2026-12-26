@@ -787,6 +787,7 @@ public final class Navigation {
         for (java.util.Iterator<Sim> it = sims.iterator(); it.hasNext(); ) {
             Sim sm = it.next();
             if (now - sm.start() < ENTRY_TICKS) continue;
+            if (sm.sub() == null && !sm.planet().rethium && now - sm.start() < ENTRY_TICKS + 200 && level(srv, sm.planet().dimension) instanceof ServerLevel d && !fr.wecraft.rebirth.monde.Lois.pret(d, arrivalPoint(sm.planet(), center(sm.planet(), true), true))) continue;
             it.remove();
             NavCatalog.Planet p = sm.planet();
             ServerLevel dest = level(srv, p.dimension);
@@ -945,6 +946,7 @@ public final class Navigation {
                 // À bord d'une navette : on passe avec elle (sinon on arriverait seul, la navette restant derrière)
                 Vec3 ep = ent.position();
                 if (aboard.stream().anyMatch(a -> a.contains(ep))) continue;
+                if (!p.rethium && !fr.wecraft.rebirth.monde.Lois.pret(dest, arrivalPoint(p, ep, framed))) continue;   // le point d'arrivée se cherche encore : au prochain passage
                 // Rethium : monde vide noyé de brume, on arrive en haut et l'on descend lentement
                 send(ent, dest, p.rethium ? arrivalPoint(p, ent.position(), framed) : ground(dest, arrivalPoint(p, ent.position(), framed)), now);
                 if (p.rethium && ent instanceof net.minecraft.world.entity.LivingEntity le)
@@ -1219,7 +1221,8 @@ public final class Navigation {
         long now = player.server.getTickCount();
         putOrigin(player.getUUID(), p.id);
         if (p.rethium) rethiumSince.put(player.getUUID(), now);
-        send(player, dest, ground(dest, new Vec3(0.5, 0, 0.5)), now);
+        Vec3 c = new Vec3(0.5, 0, 0.5); if (fr.wecraft.rebirth.monde.Lois.pret(dest, c)) { send(player, dest, ground(dest, c), now); return true; }
+        fr.wecraft.rebirth.monde.Lois.prevoir(dest, c).whenCompleteAsync((r, e) -> { if (!player.hasDisconnected()) send(player, dest, ground(dest, c), player.server.getTickCount()); }, player.server);   // une seconde de calcul, hors du fil du jeu
         return true;
     }
 }

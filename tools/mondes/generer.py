@@ -69,7 +69,7 @@ def dimensions():
             if not any(q in f for q in ("rethium", "io_2b", "neo_titan")): os.remove(f)
     base = json.load(open(f"{D}/dimension_type/planet_locked.json")); base["effects"] = "rebirth:planete"
     for f in glob.glob(f"{D}/dimension_type/planet_[0-9]*.json"): os.remove(f)
-    for t in set(HEURE.values()): dump(f"{D}/dimension_type/planet_{t}.json", dict(base, fixed_time=t, ambient_light=.12 if t == 18000 else .16 if 12000 < t < 23000 else 0.0), indent=2)
+    for t in set(HEURE.values()): dump(f"{D}/dimension_type/planet_{t}.json", dict(base, fixed_time=t, ambient_light=.20 if t == 18000 else .30 if t in (13200, 13400) else .18 if 12000 < t < 23000 else 0.0), indent=2)
     q = {k: v for k, v in base.items() if k != "fixed_time"}; dump(f"{D}/dimension_type/planet.json", q, indent=2); dump(f"{D}/dimension_type/planet_douce.json", dict(q, ambient_light=.09), indent=2); dump(f"{D}/dimension_type/planet_vide.json", dict(q, effects="rebirth:space", ambient_light=.06), indent=2)
     for w in W:
         m = genese.MONDES[w["id"]]; ids = []

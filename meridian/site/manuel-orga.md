@@ -390,7 +390,7 @@ Chaque monde a ses régions (trois au moins), son ciel, ses blocs (336 en tout) 
 - Les géants sont de vraies constructions en blocs, de cinquante à cent cinquante blocs : arbres, champignons, arches, squelettes, cristaux, glaciers, volcans, algues volantes. Une forêt est faite d'une ou deux espèces à tous les âges ; on change d'espèce en changeant de vallon.
 - On se déplace à pied : des sentes franchissent les falaises. Les plateaux les plus raides et les îles volantes demandent un détour, une liane ou un jetpack.
 - On monte aux arbres-mondes par les champignons en escalier autour du tronc, et aux roches portées par une algue par la liane du bord.
-- À pied, on arrive tourné vers la plus grande chose à moins de cent soixante blocs. Avant l'analyse, le carton d'arrivée montre une phrase d'ambiance ; après, la loi du monde.
+- À pied, on se pose dans un endroit dégagé des environs, face à ce que le lieu a de plus grand ; un équipage arrive côte à côte. Une navette entre au-dessus des montagnes et des géants, là où il reste de l'air. Avant l'analyse, le carton d'arrivée montre une phrase d'ambiance ; après, la loi du monde.
 - Une planète déjà visitée garde son ancien terrain. Pour la refaire : arrêter le serveur, sauvegarder, supprimer `dimensions/rebirth/<planète>` (ce qui y est construit disparaît avec).
 
 | Planète | Monde | Note | Ce qui tue | Comment y vivre | Abonde | Manque |

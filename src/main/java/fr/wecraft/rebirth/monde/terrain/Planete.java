@@ -46,6 +46,9 @@ public final class Planete {
     /** À l'arrêt du serveur : le terrain se recalcule, la mémoire non. */
     public static void oublier() { for (Planete p : TOUTES.values()) { p.g.oublier(); p.lieux.clear(); } }
 
+    /** Plus personne sur cette planète : ses calculs intermédiaires s'effacent, les points d'arrivée restent. */
+    public static void reposer(Level l) { Mondes.Monde m = Mondes.de(l); Planete p = m == null ? null : TOUTES.get(m.id); if (p != null) p.g.oublier(); }
+
     /** Un fil à part : chercher un point d'arrivée prend une seconde, et le serveur ne doit pas la sentir. */
     private static final Executor VEILLE = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "Rebirth-arrivees"); t.setDaemon(true); return t; });
     private final Map<Long, CompletableFuture<List<Arrivee.Lieu>>> lieux = new ConcurrentHashMap<>();

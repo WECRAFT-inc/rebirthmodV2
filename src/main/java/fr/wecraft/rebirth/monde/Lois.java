@@ -91,6 +91,7 @@ public final class Lois {
             if (l == null) { PLUS.remove(q); continue; }
             if (l.getGameTime() >= q.at()) { PLUS.remove(q); q.r().run(); }
         }
+        if (server.getTickCount() % 6000 == 5999) for (ServerLevel l : server.getAllLevels()) if (l.players().isEmpty()) fr.wecraft.rebirth.monde.terrain.Planete.reposer(l);   // plus personne : la planète rend sa mémoire
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             Mondes.Monde m = Mondes.de(p.level());
             Etat s = etat(p);
@@ -596,6 +597,8 @@ public final class Lois {
     public static java.util.concurrent.CompletableFuture<List<fr.wecraft.rebirth.monde.gen.Arrivee.Lieu>> prevoir(ServerLevel l, Vec3 pos) {
         Mondes.Monde m = Mondes.de(l); return m == null ? java.util.concurrent.CompletableFuture.completedFuture(List.of()) : fr.wecraft.rebirth.monde.terrain.Planete.de(m.id).lieux(pos.x, pos.z, m.loi.equals("enclume"), voit(m.loi));
     }
+    /** Le point d'arrivée est-il trouvé ? Sinon la recherche est lancée, et l'on repassera dans un instant : le serveur n'attend jamais. */
+    public static boolean pret(ServerLevel l, Vec3 pos) { return prevoir(l, pos).isDone(); }
     private static final List<Object[]> VUES = new ArrayList<>();
     /**
      * Où poser quelqu'un qui arrive : un endroit dégagé, au sec, face à ce que le lieu a de plus grand ; sur une île plutôt que dans le

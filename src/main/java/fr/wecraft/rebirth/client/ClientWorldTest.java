@@ -421,12 +421,12 @@ public final class ClientWorldTest {
         LATE.add(new Shot("86_zoo_monde", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(2, "venus"), 5));
         LATE.add(new Shot("86_zoo_a_analyser", (mc, s) -> fr.wecraft.rebirth.client.chip.ChipScreen.testZoo(2, "proxima_b"), 5));
         salles();
-        LATE.add(new Shot("A_alpha_jour", (mc, s) -> alpha(mc, s, 231.5, 127.3, 130.5, 87f, 2f, 3000), 260));
-        LATE.add(new Shot("A_alpha_nuit", (mc, s) -> alpha(mc, s, 231.5, 127.3, 130.5, 87f, 2f, 17000), 70));
-        LATE.add(new Shot("A_alpha_ciel", (mc, s) -> alpha(mc, s, 355.5, 95.8, 24.5, Float.NaN, Float.NaN, 14500), 200));
-        LATE.add(new Shot("A_alpha_marais", (mc, s) -> alpha(mc, s, 341.5, 88.3, 354.5, 120.6f, 2f, 18000), 220));
-        LATE.add(new Shot("A_alpha_iles", (mc, s) -> alpha(mc, s, 85.5, 243.2, 59.5, 17.7f, 8f, 1500), 240));
-        for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), id.equals("mars") || id.equals("trappist_1b") || id.equals("kepler_22_b") || id.equals("kepler_1649_c") ? 170 : 120));
+        LATE.add(new Shot("A_alpha_jour", (mc, s) -> alpha(mc, s, 586.5, 88.8, 43.5, 27.6f, -17f, 3000), 260));
+        LATE.add(new Shot("A_alpha_nuit", (mc, s) -> alpha(mc, s, 586.5, 88.8, 43.5, 27.6f, -17f, 17000), 70));
+        LATE.add(new Shot("A_alpha_ciel", (mc, s) -> alpha(mc, s, 332.5, 86.8, -176.5, Float.NaN, Float.NaN, 14500), 200));
+        LATE.add(new Shot("A_alpha_marais", (mc, s) -> alpha(mc, s, 265.5, 77.8, 324.5, -79.9f, -23.5f, 18000), 220));
+        LATE.add(new Shot("A_alpha_iles", (mc, s) -> alpha(mc, s, 466.5, 232.8, 3.5, -52.6f, 8f, 1500), 240));
+        for (String id : fr.wecraft.rebirth.monde.Mondes.MONDES.keySet()) LATE.add(new Shot("M_" + id, (mc, s) -> monde(mc, s, id), 40));
         // l'analyseur de terrain posé sur un monde vivant : au travail, puis son verdict, page par page
         LATE.add(new Shot("A_analyse_fore", (mc, s) -> { monde(mc, s, "ross_128_b"); s.execute(() -> analyseur(s, 700, "")); }, 90));
         LATE.add(new Shot("A_analyse_verdict", (mc, s) -> s.execute(() -> analyseur(s, 1500, "N2 76 %  O2 21 %  CO2 1 %  ·  104 kPa")), 40));
@@ -625,7 +625,7 @@ public final class ClientWorldTest {
     }
 
     private static void monde(Minecraft mc, MinecraftServer s, String id) {
-        mc.setScreen(null); mc.options.hideGui = !java.util.Set.of("mars", "gliese_581c", "luyten_b").contains(id); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        mc.options.renderDistance().set(10); mc.setScreen(null); mc.options.hideGui = !java.util.Set.of("mars", "gliese_581c", "luyten_b").contains(id); mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
         fr.wecraft.rebirth.client.monde.MondeClient.muet = !java.util.Set.of("mars", "gliese_581c").contains(id);
         s.execute(() -> {
             var l = s.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, RebirthMod.id(id))); if (l == null) { RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL monde absent {}", id); return; }
@@ -701,12 +701,19 @@ public final class ClientWorldTest {
         int t = late++;
         for (Shot s : LATE) {
             if (t == 0) { s.setup().accept(mc, server); return; }
-            if (t == s.hold() - 1) { capture(mc, s.name()); return; }
+            if (t == s.hold() - 1) { if (attendre(mc, s.name())) { late--; return; } capture(mc, s.name()); return; }
             if (t < s.hold()) return;
             t -= s.hold();
         }
         mc.setScreen(null);
         hangWatch(); mc.stop();
+    }
+
+    /** Vue d'un monde : on attend que le terrain soit chargé et dessiné, dix-huit secondes au plus. */
+    private static long attente;
+    private static boolean attendre(Minecraft mc, String nom) {
+        if (!nom.startsWith("M_") && !nom.startsWith("A_alpha")) return false; long t = System.currentTimeMillis(); if (attente == 0) attente = t; int r = mc.options.getEffectiveRenderDistance(); boolean pret = mc.level != null && mc.level.dimension().location().getPath().equals(nom.startsWith("A_") ? "alpha_centauri" : nom.substring(2)) && !(mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) && mc.level.getChunkSource().getLoadedChunksCount() >= 2.7 * r * r && mc.levelRenderer.hasRenderedAllSections();
+        if (!pret && t - attente < 18_000) return true; RebirthMod.LOGGER.info("REBIRTH_STATE vue {} : {} tronçons après {} ms{}", nom, mc.level == null ? 0 : mc.level.getChunkSource().getLoadedChunksCount(), t - attente, pret ? "" : ", incomplète"); attente = 0; return false;
     }
 
     private static String PARCELS() {
