@@ -84,11 +84,12 @@ def arbre_monde(b, H, th, rng, g):
     for c, f, l in bouts: F.houppe(c + f + Y, H * rng.uniform(.055, .088) + 1.2, rng.uniform(.34, .48), rng, 9)
     V.trait([axe(-.02), axe(.35), axe(.72)], [R * .72, R * .52, R * .40]); u = _dir(g * 2.1); V.masses(u * R * 1.5 + Y * H * .045, (R * .9, H * .075, R * .9))
     for q in (.30, .46, .60): v = _dir(g + q * 23); V.masses(axe(q) + v * R * .8, (R * .5, R * .75, R * .5))   # le cœur est creux, percé de fenêtres
-    creuser(T, V); m = int(ht * .60)
-    for k in range(3, m):   # l'escalier de consoles : un bloc de montée par marche
-        q = k / ht; an = g + s_ * k * (2.5 / (R * 1.35)); e = R * (1.05 - .38 * q + 1.15 * np.exp(-k / (H * .055))) + .6; p = axe(q) + _dir(an) * e; C.masses(p, (1.7, .55, 1.7))
+    creuser(T, V); m = int(ht * .97); E_ = Toile(b)
+    for k in range(1, m):   # l'escalier de consoles : un bloc de montée par marche, et de la place au-dessus de la tête
+        q = k / ht; an = g + s_ * k * (2.5 / (R * 1.35)); e = R * (1.05 - .38 * q + 1.15 * np.exp(-k / (H * .055))) + .6; p = axe(q) + _dir(an) * (e + .9); C.masses(p, (1.9, .62, 1.9)); E_.masses(p + Y * 2.4, (1.75, 1.9, 1.75))
+    creuser(T, E_); creuser(F, E_)
     N.trait([axe(q) + _dir(g + 1. + q * 5) * R * .45 for q in np.linspace(0, .62, 9)], [.7, .6], t=(0, 1), n=60)
-    _ecorce(T, b, th, g, H, mousse=.6); N.peindre(gam(th, "seve", "lueur") if isinstance(gam(th, "seve", "lueur"), list) else [th["lueur"]], lambda c: c.t, mode="vide", graine=g); C.peindre(th["chapeau"], lambda c: .35 + .5 * c.t, mode="vide", graine=g); _feuillage(F, th, g, lueur=.006)
+    _ecorce(T, b, th, g, H, mousse=.6); N.peindre(gam(th, "seve", "lueur") if isinstance(gam(th, "seve", "lueur"), list) else [th["lueur"]], lambda c: c.t, mode="vide", graine=g); C.peindre(th["chapeau"], lambda c: .35 + .5 * c.t, graine=g); _feuillage(F, th, g, lueur=.006); lib = E_.D <= 0; b.a[lib & (C.D > 0)] = 0
     gu = th.get("guirlande") or th["filaments"]
     for i in range(int(5 + H * .08)):
         c = bouts[int(rng.integers(len(bouts)))][0]; w = [q for q, _, _ in bouts if np.linalg.norm((q - c) * (1, 0, 1)) > H * .18]
@@ -170,11 +171,16 @@ def porteuse(b, H, th, rng, g):
     au sol ; on y grimpe."""
     I, V = Toile(b), Toile(b); R = H * rng.uniform(.17, .22); y0 = H * rng.uniform(.40, .48); x, y, z = I.xyz(); q = np.hypot(x, z) / R + .22 * fbm(x, 0 * y, z, R * .8, 2, g); dessus = y0 + 1.6 * fbm(x, 0 * y, z, 9, 2, g + 1); fond = y0 - R * 1.35 * np.clip(1 - q, 0, 1) ** .72 * (1 + .55 * fbm(x, 0 * y, z, R * .38, 3, g + 2)) - 1; I.D[:] = np.maximum(np.maximum(y - dessus, fond - y), (q - 1) * R * .5); I.T[:] = np.clip((y - fond) / (dessus - fond + 1e-3), 0, 1)
     peau(I, th, g, H, 1., gam(th, "strates", "roche"), .35, 3.); a0 = rng.uniform(0, TAU); an = [_dir(a0 + k * .7) * R * rng.uniform(.62, .98) + Y * (y0 - R * rng.uniform(.05, .35)) for k in range(9)]; an += [_dir(a0 + k * 1.1 + .3) * R * .3 + Y * (y0 - R * 1.0) for k in range(5)]
+    ac = a0 + .9; u, w = _dir(ac), _dir(ac + 1.57); pl = b.a != 0; o = np.asarray(b.o); bord = next((r for r in np.arange(R * 1.5, 2, -.5) if any(pl[tuple(np.round(u * r + Y * yy - o).astype(int))] for yy in range(int(y0) - 3, int(y0) + 3))), R)   # l'acces : une encoche au bord, une racine en arceau, une liane jusqu'au sol
+    en, lo = Toile(b), np.round(u * (bord + 1.6)).astype(int); en.masses(u * (bord - .6) + Y * (y0 + .6), (3., 3.4, 3.)); b.a[en.D <= 0] = 0; [V.trait([u * (bord - 4) + w * e * 4.4 + Y * (y0 - 2), u * (bord - .5) + w * e * 3.4 + Y * (y0 + 2.6), lo + Y * (y0 + 4.2)], [1.2, 1.05, .95], t=(.6, .8), n=18) for e in (-1, 1)]; acces = lo
     n = int(rng.integers(3, 6)); cs = []
     for k in range(n): r = H * rng.uniform(.085, .13) * (1.25 if k == 0 else 1); d = 0 if k == 0 else R * rng.uniform(.75, 1.15); cs.append((_dir(a0 + 2.1 * k) * d + Y * (H * .97 - r * 1.15 - (0 if k == 0 else H * rng.uniform(.05, .16))), r))
     _vessies(b, th, rng, g, cs, an, H * .012 + .7); V.trait([Y * (y0 - R * 1.1), _dir(a0) * R * .3 + Y * y0 * .45, _dir(a0 + 2) * R * .15 + Y * y0 * .15, -Y * 5], [1.6, 1.1, 1.2, 2.2], t=(.8, 0), n=40)   # l'amarre
     for k in range(5): f = _dir(a0 + k * 1.26); V.trait([Y * 4, f * H * .05 + Y * 2, f * H * .10 - Y * 5], [1.1, .9, .8], t=(0, 0))
     V.peindre(th["bois"], lambda c: .2 + .4 * c.t + .2 * c.bruit(3), mode="vide", graine=g); L_ = [p for p in replats(b, rng, 40, y0 - 3, y0 + 4, 7) if np.hypot(p[0], p[2]) < R * .8][: int(3 + H * .05)]; jeunes(b, th, rng, g, L_, H * .06, H * .15); fils(b, int(H * 1.6), H * .20, th["fil"], th.get("bout"), rng, y_min=int(y0 * .45), serre=.3)
+    li = b.id((th["fil"][0] if isinstance(th["fil"], (list, tuple)) else th["fil"])) if th.get("fil") else 0; X, Z_ = acces[0] - b.o[0], acces[2] - b.o[2]; col = np.nonzero(b.a[X, int(y0) + 1 - b.o[1]:, Z_])[0]
+    if li and len(col):
+        for yy in range(-b.o[1], int(y0) + 1 - b.o[1] + int(col[0])): b.a[X, yy, Z_] = li
 @famille(.62, 6, 8, tenue="bloc", haut=1.10)
 def flotteur(b, H, th, rng, g):
     """La même algue, vue du dos de son île : ses racines enserrent le sol, ses outres tirent vers le haut. C'est elle qui porte."""

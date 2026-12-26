@@ -373,7 +373,7 @@ public final class Genese {
         int[] hautMax = {top}; List<Pose> l = autour(lieux, X + 8, Z + 8, 0, true); l.addAll(autour(groupes, X + 8, Z + 8, 0, false));
         for (Pose p : l) { boolean eau = p.gr.eau; Actif a = p.gr.a[p.v]; a.poser(p.x, p.y, p.z, p.t, p.m, p.gr.pal[p.v][p.t + (p.m ? 4 : 0) + 8 * p.c], X, Z, (x, y, z, e) -> { if (y < 2 || y >= H) return; int i = y << 8 | (z & 15) << 4 | x & 15; if (auSol(e)) { i = pied(out, i, eau); if (i < 0) return; } if (out[i] == 0 || eau && out[i] == fluide) { out[i] = (short) e; if (y > hautMax[0]) hautMax[0] = y; } }); }
         for (Pose p : l) if (p.gr.grand && !p.gr.plafond && !p.gr.flotte && !p.gr.interieur) p.gr.a[p.v].pieds(p.x, p.y, p.z, p.t, p.m, p.gr.pal[p.v][p.t + (p.m ? 4 : 0) + 8 * p.c], X, Z, (x, y, z, e) -> {   // les pieds d'un géant descendent jusqu'au sol, même dans une pente ; jamais dans le vide
-            int i = (z & 15) << 4 | x & 15, bas = y - 1; if (auSol(e) || frele(e)) return; while (bas > 2 && bas > y - 56 && (out[bas << 8 | i] == 0 || out[bas << 8 | i] == fluide)) bas--; if (bas <= 2 || bas <= y - 56) return; for (int v = y - 1; v > bas; v--) out[v << 8 | i] = (short) e; });
+            int i = (z & 15) << 4 | x & 15, bas = y - 1; if (auSol(e) || frele(e) && !etats.get(e).contains(":liane_")) return; while (bas > 2 && bas > y - 56 && (out[bas << 8 | i] == 0 || out[bas << 8 | i] == fluide)) bas--; if (bas <= 2 || bas <= y - 56) return; for (int v = y - 1; v > bas; v--) out[v << 8 | i] = (short) e; });
         top = Math.min(H - 1, hautMax[0]); semis(c, X, Z, out); decor(c, X, Z, out, top); return top;
     }
 

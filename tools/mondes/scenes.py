@@ -7,7 +7,7 @@ E_ = dict
 g_ = lambda forme, amp, ech, **k: dict(forme=forme, amp=amp, ech=ech, **k)
 def esp(fam, th, *t, p=None, site="", serre=.55, pente=3.4, **k):
     """Une espèce à plusieurs âges : (plus petite taille, plus grande, nombre pour cent blocs sur cent)."""
-    return [(fam, (a, b), th, n, E_({"peuple": p} if p is not None else {}, serre=serre, pente=pente, **({"site": site} if site and b >= 60 else {}), **k)) for a, b, n in t]
+    return [(fam, (a, b), th, n, E_({"peuple": p, "seuil": -.60} if p is not None else {}, serre=serre, pente=pente, **({"site": site} if site and b >= 60 else {}), **k)) for a, b, n in t]
 LARGE = {"grand_arc": .28, "arche_rocheuse": .45, "racines_arquees": .5, "echine": .5}   # on vit dessous : ce qui les entoure peut s'approcher
 T = lambda fam, h, th, n, site="", **k: (fam, h, th, n, E_(pente=k.pop("pente", 4.), serre=k.pop("serre", LARGE.get(fam, .72)), **({"site": site} if site else {}), **k))
 
