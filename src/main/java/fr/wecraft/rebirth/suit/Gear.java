@@ -1,7 +1,8 @@
-package fr.wecraft.rebirth.health;
+package fr.wecraft.rebirth.suit;
 
 import java.util.function.Supplier;
 
+import fr.wecraft.rebirth.RebirthMod;
 import fr.wecraft.rebirth.identity.ChipItem;
 import fr.wecraft.rebirth.item.LifepackItem;
 import net.minecraft.core.HolderLookup;
@@ -13,11 +14,16 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.util.INBTSerializable;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /** Deux emplacements d'équipement dans l'inventaire : la puce d'identité et un LIFEPACK. */
 public final class Gear {
     private Gear() {}
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, RebirthMod.MODID);
+    private static final Supplier<AttachmentType<Store>> GEAR = ATTACHMENTS.register("gear", () -> AttachmentType.serializable(Store::new).copyOnDeath().build());
     public static final int CHIP = 0, LIFEPACK = 1;
     /** Indice du premier emplacement dans le menu d'inventaire (fixé par le mixin). */
     public static int firstMenuSlot = -1;
@@ -30,7 +36,7 @@ public final class Gear {
         @Override public void deserializeNBT(HolderLookup.Provider r, CompoundTag t) { super.deserializeNBT(r, t); }
     }
 
-    public static Store of(Player p) { return p.getData(Health.GEAR); }
+    public static Store of(Player p) { return p.getData(GEAR); }
 
     /**
      * Vue « vivante » des emplacements pour le menu d'inventaire. Le menu est créé avec le joueur, avant le chargement
@@ -59,6 +65,10 @@ public final class Gear {
     }
     public static ItemStack chip(Player p) { return of(p).getStackInSlot(CHIP); }
     public static ItemStack lifepack(Player p) { return of(p).getStackInSlot(LIFEPACK); }
+
+    /** Une puce ramassée va d'elle-même dans son emplacement, s'il est libre. */
+    @SubscribeEvent
+    public static void onTick(PlayerTickEvent.Post e) { if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p && p.isAlive() && p.tickCount % 20 == 0) fr.wecraft.rebirth.identity.Identity.keepChipSlotted(p); }
 
     /** À la mort, l'équipement tombe comme le reste (sauf règle « keepInventory »). */
     @SubscribeEvent

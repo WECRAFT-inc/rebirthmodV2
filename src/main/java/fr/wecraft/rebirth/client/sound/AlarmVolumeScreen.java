@@ -65,7 +65,6 @@ public class AlarmVolumeScreen extends Screen {
                 case COMMS -> ModSounds.COMM_START.get();
                 case VAISSEAU -> ModSounds.HYPER_CHARGE.get();
                 case ARMES -> ModSounds.GUN_PISTOL.get();
-                case CORPS -> ModSounds.COUGH.get();
             };
         } catch (RuntimeException e) { return null; }
     }

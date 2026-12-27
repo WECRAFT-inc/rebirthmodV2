@@ -40,7 +40,7 @@ import java.util.stream.Stream;
  *   <li><b>config.dat</b> : toutes les données Rebirth du monde (pièces nommées, compartiments, sections, ponts, calage
  *   du vaisseau, réserves, réseau électrique, portes, éjection, avaries, navigation, écrans, diffusion, gravité…) et
  *   les réglages de chaque bloc Rebirth du vaisseau (portes, lecteurs, bouches, panneaux, machines…) ;</li>
- *   <li><b>joueurs.dat</b> : chaque joueur tel quel (inventaire, position, santé localisée, équipement Rebirth,
+ *   <li><b>joueurs.dat</b> : chaque joueur tel quel (inventaire, position, équipement Rebirth,
  *   menottes et usure, identité, fiche, écusson, SAFELINE…) et les données Rebirth liées aux joueurs
  *   (identités connues, comptes des ordinateurs).</li>
  * </ul>

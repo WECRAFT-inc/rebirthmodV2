@@ -228,7 +228,6 @@ public final class MeridianLink implements WebSocket.Listener {
                 case "player.reset" -> fr.wecraft.rebirth.identity.Identity.resetPlayer(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), java.util.UUID.fromString(str(c, "uuid")), false);
                 case "chip.reissue" -> fr.wecraft.rebirth.identity.Identity.reissue(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), java.util.UUID.fromString(str(c, "person")));
                 case "power.breaker", "power.device", "power.room", "air.room", "air.mode", "power.reactor", "power.system", "pipe.block", "airlock.set" -> fr.wecraft.rebirth.netview.NetCommands.command(c);
-                case "disease.cure", "disease.infect", "disease.immunity" -> fr.wecraft.rebirth.health.Diseases.command(c);
                 case "staff.notify" -> fr.wecraft.rebirth.identity.StaffNotify.notify(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), c);
                 default -> "Commande inconnue : " + c.get("type").getAsString();
             };

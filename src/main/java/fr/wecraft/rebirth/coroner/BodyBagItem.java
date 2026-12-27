@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * Housse mortuaire. Vide : clic droit sur un corps pour l'y placer. Pleine : se range dans un tiroir de morgue ;
- * clic droit en l'air : le coroner établit le rapport (identité, heure, cause, pathologies) ; accroupi sur le sol :
+ * clic droit en l'air : le coroner établit le rapport (identité, heure, cause) ; accroupi sur le sol :
  * sortir le corps (autopsie, restitution des affaires). Éjectée par un sas, c'est une sépulture spatiale.
  */
 public class BodyBagItem extends Item {
@@ -36,7 +36,7 @@ public class BodyBagItem extends Item {
         CompoundTag t = new CompoundTag();
         t.putString("name", c.name());
         c.skin().ifPresent(u -> t.putUUID("skin", u));
-        t.putString("cause", c.cause); t.putString("diseases", c.diseases); t.putLong("t", c.diedAt);
+        t.putString("cause", c.cause); t.putLong("t", c.diedAt);
         t.put("autopsy", c.autopsy);
         bag.set(DataComponents.CUSTOM_DATA, CustomData.of(t));
         List<ItemStack> l = new ArrayList<>();
@@ -76,7 +76,7 @@ public class BodyBagItem extends Item {
         var at = ctx.getClickLocation();
         c.moveTo(at.x, at.y, at.z, p.getYRot(), 0);
         c.setIdentity(t.getString("name"), t.hasUUID("skin") ? t.getUUID("skin") : null);
-        c.cause = t.getString("cause"); c.diseases = t.getString("diseases"); c.diedAt = t.getLong("t");
+        c.cause = t.getString("cause"); c.diedAt = t.getLong("t");
         c.autopsy(t.getCompound("autopsy"));
         ItemContainerContents cont = s.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
         int i = 0;

@@ -108,8 +108,6 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.local.LightSwitchBlockEntity>> LIGHT_SWITCH = be("light_switch", fr.wecraft.rebirth.local.LightSwitchBlockEntity::new, () -> java.util.List.of(ModBlocks.LIGHT_SWITCH.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.local.WorkstationBlockEntity>> WORKSTATION = be("workstation", fr.wecraft.rebirth.local.WorkstationBlockEntity::new,
             () -> ModBlocks.workstations().stream().map(d -> (net.minecraft.world.level.block.Block) d.get()).toList());
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.health.LabBlockEntity>> LAB = be("lab", fr.wecraft.rebirth.health.LabBlockEntity::new,
-            () -> java.util.List.of(ModBlocks.MICROSCOPE.get(), ModBlocks.BLOOD_ANALYZER.get(), ModBlocks.PHARMA_SYNTHESIZER.get(), ModBlocks.INCUBATOR.get(), ModBlocks.ASSAY_BENCH.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Machines.Fusion>> FUSION_REACTOR = be("fusion_reactor", fr.wecraft.rebirth.giant.Machines.Fusion::new, () -> java.util.List.of(ModBlocks.FUSION_REACTOR.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Machines.FuelCell>> FUEL_CELL = be("fuel_cell", fr.wecraft.rebirth.giant.Machines.FuelCell::new, () -> java.util.List.of(ModBlocks.FUEL_CELL.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Machines.Battery>> BATTERY_BANK = be("battery_bank", fr.wecraft.rebirth.giant.Machines.Battery::new, () -> java.util.List.of(ModBlocks.BATTERY_BANK.get()));
@@ -143,7 +141,8 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.climate.ClimateBlockEntity>> CLIMATE = be("climate", fr.wecraft.rebirth.climate.ClimateBlockEntity::new, () -> java.util.List.of(ModBlocks.HEATER.get(), ModBlocks.COOLER.get()));
     /** Pièces mobiles des blocs sans données. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.block.VivantBlockEntity>> VIVANT = be("vivant", fr.wecraft.rebirth.block.VivantBlockEntity::new,
-            () -> java.util.List.of(ModBlocks.ANTIMATTER_TANK.get(), ModBlocks.HELM.get(), ModBlocks.BRIDGE_NAVIGATION.get(), ModBlocks.BRIDGE_ENGINES.get(), ModBlocks.BRIDGE_SENSORS.get(), ModBlocks.BRIDGE_COMMS.get(), ModBlocks.BRIDGE_TACTICAL.get()));
+            () -> java.util.List.of(ModBlocks.ANTIMATTER_TANK.get(), ModBlocks.HELM.get(), ModBlocks.BRIDGE_NAVIGATION.get(), ModBlocks.BRIDGE_ENGINES.get(), ModBlocks.BRIDGE_SENSORS.get(), ModBlocks.BRIDGE_COMMS.get(), ModBlocks.BRIDGE_TACTICAL.get(),
+                    ModBlocks.MICROSCOPE.get(), ModBlocks.BLOOD_ANALYZER.get(), ModBlocks.PHARMA_SYNTHESIZER.get(), ModBlocks.INCUBATOR.get(), ModBlocks.ASSAY_BENCH.get()));
     /** Machines à écran vivant. */
     public static java.util.List<DeferredHolder<BlockEntityType<?>, ? extends BlockEntityType<? extends fr.wecraft.rebirth.giant.GiantCoreBlockEntity>>> cadrans() { return java.util.List.of(CUVE_GAZ, CUVE_CRYO, CUVE_NOIRE, CATALYSEUR_ERGOL, PROJECTEUR_BOUCLIER); }
     /** Types des cœurs de machines géantes (pour le rendu). */

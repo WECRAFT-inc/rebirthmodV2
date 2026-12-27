@@ -38,7 +38,7 @@ final class DamageSelfTest {
                 case 205 -> build();
                 case 250 -> hull();
                 case 254 -> give();
-                case 285 -> { checkGive(); virus(); finish(); return true; }
+                case 285 -> { checkGive(); finish(); return true; }
                 default -> {}
             }
         } catch (Throwable t) {
@@ -120,12 +120,6 @@ final class DamageSelfTest {
     private void checkGive() {
         if (hull == null) return;
         if (Damage.get(level.getServer()).any(Damage.Kind.HULL) || !level.getBlockState(hull).isAir()) fail("la coque n'a pas cédé"); else report.append("coque=ok ");
-    }
-
-    private void virus() {
-        String a = fr.wecraft.rebirth.health.Outbreaks.virus(level.getServer(), null, true), b = room() == null ? null : fr.wecraft.rebirth.health.Outbreaks.virus(level.getServer(), room(), true);
-        fr.wecraft.rebirth.health.Outbreaks.virus(level.getServer(), null, false);
-        if (a == null || b != null) fail("virus : " + a + " / " + b); else report.append("virus=ok ");
     }
 
     private void scorch() {

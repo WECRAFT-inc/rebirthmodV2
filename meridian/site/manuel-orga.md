@@ -199,9 +199,9 @@ Séquence, environ 32 s : alarme et lumières rouges clignotantes dans la pièce
 | --- | --- | --- | --- |
 | Vide spatial | tient | s'use et se perce en 5 min | s'use et se perce en 4 min |
 | Air en réserve | 10 min, partout | 20 min, sur une planète | aucun sans LIFEPACK |
-| Microbes arrêtés (neuve) | 70 % | 50 % | 90 % |
+| Dose de radiation reçue | × 0,7 | × 0,7 | × 0,4 |
 
-L'usure rend une combinaison perméable aux microbes. Durées d'air réglables : `evaMinutes` et `etMinutes` dans la configuration.
+Usée jusqu'au bout, une combinaison est percée : elle se répare avec une rustine ou à l'enclume. Durées d'air réglables : `evaMinutes` et `etMinutes` dans la configuration.
 
 Les combinaisons se voient en relief sur le joueur. Leurs liserés prennent la couleur du métier ; les bandes (casque, bras, jambes, sac) et l'insigne de poitrine donnent le grade ; les écussons sont cousus sur les bras.
 
@@ -231,7 +231,6 @@ Toutes les réparations se font à la trousse à outils, accroupi + clic, et con
 | Blocs brûlés | Suie noire sur sols et parois | Visuel, persiste jusqu'à réparation | Accroupi + clic : nettoie 3×3×3 blocs pour 1 lot |
 | Coque enfoncée (« Dommage à la coque ») | Paroi creusée sur trois blocs, craquelée, qui siffle fort | Grosse fuite ; au bout de neuf minutes, elle cède et devient une brèche | Un **module de coque** (atelier) sur soi, puis accroupi + clic au centre du creux |
 | Sas mal verrouillé (une porte) | La porte s'ouvre seule par à-coups, alarme | Risque de décompression à chaque ouverture | La sceller depuis la console en attendant, puis accroupi + clic, 3 passes, 1 lot |
-| Virus à bord (une pièce) | Rien de visible : une première personne tombe malade | La première personne présente ou qui entre attrape un virus, qui passe ensuite de l'un à l'autre | Isoler, laboratoire, traitement. Lever l'avarie guérit tout le monde |
 | Réacteur en surchauffe | Alarme, cadran de température à l'écran | La puissance baisse ; rupture et incendie au bout de six minutes | Au moins deux des quatre vannes ouvertes ensemble (voir plus bas) |
 | Ordinateur de bord hors de contrôle | Bannière chez tout l'équipage | Celui qui joue l'IA fait ce qu'il veut | Retirer les six modules du noyau (voir plus bas) |
 
@@ -294,7 +293,7 @@ Vingt-neuf modules contiennent chacun une pièce entière et meublée (onglet «
 | Infirmerie | 17 × 7 × 15 | Quatre lits, un poste de soins, une paillasse d'analyses et de quoi se laver les mains. |
 | Poste de commandement | 19 × 8 × 15 | La barre devant la grande verrière, les six postes en arc, la table holographique au centre. |
 | Soute | 21 × 10 × 19 | De quoi ranger pour des mois : rayonnages, palettes, bidons, et une allée de dégagement balisée. |
-| Laboratoire | 15 × 7 × 13 | Deux paillasses, les cinq appareils du labo, une hotte et un coin de culture. |
+| Laboratoire | 15 × 7 × 13 | Deux paillasses, les cinq appareils du labo (décor), une hotte et un coin de culture. |
 | Salle de briefing | 13 × 6 × 13 | Une longue table, dix sièges, un mur d'écrans. |
 | Poste de sécurité | 15 × 6 × 11 | Le bureau de garde, un mur d'écrans, les casiers et une cellule derrière sa vitre. |
 | Serre hydroponique | 15 × 7 × 17 | Quatre rangées de culture sous lumière, un mur végétal, une allée de caillebotis. |
@@ -410,7 +409,7 @@ Chaque monde a ses régions (trois au moins), son ciel, ses blocs (336 en tout) 
 | Kepler-442b | Les géants | 3/5 | Un coup de feu ou une course trop près d'eux, et tout le troupeau charge. | Approchez au pas. À l'arrêt, ils vous oublient, et se laissent photographier. | Bois, vivres, fibres, charbon | Métaux, exotite |
 | Mercure | Les ombres longues | 0/5 | Au soleil la combinaison cuit ; la nuit, elle gèle. Le changement prend trois minutes. | Le jour, d'ombre en ombre. La nuit, restez près d'une pierre encore chaude, au soleil d'hier. | Fer, étain, un peu de glace au fond des cratères | Air, tout ce qui vit |
 | Vénus | L'enclume | 1/5 | Plus vous descendez, plus la combinaison s'écrase ; l'acide fait le reste. | Vivez sur les îles. Les plongées au sol se comptent en dizaines de secondes. | Pyrite, or, soufre | Eau, sol ferme |
-| Gliese 667 Cc | Les marées de gravité | 2/5 | À marée basse on saute par-dessus les arches ; à marée haute, une chute de trois blocs casse une jambe. | Regardez la jauge avant de sauter. La pierre de lest garde un poids normal à qui s'y tient. | Quartz, eau, pierre légère | Vivres, métaux |
+| Gliese 667 Cc | Les marées de gravité | 2/5 | À marée basse on saute par-dessus les arches ; à marée haute, une chute de trois blocs fait très mal. | Regardez la jauge avant de sauter. La pierre de lest garde un poids normal à qui s'y tient. | Quartz, eau, pierre légère | Vivres, métaux |
 | Tau Ceti e | Le désert statique | 1/5 | À pleine charge, l'éclair part de vous, vers le premier métal ou le premier ami. | Touchez un cuivre dressé pour vous vider : l'éclair recharge la batterie de la combinaison. | Cuivre à foison, un peu d'exotite | Eau, vivres |
 | Tau Ceti f | La chair | 1/5 | Creuser le blesse. Il se referme, puis il envoie ses anticorps. | Prenez peu, loin des autres. Une glande donnée au sol le calme. | Os (engrais), graisse, vivres | Bois, métaux |
 | Wolf 1061 c | Le canyon des vents | 2/5 | Une rafale emporte un homme debout par-dessus la corniche. | Quand les orgues chantent, vous avez quatre secondes : accroupi sur une pierre d'ancrage, ou derrière un mur. | Or | Eau, bois |
@@ -516,7 +515,7 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 
 - **Puce d'identité** : portée dans son emplacement dédié (à côté du personnage), elle passe avant celles du sac. Une puce ramassée donne l'identité de son propriétaire aux yeux du vaisseau.
 - **Se présenter** : personne ne connaît votre nom tant que vous ne vous êtes pas présenté (accroupi + clic droit main vide sur la personne : menu d'identité, ou menu N). Le même menu permet de demander son identité et de lui donner un surnom ; « révéler ma véritable identité » n'apparaît qu'après une présentation sous pseudonyme. Au-dessus des têtes : le nom connu, sinon « Inconnu ».
-- **Menu N (refonte du 22/12)** : onglets Mon état (poste, grade, accès, santé, puces à porter), Présenter, Guide (8 étapes illustrées pour débuter, chacune liée à sa fiche), Manuel (recherche dans les fiches), Gestes, Réglages (jauges, inventaires, écran de puce, effets visuels, planètes, astéroïdes, volume des alarmes, touches) et Aide (écrire au staff).
+- **Menu N (refonte du 22/12)** : onglets Mon état (poste, grade, accès, vie, puces à porter), Présenter, Guide (7 étapes illustrées pour débuter, chacune liée à sa fiche), Manuel (recherche dans les fiches), Gestes, Réglages (jauges, inventaires, écran de puce, effets visuels, planètes, astéroïdes, volume des alarmes, touches) et Aide (écrire au staff).
 - **Puce** : P = surimpression (horloge, quart, air, appels, GPS, canaux), O = accueil à widgets et applis : Appels, Messages, Contacts, GPS, Canaux, Alertes, Fil, Votes, Photo, Galerie, Musique, Banque, Store, Calculette, Caméras (si un flux est détourné), Réglages. Voir « Puce et applis ».
 - **Menu N** : carte d'identité (visage, puce portée et son état), puis quatre onglets : se présenter (à la personne visée, à tous, sous pseudonyme, vraie identité), puces sur soi, gestes, aide (demande au staff).
 
@@ -529,21 +528,9 @@ La puce d'identité est la clé de tout : portes, consoles, nom connu des autres
 - **G** : salut militaire. **H** : garde-à-vous (rompu en bougeant). **U** : marche au pas. `/repos` arrête.
 - Le **simulateur d'uniformes** (onglet voisin de ce manuel) affiche les vrais modèles en volume du mod sur un skin : les 28 tenues, les insignes de chaque grade, l'écusson d'unité, le nom au dos, l'hologramme de l'IA et les trois combinaisons.
 
-### Santé
+### Médecine légale
 
-- Blessures localisées (tête, torse, bras, jambes), fractures, saignements ; **K** ouvre la fiche médicale.
-- Soins : bandage, attelle, trousse de soins, morphine, poche de sang.
-- **Maladies** : 18, dont 7 qui naissent à bord. Le labo suit cinq étapes, et chaque appareil affiche la suivante (« À faire ») :
-  1. **Prélever** : seringue sur un malade, écouvillon sur un bloc ou dans l'air d'une planète.
-  2. **Observer** (microscope) : reconnaître la famille, parmi six images.
-  3. **Cultiver** (incubateur) : le milieu dépend de la famille.
-  4. **Essayer** (banc d'essais) : trouver trois agents dans le bon ordre, comme un code secret. Chaque essai répond.
-  5. **Produire** (synthétiseur) : traitements et vaccins.
-- La formule est propre à chaque monde ; une souche qui circule beaucoup mute et rend la recherche au labo.
-- **Foyers à bord** : ils se déclarent seuls selon l'état du vaisseau (pièces bondées, air vicié, corps sans sépulture…). Config `foyersParHeure` (1 par défaut, 0 pour aucun) et `foyersJoueursMin` (3 joueurs hors créatif). Jamais plus d'un quart de l'équipage à la fois.
-- **Commandes du staff** : `/maladie liste` (avec les formules), `/maladie foyer [maladie]`, `/maladie infecter <joueur> <maladie>`, `/maladie guerir <joueur>`.
-- Combinaison hazmat contre la contagion (90 % neuve), pas contre le vide.
-- **Morts** : le corps reste avec son inventaire ; housse mortuaire, morgue, funérailles par le sas. **Table d'autopsie** (deux blocs de long) : 45 s, rapport signé (identité génétique, cause et heure du décès, lésions, toxicologie).
+- **Morts** : le corps reste avec son inventaire ; housse mortuaire, morgue, funérailles par le sas. **Table d'autopsie** (deux blocs de long) : 45 s, rapport signé (identité génétique, cause et heure du décès, toxicologie, conditions).
 
 ### Vie à bord
 
@@ -655,14 +642,14 @@ Tout ce qu'il faut pour repartir d'un monde neuf, rangé dans `rebirth-sauvegard
 | `/rebirth sauvegarde annuler` | Annule un import préparé |
 
 - **config.dat** : toutes les données Rebirth du monde (pièces nommées et leurs blocs, compartiments, sections, ponts, calage du vaisseau, enveloppe, réserves de survie, réseau électrique et priorités, portes et lecteurs connus, pièces éjectables, avaries, navigation, écrans, diffusion, gravité, éclairage, règles de fabrication…), les réglages de chaque bloc Rebirth du vaisseau (portes, lecteurs, bouches, panneaux, machines, citernes…) et les entités Rebirth (corps…).
-- **joueurs.dat** : chaque joueur tel quel (inventaire, coffre de l'Ender, position, santé localisée, équipement Rebirth, menottes portées et usure déjà faite, identité, fiche, écusson, uniforme, SAFELINE…), plus les identités connues, les comptes des ordinateurs, l'argent, les messages et le fil, les colis en attente, le staff et ses grades.
+- **joueurs.dat** : chaque joueur tel quel (inventaire, coffre de l'Ender, position, équipement Rebirth, menottes portées et usure déjà faite, identité, fiche, écusson, uniforme, SAFELINE…), plus les identités connues, les comptes des ordinateurs, l'argent, les messages et le fil, les colis en attente, le staff et ses grades.
 - **Monde neuf** : supprimez `world/`, recollez le vaisseau aux mêmes coordonnées, posez `config.dat` et `joueurs.dat` dans `rebirth-sauvegardes/a-appliquer/`, démarrez. Les fichiers appliqués partent dans `rebirth-sauvegardes/appliques/`. Les réglages des blocs s'appliquent dès que leur tronçon est chargé, si le bloc est bien là (sinon ignorés, voir le journal du serveur).
 - **Vaisseau recollé ailleurs** : démarrez le monde neuf, collez le vaisseau, `/rebirth vaisseau caler`, puis `/rebirth sauvegarde importer tout <dossier>` et redémarrez. Le décalage est calculé et toutes les positions à bord suivent (pièces, portes, réseaux, joueurs, réglages des blocs). À la main : écrivez `dx dy dz` dans `a-appliquer/decalage.txt`.
 - Hors des deux fichiers, déjà à l'abri : la console Meridian (personnes, métiers, groupes, règles d'accès…) vit sur le Worker, et les réglages du mod dans `config/`.
 
 ## Console Meridian
 
-La console est l'interface d'A.T.L.A.S. : on y lit l'état du vaisseau et on y donne les ordres, selon le niveau de sa puce et le poste utilisé. À gauche, sept **espaces** : Accueil, Vaisseau (plan, portes, vue 3D, structure), Survie (air, électricité, pannes, réserves, réseaux), Équipage (personnel, médical, vie de bord, caméras), Navigation (cartes, saut), Communications (messages, alertes, diffusion, procédures, journal) et Administration (poste admin). Les pages d'un espace sont des onglets en haut. Le bouton **« Que voulez-vous faire ? »** liste toutes les actions permises à la puce, en mots simples, et mène à l'endroit où elles se font. La **fiche d'une pièce** (clic sur une pièce, au Plan ou dans Air) regroupe tout : pressuriser, vider, extinction, modes des bouches, courant, grilles, température, alarme, sceller les portes. La case Rechercher (touche /) trouve une page, une action, une pièce, une personne ou un article du manuel, parmi ce que la puce peut voir et faire ; Entrée ouvre le premier résultat.
+La console est l'interface d'A.T.L.A.S. : on y lit l'état du vaisseau et on y donne les ordres, selon le niveau de sa puce et le poste utilisé. À gauche, sept **espaces** : Accueil, Vaisseau (plan, portes, vue 3D, structure), Survie (air, électricité, pannes, réserves, réseaux), Équipage (personnel, vie de bord, caméras), Navigation (cartes, saut), Communications (messages, alertes, diffusion, procédures, journal) et Administration (poste admin). Les pages d'un espace sont des onglets en haut. Le bouton **« Que voulez-vous faire ? »** liste toutes les actions permises à la puce, en mots simples, et mène à l'endroit où elles se font. La **fiche d'une pièce** (clic sur une pièce, au Plan ou dans Air) regroupe tout : pressuriser, vider, extinction, modes des bouches, courant, grilles, température, alarme, sceller les portes. La case Rechercher (touche /) trouve une page, une action, une pièce, une personne ou un article du manuel, parmi ce que la puce peut voir et faire ; Entrée ouvre le premier résultat.
 
 - **Accueil** (première page) : état du vaisseau, « À faire maintenant » en mots simples, tuiles par domaine. Chaque tâche liée à une pièce porte un numéro, repris sur le plan de l'accueil ; un clic sur la tâche ou sur le numéro ouvre la pièce.
 - **Survie et électricité** en tête de la page Énergie : réacteur, systèmes, réserves, pièces ventilées. Modes des bouches dans la fiche de chaque pièce.
@@ -674,7 +661,7 @@ La console est l'interface d'A.T.L.A.S. : on y lit l'état du vaisseau et on y d
 | Réseaux | Plan de chaque pont en cinq vues : Électricité, Aération, Conduites de gaz, Chaleur, Respirabilité. Clic sur une pièce : mesures, consigne de température, **couper le courant**, **fermer les grilles** (couper l'air) |
 | Atmosphère | Pressuriser, vider, extinction à l'azote d'une pièce |
 | Avaries | Toutes les avaries avec coordonnées ; poste admin : déclencher ou lever une avarie |
-| Réserves et soute | Rations, médicaments, pièces de rechange, eau (réservoirs + conduites), carburant, O₂ |
+| Réserves et soute | Rations, pièces de rechange, eau (réservoirs + conduites), carburant, O₂ |
 | Caméras | Mur de 20 flux, orientation, zoom, affichage sur un écran du bord |
 | Portes et accès, Carte interstellaire, Équipage, Diffusion | Accès, sauts, personnel, alertes générales |
 
@@ -749,7 +736,7 @@ Le mod ajoute 118 blocs d'équipement, 101 blocs de décoration de bord, 336 blo
 | Livraison et drones | Meridian Locker, Meridian Relay ; objets : Drone, Télécommande de drone |
 | Construction | Objets : Marqueur de zone (staff), Découpeur d'ingénieur |
 | Identité et uniformes | Objets : Puce d'identité, Écusson d'unité, Manuel de bord ; uniformes et insignes attribués par grade depuis la console |
-| Santé | Microscope, Analyseur sanguin, Incubateur, Banc d'essais, Synthétiseur pharmaceutique ; objets : Bandage, Attelle, Trousse de soins, Morphine, Poche de sang, Seringue, Écouvillon, Prélèvements, Culture, Vaccin, Traitement, Rapport d'analyse, tenue de protection sanitaire (4 pièces) |
+| Laboratoire (décor) | Microscope, Analyseur sanguin, Incubateur, Banc d'essais, Synthétiseur pharmaceutique : un clic allume ou éteint, rien d'autre |
 | Morts | Table d'autopsie, Tiroirs de morgue ; objet : Housse mortuaire |
 | Armement | 5 armes, 9 munitions (9 mm, .45 ACP et leurs frangibles, 5,56 mm et perforantes, calibre 12 chevrotine et balle, .338 Lapua), cellule d'énergie ; pièces : canon, canon long, mécanisme, carcasse, crosse, lunette |
 | Éclairage et fenêtres | Éclairage de bord, Interrupteur, Rideau extérieur à lamelles |
@@ -762,8 +749,8 @@ Chaque objet n'est que dans un onglet.
 
 | Onglet | Contenu |
 | --- | --- |
-| Rebirth · Utils | Machines, réseaux, écrans, postes, passerelle, sécurité et portique, laboratoire |
-| Rebirth · Outils | Outils, cartes, combinaisons, soins, bâtons lumineux, drone, armes et munitions |
+| Rebirth · Utils | Machines, réseaux, écrans, postes, passerelle, sécurité et portique, médecine légale |
+| Rebirth · Outils | Outils, cartes, combinaisons, bâtons lumineux, drone, armes et munitions |
 | Rebirth · Portes et fenêtres | Toutes les portes, fenêtres, verrières, volets et sas |
 | Rebirth · Déco | Parois, sols, plafonds, mobilier, éclairage, panneaux |
 | Rebirth · Salles préfabriquées | Les vingt-neuf modules |
@@ -780,9 +767,8 @@ Chaque objet n'est que dans un onglet.
 - **Gestes** : salut (G), garde-à-vous (H), marche au pas (U).
 - **Ordinateur de bord incarné** : grade, uniforme, corps holographique, diffusion à tous (I) ; extinction par l'équipage au noyau A.T.L.A.S.
 - **Fiches des planètes** (`/planetes`), **lois des mondes** et **carnet d'exploration**.
-- **Maladies**, foyers à bord et recherche partagée du labo.
 - **Pièces mobiles** sur 60 petits blocs : ventilateurs, rotors, pistons, paraboles, balayage des écrans.
-- **Puce** : surimpression (P), commandes (O), menu N, fiche médicale (K).
+- **Puce** : surimpression (P), commandes (O), menu N.
 - **Rations** : toute la nourriture en rations chaudes ou froides, cuisine à la table de craft.
 - **Fabrication réglementée** par la console.
 - **Suie** des incendies, persistante jusqu'à réparation.

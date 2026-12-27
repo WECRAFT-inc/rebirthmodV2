@@ -19,7 +19,7 @@ import java.util.Locale;
 
 /**
  * Menu de bord du joueur (touche N). Une carte d'identité en tête (visage, nom à bord, puce portée), puis un rail
- * d'onglets : mon état (poste, grade, accès, santé, puces), se présenter, guide illustré pas à pas, manuel (recherche
+ * d'onglets : mon état (poste, grade, accès, vie, puces), se présenter, guide illustré pas à pas, manuel (recherche
  * et fiches), gestes, réglages, aide. La mise en page suit la hauteur réelle de l'écran.
  */
 public class MenuScreen extends MeridianPanel {
@@ -41,7 +41,6 @@ public class MenuScreen extends MeridianPanel {
         new Step("Respirer", "Chaque pièce a son propre air. Si l'alarme sonne ou si la jauge d'oxygène baisse, fermez les portes derrière vous et rejoignez une pièce saine.", "breathing", ChipUi.Icon.ALERT),
         new Step("Sortir dans le vide", "Dehors, il faut une combinaison et un lifepack plein. Remplissez-le au compresseur de lifepack avant de passer le sas.", "lifepack", ChipUi.Icon.PIN),
         new Step("Un incendie", "Le feu brûle l'oxygène de la pièce. Prenez un extincteur, visez la base des flammes et prévenez l'équipage.", "extinguisher", ChipUi.Icon.ALERT),
-        new Step("Se soigner", "Une blessure touche une partie du corps. Une trousse médicale soigne ; un saignement doit être arrêté vite.", "health", ChipUi.Icon.USER),
         new Step("Les ordinateurs", "Les ordinateurs du vaisseau ouvrent Meridian. Son accueil dit ce qu'il faut faire maintenant, et où.", "meridian_computer", ChipUi.Icon.CAM),
         new Step("Besoin d'aide ?", "Le manuel (touche J) explique chaque objet. Pour un souci de jeu ou un bug, écrivez au staff depuis l'onglet « Aide ».", null, ChipUi.Icon.CHAT),
     };
@@ -184,7 +183,7 @@ public class MenuScreen extends MeridianPanel {
         String q = query.trim().toLowerCase(Locale.ROOT);
         List<WikiData.Entry> out = new ArrayList<>(), more = new ArrayList<>();
         if (q.isEmpty()) {
-            for (String id : new String[]{"welcome", "breathing", "card_reader", "fire", "health", "puce_interface", "troubleshooting"}) {
+            for (String id : new String[]{"welcome", "breathing", "card_reader", "fire", "lifepack", "puce_interface", "troubleshooting"}) {
                 WikiData.Entry e = WikiData.byId(id); if (e != null) out.add(e);
             }
             return out;
@@ -241,7 +240,7 @@ public class MenuScreen extends MeridianPanel {
                 row(g, "Grade", first("rank"), x, ty + 14, w / 2 - 50);
                 row(g, "Accès", data.has("ai") ? "niveau MAX" : data.has("level") ? "niveau " + data.get("level").getAsInt() : "—", col, ty + 14, w / 2 - 44);
                 float hp = data.has("hp") ? data.get("hp").getAsFloat() : 0, max = data.has("maxHp") ? data.get("maxHp").getAsFloat() : 20;
-                g.drawString(font, "Santé", x, ty + 28, MU, false);
+                g.drawString(font, "Vie", x, ty + 28, MU, false);
                 int bx = x + 44, bw = w - 44 - (data.has("cuffed") && data.get("cuffed").getAsBoolean() ? 80 : 0);
                 float f = Math.max(0, Math.min(1, hp / Math.max(1, max)));
                 ChipUi.bar(g, bx, ty + 29, bw, 6, f, f > .6f ? OK : f > .3f ? AMB : RED);

@@ -90,12 +90,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.FIRE_DETECTOR.get());
                 out.accept(ModItems.FIRE_SUPPRESSOR.get());
                 out.accept(ModItems.SAFELINE_ANCHOR.get());
-                // Santé et laboratoire
-                out.accept(ModItems.MICROSCOPE.get());
-                out.accept(ModItems.BLOOD_ANALYZER.get());
-                out.accept(ModItems.INCUBATOR.get());
-                out.accept(ModItems.ASSAY_BENCH.get());
-                out.accept(ModItems.PHARMA_SYNTHESIZER.get());
+                // Médecine légale
                 out.accept(ModItems.AUTOPSY_TABLE.get());
                 out.accept(ModItems.MORGUE.get());
                 // Matières
@@ -146,15 +141,6 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.GAS_CYLINDER.get());
                 out.accept(ModItems.CRYO_BOTTLE.get());
                 out.accept(ModItems.ANTIMATTER_CAPSULE.get());
-                // Soins
-                out.accept(ModItems.BANDAGE.get());
-                out.accept(ModItems.SPLINT.get());
-                out.accept(ModItems.MEDKIT.get());
-                out.accept(ModItems.MORPHINE.get());
-                out.accept(ModItems.BLOOD_BAG.get());
-                out.accept(ModItems.SYRINGE.get());
-                out.accept(ModItems.SWAB.get());
-                out.accept(ModItems.REAGENT.get());
                 out.accept(ModItems.BODY_BAG.get());
                 // Armes chargées, munitions, pièces
                 for (var e : fr.wecraft.rebirth.weapon.WeaponItems.GUNS.entrySet()) {
@@ -215,7 +201,7 @@ public final class ModCreativeTabs {
     /** Déco : parois, sols, plafonds, structure, éclairage, mobilier de chaque pièce. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> DECO = onglet("deco", "itemGroup.rebirth.deco", PORTES.getId(), () -> ModItems.SHIP_LIGHT.get().getDefaultInstance(), (params, out) -> {
                 ModItems.SALLES.forEach(g -> out.accept(g.get()));
-                for (String r : RAYONS) { fr.wecraft.rebirth.deco.Deco.TOUS.values().stream().filter(b -> b.o.equals(r)).forEach(b -> out.accept(fr.wecraft.rebirth.deco.Deco.BLOCS.get(b.id).get())); if (r.equals("lumiere")) { out.accept(ModItems.SHIP_LIGHT.get()); out.accept(ModItems.LIGHT_SWITCH.get()); } }
+                for (String r : RAYONS) { fr.wecraft.rebirth.deco.Deco.TOUS.values().stream().filter(b -> b.o.equals(r)).forEach(b -> out.accept(fr.wecraft.rebirth.deco.Deco.BLOCS.get(b.id).get())); if (r.equals("lumiere")) { out.accept(ModItems.SHIP_LIGHT.get()); out.accept(ModItems.LIGHT_SWITCH.get()); } if (r.equals("soins")) for (var a : java.util.List.of(ModItems.MICROSCOPE, ModItems.BLOOD_ANALYZER, ModItems.INCUBATOR, ModItems.ASSAY_BENCH, ModItems.PHARMA_SYNTHESIZER)) out.accept(a.get()); }
                 out.accept(ModItems.SHIP_SIGN.get());
                 out.accept(ModItems.MEMORIAL_PLAQUE.get());
                 out.accept(ModItems.MERIDIAN_MODEL.get());

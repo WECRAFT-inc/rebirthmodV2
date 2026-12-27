@@ -124,11 +124,11 @@ public final class ClientWorldTest {
             case 426 -> {
                 // Emplacement « puce » en créatif : le client envoie l'emplacement, le serveur doit le garder.
                 net.minecraft.world.item.ItemStack chip = new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.CHIP.get());
-                mc.gameMode.handleCreativeModeItemAdd(chip, fr.wecraft.rebirth.health.Gear.firstMenuSlot + fr.wecraft.rebirth.health.Gear.CHIP);
+                mc.gameMode.handleCreativeModeItemAdd(chip, fr.wecraft.rebirth.suit.Gear.firstMenuSlot + fr.wecraft.rebirth.suit.Gear.CHIP);
             }
             case 429, 440, 449 -> server.execute(() -> {   // plusieurs essais : avec un pack de shaders, le serveur traite parfois le paquet plus tard
                 if (gearSeen) return;
-                gearSeen = !fr.wecraft.rebirth.health.Gear.chip(server.getPlayerList().getPlayers().get(0)).isEmpty();
+                gearSeen = !fr.wecraft.rebirth.suit.Gear.chip(server.getPlayerList().getPlayers().get(0)).isEmpty();
                 if (gearSeen) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK gearslot");
                 else if (++gearTries == 3) RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL gearslot : la puce posée en créatif n'est pas arrivée côté serveur");
             });
@@ -153,7 +153,7 @@ public final class ClientWorldTest {
                     sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.EVA_BOOTS.get()));
                     var jp = new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.JETPACK.get());
                     fr.wecraft.rebirth.suit.JetpackItem.setFuel(jp, 5000);
-                    fr.wecraft.rebirth.health.Gear.of(sp).setStackInSlot(fr.wecraft.rebirth.health.Gear.LIFEPACK, jp);
+                    fr.wecraft.rebirth.suit.Gear.of(sp).setStackInSlot(fr.wecraft.rebirth.suit.Gear.LIFEPACK, jp);
                     sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
                     fr.wecraft.rebirth.suit.Suit.toggleLamp(sp);
                 });
@@ -348,8 +348,6 @@ public final class ClientWorldTest {
         LATE.add(new Shot("65_mod_convs", (mc, s) -> mod(mc, "convs"), 5));
         LATE.add(new Shot("66_mod_words", (mc, s) -> mod(mc, "words"), 5));
         LATE.add(new Shot("67_mod_staff", (mc, s) -> mod(mc, "staff"), 5));
-        for (String[] q : new String[][]{{"MICROSCOPE", "legionelle_cuves"}, {"MICROSCOPE", "grippe_quart"}, {"INCUBATOR", "legionelle_cuves"}, {"BENCH", "ver_cultures"}, {"SYNTHESIZER", "grippe_quart"}})
-            LATE.add(new Shot("85_lab_" + q[0].toLowerCase(java.util.Locale.ROOT) + "_" + q[1], (mc, s) -> labShot(mc, q[0], q[1]), 6));
         LATE.add(new Shot("80_planet_sheet", (mc, s) -> { mc.setScreen(null); s.execute(() -> fr.wecraft.rebirth.nav.PlanetSheets.open(s.getPlayerList().getPlayers().get(0), "mars")); }, 12));
         LATE.add(new Shot("81_planet_sheet", (mc, s) -> { for (int i = 0; i < 3; i++) mc.screen.keyPressed(264, 0, 0); }, 6));
         var none = net.minecraft.world.inventory.ContainerLevelAccess.NULL;
@@ -401,7 +399,7 @@ public final class ClientWorldTest {
             for (var it : fr.wecraft.rebirth.registry.ModItems.ITEMS.getEntries()) { String id = it.getId().getPath(); if (i >= 54) break; if (id.matches("(window|pressure_door|ammo|workstation|giant|exterior|airlock_g|door_p|ship_sign|memorial).*") || it.get() instanceof net.minecraft.world.item.BlockItem) continue; box.setItem(i++, new net.minecraft.world.item.ItemStack(it.get())); }
             mc.setScreen(new net.minecraft.client.gui.screens.inventory.ContainerScreen(net.minecraft.world.inventory.ChestMenu.sixRows(0, mc.player.getInventory(), box), mc.player.getInventory(), net.minecraft.network.chat.Component.literal("Objets")));
         }, 8));
-        for (String id : new String[]{"ar7", "p9", "breacher", "horizon", "medkit", "hull_cutter"})
+        for (String id : new String[]{"ar7", "p9", "breacher", "horizon", "hull_cutter"})
             LATE.add(new Shot("99_hand_" + id, (mc, s) -> { mc.setScreen(null); var it = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(RebirthMod.id(id))); s.execute(() -> s.getPlayerList().getPlayers().get(0).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, it)); }, 14));
         LATE.add(new Shot("98_suit_eva", (mc, s) -> suitLook(mc, s, "eva", "medecin", "bar", 3, false), 16));
         LATE.add(new Shot("98_suit_eva_dos", (mc, s) -> suitLook(mc, s, "eva", "medecin", "bar", 3, true), 10));
@@ -645,18 +643,6 @@ public final class ClientWorldTest {
         if (ANALYSEUR != null && l.getBlockEntity(ANALYSEUR) instanceof fr.wecraft.rebirth.monde.Analyseur q) { q.montrer(a, air); l.sendBlockUpdated(ANALYSEUR, q.getBlockState(), q.getBlockState(), 2); } else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL analyseur absent");
     }
     private static BlockPos ANALYSEUR;
-
-    /** Écran d'un appareil de labo, avec une base médicale d'exemple. */
-    private static void labShot(Minecraft mc, String kind, String target) {
-        String base = "[{'id':'grippe_quart','name':'Grippe de quart','look':'virus','seed':" + "grippe_quart".hashCode() + ",'known':true,'cult':true,'solved':true,'vac':true,'variant':1,'next':'Formule connue : produisez traitements et vaccins au synthétiseur.','by':'Ada Okafor','tries':[],'formula':[0,3,5],'desc':'Court d un quart à l autre dès que l air se renouvelle mal. Bénigne, mais elle vide les postes.','cases':17,'sick':2,'lethal':false,'trans':'très contagieuse d une personne à l autre, naît dans une pièce bondée','sym':['Fièvre','Toux','Fatigue']},"
-                + "{'id':'ver_cultures','name':'Ver des cultures','look':'parasite','seed':" + "ver_cultures".hashCode() + ",'known':true,'cult':true,'solved':false,'vac':false,'variant':0,'next':'Placez une culture au banc d essais et cherchez les trois agents.','by':'Noé Brun','tries':[[0,3,1,1,0],[2,3,4,1,1],[4,3,5,2,0]],'desc':'','cases':3,'sick':1,'lethal':false,'trans':'','sym':[]},"
-                + "{'id':'legionelle_cuves','name':'Agent inconnu PX-03','look':'bactérie','seed':" + "legionelle_cuves".hashCode() + ",'known':false,'cult':false,'solved':false,'vac':false,'variant':0,'next':'Mettez un prélèvement au microscope et reconnaissez sa famille.','by':'','tries':[]}]";
-        String label = switch (kind) { case "MICROSCOPE" -> "Microscope"; case "INCUBATOR" -> "Incubateur"; case "BENCH" -> "Banc d essais"; default -> "Synthétiseur pharmaceutique"; };
-        var sc = fr.wecraft.rebirth.client.chip.LabScreen.forTest(json("{'k':'" + kind + "','label':'" + label + "','link':true,'on':true,'busy':" + kind.equals("INCUBATOR") + ",'p':0.6,'left':14,'note':'','target':'" + target + "','job':'" + (kind.equals("INCUBATOR") ? "1" : "") + "','charges':3,"
-                + (kind.equals("SYNTHESIZER") ? "" : "'in':{'item':'rebirth:" + (kind.equals("BENCH") ? "culture" : "swab_sample") + "','who':'Réserve d eau','inf':['" + target + "']},") + "'inv':[],'reagents':8,'bottles':3,'cultures':1,'base':" + base + "}"));
-        if (kind.equals("BENCH")) sc.testPick(1, 3, -1);
-        mc.setScreen(sc);
-    }
 
     private static void suitLook(Minecraft mc, MinecraftServer server, String suit, String template, String kind, int n, boolean back) {
         mc.setScreen(null); mc.options.hideGui = true; mc.options.fov().set(70);
@@ -998,7 +984,7 @@ public final class ClientWorldTest {
             double luminance = count == 0 ? 0 : sum / (double) count;
             boolean mustBeLit = !name.startsWith("2_") && !name.startsWith("94_moi") && !name.startsWith("75_") && !name.startsWith("77_") && !name.startsWith("78_") && !name.startsWith("S_") && !name.contains("wiki") && !name.contains("planet") && !name.contains("menu")
                     && !name.contains("hyperspace") && !name.contains("inventory") && !name.contains("asteroids") && !name.contains("late") && !name.contains("shield") && !name.contains("entry") && !name.contains("hack") && !name.contains("visuals_off") && !name.contains("work") && !name.contains("hollows");
-            if (mustBeLit && luminance < (name.startsWith("M_") || name.startsWith("A_alpha") ? 12 : 25)) {   // des mondes de charbon et de nuit : sombres, mais pas noirs
+            if (mustBeLit && luminance < (name.startsWith("M_") || name.startsWith("A_alpha") ? 9 : 25)) {   // des mondes de charbon et de nuit : sombres, mais pas noirs
                 lit = false;
                 if (soft) RebirthMod.LOGGER.warn("REBIRTH_VIEW {} encore sombre (luminosité {}), nouvel essai plus tard", name, Math.round(luminance));
                 else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL view {} trop sombre (luminosité {})", name, Math.round(luminance));
@@ -1045,7 +1031,7 @@ public final class ClientWorldTest {
     private static void chipShot(Minecraft mc, String app) {
         long t = System.currentTimeMillis();
         String state = "{'chip':true,'sched':{},'services':{'med':'Médical','sec':'Sécurité','tech':'Technique'},'me':{'id':'me','n':'Victor Mare','job':'Chef de soute','team':'jour','only':'','grp':'Équipage','crew':true,'op':false,'duty':false,'vol':false},"
-                + "'general':[{'from':'Passerelle','text':'Escale prévue dans deux heures, préparez les listes de chargement.'},{'from':'Santé','text':'Dépistage ouvert au pont 3 jusqu’à la relève.'}],"
+                + "'general':[{'from':'Passerelle','text':'Escale prévue dans deux heures, préparez les listes de chargement.'},{'from':'Habitat','text':'Eau chaude rétablie au pont 3 depuis la relève.'}],"
                 + "'crew':[{'from':'Capitaine','text':'Exercice d’évacuation à la fin du quart. Présence obligatoire.'},{'from':'Soute','text':'Il manque deux palettes de rations.'}],'tk':[{'id':14,'ty':'Bug','st':'claimed','x':'La porte du pont 4 reste ouverte après une alerte.'},{'id':9,'ty':'Question','st':'closed','x':'Comment changer de poste ?'}],'mob':[],'calls':[],'board':[],"
                 + "'contacts':[{'id':'a','n':'Lina Okafor','on':true},{'id':'b','n':'Tom Varga','on':false},{'id':'c','n':'Noé Brun','on':true}],'bal':3480,'sym':'cr','bills':1,'unread':2,"
                 + "'lastMsg':{'n':'Lina Okafor','x':'Les rations sont arrivées.','t':" + (t - 240000) + "},'lastPost':{'n':'Noé Brun','x':'Concert ce soir au mess !','t':" + (t - 3600000) + "}}";

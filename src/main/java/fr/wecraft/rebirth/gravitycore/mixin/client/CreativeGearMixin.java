@@ -1,7 +1,7 @@
 package fr.wecraft.rebirth.gravitycore.mixin.client;
 
 import fr.wecraft.rebirth.gravitycore.mixin.SlotPosAccessor;
-import fr.wecraft.rebirth.health.Gear;
+import fr.wecraft.rebirth.suit.Gear;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;

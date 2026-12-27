@@ -40,8 +40,8 @@ public class CorpseEntity extends Entity {
     static final EntityDataAccessor<Integer> DECAY = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.INT);
 
     final SimpleContainer items = new SimpleContainer(54);
-    String cause = "", diseases = "";
-    /** Constats relevés à la mort, révélés par l'autopsie (lésions, sang, toxicologie, identité réelle…). */
+    String cause = "";
+    /** Constats relevés à la mort, révélés par l'autopsie (toxicologie, conditions, identité réelle…). */
     CompoundTag autopsy = new CompoundTag();
     long diedAt;
     /** Minutes de jeu avant décomposition visible. */
@@ -71,7 +71,6 @@ public class CorpseEntity extends Entity {
         c.entityData.set(SKIN, Optional.of(p.getUUID()));
         c.cause = src.getLocalizedDeathMessage(p).getString();
         c.diedAt = System.currentTimeMillis();
-        c.diseases = Coroner.diseasesOf(p);
         c.autopsy = Autopsy.capture(p, src);
         return c;
     }
@@ -144,7 +143,7 @@ public class CorpseEntity extends Entity {
     protected void readAdditionalSaveData(CompoundTag t) {
         entityData.set(NAME, t.getString("name"));
         if (t.hasUUID("skin")) entityData.set(SKIN, Optional.of(t.getUUID("skin")));
-        cause = t.getString("cause"); diseases = t.getString("diseases"); diedAt = t.getLong("t");
+        cause = t.getString("cause"); diedAt = t.getLong("t");
         autopsy(t.getCompound("autopsy"));
         NonNullList<ItemStack> l = NonNullList.withSize(items.getContainerSize(), ItemStack.EMPTY);
         net.minecraft.world.ContainerHelper.loadAllItems(t, l, registryAccess());
@@ -155,7 +154,7 @@ public class CorpseEntity extends Entity {
     protected void addAdditionalSaveData(CompoundTag t) {
         t.putString("name", name());
         skin().ifPresent(u -> t.putUUID("skin", u));
-        t.putString("cause", cause); t.putString("diseases", diseases); t.putLong("t", diedAt);
+        t.putString("cause", cause); t.putLong("t", diedAt);
         t.put("autopsy", autopsy);
         NonNullList<ItemStack> l = NonNullList.withSize(items.getContainerSize(), ItemStack.EMPTY);
         for (int i = 0; i < l.size(); i++) l.set(i, items.getItem(i));

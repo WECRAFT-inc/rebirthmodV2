@@ -1,7 +1,7 @@
-package fr.wecraft.rebirth.client.health;
+package fr.wecraft.rebirth.client;
 
 import fr.wecraft.rebirth.gravitycore.mixin.client.CreativeSlotWrapperAccessor;
-import fr.wecraft.rebirth.health.Gear;
+import fr.wecraft.rebirth.suit.Gear;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;

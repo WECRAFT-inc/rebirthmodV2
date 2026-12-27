@@ -424,7 +424,7 @@ public final class Lois {
         p.setAirSupply(p.getMaxAirSupply());
         ItemStack ch = p.getItemBySlot(EquipmentSlot.CHEST);
         if (EvaSuitItem.isTank(ch)) LifepackItem.setOxygen(ch, Math.min(EvaSuitItem.capacity(ch), LifepackItem.oxygen(ch) + EvaSuitItem.capacity(ch) * part));
-        ItemStack b = fr.wecraft.rebirth.health.Gear.lifepack(p);
+        ItemStack b = fr.wecraft.rebirth.suit.Gear.lifepack(p);
         if (b.getItem() instanceof LifepackItem) LifepackItem.setOxygen(b, Math.min(LifepackItem.capacity(), LifepackItem.oxygen(b) + LifepackItem.capacity() * part));
     }
 

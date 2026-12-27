@@ -5,14 +5,9 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 import fr.wecraft.rebirth.atmosphere.Compartment;
 import fr.wecraft.rebirth.atmosphere.CompartmentManager;
-import fr.wecraft.rebirth.health.BodyPart;
-import fr.wecraft.rebirth.health.BodyState;
-import fr.wecraft.rebirth.health.Diseases;
-import fr.wecraft.rebirth.health.Health;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -33,8 +28,7 @@ import net.minecraft.world.item.component.WrittenBookContent;
 /**
  * Autopsie : à la mort, on relève tout ce qu'un médecin légiste pourrait retrouver sur le corps. La table d'autopsie
  * en tire un rapport complet (carnet signé) : identité génétique (qui peut contredire la puce portée), heure et cause
- * du décès, lésions par région, perte de sang, pathologies (même non diagnostiquées), toxicologie, conditions
- * ambiantes, objets retrouvés.
+ * du décès, toxicologie, conditions ambiantes, objets retrouvés.
  */
 public final class Autopsy {
     private Autopsy() {}
@@ -43,27 +37,8 @@ public final class Autopsy {
     static CompoundTag capture(ServerPlayer p, DamageSource src) {
         CompoundTag t = new CompoundTag();
         t.putString("real", fr.wecraft.rebirth.meridian.MeridianService.displayName(p));
-        BodyState b = Health.body(p);
-        ListTag parts = new ListTag();
-        for (BodyPart part : BodyPart.VALUES) {
-            CompoundTag x = new CompoundTag();
-            x.putString("n", part.label);
-            x.putFloat("f", b.frac(part));
-            x.putBoolean("frac", b.fracture[part.ordinal()]);
-            x.putInt("bleed", b.bleed[part.ordinal()]);
-            parts.add(x);
-        }
-        t.put("parts", parts);
-        t.putFloat("blood", b.blood / BodyState.BLOOD_MAX);
-        ListTag inf = new ListTag();
-        for (Map.Entry<String, BodyState.Infection> e : b.infections.entrySet()) {
-            var d = Diseases.def(e.getKey());
-            inf.add(StringTag.valueOf((d != null && !d.name.isEmpty() ? d.name : e.getKey()) + " — stade " + (e.getValue().stage + 1) + (e.getValue().diagnosed ? "" : " (non diagnostiquée)")));
-        }
-        t.put("inf", inf);
         ListTag tox = new ListTag();
         for (MobEffectInstance m : p.getActiveEffects()) tox.add(StringTag.valueOf(m.getEffect().value().getDisplayName().getString() + (m.getAmplifier() > 0 ? " (forte dose)" : "")));
-        if (b.morphine > 0) tox.add(StringTag.valueOf("Morphine"));
         t.put("tox", tox);
         t.putInt("air", p.getAirSupply());
         t.putString("src", src.getMsgId());
@@ -76,8 +51,6 @@ public final class Autopsy {
         }
         return t;
     }
-
-    private static String pct(double f) { return Math.round(f * 100) + " %"; }
 
     private static String delay(long ms) {
         long m = ms / 60000;
@@ -100,32 +73,15 @@ public final class Autopsy {
         if (a.contains("room")) p1.append("\nLieu : ").append(a.getString("room"));
         pages.add(p1.toString());
 
-        StringBuilder p2 = new StringBuilder("CAUSE ET LÉSIONS\n\n");
-        p2.append(bag.getString("cause")).append("\n\n");
-        for (Tag t : a.getList("parts", Tag.TAG_COMPOUND)) {
-            CompoundTag x = (CompoundTag) t;
-            float f = x.getFloat("f");
-            if (f >= 0.999f && !x.getBoolean("frac") && x.getInt("bleed") == 0) continue;
-            p2.append("· ").append(x.getString("n")).append(" : ").append(f <= 0.001f ? "détruite" : "intègre à " + pct(f));
-            if (x.getBoolean("frac")) p2.append(", fracture");
-            if (x.getInt("bleed") > 0) p2.append(", hémorragie");
-            p2.append("\n");
-        }
-        if (a.contains("blood")) p2.append("\nVolume sanguin : ").append(pct(a.getFloat("blood"))).append(a.getFloat("blood") < 0.45f ? " (choc hémorragique)" : "");
+        StringBuilder p2 = new StringBuilder("CAUSE ET TOXICOLOGIE\n\n");
+        p2.append(bag.getString("cause")).append("\n\nSubstances et effets relevés :\n");
+        ListTag tox = a.getList("tox", Tag.TAG_STRING);
+        if (tox.isEmpty()) p2.append("Rien à signaler.\n");
+        for (Tag t : tox) p2.append("· ").append(t.getAsString()).append("\n");
+        if (a.contains("air") && a.getInt("air") <= 0) p2.append("\nPoumons : signes d'asphyxie.");
         pages.add(p2.toString());
 
-        StringBuilder p3 = new StringBuilder("PATHOLOGIES\n\n");
-        ListTag inf = a.getList("inf", Tag.TAG_STRING);
-        if (inf.isEmpty()) p3.append("Aucune infection décelée.\n");
-        for (Tag t : inf) p3.append("· ").append(t.getAsString()).append("\n");
-        p3.append("\nTOXICOLOGIE\n");
-        ListTag tox = a.getList("tox", Tag.TAG_STRING);
-        if (tox.isEmpty()) p3.append("Rien à signaler.\n");
-        for (Tag t : tox) p3.append("· ").append(t.getAsString()).append("\n");
-        if (a.contains("air") && a.getInt("air") <= 0) p3.append("\nPoumons : signes d'asphyxie.");
-        pages.add(p3.toString());
-
-        StringBuilder p4 = new StringBuilder("CONDITIONS ET EFFETS\n\n");
+        StringBuilder p4 = new StringBuilder("CONDITIONS ET AFFAIRES\n\n");
         if (a.contains("kpa")) p4.append(String.format(Locale.ROOT, "Pièce : %.0f kPa, O₂ %.1f kPa, %.0f °C\n", a.getDouble("kpa"), a.getDouble("o2"), a.getDouble("temp")));
         else if (a.getBoolean("vac")) p4.append("Corps exposé au vide spatial.\n");
         int n = 0;
@@ -145,7 +101,7 @@ public final class Autopsy {
         String title = ("Autopsie · " + declared);
         book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title.length() > 32 ? title.substring(0, 32) : title), doctor, 0, comp, true));
         MutableComponent summary = Component.literal("Autopsie de " + declared + (real.isEmpty() || real.equalsIgnoreCase(declared) ? "" : " (identité réelle : " + real + ")")
-                + " par " + doctor + " : " + bag.getString("cause") + (inf.isEmpty() ? "" : " · " + inf.size() + " pathologie(s)") + ".");
+                + " par " + doctor + " : " + bag.getString("cause") + ".");
         var svc = fr.wecraft.rebirth.meridian.MeridianService.get();
         if (svc != null && svc.link() != null && svc.link().online()) svc.link().event("MÉDECINE LÉGALE", summary.getString(), "crew");
         return book;

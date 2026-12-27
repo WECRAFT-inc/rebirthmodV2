@@ -319,7 +319,6 @@ public final class ShipSnapshot {
             v.addProperty("maxHp", round(pl.getMaxHealth()));
             v.addProperty("food", pl.getFoodData().getFoodLevel());
             v.addProperty("o2", Math.round(100.0 * Math.max(0, pl.getAirSupply()) / Math.max(1, pl.getMaxAirSupply())));
-            fr.wecraft.rebirth.health.Health.vitals(pl, v);
             com.google.gson.JsonArray known = new com.google.gson.JsonArray();
             for (String n : fr.wecraft.rebirth.identity.Identity.knownNames(pl)) known.add(n);
             v.add("known", known);

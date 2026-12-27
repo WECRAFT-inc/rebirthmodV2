@@ -183,24 +183,14 @@ ingenieur: [
 - Blocs noircis : la suie d’un incendie reste jusqu’à réparation (trousse, accroupi, 1 lot de pièces pour 3 × 3 blocs).`],
 ],
 medecin: [
-["Santé localisée", `Les blessures touchent une partie du corps.
-- Bandage : saignement. Attelle : fracture (6 min). Trousse : +5 sur une partie. Morphine : douleur masquée 3 min. Poche de sang : +1,5 L.
-- Touche K : fiche médicale. Objet de soin en main sur un patient : sa fiche s’ouvre, cliquez la partie à soigner.
-! Sous 2 L de sang le patient perd la vue ; sous 1,2 L il meurt.`],
-["Maladies et laboratoire", `Diagnostic en quatre temps.
-1. Seringue : prélèvement sur le patient.
-2. Microscope : forme du pathogène.
-3. Analyseur sanguin : rapport, diagnostic transmis à la console.
-4. Synthétiseur pharmaceutique : 3 doses de traitement (une fiole vide).
-> Approchez les malades contagieux en combinaison de protection sanitaire. Page Médical : fiches de tout l’équipage.`],
-["Lire les signes vitaux", `La console (page Équipage) donne pour chaque personne : santé, faim, réserve du lifepack, pièce occupée.
+["Lire les signes vitaux", `La console (page Équipage) donne pour chaque personne : vie, faim, réserve du lifepack, pièce occupée.
 - « Signal vital perdu » apparaît dans les alertes et le journal à chaque décès.
 - La pièce occupée permet de remonter à la cause : air, feu, décompression.`],
 ["Hypoxie", `Manque d’oxygène, mesuré en pression partielle d’O₂.
 - Sous 16 kPa : lenteur, gestes ralentis.
 - Sous 10 kPa : faiblesse, nausée, blessures.
 - Sous 6 kPa : asphyxie.
-> Traitement : air respirable ou lifepack. Une pièce noyée à l’azote reste dangereuse même quand le feu est éteint.`],
+> À faire : air respirable ou lifepack. Une pièce noyée à l’azote reste dangereuse même quand le feu est éteint.`],
 ["Décompression", `- Sous 50 kPa : basse pression, lenteur.
 - Sous 20 kPa : décompression, blessures importantes.
 - Une décompression explosive projette les victimes vers la brèche : cherchez-les près du trou ou dehors.
@@ -213,7 +203,7 @@ medecin: [
 > Recettes : laine blanche et fer ; le torse demande un lifepack, le casque un bloc de verre.`],
 ["Intoxication au CO₂", `- Au-dessus de 2 kPa : faiblesse. Au-dessus de 5 kPa : intoxication et blessures.
 - Causes : filtreur à l’arrêt, pièce surpeuplée, incendie, extincteur vidé dans un petit local.
-> Traitement : quitter la pièce, faire relancer le filtreur.`],
+> À faire : quitter la pièce, faire relancer le filtreur.`],
 ["Brûlures", `- Marcher dans un foyer enflamme et blesse.
 - L’extincteur éteint aussi une personne en feu : visez-la.`],
 ["Gravité et organisme", `- Au-dessus de 1 g : faim accrue. 1,5 g : lenteur. 2,5 g : faiblesse. 4 g : voile gris et blessures légères. 6 g : perte de connaissance.
@@ -289,7 +279,7 @@ militaire: [
 ["Intrusion informatique", `Un terminal peut être piraté avec un boîtier d’intrusion : l’opération prend plusieurs minutes, sur place.
 - L’ordinateur de bord peut repérer l’intrusion avant la fin : alerte « Intrusion détectée » et emplacement du terminal.
 - Réagissez vite : l’intrus doit rester près du terminal jusqu’au bout.`],
-["Éjection d’une pièce", `Dernier recours : larguer une pièce entière dans le vide (pièce en feu, contaminée, ou abordée). Seules les pièces déclarées éjectables par l’organisation peuvent l’être ; elles ont toutes un mur sur l’extérieur.
+["Éjection d’une pièce", `Dernier recours : larguer une pièce entière dans le vide (pièce en feu, ou abordée). Seules les pièces déclarées éjectables par l’organisation peuvent l’être ; elles ont toutes un mur sur l’extérieur.
 1. Depuis un terminal de la passerelle, page Procédures : saisir le code d’un premier officier (niveau 6 ou plus) face à la pièce, puis « Code 1 ».
 2. Saisir le code d’un second officier, une autre personne. N’importe qui peut taper les codes : c’est le code qui engage l’officier.
 3. Séquence d’environ 30 s : alarme et lumières rouges clignotantes dans la pièce et autour, flèches vertes au sol vers les sorties, puis les portes se ferment une à une et se scellent.
@@ -311,7 +301,7 @@ commandement: [
 - Canal général : réservé à la passerelle. Canal de l’équipage : officiers.
 - Mobilisation : choisissez les groupes, le motif, un point de rendez-vous. Réservé aux urgences réelles, noté au journal. Les réponses « J’arrive » s’affichent en direct.`],
 ["Réserves et soute", `L’inventaire est automatique : toutes les 30 s, le mod compte les coffres et réservoirs des pièces du vaisseau.
-- Vivres, médical et pièces : comptés dans les coffres. Le comptage peut dériver : un magasinier ou le chef de soute fait un recompte (page Réserves et soute) pour corriger l’écart.
+- Vivres et pièces : comptés dans les coffres. Le comptage peut dériver : un magasinier ou le chef de soute fait un recompte (page Réserves et soute) pour corriger l’écart.
 - Eau, ergols, oxygène et matière noire : jaugés dans les réservoirs, sans erreur possible.`],
 ["Niveaux et permissions", `- 0 non assigné, 1 colon, 2 travailleur, 3 technicien ou militaire, 4 officier, 5 chef de service, 6 second, 7 capitaine.
 - Chaque action de la console exige un niveau minimum, réglable sur la page Structure.

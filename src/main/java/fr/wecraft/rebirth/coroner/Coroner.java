@@ -4,11 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
-import fr.wecraft.rebirth.health.BodyState;
-import fr.wecraft.rebirth.health.Diseases;
-import fr.wecraft.rebirth.health.Health;
 import fr.wecraft.rebirth.meridian.MeridianService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -37,17 +33,6 @@ public final class Coroner {
         if (svc != null && svc.link() != null && svc.link().online()) svc.link().event("CORONER", text, "info");
     }
 
-    static String diseasesOf(ServerPlayer p) {
-        BodyState b = Health.body(p);
-        List<String> out = new ArrayList<>();
-        for (Map.Entry<String, BodyState.Infection> e : b.infections.entrySet()) {
-            var d = Diseases.def(e.getKey());
-            out.add((d != null && !d.name.isEmpty() ? d.name : e.getKey()) + " (stade " + (e.getValue().stage + 1) + ")");
-        }
-        if (b.blood < BodyState.BLOOD_MAX * 0.4f) out.add("hémorragie massive");
-        return String.join(", ", out);
-    }
-
     /** À la mort d'un joueur : le corps reste sur place, avec ses affaires (sauf règle « keepInventory »). */
     public static void onDrops(LivingDropsEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel sl)) return;
@@ -56,7 +41,7 @@ public final class Coroner {
         for (ItemEntity it : e.getDrops()) if (i < c.items.getContainerSize()) c.items.setItem(i++, it.getItem().copy());
         if (i > 0) e.getDrops().clear();
         sl.addFreshEntity(c);
-        log("Décès de " + c.name() + " : " + c.cause + (c.diseases.isEmpty() ? "" : " · pathologies : " + c.diseases) + ".");
+        log("Décès de " + c.name() + " : " + c.cause + ".");
     }
 
     /** Rapport du coroner (papier avec les constats). */
@@ -68,7 +53,6 @@ public final class Coroner {
         lore.add(Component.literal("Défunt : " + t.getString("name")).withStyle(ChatFormatting.GRAY));
         lore.add(Component.literal("Heure du décès : " + when).withStyle(ChatFormatting.GRAY));
         lore.add(Component.literal("Cause : " + t.getString("cause")).withStyle(ChatFormatting.GRAY));
-        lore.add(Component.literal("Pathologies : " + (t.getString("diseases").isEmpty() ? "aucune décelée" : t.getString("diseases"))).withStyle(ChatFormatting.GRAY));
         lore.add(Component.literal("Établi par " + coroner).withStyle(ChatFormatting.DARK_GRAY));
         r.set(DataComponents.LORE, new ItemLore(lore));
         log("Rapport du coroner établi pour " + t.getString("name") + " par " + coroner + ".");

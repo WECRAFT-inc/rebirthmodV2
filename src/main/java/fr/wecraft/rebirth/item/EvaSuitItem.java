@@ -72,6 +72,5 @@ public class EvaSuitItem extends ArmorItem {
         }
         lines.add(Component.literal(kind.conditionText(s)).withStyle(SuitKind.condition(s) < 0.35 ? ChatFormatting.RED : ChatFormatting.GRAY));
         lines.add(Component.literal(kind == SuitKind.EVA ? "Complète : tient le vide et les planètes, 10 min d'air." : "Complète : 20 min d'air sur une planète. Le vide spatial la perce en 5 min.").withStyle(ChatFormatting.DARK_GRAY));
-        lines.add(Component.literal("Arrête " + Math.round(kind.shield * 100) + " % des microbes en parfait état.").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

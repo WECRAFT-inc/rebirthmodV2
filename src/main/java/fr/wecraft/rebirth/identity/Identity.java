@@ -91,7 +91,7 @@ public final class Identity {
     /** Toutes les puces dans l'inventaire du joueur. */
     static List<Chip> chipsIn(ServerPlayer p) {
         List<Chip> l = new ArrayList<>();
-        Chip g = chipOf(fr.wecraft.rebirth.health.Gear.chip(p));   // l'emplacement « puce » passe en premier
+        Chip g = chipOf(fr.wecraft.rebirth.suit.Gear.chip(p));   // l'emplacement « puce » passe en premier
         if (g != null) l.add(g);
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
             ItemStack st = p.getInventory().getItem(i);
@@ -156,7 +156,7 @@ public final class Identity {
         d.names.put(p.getUUID(), name);
         d.setDirty();
         ItemStack s = makeChip(p.getUUID(), name, serial);
-        if (fr.wecraft.rebirth.health.Gear.chip(p).isEmpty()) fr.wecraft.rebirth.health.Gear.of(p).setStackInSlot(fr.wecraft.rebirth.health.Gear.CHIP, s);
+        if (fr.wecraft.rebirth.suit.Gear.chip(p).isEmpty()) fr.wecraft.rebirth.suit.Gear.of(p).setStackInSlot(fr.wecraft.rebirth.suit.Gear.CHIP, s);
         else if (!p.getInventory().add(s)) p.drop(s, false);
         p.sendSystemMessage(msg(String.format("Puce d'identité n° %06d remise au nom de « %s ». Gardez-la sur vous.", serial, name), ChatFormatting.AQUA));
     }
@@ -166,14 +166,14 @@ public final class Identity {
      * inventaire, elle y est rangée (chaque seconde, aussi en créatif).
      */
     public static void keepChipSlotted(ServerPlayer p) {
-        var gear = fr.wecraft.rebirth.health.Gear.of(p);
-        if (!gear.getStackInSlot(fr.wecraft.rebirth.health.Gear.CHIP).isEmpty()) return;
+        var gear = fr.wecraft.rebirth.suit.Gear.of(p);
+        if (!gear.getStackInSlot(fr.wecraft.rebirth.suit.Gear.CHIP).isEmpty()) return;
         Integer v = IdentityData.get(p.server).validSerial.get(p.getUUID());
         var inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             Chip c = chipOf(inv.getItem(i));
             if (c == null || !c.owner().equals(p.getUUID()) || (v != null && c.serial() != v)) continue;
-            gear.setStackInSlot(fr.wecraft.rebirth.health.Gear.CHIP, inv.removeItem(i, 1));
+            gear.setStackInSlot(fr.wecraft.rebirth.suit.Gear.CHIP, inv.removeItem(i, 1));
             return;
         }
     }
