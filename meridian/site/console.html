@@ -590,7 +590,7 @@ function vitalState(p) {
 /* =====================================================================
    Rendu
    ===================================================================== */
-const NAV = [["home", "00"], ["overview", "01"], ["alerts", "02"], ["plan", "03"], ["vue3d", "04"], ["atmos", "05"], ["energy", "06"], ["networks", "07"], ["doors", "08"], ["cameras", "23"], ["avaries", "24"], ["crew", "09"], ["medical", "10"], ["procs", "11"], ["pa", "12"], ["chat", "13"], ["starmap", "14"], ["galaxy", "15"], ["log", "16"], ["structure", "17"], ["screens", "18"], ["craft", "19"], ["branding", "20"], ["diseases", "21"], ["admin", "22"], ["bord", "25"], ["stocks", "26"], ["orga", "27"]];
+const NAV = [["home", "00"], ["overview", "01"], ["alerts", "02"], ["plan", "03"], ["vue3d", "04"], ["atmos", "05"], ["energy", "06"], ["networks", "07"], ["doors", "08"], ["cameras", "23"], ["avaries", "24"], ["crew", "09"], ["procs", "11"], ["pa", "12"], ["chat", "13"], ["starmap", "14"], ["galaxy", "15"], ["log", "16"], ["structure", "17"], ["screens", "18"], ["craft", "19"], ["branding", "20"], ["admin", "22"], ["bord", "25"], ["stocks", "26"], ["orga", "27"]];
 
 /* ---------------------------------------------------------------- Navigation par poste et recherche */
 const NAVN = Object.fromEntries(NAV);
@@ -601,13 +601,13 @@ const PAGE_WORDS = {
   energy: "electricite courant plomb compteur delestage batterie reacteur production watt eteindre appareil rearmer",
   networks: "reseau cable electricite aeration grille gaine gaz conduite chaleur respirabilite couper courant air piece",
   doors: "porte acces badge verrouiller sceller sas confinement", cameras: "camera video surveillance image flux portative code",
-  avaries: "panne avarie reparation fissure fuite eva panneau trousse pieces", crew: "equipage personnel personne grade affectation puce vitaux sante",
-  medical: "medical dossier malade blessure soin traitement analyse", procs: "procedure manuel aide ejection ejecter larguer code officier urgence mode d emploi",
+  avaries: "panne avarie reparation fissure fuite eva panneau trousse pieces", crew: "equipage personnel personne grade affectation puce etat position",
+  procs: "procedure manuel aide ejection ejecter larguer code officier urgence mode d emploi",
   pa: "diffusion annonce haut-parleur alerte generale signal quart", chat: "discussion message atlas ordinateur parler",
   starmap: "carte stellaire planete navette liaison com systeme", galaxy: "saut hyperespace interstellaire voyage matiere noire antimatiere carburant",
   log: "journal historique evenement", structure: "structure ponts pieces sections noms niveaux permissions terminaux",
-  bord: "vie de bord canaux mobilisation", stocks: "reserve soute stock eau rations medicaments pieces carburant inventaire",
-  screens: "ecran affichage relais", orga: "ressources organisation manuel uniforme simulateur skin grade insigne ecusson inventaire blocs", craft: "fabrication recette craft", branding: "identite visuelle logo", admin: "ordinateur de bord admin avarie declencher", diseases: "maladie pathogene"
+  bord: "vie de bord canaux mobilisation", stocks: "reserve soute stock eau rations pieces carburant inventaire",
+  screens: "ecran affichage relais", orga: "ressources organisation manuel uniforme simulateur skin grade insigne ecusson inventaire blocs", craft: "fabrication recette craft", branding: "identite visuelle logo", admin: "ordinateur de bord admin avarie declencher"
 };
 const fold = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, " ");
 function navLink(k, alerts, label) {
@@ -619,12 +619,12 @@ const ESPACES = [
   ["accueil", "Accueil", "Ce qu’il faut faire maintenant", ["home"], "M3 11l9-7 9 7v9h-6v-6H9v6H3z"],
   ["vaisseau", "Vaisseau", "Plan, portes, structure", ["plan", "doors", "vue3d", "overview", "structure"], "M12 2l4 6v10l-4 4-4-4V8zM8 12l-5 4v3l5-2M16 12l5 4v3l-5-2"],
   ["survie", "Survie", "Air, électricité, pannes, réserves", ["atmos", "energy", "avaries", "stocks", "networks"], "M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z"],
-  ["equipage", "Équipage", "Personnel, santé, vie à bord", ["crew", "medical", "bord", "cameras", "diseases"], "M9 11a3 3 0 100-6 3 3 0 000 6zM17 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"],
+  ["equipage", "Équipage", "Personnel, vie à bord, caméras", ["crew", "bord", "cameras"], "M9 11a3 3 0 100-6 3 3 0 000 6zM17 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"],
   ["navigation", "Navigation", "Cartes et saut", ["galaxy", "starmap"], "M12 2a10 10 0 100 20 10 10 0 000-20zM16 8l-2 6-6 2 2-6z"],
   ["comms", "Communications", "Messages, alertes, procédures", ["chat", "alerts", "pa", "procs", "log"], "M4 5h16v10H9l-5 4z"],
   ["admin", "Administration", "Réglages de l’orga", ["admin", "screens", "craft", "branding", "orga"], "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"],
 ];
-const SUBNAME = { overview: "Vue d’ensemble", atmos: "Air", energy: "Électricité", networks: "Réseaux (plans)", avaries: "Pannes", stocks: "Réserves", galaxy: "Carte interstellaire", starmap: "Carte stellaire", chat: "Messages", pa: "Diffusion", procs: "Procédures et manuel", log: "Journal", crew: "Équipage", medical: "Médical", bord: "Vie de bord", cameras: "Caméras", diseases: "Maladies", plan: "Plan", doors: "Portes et accès", vue3d: "Vue 3D", structure: "Structure", admin: "Ordinateur de bord", screens: "Écrans", craft: "Fabrication", branding: "Identité visuelle", orga: "Ressources orga" };
+const SUBNAME = { overview: "Vue d’ensemble", atmos: "Air", energy: "Électricité", networks: "Réseaux (plans)", avaries: "Pannes", stocks: "Réserves", galaxy: "Carte interstellaire", starmap: "Carte stellaire", chat: "Messages", pa: "Diffusion", procs: "Procédures et manuel", log: "Journal", crew: "Équipage", bord: "Vie de bord", cameras: "Caméras", plan: "Plan", doors: "Portes et accès", vue3d: "Vue 3D", structure: "Structure", admin: "Ordinateur de bord", screens: "Écrans", craft: "Fabrication", branding: "Identité visuelle", orga: "Ressources orga" };
 function espaceOf(page) { return ESPACES.find(e => e[3].includes(page)) || ESPACES[0]; }
 function espaceBadge(id) {
   if (id === "accueil") { const n = todoList().length; return n ? `<span class="bad${todoList().some(t => t.lvl === 2) ? "" : " amb"}">${n}</span>` : ""; }
@@ -1079,7 +1079,6 @@ const PAGE_HELP = {
   doors: ["Portes, accès et sas.", "Ouvrir, verrouiller ou sceller une porte à distance ; régler qui peut passer ; faire cycler un sas."],
   avaries: ["Les pannes à réparer et où elles sont.", "Chaque panne indique sa pièce et ce qu’il faut : trousse à outils et pièces de rechange, parfois une sortie dans l’espace."],
   crew: ["L’équipage : qui est à bord, où, dans quel état, avec quel métier.", "Cliquez une personne pour sa fiche. Les responsables affectent grade, métier et niveau d’accès."],
-  medical: ["Dossiers médicaux et analyses.", "Ouvrez un dossier pour voir les blessures et les traitements."],
   procs: ["Procédures d’urgence et manuel de bord.", "Suivez les étapes dans l’ordre ; les procédures sensibles demandent les codes de plusieurs officiers."],
   pa: ["Annonces et signaux sur les haut-parleurs du bord.", "Choisissez un signal ou écrivez une annonce : tout le vaisseau l’entend."],
   galaxy: ["La carte interstellaire et les sauts hyperespace.", "Choisissez une destination, vérifiez le carburant, puis lancez le saut (il faut le niveau requis)."],
@@ -1120,7 +1119,7 @@ function todoList() {
     : /oxyg/i.test(t) ? "Vérifiez les bouches de la pièce (mode normal) et le courant de son pont."
     : /co₂|co2/i.test(t) ? "Vérifiez la cartouche du recycleur et les bouches de la pièce."
     : /temp/i.test(t) ? "Vérifiez la climatisation et le chauffage de la pièce."
-    : /signal vital|vital/i.test(t) ? "Envoyez quelqu’un à sa position avec une trousse médicale."
+    : /signal vital|vital/i.test(t) ? "Envoyez quelqu’un à sa position."
     : crit ? "Allez voir la pièce et suivez la procédure." : "À surveiller.";
   const where = (rid) => { const n = rid ? roomName(rid) : ""; return n && n !== "—" ? " · " + n : ""; };
   for (const a of V.alerts.filter(a => !a.ack).slice(0, 12))
@@ -1162,7 +1161,6 @@ function homeTiles() {
     ["chat", "Messages", "Parler à l’ordinateur de bord et à l’équipage", "cy", ""],
     ["procs", "Procédures", "Que faire en cas d’urgence", "cy", ""],
     ["stocks", "Réserves et soute", "Eau, rations, pièces, carburant", "cy", ""],
-    ["medical", "Médical", "Dossiers et analyses", "cy", ""],
     ["pa", "Diffusion", "Annonces sur tout le vaisseau", "cy", ""],
   ].filter(t => vis.has(t[0]));
   return `<div class="hm-grid">${tiles.map(([k, t, s, c, sub]) => `<a class="hm-tile ${c}" data-go="${k}" tabindex="0"><span class="hm-dot"></span><b>${esc(t)}</b><span class="hm-s">${esc(s)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</a>`).join("")}</div>`;
@@ -1355,7 +1353,7 @@ function gradesPanel() {
 function personPanel(pid) {
   const p = V.people[pid];
   if (!p || p.admin) { const ppl = people(), un = ppl.filter(x => !x.level).length;
-    return panel("Équipage · mode d’emploi", "—", `<p>Cliquez une personne pour sa fiche : santé, position, grade, métier, niveau d’accès.</p>${un && perm("crew.assign") ? `<p class="amb">${un} personne(s) « à affecter » : donnez-leur un grade, un métier et un niveau depuis leur fiche.</p>` : ""}<p class="note">Les filtres au-dessus du tableau isolent les blessés, les signaux perdus ou les personnes non assignées. L’onglet « Grades et uniformes » règle la hiérarchie.</p>`); }
+    return panel("Équipage · mode d’emploi", "—", `<p>Cliquez une personne pour sa fiche : état, position, grade, métier, niveau d’accès.</p>${un && perm("crew.assign") ? `<p class="amb">${un} personne(s) « à affecter » : donnez-leur un grade, un métier et un niveau depuis leur fiche.</p>` : ""}<p class="note">Les filtres au-dessus du tableau isolent les blessés, les signaux perdus ou les personnes non assignées. L’onglet « Grades et uniformes » règle la hiérarchie.</p>`); }
   const v = p.vitals, vit = perm("crew.vitals") || p.id === V.me.id;
   let b = `<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="big" style="font-size:22px">${esc(p.name)}</span><span class="lvl" title="Accréditation">${MC.levelText(p)}</span></div>`;
   const pg = (V.grades || []).find(g => g.id === p.grade), outfit = p.outfit || (pg && pg.template);
@@ -1363,7 +1361,7 @@ function personPanel(pid) {
   b += kv("Grade", esc(p.rank || "—")) + kv("Métier", esc(p.job || "—")) + kv("Rôle à bord", esc(p.role || "—")) + kv("Groupe", esc(p.group || "—")) + kv("Équipe", esc(p.team || "—")) + ((p.tags || []).length ? kv("Étiquettes", p.tags.map(t => "#" + esc(t)).join(" ")) : "");
   if (vit && v) {
     const pct = v.alive === false ? 0 : v.hp / (v.maxHp || 20) * 100;
-    b += `<div class="lbl">Constantes</div><div class="gauge"><div><span>Santé</span><b class="${hpCls(v)}">${v.alive === false ? "0" : n0(v.hp)}</b><small class="mu"> / ${v.maxHp || 20}</small>${bar(pct, hpCls(v))}</div><div><span>Faim</span><b>${n0(v.food)}</b><small class="mu"> / 20</small>${bar((v.food || 0) / 20 * 100)}</div><div><span>Réserve O₂</span><b class="${v.o2 < 30 ? "crit" : v.o2 < 60 ? "warn" : ""}">${n0(v.o2)}</b><small class="mu"> %</small>${bar(v.o2 || 0, v.o2 < 30 ? "crit" : v.o2 < 60 ? "warn" : "")}</div><div><span>Temp. corps</span><b class="${v.temp < 35 || v.temp > 39 ? "warn" : ""}">${n1(v.temp)}</b><small class="mu"> °C</small></div></div>`;
+    b += `<div class="lbl">Constantes</div><div class="gauge"><div><span>Vie</span><b class="${hpCls(v)}">${v.alive === false ? "0" : n0(v.hp)}</b><small class="mu"> / ${v.maxHp || 20}</small>${bar(pct, hpCls(v))}</div><div><span>Faim</span><b>${n0(v.food)}</b><small class="mu"> / 20</small>${bar((v.food || 0) / 20 * 100)}</div><div><span>Réserve O₂</span><b class="${v.o2 < 30 ? "crit" : v.o2 < 60 ? "warn" : ""}">${n0(v.o2)}</b><small class="mu"> %</small>${bar(v.o2 || 0, v.o2 < 30 ? "crit" : v.o2 < 60 ? "warn" : "")}</div></div>`;
     b += kv("État", vitalState(p)) + kv("Position", p.room ? `<a data-room="${esc(p.room)}" data-go="plan" style="cursor:pointer" class="cy">${esc(roomName(p.room))}</a>` : "—");
   } else if (!vit) b += `<p class="note">Constantes et position réservées (niv. ${need("crew.vitals")}).</p>`;
   const nd = Object.values(V.doors).filter(d => MC.canOpenDoor(V, p, d).ok).length;
@@ -2773,90 +2771,6 @@ FN.pipeSel = (el) => { ui.pipe = el.dataset.arg; render(); };
 FN.brkGo = (el) => { ui.brk = el.dataset.arg; ui.page = "energy"; render(); };
 FN.thermal = (el) => { act({ type: "thermal.set", room: el.dataset.arg, value: parseFloat(String(val("th-v")).replace(",", ".")) }, "Consigne transmise."); };
 
-/* =====================================================================
-   Médical : fiches par partie du corps, sang, température, diagnostics
-   ===================================================================== */
-const BODY_N = ["Tête", "Torse", "Bras G", "Bras D", "Jambe G", "Jambe D"];
-const BODY_R = [[2, 0, 4, 4], [2, 4, 4, 6], [6, 4, 2, 6], [0, 4, 2, 6], [4, 10, 2, 6], [2, 10, 2, 6]];
-function bodyCol(f) { return f <= .001 ? "#30363a" : f > .75 ? "var(--ok)" : f > .45 ? "#e8d13a" : f > .2 ? "var(--amb)" : "var(--red)"; }
-function bodySvg(body, size = 70) {
-  if (!body) return `<span class="dim">—</span>`;
-  const g = body.map((p, i) => { const [x, y, w, h] = BODY_R[i], f = p.hp / p.max; return `<rect x="${x + .1}" y="${y + .1}" width="${w - .2}" height="${h - .2}" fill="${bodyCol(f)}" fill-opacity="${.25 + .75 * f}" stroke="${p.bleed ? "#d0152b" : "var(--line2)"}" stroke-width="${p.bleed ? .35 : .12}"><title>${BODY_N[i]} · ${p.hp}/${p.max}${p.fracture ? p.splint ? " · fracture immobilisée" : " · FRACTURE" : ""}${p.bleed ? " · saignement ×" + p.bleed : ""}</title></rect>${p.fracture ? `<path d="M${x + .3} ${y + h * .3}L${x + w - .3} ${y + h * .7}" stroke="#fff" stroke-width=".25"/>` : ""}`; }).join("");
-  return `<svg viewBox="-.2 -.2 8.4 16.4" width="${size / 2}" height="${size}" style="flex:none;width:${size / 2}px;height:${size}px;max-width:none">${g}</svg>`;
-}
-PAGE.medical = () => {
-  const list = people().filter(p => p.vitals);
-  const adm = V.me.admin;
-  const card = (p) => {
-    const v = p.vitals, dead = v.alive === false, ds = v.diseases || [], inf = (v.infections || []).filter(x => !x.diagnosed);
-    const injuries = (v.body || []).map((b, i) => [b, i]).filter(([b]) => b.hp < b.max || b.bleed || b.fracture).map(([b, i]) => `${BODY_N[i]}${b.fracture ? b.splint ? " (attelle)" : " (fracture)" : ""}${b.bleed ? " (saigne)" : ""}`);
-    return `<div class="vrow${ui.person === p.id ? " sel" : ""}" data-person="${esc(p.id)}" style="align-items:flex-start;gap:12px">${bodySvg(v.body)}<div style="flex:1;min-width:0"><div class="row" style="gap:8px"><b>${esc(p.name)}</b>${vitalState(p)}${p.online ? "" : `<span class="pill">hors ligne</span>`}</div>
-      <div class="m dim" style="font-size:11.5px">${esc(roomName(p.room))} · sang ${v.blood != null ? n0(v.blood) + " mL" : "—"} · ${v.temp != null ? n1(v.temp) + " °C" : "—"}</div>
-      ${injuries.length ? `<div style="font-size:12.5px">${esc(injuries.join(" · "))}</div>` : ""}
-      ${(v.symptoms || []).length ? `<div class="amb" style="font-size:12.5px">Symptômes : ${esc(v.symptoms.join(", "))}</div>` : ""}
-      ${ds.map(d => `<div style="font-size:12.5px"><span class="pill vio" style="color:var(--vio)">${esc(d.name)}</span> stade ${d.stage}/${d.stages}${d.treated ? " · sous traitement" : ""}</div>`).join("")}
-      ${adm && inf.length ? `<div class="dim" style="font-size:11.5px">Non diagnostiqué : ${esc(inf.map(x => (V.diseases && V.diseases[x.id] ? V.diseases[x.id].name : x.id) + " st." + x.stage).join(", "))}</div>` : ""}
-      ${dead ? "" : `<div class="btns" style="margin-top:6px">${ds.length || (adm && inf.length) ? btn("Guérir (ordre médical)", { type: "disease.cure", person: p.id, disease: "" }, { perm: "med.order", cls: "sm ghost", confirm: `Lever toutes les maladies de ${p.name} ? (ordre du site, hors jeu)` }) : ""}${adm ? btn("Contaminer…", null, { fn: "infect", arg: p.id, cls: "sm ghost" }) : ""}</div>`}
-    </div></div>`;
-  };
-  const sick = list.filter(p => (p.vitals.diseases || []).length || (p.vitals.symptoms || []).length), hurt = list.filter(p => (p.vitals.body || []).some(b => b.hp < b.max * .7 || b.bleed || b.fracture) || (p.vitals.blood && p.vitals.blood < 3600));
-  const head = `<div class="tiles"><div class="tile"><span>Suivis</span><div class="big">${list.length}</div></div><div class="tile"><span>Blessés</span><div class="big ${hurt.length ? "amb" : ""}">${hurt.length}</div></div><div class="tile"><span>Malades</span><div class="big ${sick.length ? "red" : ""}">${sick.length}</div></div><div class="tile"><span>Diagnostics</span><div class="big">${list.reduce((a, p) => a + (p.vitals.diseases || []).length, 0)}</div></div></div>`;
-  const known = V.me.admin ? Object.entries(V.diseases || {}) : [];
-  const sheets = (V.kb ? V.kb.articles : []).filter(a => a.cat === "pathologie" && a.level !== MC.KB_PRIVATE);
-  const ref = !V.me.admin ? (sheets.length ? sheets.map(a => `<div class="vrow"><div style="min-width:0"><b>${esc(a.title)}</b><div class="mu" style="font-size:12px">${esc(a.body.slice(0, 220))}${a.body.length > 220 ? "…" : ""}</div><div class="dim" style="font-size:11.5px">Fiche de ${esc(a.authorName || "")} · niveau ${a.level}</div></div></div>`).join("") : `<p class="empty">Aucune fiche de pathologie accessible. Les médecins et chercheurs les publient depuis la Bibliothèque des ordinateurs.</p>`)
-    : known.length ? known.map(([id, d]) => `<div class="vrow"><div style="min-width:0"><b>${esc(d.name)}</b> <span class="pill">${esc(d.pathogen)}</span><div class="mu" style="font-size:12px">${esc(d.description || "")}</div><div class="dim" style="font-size:11.5px">${d.stages.length} stades · ${d.lethal ? "mortelle sans traitement" : "guérison spontanée"} · planètes : ${esc((d.planets || []).join(", ") || "aucune")}</div></div></div>`).join("") : `<p class="empty">Aucune maladie répertoriée.</p>`;
-  return `<div class="grid g-2"><div class="stack">${panel("Infirmerie", "MED", head + `<p class="note">Fiches par partie du corps transmises par les combinaisons. Les maladies n’apparaissent qu’une fois diagnostiquées au labo (prélèvement → analyseur sanguin) ; le patient, lui, ressent ses symptômes.</p>`)}${panel("Patients", "MED.PAT", list.length ? [...hurt, ...sick, ...list].filter((p, i, a) => a.indexOf(p) === i).map(card).join("") : `<p class="empty">Aucune donnée biométrique.</p>`)}</div><div class="stack">${panel("Répertoire des pathologies", "PATH", ref + `<p class="note">Protocole : seringue → prélèvement → analyseur (diagnostic) → synthétiseur pharmaceutique (traitement, 3 doses). Combinaisons de protection sanitaire pour approcher un malade contagieux.</p>`)}</div></div>`;
-};
-FN.infect = (el) => {
-  const p = V.people[el.dataset.arg];
-  openModal(() => `<h3>Contaminer ${esc(p.name)}</h3><label class="f">Maladie<select id="inf-d">${Object.entries(V.diseases || {}).map(([id, d]) => `<option value="${esc(id)}">${esc(d.name)}</option>`).join("")}</select></label><p class="note">Pour une scène : la maladie démarre au premier stade. Le joueur doit être en ligne.</p>${mfoot("Contaminer", "red")}`,
-    () => { act({ type: "disease.infect", person: p.id, disease: val("inf-d") }, "Ordre transmis."); return true; });
-};
-
-/* =====================================================================
-   Maladies (poste admin) : définition, stades, symptômes, planètes
-   ===================================================================== */
-const PATHOGENS = ["virus", "bactérie", "champignon", "parasite", "prion", "nanite"];
-PAGE.diseases = () => {
-  const D = Object.entries(V.diseases || {});
-  const rows = D.map(([id, d]) => `<div class="vrow"><div style="min-width:0;flex:1"><div class="row" style="gap:8px"><b>${esc(d.name)}</b><span class="pill">${esc(d.pathogen)}</span>${d.lethal ? `<span class="pill" style="color:var(--red)">mortelle</span>` : ""}<span class="m dim" style="font-size:11px">${esc(id)}</span></div>
-    <div class="mu" style="font-size:12px">${esc(d.description || "")}</div>
-    <div class="dim" style="font-size:11.5px">Planètes : ${esc((d.planets || []).join(", ") || "aucune")} · blessure ${n0(d.wound * 100)} % · air ${n1(d.air * 100)} %/min · contact ×${n1(d.contact)} · traitement ${Math.round(d.cure / 60)} min</div>
-    <div class="row" style="gap:4px;margin-top:6px;flex-wrap:wrap">${d.stages.map((s, i) => `<span class="pill" title="${esc(s.symptoms.map(x => MC.SYMPTOMS[x]).join(", "))}">${i + 1}. ${esc(s.name)} · ${Math.round(s.duration / 60)} min${s.contagion ? " · contagieux" : ""}</span>`).join("")}</div></div>
-    <span class="row" style="gap:6px;flex:none">${btn("Modifier", null, { fn: "dzEdit", arg: id, cls: "sm" })}</span></div>`).join("") || `<p class="empty">Aucune maladie.</p>`;
-  return `<div class="grid g-2">${panel("Maladies", "BIO." + D.length, rows + `<div class="btns" style="margin-top:10px">${btn("Nouvelle maladie", null, { fn: "dzEdit", arg: "", cls: "sm" })}${btn("Rétablir les maladies par défaut", { type: "disease.reset" }, { cls: "sm ghost", confirm: "Remplacer toutes les maladies par les deux maladies par défaut ?" })}</div>`)}
-  ${panel("Fonctionnement", "BIO.HELP", `<p class="note">Une maladie est posée sur une ou plusieurs planètes (identifiant de dimension, ex. <span class="m">kepler_442b</span>). On l’attrape :</p><p class="note">• <b>blessure</b> : à chaque coup d’une bête ou d’une plante de la planète (chance par blessure) ;<br>• <b>air</b> : en respirant l’air de la planète sans casque ni cagoule (chance par minute) ;<br>• <b>contact</b> : près d’un malade contagieux sans combinaison sanitaire (multiplicateur de la contagiosité du stade).</p><p class="note">Chaque stade dure un temps donné et apporte ses symptômes. Au dernier stade, une maladie mortelle tue si elle porte le symptôme « Défaillance » ; sinon le patient guérit et devient immunisé. Le traitement (synthétisé au labo) fige la maladie puis la guérit après la durée indiquée.</p>`)}</div>`;
-};
-function dzRead() {
-  const d = ui.draft.dz;
-  d.name = val("dz-n"); d.pathogen = val("dz-p"); d.planets = String(val("dz-pl") || "").split(/[ ,;]+/).filter(Boolean);
-  d.wound = (+val("dz-w") || 0) / 100; d.air = (+val("dz-a") || 0) / 100; d.contact = +val("dz-c") || 0; d.cure = Math.round((+val("dz-cu") || 5) * 60);
-  d.lethal = !!(document.getElementById("dz-l") || {}).checked; d.description = val("dz-de"); d.morphology = val("dz-mo");
-  d.stages.forEach((s, i) => { s.name = val("dzs-n" + i); s.duration = Math.round((+val("dzs-d" + i) || 1) * 60); s.contagion = (+val("dzs-c" + i) || 0) / 100; s.symptoms = [...document.querySelectorAll(`[data-dzs="${i}"]:checked`)].map(x => x.dataset.sym); });
-}
-function dzHtml() {
-  const d = ui.draft.dz;
-  return `<h3>${ui.draft.id ? "Modifier " + esc(d.name) : "Nouvelle maladie"}</h3>
-  <div class="f2"><label class="f">Nom<input type="text" id="dz-n" maxlength="60" value="${esc(d.name)}"></label><label class="f">Identifiant<input type="text" id="dz-id" maxlength="32" value="${esc(ui.draft.id)}"${ui.draft.id ? " disabled" : ""} placeholder="fievre_kepler"></label>
-  <label class="f">Pathogène<select id="dz-p">${PATHOGENS.map(x => `<option${d.pathogen === x ? " selected" : ""}>${x}</option>`).join("")}</select></label><label class="f">Planètes (dimensions)<input type="text" id="dz-pl" value="${esc((d.planets || []).join(", "))}" placeholder="kepler_442b, trappist_1e"></label>
-  <label class="f">Chance par blessure (%)<input type="number" id="dz-w" min="0" max="100" step="1" value="${n0(d.wound * 100)}"></label><label class="f">Chance par minute d’air (%)<input type="number" id="dz-a" min="0" max="100" step="0.5" value="${(d.air * 100).toFixed(1)}"></label>
-  <label class="f">Multiplicateur de contact<input type="number" id="dz-c" min="0" max="2" step="0.1" value="${d.contact}"></label><label class="f">Durée de traitement (min)<input type="number" id="dz-cu" min="1" max="600" value="${Math.round(d.cure / 60)}"></label></div>
-  <label class="chk"><input type="checkbox" id="dz-l"${d.lethal ? " checked" : ""}> Mortelle sans traitement (au terme d’un stade « Défaillance »)</label>
-  <label class="f">Description<input type="text" id="dz-de" maxlength="300" value="${esc(d.description || "")}"></label><label class="f">Au microscope<input type="text" id="dz-mo" maxlength="200" value="${esc(d.morphology || "")}"></label>
-  <div class="lbl">Stades</div>${d.stages.map((s, i) => `<div class="pn" style="margin:6px 0"><div class="pi" style="padding:10px"><div class="f2"><label class="f">Stade ${i + 1}<input type="text" id="dzs-n${i}" maxlength="40" value="${esc(s.name)}"></label><label class="f">Durée (min)<input type="number" id="dzs-d${i}" min="1" max="1440" value="${Math.max(1, Math.round(s.duration / 60))}"></label><label class="f">Contagiosité (% / 20 s)<input type="number" id="dzs-c${i}" min="0" max="100" step="0.5" value="${(s.contagion * 100).toFixed(1)}"></label></div>
-    <div>${Object.entries(MC.SYMPTOMS).map(([k, l]) => `<label class="chk" style="display:inline-flex;margin-right:10px"><input type="checkbox" data-dzs="${i}" data-sym="${k}"${s.symptoms.includes(k) ? " checked" : ""}> ${esc(l)}</label>`).join("")}</div>
-    ${d.stages.length > 1 ? `<div class="btns">${btn("Retirer ce stade", null, { fn: "dzRm", arg: String(i), cls: "sm ghost" })}</div>` : ""}</div></div>`).join("")}
-  <div class="btns">${btn("Ajouter un stade", null, { fn: "dzAdd", cls: "sm" })}${ui.draft.id ? btn("Supprimer la maladie", null, { fn: "dzDel", arg: ui.draft.id, cls: "sm red" }) : ""}</div>${mfoot()}`;
-}
-FN.dzEdit = (el) => {
-  const id = el.dataset.arg, src = id && V.diseases[id];
-  ui.draft = { id, dz: JSON.parse(JSON.stringify(src || { name: "", pathogen: "virus", planets: [], wound: .1, air: .02, contact: 1, lethal: false, cure: 300, description: "", morphology: "", stages: [{ name: "Incubation", duration: 600, symptoms: [], contagion: 0 }] })) };
-  openModal(dzHtml, () => { dzRead(); act({ type: "disease.save", id: ui.draft.id || val("dz-id") || ui.draft.dz.name, def: ui.draft.dz }, "Maladie enregistrée."); return true; });
-};
-FN.dzAdd = () => { dzRead(); ui.draft.dz.stages.push({ name: "", duration: 600, symptoms: [], contagion: 0 }); drawModal(); };
-FN.dzRm = (el) => { dzRead(); ui.draft.dz.stages.splice(+el.dataset.arg, 1); drawModal(); };
-FN.dzDel = (el) => { const id = el.dataset.arg; closeModal(); confirmModal("Supprimer cette maladie ? Les malades guérissent aussitôt.", () => act({ type: "disease.delete", id }, "Maladie supprimée.")); };
-
 /* Sas : panneau dans la page Portes */
 function airlockPanel() {
   const L = (V.airlocks && V.airlocks.list) || [];
@@ -3053,12 +2967,12 @@ APPUI.archives = () => {
   let right;
   if (ui.kbEdit) {
     const e = ui.kbEdit, my = V.me.admin ? 10 : V.me.level | 0;
-    const can = (k) => V.me.admin || (k === "procedure" ? perm("kb.procedure") : k === "pathologie" ? perm("kb.pathology") : perm("kb.write"));
+    const can = (k) => V.me.admin || (k === "procedure" ? perm("kb.procedure") : perm("kb.write"));
     right = `<div class="kb-ed"><label class="f">Titre<input id="kb-t" maxlength="120" value="${esc(e.title || "")}"></label>
       <div class="f2"><label class="f">Catégorie<select id="kb-cat">${Object.entries(MC.KB_CATS).map(([k, l]) => `<option value="${k}"${e.cat === k ? " selected" : ""}>${esc(l)}${can(k) ? "" : " (notes privées seulement)"}</option>`).join("")}</select></label>
       <label class="f">Diffusion<select id="kb-l"><option value="${MC.KB_PRIVATE}"${e.level === MC.KB_PRIVATE ? " selected" : ""}>Privé (moi seul)</option>${Array.from({ length: my + 1 }, (_, i) => `<option value="${i}"${e.level === i ? " selected" : ""}>Niveau ${i}${i === 0 ? " (tout l’équipage)" : " et plus"}</option>`).join("")}</select></label></div>
       <label class="f">Texte<textarea id="kb-b" rows="14" maxlength="20000" placeholder="# Titre de section\n\nParagraphes séparés par une ligne vide. - pour une liste, **gras**.">${esc(e.body || "")}</textarea></label>
-      <p class="note">Une procédure technique est lisible par tous. Une fiche de pathologie ou un document partagé demandent l’accréditation correspondante ; on ne peut pas classer au-dessus de son niveau.</p>
+      <p class="note">Une procédure technique est lisible par tous. Un document partagé demande l’accréditation correspondante ; on ne peut pas classer au-dessus de son niveau.</p>
       <div class="btns">${btn("Enregistrer", null, { fn: "kbSave" })}${btn("Annuler", null, { fn: "kbCancel", cls: "ghost" })}</div></div>`;
   } else {
     const a = arts.find(x => x.id === ui.kbSel);
@@ -3344,7 +3258,7 @@ FN.camName = (el) => { const id = el.dataset.arg, c = V.cameras[id]; openModal((
 
 /* ----------------------------------------------------------------- Réserves (inventaire automatique) */
 function stockBars() {
-  const rows = V.inv ? [["Matière noire", "am"], ["Ergols", "fuel"], ["Eau", "water"], ["Oxygène en cuves", "o2"], ["Vivres", "food"], ["Médical", "meds"], ["Pièces de rechange", "parts"]]
+  const rows = V.inv ? [["Matière noire", "am"], ["Ergols", "fuel"], ["Eau", "water"], ["Oxygène en cuves", "o2"], ["Vivres", "food"], ["Pièces de rechange", "parts"]]
     : [["Carburant", "fuel"], ["Eau", "water"], ["Vivres", "food"], ["Oxygène en cuves", "o2"], ["Pièces de rechange", "parts"]];
   return rows.map(([l, k]) => { const v = +V.stocks[k] || 0; return `<div class="kv" style="border:0;padding:2px 0"><span>${l}</span><b>${n0(v)} %</b></div>${bar(v, v < 25 ? "crit" : v < 50 ? "warn" : "")}`; }).join("");
 }

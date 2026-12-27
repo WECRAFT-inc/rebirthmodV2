@@ -80,7 +80,7 @@ Toutes les 1 à 2 secondes. N'envoyer que ce qui change est permis ; `full: true
   "doors": { "121": { "open": true } },
   "players": [
     { "uuid": "5f1c…", "mcName": "Eliott", "room": "z-0042",
-      "vitals": { "alive": true, "hp": 17, "maxHp": 20, "food": 14, "o2": 100, "temp": 36.9 } }
+      "vitals": { "alive": true, "hp": 17, "maxHp": 20, "food": 14, "o2": 100 } }
   ],
   "stocks": { "fuel": 81, "water": 74, "food": 68, "o2": 88, "parts": 42 }
 }
@@ -163,8 +163,6 @@ Les commandes non acquittées sont gardées (500 max) et renvoyées à la reconn
 | `fault` | `id`, `key`, `target`, `on`, `silent` | Déclenche ou résout une avarie (catalogue dans `shared/core.js`, `FAULTS`). Si le mod ne peut pas (pas de réacteur, pas de paroi sur le vide…), l'`ack` porte `ok: false` et `msg` : l'avarie passe « non déclenchée » avec cette raison. |
 | `env.set` | `room`, `env` | Force des valeurs d'environnement (poste admin). |
 | `stocks.set` | `stocks` | Ajuste les réserves. |
-
-Les maladies intégrées au mod sont décrites dans `shared/maladies.json`, écrit par `tools/maladies.py` en même temps que `data/rebirth/maladies.json`. Champs propres au jeu : `pathogen` (`virus`, `bactérie`, `champignon`, `parasite`, `prion`, `nanite`), `planets` (dimensions, ou `rethium`), `bord` (source à bord : `promiscuite`, `air`, `eau`, `nourriture`, `serre`, `cryo`, `cadavre`), `wound`, `air`, `contact` (chances) et `stages`.
 
 ### 2.7 Journal (mod → Worker)
 

@@ -6,7 +6,6 @@
    ===================================================================== */
 
 import NAV_JSON from "./nav-default.json";
-import MALADIES_JSON from "./maladies.json";
 
 export const PROTOCOL_VERSION = 1;
 export const EJECT_COUNTDOWN_MS = 15000;
@@ -53,10 +52,10 @@ export const PAGES = {
   home: "Accueil", overview: "Vue d’ensemble", alerts: "Alertes", plan: "Plan du vaisseau", atmos: "Air",
   doors: "Portes et accès", crew: "Équipage", procs: "Procédures", starmap: "Carte stellaire",
   galaxy: "Carte interstellaire", vue3d: "Vue 3D", chat: "Discussion", log: "Journal", structure: "Structure", screens: "Écrans", pa: "Diffusion", craft: "Fabrication", branding: "Identité visuelle", admin: "Ordinateur de bord",
-  energy: "Électricité", networks: "Réseaux", medical: "Médical", diseases: "Maladies", bord: "Vie de bord", stocks: "Réserves et soute", cameras: "Caméras", avaries: "Avaries", orga: "Ressources orga"
+  energy: "Électricité", networks: "Réseaux", bord: "Vie de bord", stocks: "Réserves et soute", cameras: "Caméras", avaries: "Avaries", orga: "Ressources orga"
 };
 /* Pages réservées au poste admin. */
-export const ADMIN_PAGES = ["admin", "screens", "craft", "branding", "diseases", "orga"];
+export const ADMIN_PAGES = ["admin", "screens", "craft", "branding", "orga"];
 
 /* action : [libellé, niveau minimum par défaut, page qui porte l'action] */
 export const ACTIONS = {
@@ -73,7 +72,7 @@ export const ACTIONS = {
   "alarm.general":  ["Alerte générale", 5, "overview"],
   "alarm.ack":      ["Acquitter une alarme", 3, "log"],
   "proc.eject":     ["Saisir un code d’officier pour éjecter une pièce (terminal de passerelle)", 0, "procs"],
-  "crew.vitals":    ["Voir la santé et la position", 3, "crew"],
+  "crew.vitals":    ["Voir l’état et la position de chacun", 3, "crew"],
   "grades.edit":    ["Créer et organiser les grades", 6, "crew"],
   "crew.assign":    ["Affecter le personnel", 5, "crew"],
   "structure.edit": ["Nommer ponts, pièces et sections", 5, "structure"],
@@ -92,11 +91,8 @@ export const ACTIONS = {
   "thermal.set":    ["Régler la consigne de température d’une pièce", 3, "atmos"],
   "airlock.cycle":  ["Faire cycler un sas à distance", 3, "doors"],
   "airlock.lock":   ["Verrouiller un sas ou le réserver aux autorisés", 4, "doors"],
-  "med.view":       ["Consulter les dossiers médicaux", 3, "medical"],
-  "med.order":      ["Ordonner un traitement ou lever une quarantaine (site)", 6, "medical"],
   "kb.write":       ["Publier un document dans la bibliothèque (au-delà de ses notes)", 2, "overview"],
   "kb.procedure":   ["Publier une procédure technique (lisible par tous)", 3, "overview"],
-  "kb.pathology":   ["Publier une fiche de pathologie", 4, "overview"],
   "info.general":   ["Publier sur le canal général (passerelle)", 5, "bord"],
   "damage.view":    ["Consulter les avaries et leur emplacement", 2, "avaries"],
   "cam.view":       ["Consulter les caméras de surveillance", 3, "cameras"],
@@ -123,7 +119,7 @@ export const PC_APPS = {
   calculette: { name: "Calculette", desc: "Quatre opérations, pourcentages, et le ticket de vos calculs." },
   blochub: { name: "BlocHub", desc: "", hidden: true }
 };
-export const KB_CATS = { note: "Note", recherche: "Recherche", pathologie: "Pathologie", procedure: "Procédure technique", rapport: "Rapport" };
+export const KB_CATS = { note: "Note", recherche: "Recherche", procedure: "Procédure technique", rapport: "Rapport" };
 export const KB_PRIVATE = 99;
 function hashStr(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 /* Un ordinateur sur trois a « BlocHub » préinstallé (on ne sait pas qui l’a mis là). */
@@ -155,11 +151,11 @@ export function kbCanRead(state, actor, a) {
 /* Postes de travail (bloc en jeu, terminal « WS-métier-… ») : pages ouvertes d'office pour ce métier. */
 export const WS_PRESETS = {
   ingenieur: ["overview", "avaries", "energy", "networks", "atmos", "plan", "procs", "alerts", "log"],
-  medecin: ["overview", "medical", "crew", "plan", "alerts", "log"],
+  medecin: ["overview", "crew", "plan", "alerts", "log"],
   pilote: ["overview", "starmap", "galaxy", "vue3d", "alerts", "log"],
   securite: ["overview", "cameras", "doors", "crew", "plan", "alerts", "log"],
-  chercheur: ["overview", "medical", "starmap", "galaxy", "log"],
-  commandement: ["overview", "avaries", "bord", "stocks", "alerts", "plan", "vue3d", "atmos", "energy", "networks", "doors", "crew", "medical", "procs", "pa", "starmap", "galaxy", "log", "structure"],
+  chercheur: ["overview", "starmap", "galaxy", "log"],
+  commandement: ["overview", "avaries", "bord", "stocks", "alerts", "plan", "vue3d", "atmos", "energy", "networks", "doors", "crew", "procs", "pa", "starmap", "galaxy", "log", "structure"],
   logistique: ["overview", "stocks", "plan", "networks", "energy", "log"],
   communications: ["overview", "bord", "pa", "alerts", "starmap", "log"],
   agronome: ["overview", "atmos", "networks", "log"]
@@ -169,14 +165,14 @@ export const POSTES = [
   ["commun", "Pour tous", ["home", "overview", "alerts", "plan", "chat", "procs", "bord", "log"]],
   ["commandement", "Commandement", ["crew", "pa", "avaries", "stocks", "doors", "galaxy", "energy", "structure"]],
   ["ingenieur", "Ingénierie", ["energy", "networks", "atmos", "avaries", "vue3d", "stocks"]],
-  ["medecin", "Médical", ["medical", "crew", "atmos"]],
+  ["medecin", "Médical", ["crew", "atmos"]],
   ["pilote", "Pilotage et navigation", ["galaxy", "starmap", "vue3d"]],
   ["securite", "Sécurité", ["cameras", "doors", "crew", "avaries"]],
-  ["chercheur", "Recherche", ["medical", "starmap", "galaxy"]],
+  ["chercheur", "Recherche", ["starmap", "galaxy"]],
   ["logistique", "Logistique", ["stocks", "networks", "energy"]],
   ["communications", "Communications", ["pa", "bord", "starmap"]],
   ["agronome", "Agronomie", ["atmos", "networks", "stocks"]],
-  ["admin", "Poste admin", ["admin", "screens", "craft", "branding", "diseases", "structure"]],
+  ["admin", "Poste admin", ["admin", "screens", "craft", "branding", "structure"]],
   ["orga", "Ressources admin orga", ["orga"]]
 ];
 /* Poste d'une personne : le poste de travail utilisé, sinon son métier, son rôle ou son groupe. */
@@ -206,30 +202,18 @@ export function termPages(state, term) {
   return Object.keys(PAGES);
 }
 
-/* Maladies par défaut (l'admin les modifie dans la page « Maladies »). */
-export const SYMPTOMS = { toux: "Toux", fievre: "Fièvre", fatigue: "Fatigue", faiblesse: "Faiblesse musculaire", nausee: "Nausées", vertiges: "Vertiges",
-  hemorragie: "Hémorragies", douleur: "Douleurs", hallucinations: "Hallucinations", dyspnee: "Essoufflement", eruption: "Éruption cutanée",
-  frissons: "Frissons", somnolence: "Somnolence", crampes: "Crampes", acouphenes: "Bourdonnements d’oreille", luminescence: "Peau luminescente", rouille: "Peau qui se métallise", euphorie: "Euphorie", cecite: "Vue voilée", faim: "Faim insatiable", mort: "Défaillance (mortelle au terme du stade)" };
-export const diseasesDefault = () => JSON.parse(JSON.stringify(MALADIES_JSON));
-function cleanDisease(d) {
-  const num = (v, a, b, def) => { v = +v; return isNaN(v) ? def : Math.max(a, Math.min(b, v)); };
-  const out = { name: clean(d.name, 60) || "Maladie", bord: clean(d.bord || "", 20), pathogen: ["virus", "bactérie", "champignon", "parasite", "prion", "nanite"].includes(d.pathogen) ? d.pathogen : "virus",
-    morphology: clean(d.morphology || "", 200), description: clean(d.description || "", 300),
-    planets: (Array.isArray(d.planets) ? d.planets : []).map(x => clean(String(x), 40)).filter(Boolean).slice(0, 20),
-    wound: num(d.wound, 0, 1, 0.1), air: num(d.air, 0, 1, 0.02), contact: num(d.contact, 0, 2, 1), lethal: !!d.lethal, cure: num(d.cure, 20, 36000, 300) | 0,
-    stages: (Array.isArray(d.stages) ? d.stages : []).slice(0, 10).map(st => ({ name: clean(st.name || "", 40), duration: num(st.duration, 20, 86400, 600) | 0,
-      symptoms: (st.symptoms || []).filter(x => SYMPTOMS[x]), contagion: num(st.contagion, 0, 1, 0) })) };
-  if (!out.stages.length) out.stages.push({ name: "Stade 1", duration: 600, symptoms: [], contagion: 0 });
-  return out;
-}
 /* Réseaux : état propre au site (consignes, calibres, sas) — la télémétrie arrive à part. */
 export function netState(state) {
   if (!state.power) state.power = { ratings: {}, telem: null, events: [] };
   if (!Array.isArray(state.power.roomsOff)) state.power.roomsOff = [];
   if (!state.thermal) state.thermal = {};
   if (!state.airlocks) state.airlocks = { cfg: {}, list: [] };
-  if (!state.diseases) state.diseases = diseasesDefault();
-  if (!state.dzv) { state.diseases = { ...diseasesDefault(), ...state.diseases }; state.dzv = 2; }   // maladies intégrées ajoutées le 24/12/2026
+  if (!state.sansSoins) {   // système de soin retiré du mod le 27/12/2026 : on efface ce qu'il avait laissé
+    delete state.diseases; delete state.dzv; if (Array.isArray(state.faults)) state.faults = state.faults.filter(f => f.key !== "bio.pathogen");
+    if (state.kb && Array.isArray(state.kb.articles)) for (const a of state.kb.articles) if (a.cat === "pathologie") a.cat = "recherche";
+    if (state.inv) for (const k of ["real", "err", "ref"]) if (state.inv[k]) delete state.inv[k].meds;
+    state.sansSoins = 1;
+  }
   return state;
 }
 export const defaultPerms = () => Object.fromEntries(Object.entries(ACTIONS).map(([k, v]) => [k, v[1]]));
@@ -273,9 +257,7 @@ export const FAULTS = [
   ["Anneaux", [
     ["ring.hull", "Dommage à la coque", "room", "Paroi enfoncée sur trois blocs, forte fuite. Module de coque à fabriquer à l’atelier, posé à la trousse. Laissée neuf minutes, elle cède et devient une brèche"],
     ["ring.crack", "Fissure d’anneau", "room", "Panneau extérieur de l’anneau à réparer en EVA ; fissures en attendant"],
-    ["ring.mount", "Fixation d’anneau endommagée", "room", "Panneau extérieur à réparer en EVA ; gravité instable autour"]]],
-  ["Santé", [
-    ["bio.pathogen", "Virus à bord", "room", "La première personne présente ou qui entre dans la pièce contracte un virus, qui passe ensuite de l’un à l’autre. Isoler, analyser au laboratoire, soigner"]]]
+    ["ring.mount", "Fixation d’anneau endommagée", "room", "Panneau extérieur à réparer en EVA ; gravité instable autour"]]]
 ];
 export const FAULT_INDEX = Object.fromEntries(FAULTS.flatMap(([cat, l]) => l.map(f => [f[0], { key: f[0], name: f[1], target: f[2], effect: f[3], cat }])));
 
@@ -679,7 +661,7 @@ export function compileAcl(state) {
   const sections = {};
   for (const r of Object.values(state.rooms)) if (r.section) sections[r.id] = r.section;
   return { type: "acl", admins: people.filter(p => p.admin || isAi(p)).map(p => p.id), doors, craft: compileCraft(state), uniforms: compileUniforms(state),
-    power: { sections, roomsOff: state.power.roomsOff }, thermal: state.thermal, airlocks: state.airlocks.cfg, diseases: { defs: state.diseases }, chip: compileChip(state) };
+    power: { sections, roomsOff: state.power.roomsOff }, thermal: state.thermal, airlocks: state.airlocks.cfg, chip: compileChip(state) };
 }
 
 /* ------------------------------ Alertes ----------------------------- */
@@ -836,14 +818,14 @@ export function compileUniforms(state) {
 
 
 /* =========================== Inventaire automatique ===========================
-   Le mod compte les coffres et réservoirs du vaisseau. Les objets (vivres, médical, pièces) peuvent être mal comptés :
+   Le mod compte les coffres et réservoirs du vaisseau. Les objets (vivres, pièces) peuvent être mal comptés :
    une erreur apparaît de temps en temps et reste jusqu’au recompte d’un magasinier ou du chef de soute. Les réservoirs
    (eau, ergols, O₂, matière noire) sont jaugés : jamais d’erreur. */
 export const INV_RES = {
-  food: ["Vivres", "pts", true], meds: ["Fournitures médicales", "u.", true], parts: ["Pièces de rechange", "u.", true],
+  food: ["Vivres", "pts", true], parts: ["Pièces de rechange", "u.", true],
   water: ["Eau", "m³", false], fuel: ["Ergols (carburant)", "m³", false], o2: ["Oxygène en cuves", "kg", false], am: ["Matière noire", "g", false]
 };
-export const INV_REF = { food: 4000, meds: 80, parts: 300, water: 256, fuel: 64, o2: 600, am: 100 };
+export const INV_REF = { food: 4000, parts: 300, water: 256, fuel: 64, o2: 600, am: 100 };
 const INV_ERR_P = 30 / 5400;   // ≈ une erreur par ressource toutes les 1 h 30 de jeu
 export function invState(state) { if (!state.inv) state.inv = { real: null, err: {}, ref: Object.assign({}, INV_REF), t: 0, log: [] }; if (!state.inv.ref) state.inv.ref = Object.assign({}, INV_REF); if (!state.inv.err) state.inv.err = {}; return state.inv; }
 export function invCounted(state) {
@@ -902,7 +884,7 @@ export const POSTS = [
   ["Équipage", "Science et exploration", "Scientifique de labo", 2, "", "matelot", "scientifique", "Analyser les échantillons", "Découvrir un danger caché"],
   ["Équipage", "Science et exploration", "Chercheur (anneau Gamma)", 2, "", "qm", "chercheur", "Observatoire du rotor, archives", "Révéler du lore"],
   ["Équipage", "Science et exploration", "Explorateur", 2, "", "enseigne", "explorateur", "Mener les sorties de reconnaissance", "Baliser un site"],
-  ["Équipage", "Personnel de bord", "Médecin de bord", 2, "", "enseigne qm", "medecin_bord", "Soigner l’équipage, aptitudes au service et aux EVA", "Déclarer un membre inapte"],
+  ["Équipage", "Personnel de bord", "Médecin de bord", 2, "", "enseigne qm", "medecin_bord", "Aptitudes au service et aux EVA, écoute de l’équipage", "Déclarer un membre inapte"],
   ["Équipage", "Personnel de bord", "Accueil et assistance des voyageurs", 4, "", "matelot", "accueil", "Accueillir, guider, guichet des requêtes", "Médiation, accompagner une évacuation"],
   ["Armée", "État-major", "Commandant de l’armée", 1, "", "commandant_armee", "armee_officier", "Commander, siéger au Conseil", "Proposer l’état d’alerte"],
   ["Armée", "État-major", "Officier de quart", 2, "", "capitaine_armee", "armee_officier", "Répartir les gardes, rapport de relève", "Donner le 2e code d’armurerie"],
@@ -911,10 +893,10 @@ export const POSTS = [
   ["Armée", "Opérations extérieures", "Éclaireur de surface", 10, "", "sergent caporal soldat", "armee", "Sécuriser les sites, escorter les missions", "Poser des balises"],
   ["Armée", "Opérations extérieures", "Section d’intervention (Callisto)", 10, "", "souslt sergent soldat", "armee", "Embarquer, évacuer, escorter", "Renforcer une section en crise"],
   ["Armée", "Opérations extérieures", "Démineur, pyrotechnicien", 4, "", "sergent soldat", "armee", "Charges de largage, engins piégés", "Désamorcer un engin"],
-  ["Travailleurs", "Santé", "Médecin", 4, "", "chef_travailleur travailleur", "medecin", "Soigner, dossiers, aptitudes", "Décréter une quarantaine"],
-  ["Travailleurs", "Santé", "Infirmier", 4, "", "travailleur", "infirmier", "Soins, triage en incident", "Suivre les malades"],
-  ["Travailleurs", "Secours", "Pompier-secouriste", 10, "", "chef_travailleur travailleur", "pompier", "Incendie, brèche, évacuation, premiers soins", "Assister les techniciens"],
-  ["Travailleurs", "Agriculture et cuisine", "Agronome", 2, "jour", "chef_travailleur travailleur", "agronome", "Sols, eau, contamination", "Tester des cultures"],
+  ["Travailleurs", "Santé", "Médecin", 4, "", "chef_travailleur travailleur", "medecin", "Dossiers, aptitudes, conseil au commandement", "Déclarer un membre inapte"],
+  ["Travailleurs", "Santé", "Infirmier", 4, "", "travailleur", "infirmier", "Accueil de l’infirmerie, triage en incident", "Accompagner une évacuation"],
+  ["Travailleurs", "Secours", "Pompier-secouriste", 10, "", "chef_travailleur travailleur", "pompier", "Incendie, brèche, évacuation", "Assister les techniciens"],
+  ["Travailleurs", "Agriculture et cuisine", "Agronome", 2, "jour", "chef_travailleur travailleur", "agronome", "Sols, eau, récoltes", "Tester des cultures"],
   ["Travailleurs", "Agriculture et cuisine", "Fermier hydroponique", 6, "jour", "travailleur", "agronome", "Semer, récolter, livrer", "Variétés d’essai"],
   ["Travailleurs", "Agriculture et cuisine", "Cuisinier", 4, "jour", "chef_travailleur travailleur", "cuisinier", "Repas de la cantine, station de cuisine", "Menus spéciaux"],
   ["Travailleurs", "Extraction", "Mineur", 12, "", "chef_travailleur travailleur", "mineur", "Missions de collecte, minerai, glace", "Risquer un filon riche"],
@@ -1359,7 +1341,6 @@ export function apply(state, actor, a, ctx = {}) {
         let level = a.level === KB_PRIVATE || a.level === "prive" ? KB_PRIVATE : Math.max(0, Math.min(10, a.level | 0));
         if (level !== KB_PRIVATE && !actor.admin) {
           if (cat === "procedure") need("kb.procedure");
-          else if (cat === "pathologie") need("kb.pathology");
           else need("kb.write");
           if (level > levelOf(actor)) throw new Error("Vous ne pouvez pas classer un document au-dessus de votre niveau.");
         }
@@ -1458,18 +1439,6 @@ export function apply(state, actor, a, ctx = {}) {
         if (a.locked != null) c.locked = !!a.locked; if (a.restricted != null) c.restricted = !!a.restricted;
         cmds.push({ type: "airlock.set", id, locked: c.locked, restricted: c.restricted });
         L(`sas ${id} : ${c.locked ? "verrouillé" : c.restricted ? "réservé aux autorisés" : "libre"}.`, "door"); break;
-      }
-      case "disease.save": {
-        if (!actor.admin) throw new Error("Réservé au poste admin."); netState(state);
-        const id = (clean(a.id || "", 32).toLowerCase().replace(/[^a-z0-9_]/g, "_")) || "maladie_" + (state.seq++);
-        state.diseases[id] = cleanDisease(a.def || {}); L(`enregistre la maladie « ${state.diseases[id].name} ».`, "struct"); break;
-      }
-      case "disease.delete": { if (!actor.admin) throw new Error("Réservé au poste admin."); netState(state); delete state.diseases[a.id]; L(`supprime la maladie ${clean(a.id, 32)}.`, "struct"); break; }
-      case "disease.reset": { if (!actor.admin) throw new Error("Réservé au poste admin."); state.diseases = diseasesDefault(); L("rétablit les maladies par défaut.", "struct"); break; }
-      case "disease.cure": case "disease.infect": {
-        if (a.type === "disease.infect" ? !actor.admin : !(actor.admin || can(state, actor, "med.order", term))) throw new Error("Niveau insuffisant.");
-        const p = person(a.person); cmds.push({ type: a.type, uuid: p.id, disease: a.disease || "" });
-        L(`${a.type === "disease.cure" ? "guérit" : "contamine"} ${p.name}${a.disease && state.diseases && state.diseases[a.disease] ? " (" + state.diseases[a.disease].name + ")" : ""}.`, a.type === "disease.cure" ? "crew" : "crit"); break;
       }
       /* Alertes */
       case "alarm.general": {
@@ -2031,7 +2000,6 @@ export function viewFor(state, actor, term) {
   const perms = Object.fromEntries(Object.keys(ACTIONS).map(k => [k, can(state, actor, k, term)]));
   const tPages = termPages(state, term);
   let pages = Object.keys(PAGES).filter(p => adm || (tPages.includes(p) && !ADMIN_PAGES.includes(p)));
-  if (!adm && !perms["med.view"]) pages = pages.filter(p => p !== "medical");
   if (!adm && !perms["power.breaker"] && !perms["power.device"]) pages = pages.filter(p => p !== "energy");
   if (actor && !pages.includes("chat")) pages.push("chat");
   if (actor) { pages = pages.filter(p => p !== "home"); pages.unshift("home"); }
@@ -2051,12 +2019,8 @@ export function viewFor(state, actor, term) {
     delete v.screens;
     delete v.craft;
     delete v.security;
-    if (!perms["med.view"]) for (const p of Object.values(v.people)) if (p.id !== (actor && actor.id) && p.vitals) { delete p.vitals.body; delete p.vitals.diseases; delete p.vitals.symptoms; delete p.vitals.blood; }
-    for (const p of Object.values(v.people)) if (p.vitals) delete p.vitals.infections;   // vue admin seulement
     if (!perms["power.breaker"] && v.power && v.power.telem) v.power = { telem: { mode: v.power.telem.mode, prod: v.power.telem.prod, demand: v.power.telem.demand } };
     if (v.power && !perms["power.breaker"]) delete v.power.events;
-    /* Les maladies ne sont connues de l’équipage qu’à travers la bibliothèque (fiches publiées) et les diagnostics. */
-    delete v.diseases;
     for (const p of Object.values(v.people)) if (p.id !== (actor && actor.id) && p.vitals) delete p.vitals.known;
     v.chats = { [actor ? actor.id : "_"]: ((state.chats || {})[actor && actor.id] || []).map(m => ({ t: m.t, from: m.from, text: m.text })) };
     delete v.chatUnread;
@@ -2243,7 +2207,7 @@ export function seedDemo(now = Date.now()) {
     const g = s.grades.find(x => x.id === p.grade); if (g) p.rank = g.name;
   }
 
-  /* Réseaux de démonstration : électricité (compteurs de pont et de pièce), conduites, grilles, sas, fiches médicales */
+  /* Réseaux de démonstration : électricité (compteurs de pont et de pièce), conduites, grilles, sas */
   netState(s);
   const brk = {}, devices = [], net = { decks: {} }, air = {};
   let prodW = 2.5e6, dem = 0;
@@ -2299,17 +2263,10 @@ export function seedDemo(now = Date.now()) {
   s.networks = net;
   s.airlocks.list = [{ id: "SAS-1A2B3", phase: "idle", side: "in", kpa: 101.2, locked: false, restricted: true, doors: 2, vents: 2, deck: "P5", x: 520, z: 150 },
     { id: "SAS-4C5D6", phase: "to_outside", side: "in", kpa: 38.4, locked: false, restricted: false, doors: 2, vents: 1, deck: "RB", x: 100, z: 188 }];
-  const fresh = () => [8, 14, 7, 7, 8, 8].map(m => ({ hp: m, max: m, bleed: 0, fracture: false, splint: false }));
-  for (const p of Object.values(s.people)) if (p.vitals) { p.vitals.body = fresh(); p.vitals.blood = 5000; p.vitals.symptoms = []; p.vitals.diseases = []; p.vitals.infections = []; }
-  const ek = s.people["p-ek"].vitals; ek.body[4] = { hp: 2.5, max: 8, bleed: 1, fracture: true, splint: false }; ek.body[1].hp = 9; ek.blood = 3400; ek.temp = 35.8;
-  const mb = s.people["p-mbaye"].vitals; mb.temp = 38.9; mb.symptoms = ["Fièvre", "Fatigue"]; mb.diseases = [{ id: "fievre_kepler", name: "Fièvre de Kepler", stage: 2, stages: 4, treated: false }]; mb.infections = [{ id: "fievre_kepler", stage: 2, diagnosed: true }];
-  const lp = s.people["p-lopes"].vitals; lp.infections = [{ id: "toux_grise", stage: 1, diagnosed: false }];
-  s.people["p-brenner"].vitals.body[3] = { hp: 5, max: 7, bleed: 0, fracture: true, splint: true };
   /* Bibliothèque et Abysse de démonstration */
   const kb = kbState(s), dw = dwState(s); dw.salt = "demo42";
   const art = (author, title, cat, level, body, dt) => kb.articles.push({ id: "K" + (kb.seq++), author, authorName: (s.people[author] || {}).name || "?", title, cat, level, body, t: now - dt, created: now - dt });
   art("p-vasseur", "Réarmer un plomb de pont", "procedure", 0, "# Avant de réarmer\n\nVérifier sur la page Énergie quel plomb a sauté et pourquoi (surcharge, panne, défaut d’isolement).\n\n- Couper les gros consommateurs de la section en cause\n- Réarmer le plomb de pont, puis les sections une à une\n- Si le plomb ressaute aussitôt : ne pas insister, appeler l’équipe coque et avaries", 86400000);
-  art("p-okafor", "Fièvre de Kepler — fiche clinique", "pathologie", 3, "Virus transmis par morsure ou griffure de la faune de Kepler-442b.\n\n# Évolution\n\nIncubation silencieuse (~15 min), puis fièvre et fatigue, puis phase aiguë avec nausées et vertiges. Guérison spontanée possible.\n\n# Conduite à tenir\n\nPrélèvement, analyse sanguine, traitement synthétisé (3 doses). Isoler pendant la phase aiguë.", 7200000);
   art("p-okafor", "Échantillons de spores — Trappist-1e", "recherche", 5, "Les spores grises prélevées sur la face jour germent en milieu humide à 30 °C. **Ne jamais ouvrir l’échantillon hors de la boîte à gants.**", 3600000);
   art("p-ek", "Choses à ne pas oublier", "note", KB_PRIVATE, "- rendre la clé à molette à Vasseur\n- ne PLUS jamais toucher au plomb de l’atelier", 1800000);
   const post = (aid, text, dt, parent) => { const p = { id: "D" + (dw.seq++), t: now - dt, aid, alias: dwAlias(s, aid), text, img: null, parent }; dw.posts.push(p); return p.id; };
