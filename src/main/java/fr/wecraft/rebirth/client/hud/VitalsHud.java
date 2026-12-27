@@ -1,10 +1,7 @@
 package fr.wecraft.rebirth.client.hud;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.wecraft.rebirth.client.RebirthClientConfig;
-import fr.wecraft.rebirth.client.health.ClientHealth;
 import fr.wecraft.rebirth.item.EvaSuitItem;
 import fr.wecraft.rebirth.item.LifepackItem;
 import fr.wecraft.rebirth.network.ClientEnvironment;
@@ -56,7 +53,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
         boolean tank = false;
         ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
         if (EvaSuitItem.isTank(chest)) { amount += Math.min(EvaSuitItem.capacity(chest), LifepackItem.oxygen(chest)); cap += EvaSuitItem.capacity(chest); tank = true; }
-        ItemStack back = fr.wecraft.rebirth.health.Gear.lifepack(p);
+        ItemStack back = fr.wecraft.rebirth.suit.Gear.lifepack(p);
         if (back.getItem() instanceof LifepackItem) { amount += LifepackItem.oxygen(back); cap += LifepackItem.capacity(); tank = true; }
         long now = System.currentTimeMillis();
         if (lastAmount >= 0 && amount < lastAmount - 1e-9) lastDrop = now;
@@ -593,15 +590,8 @@ public final class VitalsHud implements LayeredDraw.Layer {
         Path L = wing(cx, sh, s, -1), R = wing(cx, sh, s, 1);
         String hpTxt = "", o2Txt = "", o2Key = "O²";
         int food = p.getFoodData().getFoodLevel(), armor = p.getArmorValue();
-        JsonObject d = ClientHealth.get(p.getId());
         if (survival) {
             double hf = p.getHealth() / Math.max(1, p.getMaxHealth());
-            JsonArray parts = d == null ? null : d.getAsJsonArray("parts");
-            if (parts != null && !parts.isEmpty()) {
-                double tot = 0, max = 0;
-                for (var e : parts) { tot += e.getAsJsonObject().get("hp").getAsDouble(); max += e.getAsJsonObject().get("max").getAsDouble(); }
-                hf = Math.min(hf, tot / Math.max(1, max));
-            }
             gauge(g, L, s, hf, RED, -1, hf < 0.25 && (tick / 8) % 2 == 0);
             pips(g, L, cx, sh, s, armor, ARMOR, -1, 0);
             hpTxt = Integer.toString((int) Math.round(hf * p.getMaxHealth()));
@@ -703,23 +693,5 @@ public final class VitalsHud implements LayeredDraw.Layer {
         g.pose().popPose();
         String ts = Math.round(t) + "°";
         Gfx.text(g, font, ts, cx - Gfx.width(font, ts, true) / 2f, sh - 38.6f, 0xFFFFFFFF, true);
-        // --- sang et symptômes (texte seul, au-dessus de l'aile gauche ; la silhouette a été retirée)
-        JsonArray parts = d == null ? null : d.getAsJsonArray("parts");
-        if (survival && parts != null) {
-            double blood = d.get("blood").getAsDouble() / 5000.0;
-            JsonArray sym = d.getAsJsonArray("symptoms");
-            List<String> bits = new ArrayList<>();
-            if (d.get("morphine").getAsInt() > 0) bits.add("Sous morphine");
-            if (blood < 0.95) bits.add("Sang " + Math.round(blood * 100) + " %");
-            for (var x : sym) bits.add(x.getAsString());
-            if (!bits.isEmpty()) {
-                String line = String.join(" · ", bits);
-                float k = 0.75f;
-                g.pose().pushPose(); g.pose().translate(cx - 150, sh - 52, 0); g.pose().scale(k, k, 1);
-                Gfx.text(g, font, line, 0.6f, 0.6f, 0x90000000, true);
-                Gfx.text(g, font, line, 0, 0, blood < 0.7 && (tick / 6) % 2 == 0 ? 0xFFFF5060 : 0xFFF5A83A, true);
-                g.pose().popPose();
-            }
-        }
     }
 }

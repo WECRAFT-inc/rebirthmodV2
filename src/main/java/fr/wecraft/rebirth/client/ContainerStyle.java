@@ -96,10 +96,10 @@ public final class ContainerStyle {
             InventoryScreen.renderEntityInInventoryFollowsMouse(g, x0, y0, x1, y1, 30, 0.0625f, e.getMouseX(), e.getMouseY(), Minecraft.getInstance().player);
             // équipement Rebirth : étiquettes
             for (Slot sl : s.getMenu().slots) {
-                int gi = fr.wecraft.rebirth.health.Gear.gearIndex(sl);
+                int gi = fr.wecraft.rebirth.suit.Gear.gearIndex(sl);
                 if (gi < 0 || !sl.isActive() || sl.x < -100) continue;
                 if (sl.hasItem()) continue;
-                String t = gi == fr.wecraft.rebirth.health.Gear.CHIP ? "PUCE" : "O₂";
+                String t = gi == fr.wecraft.rebirth.suit.Gear.CHIP ? "PUCE" : "O₂";
                 g.pose().pushPose(); g.pose().translate(x + sl.x + 8 - font.width(t) * 0.3f, y + sl.y + 5.5f, 0); g.pose().scale(0.6f, 0.6f, 1);
                 g.drawString(font, t, 0, 0, 0xFF6F8794, false);
                 g.pose().popPose();

@@ -89,7 +89,7 @@ public class RebirthClient {
         fr.wecraft.rebirth.client.weapon.ClientGuns.init(modBus);
         UpdateClient.init(modBus);
         fr.wecraft.rebirth.client.chip.ClientChip.init(modBus);
-        fr.wecraft.rebirth.client.health.GearSlotFrames.init();
+        fr.wecraft.rebirth.client.GearSlotFrames.init();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.sound.AlarmVolume::onPlaySound);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.sound.AlarmVolume::onClientCommands);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.emote.ClientEmotes::onRenderHand);

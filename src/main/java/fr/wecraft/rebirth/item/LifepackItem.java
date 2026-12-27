@@ -53,7 +53,7 @@ public class LifepackItem extends Item {
     /** Prélève {@code mol} d'O₂ dans un lifepack de l'inventaire (le moins plein d'abord). Vrai si tout a été fourni. */
     public static boolean breathe(Player player, double mol) {
         ItemStack best = ItemStack.EMPTY;
-        ItemStack worn = fr.wecraft.rebirth.health.Gear.lifepack(player);
+        ItemStack worn = fr.wecraft.rebirth.suit.Gear.lifepack(player);
         if (worn.getItem() instanceof LifepackItem && oxygen(worn) > 1e-9) best = worn;   // le LIFEPACK porté d'abord
         if (best.isEmpty()) {
             for (ItemStack s : player.getInventory().items) best = pick(best, s);

@@ -38,7 +38,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 /**
  * Inventaire automatique du vaisseau, toutes les 30 s : on parcourt les coffres (et tout stockage d'objets) et les
  * réservoirs des pièces pressurisées du vaisseau, et on additionne les ressources.
- *   vivres (rations, en points de nutrition), fournitures médicales, pièces de rechange : objets ;
+ *   vivres (rations, en points de nutrition), pièces de rechange : objets ;
  *   eau, ergols (carburant), oxygène (cuves de gaz + LOX), matière noire (cuves dédiées) : réservoirs.
  * Le site applique ensuite les erreurs de comptage (objets seulement) et les recomptes de la soute.
  */
@@ -46,7 +46,6 @@ public final class ShipInventory {
     private ShipInventory() {}
 
     public static final TagKey<Item> PARTS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("rebirth", "spare_parts"));
-    public static final TagKey<Item> MEDS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("rebirth", "medical_supplies"));
     private static final Map<ServerLevel, Set<LevelChunk>> CHUNKS = new WeakHashMap<>();
     private static JsonObject last;
     private static int ticks;
@@ -92,7 +91,7 @@ public final class ShipInventory {
     }
 
     public static JsonObject scan(MinecraftServer server) {
-        long rations = 0, nutrition = 0, meds = 0, parts = 0, containers = 0;
+        long rations = 0, nutrition = 0, parts = 0, containers = 0;
         double water = 0, waterCap = 0, fuel = 0, fuelCap = 0, o2kg = 0;
         Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         java.util.Map<fr.wecraft.rebirth.water.WaterNetworks.Net, Double> pipeFill = new IdentityHashMap<>();
@@ -110,13 +109,13 @@ public final class ShipInventory {
                         if (!seen.add(c)) continue;
                         containers++;
                         for (int i = 0; i < c.getContainerSize(); i++) {
-                            long[] r = count(c.getItem(i)); rations += r[0]; nutrition += r[1]; meds += r[2]; parts += r[3];
+                            long[] r = count(c.getItem(i)); rations += r[0]; nutrition += r[1]; parts += r[2];
                         }
                     } else {
                         IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
                         if (h != null && seen.add(h)) {
                             for (int i = 0; i < h.getSlots(); i++) {
-                                long[] r = count(h.getStackInSlot(i)); rations += r[0]; nutrition += r[1]; meds += r[2]; parts += r[3];
+                                long[] r = count(h.getStackInSlot(i)); rations += r[0]; nutrition += r[1]; parts += r[2];
                             }
                         }
                     }
@@ -152,7 +151,6 @@ public final class ShipInventory {
         o.addProperty("containers", containers);
         o.addProperty("rations", rations);
         o.addProperty("food", nutrition);
-        o.addProperty("meds", meds);
         o.addProperty("parts", parts);
         o.addProperty("water", Math.round(water / 1000.0 * 10) / 10.0);      // m³ (1 000 mB)
         o.addProperty("waterCap", Math.round(waterCap / 1000.0 * 10) / 10.0);
@@ -167,18 +165,17 @@ public final class ShipInventory {
 
     private static boolean is(Fluid f, ModFluids.Entry e) { return f == e.source.get() || f == e.flowing.get(); }
 
-    /** [rations, nutrition, médical, pièces] */
+    /** [rations, nutrition, pièces] */
     private static long[] count(ItemStack st) {
-        long[] r = new long[4];
+        long[] r = new long[3];
         if (st.isEmpty()) return r;
         int n = st.getCount();
         FoodProperties f = st.get(DataComponents.FOOD);
         if (f != null) { r[0] = n; r[1] = (long) n * f.nutrition(); }
-        else if (st.is(MEDS)) r[2] = n;
-        else if (st.is(PARTS)) r[3] = n;
+        else if (st.is(PARTS)) r[2] = n;
         else if (st.getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof net.minecraft.world.level.block.ShulkerBoxBlock) {
             var cont = st.get(DataComponents.CONTAINER);
-            if (cont != null) for (ItemStack in : cont.nonEmptyItems()) { long[] q = count(in); for (int i = 0; i < 4; i++) r[i] += q[i]; }
+            if (cont != null) for (ItemStack in : cont.nonEmptyItems()) { long[] q = count(in); for (int i = 0; i < 3; i++) r[i] += q[i]; }
         }
         return r;
     }

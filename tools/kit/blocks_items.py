@@ -9,36 +9,7 @@ striped("gauze", "#f3efe6", "#d9d2c2"); striped("filt", "#efe6c8", "#c9ba8a", 8)
 for n_, t, bg, fg in (("i_morph", "MORPHINE", "blue", "#ffffff"), ("i_med", "MÉDIC.", "cyan", "#ffffff"), ("i_o", "O NEG", "white", "#c02a2a"), ("i_o2", "O2", "teal", "#ffffff"), ("i_co2", "CO2", "white", "#22282f"), ("i_feu", "CO2", "white", "#c02a2a"), ("i_ln", "LN2", "white", "#2b62b8"), ("i_am", "MN", "char", "#d9a2ff"), ("i_kit", "KIT", "char", "#8dffb0"), ("i_npk", "NPK", "green", "#ffffff"), ("i_man", "MANUEL", "navy", "#e8b524"), ("i_id", "IDENTITÉ", "white", "#22405e")): label(n_, t, bg, fg, 14)
 screen("is_key", "RÉSEAU", "blue", 48, 40, "hex"); screen("is_cam", "REC", "red", 56, 40, "map"); screen("is_link", "LIER", "cyan", 48, 40, "map"); screen("is_kit", "BYPASS", "green", 64, 40, "graph"); screen("is_zone", "ZONE", "orange", 48, 40, "map"); screen("is_rem", "DRONE", "cyan", 64, 40, "map"); screen("is_mot", "MVT", "red", 48, 36, "graph"); screen("is_plan", "BALISE", "cyan", 64, 56, "map"); screen("is_rep", "ANALYSE", "teal", 64, 80, "text") if "teal" in GLOW else screen("is_rep", "ANALYSE", "cyan", 64, 80, "text"); screen("is_door", "PORTE", "orange", 40, 32, "bars")
 
-# ---------------------------------------------------------------- médical
-@reg(**S_)
-def medkit(m):
-    m.cbox((-6.4, 3.4, -2.6), (6.4, 12, 2.6), "white", 1.4, axis="z"); m.box((-6.45, 7.4, -2), (6.45, 8, 2), "teal"); [m.cbox((x - .9, 3.2, -2.9), (x + .9, 12.2, 2.9), "char", .4) for x in (-5, 5)]; m.cyl(0, 7.7, 2.7, 3.1, .5, "char", "z", 16); m.cyl(0, 7.7, 3, 2.7, .3, "white", "z", 16); m.box((-.7, 5.6, 3.1), (.7, 9.8, 3.35), "led_red", glow=True); m.box((-2.1, 7, 3.1), (2.1, 8.4, 3.35), "led_red", glow=True)
-    m.sweep(m.path([(-2.6, 11.8, 0), (-2.4, 14, 0), (2.4, 14, 0), (2.6, 11.8, 0)], .8), .55, "rubber", 8)
-def seringue(m, liquid=None, glow=0):
-    with m.at(0, 8, 0, rz=-42):
-        m.cyl(0, 0, 0, 1.5, 7.4, "glass", n=12, alpha=.45)
-        if liquid: m.cyl(0, -.9, 0, 1.12, 5, liquid, n=10, glow=glow)
-        m.cyl(0, 2.9, 0, 1.2, .7, "rubber", n=10); m.cyl(0, 5, 0, .45, 4, "steel", n=8); m.cyl(0, 7.2, 0, 1.5, .6, "teal", n=12); m.cbox((-2.4, 3.5, -.7), (2.4, 4.2, .7), "teal", .3); m.lathe([(.5, -5.4), (.9, -4.5), (1.5, -3.7)], ["teal", "steel"], 10); m.cyl(0, -7, 0, .16, 3.6, "steel", n=5); m.torus(0, -3.5, 0, 1.5, .2, "steel", n=12, m=5)
-        for y in (-2, -.6, .8): m.box((-.5, y, 1.42), (.5, y + .22, 1.6), "char")
-REG["syringe"] = (lambda m: seringue(m, "plasma_cyan"), S_); REG["blood_sample"] = (lambda m: tubeS(m), S_)
-def tubeS(m):
-    with m.at(0, 8, 0, rz=-34): m.cyl(0, .4, 0, 1.7, 9, "glass", n=12, alpha=.42); m.cyl(0, -1, 0, 1.3, 5.6, "red", n=10); m.dome(0, -4.1, 0, 1.68, "red", n=12, steps=3, up=False); m.cyl(0, 5.6, 0, 2.1, 2, "violet", n=12); m.torus(0, 4.8, 0, 2.1, .25, "white", n=12, m=5); m.cbox((-1.75, .4, -.2), (1.75, 3, 1.85), "white", .3); dec(m, 0, 1.7, 1.9, 2.8, 1.5, "i_o")
-@reg(**S_)
-def morphine(m):
-    """Auto-injecteur : corps bleu, fenêtre, capuchon orange."""
-    with m.at(0, 8, 0, rz=-34): m.cyl(0, 0, 0, 2, 8, "white", n=12); m.cyl(0, -.2, 0, 2.06, 3.4, "blue", n=12); m.cyl(0, 5, 0, 1.6, 2.4, "orange", n=12); m.cyl(0, 6.4, 0, 1.1, .6, "char", n=10); m.lathe([(1.1, -7), (1.4, -5.2), (2, -4)], ["steel", "char"], 12); m.box((-.8, -1.4, 1.9), (.8, 1, 2.2), "led_cyan", glow=True); m.torus(0, 3.4, 0, 2.05, .22, "steel", n=14, m=5); m.torus(0, -3.4, 0, 2.05, .22, "steel", n=14, m=5)
-@reg(**S_)
-def medicine(m):
-    m.cyl(0, 6.6, 0, 3.8, 8, "orange", n=14); m.cyl(0, 6.4, 0, 3.9, 4.6, "white", n=14); dec(m, 0, 6.4, 3.95, 4.2, 1.5, "i_med"); m.cyl(0, 11.6, 0, 4.1, 2.4, "white", n=16); m.torus(0, 10.6, 0, 4.1, .3, "teal", n=18, m=5); m.radial(12, lambda i: m.box((-.25, 10.8, 3.9), (.25, 12.6, 4.35), "pearl")); m.cyl(0, 12.9, 0, 2.8, .3, "teal", n=14); m.box((-1.6, 13, -.4), (1.6, 13.2, .4), "white"); m.box((-.4, 13, -1.6), (.4, 13.2, 1.6), "white")
-@reg(**S_)
-def bandage(m):
-    with m.at(0, 8, 0, rx=0): m.cyl(0, .4, 0, 4.4, 5.4, "gauze", "x", 18); m.cyl(2.75, .4, 0, 3, .2, "white", "x", 16); m.cyl(2.9, .4, 0, 1.4, .3, "char", "x", 12); m.torus(2.8, .4, 0, 3.6, .18, "gauze", "x", 16, 4); m.box((-2.7, -4.2, 0), (2.7, -3.6, 6.4), "gauze"); m.box((-2.7, -4.25, 5.8), (2.7, -3.5, 6.6), "teal"); m.cbox((-1.6, .2, 3.9), (1.6, 3.2, 4.7), "white", .3, axis="z"); m.box((-.35, .6, 4.7), (.35, 2.8, 4.85), "red"); m.box((-1.1, 1.35, 4.7), (1.1, 2.05, 4.85), "red")
-@reg(**S_)
-def splint(m):
-    with m.at(0, 8, 0, rz=-18): [m.cbox((x - .9, -6.6, -.6), (x + .9, 6.6, .6), "steel", .5) for x in (-2.6, 2.6)]; [m.cbox((x - .5, -6, .5), (x + .5, 6, .9), "orange", .2) for x in (-2.6, 2.6)]; [(m.cbox((-4, y - 1, -1.1), (4, y + 1, 1.3), "cloth", .5), m.cbox((-.9, y - 1.2, 1.1), (.9, y + 1.2, 1.9), "teal", .3)) for y in (-4, 0, 4)]
-@reg(**S_)
-def blood_bag(m):
-    m.cbox((-4.2, 3.6, -1.4), (4.2, 12.4, 1.4), "red", 1.3, .4, .8); m.cbox((-4.5, 11.6, -.7), (4.5, 14, .7), "white", .5); m.box((-1.2, 12.6, -.8), (1.2, 13.2, .8), "char"); m.cbox((-2.8, 6.2, 1.2), (2.8, 10, 1.6), "white", .3, axis="z"); dec(m, 0, 8.9, 1.65, 4.4, 1.4, "i_o"); [m.box((-2, 6.8 + i * .6, 1.6), (1.2, 7 + i * .6, 1.66), "steel") for i in range(2)]; [m.cyl(x, 3.2, 0, .5, 1.2, "steel", n=8) for x in (-1.8, 1.8)]; m.sweep(m.path([(-1.8, 2.8, 0), (-1.8, 1, 0), (1, .4, .6), (4.6, 2, 0), (5.2, 6, 0)], .9), .34, "red", 6); m.cyl(1.8, 2.4, 0, .7, 1, "blue", n=8)
+# ---------------------------------------------------------------- médecine légale
 @reg(**S_)
 def body_bag(m):
     """Housse mortuaire roulée et sanglée."""
@@ -154,9 +125,6 @@ def manual(m):
 def card_holder(m):
     m.cbox((-5, 3, -1), (5, 10.6, 1), "char", .8, axis="z"); m.box((-5.05, 3.6, -.8), (5.05, 4.2, .8), "gold"); m.cbox((-4.2, 6, -.5), (3.8, 13, .1), "white", .5, axis="z"); m.box((-4, 11.4, .1), (3.6, 12.2, .15), "cyan"); m.cbox((-3.4, 5, .9), (3.4, 9.4, 1.2), "glass" if False else "dark", .3, axis="z"); dec(m, .8, 8.2, 1.25, 4.4, 1.3, "i_id"); m.cbox((-2.9, 5.8, 1.15), (-1.5, 8.8, 1.3), "steel", .2, axis="z"); [m.box((-.8, 5.8 + i * .7, 1.2), (2.4 - i, 6.1 + i * .7, 1.28), "led_cyan" if i else "steel", glow=i > 0) for i in range(2)]
 @reg(**T_)
-def analysis_report(m):
-    m.cbox((-4.4, 1.6, -.8), (4.4, 14, .8), "white", .7, axis="z"); m.face(((-3.7, 2.8, .85), (3.7, 2.8, .85), (3.7, 12.6, .85), (-3.7, 12.6, .85)), "is_rep", 1, stretch=True); m.cbox((-1.8, 13.4, -1), (1.8, 14.8, 1.2), "teal", .3); m.box((-4.45, 5, -.6), (4.45, 9, .6), "teal"); m.cyl(3.9, 2.2, .85, .3, .2, "led_green", "z", 6, glow=1)
-@reg(**T_)
 def beacon_plan(m):
     m.cbox((-5.4, 2.6, -.7), (5.4, 13, .7), "navy", .7, axis="z"); m.face(((-4.7, 3.4, .75), (4.7, 3.4, .75), (4.7, 12.2, .75), (-4.7, 12.2, .75)), "is_plan", 1, stretch=True); [m.cbox((x - .7, y - .7, -.9), (x + .7, y + .7, 1), "orange", .3) for x in (-5.1, 5.1) for y in (2.9, 12.7)]
 def pack(m, c, glyph):
@@ -211,21 +179,6 @@ def hazmat_hood(m):
 W_ = dict(floor=False, hand="show", d=1)
 for su_ in ("eva", "et", "hazmat"):
     for n_, gs_ in ((dict(eva="helmet", et="helmet", hazmat="hood")[su_], ("head",)), ("suit", ("body", "rarm", "larm")), ("leggings", ("rleg", "lleg")), ("boots", ("rboot", "lboot"))): REG[f"{su_}_{n_}"] = ((lambda su_, gs_: lambda m: AR.objet(m, su_, gs_))(su_, gs_), W_)
-@reg(**S_)
-def swab(m): m.cyl(0, 7.6, 0, .38, 12.4, "white", n=6); m.cyl(0, 13.6, 0, .95, 2.6, "pearl", n=8); m.dome(0, 14.9, 0, .95, "pearl", n=8, steps=2); m.cyl(0, 2.6, 0, .6, 3, "teal", n=8); m.box((-.65, 4.4, -.65), (.65, 4.9, .65), "teal")
-@reg(**S_)
-def swab_sample(m): m.cyl(0, 7, 0, 1.7, 9, "glass", n=10, alpha=.32); m.dome(0, 2.6, 0, 1.7, "glass", n=10, steps=2, up=False, alpha=.32); m.cyl(0, 6.4, 0, .36, 8, "white", n=6); m.cyl(0, 3.8, 0, .85, 2.2, "green", n=8); m.cyl(0, 12.2, 0, 1.95, 2.2, "teal", n=12); m.box((-1.75, 6, 1.2), (1.75, 9.4, 1.85), "white")
-@reg(**S_)
-def culture(m):
-    m.cyl(0, 7, 0, 5.6, 1.7, "white", n=18); m.cyl(0, 7.95, 0, 5.1, .3, "amber", n=18); [m.dome(x, 8.1, z, r, c, n=8, steps=2, squash=.6) for x, z, r, c in ((-2.2, -1, 1.1, "green"), (1, 1.8, 1.5, "teal"), (2.4, -1.8, .9, "rasp"), (-1.6, 2.6, .8, "sand"), (.2, -2.8, .7, "green"), (-3.6, 1.2, .6, "rasp"))]
-    m.cyl(0, 8.6, 0, 5.8, 1.1, "glass", n=18, alpha=.22); m.box((-2, 6.4, 5.4), (2, 7.6, 5.75), "teal")
-@reg(**S_)
-def reagent(m):
-    m.cbox((-5.4, 3, -3), (5.4, 6.6, 3), "char", .7, .4); m.box((-5.45, 4.2, -3.05), (5.45, 5.2, 3.05), "teal")
-    for i, c in enumerate(("blue", "amber", "violet")): x = -3.4 + i * 3.4; m.cyl(x, 8.4, 0, 1.3, 4, "glass", n=8, alpha=.35); m.cyl(x, 7.9, 0, 1.1, 2.6, c, n=8, glow=1); m.cyl(x, 11, 0, 1, 1.2, "white", n=8)
-@reg(**S_)
-def vaccine(m):
-    m.cyl(0, 6, 0, 2.7, 6.4, "glass", n=12, alpha=.35); m.cyl(0, 5.2, 0, 2.4, 4.4, "cyan", n=12, glow=1); m.cyl(0, 5.8, 0, 2.78, 2.8, "white", n=12); m.cyl(0, 9.8, 0, 1.5, 1.4, "glass", n=10, alpha=.4); m.cyl(0, 11.2, 0, 2, 1.8, "steel", n=12); m.cyl(0, 12.3, 0, 1.3, .5, "violet", n=10); m.box((-1.4, 5.4, 2.7), (1.4, 6.2, 2.9), "teal"); m.box((-.4, 4.4, 2.7), (.4, 7.2, 2.92), "teal")
 @reg(**S_)
 def suit_patch(m):
     m.cbox((-5, 6.6, -3.6), (5, 7.6, 3.6), "coal", .8); m.cbox((-4.4, 7.4, -3), (4.4, 8.3, 3), "blanc", .7); m.box((-1.4, 8.2, -3.05), (1.4, 8.6, 3.05), "tint", tint=(.95, .45, .2)); m.cbox((-4, 8.4, -1), (4, 9.2, 1), "slate", .4)

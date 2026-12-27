@@ -1,7 +1,7 @@
 package fr.wecraft.rebirth.client.ui;
 
 import fr.wecraft.rebirth.gravitycore.mixin.SlotPosAccessor;
-import fr.wecraft.rebirth.health.Gear;
+import fr.wecraft.rebirth.suit.Gear;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;

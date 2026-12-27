@@ -72,8 +72,6 @@ public final class RebirthHud implements LayeredDraw.Layer {
         return h * 34;
     }
 
-    private static final ResourceLocation BODY = RebirthMod.id("body");
-
     public static void onLayerPre(RenderGuiLayerEvent.Pre e) {
         ResourceLocation n = e.getName();
         if (n.equals(ClientJump.LAYER)) return;   // rappel avant un saut : jamais masqué
@@ -89,7 +87,7 @@ public final class RebirthHud implements LayeredDraw.Layer {
         if (scr instanceof fr.wecraft.rebirth.client.chip.GlassScreen || scr instanceof fr.wecraft.rebirth.client.identity.MeridianPanel || scr instanceof BridgeScreen || scr instanceof HelmScreen
                 || scr instanceof AirlockKitScreen || scr instanceof fr.wecraft.rebirth.client.wiki.WikiScreen || scr instanceof fr.wecraft.rebirth.client.sound.AlarmVolumeScreen) { e.setCanceled(true); return; }
         if (n.equals(VanillaGuiLayers.EXPERIENCE_BAR) || n.equals(VanillaGuiLayers.EXPERIENCE_LEVEL)) { e.setCanceled(true); return; }
-        if (rebirthGauges() && (n.getNamespace().equals("appleskin") /* satiété dessinée sur nos propres segments */ || n.equals(VanillaGuiLayers.FOOD_LEVEL) || n.equals(VanillaGuiLayers.ARMOR_LEVEL) || n.equals(VanillaGuiLayers.AIR_LEVEL) || n.equals(VanillaGuiLayers.HOTBAR) || n.equals(BODY))) {
+        if (rebirthGauges() && (n.getNamespace().equals("appleskin") /* satiété dessinée sur nos propres segments */ || n.equals(VanillaGuiLayers.FOOD_LEVEL) || n.equals(VanillaGuiLayers.ARMOR_LEVEL) || n.equals(VanillaGuiLayers.AIR_LEVEL) || n.equals(VanillaGuiLayers.HOTBAR) || n.equals(VanillaGuiLayers.PLAYER_HEALTH))) {
             e.setCanceled(true);
             return;
         }
@@ -112,7 +110,7 @@ public final class RebirthHud implements LayeredDraw.Layer {
 
     private static boolean slides(ResourceLocation n) {
         return n.equals(VanillaGuiLayers.HOTBAR) || n.equals(VanillaGuiLayers.PLAYER_HEALTH) || n.equals(VanillaGuiLayers.FOOD_LEVEL)
-                || n.equals(VanillaGuiLayers.ARMOR_LEVEL) || n.equals(VanillaGuiLayers.AIR_LEVEL) || n.equals(BODY);
+                || n.equals(VanillaGuiLayers.ARMOR_LEVEL) || n.equals(VanillaGuiLayers.AIR_LEVEL);
     }
 
     /* ------------------------------------------------------------ jauges */
@@ -136,7 +134,7 @@ public final class RebirthHud implements LayeredDraw.Layer {
         // étanchéité de la combinaison portée, dès qu'elle baisse
         var worn = fr.wecraft.rebirth.suit.SuitKind.worn(p);
         if (worn != null) { double c = fr.wecraft.rebirth.suit.SuitKind.integrity(p); if (c < 0.9) l.add(new Gauge("ÉTANCHÉITÉ", c, c < 0.3 ? 0xFFFF5050 : c < 0.6 ? 0xFFFFB040 : 0xFFBFE4EC, c <= 0 ? "PERCÉE" : Math.round(c * 100) + " %")); }
-        ItemStack back = fr.wecraft.rebirth.health.Gear.lifepack(p);
+        ItemStack back = fr.wecraft.rebirth.suit.Gear.lifepack(p);
         if (!vit && back.getItem() instanceof LifepackItem) {
             double o = LifepackItem.oxygen(back) / LifepackItem.capacity();
             l.add(new Gauge("LIFEPACK", o, 0xFF50C8FF, Math.round(o * 100) + " %"));

@@ -296,21 +296,6 @@
       }
     ]
   },
-  "health.cough": {
-    "subtitle": "subtitles.rebirth.health.cough",
-    "sounds": [
-      {
-        "name": "rebirth:health/cough1",
-        "stream": false,
-        "attenuation_distance": 16
-      },
-      {
-        "name": "rebirth:health/cough2",
-        "stream": false,
-        "attenuation_distance": 16
-      }
-    ]
-  },
   "power.trip": {
     "subtitle": "subtitles.rebirth.power.trip",
     "sounds": [

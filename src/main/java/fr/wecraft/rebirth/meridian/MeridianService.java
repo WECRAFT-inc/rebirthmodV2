@@ -249,7 +249,6 @@ public final class MeridianService {
             switch (key) {
                 case "computer.reboot" -> { return fr.wecraft.rebirth.atlas.Atlas.fault(srv, on); }
                 case "reactor.heat" -> { return fr.wecraft.rebirth.giant.Machines.Fusion.overheat(srv, on); }
-                case "bio.pathogen" -> { return fr.wecraft.rebirth.health.Outbreaks.virus(srv, "room".equals(what) ? snapshot.room(at) : null, on); }
                 case "airlock.open" -> {
                     var door = "door".equals(what) ? fr.wecraft.rebirth.door.Doors.find(srv, at) : null;
                     if (door == null) return on ? "Porte introuvable dans le monde." : null;

@@ -40,7 +40,6 @@ public final class MeridianAcl {
         if (srv2 != null) {
             JsonObject power = acl.has("power") && acl.get("power").isJsonObject() ? acl.getAsJsonObject("power") : null;
             JsonObject thermal = acl.has("thermal") && acl.get("thermal").isJsonObject() ? acl.getAsJsonObject("thermal") : null;
-            JsonObject diseases = acl.has("diseases") && acl.get("diseases").isJsonObject() ? acl.getAsJsonObject("diseases") : null;
             JsonObject airlocks = acl.has("airlocks") && acl.get("airlocks").isJsonObject() ? acl.getAsJsonObject("airlocks") : null;
             srv2.execute(() -> {
                 if (power != null) fr.wecraft.rebirth.power.PowerGrid.configure(power);
@@ -50,7 +49,6 @@ public final class MeridianAcl {
                     fr.wecraft.rebirth.atmosphere.Thermal.configure(sp);
                     for (net.minecraft.server.level.ServerLevel l : srv2.getAllLevels()) fr.wecraft.rebirth.atmosphere.Thermal.applySetpoints(l);
                 }
-                if (diseases != null) fr.wecraft.rebirth.health.Diseases.configure(diseases);
                 if (airlocks != null) fr.wecraft.rebirth.local.Airlocks.configure(srv2, airlocks);
             });
         }

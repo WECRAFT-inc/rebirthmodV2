@@ -121,21 +121,19 @@ public class RebirthMod {
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.pa.PublicAddress.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.atmosphere.WorldFlags.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.nav.StarHazard.class);
-        // Grosse mise à jour : réseau électrique, eau, appareils branchés, santé
-        fr.wecraft.rebirth.health.Health.ATTACHMENTS.register(modBus);
+        // Grosse mise à jour : réseau électrique, eau, appareils branchés, équipement porté
+        fr.wecraft.rebirth.suit.Gear.ATTACHMENTS.register(modBus);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.power.PowerGrid.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.atmosphere.ShipStores.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.power.Appliances.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.water.WaterNetworks.class);
-        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.health.Health.class);
-        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.health.Gear.class);
+        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.suit.Gear.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.update.ModUpdater.class);
         fr.wecraft.rebirth.compat.RfCompat.init(modBus);
         ZoneGravityLink.init();
         fr.wecraft.rebirth.staff.Moderation.init();
         fr.wecraft.rebirth.parcel.Parcels.init();
         fr.wecraft.rebirth.zone.Protected.init();
-        fr.wecraft.rebirth.health.Outbreaks.init();
         fr.wecraft.rebirth.atlas.Atlas.init();
         SelfTest.init();
 

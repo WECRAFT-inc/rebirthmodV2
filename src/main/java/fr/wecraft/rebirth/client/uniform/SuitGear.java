@@ -54,7 +54,7 @@ public final class SuitGear {
         for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
             if (slot.getType() != net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR) continue;
             var it = e.getItemBySlot(slot).getItem();
-            String suit = it instanceof fr.wecraft.rebirth.item.EvaSuitItem q ? q.kind.name().toLowerCase(java.util.Locale.ROOT) : it instanceof fr.wecraft.rebirth.health.HazmatSuitItem ? "hazmat" : null;
+            String suit = it instanceof fr.wecraft.rebirth.item.EvaSuitItem q ? q.kind.name().toLowerCase(java.util.Locale.ROOT) : it instanceof fr.wecraft.rebirth.suit.HazmatSuitItem ? "hazmat" : null;
             GiantMesh mesh = suit == null ? null : GiantMesh.get("armure_" + suit);
             if (mesh == null) continue;
             int from = switch (slot) { case HEAD -> HEAD; case CHEST -> BODY; case LEGS -> RLEG; default -> RBOOT; }, to = switch (slot) { case HEAD -> HEAD; case CHEST -> LARM; case LEGS -> LLEG; default -> LBOOT; };

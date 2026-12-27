@@ -33,8 +33,7 @@ public final class AlarmVolume {
         PORTES("Portes", "Portes, sas, trappes, verrous", -1f),
         COMMS("Communications", "Appels, annonces des haut-parleurs, bips de com", 1f),
         VAISSEAU("Vaisseau", "Hyperespace, moteurs, réacteur, électricité", 0.8f),
-        ARMES("Armes", "Tirs, rechargements, douilles", 1f),
-        CORPS("Équipage", "Toux, respiration, combinaison", 1f);
+        ARMES("Armes", "Tirs, rechargements, douilles", 1f);
 
         public final String label, hint;
         final float def;
@@ -106,7 +105,6 @@ public final class AlarmVolume {
         if (p.startsWith("alarm.comm") || p.startsWith("pa.") || p.startsWith("pa/") || p.startsWith("chip") || p.startsWith("comm")) return Mix.COMMS;
         if (p.startsWith("alarm") || p.contains("alarm") || p.contains("siren") || p.contains("klaxon")) return Mix.ALARMES;
         if (p.startsWith("gun.")) return Mix.ARMES;
-        if (p.startsWith("health.") || p.startsWith("suit") || p.startsWith("breath")) return Mix.CORPS;
         return Mix.VAISSEAU;
     }
 

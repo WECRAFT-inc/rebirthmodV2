@@ -1,6 +1,6 @@
 package fr.wecraft.rebirth.suit;
 
-import fr.wecraft.rebirth.health.Gear;
+import fr.wecraft.rebirth.suit.Gear;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
