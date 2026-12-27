@@ -100,7 +100,7 @@ w("gliese_667_cc", "Gliese 667 Cc", "Les marées de gravité", "marees_g", [
   b("gres_leger", "Grès léger", "strates", "#b08050", "#e0b880", s="sable", h=.8), b("pierre_ponce", "Pierre ponce", "alveoles", "#8a8078", "#c8c0b0", h=.8),
   b("lest", "Pierre de lest", "plaques", "#34303c", "#6a5a80", x="lest", h=4), P("ballon_vegetal", "Ballon végétal", "cloche", "#a05070", "#ffb0c0", l=3)],
   ("arches", .9), "#e8a088", "#c88870", 1.0, 4, {"N2": 70, "CO2": 6, "O2": 9}, "flottant",
-  "Trois soleils tirent la planète dans tous les sens. Votre poids suit.", "À marée basse on saute par-dessus les arches ; à marée haute, une chute de trois blocs casse une jambe.", "Regardez la jauge avant de sauter. La pierre de lest garde un poids normal à qui s'y tient.", "lest",
+  "Trois soleils tirent la planète dans tous les sens. Votre poids suit.", "À marée basse on saute par-dessus les arches ; à marée haute, une chute de trois blocs fait très mal.", "Regardez la jauge avant de sauter. La pierre de lest garde un poids normal à qui s'y tient.", "lest",
   [("arche", "pierre_ponce", "", 6), ("semis", "lest", "", 9), ("touffes", "ballon_vegetal", "", 4)])
 w("tau_ceti_e", "Tau Ceti e", "Le désert statique", "statique", [
   b("sable_statique", "Sable statique", "sable", "#c8a848", "#f4e08a", s="sable", h=.5, x="statique"), b("gres_foudroye", "Grès foudroyé", "strates", "#8a6a34", "#c8a050", h=.8),

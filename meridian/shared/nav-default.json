@@ -2660,7 +2660,7 @@
       },
       {
        "k": "Dangers",
-       "v": "À marée basse on saute par-dessus les arches ; à marée haute, une chute de trois blocs casse une jambe.",
+       "v": "À marée basse on saute par-dessus les arches ; à marée haute, une chute de trois blocs fait très mal.",
        "show": true,
        "sol": true
       },
