@@ -141,7 +141,8 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.climate.ClimateBlockEntity>> CLIMATE = be("climate", fr.wecraft.rebirth.climate.ClimateBlockEntity::new, () -> java.util.List.of(ModBlocks.HEATER.get(), ModBlocks.COOLER.get()));
     /** Pièces mobiles des blocs sans données. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.block.VivantBlockEntity>> VIVANT = be("vivant", fr.wecraft.rebirth.block.VivantBlockEntity::new,
-            () -> java.util.List.of(ModBlocks.ANTIMATTER_TANK.get(), ModBlocks.HELM.get(), ModBlocks.BRIDGE_NAVIGATION.get(), ModBlocks.BRIDGE_ENGINES.get(), ModBlocks.BRIDGE_SENSORS.get(), ModBlocks.BRIDGE_COMMS.get(), ModBlocks.BRIDGE_TACTICAL.get()));
+            () -> java.util.List.of(ModBlocks.ANTIMATTER_TANK.get(), ModBlocks.HELM.get(), ModBlocks.BRIDGE_NAVIGATION.get(), ModBlocks.BRIDGE_ENGINES.get(), ModBlocks.BRIDGE_SENSORS.get(), ModBlocks.BRIDGE_COMMS.get(), ModBlocks.BRIDGE_TACTICAL.get(),
+                    ModBlocks.MICROSCOPE.get(), ModBlocks.BLOOD_ANALYZER.get(), ModBlocks.PHARMA_SYNTHESIZER.get(), ModBlocks.INCUBATOR.get(), ModBlocks.ASSAY_BENCH.get()));
     /** Machines à écran vivant. */
     public static java.util.List<DeferredHolder<BlockEntityType<?>, ? extends BlockEntityType<? extends fr.wecraft.rebirth.giant.GiantCoreBlockEntity>>> cadrans() { return java.util.List.of(CUVE_GAZ, CUVE_CRYO, CUVE_NOIRE, CATALYSEUR_ERGOL, PROJECTEUR_BOUCLIER); }
     /** Types des cœurs de machines géantes (pour le rendu). */

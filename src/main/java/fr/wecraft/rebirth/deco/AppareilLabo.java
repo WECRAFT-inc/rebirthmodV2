@@ -29,7 +29,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Appareil de laboratoire : du décor. Un clic allume ou éteint ses voyants et ses pièces mobiles, il ne fait rien d'autre. */
-public class AppareilLabo extends HorizontalDirectionalBlock {
+public class AppareilLabo extends HorizontalDirectionalBlock implements fr.wecraft.rebirth.block.VivantBlockEntity.Porteur {
     public enum Kind {
         MICROSCOPE(Block.box(3, 0, 3, 13, 14, 13)), ANALYZER(Block.box(1, 0, 2, 15, 12, 14)), SYNTHESIZER(Block.box(0, 0, 0, 16, 16, 16)), INCUBATOR(Block.box(1, 0, 1, 15, 15, 15)), BENCH(Block.box(0, 0, 1, 16, 15, 15));
         final VoxelShape shape;
