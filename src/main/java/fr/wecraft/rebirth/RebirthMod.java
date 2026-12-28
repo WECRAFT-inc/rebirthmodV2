@@ -86,6 +86,7 @@ public class RebirthMod {
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.salle.Chantiers::onTick);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.salle.SalleCommandes::enregistrer);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.eject.Ejection::onTick);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.nav.Navettes::onTick);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.damage.SystemFaults::onTick);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.local.ExteriorShutterBlock::onTick);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.camera.CamTextures::onTick);
@@ -122,6 +123,8 @@ public class RebirthMod {
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.atmosphere.WorldFlags.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.nav.StarHazard.class);
         // Grosse mise à jour : réseau électrique, eau, appareils branchés, équipement porté
+        fr.wecraft.rebirth.health.Health.init();
+        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.health.Health.class);
         fr.wecraft.rebirth.suit.Gear.ATTACHMENTS.register(modBus);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.power.PowerGrid.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.atmosphere.ShipStores.class);

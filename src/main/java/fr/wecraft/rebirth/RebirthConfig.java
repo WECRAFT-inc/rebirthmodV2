@@ -65,7 +65,7 @@ public final class RebirthConfig {
     public static final ModConfigSpec.DoubleValue FILTER_CO2_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue SEPARATOR_CO2_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue FILTER_CARTRIDGE_CARBON_MOL;
-    public static final ModConfigSpec.DoubleValue CARBON_DEPOSIT_FRACTION, RECYCLER_FILTER_FOULING;
+    public static final ModConfigSpec.DoubleValue CARBON_DEPOSIT_FRACTION;
     public static final ModConfigSpec.DoubleValue METHANATION_CARBON_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue COMPRESSOR_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue COMPRESSOR_MAX_KPA;
@@ -88,8 +88,7 @@ public final class RebirthConfig {
     public static final ModConfigSpec.IntValue PLANET_ARRIVAL_Y;
     public static final ModConfigSpec.ConfigValue<String> SPACE_DIMENSION;
     public static final ModConfigSpec.BooleanValue KEEP_SHIP_LOADED;
-    public static final ModConfigSpec.DoubleValue STORE_O2_CAP, STORE_O2_START, STORE_N2_CAP, STORE_N2_START, STORE_H2_CAP, STORE_H2_START, STORE_N2_RECOVERY,
-            VENT_MOL_PER_SECOND, VENT_FAST_MOL_PER_SECOND;
+    public static final ModConfigSpec.DoubleValue STORE_O2_CAP, STORE_N2_CAP, VENT_MOL_PER_SECOND, VENT_FAST_MOL_PER_SECOND;
     public static final ModConfigSpec.IntValue HANDCUFF_BREAK_SECONDS;
     public static final ModConfigSpec.IntValue TASER_STUN_SECONDS;
     public static final ModConfigSpec.IntValue CENTRIFUGE_TICKS_PER_FILTER;
@@ -102,17 +101,20 @@ public final class RebirthConfig {
     public static final ModConfigSpec.DoubleValue ERGOL_CH4_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue LIFEPACK_O2_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue EVA_MINUTES, ET_MINUTES;
-    public static final ModConfigSpec.IntValue ATLAS_SHUTDOWN, ATLAS_REBOOT, REACTOR_MELTDOWN;
+    public static final ModConfigSpec.IntValue ATLAS_SHUTDOWN, ATLAS_REBOOT;
     public static final ModConfigSpec.IntValue DISCOVERY_REWARD;
     public static final ModConfigSpec.DoubleValue LIFEPACK_VACUUM_DAMAGE;
     public static final ModConfigSpec.BooleanValue BULLETS_BREAK_GLASS;
     public static final ModConfigSpec.DoubleValue JUMP_CHARGE_J, JUMP_CHARGE_W, ANTIMATTER_GRAMS_PER_CRYSTAL, ANTIMATTER_SECONDS_PER_CRYSTAL;
-    public static final ModConfigSpec.DoubleValue FUSION_OVERDRIVE_FAULTS_PER_HOUR, FUSION_RATED_W, INDUSTRIAL_ELECTROLYZER_MOL_PER_SECOND, RECYCLER_CO2_MOL_PER_SECOND;
-    public static final ModConfigSpec.DoubleValue BIOWASTE_BASE_PER_HOUR, BIOWASTE_PER_CREW_PER_HOUR, BIOMASS_SECONDS_PER_BLOCK, BIOMASS_NH3_MOL, BIOMASS_CH4_MOL, CRACKER_NH3_MOL_PER_SECOND;
+    public static final ModConfigSpec.DoubleValue BIOWASTE_BASE_PER_HOUR, BIOWASTE_PER_CREW_PER_HOUR, BIOMASS_SECONDS_PER_BLOCK;
     /** Rythme des avaries spontanées, tout le vaisseau confondu. */
     public static final ModConfigSpec.DoubleValue AVARIES_MINUTES;
-    public static final ModConfigSpec.IntValue AVARIES_MAX;
-    public static final ModConfigSpec.DoubleValue POWER_ROOM_RATING_W, POWER_SECTION_RATING_W, POWER_DECK_RATING_W, POWER_RANDOM_TRIPS_PER_HOUR, POWER_FIRES_PER_HOUR, MACHINE_FAILURES_PER_HOUR, SHORT_FIRE_CHANCE, HULL_CRACKS_PER_HOUR, PIPE_LEAKS_PER_HOUR, EXTERIOR_FAULTS_PER_HOUR, VENT_FAULTS_PER_HOUR, STRUCT_CRACK_INTERVAL_SECONDS;
+    public static final ModConfigSpec.IntValue AVARIES_MAX, AVARIES_COQUE;
+    /** Réserves du vaisseau : tout se compte en temps de jeu (un joueur au moins à bord). */
+    public static final ModConfigSpec.DoubleValue COMBUSTIBLE_HEURES, TRAPPES_MINUTES, TRAPPES_RISQUE_REACTEUR, TRAPPES_RISQUE_PLOMBS, EAU_HEURES, AIR_RESERVE_MINUTES, AIR_RECHARGE_MINUTES,
+            BRECHE_MINUTES, AIR_CHUTE_MINUTES, AIR_PLANCHER_KPA, METHANE_HEURES;
+    public static final ModConfigSpec.IntValue NAVETTE_DECOLLAGE_MB;
+    public static final ModConfigSpec.BooleanValue NAVETTE_CARBURANT;
 
     // --- Affichage ---
     public static final ModConfigSpec.DoubleValue JOULES_PER_FE;
@@ -213,8 +215,6 @@ public final class RebirthConfig {
                 .defineInRange("filterCartridgeCarbonMol", 48.0, 0.1, 100000.0);
         CARBON_DEPOSIT_FRACTION = B.comment("Part du carbone produit qui se dépose dans la cartouche (le reste sort en carbone récupérable).")
                 .defineInRange("carbonDepositFraction", 0.25, 0.0, 1.0);
-        RECYCLER_FILTER_FOULING = B.comment("Recycleur atmosphérique : carbone déposé dans la cartouche par mole de CO₂ captée. 0,012 ≈ une cartouche toutes les 3 h à plein régime.")
-                .defineInRange("recyclerFilterFouling", 0.012, 0.0, 1.0);
         METHANATION_CARBON_MOL_PER_SECOND = B.comment("Catalyseur à méthane : carbone converti au maximum (mol/s).")
                 .defineInRange("methanationCarbonMolPerSecond", 0.02, 0.0, 100.0);
         COMPRESSOR_MOL_PER_SECOND = B.defineInRange("compressorMolPerSecond", 0.5, 0.0, 1000.0);
@@ -254,7 +254,6 @@ public final class RebirthConfig {
         ET_MINUTES = B.comment("Minutes d'air de la réserve d'une combinaison E.T (Exploration de Terrain).").defineInRange("etMinutes", 20.0, 0.5, 600.0);
         ATLAS_SHUTDOWN = B.comment("Extinction de l'ordinateur de bord : secondes qui lui restent une fois ses six modules retirés.").defineInRange("atlasExtinctionSecondes", 180, 10, 3600);
         ATLAS_REBOOT = B.comment("Extinction de l'ordinateur de bord : secondes hors tension avant son redémarrage.").defineInRange("atlasRedemarrageSecondes", 60, 5, 3600);
-        REACTOR_MELTDOWN = B.comment("Réacteur en surchauffe : secondes avant la rupture si personne n'ouvre les vannes de purge.").defineInRange("reacteurRuptureSecondes", 360, 30, 7200);
         LIFEPACK_VACUUM_DAMAGE = B.comment("Dégâts par seconde dans le vide avec un simple lifepack (sans combinaison) : le corps n'est pas protégé.")
                 .defineInRange("lifepackVacuumDamage", 1.5, 0.0, 100.0);
         BULLETS_BREAK_GLASS = B.comment("Les balles ordinaires et perforantes brisent les vitres (les frangibles jamais).")
@@ -263,46 +262,32 @@ public final class RebirthConfig {
         JUMP_CHARGE_W = B.comment("Moteur de saut : puissance de charge (W).").defineInRange("jumpChargeW", 800_000.0, 1.0, 1.0e10);
         ANTIMATTER_GRAMS_PER_CRYSTAL = B.comment("Synthétiseur : matière noire tirée d'un cristal d'exotite (g).").defineInRange("antimatterGramsPerCrystal", 0.05, 0.0, 1000.0);
         ANTIMATTER_SECONDS_PER_CRYSTAL = B.comment("Synthétiseur : durée de traitement d'un cristal (s).").defineInRange("antimatterSecondsPerCrystal", 60.0, 1.0, 100000.0);
-        FUSION_OVERDRIVE_FAULTS_PER_HOUR = B.comment("Réacteur à fusion en surrégime : pertes de confinement par heure à 120 % (proportionnel au dépassement).")
-                .defineInRange("fusionOverdriveFaultsPerHour", 1.5, 0.0, 1000.0);
-        FUSION_RATED_W = B.comment("Réacteur à fusion : puissance nominale (W). 2,5 MW couvrent un vaisseau de 60 personnes avec la charge du moteur de saut ; ~1 mol/s d H₂ à plein régime.").defineInRange("fusionRatedWatts", 2.5e6, 1000.0, 1.0e10);
-        INDUSTRIAL_ELECTROLYZER_MOL_PER_SECOND = B.comment("Électrolyseur industriel : eau décomposée (mol/s). 1 mol/s ≈ O₂ pour 35 personnes.")
-                .defineInRange("industrialElectrolyzerMolPerSecond", 1.0, 0.0, 100.0);
         BIOWASTE_BASE_PER_HOUR = B.comment("Compacteur de déchets : blocs produits par heure, quel que soit le nombre de joueurs (la population RP du vaisseau).")
                 .defineInRange("biowasteBasePerHour", 4.0, 0.0, 1000.0);
         BIOWASTE_PER_CREW_PER_HOUR = B.comment("Compacteur : blocs supplémentaires par heure et par joueur présent dans la dimension du vaisseau.")
                 .defineInRange("biowastePerCrewPerHour", 1.5, 0.0, 1000.0);
         BIOMASS_SECONDS_PER_BLOCK = B.comment("Cuve à biomasse : durée de digestion d'un bloc de déchets (s).").defineInRange("biomassSecondsPerBlock", 180.0, 10.0, 100000.0);
-        BIOMASS_NH3_MOL = B.comment("Cuve à biomasse : ammoniac tiré d'un bloc (mol).").defineInRange("biomassNh3Mol", 60.0, 0.0, 100000.0);
-        BIOMASS_CH4_MOL = B.comment("Cuve à biomasse : biogaz (méthane) tiré d'un bloc (mol).").defineInRange("biomassCh4Mol", 80.0, 0.0, 100000.0);
-        CRACKER_NH3_MOL_PER_SECOND = B.comment("Craqueur d'ammoniac : NH₃ traité au maximum (mol/s). 2 NH₃ → N₂ + 3 H₂.").defineInRange("crackerNh3MolPerSecond", 0.2, 0.0, 100.0);
-        RECYCLER_CO2_MOL_PER_SECOND = B.comment("Recycleur atmosphérique : CO₂ capté au maximum (mol/s). 1 personne rejette ~0,005 mol/s.")
-                .defineInRange("recyclerCo2MolPerSecond", 0.4, 0.0, 100.0);
-        POWER_ROOM_RATING_W = B.comment("Calibre par défaut d'un plomb de pièce (W). Modifiable plomb par plomb depuis le site.")
-                .defineInRange("powerRoomRatingW", 8000.0, 100.0, 1.0e9);
-        POWER_SECTION_RATING_W = B.comment("Calibre par défaut d'un plomb de section (W).")
-                .defineInRange("powerSectionRatingW", 60000.0, 100.0, 1.0e10);
-        POWER_DECK_RATING_W = B.comment("Calibre par défaut d'un plomb de pont (W).")
-                .defineInRange("powerDeckRatingW", 600000.0, 100.0, 1.0e11);
-        POWER_RANDOM_TRIPS_PER_HOUR = B.comment("Plombs qui sautent sans surconsommation (pièce ou pont) : nombre moyen par heure, pour tout le vaisseau.")
-                .defineInRange("powerRandomTripsPerHourShip", 0.25, 0.0, 100.0);
-        POWER_FIRES_PER_HOUR = B.comment("Incendies électriques près d'un compteur : nombre moyen par heure, pour tout le vaisseau.")
-                .defineInRange("powerFiresPerHourShip", 0.1, 0.0, 100.0);
-        AVARIES_MINUTES = B.comment("Avaries spontanées (usure, fissures, fuites, plombs, ventilation, extérieur) : minutes au moins entre deux, pour tout le vaisseau.")
-                .defineInRange("minutesEntreAvaries", 45.0, 1.0, 1440.0);
+        AVARIES_MINUTES = B.comment("Avaries qui arrivent seules : minutes de jeu au moins entre deux, pour tout le vaisseau. Une séance de 2 h 30 en voit une, parfois deux.")
+                .defineInRange("avariesMinutesDeJeu", 75.0, 1.0, 1440.0);
         AVARIES_MAX = B.comment("Avaries ouvertes à la fois : au-delà, plus aucune n'arrive seule tant que l'équipage n'a pas réparé. 0 : jamais d'avarie spontanée.")
-                .defineInRange("avariesOuvertes", 2, 0, 100);
-        MACHINE_FAILURES_PER_HOUR = B.comment("Pannes d'usure : probabilité par heure de marche pour un appareil de 5 kW (×0,3 à ×3 selon la puissance). 0 = jamais.")
-                .defineInRange("machineFailuresPerHour", 0.02, 0.0, 100.0);
-        SHORT_FIRE_CHANCE = B.comment("Court-circuit non réparé : probabilité par seconde de mettre le feu à côté.")
-                .defineInRange("shortFireChance", 0.004, 0.0, 1.0);
-        HULL_CRACKS_PER_HOUR = B.comment("Fissures de coque spontanées (micro-météorites) : probabilité par heure, joueurs présents. 0 = jamais.")
-                .defineInRange("hullCracksPerHour", 0.15, 0.0, 100.0);
-        PIPE_LEAKS_PER_HOUR = B.comment("Fuites spontanées sur les conduites de gaz : probabilité par heure.").defineInRange("pipeLeaksPerHour", 0.1, 0.0, 100.0);
-        EXTERIOR_FAULTS_PER_HOUR = B.comment("Avaries extérieures spontanées (anneau, moteur, structure) : probabilité par heure.").defineInRange("exteriorFaultsPerHour", 0.06, 0.0, 100.0);
-        VENT_FAULTS_PER_HOUR = B.comment("Pannes spontanées de ventilation (une pièce à la fois) : probabilité par heure. 0 = jamais.").defineInRange("ventFaultsPerHour", 0.1, 0.0, 100.0);
-        STRUCT_CRACK_INTERVAL_SECONDS = B.comment("Structure endommagée : une nouvelle fissure apparaît autour toutes les N secondes tant qu'elle n'est pas réparée.")
-                .defineInRange("structCrackIntervalSeconds", 300.0, 10.0, 100000.0);
+                .defineInRange("avariesEnMemeTemps", 1, 0, 100);
+        AVARIES_COQUE = B.comment("Part des avaries spontanées qui touchent la coque plutôt qu'une machine (%).").defineInRange("avariesCoquePourcent", 30, 0, 100);
+        B.pop();
+
+        B.comment("Réserves du vaisseau. Une machine tourne ou ne tourne pas : rien à doser. Les réserves ne baissent que pendant le jeu (un joueur au moins en ligne).").push("reserves");
+        COMBUSTIBLE_HEURES = B.comment("Réacteur à fusion : heures de jeu avec un plein de combustible.").defineInRange("combustibleHeures", 4.0, 0.05, 1000.0);
+        TRAPPES_MINUTES = B.comment("Trappes extérieures ouvertes : minutes pour refaire un plein complet de combustible.").defineInRange("trappesMinutes", 10.0, 0.1, 1000.0);
+        TRAPPES_RISQUE_REACTEUR = B.comment("Trappes ouvertes le temps d'un plein complet : probabilité d'endommager le réacteur (0 à 1).").defineInRange("trappesRisqueReacteur", 0.25, 0.0, 1.0);
+        TRAPPES_RISQUE_PLOMBS = B.comment("Trappes ouvertes le temps d'un plein complet : probabilité de faire sauter les plombs (0 à 1).").defineInRange("trappesRisquePlombs", 0.35, 0.0, 1.0);
+        EAU_HEURES = B.comment("Eau : heures de jeu que dure une cuve d'eau pleine (256 seaux). 9 h : sur neuf séances de 2 h 30, il faut en retrouver une ou deux fois.").defineInRange("eauHeuresParCuve", 9.0, 0.05, 10000.0);
+        AIR_RESERVE_MINUTES = B.comment("Réserve d'oxygène : minutes de jeu avant qu'elle soit vide quand l'air n'est plus produit.").defineInRange("reserveAirMinutes", 60.0, 1.0, 10000.0);
+        AIR_RECHARGE_MINUTES = B.comment("Réserve d'oxygène : minutes pour la refaire quand l'air est produit.").defineInRange("rechargeAirMinutes", 30.0, 1.0, 10000.0);
+        BRECHE_MINUTES = B.comment("Dommage de coque dans une pièce ventilée : minutes pour vider la réserve d'oxygène, production comprise.").defineInRange("dommageCoqueMinutes", 90.0, 1.0, 10000.0);
+        AIR_CHUTE_MINUTES = B.comment("Réserve vide et air non produit : minutes pour que l'oxygène des pièces tombe à zéro.").defineInRange("airChuteMinutes", 40.0, 1.0, 10000.0);
+        AIR_PLANCHER_KPA = B.comment("Quand seule l'eau manque, l'oxygène des pièces ne descend pas sous ce seuil (kPa) : l'équipage est lent et fatigué, il n'en meurt pas. Sous 10, l'asphyxie commence. 0 : aucun plancher.").defineInRange("airPlancherManqueEauKPa", 10.5, 0.0, 21.0);
+        METHANE_HEURES = B.comment("Unité de méthane liquide : heures pour remplir sa cuve (64 seaux). Pleine, elle s'arrête.").defineInRange("methaneHeures", 2.0, 0.01, 1000.0);
+        NAVETTE_CARBURANT = B.comment("Les navettes (Create Aeronautics) ne décollent qu'avec du méthane liquide ou de l'ergol dans un réservoir à bord.").define("navetteCarburant", true);
+        NAVETTE_DECOLLAGE_MB = B.comment("Carburant brûlé par une navette à chaque décollage (mB).").defineInRange("navetteDecollageMb", 4000, 0, 1_000_000);
         B.pop();
 
         B.push("decompression");
@@ -334,15 +319,10 @@ public final class RebirthConfig {
         B.pop();
 
         B.push("lifeSupport");
-        STORE_O2_CAP = B.comment("Réserve centrale d'oxygène : capacité (mol). 1 personne respire ~0,005 mol/s d'O₂ ; une pièce de 100 m³ en contient ~860 mol.")
+        STORE_O2_CAP = B.comment("Réserve d'oxygène : capacité (mol). Ne sert qu'aux bouteilles et LIFEPACK qu'on y remplit ; ce que tient l'air du bord se règle en minutes, plus bas.")
                 .defineInRange("storeO2Cap", 60000.0, 0.0, 1.0e9);
-        STORE_O2_START = B.comment("Réserve d'oxygène au premier démarrage (mol).").defineInRange("storeO2Start", 40000.0, 0.0, 1.0e9);
-        STORE_N2_CAP = B.comment("Réserve centrale d'azote : capacité (mol). Elle ne se perd qu'en vidant ou en perçant des pièces.")
+        STORE_N2_CAP = B.comment("Réserve d'azote des diffuseurs anti-incendie : capacité (mol).")
                 .defineInRange("storeN2Cap", 200000.0, 0.0, 1.0e9);
-        STORE_N2_START = B.comment("Réserve d'azote au premier démarrage (mol).").defineInRange("storeN2Start", 150000.0, 0.0, 1.0e9);
-        STORE_H2_CAP = B.comment("Réserve d'hydrogène (deutérium, carburant du réacteur à fusion) : capacité (mol).").defineInRange("storeH2Cap", 40000.0, 0.0, 1.0e9);
-        STORE_H2_START = B.comment("Réserve d'hydrogène au premier démarrage (mol).").defineInRange("storeH2Start", 20000.0, 0.0, 1.0e9);
-        STORE_N2_RECOVERY = B.comment("Azote récupéré chaque seconde par le recyclage des déchets (mol/s).").defineInRange("storeN2RecoveryMolPerSecond", 0.05, 0.0, 1000.0);
         VENT_MOL_PER_SECOND = B.comment("Débit d'une bouche en mode normal (mol/s) : renouvelle l'air de la pièce depuis les réserves.").defineInRange("ventMolPerSecond", 3.0, 0.0, 1000.0);
         VENT_FAST_MOL_PER_SECOND = B.comment("Débit d'une bouche en remplissage rapide ou en vidage (mol/s).").defineInRange("ventFastMolPerSecond", 30.0, 0.0, 10000.0);
         B.pop();

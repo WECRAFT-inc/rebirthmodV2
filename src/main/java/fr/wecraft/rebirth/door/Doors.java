@@ -111,6 +111,14 @@ public final class Doors {
         return out;
     }
 
+    /** Plombs sautés (ou réarmés) : toutes les portes chargées, sauf celles qui gardent leur verrou. */
+    public static void relacher(MinecraftServer server, boolean on) {
+        for (CompoundTag t : new java.util.ArrayList<>(store(server).doors.values())) {
+            ServerLevel l = server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(t.getString("dim")))); BlockPos p = NbtUtils.readBlockPos(t, "pos").orElse(null);
+            if (l != null && p != null && l.isLoaded(p) && l.getBlockEntity(p) instanceof PressureDoorBlockEntity d && d.isController()) d.relacher(l, on);
+        }
+    }
+
     /* ------------------------------------------------------------ badges */
 
     /** Droit d'ouvrir : sans ordinateur de bord, ou pour une porte qu'il ne connaît pas encore, tout le monde peut. */

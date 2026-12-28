@@ -86,6 +86,8 @@ public final class RebirthHud implements LayeredDraw.Layer {
         // écrans de verre : les jauges et bandeaux du jeu ne transparaissent plus derrière
         if (scr instanceof fr.wecraft.rebirth.client.chip.GlassScreen || scr instanceof fr.wecraft.rebirth.client.identity.MeridianPanel || scr instanceof BridgeScreen || scr instanceof HelmScreen
                 || scr instanceof AirlockKitScreen || scr instanceof fr.wecraft.rebirth.client.wiki.WikiScreen || scr instanceof fr.wecraft.rebirth.client.sound.AlarmVolumeScreen) { e.setCanceled(true); return; }
+        // en créatif, le jeu descend le nom de l'objet tenu : il passerait sous le cap de la barre
+        if (n.equals(VanillaGuiLayers.SELECTED_ITEM_NAME)) { var mc = net.minecraft.client.Minecraft.getInstance(); if (mc.gameMode != null && !mc.gameMode.canHurtPlayer()) mc.gui.leftHeight = Math.max(mc.gui.leftHeight, 74); }
         if (n.equals(VanillaGuiLayers.EXPERIENCE_BAR) || n.equals(VanillaGuiLayers.EXPERIENCE_LEVEL)) { e.setCanceled(true); return; }
         if (rebirthGauges() && (n.getNamespace().equals("appleskin") /* satiété dessinée sur nos propres segments */ || n.equals(VanillaGuiLayers.FOOD_LEVEL) || n.equals(VanillaGuiLayers.ARMOR_LEVEL) || n.equals(VanillaGuiLayers.AIR_LEVEL) || n.equals(VanillaGuiLayers.HOTBAR) || n.equals(VanillaGuiLayers.PLAYER_HEALTH))) {
             e.setCanceled(true);

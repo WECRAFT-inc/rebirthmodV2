@@ -1,6 +1,5 @@
 package fr.wecraft.rebirth.work;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -8,10 +7,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /**
- * Données du travail et des groupes (sauvegardées avec le monde, et dans l'export {@code config.dat}) :
+ * Données des groupes (sauvegardées avec le monde, et dans l'export {@code config.dat}) :
  * <ul>
- *   <li>{@code offers} : offres d'emploi ouvertes par les chefs de service ;</li>
- *   <li>{@code apps} : candidatures (en attente, acceptées, refusées) ;</li>
  *   <li>{@code groups} : groupes et entreprises créés par les joueurs (membres et rangs, invitations, caisse, discussion).</li>
  * </ul>
  * Gardées en JSON : le format suit les écrans sans conversion.
@@ -22,8 +19,6 @@ public final class WorkData extends SavedData {
 
     static JsonObject fresh() {
         JsonObject o = new JsonObject();
-        o.add("offers", new JsonArray());
-        o.add("apps", new JsonArray());
         o.add("groups", new JsonObject());
         o.addProperty("next", 1);
         return o;
@@ -33,8 +28,6 @@ public final class WorkData extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(WorkData::new, WorkData::load, null), DATA_NAME);
     }
 
-    public JsonArray offers() { return root.getAsJsonArray("offers"); }
-    public JsonArray apps() { return root.getAsJsonArray("apps"); }
     public JsonObject groups() { return root.getAsJsonObject("groups"); }
 
     public String nextId(String prefix) {

@@ -52,7 +52,7 @@ export const PAGES = {
   home: "Accueil", overview: "Vue d’ensemble", alerts: "Alertes", plan: "Plan du vaisseau", atmos: "Air",
   doors: "Portes et accès", crew: "Équipage", procs: "Procédures", starmap: "Carte stellaire",
   galaxy: "Carte interstellaire", vue3d: "Vue 3D", chat: "Discussion", log: "Journal", structure: "Structure", screens: "Écrans", pa: "Diffusion", craft: "Fabrication", branding: "Identité visuelle", admin: "Ordinateur de bord",
-  energy: "Électricité", networks: "Réseaux", bord: "Vie de bord", stocks: "Réserves et soute", cameras: "Caméras", avaries: "Avaries", orga: "Ressources orga"
+  energy: "Machines", networks: "Réseaux", bord: "Vie de bord", stocks: "Réserves et soute", cameras: "Caméras", avaries: "Avaries", orga: "Ressources orga"
 };
 /* Pages réservées au poste admin. */
 export const ADMIN_PAGES = ["admin", "screens", "craft", "branding", "orga"];
@@ -81,13 +81,12 @@ export const ACTIONS = {
   "pa.play":        ["Diffuser un signal (quart, début/fin de communication)", 4, "pa"],
   "nav.jump":       ["Lancer un saut hyperespace", 6, "galaxy"],
   "comlink.rename": ["Renommer une liaison com (navette)", 4, "starmap"],
-  "power.breaker":  ["Réarmer ou ouvrir les plombs (pièce, pont)", 4, "energy"],
+  "ship.hatch":     ["Ouvrir les trappes extérieures (combustible du réacteur)", 4, "energy"],
+  "power.breaker":  ["Réarmer les plombs, couper un pont ou une pièce au compteur", 4, "energy"],
   "power.device":   ["Éteindre ou rallumer un appareil à distance", 4, "energy"],
   "power.room":     ["Couper le courant d’une pièce entière", 4, "networks"],
   "air.vent":       ["Fermer les grilles d’aération d’une pièce (couper l’air)", 4, "networks"],
   "air.mode":       ["Régler les bouches d’une pièce (normal, pause, vidage, remplissage)", 4, "atmos"],
-  "power.reactor":  ["Régler la puissance du réacteur", 5, "energy"],
-  "power.system":   ["Couper ou rétablir un système électrique (priorités)", 4, "energy"],
   "thermal.set":    ["Régler la consigne de température d’une pièce", 3, "atmos"],
   "airlock.cycle":  ["Faire cycler un sas à distance", 3, "doors"],
   "airlock.lock":   ["Verrouiller un sas ou le réserver aux autorisés", 4, "doors"],
@@ -214,50 +213,29 @@ export function netState(state) {
     if (state.inv) for (const k of ["real", "err", "ref"]) if (state.inv[k]) delete state.inv[k].meds;
     state.sansSoins = 1;
   }
+  if (!state.simple) {   // 28/12/2026 : une avarie par machine, plus de réglage du réacteur ni de systèmes à couper ; séances de 21 h à 23 h 30
+    if (Array.isArray(state.faults)) state.faults = state.faults.filter(f => FAULT_INDEX[f.key]);
+    for (const d of Object.values(state.doors || {})) delete d.broken;
+    if (state.perms) { delete state.perms["power.reactor"]; delete state.perms["power.system"]; }
+    if (state.schedule && Array.isArray(state.schedule.slots) && state.schedule.slots.map(x => x[1]).join() === "19:00,19:10,20:30,20:45,22:20,22:30") state.schedule.slots = scheduleDefault().slots;
+    delete state.life; state.power.telem = null;
+    state.simple = 1;
+  }
   return state;
 }
 export const defaultPerms = () => Object.fromEntries(Object.entries(ACTIONS).map(([k, v]) => [k, v[1]]));
 
-/* Catalogue des avaries (poste admin uniquement). target : room | section | door | ship */
+/* Catalogue des avaries (poste admin uniquement). Deux avaries seulement : une machine en panne, une paroi abîmée. Le reste est de la mise en scène.
+   target : machine (une machine, une pièce, ou au hasard) | hull (une pièce, ou au hasard) | room | ship */
 export const FAULTS = [
-  ["Énergie", [
-    ["power.surge", "Surtension", "room", "Court-circuit sur une machine de la pièce : le plomb saute, pièces de rechange requises"],
-    ["reactor.heat", "Réacteur en surchauffe", "ship", "La température monte et la puissance baisse. Ouvrir au moins deux des quatre vannes de purge autour de la dalle (clic droit maintenu, elles se referment au bout de 50 s). Sans purge : rupture et incendie après six minutes"],
-    ["power.breaker", "Plomb de pièce qui saute", "room", "Le plomb du compteur de la pièce saute sans surcharge : à réarmer"],
-    ["power.deck", "Plomb de pont qui saute", "room", "Le plomb du pont de cette pièce saute : tout le pont passe en survie jusqu’au réarmement"],
-    ["power.fire", "Incendie électrique", "room", "Un compteur prend feu dans la pièce : éteindre, puis réparer le compteur (trousse + pièces)"],
-    ["machine.short", "Court-circuit d’une machine", "room", "Une machine de la pièce fait sauter son plomb en boucle, étincelles, risque d’incendie"],
-    ["machine.fail", "Panne d’une machine", "room", "Une machine de la pièce s’arrête, réparation à la trousse à outils"]]],
-  ["Coque et structure", [
-    ["hull.breach", "Brèche", "room", "Un bloc de paroi donnant sur le vide est arraché : décompression. Reboucher le trou, puis repressuriser"],
-    ["hull.crack", "Fuite de coque", "room", "Trou visible dans une paroi, l’air fuit vers l’extérieur (aussi au hasard) ; colmatage à la trousse (1 lot de pièces)"],
-    ["struct.beam", "Structure endommagée", "room", "Panneau extérieur à réparer en EVA ; des fissures apparaissent autour en attendant"],
-    ["airlock.open", "Sas mal verrouillé", "door", "Le verrou lâche : la porte s’ouvre seule par à-coups, alarme et risque de décompression. La sceller en attendant, puis resserrer à la trousse (accroupi, 3 passes, 1 lot de pièces)"]]],
-  ["Support vie", [
-    ["o2.drop", "Chute d’oxygène", "room", "CO₂ qui monte, cuves à réparer"],
-    ["vent.fail", "Ventilation en panne", "room", "Les bouches de la pièce restent fermées : l’air ne se renouvelle plus, le CO₂ monte. Bouche qui fume à réparer à la trousse (1 lot de pièces)"],
-    ["vent.foul", "Ventilation encrassée", "room", "La bouche rejette de l’air vicié : l’O₂ baisse, le CO₂ monte en quelques minutes. Filtre à changer à la trousse (1 lot de pièces)"],
-    ["pipe.leak", "Fuite de conduite", "room", "Un tuyau de gaz qui longe la pièce se vide dedans (ou dans le vide)"],
-    ["fire", "Incendie", "room", "Allume 3 foyers : extincteur, diffuseur à l’azote ou vider l’air"],
-    ["gravity.fault", "Gravité déréglée", "room", "Varie au hasard entre 0 et 3 g, avec des pics très brefs à 4 g"],
-    ["gravity.off", "Gravité coupée", "room", "Plus de gravité du tout dans la pièce"]]],
-  ["Propulsion et navigation", [
-    ["fuel.leak", "Fuite de carburant", "ship", "Une cuve de matière noire fuit : le compteur baisse sans cause visible. Trouver la cuve qui siffle, réparer à la trousse"],
-    ["engine.damage", "Moteur endommagé", "ship", "Panneau extérieur près du moteur à réparer en EVA ; saut impossible d’ici là"],
-    ["sensor.lie", "Capteur menteur", "room", "Valeurs fausses affichées sur la console"]]],
-  ["Informatique", [
-    ["perms.corrupt", "Permissions corrompues", "door", "Badges refusés sur cette porte"],
-    ["alarm.false", "Fausse alarme", "room", "Alarme sans cause réelle"],
-    ["computer.reboot", "Ordinateur de bord hors de contrôle", "ship", "À jouer par l’ordinateur de bord. L’équipage peut l’éteindre en retirant les six modules de son noyau (bloc « Noyau A.T.L.A.S. ») : il lui reste alors 3 minutes, puis consoles muettes et portes en manuel pendant le redémarrage"]]],
-  ["Communications", [
-    ["comms.jam", "Brouillage réseau", "ship", "Appels hachés, coupés, un appel sur deux n’aboutit pas. Aussi provoqué par un boîtier d’intrusion (repéré au bout d’une minute)"],
-    ["comms.down", "Panne réseau", "ship", "Plus aucun appel ni communication de puce possible"],
-    ["comms.anomaly", "Anomalie réseau", "ship", "Les appels se mélangent : mauvais correspondant, conversations entendues par d’autres"],
-    ["comms.shuttle", "Perte de liaison navette", "ship", "Plus d’appel avec les équipages hors du vaisseau (navettes, autres planètes)"]]],
-  ["Anneaux", [
-    ["ring.hull", "Dommage à la coque", "room", "Paroi enfoncée sur trois blocs, forte fuite. Module de coque à fabriquer à l’atelier, posé à la trousse. Laissée neuf minutes, elle cède et devient une brèche"],
-    ["ring.crack", "Fissure d’anneau", "room", "Panneau extérieur de l’anneau à réparer en EVA ; fissures en attendant"],
-    ["ring.mount", "Fixation d’anneau endommagée", "room", "Panneau extérieur à réparer en EVA ; gravité instable autour"]]]
+  ["Avaries", [
+    ["machine.fail", "Panne de machine", "machine", "La machine s’arrête et fume. Rien n’empire. Réparation : trousse à outils et un lot de pièces de rechange"],
+    ["hull.breach", "Dommage de coque", "hull", "Une paroi se creuse et l’air fuit : la réserve d’oxygène se vide en une heure et demie de jeu. Même réparation"]]],
+  ["Scènes", [
+    ["fuses.blow", "Plombs sautés", "ship", "Courant de secours et toutes les portes ouvertes, sauf les portes biométriques. On réarme à un compteur, à une armoire électrique ou depuis la page Machines"],
+    ["fire", "Incendie", "room", "Allume trois foyers : extincteur, diffuseur à l’azote ou vider l’air"],
+    ["computer.reboot", "Ordinateur de bord hors de contrôle", "ship", "À jouer par l’ordinateur de bord. L’équipage peut l’éteindre en retirant les six modules de son noyau (bloc « Noyau A.T.L.A.S. ») : il lui reste alors 3 minutes, puis consoles muettes et portes en manuel pendant le redémarrage"],
+    ["comms.jam", "Brouillage des communications", "ship", "Appels hachés, coupés, un appel sur deux n’aboutit pas. Aussi provoqué par un boîtier d’intrusion (repéré au bout d’une minute)"]]]
 ];
 export const FAULT_INDEX = Object.fromEntries(FAULTS.flatMap(([cat, l]) => l.map(f => [f[0], { key: f[0], name: f[1], target: f[2], effect: f[3], cat }])));
 
@@ -295,7 +273,7 @@ export const JUMP_INTRO_MS = 3000;
 export function navEmpty() {
   return { catalog: clone(NAV_JSON), system: NAV_JSON.start, fuel: 0, fuelMode: "tanks", tanks: 0, jump: null, comlinks: [], analyses: {}, depart: null, at: 0 };
 }
-/* Durée d'un saut (s). Pensée pour un événement en sessions de 3 h 30 : un saut de 10 al dure environ 25 min,
+/* Durée d'un saut (s). Pensée pour un événement en séances de 2 h 30 : un saut de 10 al dure environ 25 min,
    le temps de vivre la traversée à bord ; plafonnée (1 h par défaut) pour qu'un saut tienne dans une session. */
 export function navSeconds(J, dist) {
   const s = (J.baseSeconds ?? 300) + (J.secondsPerLy ?? 120) * dist;
@@ -680,6 +658,14 @@ export function computeAlerts(state, withSilent = false) {
   const out = [];
   if (state.comms && state.comms.jammer) out.push({ key: "jammer", lvl: "crit", text: "Brouillage des communications d’origine inconnue", room: null });
   if (state.ship.alert) out.push({ key: "ship", lvl: (PA_LEVELS[state.ship.alert] || [0, "warn"])[1], text: "Alerte générale · " + (PA_LEVELS[state.ship.alert] ? PA_LEVELS[state.ship.alert][0] : state.ship.alert), room: null });
+  const S = state.life;
+  if (S) {   // le vaisseau lui-même : courant, air, réserves
+    if (S.mode === "plombs") out.push({ key: "life:plombs", lvl: "crit", text: "Plombs sautés, portes ouvertes", room: null });
+    else if (S.mode === "secours") out.push({ key: "life:secours", lvl: "crit", text: "Aucun réacteur en marche, courant de secours", room: null });
+    if (S.air === false) out.push({ key: "life:air", lvl: "crit", text: "Air non produit, le vaisseau vit sur sa réserve", room: null });
+    if (S.reactors && S.fuel < .1) out.push({ key: "life:fuel", lvl: "warn", text: "Combustible du réacteur sous 10 %", room: null });
+    if (S.waterCap && S.water / S.waterCap < .1) out.push({ key: "life:eau", lvl: "warn", text: "Réserve d’eau sous 10 %", room: null });
+  }
   for (const r of Object.values(state.rooms)) {
     const st = roomStatus(state, r), e = r.env || {};
     if (st === "gone") continue;
@@ -863,7 +849,7 @@ export const POSTS = [
   ["Équipage", "Communications et drones", "Officier comms (standard)", 4, "", "enseigne qm", "communications", "Standard, annonces, canaux, brouillage", "Retarder ou couper un canal"],
   ["Équipage", "Communications et drones", "Technicien réseau", 2, "", "qm", "communications", "Site de contrôle, journaux, pannes", "Détecter un piratage"],
   ["Équipage", "Communications et drones", "Opérateur de drone", 4, "", "matelot", "communications", "Piloter 2 drones chacun", "Reconfigurer un drone"],
-  ["Équipage", "Ingénierie et techniciens", "Ingénieur énergie", 2, "", "enseigne", "ingenieur", "Répartir la puissance", "Délester une section"],
+  ["Équipage", "Ingénierie et techniciens", "Ingénieur énergie", 2, "", "enseigne", "ingenieur", "Combustible et plombs", "Ouvrir les trappes au bon moment"],
   ["Équipage", "Ingénierie et techniciens", "Ingénieur propulsion", 2, "", "enseigne", "ingenieur", "Calibrer le saut, carburant", "Tenter un saut instable"],
   ["Équipage", "Ingénierie et techniciens", "Chef mécanicien", 2, "", "capcorvette lieutenant", "ingenieur", "Liste d’avaries, binômes", "Proposer de sacrifier une section"],
   ["Équipage", "Ingénierie et techniciens", "Électricien", 2, "", "matelot", "technicien", "Disjoncteurs, câblage", "Monter une dérivation"],
@@ -923,7 +909,7 @@ export function canRecount(p) { return !!p && (p.admin || /magasinier|chef de so
 
 /* Déroulé d’une session (heure de Paris). Chaque phase règle l’ambiance lumineuse du vaisseau. */
 export const PHASES = { briefing: ["Briefing", "#ffd9a0"], jour: ["Quart de jour", "#f2f6ff"], releve: ["Relève", "#ffc27a"], nuit: ["Quart de nuit", "#4a6cff"], rapport: ["Rapport", "#ffb070"], hors: ["Hors session", "#9fb3c8"] };
-export function scheduleDefault() { return { tz: "Europe/Paris", slots: [["briefing", "19:00"], ["jour", "19:10"], ["releve", "20:30"], ["nuit", "20:45"], ["rapport", "22:20"], ["hors", "22:30"]], force: null, cycle: 30 }; }
+export function scheduleDefault() { return { tz: "Europe/Paris", slots: [["briefing", "21:00"], ["jour", "21:10"], ["releve", "22:05"], ["nuit", "22:15"], ["rapport", "23:20"], ["hors", "23:30"]], force: null, cycle: 30 }; }
 export function scheduleOf(state) { if (!state.schedule) state.schedule = scheduleDefault(); return state.schedule; }
 function minutesIn(tz, now) {
   try { const f = new Intl.DateTimeFormat("fr-FR", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date(now)); const g = (t) => +(f.find(x => x.type === t) || { value: 0 }).value; return g("hour") * 60 + g("minute") + g("second") / 60; }
@@ -1106,8 +1092,8 @@ export function mergeStructure(state, s, now = Date.now()) {
 
 /* Un joueur a saisi son nom à la connexion. */
 /* name : nom à bord choisi par le joueur. mcName : pseudo Minecraft, utilisé tant qu'aucun nom n'est choisi. */
-/* Changement de poste décidé en jeu (offre acceptée, mutation, renvoi, démission) d'après le fichier des métiers
-   du serveur : métier, niveau, étiquettes du métier, équipe de quart. */
+/* Métier attribué par l'organisation (fichier attributions.json du serveur ou /rebirth metiers attribuer) :
+   métier, niveau, étiquettes du métier, équipe de quart. La console ne le change pas. */
 export function applyJobSet(state, m, now = Date.now()) {
   const p = state.people[m.uuid];
   if (!p) return { ok: false, error: "Personne inconnue de l'ordinateur de bord." };
@@ -1122,7 +1108,7 @@ export function applyJobSet(state, m, now = Date.now()) {
   else if (!job) p.team = "aucune";
   if (!job && (p.role === before || !p.role)) p.role = "Non assigné";
   else if (job && (!p.role || p.role === "Non assigné" || p.role === before)) p.role = job;
-  log(state, clean(m.by || "SYSTÈME", 40), job ? (before ? `mute ${p.name} : ${before} → ${job}.` : `embauche ${p.name} : ${job}.`) : `retire ${p.name} de son poste (${before || "aucun"}).`, "crew", now);
+  log(state, clean(m.by || "SYSTÈME", 40), job ? (before && before !== job ? `${p.name} change de poste : ${before} → ${job}.` : `${p.name} : ${job}.`) : `${p.name} n’a plus de poste (${before || "aucun"}).`, "crew", now);
   return { ok: true };
 }
 
@@ -1151,6 +1137,12 @@ export function resetPerson(state, uuid, now = Date.now()) {
   return p;
 }
 
+/* Le courant du vaisseau : normal (un réacteur tourne), secours (aucun réacteur), plombs (les plombs ont sauté). */
+export const POWER_MODES = {
+  normal: ["Courant normal", "okc", "Un réacteur tourne : tout le vaisseau est alimenté."],
+  secours: ["Courant de secours", "amb", "Aucun réacteur ne tourne : portes, ordinateurs, postes et bouches d’aération seulement."],
+  plombs: ["Plombs sautés", "red", "Courant de secours, et les portes restent ouvertes. Réarmez ici, à un compteur ou à une armoire électrique."]
+};
 /* telemetry : { rooms:{id:{p,o2,co2,t,g,power,fire,breach}}, doors:{id:{open}}, players:[{uuid,name,room,vitals}], stocks:{} , full:true } */
 export function applyTelemetry(state, m, now = Date.now()) {
   const cmds = [], fired = [];
@@ -1192,7 +1184,7 @@ export function applyTelemetry(state, m, now = Date.now()) {
     state.power.telem = m.power;
     for (const e of m.power.events || []) { state.power.events.unshift({ t: now, text: e }); log(state, "RÉSEAU", e, "power", now); }
     if (state.power.events.length > 60) state.power.events.length = 60;
-    if (prevMode && prevMode !== m.power.mode && m.power.mode !== "normal") log(state, "RÉSEAU", `Alimentation : ${m.power.mode}.`, "crit", now);
+    if (prevMode && prevMode !== m.power.mode) log(state, "RÉSEAU", POWER_MODES[m.power.mode] ? POWER_MODES[m.power.mode][0] + "." : "Courant : " + clean(m.power.mode, 30) + ".", m.power.mode === "normal" ? "power" : "crit", now);
   }
   if (m.networks) state.networks = m.networks;
   if (m.air && typeof m.air === "object") state.airVents = m.air;
@@ -1212,6 +1204,9 @@ export function applyTelemetry(state, m, now = Date.now()) {
   intrusionCheck(state, now);
   return cmds;
 }
+
+/* Réserves du vaisseau réglables par l'orga : [libellé, champ de telemetry.life]. */
+export const SHIP_STORES = { combustible: ["Combustible du réacteur", "fuel"], eau: ["Eau", "water"], oxygene: ["Oxygène", "o2"], azote: ["Azote", "n2"] };
 
 /* ------------------------------ Actions ----------------------------- */
 const ERR = (error) => ({ ok: false, error, cmds: [] });
@@ -1408,18 +1403,33 @@ export function apply(state, actor, a, ctx = {}) {
         if (state.airVents && state.airVents[r.id]) state.airVents[r.id].mode = mode;
         L(`met les bouches de ${r.name} en mode ${{ normal: "normal", pause: "pause", drain: "vidage", fill: "remplissage rapide" }[mode]}.`, mode === "drain" ? "crit" : "atmos"); break;
       }
-      case "power.reactor": {
-        need("power.reactor"); const v = Math.max(0, Math.min(1.2, +a.value || 0));
-        cmds.push({ type: "power.reactor", value: v });
-        if (state.life) state.life.reactor = v;
-        L(`règle le réacteur à ${Math.round(v * 100)} %.`, v > 1 ? "crit" : "power"); break;
+      /* Trappes extérieures : le combustible du réacteur remonte tout seul, au risque d'une panne ou des plombs. */
+      case "ship.hatch": {
+        need("ship.hatch"); const open = !!a.open, S = state.life;
+        if (open && S && S.reactors === 0) throw new Error("Aucun réacteur à fusion à bord.");
+        if (open && S && S.fuel > 0.995) throw new Error("Le combustible est déjà plein.");
+        cmds.push({ type: "ship.hatch", open });
+        if (S) S.hatch = open;
+        L(`${open ? "ouvre" : "ferme"} les trappes extérieures.`, open ? "crit" : "power"); break;
       }
-      case "power.system": {
-        need("power.system"); const id = String(a.system || ""); const on = !!a.on;
-        if (id === "SURVIE" && !on) throw new Error("La survie ne se coupe pas.");
-        cmds.push({ type: "power.system", system: id, on });
-        if (state.life) for (const x of state.life.systems || []) if (x.id === id) x.off = !on;
-        L(`${on ? "rétablit" : "coupe"} le système ${id.toLowerCase()}.`, "power"); break;
+      case "ship.fuses": {
+        need("power.breaker"); if (state.life && state.life.mode !== "plombs") throw new Error("Les plombs n’ont pas sauté.");
+        cmds.push({ type: "ship.fuses", by: actor.name });
+        if (state.ship.demo && state.life) { state.life.mode = "normal"; if (state.power.telem) state.power.telem.mode = "normal"; }
+        L("réarme les plombs du vaisseau.", "power"); break;
+      }
+      case "admin.ship.set": {
+        if (!actor.admin) throw new Error("Réservé au poste admin.");
+        const what = String(a.what || ""), v = Math.max(0, Math.min(1, +a.value || 0));
+        if (!SHIP_STORES[what]) throw new Error("Réserve inconnue.");
+        cmds.push({ type: "ship.set", what, value: v });
+        if (state.life) { const k = SHIP_STORES[what][1]; if (k === "water") state.life.water = Math.round((state.life.waterCap || 0) * v); else state.life[k] = v; }
+        log(state, "A.T.L.A.S.", `règle la réserve « ${SHIP_STORES[what][0].toLowerCase()} » sur ${Math.round(v * 100)} %.`, "admin", now); break;
+      }
+      case "admin.ship.freeze": {
+        if (!actor.admin) throw new Error("Réservé au poste admin.");
+        cmds.push({ type: "ship.freeze", on: !!a.on }); if (state.life) state.life.frozen = !!a.on;
+        log(state, "A.T.L.A.S.", a.on ? "fige les réserves du vaisseau." : "relance l’usure des réserves.", "admin", now); break;
       }
       case "air.room": {
         need("air.vent"); const r = room(a.room); const closed = !!a.closed;
@@ -1530,7 +1540,7 @@ export function apply(state, actor, a, ctx = {}) {
         need("crew.assign"); const p = person(a.person), f = a.fields || {};
         if (!actor.admin && p.id !== actor.id && levelOf(p) >= levelOf(actor)) throw new Error("Vous ne pouvez pas modifier un supérieur ou un égal.");
         if (f.level !== undefined) { const lv = Math.max(0, Math.min(7, f.level | 0)); if (!actor.admin && (lv >= levelOf(actor) || p.id === actor.id)) throw new Error("Niveau au-delà de vos droits."); p.level = lv; }
-        for (const k of ["rank", "job", "role", "group", "team"]) if (f[k] !== undefined) p[k] = clean(f[k], 40);
+        for (const k of ["rank", "role", "group", "team"]) if (f[k] !== undefined) p[k] = clean(f[k], 40);
         if (f.grade !== undefined) {
           const g = gradesOf(state).find(x => x.id === f.grade);
           if (!actor.admin && (g && g.id === AI_GRADE) !== isAi(p)) throw new Error("Seul le poste admin attribue le grade d’ordinateur de bord.");
@@ -1663,7 +1673,8 @@ export function apply(state, actor, a, ctx = {}) {
       case "admin.fault": {
         if (!actor.admin) throw new Error("Réservé au poste admin.");
         const f = FAULT_INDEX[a.key]; if (!f) throw new Error("Avarie inconnue.");
-        const target = a.target || { kind: "ship" };
+        let target = a.target || { kind: "ship" };
+        if ((f.target === "machine" || f.target === "hull") && !target.id) target = { kind: "any" };
         const fault = { id: "f" + (state.seq++), key: f.key, target, silent: !!a.silent, active: true, t: now };
         state.faults.unshift(fault); faultEffect(state, fault, true);
         cmds.push({ type: "fault", id: fault.id, key: f.key, target, on: true, silent: fault.silent });
@@ -1887,10 +1898,10 @@ export function apply(state, actor, a, ctx = {}) {
   return { ok: true, cmds };
 }
 
-/* Avarie réglée en jeu (réparée, purgée…) : la plus récente encore active de ce type est close. key : une ou plusieurs clés séparées par « | ». */
+/* Avarie réglée en jeu : celle dont m.id est l'identifiant, sinon la plus récente encore active de ce type. key : une ou plusieurs clés séparées par « | ». */
 export function faultDone(state, m, now = Date.now()) {
   const keys = String(m.key || "").split("|"), act = state.faults.filter(f => f.active && keys.includes(f.key));
-  const f = act.find(x => m.target && x.target && x.target.id === m.target) || (m.target ? null : act[0]);
+  const f = m.id ? act.find(x => x.id === m.id) : act.find(x => m.target && x.target && x.target.id === m.target) || (m.target ? null : act[0]);
   if (!f) return false;
   f.active = false; f.done = clean(m.how, 80); faultEffect(state, f, false);
   log(state, "A.T.L.A.S.", `avarie « ${FAULT_INDEX[f.key]?.name} » : ${f.done || "réglée en jeu"}.`, "power", now);
@@ -1909,18 +1920,13 @@ export function applyAtlas(state, m) {
 
 function faultEffect(state, f, on) {
   const r = f.target && f.target.kind === "room" ? state.rooms[f.target.id] : null;
-  const d = f.target && f.target.kind === "door" ? state.doors[f.target.id] : null;
-  if (r) {
-    if (f.key === "fire") r.flags.fire = on;
-    if (f.key === "hull.breach" || f.key === "ring.hull") r.flags.breach = on;
-    if (f.key === "power.surge" || f.key === "power.breaker") r.env.power = !on;
-    if (f.key === "alarm.false" && !f.silent) r.flags.alarm = on;
-  }
-  if (d && (f.key === "perms.corrupt")) d.broken = on;
-  if (d && f.key === "airlock.open") { d.state.open = on; d.state.locked = false; }
+  if (r && f.key === "fire") r.flags.fire = on;
+  if (state.ship.demo && f.key === "fuses.blow" && state.life) { state.life.mode = on ? "plombs" : "normal"; if (state.power.telem) state.power.telem.mode = state.life.mode; }
 }
 function targetName(state, t) {
   if (!t || t.kind === "ship") return " sur tout le vaisseau";
+  if (t.kind === "any") return " · au hasard";
+  if (t.kind === "machine") { const m = ((state.life && state.life.machines) || []).find(x => x.id === t.id); return " · " + (m ? m.name : "machine"); }
   const o = t.kind === "room" ? state.rooms[t.id] : t.kind === "door" ? state.doors[t.id] : state.sections[t.id];
   return o ? " · " + o.name : "";
 }
@@ -2000,7 +2006,7 @@ export function viewFor(state, actor, term) {
   const perms = Object.fromEntries(Object.keys(ACTIONS).map(k => [k, can(state, actor, k, term)]));
   const tPages = termPages(state, term);
   let pages = Object.keys(PAGES).filter(p => adm || (tPages.includes(p) && !ADMIN_PAGES.includes(p)));
-  if (!adm && !perms["power.breaker"] && !perms["power.device"]) pages = pages.filter(p => p !== "energy");
+  if (!adm && !perms["power.breaker"] && !perms["power.device"] && !perms["ship.hatch"]) pages = pages.filter(p => p !== "energy");
   if (actor && !pages.includes("chat")) pages.push("chat");
   if (actor) { pages = pages.filter(p => p !== "home"); pages.unshift("home"); }
   if (!adm && !perms["structure.edit"] && !perms["perms.edit"]) pages = pages.filter(p => p !== "structure");
@@ -2008,7 +2014,6 @@ export function viewFor(state, actor, term) {
   v.alerts = computeAlerts(state, adm);
   if (!adm) {
     v.faults = []; v.computer = { refuse: state.computer.refuse, message: state.computer.refuse ? state.computer.message : "" };
-    for (const sf of state.faults) if (sf.active && sf.silent && sf.key === "sensor.lie" && sf.target.kind === "room" && v.rooms[sf.target.id]) Object.assign(v.rooms[sf.target.id].env, { p: 101.3, o2: 20.9, t: 21 });
     if (!perms["crew.vitals"]) for (const p of Object.values(v.people)) { if (p.id !== (actor && actor.id)) { p.vitals = null; p.room = null; } }
     for (const p of Object.values(v.people)) if (p.id !== (actor && actor.id)) delete p.joined;
     if (v.nav && v.nav.depart) delete v.nav.depart.vers;
@@ -2019,7 +2024,13 @@ export function viewFor(state, actor, term) {
     delete v.screens;
     delete v.craft;
     delete v.security;
-    if (!perms["power.breaker"] && v.power && v.power.telem) v.power = { telem: { mode: v.power.telem.mode, prod: v.power.telem.prod, demand: v.power.telem.demand } };
+    const muettes = (state.damage || []).filter(d => d.silent);   // avaries silencieuses : l'équipage les découvre sur place
+    if (muettes.length) {
+      const ids = new Set(muettes.map(d => d.id));
+      v.damage = v.damage && v.damage.filter(d => !d.silent);
+      if (v.life && v.life.machines) v.life = { ...v.life, machines: v.life.machines.map(x => ids.has(x.id) && x.st === "panne" ? { ...x, st: "arret" } : x) };
+    }
+    if (!perms["power.breaker"] && v.power && v.power.telem) v.power = { telem: { mode: v.power.telem.mode } };
     if (v.power && !perms["power.breaker"]) delete v.power.events;
     for (const p of Object.values(v.people)) if (p.id !== (actor && actor.id) && p.vitals) delete p.vitals.known;
     v.chats = { [actor ? actor.id : "_"]: ((state.chats || {})[actor && actor.id] || []).map(m => ({ t: m.t, from: m.from, text: m.text })) };
@@ -2148,7 +2159,7 @@ export function seedDemo(now = Date.now()) {
   s.faults = [
     { id: "f1", key: "fire", target: { kind: "room", id: byName("Cuisine") }, silent: false, active: true, t: now - 180000 },
     { id: "f2", key: "hull.breach", target: { kind: "room", id: "RB-4" }, silent: false, active: true, t: now - 420000 },
-    { id: "f3", key: "fuel.leak", target: { kind: "ship" }, silent: true, active: true, t: now - 900000 }
+    { id: "f3", key: "machine.fail", target: { kind: "machine", id: "minecraft:overworld|140|120|40" }, silent: false, active: true, t: now - 900000 }
   ];
   s.stocks = { fuel: 81, water: 74, food: 68, o2: 88, parts: 42 };
   applyInventory(s, { food: 2710, rations: 642, meds: 51, parts: 128, water: 189.5, waterCap: 256, fuel: 41.2, fuelCap: 64, o2: 512.4, am: 62.5, amCap: 100, containers: 37 }, now, () => 1);
@@ -2210,45 +2221,38 @@ export function seedDemo(now = Date.now()) {
   /* Réseaux de démonstration : électricité (compteurs de pont et de pièce), conduites, grilles, sas */
   netState(s);
   const brk = {}, devices = [], net = { decks: {} }, air = {};
-  let prodW = 2.5e6, dem = 0;
   const hullDecks = s.decks.filter(d => d.kind === "hull");
   for (const dk of hullDecks) {
     const N = net.decks[dk.id] = { gas: [], water: [], panels: [], devices: [] };
-    const did = "deck:" + dk.id; let dl = 0, vl = 0;
+    const did = "deck:" + dk.id;
     const rooms = Object.values(s.rooms).filter(r => r.deck === dk.id && r.kind !== "corridor");
     const first = rooms[0] && rooms[0].rects[0];
     if (first) N.panels.push([first[0] + 2, first[1] + 2, did, 0]);
     rooms.forEach((r, i) => {
       const [x0, z0, x1, z1] = r.rects[0];
       const hasMeter = i % 2 === 0, key = "minecraft:overworld|" + Math.round(x0 + 4) + "|" + (dk.y0 + 2) + "|" + Math.round(z0 < 80 ? z1 - 3 : z0 + 3);
-      const tripped = dk.id === "P4" && i === 2, rid = hasMeter ? "room:" + key : did;
-      let rl = 0, rv = 0;
+      const cut = dk.id === "P4" && i === 2, rid = hasMeter ? "room:" + key : did;
       ["Éclairage", "Four", "Poste de travail"].slice(0, 1 + i % 3).forEach((lab, k) => {
         const dx = Math.min(x1 - 3, x0 + 10 + k * 12), dz = (z0 + z1) / 2 + (k - 1) * 8;
         const id = "minecraft:overworld|" + Math.round(dx) + "|" + dk.y0 + "|" + Math.round(dz);
-        const w = k === 1 ? 1800 : k === 2 ? 350 : 120, vital = k !== 1, on = !tripped || vital;
-        N.devices.push([dx, dz, rid, on && !tripped ? 1 : 0, lab + " · " + r.name, id]);
-        devices.push({ id, label: lab + " · " + r.name, w, f: tripped ? 0 : 1, vital, panel: rid, cut: false, room: r.id, deck: dk.id });
-        if (!tripped) { rl += w; if (vital) rv += w; }
+        N.devices.push([dx, dz, rid, cut ? 0 : 1, lab + " · " + r.name, id]);
+        devices.push({ id, label: lab + " · " + r.name, f: cut ? 0 : 1, vital: k !== 1, panel: rid, cut: false, room: r.id, deck: dk.id });
       });
       if (hasMeter) {
         const px = x0 + 4, pz = z0 < 80 ? z1 - 3 : z0 + 3;
-        brk[rid] = { name: "Compteur " + r.name, kind: "room", load: rl, vitalLoad: rv, closed: !tripped, open: false, tripped, shed: false, reason: tripped ? "saut sans surcharge" : "", health: 100, parent: did, room: r.id, deck: dk.id };
-        N.panels.push([px, pz, rid, tripped ? 1 : 0]);
+        brk[rid] = { name: "Compteur " + r.name, kind: "room", closed: !cut, open: cut, health: 100, parent: did, room: r.id, deck: dk.id };
+        N.panels.push([px, pz, rid, cut ? 2 : 0]);
       }
-      dl += rl; vl += rv;
       air[r.id] = { vents: 2 };
     });
-    brk[did] = { name: "Pont " + dk.name, kind: "deck", load: dl, vitalLoad: vl, closed: true, open: false, tripped: false, shed: false, reason: "", health: 100, deck: dk.id, meter: true };
-    dem += dl;
+    brk[did] = { name: "Pont " + dk.name, kind: "deck", closed: true, open: false, health: 100, deck: dk.id };
     for (let x = 6; x < 554; x++) N.gas.push([x, 78, x < 280 ? 5 : 4, "AIR", 0, "minecraft:overworld|" + x + "|" + (dk.y0 + 3) + "|78"]);
     if (dk.id === "P6") for (let z = 79; z > 4; z--) N.gas.push([60, z, 2, "O2", 0, "minecraft:overworld|60|" + (dk.y0 + 3) + "|" + z]);
     if (dk.id === "P6") for (let z = 79; z > 4; z--) N.gas.push([200, z, 3, "H2", 0, "minecraft:overworld|200|" + (dk.y0 + 3) + "|" + z]);
   }
   const p6 = Object.keys(brk).find(k => brk[k].kind === "deck" && brk[k].deck === "P6") || Object.keys(brk)[0];
-  devices.push({ id: "minecraft:overworld|60|120|20", label: "Électrolyseur industriel", w: 290000, f: 1, vital: true, panel: p6, cut: false, deck: "P6" });
-  devices.push({ id: "minecraft:overworld|70|120|30", label: "Générateur de gravité central", w: 300000, f: 1, vital: true, panel: p6, cut: false, deck: "P6" });
-  dem += 590000; if (brk[p6]) { brk[p6].load += 590000; brk[p6].vitalLoad += 590000; }
+  devices.push({ id: "minecraft:overworld|60|120|20", label: "Électrolyseur industriel", f: 1, vital: true, panel: p6, cut: false, deck: "P6" });
+  devices.push({ id: "minecraft:overworld|70|120|30", label: "Générateur de gravité central", f: 1, vital: true, panel: p6, cut: false, deck: "P6" });
   const cutRoom = Object.values(s.rooms).find(r => r.deck === "P3" && r.kind !== "corridor");
   if (cutRoom) s.power.roomsOff = [cutRoom.id];
   const closedRoom = Object.values(s.rooms).find(r => r.deck === "P2" && r.kind !== "corridor");
@@ -2256,29 +2260,28 @@ export function seedDemo(now = Date.now()) {
   if (s.rooms["RB-4"]) air["RB-4"] = { vents: 2, locked: 2 };
   s.airVents = air;
   s.scorch = 14;
-  s.power.telem = { mode: "normal", prod: prodW, demand: dem, vital: Math.round(dem * .7), delivered: dem, battery: Math.max(0, prodW - dem) * .5, batteryJ: 5.3e8, batteryCapJ: 7.2e8, lights: 412, breakers: brk, devices, roomsOff: s.power.roomsOff, events: [] };
-  s.life = { reactor: 1, reactors: 1, systems: [["SURVIE", "Survie", .7], ["PORTES", "Portes et sécurité", .08], ["ECLAIRAGE", "Éclairage", .06], ["MACHINES", "Machines", .1], ["CONFORT", "Confort", .06]].map(([id, label, f]) => ({ id, label, w: Math.round(dem * f), off: false, shed: false })),
-    air: { O2: { mol: 31200, cap: 60000 }, N2: { mol: 142000, cap: 200000 }, H2: { mol: 16800, cap: 40000 }, CO2: { mol: 2300, cap: 20000 }, water: 168000000, waterCap: 256000000, rooms: 52, starved: 0, supplied: 0.4 } };
-  s.power.events = [{ t: now - 240000, text: "Plomb du compteur sauté sans surcharge : à réarmer." }, { t: now - 3600000, text: "Réacteur à fusion : montée en puissance terminée (2,5 MW)." }];
+  s.power.telem = { mode: "normal", blown: false, why: "", backup: true, breakers: brk, devices, roomsOff: s.power.roomsOff };
+  const mroom = (n) => (Object.values(s.rooms).filter(r => r.deck === "P6" && r.kind !== "corridor")[n % 6] || {}).id || "";
+  s.life = { mode: "normal", why: "", reactor: true, reactors: 1, fuel: .58, fuelMin: 139, hatch: false, air: true, oxy: true, co2: true, leaks: 1, o2: .88, o2Min: 79, o2Why: "Une paroi fuit", rooms: 52, starved: 0,
+    water: 189000, waterCap: 256000, waterMin: 398, ergol: 41000, ergolCap: 64000, am: 14.5, amCap: 30, n2: .91, frozen: false, played: 5400,
+    machines: [["Réacteur à fusion", 20, "marche"], ["Électrolyseur industriel", 60, "marche"], ["Recycleur atmosphérique", 70, "marche"], ["Générateur de gravité central", 90, "marche"], ["Climatisation centrale", 110, "marche"], ["Moteur de saut", 120, "marche"], ["Condenseur de matière noire", 130, "arret"], ["Méthane liquide", 135, "marche"], ["Craqueur d’ammoniac", 140, "panne"], ["Cuve à biomasse", 150, "marche"], ["Compacteur de déchets", 155, "arret"], ["Banc de batteries", 160, "marche"], ["Projecteur de champ de force", 170, "eteinte"]].map(([name, x, st], i) => ({ id: "minecraft:overworld|" + x + "|120|40", name, room: mroom(i), st })) };
+  s.damage = [{ id: "minecraft:overworld|140|120|40", label: "Craqueur d’ammoniac", kind: "panne", kindName: "Panne", cause: "panne soudaine", room: mroom(8), since: now - 900000, repair: 40, fault: "f3", x: 140, y: 120, z: 40 },
+    { id: "minecraft:overworld|96|70|188", label: "Coque", kind: "hull", kindName: "Dommage de coque", cause: "micrométéorite", room: "RB-4", since: now - 420000, repair: 0, fault: "f2", x: 96, y: 70, z: 188 }];
+  s.power.events = [{ t: now - 240000, text: "Trappes extérieures fermées : combustible à 58 %." }, { t: now - 3600000, text: "Craqueur d’ammoniac en panne." }];
   s.networks = net;
   s.airlocks.list = [{ id: "SAS-1A2B3", phase: "idle", side: "in", kpa: 101.2, locked: false, restricted: true, doors: 2, vents: 2, deck: "P5", x: 520, z: 150 },
     { id: "SAS-4C5D6", phase: "to_outside", side: "in", kpa: 38.4, locked: false, restricted: false, doors: 2, vents: 1, deck: "RB", x: 100, z: 188 }];
   /* Bibliothèque et Abysse de démonstration */
   const kb = kbState(s), dw = dwState(s); dw.salt = "demo42";
   const art = (author, title, cat, level, body, dt) => kb.articles.push({ id: "K" + (kb.seq++), author, authorName: (s.people[author] || {}).name || "?", title, cat, level, body, t: now - dt, created: now - dt });
-  art("p-vasseur", "Réarmer un plomb de pont", "procedure", 0, "# Avant de réarmer\n\nVérifier sur la page Énergie quel plomb a sauté et pourquoi (surcharge, panne, défaut d’isolement).\n\n- Couper les gros consommateurs de la section en cause\n- Réarmer le plomb de pont, puis les sections une à une\n- Si le plomb ressaute aussitôt : ne pas insister, appeler l’équipe coque et avaries", 86400000);
+  art("p-vasseur", "Avant d’ouvrir les trappes extérieures", "procedure", 0, "# Avant d’ouvrir\n\nLe combustible remonte tout seul, mais le réacteur est exposé.\n\n- Un technicien au réacteur, trousse à outils et pièces de rechange en main\n- Un autre près d’un compteur, pour réarmer si les plombs sautent\n- La sécurité prévenue : toutes les portes peuvent s’ouvrir d’un coup\n\nRefermer dès que le niveau suffit : un plein complet n’est pas obligatoire.", 86400000);
   art("p-okafor", "Échantillons de spores — Trappist-1e", "recherche", 5, "Les spores grises prélevées sur la face jour germent en milieu humide à 30 °C. **Ne jamais ouvrir l’échantillon hors de la boîte à gants.**", 3600000);
-  art("p-ek", "Choses à ne pas oublier", "note", KB_PRIVATE, "- rendre la clé à molette à Vasseur\n- ne PLUS jamais toucher au plomb de l’atelier", 1800000);
+  art("p-ek", "Choses à ne pas oublier", "note", KB_PRIVATE, "- rendre la clé à molette à Vasseur\n- ne PLUS jamais toucher au compteur de l’atelier", 1800000);
   const post = (aid, text, dt, parent) => { const p = { id: "D" + (dw.seq++), t: now - dt, aid, alias: dwAlias(s, aid), text, img: null, parent }; dw.posts.push(p); return p.id; };
   const t1 = post("p-ivo", "Quelqu’un sait pourquoi la soute 3 est fermée depuis deux jours ? Les rondes de sécurité y passent toutes les heures.", 5400000, null);
   post("p-mbaye", "Ils déplacent des caisses la nuit. Pas marquées. J’ai vu passer un chariot vers le hangar.", 5000000, t1);
   post("p-ek", "Vends 4 rations de café véritable contre une carte d’accès niveau 3. Pas de questions.", 2600000, null);
   dw.posts.sort((a, b) => b.t - a.t);
-  s.damage = [
-    { id: "demo|1", label: "Électrolyseur", kind: "short", kindName: "Court-circuit", cause: "court-circuit dans le câblage", room: "Support vie et recyclage", x: 412, y: 120, z: 31, since: now - 6 * 60000, repair: 0, parts: 1 },
-    { id: "demo|2", label: "Hotte de cuisine", kind: "worn", kindName: "Panne d’usure", cause: "usure normale", room: "Cuisine", x: 288, y: 152, z: 74, since: now - 40 * 60000, repair: 34, parts: 0 },
-    { id: "demo|3", label: "Paroi (Bloc de fer)", kind: "crack", kindName: "Fissure de coque", cause: "micro-météorite", room: "Hangar", x: 455, y: 131, z: -12, since: now - 3 * 60000, repair: 0, parts: 1, area: 0.0082 },
-    { id: "demo|4", label: "Panneau de fixation d’anneau", kind: "ring", kindName: "Fixation d’anneau endommagée", cause: "fatigue des fixations", room: "coque extérieure", x: 610, y: 188, z: 96, since: now - 12 * 60000, repair: 0, parts: 2, ext: true, open: false }];
   // Caméras de démonstration (une par grande salle).
   s.cameras = {};
   Object.values(s.rooms).filter(r => r.kind === "room" && !/Coursive|Cabine/.test(r.name)).slice(0, 12).forEach((r, i) => {

@@ -1,0 +1,542 @@
+{
+ "Capitaine": {
+  "lieu": "Passerelle",
+  "mission": "Vous commandez le Meridian et répondez de tous ceux qui sont à bord.",
+  "taches": [
+   "Choisir la prochaine étoile et donner l'ordre de saut.",
+   "Trancher quand les services ne sont pas d'accord.",
+   "Décider quand ouvrir les trappes extérieures pour refaire le combustible."
+  ]
+ },
+ "Second": {
+  "lieu": "Passerelle",
+  "mission": "Vous faites appliquer les ordres du capitaine et prenez sa place quand il est absent.",
+  "taches": [
+   "Faire le point avec chaque chef de service à chaque relève.",
+   "Suivre l'état du vaisseau : courant, air, eau, combustible.",
+   "Organiser les équipes envoyées sur une planète."
+  ]
+ },
+ "Astrogateur": {
+  "lieu": "Passerelle",
+  "mission": "Vous tracez la route du vaisseau d'une étoile à l'autre.",
+  "taches": [
+   "Étudier les systèmes à portée et leurs mondes.",
+   "Vérifier qu'il reste assez de matière noire pour le saut prévu, et pour le suivant.",
+   "Préparer le saut avec le pilote."
+  ]
+ },
+ "Pilote de passerelle": {
+  "lieu": "Passerelle",
+  "mission": "Vous manœuvrez le vaisseau et exécutez les sauts.",
+  "taches": [
+   "Tenir le cap et garder ses distances avec les astres.",
+   "Lancer le saut sur ordre du commandement.",
+   "Prévenir le bord avant chaque manœuvre."
+  ]
+ },
+ "Opérateur capteurs": {
+  "lieu": "Passerelle",
+  "mission": "Vous êtes les yeux du vaisseau.",
+  "taches": [
+   "Surveiller ce qui approche.",
+   "Dépouiller les relevés des planètes et des points relais.",
+   "Dire où trouver de l'eau, de la glace et de l'exotite."
+  ]
+ },
+ "Officier comms (standard)": {
+  "lieu": "Passerelle, standard",
+  "mission": "Vous tenez le standard et la liaison avec les équipes dehors.",
+  "taches": [
+   "Répondre aux appels et les passer au bon service.",
+   "Faire les annonces de bord.",
+   "Garder le contact avec les navettes et les équipes au sol."
+  ]
+ },
+ "Technicien réseau": {
+  "lieu": "Ingénierie, passerelle",
+  "mission": "Vous faites marcher les consoles, les écrans et les communications.",
+  "taches": [
+   "Entretenir les ordinateurs, les relais d'écran et les caméras.",
+   "Trouver d'où vient un brouillage.",
+   "Aider les services à se servir de la console."
+  ]
+ },
+ "Opérateur de drone": {
+  "lieu": "Baie des drones",
+  "mission": "Vous envoyez les drones là où l'équipage ne va pas encore.",
+  "taches": [
+   "Reconnaître un terrain avant une sortie.",
+   "Transporter des colis vers les points relais.",
+   "Récupérer et recharger les drones."
+  ]
+ },
+ "Ingénieur énergie": {
+  "lieu": "Salle du réacteur",
+  "mission": "Vous gardez le réacteur à fusion en marche : tant qu'il tourne, tout le vaisseau a du courant.",
+  "taches": [
+   "Surveiller le combustible et demander l'ouverture des trappes à temps.",
+   "Réparer le réacteur à la trousse à outils quand il tombe en panne.",
+   "Réarmer les plombs après une surtension."
+  ]
+ },
+ "Ingénieur propulsion": {
+  "lieu": "Salle du moteur de saut",
+  "mission": "Vous avez la charge du moteur de saut et de la matière noire.",
+  "taches": [
+   "Vérifier la charge du moteur avant chaque saut.",
+   "Mettre l'exotite rapportée dans le condenseur et suivre les cuves.",
+   "Réparer le moteur de saut en cas de panne."
+  ]
+ },
+ "Chef mécanicien": {
+  "lieu": "Ingénierie",
+  "mission": "Vous dirigez l'ingénierie : quand une machine s'arrête, c'est votre équipe qui part.",
+  "taches": [
+   "Répartir les réparations.",
+   "Garder un stock de pièces de rechange et de trousses à outils.",
+   "Tenir le commandement au courant de l'état du vaisseau."
+  ]
+ },
+ "Électricien": {
+  "lieu": "Ingénierie",
+  "mission": "Vous vous occupez du courant, pièce par pièce.",
+  "taches": [
+   "Vérifier les compteurs et les armoires électriques.",
+   "Réarmer les plombs, puis contrôler les portes.",
+   "Poser et raccorder les nouveaux appareils."
+  ]
+ },
+ "Technicien coque et EVA": {
+  "lieu": "Sas, coque extérieure",
+  "mission": "Vous réparez la coque, de l'intérieur ou en sortie dans l'espace.",
+  "taches": [
+   "Trouver la paroi enfoncée quand l'air fuit et la réparer à la trousse.",
+   "Tenir prêtes les combinaisons EVA.",
+   "Accompagner les sorties dans le vide."
+  ]
+ },
+ "Technicien support vie": {
+  "lieu": "Support de vie",
+  "mission": "Vous veillez à ce qu'il y ait de l'air partout : un électrolyseur et un recycleur doivent toujours tourner.",
+  "taches": [
+   "Suivre la réserve d'oxygène et le niveau des cuves d'eau.",
+   "Réparer l'électrolyseur et le recycleur en priorité.",
+   "Verser dans les cuves l'eau et la glace rapportées."
+  ]
+ },
+ "Fabricant d’atelier": {
+  "lieu": "Atelier",
+  "mission": "Vous fabriquez ce dont le bord a besoin.",
+  "taches": [
+   "Produire des pièces de rechange d'avance.",
+   "Fabriquer l'équipement des équipes qui sortent.",
+   "Répondre aux commandes des services."
+  ]
+ },
+ "Chef de sécurité": {
+  "lieu": "Poste de sécurité",
+  "mission": "Vous répondez de l'ordre à bord et dirigez les agents.",
+  "taches": [
+   "Organiser les rondes.",
+   "Conduire les enquêtes et décider des gardes à vue.",
+   "Faire tenir les accès quand les plombs sautent et que les portes s'ouvrent."
+  ]
+ },
+ "Agent de sécurité": {
+  "lieu": "Poste de sécurité, coursives",
+  "mission": "Vous protégez l'équipage et les voyageurs.",
+  "taches": [
+   "Faire des rondes et contrôler les identités.",
+   "Intervenir en cas de bagarre, de vol ou d'intrusion.",
+   "Surveiller les caméras."
+  ]
+ },
+ "Responsable RH et accès": {
+  "lieu": "Administration",
+  "mission": "Vous tenez les dossiers de l'équipage et les droits d'accès.",
+  "taches": [
+   "Accueillir les nouveaux et vérifier leur puce.",
+   "Ouvrir ou retirer un accès sur demande du commandement.",
+   "Tenir à jour les fiches dans la console."
+  ]
+ },
+ "Officier juridique": {
+  "lieu": "Administration, tribunal",
+  "mission": "Vous faites vivre le règlement du bord.",
+  "taches": [
+   "Instruire les plaintes.",
+   "Conseiller le commandement sur une décision.",
+   "Préparer les audiences."
+  ]
+ },
+ "Archiviste, journal de bord": {
+  "lieu": "Administration",
+  "mission": "Vous gardez la mémoire du voyage.",
+  "taches": [
+   "Écrire le journal de bord après chaque journée.",
+   "Ranger les relevés, les photos et les découvertes.",
+   "Retrouver une information quand on vous la demande."
+  ]
+ },
+ "Intendant stocks et rations": {
+  "lieu": "Soute, cuisine",
+  "mission": "Vous savez ce qu'il reste à bord, et pour combien de temps.",
+  "taches": [
+   "Compter les rations, l'eau et les pièces de rechange.",
+   "Décider des rationnements avec le commandement.",
+   "Préparer la liste de ce qu'il faut rapporter d'une planète."
+  ]
+ },
+ "Pilote de navette": {
+  "lieu": "Hangar",
+  "mission": "Vous emmenez les équipes sur les planètes et les ramenez.",
+  "taches": [
+   "Faire le plein de méthane liquide avant de partir : sans lui, la navette ne décolle pas.",
+   "Garder de quoi redécoller de la planète.",
+   "Rapporter de l'eau et de la glace dans les réservoirs."
+  ]
+ },
+ "Copilote de navette": {
+  "lieu": "Hangar",
+  "mission": "Vous préparez la navette et secondez le pilote.",
+  "taches": [
+   "Vérifier le carburant, l'air et le matériel avant le départ.",
+   "Compter les passagers à l'aller et au retour.",
+   "Garder la navette pendant que l'équipe est dehors."
+  ]
+ },
+ "Chef de soute": {
+  "lieu": "Soute",
+  "mission": "Vous dirigez la soute et tout ce qui y entre ou en sort.",
+  "taches": [
+   "Répartir les chargements.",
+   "Organiser le chargement des navettes.",
+   "Contrôler les accès aux réserves."
+  ]
+ },
+ "Magasinier": {
+  "lieu": "Soute",
+  "mission": "Vous rangez, vous comptez, vous distribuez.",
+  "taches": [
+   "Ranger ce que rapportent les équipes.",
+   "Remettre le matériel demandé et le noter.",
+   "Signaler ce qui va manquer."
+  ]
+ },
+ "Chef scientifique": {
+  "lieu": "Laboratoires",
+  "mission": "Vous dirigez la recherche et décidez de ce qu'on étudie.",
+  "taches": [
+   "Fixer les objectifs de chaque sortie.",
+   "Faire poser les analyseurs sur les nouveaux mondes.",
+   "Présenter les découvertes au commandement."
+  ]
+ },
+ "Scientifique de labo": {
+  "lieu": "Laboratoires",
+  "mission": "Vous étudiez ce que les équipes rapportent.",
+  "taches": [
+   "Analyser les échantillons, les plantes et les roches.",
+   "Tenir le carnet d'espèces.",
+   "Dire ce qui est dangereux et ce qui est utile."
+  ]
+ },
+ "Chercheur (anneau Gamma)": {
+  "lieu": "Anneau Gamma",
+  "mission": "Vous menez les recherches longues, loin de l'agitation.",
+  "taches": [
+   "Suivre vos expériences d'une séance à l'autre.",
+   "Partager vos résultats avec le laboratoire.",
+   "Demander les échantillons qui vous manquent."
+  ]
+ },
+ "Explorateur": {
+  "lieu": "Surface des planètes",
+  "mission": "Vous êtes le premier à poser le pied sur un monde.",
+  "taches": [
+   "Apprendre la règle du monde avant de s'éloigner.",
+   "Photographier les espèces et marquer les lieux utiles.",
+   "Repérer la glace, l'eau et l'exotite."
+  ]
+ },
+ "Médecin de bord": {
+  "lieu": "Infirmerie",
+  "mission": "Vous soignez l'équipage.",
+  "taches": [
+   "Examiner les blessés et traiter la partie touchée.",
+   "Garder des bandages, des attelles et des trousses de soin prêts.",
+   "Accompagner les sorties dangereuses."
+  ]
+ },
+ "Accueil et assistance des voyageurs": {
+  "lieu": "Accueil",
+  "mission": "Vous êtes le premier visage que voient les voyageurs.",
+  "taches": [
+   "Renseigner et orienter.",
+   "Aider à remettre une puce ou retrouver un bagage.",
+   "Faire remonter les problèmes au bon service."
+  ]
+ },
+ "Commandant de l’armée": {
+  "lieu": "État-major",
+  "mission": "Vous commandez les forces embarquées.",
+  "taches": [
+   "Préparer la défense du vaisseau avec le commandement.",
+   "Donner leurs ordres aux sections.",
+   "Autoriser la sortie des armes."
+  ]
+ },
+ "Officier de quart": {
+  "lieu": "État-major",
+  "mission": "Vous tenez le quart et relayez les ordres.",
+  "taches": [
+   "Répartir les postes de garde.",
+   "Rendre compte de ce qui s'est passé pendant le quart.",
+   "Remplacer le commandant en son absence."
+  ]
+ },
+ "Garde de l’armurerie et des points sensibles": {
+  "lieu": "Armurerie, salles sensibles",
+  "mission": "Vous gardez ce qui ne doit pas tomber entre de mauvaises mains.",
+  "taches": [
+   "Contrôler qui entre à l'armurerie, au réacteur et au noyau A.T.L.A.S.",
+   "Tenir les accès quand les plombs sautent.",
+   "Signaler toute tentative d'intrusion."
+  ]
+ },
+ "Armurier, logistique militaire": {
+  "lieu": "Armurerie",
+  "mission": "Vous entretenez et distribuez l'armement.",
+  "taches": [
+   "Noter chaque arme sortie et rendue.",
+   "Préparer les munitions et les protections.",
+   "Équiper les sections avant une sortie."
+  ]
+ },
+ "Éclaireur de surface": {
+  "lieu": "Surface des planètes",
+  "mission": "Vous ouvrez la route à l'équipe au sol.",
+  "taches": [
+   "Reconnaître le terrain et le baliser.",
+   "Prévenir du danger avant que l'équipe avance.",
+   "Tenir le point de repli."
+  ]
+ },
+ "Section d’intervention (Callisto)": {
+  "lieu": "État-major, navettes",
+  "mission": "Vous intervenez quand la situation se tend.",
+  "taches": [
+   "Protéger une équipe au sol ou la dégager.",
+   "Reprendre une pièce du vaisseau.",
+   "Vous entraîner entre deux alertes."
+  ]
+ },
+ "Démineur, pyrotechnicien": {
+  "lieu": "État-major",
+  "mission": "Vous manipulez ce qui explose, pour que les autres n'aient pas à le faire.",
+  "taches": [
+   "Neutraliser les charges.",
+   "Ouvrir un passage à la thermite quand il le faut.",
+   "Conseiller la sécurité sur un objet suspect."
+  ]
+ },
+ "Médecin": {
+  "lieu": "Infirmerie",
+  "mission": "Vous soignez tous ceux qui vivent à bord.",
+  "taches": [
+   "Recevoir les blessés et choisir le soin.",
+   "Suivre ceux qui ont une fracture.",
+   "Prévenir quand le matériel médical baisse."
+  ]
+ },
+ "Infirmier": {
+  "lieu": "Infirmerie",
+  "mission": "Vous donnez les premiers soins et assistez les médecins.",
+  "taches": [
+   "Arrêter les saignements et poser les attelles.",
+   "Aller chercher les blessés.",
+   "Remplir les trousses de soin."
+  ]
+ },
+ "Pompier-secouriste": {
+  "lieu": "Poste de secours",
+  "mission": "Vous éteignez les feux et sortez les gens du danger.",
+  "taches": [
+   "Vérifier les extincteurs, les détecteurs et les diffuseurs d'azote.",
+   "Évacuer une pièce qui n'a plus d'air.",
+   "Donner les premiers secours en attendant les médecins."
+  ]
+ },
+ "Agronome": {
+  "lieu": "Serre",
+  "mission": "Vous faites pousser de quoi nourrir le bord.",
+  "taches": [
+   "Choisir les cultures et surveiller les bacs.",
+   "Essayer les plantes rapportées des planètes.",
+   "Récupérer l'engrais de la cuve à biomasse."
+  ]
+ },
+ "Fermier hydroponique": {
+  "lieu": "Serre",
+  "mission": "Vous cultivez et récoltez.",
+  "taches": [
+   "Semer, arroser, récolter.",
+   "Livrer la cuisine.",
+   "Prévenir l'agronome quand une culture va mal."
+  ]
+ },
+ "Cuisinier": {
+  "lieu": "Cuisine",
+  "mission": "Vous nourrissez l'équipage et les colons.",
+  "taches": [
+   "Préparer les repas de chaque service.",
+   "Faire durer les réserves quand elles baissent.",
+   "Mettre de côté des rations pour les équipes qui sortent."
+  ]
+ },
+ "Mineur": {
+  "lieu": "Surface des planètes",
+  "mission": "Vous extrayez ce que le vaisseau ne sait pas produire.",
+  "taches": [
+   "Ramener des minerais pour l'atelier.",
+   "Extraire l'exotite, le cristal dont on tire la matière noire.",
+   "Couper des blocs de glace pour les cuves d'eau."
+  ]
+ },
+ "Raffineur": {
+  "lieu": "Atelier, soute",
+  "mission": "Vous transformez les minerais bruts en matériaux.",
+  "taches": [
+   "Fondre et trier ce que rapportent les mineurs.",
+   "Alimenter le condenseur en exotite.",
+   "Livrer l'atelier."
+  ]
+ },
+ "Constructeur d’avant-poste": {
+  "lieu": "Surface des planètes",
+  "mission": "Vous bâtissez les bases au sol.",
+  "taches": [
+   "Poser les modules et vérifier qu'ils sont étanches.",
+   "Installer l'air et le courant.",
+   "Poser un point relais pour le ravitaillement."
+  ]
+ },
+ "Agent d’entretien de l’habitat": {
+  "lieu": "Habitat",
+  "mission": "Vous gardez les lieux de vie en bon état.",
+  "taches": [
+   "Nettoyer la suie après un incendie.",
+   "Remplacer ce qui est cassé dans les cabines et les coursives.",
+   "Vider le compacteur de déchets s'il est plein."
+  ]
+ },
+ "RSG": {
+  "lieu": "Habitat, administration",
+  "mission": "Représentant syndical, vous portez la voix des colons.",
+  "taches": [
+   "Recueillir les demandes et les plaintes.",
+   "Négocier avec le commandement.",
+   "Organiser les assemblées et les votes."
+  ]
+ },
+ "Défenseur civil": {
+  "lieu": "Tribunal, habitat",
+  "mission": "Vous défendez ceux qu'on accuse.",
+  "taches": [
+   "Rencontrer la personne mise en cause.",
+   "Préparer sa défense.",
+   "Veiller à ce que ses droits soient respectés."
+  ]
+ },
+ "Enseignant": {
+  "lieu": "Salle de classe",
+  "mission": "Vous transmettez ce qu'il faut savoir pour vivre à bord.",
+  "taches": [
+   "Apprendre aux nouveaux les gestes de sécurité.",
+   "Donner des cours aux colons.",
+   "Aider les candidats à l'équipage."
+  ]
+ },
+ "Journaliste de bord": {
+  "lieu": "Partout à bord",
+  "mission": "Vous racontez ce qui se passe.",
+  "taches": [
+   "Interroger les témoins et les responsables.",
+   "Publier sur le réseau de bord.",
+   "Vérifier avant d'écrire."
+  ]
+ },
+ "Barman": {
+  "lieu": "Bar",
+  "mission": "Vous tenez l'endroit où tout le monde finit par passer.",
+  "taches": [
+   "Servir et écouter.",
+   "Tenir votre stock.",
+   "Prévenir la sécurité quand le ton monte."
+  ]
+ },
+ "Artiste, animateur": {
+  "lieu": "Habitat",
+  "mission": "Vous donnez envie de rester éveillé après le quart.",
+  "taches": [
+   "Organiser des soirées et des jeux.",
+   "Décorer les lieux communs.",
+   "Faire participer ceux qui restent dans leur coin."
+  ]
+ },
+ "Prêtre, guide spirituel": {
+  "lieu": "Lieu de culte",
+  "mission": "Vous accompagnez ceux qui en ont besoin, quelle que soit leur croyance.",
+  "taches": [
+   "Écouter et conseiller.",
+   "Conduire les cérémonies.",
+   "Accompagner les deuils."
+  ]
+ },
+ "Commerçant, troqueur": {
+  "lieu": "Marché",
+  "mission": "Vous faites circuler les biens à bord.",
+  "taches": [
+   "Acheter, vendre, échanger.",
+   "Afficher des prix clairs.",
+   "Commander aux équipes ce qui se vendra."
+  ]
+ },
+ "Bricoleur": {
+  "lieu": "Atelier, habitat",
+  "mission": "Vous réparez avec ce que vous avez sous la main.",
+  "taches": [
+   "Dépanner les colons.",
+   "Donner un coup de main à l'ingénierie quand une machine tombe en panne.",
+   "Récupérer ce qui peut resservir."
+  ]
+ },
+ "Urbaniste de la colonie": {
+  "lieu": "Habitat, surface",
+  "mission": "Vous dessinez la future colonie.",
+  "taches": [
+   "Repérer les bons emplacements sur les planètes.",
+   "Préparer les plans avec les constructeurs.",
+   "Les présenter aux colons."
+  ]
+ },
+ "Candidat à l’équipage": {
+  "lieu": "Avec votre tuteur",
+  "mission": "Vous apprenez un métier du bord avant de l'exercer.",
+  "taches": [
+   "Suivre un membre d'équipage pendant son quart.",
+   "Vous former à la trousse à outils et aux gestes de sécurité.",
+   "Demander votre affectation quand vous êtes prêt."
+  ]
+ },
+ "Colon polyvalent": {
+  "lieu": "Partout à bord",
+  "mission": "Vous aidez là où on a besoin de bras.",
+  "taches": [
+   "Demander chaque jour quel service manque de monde.",
+   "Porter, ranger, réparer, accompagner.",
+   "Participer aux sorties qui demandent du nombre."
+  ]
+ }
+}

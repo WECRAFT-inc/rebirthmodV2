@@ -41,6 +41,9 @@ public final class SableGravity {
         return Double.NaN;
     }
 
+    /** Gravité (g, vers le bas) là où se trouve une navette : celle du vaisseau à bord, sinon 0. */
+    public static double pull(ServerLevel level, Vec3 at) { Vec3 g = desired(level, at); return g == null ? 0 : -g.y; }
+
     private static Method getLevel, logicalPose, position, getMassTracker, getMass, applyLinearImpulse;
     private static boolean failed;
     private static final Map<Object, double[]> CACHE = new WeakHashMap<>();

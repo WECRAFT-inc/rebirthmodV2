@@ -436,6 +436,11 @@ public class AirlockCoreBlockEntity extends BlockEntity implements PowerNode {
         return null;
     }
 
+    /** Chambre d'un sas en manœuvre ou laissée au vide : ses bouches n'ont pas à la remplir. */
+    public static boolean auVide(ServerLevel l, Compartment c) {
+        for (AirlockCoreBlockEntity a : new ArrayList<>(LOADED)) if (a.level == l && !a.isRemoved() && (a.phase != Phase.IDLE || a.outside) && a.chamber(l) == c) return true;
+        return false;
+    }
     @Nullable Compartment chamber(ServerLevel l) {
         if (geo == null) return null;
         CompartmentManager m = CompartmentManager.get(l);

@@ -32,13 +32,10 @@ final class DamageSelfTest {
             switch (tick) {
                 case 1 -> build();
                 case 40 -> crack();
-                case 140 -> { checkLeak(); exterior(); }
-                case 145 -> { scorch(); ventFault(); breachForVent(); }
+                case 140 -> checkLeak();
+                case 145 -> { scorch(); breachForVent(); }
                 case 200 -> checkVentLock();
-                case 205 -> build();
-                case 250 -> hull();
-                case 254 -> give();
-                case 285 -> { checkGive(); finish(); return true; }
+                case 205 -> { finish(); return true; }
                 default -> {}
             }
         } catch (Throwable t) {
@@ -65,8 +62,8 @@ final class DamageSelfTest {
         c.setPartialPressures(21.2, 79.0, 0.04);
         p0 = c.pressureKPa();
         Damage d = Damage.get(level.getServer());
-        if (!d.crack(level, c, "auto-test")) { fail("aucune paroi fissurable trouvée"); return; }
-        for (var f : d.telemetry()) if ("crack".equals(f.getAsJsonObject().get("kind").getAsString())) crackKey = f.getAsJsonObject().get("id").getAsString();
+        if (d.coque(level, c, "auto-test") == null) { fail("aucune paroi donnant sur l'espace"); return; }
+        for (var f : d.telemetry()) if ("hull".equals(f.getAsJsonObject().get("kind").getAsString())) crackKey = f.getAsJsonObject().get("id").getAsString();
         report.append(String.format(java.util.Locale.ROOT, "p0=%.1f ", p0));
     }
 
@@ -76,50 +73,6 @@ final class DamageSelfTest {
         report.append(String.format(java.util.Locale.ROOT, "p5s=%.1f ", p));
         if (!(p < p0 - 0.2 && p > p0 * 0.5)) fail(String.format(java.util.Locale.ROOT, "fuite anormale p0=%.1f p=%.1f", p0, p));
         Damage.get(level.getServer()).clear(crackKey);
-    }
-
-    private void exterior() {
-        Damage d = Damage.get(level.getServer());
-        BlockPos center = new BlockPos((X0 + X1) / 2, Y0 + 1, (Z0 + Z1) / 2);
-        if (!d.exterior(level, center, Damage.Kind.STRUCT, "auto-test")) { fail("coque extérieure introuvable"); return; }
-        String key = null; BlockPos pos = null;
-        for (var f : d.telemetry()) {
-            var o = f.getAsJsonObject();
-            if ("struct".equals(o.get("kind").getAsString())) { key = o.get("id").getAsString(); pos = new BlockPos(o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt()); }
-        }
-        if (pos == null) { fail("panneau non enregistré"); return; }
-        report.append("panneau=").append(pos.toShortString()).append(' ');
-        if (d.openPanel(level, pos, Direction.UP) == null || !d.at(level, pos).open) fail("panneau impossible à ouvrir");
-        d.clear(key);
-    }
-
-    /** Ventilation : la panne ferme la bouche de la pièce visée, la réparation la rend. */
-    private void ventFault() {
-        Damage d = Damage.get(level.getServer());
-        if (room() == null) return;
-        String err = Damage.fault(level.getServer(), "vent.fail", null, true, room());
-        if (err != null || !Damage.ventStopped(level, room())) { fail("ventilation non mise en panne : " + err); return; }
-        Damage.fault(level.getServer(), "vent.fail", null, false, room());
-        if (Damage.ventStopped(level, room())) fail("ventilation non rétablie"); else report.append("ventilation=ok ");
-        d.setDirty();
-    }
-
-    private BlockPos hull;
-
-    /** Module de coque enfoncé : grosse fuite, puis la paroi cède si personne ne la remplace. */
-    private void hull() {
-        Damage d = Damage.get(level.getServer());
-        if (room() == null) { fail("coque : pièce perdue"); return; }
-        String err = Damage.fault(level.getServer(), "ring.hull", null, true, room());
-        if (err != null || !d.any(Damage.Kind.HULL)) { fail("coque non enfoncée : " + err); return; }
-        for (var f : d.telemetry()) { var o = f.getAsJsonObject(); if ("hull".equals(o.get("kind").getAsString())) hull = new BlockPos(o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt()); }
-    }
-
-    private void give() { if (hull != null) Damage.get(level.getServer()).at(level, hull).area = 1; }
-
-    private void checkGive() {
-        if (hull == null) return;
-        if (Damage.get(level.getServer()).any(Damage.Kind.HULL) || !level.getBlockState(hull).isAir()) fail("la coque n'a pas cédé"); else report.append("coque=ok ");
     }
 
     private void scorch() {

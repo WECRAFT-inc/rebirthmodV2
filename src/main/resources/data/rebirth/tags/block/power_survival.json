@@ -45,16 +45,7 @@
     "rebirth:speaker",
     "rebirth:microphone",
     "rebirth:comlink",
-    "rebirth:industrial_electrolyzer",
-    "rebirth:atmo_recycler",
-    "rebirth:hvac",
-    "rebirth:ammonia_cracker",
-    "rebirth:gravity_core",
-    "rebirth:ergol_catalyst",
-    "rebirth:condenser",
-    "rebirth:compressor",
     "rebirth:vent",
-    "rebirth:transfer_grille",
-    "rebirth:catalyseur_ergol"
+    "rebirth:transfer_grille"
   ]
 }

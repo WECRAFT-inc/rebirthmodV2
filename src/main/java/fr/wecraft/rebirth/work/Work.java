@@ -27,14 +27,11 @@ import java.util.*;
 /**
  * Travail et groupes, côté serveur.
  * <ul>
- *   <li><b>Mon métier</b> : poste (venu de l'ordinateur de bord), service, chefs, collègues, droits du fichier des métiers.</li>
- *   <li><b>Offres</b> : postes et missions qui cherchent quelqu'un, publiés par les RH du vaisseau ; on candidate
- *       avec un mot ; les RH embauchent (poste) ou retiennent (mission) depuis l'offre.</li>
+ *   <li><b>Fiche de poste</b> : le métier attribué par le staff ({@link Jobs}), à consulter seulement : mission, tâches, lieu, quart, chefs et collègues.</li>
  *   <li><b>Groupes</b> : tout joueur crée un groupe ou une entreprise ; chef, adjoints, membres ; invitations aux
  *       personnes proches ; discussion du groupe ; caisse commune (dépôts par tous, retraits par le chef et les adjoints, depuis la banque de la puce).</li>
  * </ul>
- * L'embauche passe par l'ordinateur de bord (message {@code job.set}) : il reste la seule source des postes, niveaux et
- * étiquettes, et pousse ensuite les nouveaux droits (portes, consoles) au mod.
+ * Le métier attribué est envoyé à l'ordinateur de bord (message {@code job.set}), qui en tire le niveau d'accès et les étiquettes de porte.
  */
 public final class Work {
     private Work() {}
@@ -72,14 +69,18 @@ public final class Work {
 
     static boolean staff(ServerPlayer p) { return p.hasPermissions(2); }
 
-    /** Métier du fichier pour ce joueur (null : sans métier ou métier inconnu du fichier). */
-    static Jobs.Job myJob(ServerPlayer p) { return Jobs.byName(jobOf(ident(p))); }
+    /** Métier de ce joueur : celui du fichier d'attributions, sinon celui que porte sa fiche dans l'ordinateur de bord. */
+    static String jobName(ServerPlayer p) { String a = Jobs.assigned(p.getGameProfile().getName()); return a != null ? a : jobOf(ident(p)); }
 
-    /** RH du vaisseau : publient les offres et embauchent (permission « rh » du fichier des métiers, ou staff). */
-    static boolean rh(ServerPlayer p) {
-        if (staff(p)) return true;
-        Jobs.Job me = myJob(p);
-        return me != null && me.rh();
+    /** L'ordinateur de bord suit le fichier : dès qu'une fiche ne porte pas le métier attribué, on la corrige. */
+    @SubscribeEvent
+    public static void onTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) {
+        if (e.getServer().getTickCount() % 300 != 90) return;
+        for (ServerPlayer p : e.getServer().getPlayerList().getPlayers()) {
+            String a = Jobs.assigned(p.getGameProfile().getName()); if (a == null || person(p.getUUID()) == null) continue;
+            String cur = jobOf(p.getUUID()); if (Jobs.norm(cur).equals(Jobs.norm(a))) continue;
+            if (send(e.getServer(), p.getUUID(), Jobs.byName(a), Jobs.byName(cur)) == null) p.sendSystemMessage(msg("Votre poste à bord : " + a + ". Fiche de poste dans le menu N.", ChatFormatting.AQUA));
+        }
     }
 
     static void send(ServerPlayer p) {
@@ -102,7 +103,7 @@ public final class Work {
         o.addProperty("staff", staff(p));
         MeridianService svc = MeridianService.get();
         o.addProperty("link", svc != null && svc.link() != null && svc.link().online());
-        String jobName = jobOf(id);
+        String jobName = jobName(p);
         Jobs.Job job = Jobs.byName(jobName);
         JsonObject me = new JsonObject();
         me.addProperty("job", jobName);
@@ -110,9 +111,9 @@ public final class Work {
         if (job != null) {
             me.addProperty("service", job.service()); me.addProperty("category", job.category());
             me.addProperty("level", job.level()); me.addProperty("chief", job.chief()); me.addProperty("shift", job.shift());
-            me.addProperty("desc", job.description());
+            me.addProperty("desc", job.description()); me.addProperty("place", job.place());
+            JsonArray ta = new JsonArray(); job.tasks().forEach(ta::add); me.add("tasks", ta);
             JsonArray t = new JsonArray(); job.tags().forEach(t::add); me.add("tags", t);
-            me.addProperty("rh", job.rh());
         }
         o.add("me", me);
         // chefs et collègues du service
@@ -127,29 +128,6 @@ public final class Work {
             (qj.chief() ? chiefs : mates).add(m);
         }
         o.add("chiefs", chiefs); o.add("mates", mates);
-        boolean rh = rh(p);
-        o.addProperty("rh", rh);
-        // offres (postes et missions), avec les candidatures pour les RH
-        JsonArray offers = new JsonArray();
-        for (JsonElement e : d.offers()) {
-            JsonObject of = e.getAsJsonObject().deepCopy();
-            boolean applied = false;
-            JsonArray cands = new JsonArray();
-            for (JsonElement a : d.apps()) {
-                JsonObject ap = a.getAsJsonObject();
-                if (!s(ap, "offer").equals(s(of, "id")) || !s(ap, "status").equals("wait")) continue;
-                if (s(ap, "who").equals(String.valueOf(id))) applied = true;
-                if (rh) cands.add(ap);
-            }
-            of.addProperty("applied", applied);
-            if (rh) of.add("cands", cands);
-            offers.add(of);
-        }
-        o.add("offers", offers);
-        JsonArray mine = new JsonArray();
-        for (JsonElement e : d.apps()) { JsonObject ap = e.getAsJsonObject(); if (s(ap, "who").equals(String.valueOf(id))) mine.add(ap); }
-        o.add("myApps", mine);
-        if (rh) { JsonArray jobs = new JsonArray(); for (Jobs.Job j : Jobs.all()) jobs.add(j.name()); o.add("jobs", jobs); }
         // groupes
         JsonArray groups = new JsonArray(), invites = new JsonArray();
         for (Map.Entry<String, JsonElement> e : d.groups().entrySet()) {
@@ -200,11 +178,6 @@ public final class Work {
         try {
             err = switch (op) {
                 case "work" -> { send(p); yield null; }
-                case "work.offer" -> offer(p, s(a, "kind"), s(a, "job"), s(a, "title"), s(a, "text"), a.has("places") ? a.get("places").getAsInt() : 1);
-                case "work.offer.close" -> closeOffer(p, s(a, "id"));
-                case "work.apply" -> apply(p, s(a, "id"), s(a, "text"));
-                case "work.app" -> decide(p, s(a, "id"), a.has("ok") && a.get("ok").getAsBoolean());
-                case "work.quit" -> quit(p);
                 case "grp.create" -> create(p, s(a, "name"), s(a, "sigle"), s(a, "kind"));
                 case "grp.invite" -> invite(p, s(a, "id"), s(a, "target"));
                 case "grp.join" -> join(p, s(a, "id"), true);
@@ -223,121 +196,8 @@ public final class Work {
         if (!op.equals("work")) PacketDistributor.sendToPlayer(p, new IdPayloads.Panel("work-refresh", data(p).toString()));
     }
 
-    /* ----- emploi */
-
-    static String offer(ServerPlayer p, String kind, String jobName, String title, String text, int places) {
-        if (!rh(p)) return "Seules les RH du vaisseau publient les offres.";
-        boolean mission = kind.equals("mission");
-        Jobs.Job j = mission ? null : Jobs.byName(jobName);
-        if (!mission && j == null) return "Métier inconnu.";
-        title = title.trim();
-        if (mission && (title.length() < 3 || title.length() > 60)) return "Titre de mission de 3 à 60 caractères.";
-        WorkData d = WorkData.get(p.server);
-        if (d.offers().size() >= 80) return "Trop d'offres ouvertes sur le vaisseau.";
-        JsonObject o = new JsonObject();
-        o.addProperty("id", d.nextId("O"));
-        o.addProperty("kind", mission ? "mission" : "poste");
-        o.addProperty("job", mission ? title : j.name());
-        o.addProperty("service", mission ? "Mission" : j.service());
-        o.addProperty("text", text.length() > 200 ? text.substring(0, 200) : text);
-        o.addProperty("places", Math.max(1, Math.min(20, places)));
-        o.addProperty("t", System.currentTimeMillis());
-        d.offers().add(o);
-        d.setDirty();
-        String what = (mission ? "Mission : " : "Poste : ") + s(o, "job");
-        p.sendSystemMessage(msg("Offre publiée. " + what, ChatFormatting.GREEN));
-        for (ServerPlayer q : p.server.getPlayerList().getPlayers())
-            if (q != p) q.sendSystemMessage(msg("[RH] " + what + ". Menu N › Travail › Offres.", ChatFormatting.AQUA));
-        return null;
-    }
-
-    static JsonObject find(JsonArray arr, String id) {
-        for (JsonElement e : arr) if (s(e.getAsJsonObject(), "id").equals(id)) return e.getAsJsonObject();
-        return null;
-    }
-
-    static void remove(JsonArray arr, String id) {
-        for (int i = 0; i < arr.size(); i++) if (s(arr.get(i).getAsJsonObject(), "id").equals(id)) { arr.remove(i); return; }
-    }
-
-    static String closeOffer(ServerPlayer p, String id) {
-        WorkData d = WorkData.get(p.server);
-        JsonObject o = find(d.offers(), id);
-        if (o == null) return "Offre introuvable.";
-        if (!rh(p)) return "Seules les RH ferment les offres.";
-        remove(d.offers(), id);
-        for (JsonElement e : d.apps()) { JsonObject ap = e.getAsJsonObject(); if (s(ap, "offer").equals(id) && s(ap, "status").equals("wait")) ap.addProperty("status", "closed"); }
-        d.setDirty();
-        return null;
-    }
-
-    static String apply(ServerPlayer p, String id, String text) {
-        UUID me = ident(p);
-        if (me == null) return "Il faut porter votre puce pour candidater.";
-        WorkData d = WorkData.get(p.server);
-        JsonObject o = find(d.offers(), id);
-        if (o == null) return "Offre introuvable.";
-        for (JsonElement e : d.apps()) { JsonObject ap = e.getAsJsonObject(); if (s(ap, "offer").equals(id) && s(ap, "who").equals(me.toString()) && s(ap, "status").equals("wait")) return "Vous avez déjà candidaté."; }
-        JsonObject ap = new JsonObject();
-        ap.addProperty("id", d.nextId("C")); ap.addProperty("offer", id); ap.addProperty("job", s(o, "job"));
-        ap.addProperty("who", me.toString()); ap.addProperty("name", nameOf(p.server, me));
-        ap.addProperty("text", text.length() > 200 ? text.substring(0, 200) : text); ap.addProperty("status", "wait");
-        ap.addProperty("t", System.currentTimeMillis());
-        d.apps().add(ap);
-        while (d.apps().size() > 300) d.apps().remove(0);
-        d.setDirty();
-        p.sendSystemMessage(msg("Candidature envoyée pour « " + s(o, "job") + " ».", ChatFormatting.GREEN));
-        for (ServerPlayer q : p.server.getPlayerList().getPlayers())
-            if (q != p && rh(q) && (!staff(q) || myJob(q) != null)) q.sendSystemMessage(msg("[RH] Nouvelle candidature : " + s(ap, "name") + " pour " + s(o, "job") + ".", ChatFormatting.AQUA));
-        return null;
-    }
-
-    static String decide(ServerPlayer p, String id, boolean ok) {
-        WorkData d = WorkData.get(p.server);
-        JsonObject ap = find(d.apps(), id);
-        if (ap == null || !s(ap, "status").equals("wait")) return "Candidature introuvable.";
-        if (!rh(p)) return "Seules les RH répondent aux candidatures.";
-        JsonObject of = find(d.offers(), s(ap, "offer"));
-        boolean mission = of != null && s(of, "kind").equals("mission");
-        if (ok) {
-            if (!mission) {
-                Jobs.Job j = Jobs.byName(s(ap, "job"));
-                if (j == null) return "Métier inconnu.";
-                String err = hire(p, UUID.fromString(s(ap, "who")), j);
-                if (err != null) return err;
-            }
-            if (of != null) {
-                int left = of.get("places").getAsInt() - 1;
-                if (left <= 0) remove(d.offers(), s(of, "id")); else of.addProperty("places", left);
-            }
-        }
-        ap.addProperty("status", ok ? "ok" : "no");
-        d.setDirty();
-        notifyIdentity(p.server, UUID.fromString(s(ap, "who")), ok ? (mission ? "Vous êtes retenu(e) pour la mission « " + s(ap, "job") + " »." : "Votre candidature pour « " + s(ap, "job") + " » est acceptée. Bienvenue !") : "Votre candidature pour « " + s(ap, "job") + " » n'a pas été retenue.", ok ? ChatFormatting.GREEN : ChatFormatting.GRAY);
-        return null;
-    }
-
-    static void notifyIdentity(MinecraftServer srv, UUID identity, String text, ChatFormatting c) {
-        for (ServerPlayer q : srv.getPlayerList().getPlayers()) if (identity.equals(ident(q))) q.sendSystemMessage(msg("[RH] " + text, c));
-    }
-
-    static String quit(ServerPlayer p) {
-        UUID me = ident(p);
-        if (me == null) return "Il faut porter votre puce.";
-        Jobs.Job cur = Jobs.byName(jobOf(me));
-        if (cur == null && jobOf(me).isEmpty()) return "Vous n'avez pas de poste.";
-        String err = send(p.server, me, null, cur, p);
-        if (err == null) p.sendSystemMessage(msg("Vous avez quitté votre poste.", ChatFormatting.GRAY));
-        return err;
-    }
-
-    static String hire(ServerPlayer by, UUID who, Jobs.Job j) {
-        Jobs.Job cur = Jobs.byName(jobOf(who));
-        return send(by.server, who, j, cur, by);
-    }
-
-    /** Envoie le changement de poste à l'ordinateur de bord (seule source des postes). */
-    static String send(MinecraftServer srv, UUID who, Jobs.Job to, Jobs.Job from, ServerPlayer by) {
+    /** Envoie le poste à l'ordinateur de bord, avec son niveau d'accès et ses étiquettes. */
+    static String send(MinecraftServer srv, UUID who, Jobs.Job to, Jobs.Job from) {
         MeridianService svc = MeridianService.get();
         if (svc == null || svc.link() == null || !svc.link().online()) return "Liaison avec l'ordinateur de bord coupée : réessayez plus tard.";
         JsonObject m = new JsonObject();
@@ -350,7 +210,7 @@ public final class Work {
         if (from != null) for (String t : from.tags()) if (to == null || !to.tags().contains(t)) rem.add(t);
         m.add("tags", add); m.add("untag", rem);
         m.addProperty("team", to == null ? "" : to.shift());
-        m.addProperty("by", by == null ? "SYSTÈME" : Identity.shipName(by));
+        m.addProperty("by", "SYSTÈME");
         svc.link().send(m);
         return null;
     }
@@ -596,7 +456,11 @@ public final class Work {
                     String r = Jobs.load();
                     c.getSource().sendSuccess(() -> msg(r, ChatFormatting.GREEN), true);
                     return 1;
-                })))
+                })).then(Commands.literal("attribuer").then(Commands.argument("pseudo", StringArgumentType.word()).suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(c.getSource().getOnlinePlayerNames(), b))
+                        .then(Commands.argument("metier", StringArgumentType.greedyString()).suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(Jobs.all().stream().map(Jobs.Job::name), b))
+                                .executes(c -> attribuer(c.getSource(), StringArgumentType.getString(c, "pseudo"), StringArgumentType.getString(c, "metier"))))))
+                .then(Commands.literal("retirer").then(Commands.argument("pseudo", StringArgumentType.word()).suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(c.getSource().getOnlinePlayerNames(), b))
+                        .executes(c -> attribuer(c.getSource(), StringArgumentType.getString(c, "pseudo"), "")))))
                 .then(Commands.literal("groupe").then(Commands.literal("caisse").then(Commands.argument("sigle", StringArgumentType.word())
                         .then(Commands.argument("montant", IntegerArgumentType.integer()).executes(c -> {
                             String sig = StringArgumentType.getString(c, "sigle").toUpperCase(Locale.ROOT);
@@ -615,5 +479,13 @@ public final class Work {
                             c.getSource().sendFailure(msg("Aucun groupe « " + sig + " ».", ChatFormatting.RED));
                             return 0;
                         }))))));
+    }
+
+    private static int attribuer(net.minecraft.commands.CommandSourceStack c, String pseudo, String metier) {
+        Jobs.Job j = Jobs.byName(metier); if (j == null && !metier.isEmpty()) { c.sendFailure(msg("Métier inconnu : « " + metier + " ». La liste est dans config/rebirth/metiers.json.", ChatFormatting.RED)); return 0; }
+        try { Jobs.assign(pseudo, j == null ? "" : j.name()); } catch (Exception e) { c.sendFailure(msg("attributions.json ne s'écrit pas : " + e.getMessage(), ChatFormatting.RED)); return 0; }
+        ServerPlayer p = c.getServer().getPlayerList().getPlayerByName(pseudo);
+        if (j == null && p != null && person(p.getUUID()) != null) send(c.getServer(), p.getUUID(), null, Jobs.byName(jobOf(p.getUUID())));
+        c.sendSuccess(() -> msg(pseudo + (j == null ? " n'a plus de métier attribué." : " : " + j.name() + "."), ChatFormatting.GREEN), true); return 1;
     }
 }

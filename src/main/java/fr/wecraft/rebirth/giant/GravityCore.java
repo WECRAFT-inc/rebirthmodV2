@@ -31,7 +31,6 @@ public class GravityCore extends GiantCoreBlockEntity {
 
     public GravityCore(BlockPos p, BlockState s) { super(ModBlockEntities.GRAVITY_CORE.get(), p, s); setpoint = RebirthConfig.GRAVITY_TARGET_G.get(); }
     @Override public GiantSpec spec() { return SPEC; }
-    @Override public boolean vitalPower() { return true; }
     @Override public double powerDemand() { return want; }
 
     public double getSetpoint() { return setpoint; }
@@ -46,14 +45,15 @@ public class GravityCore extends GiantCoreBlockEntity {
         if (!running) return;
         rooms = 0;
         long t = level.getGameTime();
-        for (Compartment c : CompartmentManager.get(level).all()) { c.pulseGravityGenerator(t, setpoint * Math.min(1, fr)); rooms++; }
+        for (Compartment c : CompartmentManager.get(level).all()) { c.pulseGravityGenerator(t, setpoint); rooms++; }
         if (ticks % 20 == 0) Thermal.addJoules(level, worldPosition, want * 0.1);
     }
 
     @Override protected float spinSpeed() { return (float) (2 + 6 * setpoint); }
 
     @Override protected void info(List<Component> l) {
-        l.add(Component.literal(String.format(Locale.ROOT, "Consigne %.2f g · %d pièce(s) sous gravité · %s", setpoint, rooms, PowerGrid.fmt(want))));
+        l.add(Machines.etat(this, running, null));
+        l.add(Component.literal(String.format(Locale.ROOT, "Consigne %.2f g dans %d pièce(s).", setpoint, rooms)).withStyle(ChatFormatting.GRAY));
         MutableComponent c = Component.literal("Régler : ").withStyle(ChatFormatting.GRAY);
         for (double g : new double[] {0, 0.5, 0.8, 1.0, 1.2, 1.5}) {
             if (g > RebirthConfig.GRAVITY_MAX_G.get()) continue;

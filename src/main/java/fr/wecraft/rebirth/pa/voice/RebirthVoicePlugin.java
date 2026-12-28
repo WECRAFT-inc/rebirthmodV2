@@ -147,12 +147,10 @@ public class RebirthVoicePlugin implements VoicechatPlugin, PaVoice {
         }
         UUID peer = fr.wecraft.rebirth.chip.ChipService.peerOf(who);
         if (peer != null) {
-            // Brouillage : la voix passe par à-coups. Anomalie : quelqu'un d'autre entend aussi.
+            // Brouillage : la voix passe par à-coups.
             boolean drop = fr.wecraft.rebirth.damage.SystemFaults.jammed() && ((System.currentTimeMillis() / 350) % 3 == 0 || java.util.concurrent.ThreadLocalRandom.current().nextInt(4) == 0);
             if (!drop) {
                 try { phone(who, peer, e.getPacket().getOpusEncodedData()); } catch (Exception ex) { phoneChannels.remove(who + ">" + peer); }
-                UUID ear = fr.wecraft.rebirth.damage.SystemFaults.crosstalk(who);
-                if (ear != null) try { phone(who, ear, e.getPacket().getOpusEncodedData()); } catch (Exception ex) { phoneChannels.remove(who + ">" + ear); }
             }
         } else {
             Session ps = phones.remove(who);

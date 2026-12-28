@@ -53,8 +53,8 @@ public final class ClientPower {
         var font = Minecraft.getInstance().font;
         boolean on = appliance.linked();
         String txt = !on ? "⏻ Éteint"
-                : appliance.powered() ? "⚡ Alimenté · " + appliance.panel() + (appliance.watts() > 0 ? String.format(" · %.0f W", appliance.watts()) : "")
-                : "⚡ Hors tension · " + appliance.panel() + " — plomb, pièce coupée ou délestage";
+                : appliance.powered() ? "⚡ Alimenté · " + appliance.panel()
+                : "⚡ Pas de courant · " + appliance.panel();
         int col = !on ? 0xFF8FA3AD : appliance.powered() ? 0xFF43D9A8 : 0xFFFF5266;
         String btn = on ? "Éteindre" : "Allumer";
         int bw = font.width(btn) + 10;

@@ -49,6 +49,10 @@ final class EjectSelfTest {
             level.setBlock(new BlockPos(x, y, z), inside ? Blocks.AIR.defaultBlockState() : Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         }
         level.setBlock(new BlockPos(X0 + 2, Y0 + 1, Z0 + 2), fr.wecraft.rebirth.registry.ModBlocks.SHIP_LIGHT.get().defaultBlockState(), Block.UPDATE_ALL);
+        // un réservoir de carburant : on doit le retrouver dans l'entité (décollage des navettes)
+        BlockPos r = new BlockPos(X0 + 3, Y0 + 1, Z0 + 2); level.setBlock(r, fr.wecraft.rebirth.registry.ModBlocks.CRYO_TANK.get().defaultBlockState(), Block.UPDATE_ALL);
+        var h = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, r, null);
+        if (h == null || h.fill(fr.wecraft.rebirth.registry.ModFluids.ERGOL.stack(9000), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE) != 9000) fail("réservoir de carburant non rempli");
     }
 
     private void declare() {
@@ -118,6 +122,10 @@ final class EjectSelfTest {
         if (u == null) { fail("Sable : pas d'entité créée"); return; }
         var p = fr.wecraft.rebirth.compat.sable.SableEject.position(level, u);
         if (p == null) { fail("Sable : entité introuvable après 20 s"); return; }
+        Object o = fr.wecraft.rebirth.compat.sable.SableEject.object(level, u);
+        int c = fr.wecraft.rebirth.nav.Navettes.pomper(level, o, 4000, true), pris = fr.wecraft.rebirth.nav.Navettes.pomper(level, o, 4000, false), reste = fr.wecraft.rebirth.nav.Navettes.pomper(level, o, 100_000, true);
+        RebirthMod.LOGGER.info("REBIRTH_SABLE_CARBURANT lisible={} blocs={} compte={} pris={} reste={}", fr.wecraft.rebirth.compat.sable.SableEject.lisible(), fr.wecraft.rebirth.compat.sable.SableEject.blockEntities(o).size(), c, pris, reste);
+        if (pris != 4000 || reste != 5000) fail("Sable : carburant de la navette illisible");
         if (start == null || p.distanceTo(start) < 0.5) fail("Sable : l'entité n'a pas bougé (" + start + " → " + p + ")");
     }
 

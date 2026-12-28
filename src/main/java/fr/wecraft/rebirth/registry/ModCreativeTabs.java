@@ -34,7 +34,6 @@ public final class ModCreativeTabs {
                 // Machines centrales
                 ModItems.giants().forEach(g -> out.accept(g.get()));
                 out.accept(ModItems.FORCE_FIELD_GENERATOR.get()); out.accept(ModItems.ERGOL_CATALYST.get()); out.accept(ModItems.ANTIMATTER_TANK.get()); out.accept(ModItems.GAS_TANK.get()); out.accept(ModItems.CRYO_TANK.get());
-                out.accept(ModItems.CENTRIFUGE.get());
                 out.accept(ModItems.LIFEPACK_COMPRESSOR.get());
                 out.accept(ModItems.HEATER.get());
                 out.accept(ModItems.COOLER.get());
@@ -50,7 +49,6 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.GAS_PIPE.get());
                 out.accept(ModItems.AIR_DUCT.get());
                 out.accept(ModItems.WATER_PIPE.get());
-                out.accept(ModItems.HULL_MODULE.get());
                 out.accept(ModItems.HULL_PATCH.get());
                 // Ordinateur, écrans, postes
                 out.accept(ModItems.MERIDIAN_COMPUTER.get());
@@ -98,7 +96,6 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.EXOTITE.get());
                 out.accept(ModItems.BIOWASTE.get());
                 out.accept(ModItems.FERTILIZER.get());
-                out.accept(ModItems.CARBON.get());
             });
 
     private ModCreativeTabs() {}
@@ -112,6 +109,10 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.NETWORK_KEY.get());
                 out.accept(ModItems.TOOLKIT.get());
                 out.accept(ModItems.REPAIR_PARTS.get());
+                out.accept(ModItems.BANDAGE.get());
+                out.accept(ModItems.SPLINT.get());
+                out.accept(ModItems.MEDKIT.get());
+                out.accept(ModItems.MORPHINE.get());
                 out.accept(ModItems.DOOR_TOOL.get());
                 out.accept(ModItems.SCREEN_LINKER.get());
                 out.accept(ModItems.HULL_CUTTER.get());
@@ -137,7 +138,6 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.LIFEPACK.get());
                 out.accept(LifepackItem.full());
                 out.accept(ModItems.FILTER_CARTRIDGE.get());
-                out.accept(ModItems.CLOGGED_FILTER.get());
                 out.accept(ModItems.GAS_CYLINDER.get());
                 out.accept(ModItems.CRYO_BOTTLE.get());
                 out.accept(ModItems.ANTIMATTER_CAPSULE.get());
@@ -214,7 +214,7 @@ public final class ModCreativeTabs {
     /** Anciennes machines du circuit des gaz, devenues inutiles avec les réserves centrales : déco seulement, sans recette. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> LEGACY = onglet("legacy_machines", "itemGroup.rebirth.legacy_machines", SALLES.getId(), () -> ModItems.COMPRESSOR.get().getDefaultInstance(), (params, out) -> {
                 out.accept(ModItems.COMPRESSOR.get());
-                out.accept(ModItems.CONDENSER.get());
+                out.accept(ModItems.CENTRIFUGE.get()); out.accept(ModItems.CONDENSER.get());
                 out.accept(ModItems.BOTTLER.get());
                 out.accept(ModItems.DEPRESSURIZER.get());
                 out.accept(ModItems.DIRECTIONAL_PIPE.get());

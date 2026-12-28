@@ -121,7 +121,7 @@ public abstract class GiantCoreBlockEntity extends net.minecraft.world.level.blo
         lines.add(getBlockState().getBlock().getName().copy().withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
         info(lines);
         PowerGrid.Served s = PowerGrid.get(level.getServer()).served(level, worldPosition);
-        if ((powerDemand() > 0 || s != null) && level instanceof ServerLevel sl) lines.add(fr.wecraft.rebirth.power.Appliances.chatLine(sl, worldPosition, powerDemand()));
+        if ((powerDemand() > 0 || s != null) && level instanceof ServerLevel sl) lines.add(fr.wecraft.rebirth.power.Appliances.chatLine(sl, worldPosition));
         for (Component c : lines) player.sendSystemMessage(c);
         return InteractionResult.CONSUME;
     }

@@ -197,57 +197,49 @@ public final class Cuves {
     /* ===================================================================== catalyseur à ergol */
     /** Méthane et oxygène, liquéfiés depuis les réserves centrales ou amenés par tuyaux : 1 mol pour 2, et l'ergol sort devant. */
     public static final class Ergol extends Cuve {
-        public static final int CAP = 64_000; private static final double WATTS = 60_000;
-        private final FluidTank lox = cuve(ModFluids.LIQUID_OXYGEN), ch4 = cuve(ModFluids.LIQUID_METHANE), ergol = cuve(ModFluids.ERGOL);
-        private double dO, dC, dE, veut;
+        public static final int CAP = 64_000;
+        private final FluidTank ergol = new FluidTank(CAP, ModFluids.ERGOL::is) { @Override protected void onContentsChanged() { setChanged(); } };
+        private double reste; private boolean gaz;
         public Ergol(BlockPos p, BlockState s) { super(ModBlockEntities.CATALYSEUR_ERGOL.get(), p, s); }
-        private FluidTank cuve(ModFluids.Entry e) { return new FluidTank(CAP, e::is) { @Override protected void onContentsChanged() { setChanged(); } }; }
         @Override public GiantSpec spec() { return ERGOL; }
+        /** On n'y prend que l'ergol : elle le fait elle-même. */
         private final IFluidHandler prise = new IFluidHandler() {
-            private FluidTank de(int i) { return i == 0 ? lox : i == 1 ? ch4 : ergol; }
-            @Override public int getTanks() { return 3; }
-            @Override public FluidStack getFluidInTank(int t) { return de(t).getFluid(); }
+            @Override public int getTanks() { return 1; }
+            @Override public FluidStack getFluidInTank(int t) { return ergol.getFluid(); }
             @Override public int getTankCapacity(int t) { return CAP; }
-            @Override public boolean isFluidValid(int t, FluidStack s) { return t < 2 && de(t).isFluidValid(s); }
-            @Override public int fill(FluidStack s, FluidAction a) { return ModFluids.LIQUID_OXYGEN.is(s) ? lox.fill(s, a) : ModFluids.LIQUID_METHANE.is(s) ? ch4.fill(s, a) : 0; }
+            @Override public boolean isFluidValid(int t, FluidStack s) { return false; }
+            @Override public int fill(FluidStack s, FluidAction a) { return 0; }
             @Override public FluidStack drain(FluidStack s, FluidAction a) { return ergol.drain(s, a); }
             @Override public FluidStack drain(int n, FluidAction a) { return ergol.drain(n, a); }
         };
         @Nullable @Override public IFluidHandler fluidPort(int lx, int ly, int lz, Direction side) { return ly == 0 ? prise : null; }
-        @Override public double powerDemand() { return veut; }
+        @Override public double powerDemand() { return 60_000; }
+        public int stock() { return ergol.getFluidAmount(); }
         @Override protected void serverTick(ServerLevel l) {
             if (ticks % 20 == 0) {
-                ShipStores st = ShipStores.get(l.getServer()); int mb = Math.min(ch4.getSpace(), 800);
-                if (mb > 0) { double mol = st.take(Substance.CH4, mb * Substance.CH4.molesPerMb()); ch4.fill(ModFluids.LIQUID_METHANE.stack((int) Math.floor(mol / Substance.CH4.molesPerMb())), IFluidHandler.FluidAction.EXECUTE); }
-                mb = Math.min(lox.getSpace(), 1600);
-                if (mb > 0 && st.o2 > 2000) { double mol = st.take(Substance.O2, mb * Substance.O2.molesPerMb()); lox.fill(ModFluids.LIQUID_OXYGEN.stack((int) Math.floor(mol / Substance.O2.molesPerMb())), IFluidHandler.FluidAction.EXECUTE); }
+                gaz = ShipStores.get(l.getServer()).air();
+                running = gaz && ergol.getSpace() > 0 && PowerGrid.get(l.getServer()).powered(l, worldPosition); intensity = running ? 1 : 0;
+                if (running) { reste += CAP / (RebirthConfig.METHANE_HEURES.get() * 3600); int n = (int) reste; reste -= n; if (n > 0) ergol.fill(ModFluids.ERGOL.stack(n), IFluidHandler.FluidAction.EXECUTE); }
             }
-            double mol = RebirthConfig.ERGOL_CH4_MOL_PER_SECOND.get() * 4 / 20, c = mol / Substance.CH4.molesPerMb(), o = 2 * mol / Substance.O2.molesPerMb();
-            boolean peut = ch4.getFluidAmount() >= Math.ceil(dC + c) && lox.getFluidAmount() >= Math.ceil(dO + o) && ergol.getSpace() >= Math.ceil(dE + c + o) && !Damage.get(l.getServer()).broken(l, worldPosition);
-            veut = peut ? WATTS : 1000; double k = peut ? PowerGrid.get(l.getServer()).fraction(l, worldPosition) : 0;
-            if (k > 0.05) {
-                dC += c * k; dO += o * k; dE += (c + o) * k; int a = (int) dC, b = (int) dO, e = (int) dE; dC -= a; dO -= b; dE -= e;
-                if (a > 0) ch4.drain(a, IFluidHandler.FluidAction.EXECUTE); if (b > 0) lox.drain(b, IFluidHandler.FluidAction.EXECUTE); if (e > 0) ergol.fill(ModFluids.ERGOL.stack(e), IFluidHandler.FluidAction.EXECUTE);
-            }
-            running = k > 0.05; intensity = (float) k; ecran();
+            ecran();
         }
         @Override protected float spinSpeed() { return 5f; }
         @Override public float[] vitre() { return new float[]{0, 17.6f, 4.75f, 18.4f, 13.4f}; }
-        @Override public Lecture lecture() {
-            return new Lecture(running ? "EN MARCHE" : "EN ATTENTE", "", running ? "mélange 1 CH4 pour 2 O2" : lox.getFluidAmount() < 100 ? "manque d'oxygène" : ch4.getFluidAmount() < 100 ? "manque de méthane" : ergol.getSpace() < 100 ? "cuve d'ergol pleine" : "pas de courant", running ? AM : MU,
-                    new double[]{lox.getFluidAmount() / (double) CAP, ch4.getFluidAmount() / (double) CAP, ergol.getFluidAmount() / (double) CAP}, new String[]{"LOX", "CH4", "ERGOL"}, new int[]{BL, 0xFFFF8A4C, AM});
-        }
+        private String etat() { return running ? "En marche." : ergol.getSpace() <= 0 ? "Cuve pleine : production arrêtée." : !gaz ? "En attente : l'air du bord n'est pas produit." : "À l'arrêt."; }
+        @Override public Lecture lecture() { return Lecture.un("MÉTHANE LIQUIDE", ergol.getFluidAmount() / 1000 + " seaux", ergol.getSpace() <= 0 ? "cuve pleine, arrêtée" : running ? "en production" : !gaz ? "manque l'air du bord" : "à l'arrêt", AM, ergol.getFluidAmount() / (double) CAP); }
         @Override public InteractionResult use(Player p) {
             if (level == null || level.isClientSide) return InteractionResult.SUCCESS;
             if (FluidUtil.getFluidHandler(p.getMainHandItem()).isPresent()) { FluidUtil.interactWithFluidHandler(p, InteractionHand.MAIN_HAND, prise); return InteractionResult.CONSUME; }
             return super.use(p);
         }
-        @Override protected void info(List<Component> l) { l.add(Component.translatable("info.rebirth.ergol.tanks", lox.getFluidAmount(), ch4.getFluidAmount(), ergol.getFluidAmount(), CAP)); l.add(Component.translatable("info.rebirth.ergol.hint")); }
-        @Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); t.putDouble("dO", dO); t.putDouble("dC", dC); t.putDouble("dE", dE); }
-        @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) { super.loadAdditional(t, r); dO = t.getDouble("dO"); dC = t.getDouble("dC"); dE = t.getDouble("dE"); }
-        @Override public void demo() { super.demo(); lox.setFluid(ModFluids.LIQUID_OXYGEN.stack(CAP * 6 / 10)); ch4.setFluid(ModFluids.LIQUID_METHANE.stack(CAP * 8 / 10)); ergol.setFluid(ModFluids.ERGOL.stack(CAP * 45 / 100)); }
-        @Override protected void saveClient(CompoundTag t) { t.putInt("lox", lox.getFluidAmount()); t.putInt("ch4", ch4.getFluidAmount()); t.putInt("ergol", ergol.getFluidAmount()); }
-        @Override protected void loadClient(CompoundTag t) { lox.setFluid(ModFluids.LIQUID_OXYGEN.stack(t.getInt("lox"))); ch4.setFluid(ModFluids.LIQUID_METHANE.stack(t.getInt("ch4"))); ergol.setFluid(ModFluids.ERGOL.stack(t.getInt("ergol"))); }
+        @Override protected void info(List<Component> l) {
+            l.add(level instanceof ServerLevel sl && Damage.get(sl.getServer()).broken(sl, worldPosition) ? Machines.etat(this, false, null) : Component.literal(etat()).withStyle(running ? ChatFormatting.GREEN : ChatFormatting.GOLD));
+            l.add(Component.literal(f("Ergol (méthane liquide) : %d seaux sur %d.", ergol.getFluidAmount() / 1000, CAP / 1000)).withStyle(ChatFormatting.GRAY));
+            l.add(Component.literal("Recycle le CO₂ et l'hydrogène laissés par la production d'air. Pleine, elle s'arrête : la vider régulièrement (bouteille cryogénique, ou tuyau en bas) vers les navettes, qui ne décollent pas sans.").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        @Override public void demo() { super.demo(); gaz = true; ergol.setFluid(ModFluids.ERGOL.stack(CAP * 45 / 100)); }
+        @Override protected void saveClient(CompoundTag t) { t.putInt("ergol", ergol.getFluidAmount()); t.putBoolean("gaz", gaz); }
+        @Override protected void loadClient(CompoundTag t) { ergol.setFluid(ModFluids.ERGOL.stack(t.getInt("ergol"))); gaz = t.getBoolean("gaz"); }
     }
 
     /* ===================================================================== projecteur de bouclier */

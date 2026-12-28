@@ -277,14 +277,6 @@ public final class ChipService {
                 } else {
                     ServerPlayer b = byPerson(s, ChipData.str(a, "to", ""));
                     if (b == null || b == p) { note(p, "Correspondant injoignable (puce hors réseau)."); return; }
-                    if (fr.wecraft.rebirth.damage.SystemFaults.cutOff(b.getUUID())) { note(p, "Liaison avec le vaisseau perdue : correspondant injoignable."); return; }
-                    // Anomalie du réseau : l'appel peut tomber chez quelqu'un d'autre.
-                    if (fr.wecraft.rebirth.damage.SystemFaults.anomaly() && p.getRandom().nextInt(3) == 0) {
-                        List<ServerPlayer> others = new ArrayList<>(s.getPlayerList().getPlayers());
-                        final ServerPlayer b0 = b;
-                        others.removeIf(x -> x == p || x == b0);
-                        if (!others.isEmpty()) b = others.get(p.getRandom().nextInt(others.size()));
-                    }
                     for (Call c : CALLS.values()) if (!"ended".equals(c.state) && (b.getUUID().equals(c.a) || b.getUUID().equals(c.b))) { note(p, "Ligne occupée."); return; }
                     Call c = new Call(seq++, p.getUUID(), b.getUUID(), null);
                     c.state = "ring"; CALLS.put(c.id, c);
@@ -322,9 +314,6 @@ public final class ChipService {
                 t = fr.wecraft.rebirth.damage.SystemFaults.garble(t, p.getRandom());
                 c.log.add(Identity.shipName(p) + " : " + t);
                 fr.wecraft.rebirth.staff.Moderation.check(p, "appel", "", "", t);
-                UUID ear = fr.wecraft.rebirth.damage.SystemFaults.crosstalk(p.getUUID());
-                ServerPlayer eav = ear == null ? null : s.getPlayerList().getPlayer(ear);
-                if (eav != null) eav.displayClientMessage(Component.literal("[interférence] " + Identity.shipName(p) + " : " + t).withStyle(ChatFormatting.DARK_GRAY), false);
                 while (c.log.size() > 12) c.log.remove(0);
             }
             case "duty" -> {

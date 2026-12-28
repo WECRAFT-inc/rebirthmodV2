@@ -49,7 +49,7 @@ public final class ClientChip {
     public static void onApp(String app, String json) {
         try {
             JsonObject o = JsonParser.parseString(json).getAsJsonObject();
-            if (app.equals("jump")) fr.wecraft.rebirth.client.ClientJump.on(o); else if (app.equals("atlas")) fr.wecraft.rebirth.client.atlas.ClientAtlas.on(o); else if (app.equals("reactor")) fr.wecraft.rebirth.client.atlas.ReactorHud.on(o); else if (app.equals("relay")) RelayScreen.on(o); else if (app.equals("toast")) toast(ChipData.str(o, "x", ""), ChipData.bool(o, "ok")); else apps.put(app, o);
+            if (app.equals("jump")) fr.wecraft.rebirth.client.ClientJump.on(o); else if (app.equals("atlas")) fr.wecraft.rebirth.client.atlas.ClientAtlas.on(o); else if (app.equals("relay")) RelayScreen.on(o); else if (app.equals("toast")) toast(ChipData.str(o, "x", ""), ChipData.bool(o, "ok")); else apps.put(app, o);
         } catch (Exception ignored) { }
     }
 
@@ -132,13 +132,13 @@ public final class ClientChip {
         return new Clock(time, ph.name() + (ph.forced() ? " (imposé)" : ""), 0xFF000000 | ph.color(), shift, cycle, frac, duty);
     }
 
-    /** Pour le HUD : {phase courte, heure de session, couleur}. */
+    /** Pour le HUD : {phase courte, heure de session, couleur, avancement de la séance (0 à 1), clé de la phase}. */
     public static Object[] hudPhase() {
         ChipData.Phase ph = ChipData.phase(ChipData.obj(data, "sched"), System.currentTimeMillis());
         int m = (int) Math.floor(ph.minute());
         String n = ph.name();
         String shortName = n.startsWith("Quart de jour") ? "JOUR" : n.startsWith("Quart de nuit") ? "NUIT" : n.startsWith("Hors") ? "HORS JEU" : n.toUpperCase(java.util.Locale.ROOT);
-        return new Object[]{shortName, String.format("%02d:%02d", m / 60, m % 60), 0xFF000000 | ph.color(), (float) ph.minute(), ph.key()};
+        return new Object[]{shortName, String.format("%02d:%02d", m / 60, m % 60), 0xFF000000 | ph.color(), ChipData.avancement(ChipData.obj(data, "sched"), ph.minute()), ph.key()};
     }
 
     static String fmt(int min) { return min >= 60 ? (min / 60) + " h " + String.format("%02d", min % 60) : min + " min"; }

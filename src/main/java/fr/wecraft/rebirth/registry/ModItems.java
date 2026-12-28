@@ -181,6 +181,10 @@ public final class ModItems {
     /* ================================================================ Grosse mise à jour */
     public static final DeferredItem<fr.wecraft.rebirth.power.ToolkitItem> TOOLKIT = ITEMS.registerItem("toolkit", p -> new fr.wecraft.rebirth.power.ToolkitItem(p.stacksTo(1)));
     public static final DeferredItem<Item> HULL_MODULE = ITEMS.registerSimpleItem("hull_module", new Item.Properties().stacksTo(16));
+    /** Soins de base : voir {@link fr.wecraft.rebirth.health.Health}. */
+    public static final DeferredItem<fr.wecraft.rebirth.health.MedicalItem> BANDAGE = soin("bandage", 16, fr.wecraft.rebirth.health.MedicalItem.Kind.BANDAGE), SPLINT = soin("splint", 8, fr.wecraft.rebirth.health.MedicalItem.Kind.SPLINT),
+            MEDKIT = soin("medkit", 4, fr.wecraft.rebirth.health.MedicalItem.Kind.MEDKIT), MORPHINE = soin("morphine", 8, fr.wecraft.rebirth.health.MedicalItem.Kind.MORPHINE);
+    private static DeferredItem<fr.wecraft.rebirth.health.MedicalItem> soin(String id, int pile, fr.wecraft.rebirth.health.MedicalItem.Kind k) { return ITEMS.registerItem(id, p -> new fr.wecraft.rebirth.health.MedicalItem(p.stacksTo(pile), k)); }
     public static final DeferredItem<Item> REPAIR_PARTS = ITEMS.registerSimpleItem("repair_parts");
     public static final DeferredItem<BlockItem> POWER_PANEL = ITEMS.registerSimpleBlockItem("power_panel", ModBlocks.POWER_PANEL);
     public static final DeferredItem<BlockItem> DECK_METER = ITEMS.registerSimpleBlockItem("deck_meter", ModBlocks.DECK_METER);

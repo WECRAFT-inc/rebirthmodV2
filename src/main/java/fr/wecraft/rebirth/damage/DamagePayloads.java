@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Panneaux extérieurs avariés (position, face, ouvert ou non) pour l'animation côté client. */
+/** Parois abîmées (position, face) pour l'affichage côté client. */
 public final class DamagePayloads {
     private DamagePayloads() {}
 
@@ -29,7 +29,7 @@ public final class DamagePayloads {
             var p = f.pos();
             JsonObject j = new JsonObject();
             j.addProperty("x", p.getX()); j.addProperty("y", p.getY()); j.addProperty("z", p.getZ());
-            j.addProperty("f", f.face); j.addProperty("o", f.open); j.addProperty("k", f.kind.id);
+            j.addProperty("f", f.face); j.addProperty("k", f.kind.id);
             a.add(j);
         }
         return a.toString();

@@ -38,7 +38,6 @@ public class ToolkitItem extends BlockItem {
         if (level.isClientSide || !(e instanceof net.minecraft.server.level.ServerPlayer p) || p.tickCount % 20 != 0) return;
         if (!selected && p.getOffhandItem() != st) return;
         StringBuilder sb = new StringBuilder();
-        for (BlockPos[] l : PowerGrid.get(p.server).linksNear(level, p.blockPosition(), 32)) append(sb, l[0], l[1], 0);
         CompoundTag t = sel(st);
         if (t.contains("p")) {
             BlockPos from = BlockPos.of(t.getLong("p"));
@@ -97,12 +96,6 @@ public class ToolkitItem extends BlockItem {
         boolean sneak = sp.isShiftKeyDown();
         if (f != null) {
             if (sp.getCooldowns().isOnCooldown(this)) return InteractionResult.CONSUME;
-            if (f.kind.exterior() && !sneak) {
-                String m = dmg.openPanel(sl, pos, ctx.getClickedFace());
-                if (m != null) msg(sp, m, false);
-                sp.getCooldowns().addCooldown(this, 10);
-                return InteractionResult.CONSUME;
-            }
             if (sneak) {
                 boolean[] done = {false};
                 String m = dmg.repairStep(sl, pos, sp, done);
@@ -110,12 +103,8 @@ public class ToolkitItem extends BlockItem {
                 if (m != null) msg(sp, m, true);
                 return InteractionResult.CONSUME;
             }
-            if (!f.kind.machine()) {
-                msg(sp, f.label + " : " + f.kind.label.toLowerCase(java.util.Locale.ROOT) + " (" + f.cause + "). Accroupi + clic droit pour "
-                        + (f.kind == fr.wecraft.rebirth.damage.Damage.Kind.CRACK ? "colmater" : "réparer") + (f.kind == fr.wecraft.rebirth.damage.Damage.Kind.HULL ? " (1 module de coque)." : " (1 lot de pièces de rechange)."), false);
-                return InteractionResult.CONSUME;
-            }
-            return null;
+            msg(sp, f.label + " : " + f.kind.label.toLowerCase(java.util.Locale.ROOT) + " (" + f.cause + "). Accroupi + clic droit pour réparer (1 lot de pièces de rechange).", false);
+            return InteractionResult.CONSUME;
         }
         if (sneak && fr.wecraft.rebirth.damage.Scorch.get(sl.getServer()).scorched(sl, clicked)) {
             if (sp.getCooldowns().isOnCooldown(this)) return InteractionResult.CONSUME;
@@ -156,14 +145,6 @@ public class ToolkitItem extends BlockItem {
                 || st.getBlock() instanceof fr.wecraft.rebirth.block.GasPipeBlock
                 || st.getBlock() instanceof fr.wecraft.rebirth.chip.ShipLightBlock || st.getBlock() instanceof fr.wecraft.rebirth.local.ExteriorShutterBlock
                 || st.getBlock() instanceof fr.wecraft.rebirth.window.WindowBlock;
-        // Sas mal verrouillé : accroupi, trois passes, une pièce de rechange pour commencer
-        if (be instanceof fr.wecraft.rebirth.door.PressureDoorBlockEntity pd && pd.controller() != null && pd.controller().loose() && player != null && player.isShiftKeyDown()) {
-            if (level.isClientSide || !(player instanceof ServerPlayer sp0)) return InteractionResult.SUCCESS;
-            if (player.getCooldowns().isOnCooldown(this)) return InteractionResult.CONSUME;
-            player.getCooldowns().addCooldown(this, 30);
-            msg(sp0, pd.controller().tighten(sp0), true);
-            return InteractionResult.CONSUME;
-        }
         // Porte détruite à la thermite : accroupi, trois passes, deux pièces de rechange par passe
         if (be instanceof fr.wecraft.rebirth.door.PressureDoorBlockEntity pd && pd.controller() != null && pd.controller().breached()
                 && player != null && player.isShiftKeyDown()) {
@@ -191,11 +172,6 @@ public class ToolkitItem extends BlockItem {
         if (!target && !selecting) return InteractionResult.PASS;
         if (!(level instanceof ServerLevel sl) || !(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
         PowerGrid g = PowerGrid.get(sl.getServer());
-        var dmg = fr.wecraft.rebirth.damage.Damage.get(sl.getServer());
-        if (dmg.broken(sl, pos) && !"panel".equals(sel(stack).getString("t"))) {
-            var f = dmg.at(sl, pos);
-            msg(sp, f.label + " en panne : " + f.kind.label.toLowerCase(java.util.Locale.ROOT) + " (" + f.cause + "). Accroupi + clic droit pour réparer" + (f.needsParts() ? " (1 lot de pièces de rechange)." : "."), false);
-        }
         CompoundTag s = sel(stack);
         String type = s.getString("t");
         BlockPos from = s.contains("p") ? BlockPos.of(s.getLong("p")) : null;
@@ -204,9 +180,9 @@ public class ToolkitItem extends BlockItem {
             var pn = g.panel(sl, pos);
             String id = pb.isDeckMeter() ? "deck:" + (pn == null ? "?" : pn.deck) : "room:" + PowerGrid.key(sl, pos);
             if (player.isShiftKeyDown()) {
-                String err = g.reset(sl.getServer(), id, true);
-                msg(sp, err == null ? "Compteur réparé et réarmé." : err, err == null);
-            } else msg(sp, "Compteur : les appareils s'y rattachent tout seuls. Accroupi + clic droit à la trousse : réparer et réarmer.", true);
+                String err = g.reset(sl.getServer(), id, true); boolean pl = g.rearmer(sl.getServer(), fr.wecraft.rebirth.identity.Identity.shipName(sp));
+                msg(sp, err != null ? err : pl ? "Plombs réarmés." : "Compteur en état.", err == null);
+            } else msg(sp, "Compteur : les appareils s'y rattachent tout seuls. Accroupi + clic droit : réarmer les plombs.", true);
             return InteractionResult.CONSUME;
         }
         if ((type.equals("suppressor") || type.equals("airlock")) && from != null && sl.getBlockEntity(from) instanceof ToolLinkable tl) {
@@ -222,7 +198,7 @@ public class ToolkitItem extends BlockItem {
             g.register(sl, pos);
             var sv = g.served(sl, pos);
             String feeder = g.linkOf(sl, pos);
-            msg(sp, (g.isOn(sl, pos) ? "Allumé" : "Éteint") + " · " + (sv == null ? "en attente du calcul" : sv.fraction() > 0.5 ? "sous tension, " + PowerGrid.fmt(sv.demand()) : "hors tension")
+            msg(sp, (g.isOn(sl, pos) ? "Allumé" : "Éteint") + " · " + (sv == null ? "en attente du calcul" : sv.fraction() > 0.5 ? "alimenté" : "pas de courant")
                     + (feeder == null ? "" : feeder.startsWith("deck:") ? " · compteur du pont " + feeder.substring(5) : " · compteur de la pièce")
                     + (sv != null && sv.vital() ? " · survie" : ""), true);
             return InteractionResult.CONSUME;
