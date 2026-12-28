@@ -27,7 +27,7 @@ public final class SableEject {
     /** Entités créées pendant cette session (la recherche par identifiant ne sert qu'après un redémarrage). */
     private static final java.util.Map<UUID, Object> LIVE = new java.util.concurrent.ConcurrentHashMap<>();
     private static java.lang.invoke.MethodHandle assemble, handleOf, addVel, linVel, angVel, isValid, getContainer, getSub, getPlot, destroyAll, markRemoved,
-            isRemoved, uniqueId, logicalPose, posePosition, setName;
+            isRemoved, uniqueId, logicalPose, posePosition, setName, plotChunks, holderChunk;
     private static Constructor<?> bbox;
     private static final java.lang.invoke.MethodHandles.Lookup L = java.lang.invoke.MethodHandles.publicLookup();
 
@@ -96,6 +96,12 @@ public final class SableEject {
             step = "logicalPose"; logicalPose = find(sub, "logicalPose", false, new Class<?>[0], POSES);
             step = "position"; posePosition = find(logicalPose.type().returnType(), "position", false, new Class<?>[0], "org.joml.Vector3d", "org.joml.Vector3dc");
             try { setName = find(sub, "setName", false, new Class<?>[] {String.class}, "void", sub.getName()); } catch (NoSuchMethodException ignored) {}
+            // blocs d'une navette : sa parcelle, ses morceaux de carte (facultatif)
+            try {
+                plotChunks = L.findVirtual(getPlot.type().returnType(), "getLoadedChunks", java.lang.invoke.MethodType.methodType(java.util.Collection.class));
+                Class<?> h = Class.forName("dev.ryanhcode.sable.sublevel.plot.PlotChunkHolder", false, cl);
+                holderChunk = L.findVirtual(h, "getChunk", java.lang.invoke.MethodType.methodType(net.minecraft.world.level.chunk.LevelChunk.class));
+            } catch (ReflectiveOperationException e) { plotChunks = null; RebirthMod.LOGGER.warn("Sable : réservoirs des navettes illisibles, elles décolleront sans carburant ({})", e.toString()); }
             ok = true;
             RebirthMod.LOGGER.info("Sable détecté : les pièces éjectées deviennent des entités physiques.");
         } catch (Throwable t) {
@@ -104,6 +110,31 @@ public final class SableEject {
     }
 
     public static boolean available() { init(); return ok; }
+    /** Peut-on lire ce que contient une navette ? */
+    public static boolean lisible() { init(); return ok && plotChunks != null; }
+    /** Cette entité est-elle une pièce éjectée (et non une navette) ? */
+    public static boolean ejected(UUID id) { return LIVE.containsKey(id); }
+
+    /** Les blocs à contenu d'une navette (objet Sable). */
+    public static List<net.minecraft.world.level.block.entity.BlockEntity> blockEntities(Object sub) {
+        List<net.minecraft.world.level.block.entity.BlockEntity> out = new java.util.ArrayList<>();
+        if (!lisible() || sub == null) return out;
+        try {
+            for (Object h : (java.util.Collection<?>) plotChunks.invoke(getPlot.invoke(sub))) {
+                var c = (net.minecraft.world.level.chunk.LevelChunk) holderChunk.invoke(h); if (c != null) out.addAll(c.getBlockEntities().values());
+            }
+        } catch (Throwable t) { if (!findWarned) { findWarned = true; RebirthMod.LOGGER.warn("Sable : lecture d'une navette impossible", t); } }
+        return out;
+    }
+
+    /** Vitesse d'un sous-niveau déjà en main (blocs/s), ou null. */
+    @Nullable public static Vec3 velocityOf(Object sub) {
+        if (!available() || sub == null) return null;
+        try {
+            Object h = handleOf.invoke(sub); if (h == null || !(boolean) isValid.invoke(h)) return null;
+            Vector3dc v = (Vector3dc) linVel.invoke(h); return new Vec3(v.x(), v.y(), v.z());
+        } catch (Throwable t) { return null; }
+    }
 
     /** Assemble les blocs en entité physique ; renvoie son identifiant, ou null en cas d'échec. */
     @Nullable

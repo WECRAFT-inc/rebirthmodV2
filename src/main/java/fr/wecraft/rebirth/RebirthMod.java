@@ -86,6 +86,7 @@ public class RebirthMod {
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.salle.Chantiers::onTick);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.salle.SalleCommandes::enregistrer);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.eject.Ejection::onTick);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.nav.Navettes::onTick);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.damage.SystemFaults::onTick);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.local.ExteriorShutterBlock::onTick);
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.camera.CamTextures::onTick);
