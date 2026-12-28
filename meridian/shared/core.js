@@ -658,6 +658,14 @@ export function computeAlerts(state, withSilent = false) {
   const out = [];
   if (state.comms && state.comms.jammer) out.push({ key: "jammer", lvl: "crit", text: "Brouillage des communications d’origine inconnue", room: null });
   if (state.ship.alert) out.push({ key: "ship", lvl: (PA_LEVELS[state.ship.alert] || [0, "warn"])[1], text: "Alerte générale · " + (PA_LEVELS[state.ship.alert] ? PA_LEVELS[state.ship.alert][0] : state.ship.alert), room: null });
+  const S = state.life;
+  if (S) {   // le vaisseau lui-même : courant, air, réserves
+    if (S.mode === "plombs") out.push({ key: "life:plombs", lvl: "crit", text: "Plombs sautés, portes ouvertes", room: null });
+    else if (S.mode === "secours") out.push({ key: "life:secours", lvl: "crit", text: "Aucun réacteur en marche, courant de secours", room: null });
+    if (S.air === false) out.push({ key: "life:air", lvl: "crit", text: "Air non produit, le vaisseau vit sur sa réserve", room: null });
+    if (S.reactors && S.fuel < .1) out.push({ key: "life:fuel", lvl: "warn", text: "Combustible du réacteur sous 10 %", room: null });
+    if (S.waterCap && S.water / S.waterCap < .1) out.push({ key: "life:eau", lvl: "warn", text: "Réserve d’eau sous 10 %", room: null });
+  }
   for (const r of Object.values(state.rooms)) {
     const st = roomStatus(state, r), e = r.env || {};
     if (st === "gone") continue;
@@ -841,7 +849,7 @@ export const POSTS = [
   ["Équipage", "Communications et drones", "Officier comms (standard)", 4, "", "enseigne qm", "communications", "Standard, annonces, canaux, brouillage", "Retarder ou couper un canal"],
   ["Équipage", "Communications et drones", "Technicien réseau", 2, "", "qm", "communications", "Site de contrôle, journaux, pannes", "Détecter un piratage"],
   ["Équipage", "Communications et drones", "Opérateur de drone", 4, "", "matelot", "communications", "Piloter 2 drones chacun", "Reconfigurer un drone"],
-  ["Équipage", "Ingénierie et techniciens", "Ingénieur énergie", 2, "", "enseigne", "ingenieur", "Répartir la puissance", "Délester une section"],
+  ["Équipage", "Ingénierie et techniciens", "Ingénieur énergie", 2, "", "enseigne", "ingenieur", "Combustible et plombs", "Ouvrir les trappes au bon moment"],
   ["Équipage", "Ingénierie et techniciens", "Ingénieur propulsion", 2, "", "enseigne", "ingenieur", "Calibrer le saut, carburant", "Tenter un saut instable"],
   ["Équipage", "Ingénierie et techniciens", "Chef mécanicien", 2, "", "capcorvette lieutenant", "ingenieur", "Liste d’avaries, binômes", "Proposer de sacrifier une section"],
   ["Équipage", "Ingénierie et techniciens", "Électricien", 2, "", "matelot", "technicien", "Disjoncteurs, câblage", "Monter une dérivation"],

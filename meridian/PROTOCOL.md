@@ -102,7 +102,13 @@ Unités : pression en kPa, O₂ et CO₂ en %, température en °C, gravité en 
 { "type": "player.register", "uuid": "5f1c…", "name": "Elit", "mcName": "Eliott" }
 ```
 
-Le joueur apparaît sur la page **Équipage** « à affecter », niveau 0. Le RH (ou toi) lui donne grade, métier, rôle, groupe, équipe et niveau.
+Le joueur apparaît sur la page **Équipage** « à affecter », niveau 0. Un responsable (ou toi) lui donne grade, rôle, groupe, équipe et niveau.
+
+Le métier vient de l'organisation (`config/rebirth/attributions.json` du serveur). Le mod l'envoie, et la console en tire le niveau d'accès et les étiquettes de porte ; elle ne le change pas elle-même :
+
+```json
+{ "type": "job.set", "uuid": "5f1c…", "job": "Chef de soute", "level": 5, "tags": ["soute"], "untag": [], "team": "jour", "by": "SYSTÈME" }
+```
 
 ### 2.4 Ouvrir une console en jeu
 

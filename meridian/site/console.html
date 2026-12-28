@@ -1137,7 +1137,7 @@ function todoList() {
     : /signal vital|vital/i.test(t) ? "Envoyez quelqu’un à sa position."
     : crit ? "Allez voir la pièce et suivez la procédure." : "À surveiller.";
   const where = (rid) => { const n = rid ? roomName(rid) : ""; return n && n !== "—" ? " · " + n : ""; };
-  for (const a of V.alerts.filter(a => !a.ack).slice(0, 12))
+  for (const a of V.alerts.filter(a => !a.ack && !String(a.key).startsWith("life:")).slice(0, 12))
     add(a.lvl === "crit" ? 2 : 1, a.text + where(a.room), hint(a.text, a.lvl === "crit"), a.room ? "plan" : "alerts", a.room);
   const L = V.life;
   if (L) {

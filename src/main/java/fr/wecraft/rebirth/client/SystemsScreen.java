@@ -73,10 +73,10 @@ public class SystemsScreen extends MeridianPanel {
         super.render(g, mx, my, pt);
         // hauteur et largeur suivent la fenêtre : petite interface ou grand écran
         int in = pw - 28, cw = in * 47 / 100, lx = px + 14, rx = lx + cw + 22, rw = in - cw - 22, haut = py + 32, bas = py + ph - 12, y = haut;
-        int pas = Math.min(56, (bas - haut - 36) / 3);
         String mode = s("mode"); boolean normal = mode.equals("normal"), saute = mode.equals("plombs"), air = b("air") && n("leaks") == 0;
+        int tete = saute ? 44 : 36, pas = Math.min(56, (bas - haut - tete) / 3);   // le bouton de réarmement prend un peu plus de place
         vital(g, lx, y, cw, "Courant", normal, normal ? "assuré" : saute ? "plombs sautés" : "secours",
-                normal ? "Un réacteur tourne, tout est alimenté." : saute ? "" : n("fuel") <= 0 ? "Plus de combustible." : "Aucun réacteur en marche.", -1); y += 36;
+                normal ? "Un réacteur tourne, tout est alimenté." : saute ? "" : n("fuel") <= 0 ? "Plus de combustible." : "Aucun réacteur en marche.", -1); y += tete;
         vital(g, lx, y, cw, "Combustible", n("fuel") > .10, b("hatch") ? "trappes ouvertes" : pc(n("fuel")), b("hatch") ? pc(n("fuel")) + ", il remonte." : "Encore " + ShipStores.duree(n("fuelMin")) + " de réacteur.", n("fuel")); y += pas;
         vital(g, lx, y, cw, "Air", air, air ? "assuré" : "non assuré", air ? "Réserve d'oxygène : " + pc(n("o2")) + "." : maj(s("o2Why")) + ". Réserve : " + ShipStores.duree(n("o2Min")) + ".", n("o2")); y += pas;
         double wc = n("waterCap"), eau = wc > 0 ? n("water") / wc : 0;

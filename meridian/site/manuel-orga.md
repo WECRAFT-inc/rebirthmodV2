@@ -518,7 +518,6 @@ Un système de soins de base, partie par partie. Touche **K** : son propre corps
 - Bras ou jambe à zéro : hors service jusqu'à un bandage ou une trousse. Le reste guérit avec le repos et la nourriture.
 - **Deux atteintes critiques** : l'**asphyxie** (plus d'air, CO₂, noyade) et la **surpression** (au-delà de 4 g). Une jauge monte tant que la cause dure ; pleine, il reste quelques secondes à vivre. Elle redescend seule en une demi-minute une fois la cause passée.
 - À l'écran : rien quand tout va bien ; sinon une silhouette avec les parties touchées.
-- Réglage `santeParPartie` : false pour revenir aux dégâts de Minecraft.
 
 ### Médecine légale
 

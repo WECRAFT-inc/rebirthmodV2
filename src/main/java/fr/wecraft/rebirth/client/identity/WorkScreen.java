@@ -129,8 +129,9 @@ public class WorkScreen extends MeridianPanel {
                 JsonObject o = a("grp.invite"); o.addProperty("id", id); o.addProperty("target", s(n, "uuid")); act(o); });
             small("›", x + mw - 14, bottom - 40, 14, Style.GHOST, () -> { nearPick++; rebuildWidgets(); });
         }
-        small("Quitter", x, bottom - 22, 60, Style.WARN, () -> { JsonObject o = a("grp.leave"); o.addProperty("id", id); act(o); });
-        if (rank.equals("chef")) small("Dissoudre", x + 64, bottom - 22, 70, Style.DANGER, () -> { JsonObject o = a("grp.disband"); o.addProperty("id", id); act(o); });
+        int quit = (mw - 4) * 45 / 100;
+        small("Quitter", x, bottom - 22, quit, Style.WARN, () -> { JsonObject o = a("grp.leave"); o.addProperty("id", id); act(o); });
+        if (rank.equals("chef")) small("Dissoudre", x + quit + 4, bottom - 22, mw - quit - 4, Style.DANGER, () -> { JsonObject o = a("grp.disband"); o.addProperty("id", id); act(o); });
         // discussion (colonne droite)
         int rx = x + w / 2 + 4, rw = w / 2 - 4;
         box = field(rx, bottom - 22, rw - 64, "Message…", 200);

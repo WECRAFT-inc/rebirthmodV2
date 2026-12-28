@@ -127,46 +127,19 @@ redstone, machines moddées…), ses blocs vivent à l'endroit dans une dimensio
 - Objets lâchés dans la section (blocs cassés, machines) → réapparaissent dans le vaisseau.
 - Pas encore : rendus spéciaux (coffres animés, panneaux, bannières…), fluides, sons et particules des blocs projetés.
 
-### Circuit des gaz (chimie réelle)
-Toutes les réactions conservent les atomes et coûtent leur enthalpie réelle (convertie en FE via `joulesPerFE` × `chemistry.energyScale`). Seule exception : le séparateur ne convertit que 80 % du CO₂ qu'il traite, les 20 % restants disparaissent (régulation de pression, RP).
+### Ce qui fait vivre le vaisseau
 
-```
-eau ─► Électrolyseur ─► O₂ dans la pièce        2 H₂O → 2 H₂ + O₂   (285,8 kJ/mol H₂O)
-                    └─► H₂ (port latéral) ─► Compresseur / Catalyseur
-équipage : O₂ ─► CO₂ ─► bouche ─► Filtreur ─► CO₂ ─► Séparateur      CO₂ → C + O₂ (393,5 kJ/mol)
-                                                      ├─► O₂ (dessus) ─► canalisations d'oxygène
-                                                      ├─► carbone (objet) ─► Catalyseur : C + 2 H₂ → CH₄
-                                                      └─► carbone déposé ─► cartouche encrassée ─► Centrifugeuse ─► carbone + cartouche propre
-CH₄ ─► Compresseur ─► cuve   |   CH₄ ─► bouche extérieure (rejet)
-gaz ─► Condenseur ─► liquide ─► cuve cryogénique / Embouteilleur / Catalyseur à ergol (CH₄ + 2 O₂ → Ergol)
-O₂ ─► Compresseur LIFEPACK ─► lifepack (respirer dans le vide)
-```
+Chaque machine tourne ou ne tourne pas : rien à doser, aucun tuyau à poser. Les réserves ne baissent que pendant le jeu.
 
-**Machines** — face avant vers le joueur ; port **bleu à l'arrière = entrée**, port **orange dessus (ou côté) = sortie**. Clic droit : état, ports et pressions.
+- **Courant** : un réacteur à fusion en marche alimente tout. Sinon, courant de secours ; plombs sautés, les portes s'ouvrent.
+- **Combustible** : un plein dure 4 h de jeu. On ouvre les trappes extérieures depuis la console pour le refaire, au risque d'une panne ou des plombs.
+- **Air** : un électrolyseur et un recycleur en marche, et une bouche d'aération dans la pièce. Si l'un s'arrête, une heure de réserve.
+- **Eau** : à rapporter des planètes, liquide ou en glace. Une cuve pleine dure 9 h de jeu.
+- **Méthane liquide** : produit tout seul, il faut vider la cuve. Une navette ne décolle pas sans.
+- **Matière noire** : un condenseur, des cristaux d'exotite.
+- **Avaries** : une machine en panne ou une paroi abîmée, même geste à la trousse à outils.
 
-| Bloc | Rôle |
-|---|---|
-| Bouche de ventilation | Ancre d'une pièce ; sa face **arrière** se raccorde aux tuyaux (pièce percée / extérieur = vide spatial) |
-| Tuyau de gaz | Passif : égalise les pressions et brasse les compositions entre volumes reliés (clic droit : état du réseau) |
-| Tuyau directionnel | Flèche A → B ; clic droit : A → B, B → A, fermé. Sans FE = clapet anti-retour, avec FE = pompe |
-| Dépressuriseur | À l'extérieur, relié à une bouche : alimenté en redstone, vide la pièce reliée dans l'espace |
-| Cuve de gaz | 2 m³, toute pression ; accroupi + clic droit = vanne ; clic droit avec une bouteille = équilibrage |
-| Électrolyseur | Eau + FE → O₂ dans la pièce (ou port du dessus) + H₂ par le port latéral (s'arrête si l'H₂ n'est pas évacué) |
-| Filtreur à CO₂ | Aspire par sa bouche (port arrière) ou la pièce voisine, renvoie le CO₂ concentré par le dessus |
-| Séparateur | CO₂ → C + O₂ ; nécessite une **cartouche filtrante** qui s'encrasse puis devient « cartouche encrassée » |
-| Centrifugeuse à particules | Cartouche encrassée → cartouche propre + 48 carbones, poussés vers le catalyseur collé |
-| Catalyseur à méthane | Carbone (objet) + H₂ → CH₄ (reçoit le carbone du séparateur/de la centrifugeuse collés) |
-| Compresseur | N'importe quel gaz jusqu'à 20 MPa (travail isotherme n·R·T·ln(p₂/p₁)) |
-| Condenseur | Liquéfie l'espèce choisie (O₂, N₂, CH₄, H₂ ; accroupi + clic droit) et pousse le liquide vers les blocs voisins |
-| Embouteilleur | Remplit une bouteille de gaz (compression) ou une bouteille cryogénique (liquide) |
-| Cuve cryogénique | Stockage de liquides (compatible tuyaux à fluides de tous les mods) |
-| Catalyseur à ergol | O₂ liquide + CH₄ liquide (2:1 en moles) → carburant Ergol |
-| Compresseur LIFEPACK | Ne prélève que l'O₂, le comprime (gaz) dans un lifepack |
-| Générateur de gravité | FE (croît avec le volume) → gravité artificielle |
-
-**Lifepack** : dans l'inventaire, il fournit l'O₂ dès que l'air est irrespirable (vide, hypoxie, CO₂ toxique). 12 mol ≈ 13 min.
-
-L'énergie, l'eau, les liquides et les objets passent par les **capabilities NeoForge** : câbles et tuyaux de Create, Mekanism, Thermal, IE, etc. fonctionnent sans dépendance. Affichage en W/kW/MW et J/kJ/MJ (`joulesPerFE`, 2,5 par défaut).
+Code : `atmosphere/ShipStores.java`, `power/PowerGrid.java`, `damage/`, `nav/Navettes.java`. Réglages : section `reserves` de la configuration.
 
 ### Planètes et navigation
 - Les planètes sont des portails vers des dimensions plates (à construire soi-même) : une navette Sable qui y entre est transportée avec ses passagers. Remonter tout en haut de la dimension ramène dans l'espace.
