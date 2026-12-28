@@ -41,6 +41,11 @@ jobs:
           mkdir -p ds && cd ds && unzip -q "../$J" && cd ..
           find ds -name "*.class" | grep -iv mixin | head -40
           for c in $(find ds -name "*.class" | grep -i -E "warp|api|dimension" | grep -v '\$' | head -10); do javap -public -cp ds "$(echo ${c#ds/} | sed 's/\.class$//; s#/#.#g')"; done
+      - name: Inspecter les parcelles de Sable
+        run: |
+          mkdir -p sb && for J in run/mods/*.jar; do case "$J" in *imensional*) ;; *) unzip -qo "$J" -d sb || true;; esac; done
+          for N in $(find sb -name "*.jar"); do unzip -qo "$N" -d sb || true; done
+          for c in $(find sb -name "*.class" | grep -i "ryanhcode/sable" | grep -E "/(LevelPlot|ServerLevelPlot|ServerSubLevel|SubLevel|PlotChunkHolder|SubLevelContainer|ServerSubLevelContainer|BoundingBox3ic)\.class$"); do echo "== $c"; javap -public -cp sb "$(echo ${c#sb/} | sed 's/\.class$//; s#/#.#g')" || true; done
       - name: Test serveur avec Sable
         run: |
           chmod +x gradlew
