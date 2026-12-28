@@ -24,8 +24,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Compteur de pièce (plomb de pièce) : tous les appareils de la pièce s'y rattachent automatiquement.
- * Clic droit : tableau (consommation, plomb du pont, appareils). Accroupi + clic droit : réarmer.
+ * Compteur de pièce : tous les appareils de la pièce s'y rattachent automatiquement, on peut y couper la pièce.
+ * Clic droit : tableau. Accroupi + clic droit : réarmer les plombs du vaisseau et rendre le courant.
  */
 public class PowerPanelBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<PowerPanelBlock> CODEC = simpleCodec(PowerPanelBlock::new);
@@ -74,10 +74,10 @@ public class PowerPanelBlock extends HorizontalDirectionalBlock {
         if (!(level instanceof ServerLevel sl) || !(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
         PowerGrid g = PowerGrid.get(sl.getServer());
         if (player.isShiftKeyDown()) {
-            String id = breakerId(sl, pos);
-            String err = g.reset(sl.getServer(), id, false);
+            String id = breakerId(sl, pos), err = g.reset(sl.getServer(), id, false);
+            boolean plombs = err == null && g.rearmer(sl.getServer(), fr.wecraft.rebirth.identity.Identity.shipName(sp));
             if (err == null) g.setOpen(sl.getServer(), id, false);
-            sp.displayClientMessage(Component.literal(err == null ? (isDeckMeter() ? "Plomb du pont réarmé." : "Plomb de la pièce réarmé.") : err).withStyle(err == null ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+            sp.displayClientMessage(Component.literal(err != null ? err : plombs ? "Plombs réarmés." : isDeckMeter() ? "Pont sous tension." : "Pièce sous tension.").withStyle(err == null ? ChatFormatting.GREEN : ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
         }
         PacketDistributor.sendToPlayer(sp, new PowerPayloads.PanelInfo(pos, g.panelInfo(sl.getServer(), sl, pos).toString()));

@@ -78,7 +78,7 @@ public final class Appliances {
             // Une table de craft (survie) s'ouvre toujours ; les autres appareils hors tension non, sauf pour les rallumer.
             if (on && !ok && !p.isCreative() && !st.is(PowerGrid.SURVIVAL)) {
                 e.setCanceled(true);
-                p.displayClientMessage(Component.literal("⚡ Hors tension : plomb sauté, pièce coupée ou délestage.").withStyle(ChatFormatting.RED), true);
+                p.displayClientMessage(Component.literal("⚡ Pas de courant : réacteur arrêté, plombs sautés ou pièce coupée.").withStyle(ChatFormatting.RED), true);
             }
         }
         send(p, sl, e.getPos());
@@ -91,8 +91,7 @@ public final class Appliances {
         String link = g.linkOf(sl, pos);
         String where = link == null ? "" : Character.toUpperCase(g.meterText(sl, pos).charAt(0)) + g.meterText(sl, pos).substring(1);
         boolean on = g.isOn(sl, pos);
-        double w = s == null ? demand(sl, pos, sl.getBlockState(pos), sl.getBlockEntity(pos)) : s.demand();
-        PacketDistributor.sendToPlayer(p, new PowerPayloads.Appliance(pos, on, on && (s == null || s.fraction() > 0.5), where, w));
+        PacketDistributor.sendToPlayer(p, new PowerPayloads.Appliance(pos, on, on && (s == null || s.fraction() > 0.5), where, 0));
     }
 
     /** /courant x y z : bouton marche/arrêt cliquable dans le chat (machines sans interface). */
@@ -108,14 +107,14 @@ public final class Appliances {
     }
 
     /** Ligne de chat « ⚡ état · [Éteindre] » pour un appareil sans interface. */
-    public static Component chatLine(ServerLevel sl, BlockPos pos, double demandW) {
+    public static Component chatLine(ServerLevel sl, BlockPos pos) {
         PowerGrid g = PowerGrid.get(sl.getServer());
         PowerGrid.Served s = g.served(sl, pos);
         boolean on = g.isOn(sl, pos);
         String link = g.linkOf(sl, pos);
         String where = link == null ? "" : " · " + g.meterText(sl, pos);
         net.minecraft.network.chat.MutableComponent c = Component.literal(!on ? "⏻ Éteint" + where
-                : "⚡ " + PowerGrid.fmt(demandW) + " · " + (s == null ? "—" : s.fraction() > 0.5 ? "alimenté" : "hors tension") + where + (s != null && s.vital() ? " · survie" : ""))
+                : "⚡ " + (s == null || s.fraction() > 0.5 ? "Alimenté" : "Pas de courant") + where + (s != null && s.vital() ? " · survie" : ""))
                 .withStyle(!on ? ChatFormatting.GRAY : s != null && s.fraction() <= 0.5 ? ChatFormatting.RED : ChatFormatting.GRAY);
         c.append(Component.literal(on ? "  [Éteindre]" : "  [Allumer]").withStyle(st -> st.withColor(on ? ChatFormatting.GOLD : ChatFormatting.GREEN)
                 .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/courant " + pos.getX() + " " + pos.getY() + " " + pos.getZ()))));
@@ -135,26 +134,13 @@ public final class Appliances {
         send(p, sl, pos);
     }
 
-    /** Étincelles et départ de feu près d'un panneau. */
-    public static void sparkFireAt(ServerLevel lv, BlockPos pos, RandomSource rnd) { sparkFire(lv, pos, rnd); }
-
-    static void sparkFire(ServerLevel lv, BlockPos pos, RandomSource rnd) {
-        for (int i = 0; i < 6; i++) {
-            BlockPos t = pos.relative(Direction.getRandom(rnd)).offset(rnd.nextInt(3) - 1, rnd.nextInt(2), rnd.nextInt(3) - 1);
-            if (fr.wecraft.rebirth.fire.ShipFires.tryIgnite(lv, t)) {
-                RebirthMod.LOGGER.info("Court-circuit : départ de feu en {}", t);
-                return;
-            }
-        }
-    }
-
     /** Met à jour le voyant d'un panneau. */
     static void refreshPanel(ServerLevel lv, BlockPos pos) {
         BlockState s = lv.getBlockState(pos);
         if (!(s.getBlock() instanceof PowerPanelBlock)) return;
         PowerGrid.Panel pn = PowerGrid.get(lv.getServer()).panel(lv, pos);
         PowerGrid.Breaker b = PowerGrid.get(lv.getServer()).breaker(pn != null && pn.deckMeter ? "deck:" + pn.deck : "room:" + PowerGrid.key(lv, pos));
-        int v = b == null ? 0 : b.tripped || b.health <= 0 ? 1 : b.manualOpen ? 2 : 0;
+        int v = PowerGrid.get(lv.getServer()).plombsSautes() || b != null && b.health <= 0 ? 1 : b != null && b.manualOpen ? 2 : 0;
         if (s.getValue(PowerPanelBlock.STATE) != v) lv.setBlock(pos, s.setValue(PowerPanelBlock.STATE, v), 3);
     }
 }

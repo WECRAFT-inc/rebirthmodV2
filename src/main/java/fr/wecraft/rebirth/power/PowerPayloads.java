@@ -59,7 +59,7 @@ public final class PowerPayloads {
             return;
         }
         String err = switch (a.action()) {
-            case "reset" -> g.reset(p.getServer(), a.breaker(), false);
+            case "reset" -> { String e = g.reset(p.getServer(), a.breaker(), false); if (e == null) g.rearmer(p.getServer(), fr.wecraft.rebirth.identity.Identity.shipName(p)); yield e; }
             case "open" -> g.setOpen(p.getServer(), a.breaker(), true);
             case "close" -> g.setOpen(p.getServer(), a.breaker(), false);
             default -> null;

@@ -27,8 +27,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 /**
  * Condenseur de matière noire (5 × 4 × 7) : l'exotite, un cristal qui ne se forme que sous les champs magnétiques
  * intenses de quelques planètes, piège des antiprotons dans son réseau. Le synthétiseur la broie sous vide, freine
- * ces antiprotons dans un anneau, les apparie à des positons et stocke l'antihydrogène dans les cuves de matière noire
- * voisines (16 blocs). Très gourmand : 600 kW pendant le traitement.
+ * ces antiprotons dans un anneau, les apparie à des positons et envoie l'antihydrogène tout seul dans les cuves de matière noire du bord.
  */
 public class AntimatterSynth extends GiantCoreBlockEntity {
     public static final GiantSpec SPEC = new GiantSpec("antimatter_synth", 5, 4, 7);
@@ -55,7 +54,7 @@ public class AntimatterSynth extends GiantCoreBlockEntity {
         double f = PowerGrid.get(level.getServer()).fraction(level, worldPosition);
         running = have && tank != null && f > 0.5;
         if (running) {
-            progress += f / (20.0 * RebirthConfig.ANTIMATTER_SECONDS_PER_CRYSTAL.get());
+            progress += 1 / (20.0 * RebirthConfig.ANTIMATTER_SECONDS_PER_CRYSTAL.get());
             if (progress >= 1) {
                 progress = 0;
                 input.extractItem(0, 1, false);
@@ -68,11 +67,15 @@ public class AntimatterSynth extends GiantCoreBlockEntity {
         intensity = running ? 1f : 0f;
     }
 
+    /** La cuve de matière noire la plus proche où il reste de la place, n'importe où dans le vaisseau. */
     private BlockPos tankWithRoom(ServerLevel level) {
-        double cap = RebirthConfig.ANTIMATTER_TANK_CAPACITY_G.get();
-        for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-16, -4, -16), worldPosition.offset(16, 8, 16)))
-            { var b = level.getBlockState(p).getBlock(); if ((b instanceof AntimatterTankBlock || b instanceof Cuves.NoireBlock) && Navigation.tank(level, p) < cap - 1e-6) return p.immutable(); }
-        return null;
+        double cap = RebirthConfig.ANTIMATTER_TANK_CAPACITY_G.get(), d = Double.MAX_VALUE; BlockPos best = null; String dim = level.dimension().location() + "|";
+        for (String k : Navigation.tankKeys()) {
+            if (!k.startsWith(dim)) continue;
+            String[] c = k.substring(dim.length()).split(","); BlockPos p = new BlockPos(Integer.parseInt(c[0]), Integer.parseInt(c[1]), Integer.parseInt(c[2]));
+            if (Navigation.tank(level, p) < cap - 1e-6 && p.distSqr(worldPosition) < d) { d = p.distSqr(worldPosition); best = p; }
+        }
+        return best;
     }
 
     @Override
@@ -94,11 +97,11 @@ public class AntimatterSynth extends GiantCoreBlockEntity {
 
     @Override
     protected void info(List<Component> l) {
-        l.add(Component.literal(String.format(java.util.Locale.ROOT, "Exotite en attente : %d · cycle %.0f %%", input.getStackInSlot(0).getCount(), progress * 100)));
-        l.add(Component.literal(String.format(java.util.Locale.ROOT, "%.3f g de matière noire par cristal, %.0f s par cristal, 600 kW.",
-                RebirthConfig.ANTIMATTER_GRAMS_PER_CRYSTAL.get(), RebirthConfig.ANTIMATTER_SECONDS_PER_CRYSTAL.get())).withStyle(ChatFormatting.GRAY));
+        boolean plein = level instanceof ServerLevel sl && tankWithRoom(sl) == null;
+        l.add(Machines.etat(this, running, input.getStackInSlot(0).isEmpty() ? "En attente d'exotite." : plein ? "Aucune cuve de matière noire avec de la place." : null));
+        l.add(Component.literal(String.format(java.util.Locale.ROOT, "Exotite en attente : %d · %.0f %% du cristal en cours. Un cristal donne %.2f g.", input.getStackInSlot(0).getCount(), progress * 100, RebirthConfig.ANTIMATTER_GRAMS_PER_CRYSTAL.get())).withStyle(ChatFormatting.GRAY));
         if (catalyse > 0) l.add(Component.literal("Catalyseur boréal : " + catalyse + " cristaux à rendement double.").withStyle(ChatFormatting.AQUA));
-        l.add(Component.literal("Clic droit avec de l'exotite (ou trémie en façade, en bas). Il faut une cuve de matière noire à moins de 16 blocs.").withStyle(ChatFormatting.DARK_GRAY));
+        l.add(Component.literal("Y mettre des cristaux d'exotite, qu'on trouve sur quelques planètes (clic droit, ou trémie en bas de la façade). La matière noire part toute seule dans les cuves du bord.").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     @Override protected void removed() {

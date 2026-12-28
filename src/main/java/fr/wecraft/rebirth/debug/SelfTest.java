@@ -220,8 +220,8 @@ public final class SelfTest {
                 if (dro == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK drone"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL drone : {}", dro);
                 String atl = fr.wecraft.rebirth.atlas.Atlas.selfTest(event.getServer());
                 if (atl == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK atlas"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL atlas {}", atl);
-                String fus = fr.wecraft.rebirth.giant.Machines.Fusion.heatTest(event.getServer().overworld(), new net.minecraft.core.BlockPos(60, 180, 60));
-                if (fus == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK reacteur"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL reacteur {}", fus);
+                String fus = SystemesSelfTest.run(event.getServer().overworld(), new net.minecraft.core.BlockPos(60, 180, 60));
+                if (fus == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK systemes"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL systemes {}", fus);
                 String vot = fr.wecraft.rebirth.chip.Votes.selfTest();
                 if (vot == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK votes"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL votes : {}", vot);
                 screenTest = new ScreenSelfTest(event.getServer().overworld());

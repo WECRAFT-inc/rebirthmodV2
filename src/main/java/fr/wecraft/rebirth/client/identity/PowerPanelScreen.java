@@ -8,10 +8,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/**
- * Tableau du panneau électrique de pièce : la chaîne des plombs (pièce → section → pont → production) avec leur charge,
- * et les appareils branchés. Le plomb de la pièce se réarme ou se coupe d'ici ; les plombs en amont depuis l'ingénierie.
- */
+/** Compteur de pièce ou de pont : le vaisseau a-t-il du courant, couper ou rendre celui d'ici, et les appareils rattachés. */
 public class PowerPanelScreen extends MeridianPanel {
     private final BlockPos pos;
     private JsonObject data;
@@ -29,19 +26,20 @@ public class PowerPanelScreen extends MeridianPanel {
     @Override
     protected void init() {
         super.init();
-        tag = data.has("mode") ? data.get("mode").getAsString() : "";
+        tag = "";
         JsonArray chain = data.has("chain") ? data.getAsJsonArray("chain") : new JsonArray();
-        int y = py + 46;
+        int y = py + 62;
         for (int i = 0; i < chain.size(); i++) {
             JsonObject b = chain.get(i).getAsJsonObject();
             String id = b.get("id").getAsString();
-            if (b.get("tripped").getAsBoolean() || b.get("health").getAsDouble() <= 0) button("Réarmer", px + pw - 84, y - 4, 72, Style.WARN, () -> act(id, "reset"));
-            else if (b.get("open").getAsBoolean()) button("Fermer", px + pw - 84, y - 4, 72, Style.PRIMARY, () -> act(id, "close"));
+            if (b.get("health").getAsDouble() <= 0) {}
+            else if (b.get("open").getAsBoolean()) button("Rétablir", px + pw - 84, y - 4, 72, Style.PRIMARY, () -> act(id, "close"));
             else button("Couper", px + pw - 84, y - 4, 72, Style.GHOST, () -> act(id, "open"));
-            y += 24;
+            y += 20;
         }
+        if (data.has("blown") && data.get("blown").getAsBoolean() && chain.size() > 0) { String id = chain.get(0).getAsJsonObject().get("id").getAsString(); button("Réarmer les plombs", px + pw - 130, py + 38, 118, Style.WARN, () -> act(id, "reset")); }
         button("Fermer", px + pw - 70, py + ph - 26, 60, Style.GHOST, this::onClose);
-        button("Tous les systèmes", px + 10, py + ph - 26, 110, Style.SOLID, () -> {
+        button("État du vaisseau", px + 10, py + ph - 26, 110, Style.SOLID, () -> {
             com.google.gson.JsonObject o = new com.google.gson.JsonObject(); o.addProperty("op", "sys.open");
             fr.wecraft.rebirth.client.security.ClientSecurity.send(pos(), o);
         });
@@ -52,26 +50,16 @@ public class PowerPanelScreen extends MeridianPanel {
         super.render(g, mx, my, pt);
         if (!data.has("chain")) { text(g, "Panneau non enregistré sur le réseau.", px + 14, py + 34, pw - 28, RED); return; }
         boolean deckM = data.has("deckMeter") && data.get("deckMeter").getAsBoolean();
-        label(g, (deckM ? "Pont " + data.get("deck").getAsString() : "Pièce " + data.get("room").getAsString() + " · pont " + data.get("deck").getAsString())
-                + (data.has("prod") ? " · production " + fmt(data.get("prod").getAsDouble()) + " / demande " + fmt(data.get("demand").getAsDouble()) : ""), px + 12, py + 30);
+        label(g, deckM ? "Pont " + data.get("deck").getAsString() : "Pièce " + data.get("room").getAsString() + " · pont " + data.get("deck").getAsString(), px + 12, py + 30);
+        String mode = data.get("mode").getAsString(); boolean ok = mode.equals("normal");
+        g.drawString(font, ok ? "Un réacteur tourne : tout le vaisseau est alimenté." : mode.equals("plombs") ? "Plombs sautés : " + data.get("why").getAsString() : "Aucun réacteur en marche : courant de secours.", px + 12, py + 43, ok ? OK : RED, false);
         JsonArray chain = data.getAsJsonArray("chain");
-        int y = py + 46;
+        int y = py + 62;
         for (int i = 0; i < chain.size(); i++) {
-            JsonObject b = chain.get(i).getAsJsonObject();
-            double load = b.get("load").getAsDouble(), rating = data.has("prod") ? Math.max(1, data.get("prod").getAsDouble()) : b.get("rating").getAsDouble();
-            boolean tripped = b.get("tripped").getAsBoolean(), open = b.get("open").getAsBoolean();
-            int x = px + 12 + i * 6;
-            g.drawString(font, (i == 0 ? "" : "↳ ") + b.get("name").getAsString(), x, y - 2, TX, false);
-            int barX = px + 160, barW = 120;
-            double f = rating > 0 ? load / rating : 0;
-            g.fill(barX, y - 1, barX + barW, y + 5, 0xFF0A1418);
-            int col = tripped ? RED : open ? DIM : f > 1 ? RED : f > 0.85 ? AMB : OK;
-            g.fill(barX, y - 1, barX + (int) (barW * Math.min(1, f)), y + 5, col);
-            g.drawString(font, fmt(load) + " consommés", barX, y + 7, MU, false);
-            String st = tripped ? "SAUTÉ" + (b.get("reason").getAsString().isEmpty() ? "" : " — " + b.get("reason").getAsString()) : open ? "COUPÉ" : "EN SERVICE";
-            if (b.get("health").getAsDouble() < 1) st += String.format(" · état %.0f %%", b.get("health").getAsDouble() * 100);
-            g.drawString(font, fit(st, 150), x, y + 7, tripped ? RED : open ? DIM : OK, false);
-            y += 24;
+            JsonObject b = chain.get(i).getAsJsonObject(); boolean coupe = b.get("open").getAsBoolean(), casse = b.get("health").getAsDouble() <= 0;
+            g.drawString(font, b.get("name").getAsString(), px + 12, y, TX, false);
+            g.drawString(font, casse ? "compteur détruit, à réparer à la trousse" : coupe ? "coupé" : "en service", px + 130, y, casse ? RED : coupe ? DIM : OK, false);
+            y += 20;
         }
         y += 2;
         card(g, px + 10, y, pw - 20, py + ph - 32 - y, "Appareils rattachés");
@@ -83,15 +71,9 @@ public class PowerPanelScreen extends MeridianPanel {
             g.fill(px + 18, yy + 2, px + 22, yy + 6, fr > 0.95 ? OK : fr > 0.05 ? AMB : RED);
             g.drawString(font, fit(d.get("label").getAsString(), 200), px + 28, yy, TX, false);
             boolean on = !d.has("on") || d.get("on").getAsBoolean();
-            g.drawString(font, (on ? fmt(d.get("w").getAsDouble()) : "éteint") + (d.get("vital").getAsBoolean() ? " · survie" : ""), px + 240, yy, on ? MU : DIM, false);
+            g.drawString(font, !on ? "éteint" : fr > 0.5 ? d.get("vital").getAsBoolean() ? "alimenté, survie" : "alimenté" : "pas de courant", px + 240, yy, on ? fr > 0.5 ? MU : RED : DIM, false);
             yy += 11;
         }
         if (data.getAsJsonArray("devices").isEmpty()) g.drawString(font, "Aucun appareil pour l'instant : ils se rattachent tout seuls.", px + 18, yy, DIM, false);
-    }
-
-    static String fmt(double w) {
-        if (w >= 1e6) return String.format("%.2f MW", w / 1e6);
-        if (w >= 1e3) return String.format("%.1f kW", w / 1e3);
-        return String.format("%.0f W", w);
     }
 }

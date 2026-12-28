@@ -116,7 +116,7 @@ public final class ShipFires {
         if (rnd.nextFloat() < 0.02) {
             BlockPos n = pos.relative(Direction.getRandom(rnd));
             if (level.getBlockEntity(n) instanceof fr.wecraft.rebirth.power.PowerNode)
-                fr.wecraft.rebirth.damage.Damage.get(level.getServer()).inflict(level, n, fr.wecraft.rebirth.damage.Damage.Kind.BURNT, "incendie");
+                fr.wecraft.rebirth.damage.Damage.get(level.getServer()).panne(level, level.getBlockEntity(n) instanceof fr.wecraft.rebirth.giant.GiantPartBlockEntity gp && gp.core() != null ? gp.core() : n, "incendie");
         }
         // Les blocs inflammables voisins prennent feu (feu classique)
         if (rnd.nextFloat() < 0.06) for (Direction d : Direction.values()) {

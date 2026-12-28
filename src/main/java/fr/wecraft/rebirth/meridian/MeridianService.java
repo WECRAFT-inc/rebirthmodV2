@@ -222,7 +222,6 @@ public final class MeridianService {
         }
         @Override public String stopCycle(String roomId) {
             Compartment c = snapshot.room(roomId);
-            if (c != null) fr.wecraft.rebirth.atmosphere.O2Boost.stop(c);
             fr.wecraft.rebirth.netview.AirControl.setMode(server, roomId, "normal");
             return null;
         }
@@ -246,65 +245,22 @@ public final class MeridianService {
         @Override public String fault(String faultId, String key, JsonObject target, boolean on, boolean silent) {
             var srv = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
             String at = target != null && target.has("id") ? target.get("id").getAsString() : "", what = target != null && target.has("kind") ? target.get("kind").getAsString() : "";
+            Compartment room = "room".equals(what) ? snapshot.room(at) : null;
             switch (key) {
                 case "computer.reboot" -> { return fr.wecraft.rebirth.atlas.Atlas.fault(srv, on); }
-                case "reactor.heat" -> { return fr.wecraft.rebirth.giant.Machines.Fusion.overheat(srv, on); }
-                case "airlock.open" -> {
-                    var door = "door".equals(what) ? fr.wecraft.rebirth.door.Doors.find(srv, at) : null;
-                    if (door == null) return on ? "Porte introuvable dans le monde." : null;
-                    door.setLoose(on);
-                    return null;
+                case "comms.jam" -> { return fr.wecraft.rebirth.damage.SystemFaults.fault(srv, key, on); }
+                case "fuses.blow" -> { var g = fr.wecraft.rebirth.power.PowerGrid.get(srv); if (on) g.sauter(srv, "surtension"); else g.rearmer(srv, null); return null; }
+                case "fire" -> {
+                    net.minecraft.server.level.ServerLevel lvl = room == null ? null : levelOf(room);
+                    if (lvl == null) return "Pièce introuvable dans le monde.";
+                    if (on) return fr.wecraft.rebirth.fire.ShipFires.ignite(lvl, room, 3) > 0 ? null : "Aucun endroit où allumer un feu dans cette pièce (pas de sol libre).";
+                    fr.wecraft.rebirth.fire.ShipFires.extinguishRoom(lvl, room); return null;
                 }
                 default -> {}
             }
-            {
-                Compartment room = target != null && "room".equals(target.has("kind") ? target.get("kind").getAsString() : "") ? snapshot.room(target.get("id").getAsString()) : null;
-                String r = fr.wecraft.rebirth.damage.Damage.fault(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), key, target, on, room);
-                if (!fr.wecraft.rebirth.damage.Damage.SKIP.equals(r)) return r;
-            }
-            {
-                Compartment room = target != null && "room".equals(target.has("kind") ? target.get("kind").getAsString() : "") ? snapshot.room(target.get("id").getAsString()) : null;
-                String r = fr.wecraft.rebirth.damage.SystemFaults.fault(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), key, room, on);
-                if (!fr.wecraft.rebirth.damage.Damage.SKIP.equals(r)) return r;
-            }
-            if (target != null && "fire".equals(key) && "room".equals(target.has("kind") ? target.get("kind").getAsString() : "")) {
-                Compartment c = snapshot.room(target.get("id").getAsString());
-                net.minecraft.server.level.ServerLevel lvl = c == null ? null : levelOf(c);
-                if (lvl == null) return "Pièce introuvable dans le monde.";
-                if (on) return fr.wecraft.rebirth.fire.ShipFires.ignite(lvl, c, 3) > 0 ? null : "Aucun endroit où allumer un feu dans cette pièce (pas de sol libre).";
-                fr.wecraft.rebirth.fire.ShipFires.extinguishRoom(lvl, c);
-                return null;
-            }
-            if (target != null && ("power.deck".equals(key) || "power.fire".equals(key))) {
-                var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-                String id = target.has("id") ? target.get("id").getAsString() : "";
-                if ("power.fire".equals(key) && "room".equals(target.has("kind") ? target.get("kind").getAsString() : "")) {
-                    for (var e : fr.wecraft.rebirth.power.PowerGrid.get(server).panelsInRoom(id)) { if (on) return fr.wecraft.rebirth.power.PowerGrid.get(server).fault(server, key, id, true); }
-                }
-                return fr.wecraft.rebirth.power.PowerGrid.get(server).fault(server, key, id, on);
-            }
-            if (target != null && "room".equals(target.has("kind") ? target.get("kind").getAsString() : "")
-                    && ("machine.short".equals(key) || "machine.fail".equals(key) || "power.surge".equals(key) || "power.breaker".equals(key))) {
-                String roomId = target.get("id").getAsString();
-                var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-                var grid = fr.wecraft.rebirth.power.PowerGrid.get(server);
-                var dmg = fr.wecraft.rebirth.damage.Damage.get(server);
-                if ("power.breaker".equals(key)) return grid.fault(server, "power.breaker", roomId, on);
-                var devs = grid.devicesInRoom(roomId);
-                if (!on) { for (String k : devs) dmg.clear(k); return null; }
-                if (devs.isEmpty()) return "Aucune machine branchée dans cette pièce.";
-                String k = devs.get(new java.util.Random().nextInt(devs.size()));
-                var lv = fr.wecraft.rebirth.power.PowerGrid.levelAt(server, k);
-                if (lv == null) return "Machine introuvable.";
-                var kind = "machine.fail".equals(key) ? fr.wecraft.rebirth.damage.Damage.Kind.WORN : fr.wecraft.rebirth.damage.Damage.Kind.SHORT;
-                dmg.inflict(lv, fr.wecraft.rebirth.power.PowerGrid.posAt(k), kind, "machine.fail".equals(key) ? "panne soudaine" : "court-circuit");
-                return null;
-            }
-            if (target != null && "room".equals(target.has("kind") ? target.get("kind").getAsString() : "") && on) {
-                Compartment c = snapshot.room(target.get("id").getAsString());
-                if (c != null && ("hull.breach".equals(key) || "o2.drop".equals(key))) { c.setPartialPressures(c.o2KPa() * 0.5, c.n2KPa() * 0.5, c.co2KPa()); return null; }
-            }
-            return "Avarie « " + key + " » pas encore gérée par le mod";
+            if ("room".equals(what) && room == null && "hull.breach".equals(key)) return on ? "Pièce introuvable dans le monde." : null;
+            String r = fr.wecraft.rebirth.damage.Damage.fault(srv, faultId, key, what, at, on, room);
+            return fr.wecraft.rebirth.damage.Damage.SKIP.equals(r) ? on ? "Avarie « " + key + " » inconnue du mod" : null : r;
         }
         @Override public String forceEnv(String roomId, JsonObject env) {
             Compartment c = room(roomId);

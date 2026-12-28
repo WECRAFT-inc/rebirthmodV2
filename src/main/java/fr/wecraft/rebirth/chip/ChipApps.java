@@ -450,8 +450,6 @@ public final class ChipApps {
 
     /** Raison pour laquelle le réseau de bord ne transmet rien, ou null. */
     private static String network(ServerPlayer p) {
-        if (SystemFaults.down()) return "Réseau de communication hors service.";
-        if (SystemFaults.cutOff(p.getUUID())) return "Liaison avec le vaisseau perdue.";
         if (fr.wecraft.rebirth.suit.Suit.commsDown(p.getUUID())) return "Combinaison sans batterie : communications coupées.";
         return null;
     }

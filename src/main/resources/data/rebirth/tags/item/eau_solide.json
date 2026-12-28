@@ -1,0 +1,58 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:ice",
+    "minecraft:packed_ice",
+    "minecraft:blue_ice",
+    "minecraft:snow_block",
+    "minecraft:snowball",
+    {
+      "id": "rebirth:glace_ancienne",
+      "required": false
+    },
+    {
+      "id": "rebirth:glace_bulleuse",
+      "required": false
+    },
+    {
+      "id": "rebirth:glace_d_anneau",
+      "required": false
+    },
+    {
+      "id": "rebirth:glace_d_ombre",
+      "required": false
+    },
+    {
+      "id": "rebirth:glace_de_nef",
+      "required": false
+    },
+    {
+      "id": "rebirth:glace_de_nuit",
+      "required": false
+    },
+    {
+      "id": "rebirth:glace_fissuree",
+      "required": false
+    },
+    {
+      "id": "rebirth:glace_noire",
+      "required": false
+    },
+    {
+      "id": "rebirth:glace_profonde",
+      "required": false
+    },
+    {
+      "id": "rebirth:glacon_dresse",
+      "required": false
+    },
+    {
+      "id": "rebirth:neige_bleue",
+      "required": false
+    },
+    {
+      "id": "rebirth:neige_tassee",
+      "required": false
+    }
+  ]
+}
