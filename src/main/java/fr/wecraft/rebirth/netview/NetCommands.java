@@ -39,6 +39,7 @@ public final class NetCommands {
             case "air.room" -> AirControl.setRoom(server, c.get("room").getAsString(), c.get("closed").getAsBoolean());
             case "air.mode" -> AirControl.setMode(server, c.get("room").getAsString(), c.get("mode").getAsString());
             case "ship.hatch" -> fr.wecraft.rebirth.atmosphere.ShipStores.get(server).ouvrirTrappes(server, c.get("open").getAsBoolean());
+            case "ship.fuses" -> PowerGrid.get(server).rearmer(server, null) ? null : "Les plombs n'ont pas sauté.";   // organisation seulement : l'équipage réarme au réacteur
             case "ship.freeze" -> { fr.wecraft.rebirth.atmosphere.ShipStores.get(server).figer(c.get("on").getAsBoolean()); yield null; }
             case "ship.set" -> { fr.wecraft.rebirth.atmosphere.ShipStores.get(server).regler(c.get("what").getAsString(), c.get("value").getAsDouble(), server); yield null; }
             case "pipe.block" -> {

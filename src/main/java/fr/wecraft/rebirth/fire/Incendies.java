@@ -348,7 +348,7 @@ public final class Incendies {
         JsonArray a = new JsonArray();
         for (Map.Entry<Compartment, Feu> en : FEUX.entrySet()) {
             Feu f = en.getValue(); if (!f.connu || f.calme > 0) continue;
-            JsonObject o = new JsonObject(); o.addProperty("id", cle(f.level, en.getKey())); o.addProperty("room", nom(f.level, en.getKey())); o.addProperty("sec", f.secondes);
+            JsonObject o = new JsonObject(); o.addProperty("id", cle(f.level, en.getKey())); o.addProperty("zone", fr.wecraft.rebirth.meridian.ShipSnapshot.roomId(f.level, en.getKey())); o.addProperty("room", nom(f.level, en.getKey())); o.addProperty("sec", f.secondes);
             o.addProperty("on", ShipFires.suppressing(en.getKey(), f.level.getGameTime())); o.addProperty("can", equipee(f.level, en.getKey())); a.add(o);
         }
         return a;
