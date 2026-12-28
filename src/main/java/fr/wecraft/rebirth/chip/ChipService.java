@@ -16,6 +16,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import fr.wecraft.rebirth.comms.Comms;
 import fr.wecraft.rebirth.identity.Identity;
 import fr.wecraft.rebirth.meridian.MeridianService;
 import net.minecraft.ChatFormatting;
@@ -126,7 +127,7 @@ public final class ChipService {
         c.state = "ended";
     }
 
-    /* Avaries de communication (SystemFaults) */
+    /* Communications coupées : signal perdu, combinaison sans batterie… */
     public static void dropAllCalls(MinecraftServer s, String why) {
         for (Iterator<Call> it = CALLS.values().iterator(); it.hasNext(); ) { end(s, it.next(), why); it.remove(); }
     }
@@ -135,13 +136,6 @@ public final class ChipService {
             Call c = it.next();
             if (player.equals(c.a) || player.equals(c.b)) { end(s, c, why); it.remove(); }
         }
-    }
-    public static void dropRandomCall(MinecraftServer s, String why) {
-        List<Call> act = new ArrayList<>();
-        for (Call c : CALLS.values()) if ("active".equals(c.state)) act.add(c);
-        if (act.isEmpty()) return;
-        Call c = act.get(s.overworld().random.nextInt(act.size()));
-        end(s, c, why); CALLS.remove(c.id);
     }
 
     private static void activate(Call c) { c.state = "active"; c.t = System.currentTimeMillis(); PEERS.put(c.a, c.b); PEERS.put(c.b, c.a); }
@@ -198,8 +192,8 @@ public final class ChipService {
         m.addProperty("duty", st.duty);
         m.addProperty("vol", ChipData.bool(me, "vol"));
         o.add("me", m);
-        o.add("general", ChipData.arr(D, "general"));
-        o.add("crew", crew ? ChipData.arr(D, "crew") : new JsonArray());
+        o.add("general", Comms.filtrer(p, ChipData.arr(D, "general")));
+        o.add("crew", crew ? Comms.filtrer(p, ChipData.arr(D, "crew")) : new JsonArray());
         JsonArray mob = new JsonArray();
         for (JsonElement e : ChipData.arr(D, "mob")) {
             JsonObject x = e.getAsJsonObject();
@@ -266,7 +260,10 @@ public final class ChipService {
         switch (op) {
             case "call" -> {
                 {
-                    String why = fr.wecraft.rebirth.damage.SystemFaults.callBlocked(p.getUUID(), null, p.getRandom());
+                    ServerPlayer vers = a.has("service") ? null : byPerson(s, ChipData.str(a, "to", ""));
+                    double q = vers == null ? Comms.qualite(p) : Comms.entre(p, vers);
+                    String why = fr.wecraft.rebirth.suit.Suit.commsDown(p.getUUID()) || vers != null && fr.wecraft.rebirth.suit.Suit.commsDown(vers.getUUID()) ? "Combinaison sans batterie : communications coupées."
+                            : q < 0.04 ? "Aucun signal : l'appel ne part pas." : p.getRandom().nextDouble() > 0.35 + q * 1.3 ? "Signal trop faible : l'appel n'aboutit pas." : null;
                     if (why != null) { note(p, why); return; }
                 }
                 for (Call c : CALLS.values()) if (!"ended".equals(c.state) && (p.getUUID().equals(c.a) || p.getUUID().equals(c.b))) { note(p, "Raccrochez d'abord l'appel en cours."); return; }
@@ -311,9 +308,10 @@ public final class ChipService {
                 String t = ChipData.str(a, "text", "").trim();
                 if (t.isEmpty()) return;
                 if (t.length() > 200) t = t.substring(0, 200);
-                t = fr.wecraft.rebirth.damage.SystemFaults.garble(t, p.getRandom());
+                ServerPlayer autre = s.getPlayerList().getPlayer(p.getUUID().equals(c.a) ? c.b : c.a);
+                String net = t; t = Comms.brouiller(t, autre == null ? 1 : Comms.entre(p, autre), System.currentTimeMillis());
                 c.log.add(Identity.shipName(p) + " : " + t);
-                fr.wecraft.rebirth.staff.Moderation.check(p, "appel", "", "", t);
+                fr.wecraft.rebirth.staff.Moderation.check(p, "appel", "", "", net);
                 while (c.log.size() > 12) c.log.remove(0);
             }
             case "duty" -> {

@@ -46,7 +46,8 @@ public class RebirthVoicePlugin implements VoicechatPlugin, PaVoice {
         OpusDecoder dec;
         OpusEncoder enc;
         final IntercomFilter filter = new IntercomFilter();
-        long last;
+        final fr.wecraft.rebirth.pa.SouffleFilter souffle = new fr.wecraft.rebirth.pa.SouffleFilter();
+        long last, delai;
     }
 
     @Override
@@ -69,7 +70,7 @@ public class RebirthVoicePlugin implements VoicechatPlugin, PaVoice {
             PublicAddress.voice = null;
             channels.clear();
             sessions.clear();
-            castChannels.clear(); robots.clear();
+            castChannels.clear(); robots.clear(); lointains.clear();
             api = null;
         });
         reg.registerEvent(MicrophonePacketEvent.class, this::onMic);
@@ -98,14 +99,28 @@ public class RebirthVoicePlugin implements VoicechatPlugin, PaVoice {
         VoicechatConnection to = api.getConnectionOf(peer);
         if (to == null) return;
         Session s = phones.computeIfAbsent(who, k -> { Session n = new Session(); n.dec = api.createDecoder(); n.enc = api.createEncoder(); return n; });
-        s.last = System.currentTimeMillis();
-        byte[] out = s.enc.encode(s.filter.process(s.dec.decode(data)));
+        double q = fr.wecraft.rebirth.comms.Comms.appel(who); long now = System.currentTimeMillis();
+        if (now - s.last > 400 || s.last == 0) s.delai = delai(q);   // le retard ne change qu'entre deux phrases
+        s.last = now;
+        short[] pcm = s.filter.process(s.dec.decode(data));
+        byte[] out = s.enc.encode(q >= fr.wecraft.rebirth.comms.Comms.NET ? pcm : s.souffle.process(pcm, q));
         de.maxhenkel.voicechat.api.audiochannel.StaticAudioChannel ch = phoneChannels.computeIfAbsent(who + ">" + peer, k -> {
             de.maxhenkel.voicechat.api.audiochannel.StaticAudioChannel c = api.createStaticAudioChannel(UUID.nameUUIDFromBytes(("rebirth-phone-" + who + ">" + peer).getBytes()), to.getPlayer().getServerLevel(), to);
             return c;
         });
-        if (ch != null) ch.send(out);
+        if (ch != null) emettre(ch, out, s.delai);
     }
+
+    /** Voix lointaines : elles partent en retard, d'autant plus que le signal est faible (trois secondes au plus). */
+    private static long delai(double q) { return q >= fr.wecraft.rebirth.comms.Comms.NET ? 0 : Math.round((1 - q) * 3000); }
+    private final java.util.concurrent.ScheduledExecutorService file = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> { Thread t = new Thread(r, "rebirth-voix-lointaines"); t.setDaemon(true); return t; });
+    private void emettre(de.maxhenkel.voicechat.api.audiochannel.StaticAudioChannel ch, byte[] d, long ms) {
+        if (ms <= 0) { ch.send(d); return; }
+        file.schedule(() -> { try { if (!ch.isClosed()) ch.send(d); } catch (Exception ignored) { } }, ms, java.util.concurrent.TimeUnit.MILLISECONDS);
+    }
+    /** Diffusion de l'ordinateur de bord chez quelqu'un de loin : son propre souffle, son propre encodeur. */
+    private static final class Lointain { OpusEncoder enc; final fr.wecraft.rebirth.pa.SouffleFilter souffle = new fr.wecraft.rebirth.pa.SouffleFilter(); long delai = -1, last; }
+    private final Map<String, Lointain> lointains = new ConcurrentHashMap<>();
 
     /** Ordinateur de bord à l'antenne : sa voix, à peine robotique, pour tous ceux qui reçoivent la diffusion. */
     private static final class Robot { OpusDecoder dec; OpusEncoder enc; final fr.wecraft.rebirth.pa.RobotFilter filter = new fr.wecraft.rebirth.pa.RobotFilter(); }
@@ -116,7 +131,7 @@ public class RebirthVoicePlugin implements VoicechatPlugin, PaVoice {
         if (data == null || data.length == 0) return;
         Robot r = robots.computeIfAbsent(who, k -> { Robot n = new Robot(); n.dec = api.createDecoder(); n.enc = api.createEncoder(); return n; });
         r.filter.fade = fr.wecraft.rebirth.atlas.Atlas.fading();
-        byte[] out = r.enc.encode(r.filter.process(r.dec.decode(data)));
+        short[] voix = r.filter.process(r.dec.decode(data)); byte[] out = r.enc.encode(voix);
         fr.wecraft.rebirth.identity.ShipAi.voice(who, r.filter.level);
         for (UUID to : fr.wecraft.rebirth.identity.ShipAi.hearers()) {
             if (to.equals(who)) continue;
@@ -124,7 +139,12 @@ public class RebirthVoicePlugin implements VoicechatPlugin, PaVoice {
             if (c == null) continue;
             var ch = castChannels.computeIfAbsent(who + ">" + to, k -> api.createStaticAudioChannel(UUID.nameUUIDFromBytes(("rebirth-ia-" + k).getBytes()), c.getPlayer().getServerLevel(), c));
             if (ch == null) continue;
-            if (ch.isClosed()) castChannels.remove(who + ">" + to); else ch.send(out);
+            if (ch.isClosed()) { castChannels.remove(who + ">" + to); continue; }
+            double q = fr.wecraft.rebirth.comms.Comms.lien(to).q();
+            if (q >= fr.wecraft.rebirth.comms.Comms.NET) { ch.send(out); continue; }
+            Lointain f = lointains.computeIfAbsent(who + ">" + to, k -> { Lointain n = new Lointain(); n.enc = api.createEncoder(); return n; });
+            long now = System.currentTimeMillis(); if (now - f.last > 400) f.delai = delai(q); f.last = now;
+            emettre(ch, f.enc.encode(f.souffle.process(voix, q)), f.delai);
         }
     }
 
@@ -143,15 +163,12 @@ public class RebirthVoicePlugin implements VoicechatPlugin, PaVoice {
         Robot old = robots.remove(who);
         if (old != null) {
             castChannels.keySet().removeIf(k -> k.startsWith(who + ">"));
+            lointains.entrySet().removeIf(en -> { if (!en.getKey().startsWith(who + ">")) return false; try { en.getValue().enc.close(); } catch (Exception ignored) { } return true; });
             try { old.dec.close(); old.enc.close(); } catch (Exception ignored) { }
         }
         UUID peer = fr.wecraft.rebirth.chip.ChipService.peerOf(who);
         if (peer != null) {
-            // Brouillage : la voix passe par à-coups.
-            boolean drop = fr.wecraft.rebirth.damage.SystemFaults.jammed() && ((System.currentTimeMillis() / 350) % 3 == 0 || java.util.concurrent.ThreadLocalRandom.current().nextInt(4) == 0);
-            if (!drop) {
-                try { phone(who, peer, e.getPacket().getOpusEncodedData()); } catch (Exception ex) { phoneChannels.remove(who + ">" + peer); }
-            }
+            try { phone(who, peer, e.getPacket().getOpusEncodedData()); } catch (Exception ex) { phoneChannels.remove(who + ">" + peer); }
         } else {
             Session ps = phones.remove(who);
             if (ps != null) close(ps);

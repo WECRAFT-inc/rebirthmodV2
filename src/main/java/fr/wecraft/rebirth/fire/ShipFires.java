@@ -166,6 +166,22 @@ public final class ShipFires {
 
     static int count(ServerLevel level, Compartment c) { return fires(level, c).size(); }
 
+    /** Pièces où brûle au moins un foyer, et combien. */
+    static Map<Compartment, Integer> pieces(ServerLevel level) {
+        Set<Long> s = ACTIVE.get(level.dimension());
+        if (s == null || s.isEmpty()) return Map.of();
+        Map<Compartment, Integer> out = new HashMap<>();
+        CompartmentManager cm = CompartmentManager.get(level);
+        for (long l : new ArrayList<>(s)) {
+            BlockPos p = BlockPos.of(l);
+            if (!level.isLoaded(p)) continue;
+            if (!isFire(level.getBlockState(p))) { s.remove(l); continue; }
+            Compartment c = cm.at(p);
+            if (c != null) out.merge(c, 1, Integer::sum);
+        }
+        return out;
+    }
+
     /** Foyers proches (rayon r), dans la pièce donnée si elle n'est pas nulle. */
     public static List<BlockPos> near(ServerLevel level, BlockPos at, int r, @Nullable Compartment c) {
         List<BlockPos> out = new ArrayList<>();
@@ -225,6 +241,8 @@ public final class ShipFires {
     }
 
     public static void suppress(Compartment c, long until) { SUPPRESS.put(c, until); }
+    static void stopSuppress(Compartment c) { SUPPRESS.remove(c); }
+    static boolean seen(Compartment c, long now) { return burning(c, now); }
 
     static boolean suppressing(Compartment c, long now) {
         Long t = SUPPRESS.get(c);

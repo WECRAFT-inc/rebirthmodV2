@@ -334,7 +334,7 @@ public final class ShipSnapshot {
         t.add("air", fr.wecraft.rebirth.netview.AirControl.telemetry(server));
         t.add("life", fr.wecraft.rebirth.power.SystemsBoard.json(server));
         t.addProperty("scorch", fr.wecraft.rebirth.damage.Scorch.get(server).count());
-        t.add("comms", fr.wecraft.rebirth.damage.SystemFaults.telemetry(server));
+        t.add("comms", fr.wecraft.rebirth.comms.Comms.telemetry(server));
         t.add("damage", fr.wecraft.rebirth.damage.Damage.get(server).telemetry());
         t.add("airlocks", fr.wecraft.rebirth.local.Airlocks.telemetry(server));
         t.add("cams", fr.wecraft.rebirth.camera.Cameras.telemetry(server));

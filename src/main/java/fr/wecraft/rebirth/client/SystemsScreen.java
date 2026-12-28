@@ -16,7 +16,7 @@ import net.minecraft.core.BlockPos;
 
 /**
  * État du vaisseau. À gauche, ce qui le fait vivre : courant, air, combustible, eau, chacun dit en clair s'il est assuré et combien de temps on
- * tient. À droite, les machines et les stocks. Rien à régler ; seuls les plombs sautés se réarment d'ici.
+ * tient. À droite, les incendies en cours avec le bouton qui lance l'extinction, puis les machines et les stocks.
  */
 public class SystemsScreen extends MeridianPanel {
     private final BlockPos pos;
@@ -33,6 +33,7 @@ public class SystemsScreen extends MeridianPanel {
 
     public void update(JsonObject o) { d = o; rebuildWidgets(); }
     private void send(String op) { JsonObject o = new JsonObject(); o.addProperty("op", "sys." + op); ClientSecurity.send(pos, o); }
+    private void eteindre(String id) { JsonObject o = new JsonObject(); o.addProperty("op", "sys.fire"); o.addProperty("id", id); ClientSecurity.send(pos, o); }
 
     @Override
     public void tick() {
@@ -47,8 +48,19 @@ public class SystemsScreen extends MeridianPanel {
     @Override
     protected void init() {
         super.init();
-        if (s("mode").equals("plombs")) button("Réarmer les plombs", px + 14, py + 46, 118, Style.WARN, () -> send("fuses"));
+        int y = py + 32 + 12;
+        for (JsonObject f : feux()) {
+            if (!f.get("on").getAsBoolean() && f.get("can").getAsBoolean()) button("Lancer l'azote", rx() + rw() - 84, y, 84, Style.DANGER, () -> eteindre(f.get("id").getAsString()));
+            y += FEU;
+        }
     }
+
+    private static final int FEU = 26;
+    /** Colonne de droite. */
+    private int rx() { return px + 14 + (pw - 28) * 47 / 100 + 22; }
+    private int rw() { return pw - 28 - (pw - 28) * 47 / 100 - 22; }
+    /** Incendies connus, deux au plus à l'écran. */
+    private List<JsonObject> feux() { List<JsonObject> l = new ArrayList<>(); if (d.has("fires")) for (JsonElement e : d.getAsJsonArray("fires")) if (l.size() < 2) l.add(e.getAsJsonObject()); return l; }
 
     private void bar(GuiGraphics g, int x, int y, int w, double f, int color) {
         g.fill(x, y, x + w, y + 5, 0xFF0B1E27);
@@ -72,11 +84,14 @@ public class SystemsScreen extends MeridianPanel {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
         // hauteur et largeur suivent la fenêtre : petite interface ou grand écran
-        int in = pw - 28, cw = in * 47 / 100, lx = px + 14, rx = lx + cw + 22, rw = in - cw - 22, haut = py + 32, bas = py + ph - 12, y = haut;
+        int in = pw - 28, cw = in * 47 / 100, lx = px + 14, rx = rx(), rw = rw(), haut = py + 32, bas = py + ph - 12, y = haut;
         String mode = s("mode"); boolean normal = mode.equals("normal"), saute = mode.equals("plombs"), air = b("air") && n("leaks") == 0;
-        int tete = saute ? 44 : 36, pas = Math.min(56, (bas - haut - tete) / 3);   // le bouton de réarmement prend un peu plus de place
+        int pas = Math.min(58, (bas - haut) / 4);
+        double usure = d.has("wear") ? n("wear") : 1, seuil = d.has("fireAt") ? n("fireAt") : .4;
         vital(g, lx, y, cw, "Courant", normal, normal ? "assuré" : saute ? "plombs sautés" : "secours",
-                normal ? "Un réacteur tourne, tout est alimenté." : saute ? "" : n("fuel") <= 0 ? "Plus de combustible." : "Aucun réacteur en marche.", -1); y += tete;
+                saute ? "À réarmer au réacteur à fusion." : (normal ? "Réacteur en marche, état " + pc(usure) + "." : n("fuel") <= 0 ? "Plus de combustible." : "Aucun réacteur en marche.") + (normal && usure < seuil ? " Risque de feu à bord." : ""), -1);
+        if (n("reactors") > 0) bar(g, lx, y + (normal && usure < seuil ? font.split(net.minecraft.network.chat.Component.literal("Réacteur en marche, état " + pc(usure) + ". Risque de feu à bord."), cw).size() > 1 ? 34 : 24 : 24), cw, usure, usure < seuil ? RED : usure < .65 ? AMB : CY);
+        y += pas;
         vital(g, lx, y, cw, "Combustible", n("fuel") > .10, b("hatch") ? "trappes ouvertes" : pc(n("fuel")), b("hatch") ? pc(n("fuel")) + ", il remonte." : "Encore " + ShipStores.duree(n("fuelMin")) + " de réacteur.", n("fuel")); y += pas;
         vital(g, lx, y, cw, "Air", air, air ? "assuré" : "non assuré", air ? "Réserve d'oxygène : " + pc(n("o2")) + "." : maj(s("o2Why")) + ". Réserve : " + ShipStores.duree(n("o2Min")) + ".", n("o2")); y += pas;
         double wc = n("waterCap"), eau = wc > 0 ? n("water") / wc : 0;
@@ -85,13 +100,23 @@ public class SystemsScreen extends MeridianPanel {
         int ys = bas - 54;
         label(g, "Stocks", rx, ys);
         double ec = n("ergolCap"), ac = n("amCap");
-        stock(g, rx, ys + 13, rw, "Méthane liquide", ec <= 0 ? "aucune unité" : Math.round(n("ergol") / 1000) + " / " + Math.round(ec / 1000) + " seaux", ec > 0 ? n("ergol") / ec : 0);
+        stock(g, rx, ys + 13, rw, "Ergol cryogénique", ec <= 0 ? "aucune unité" : Math.round(n("ergol") / 1000) + " / " + Math.round(ec / 1000) + " seaux", ec > 0 ? n("ergol") / ec : 0);
         stock(g, rx, ys + 35, rw, "Matière noire", ac <= 0 ? "aucune cuve" : String.format(Locale.FRANCE, "%.2f / %.0f g", n("am"), ac), ac > 0 ? n("am") / ac : 0);
         // machines : celles en panne d'abord
-        label(g, "Machines", rx, haut);
+        List<JsonObject> feux = feux(); int mt = haut;
+        if (!feux.isEmpty()) {
+            g.drawString(font, "INCENDIE", rx, haut, RED, false); int fy = haut + 12;
+            for (JsonObject f : feux) {
+                boolean on = f.get("on").getAsBoolean(), can = f.get("can").getAsBoolean();
+                g.drawString(font, fit(f.get("room").getAsString(), rw - (on || !can ? 4 : 92)), rx, fy + 1, TX, false);
+                g.drawString(font, on ? "azote en cours, n'entrez pas" : can ? "depuis " + duree(f.get("sec").getAsInt()) : "sans bouche : extincteur", rx, fy + 12, on ? CY : MU, false); fy += FEU;
+            }
+            mt = fy + 4;
+        }
+        label(g, "Machines", rx, mt);
         List<JsonObject> ms = new ArrayList<>(); for (JsonElement e : d.getAsJsonArray("machines")) ms.add(e.getAsJsonObject());
         ms.sort(Comparator.comparing(m -> m.get("st").getAsString().equals("panne") ? 0 : 1));
-        int my2 = haut + 13, place = Math.max(1, (ys - 6 - my2) / 12);
+        int my2 = mt + 13, place = Math.max(1, (ys - 6 - my2) / 12);
         for (int i = 0; i < ms.size(); i++) {
             if (i == place - 1 && ms.size() > place) { g.drawString(font, "et " + (ms.size() - i) + " autres", rx, my2, DIM, false); break; }
             JsonObject m = ms.get(i); String st = m.get("st").getAsString();
@@ -100,6 +125,7 @@ public class SystemsScreen extends MeridianPanel {
         }
         if (ms.isEmpty()) g.drawString(font, "Aucune machine à bord.", rx, my2, DIM, false);
     }
+    private static String duree(int s) { return s < 60 ? s + " s" : s / 60 + " min"; }
     private static String pc(double f) { return Math.round(f * 100) + " %"; }
     private static String maj(String t) { return t.isEmpty() ? t : Character.toUpperCase(t.charAt(0)) + t.substring(1); }
 }

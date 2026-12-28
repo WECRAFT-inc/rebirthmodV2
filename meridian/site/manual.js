@@ -82,9 +82,9 @@ equipage: [
 3. Sortez par une porte étanche et refermez-la derrière vous.
 > Une pièce percée ferme ses clapets d’air : le reste du vaisseau ne se vide pas avec elle.`],
 ["En cas d’incendie", `Le feu brûle l’oxygène de la pièce et rejette du CO₂ ; il s’étend sur n’importe quel sol, même sans bois.
-1. Donnez l’alerte (le détecteur incendie le fait s’il y en a un).
+1. A.T.L.A.S. sent la fumée et annonce la pièce en une douzaine de secondes, tout de suite s’il y a un détecteur.
 2. Si le foyer est petit : extincteur, clic droit maintenu vers les flammes.
-3. Sinon, évacuez et fermez les portes : l’équipe de sécurité noiera la pièce à l’azote ou la videra de son air.
+3. Sinon, évacuez, fermez les portes et lancez l’extinction : console, ou écran « État du vaisseau ». Rien ne s’éteint tout seul.
 ! Un feu qui dure perce la coque : la pièce se dépressurise ensuite.`],
 ["Demander de l’aide", `- N › Demander de l’aide : une question, un souci de rôle, un bug ou une urgence. Vous pouvez rester anonyme.
 - La page Discussion de la console : écrire à l’ordinateur de bord, qui vous répond.
@@ -111,24 +111,25 @@ colon: [
 ],
 ingenieur: [
 ["Le courant", `Tant qu’un réacteur à fusion tourne, tout le vaisseau est alimenté. Il n’y a rien à doser ni à calculer.
-- Combustible : un plein dure quatre heures de jeu. Pour le refaire, page Machines › « Ouvrir les trappes extérieures ». Il remonte tout seul en dix minutes.
+- Combustible : un plein dure douze heures de jeu. Pour le refaire, page Machines › « Ouvrir les trappes extérieures ». Il remonte tout seul en dix minutes.
+- État du réacteur : il baisse à chaque plein, à chaque panne et un peu en marche. Sous 40 %, des feux partent n’importe où à bord. Entretien : trousse à outils, accroupi + clic droit dessus, cinq fois, un lot de pièces.
 ! Trappes ouvertes, le réacteur peut tomber en panne et les plombs sauter. Postez quelqu’un au réacteur avec une trousse avant de les ouvrir.
 - Sans réacteur : courant de secours. Portes, ordinateurs, postes et bouches restent alimentés, l’éclairage passe au rouge. Une pile à combustible ou un banc de batteries à bord garde aussi la gravité et l’éclairage normal.
-- Plombs sautés : courant de secours, et toutes les portes s’ouvrent, sauf les portes biométriques, les sas et celles qui donnent sur l’espace. Réarmer : page Machines, ou accroupi + clic droit sur un compteur ou une armoire électrique.
+- Plombs sautés : courant de secours, et toutes les portes s’ouvrent, sauf les portes biométriques, les sas et celles qui donnent sur l’espace. Un seul endroit pour les réarmer : le réacteur à fusion, clic droit maintenu trois secondes.
 > Couper le courant d’un pont, d’une pièce ou d’un appareil : page Machines, tout en bas.`],
 ["Trousse à outils", `Une trousse, un lot de pièces de rechange : c’est la réparation de tout le bord.
 - Machine en panne ou paroi abîmée : accroupi + clic droit, plusieurs fois, jusqu’à 100 %.
 - Trou dans la coque : accroupi + clic droit sur le bord, une plaque le bouche. Suie d’incendie : même geste.
-- Compteur : accroupi + clic droit pour réarmer les plombs.
+- Réacteur à fusion : accroupi + clic droit pour l’entretien, même sans panne.
 - Sas : panneau, porte intérieure, porte extérieure, puis les bouches de la chambre.`],
 ["Machines centrales", `Chaque machine tourne ou ne tourne pas. Clic droit dessus : la première ligne dit pourquoi elle est arrêtée.
 [[schema:chaine-gaz]]
 - Réacteur à fusion : le courant. Il lui faut du combustible.
 - Électrolyseur et recycleur : l’air, à deux. L’électrolyseur a besoin d’eau.
 - Climatisation : la température des pièces ventilées. Générateur de gravité : toute la coque.
-- Méthane liquide : le carburant des navettes et du jetpack. Craqueur d’ammoniac : l’azote des diffuseurs.
+- Ergol cryogénique (du méthane liquide, c’est la même chose) : le carburant des navettes et du jetpack. Craqueur d’ammoniac : l’azote de l’extinction.
 - Condenseur : la matière noire des sauts, à partir d’exotite (WASP-12 b et Teegarden c en regorgent). Il remplit les cuves tout seul.
-! Une machine qui produit s’arrête quand son stock est plein : videz le méthane, l’engrais et les blocs de déchets.`],
+! Une machine qui produit s’arrête quand son stock est plein : videz l’ergol, l’engrais et les blocs de déchets.`],
 ["L’air et l’eau", `Il faut un électrolyseur et un recycleur en marche. Alors, toute pièce du vaisseau qui a une bouche d’aération a de l’air. Aucun tuyau, aucun débit.
 - L’un des deux s’arrête : la réserve d’oxygène tient une heure de jeu. Vide, l’oxygène baisse partout ; il reste une vingtaine de minutes avant la suffocation.
 - Une paroi abîmée vide la réserve en une heure et demie, même si les machines tournent. Bouche de la pièce sur Pause et portes fermées : la perte s’arrête.
@@ -160,10 +161,13 @@ ingenieur: [
 - Verrouillée : plus d’ouverture à la main. Scellée : fermée, même la redstone ne l’ouvre plus.
 - Elle ne se referme pas sur quelqu’un, sauf scellé d’urgence.`],
 ["Sécurité incendie", `[[schema:incendie]]
-- Détecteur incendie : au plafond, rayon de 10 blocs. Il bipe, donne un signal redstone et prévient l’ordinateur de bord, qui déclenche l’alarme de la section.
-- Diffuseur anti-incendie : au plafond, il puise dans la réserve d’azote. Il s’ouvre sur redstone ou sur ordre de la console (60 s).
+- Les bouches d’aération sentent la fumée en une douzaine de secondes. Un détecteur incendie (plafond, 10 blocs) voit la flamme tout de suite.
+- L’ordinateur de bord annonce la pièce à tout l’équipage et sonne l’alarme de la section. Il n’éteint rien.
+- L’équipage lance l’extinction : console, écran « État du vaisseau » ou bouton relié à un diffuseur. L’azote remplace l’air de la pièce, puis l’air revient seul une fois le feu mort.
+- Diffuseur anti-incendie : au plafond, il souffle l’azote droit sur les flammes et va plus vite que les bouches.
+- D’où vient un feu : une flamme, un plat oublié au four, un appareil démonté sous tension, de l’eau sur l’électricité, une balle perdue, une explosion, ou un réacteur trop abîmé.
 - Le feu meurt sous 10 kPa d’O₂ ou 15 % d’O₂ dans l’air.
-! Le détecteur ne déclenche pas l’extinction : il prévient. Câblez-le vous-même au diffuseur si vous voulez une extinction automatique.`],
+! L’azote étouffe aussi l’équipage : faites sortir tout le monde avant de lancer.`],
 ["Réparer une brèche", `1. Pièce isolée : fermez et faites sceller les portes voisines.
 2. Équipe en lifepack, attachée par SAFELINE.
 3. Rebouchez le trou : la pièce redevient étanche… mais vide.
@@ -224,9 +228,9 @@ pilote: [
 ["Matière noire", `- Chaque Cuve de matière noire pressurisée (3 × 5 × 3, avec son écran) contient 10 g ; la somme des cuves donne le carburant du vaisseau.
 - Une capsule ajoute 2 g. Le condenseur en produit à partir d’exotite, rapportée de certains mondes, et remplit les cuves tout seul.
 > Avant un saut, vérifiez qu’il en restera assez pour le suivant.`],
-["Navettes : le carburant", `Une navette ne décolle pas sans carburant : il lui faut à bord un réservoir avec de l’ergol ou du méthane liquide.
+["Navettes : le carburant", `Une navette ne décolle pas sans carburant : il lui faut à bord un réservoir avec de l’ergol cryogénique.
 - Un décollage brûle quatre seaux. En vol, plus rien. Comptez huit seaux pour un aller-retour, et emportez une marge.
-- Le plein se fait à la machine à méthane liquide du bord. Une bouteille cryogénique contient quatre seaux : un décollage. Ou par tuyaux à fluides.
+- Le plein se fait à l’unité d’ergol cryogénique du bord. Une bouteille cryogénique contient quatre seaux : un décollage. Ou par tuyaux à fluides.
 ! Sans carburant, elle est repoussée au sol. Sur une planète, c’est rester sur place : vérifiez avant de partir.`],
 ["Étoiles", `Le vaisseau n’est jamais au centre d’un système : il arrive quelque part sur son orbite.
 - À 4 rayons de l’étoile : alerte de proximité.
@@ -277,7 +281,12 @@ militaire: [
 - Son code à 5 caractères est inscrit dessus (survol de l’objet).
 - Avec ce code, n’importe qui suit le flux : page Caméras de la console, ou application Surveillance de Mindows (onglet Caméra portative).
 - Les caméras fixes, elles, demandent l’accréditation et un poste Sécurité ou Commandement.`],
-["Brouillage des communications", `- Brouillage : appels hachés, coupés, un appel sur deux n’aboutit pas. Un boîtier d’intrusion utilisé accroupi en l’air brouille 3 minutes ; A.T.L.A.S. localise la source au bout d’une minute.
+["Communications à distance", `À bord, tout arrive net et tout de suite. Dehors, plus on est loin, plus c’est lent et brouillé : messages troués, voix hachées, puis plus rien.
+- Dans l’espace : net jusqu’à 150 blocs de la coque, presque rien à 3 000.
+- Sur une planète : il faut une antenne relais, posée à découvert. Elle couvre 600 blocs autour d’elle. Sans elle, presque rien ne passe.
+- Seul l’avertissement d’un saut arrive toujours, partout.
+- La console montre qui est dehors et son signal (page Accueil).
+- Un boîtier d’intrusion utilisé accroupi, en l’air, étouffe les communications autour de lui pendant 3 minutes ; A.T.L.A.S. le localise au bout d’une minute.
 - Combinaison sans batterie : plus d’appels ni de messages pour son porteur.`],
 ["Intrusion informatique", `Un terminal peut être piraté avec un boîtier d’intrusion : l’opération prend plusieurs minutes, sur place.
 - L’ordinateur de bord peut repérer l’intrusion avant la fin : alerte « Intrusion détectée » et emplacement du terminal.
@@ -291,9 +300,9 @@ militaire: [
 - Annulation possible jusqu’au détachement, depuis la passerelle, avec un code d’officier.
 - Cinq codes faux bloquent le terminal une minute ; chaque erreur est notée au journal.
 ! Qui reste dans la pièce part avec elle. La console indique combien de personnes s’y trouvent.`],
-["Incendie : intervention", `- L’alarme de toute la section sonne quand un détecteur voit un feu, et l’alerte apparaît à la passerelle.
+["Incendie : intervention", `- L’alarme de toute la section sonne dès que le feu est détecté, et l’alerte apparaît sur la console avec le bouton « Lancer l’extinction ».
 - Évacuez la section, fermez les portes.
-- Petit foyer : extincteurs. Feu installé : « Extinction à l’azote » sur la fiche de la pièce (il faut un diffuseur), ou vider la pièce.
+- Petit foyer : extincteurs. Feu installé : « Lancer l’extinction » (page Accueil ou fiche de la pièce), ou vider la pièce. Il faut une bouche d’aération ou un diffuseur dans la pièce.
 ! L’azote et le vide tuent aussi l’équipage resté dans la pièce.`],
 ["Gestes et ordre", `- G : salut. H : garde-à-vous. U : marche au pas (allure réduite, pas de course).
 - Le garde-à-vous se rompt en bougeant.`],

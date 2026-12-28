@@ -125,6 +125,7 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Nitrogen.Compactor>> WASTE_COMPACTOR = be("waste_compactor", fr.wecraft.rebirth.giant.Nitrogen.Compactor::new, () -> java.util.List.of(ModBlocks.WASTE_COMPACTOR.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Nitrogen.Digester>> BIOMASS_TANK = be("biomass_tank", fr.wecraft.rebirth.giant.Nitrogen.Digester::new, () -> java.util.List.of(ModBlocks.BIOMASS_TANK.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Nitrogen.Cracker>> AMMONIA_CRACKER = be("ammonia_cracker", fr.wecraft.rebirth.giant.Nitrogen.Cracker::new, () -> java.util.List.of(ModBlocks.AMMONIA_CRACKER.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.giant.Cuves.Antenne>> ANTENNE_RELAIS = be("antenne_relais", fr.wecraft.rebirth.giant.Cuves.Antenne::new, () -> java.util.List.of(ModBlocks.ANTENNE_RELAIS.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.nav.DistressBeacon>> DISTRESS_BEACON = be("distress_beacon", fr.wecraft.rebirth.nav.DistressBeacon::new, () -> java.util.List.of(ModBlocks.DISTRESS_BEACON.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.atlas.AtlasCore>> ATLAS_CORE = be("atlas_core", fr.wecraft.rebirth.atlas.AtlasCore::new, () -> java.util.List.of(ModBlocks.ATLAS_CORE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.parcel.RelayPoint>> RELAY_POINT = be("relay_point", fr.wecraft.rebirth.parcel.RelayPoint::new,
@@ -144,7 +145,7 @@ public final class ModBlockEntities {
             () -> java.util.List.of(ModBlocks.ANTIMATTER_TANK.get(), ModBlocks.HELM.get(), ModBlocks.BRIDGE_NAVIGATION.get(), ModBlocks.BRIDGE_ENGINES.get(), ModBlocks.BRIDGE_SENSORS.get(), ModBlocks.BRIDGE_COMMS.get(), ModBlocks.BRIDGE_TACTICAL.get(),
                     ModBlocks.MICROSCOPE.get(), ModBlocks.BLOOD_ANALYZER.get(), ModBlocks.PHARMA_SYNTHESIZER.get(), ModBlocks.INCUBATOR.get(), ModBlocks.ASSAY_BENCH.get()));
     /** Machines à écran vivant. */
-    public static java.util.List<DeferredHolder<BlockEntityType<?>, ? extends BlockEntityType<? extends fr.wecraft.rebirth.giant.GiantCoreBlockEntity>>> cadrans() { return java.util.List.of(CUVE_GAZ, CUVE_CRYO, CUVE_NOIRE, CATALYSEUR_ERGOL, PROJECTEUR_BOUCLIER); }
+    public static java.util.List<DeferredHolder<BlockEntityType<?>, ? extends BlockEntityType<? extends fr.wecraft.rebirth.giant.GiantCoreBlockEntity>>> cadrans() { return java.util.List.of(CUVE_GAZ, CUVE_CRYO, CUVE_NOIRE, CATALYSEUR_ERGOL, PROJECTEUR_BOUCLIER, ANTENNE_RELAIS); }
     /** Types des cœurs de machines géantes (pour le rendu). */
     public static java.util.List<DeferredHolder<BlockEntityType<?>, ? extends BlockEntityType<? extends fr.wecraft.rebirth.giant.GiantCoreBlockEntity>>> giants() {
         return java.util.List.of(RELAY_POINT, DISTRESS_BEACON, FUSION_REACTOR, FUEL_CELL, BATTERY_BANK, INDUSTRIAL_ELECTROLYZER, ATMO_RECYCLER, HVAC, WATER_TANK, JUMP_DRIVE, ANTIMATTER_SYNTH, WASTE_COMPACTOR, BIOMASS_TANK, AMMONIA_CRACKER, GRAVITY_CORE, COEUR_COLONIE,

@@ -35,7 +35,11 @@ final class DamageSelfTest {
                 case 140 -> checkLeak();
                 case 145 -> { scorch(); breachForVent(); }
                 case 200 -> checkVentLock();
-                case 205 -> { finish(); return true; }
+                case 260 -> {
+                    Compartment c = room(); String e = c == null || c.status() != Compartment.Status.SEALED ? "pièce non refermée" : fr.wecraft.rebirth.fire.Incendies.essai(level, c, new BlockPos(X0 + 1, Y0, Z0 + 1));
+                    if (e == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK incendie"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL incendie : {}", e);
+                    finish(); return true;
+                }
                 default -> {}
             }
         } catch (Throwable t) {

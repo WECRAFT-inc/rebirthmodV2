@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 /** {@code /rebirth survie | reserve | figer | trappes | plombs} : l'état du vaisseau et ce que l'orga peut y forcer. */
 public final class SystemsCommands {
     private SystemsCommands() {}
-    private static final List<String> QUOI = List.of("combustible", "eau", "oxygene", "azote");
+    private static final List<String> QUOI = List.of("combustible", "eau", "oxygene", "azote", "reacteur");
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("rebirth").requires(s -> s.hasPermission(2))

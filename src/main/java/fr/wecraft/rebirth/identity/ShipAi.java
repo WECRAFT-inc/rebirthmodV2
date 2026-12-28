@@ -9,7 +9,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.mojang.datafixers.util.Pair;
 
 import fr.wecraft.rebirth.RebirthMod;
-import fr.wecraft.rebirth.nav.ShipMotion;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -25,7 +24,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -136,7 +134,7 @@ public final class ShipAi {
     public static void silence(ServerPlayer p) { if (LIVE.contains(p.getUUID())) stop(p.server, p.getUUID()); }
 
     private static boolean receives(MinecraftServer srv, ServerPlayer q) {
-        return q.level().dimension() == Level.OVERWORLD || ShipMotion.aboard(srv, q.serverLevel(), q.position());
+        return fr.wecraft.rebirth.comms.Comms.qualite(q) >= 0.2;   // hors de portée, l'image ne passe plus
     }
 
     private static void listeners(MinecraftServer srv) {

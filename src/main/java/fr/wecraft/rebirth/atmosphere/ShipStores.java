@@ -47,6 +47,10 @@ public final class ShipStores extends SavedData {
 
     /** Oxygène et azote (mol) ; combustible du réacteur (0 à 1). */
     public double o2, n2, combustible = 1;
+    /** État du réacteur, 1 neuf, 0 à bout : chaque plein par les trappes l'abîme. Trop bas, des feux partent dans le vaisseau. */
+    public double reacteur = 1;
+    private double entretien;
+    private int nivReacteur;
     /** Trappes extérieures ouvertes : le combustible remonte. */
     private boolean trappes;
     /** Réserves figées par l'orga. */
@@ -102,6 +106,7 @@ public final class ShipStores extends SavedData {
             case "combustible" -> combustible = part;
             case "oxygene" -> o2 = part * capO2();
             case "azote" -> n2 = part * capN2();
+            case "reacteur" -> { reacteur = part; nivReacteur = usure(part); }
             case "eau" -> { int cap = waterCapacity(s), veut = (int) Math.round(cap * part), a = water(s); if (veut > a) fillWater(s, veut - a); else drainWater(s, a - veut); eau = water(s); }
             default -> {}
         }
@@ -117,6 +122,26 @@ public final class ShipStores extends SavedData {
     public static boolean aBord(MinecraftServer s, Class<? extends GiantCoreBlockEntity> c) {
         for (GiantCoreBlockEntity m : GiantCoreBlockEntity.CHARGEES) if (c.isInstance(m) && !m.isRemoved() && m.getLevel() instanceof ServerLevel l && l.getServer() == s) return true;
         return false;
+    }
+
+    /* ------------------------------------------------------------------ état du réacteur */
+
+    private static int usure(double e) { return e < 0.2 ? 3 : e < RebirthConfig.FEU_ETAT.get() ? 2 : e < 0.65 ? 1 : 0; }
+    /** Use le réacteur d'une part de son état. */
+    public void user(MinecraftServer s, double part) {
+        reacteur = Math.max(0, reacteur - part); setDirty();
+        int n = usure(reacteur);
+        if (n > nivReacteur) alerte(s, String.format(Locale.ROOT, "Réacteur à fusion abîmé, état %.0f %%. %sEntretien : trousse à outils et pièces de rechange, accroupi sur le réacteur.", reacteur * 100, n >= 2 ? "Des départs de feu sont à craindre dans tout le vaisseau. " : ""), n >= 2);
+        nivReacteur = n;
+    }
+    /** Une passe d'entretien sur le réacteur (cinq en tout, un lot de pièces à la première). Renvoie la ligne à afficher. */
+    public String entretenir(ServerPlayer p) {
+        if (reacteur > 0.995) return "Réacteur en parfait état.";
+        if (entretien <= 0 && !Damage.takeParts(p, 1)) return "Il faut un lot de pièces de rechange pour l'entretien du réacteur.";
+        entretien += 0.2;
+        if (entretien < 0.99) return String.format(Locale.ROOT, "Entretien du réacteur : %.0f %%", entretien * 100);
+        entretien = 0; reacteur = Math.min(1, reacteur + RebirthConfig.SOIN_REACTEUR.get()); nivReacteur = usure(reacteur); setDirty();
+        return String.format(Locale.ROOT, "Réacteur entretenu : état %.0f %%.", reacteur * 100);
     }
 
     /* ------------------------------------------------------------------ gaz pris par les autres machines */
@@ -191,8 +216,8 @@ public final class ShipStores extends SavedData {
     private void trappesTick(MinecraftServer s, RandomSource r) {
         if (fr.wecraft.rebirth.space.Hyperspace.isActive()) { ouvrirTrappes(s, false); return; }
         double n = RebirthConfig.TRAPPES_MINUTES.get() * 60;
-        combustible = Math.min(1, combustible + 1 / n); setDirty();
-        if (r.nextDouble() < parSeconde(RebirthConfig.TRAPPES_RISQUE_REACTEUR.get(), n)) Machines.Fusion.casser(s, "un débris est entré par les trappes extérieures");
+        combustible = Math.min(1, combustible + 1 / n); user(s, RebirthConfig.USURE_PLEIN.get() / n);
+        if (r.nextDouble() < parSeconde(RebirthConfig.TRAPPES_RISQUE_REACTEUR.get(), n) * (2 - reacteur)) Machines.Fusion.casser(s, "un débris est entré par les trappes extérieures");
         if (r.nextDouble() < parSeconde(RebirthConfig.TRAPPES_RISQUE_PLOMBS.get(), n)) PowerGrid.get(s).sauter(s, "surtension par les trappes extérieures");
         if (combustible >= 1) ouvrirTrappes(s, false);
     }
@@ -210,7 +235,7 @@ public final class ShipStores extends SavedData {
         if (temps) {
             joue++;
             if (elec && eau > 0) { soif += soifParSeconde(); int n = (int) soif; if (n > 0) { soif -= n; drainWater(s, n); } }
-            if (Machines.Fusion.enMarche(s)) combustible = Math.max(0, combustible - 1 / (RebirthConfig.COMBUSTIBLE_HEURES.get() * 3600));
+            if (Machines.Fusion.enMarche(s)) { combustible = Math.max(0, combustible - 1 / (RebirthConfig.COMBUSTIBLE_HEURES.get() * 3600)); user(s, RebirthConfig.USURE_HEURE.get() / 3600); }
         }
         if (trappes) trappesTick(s, r);
         double cap = capO2();
@@ -245,6 +270,7 @@ public final class ShipStores extends SavedData {
                 }
                 double vol = Math.max(1, c.volume());
                 var gas = c.gas();
+                if (fr.wecraft.rebirth.fire.Incendies.noyer(server, level, c, vol)) { m.setDirty(); continue; }   // extinction à l'azote en cours
                 if (nDrain > 0) {   // vidage d'une pièce ou d'un sas
                     double tot = gas.total(); if (tot > 1e-6) { gas.takeFraction(Math.min(1, nDrain * fast / tot)); m.setDirty(); }
                     continue;
@@ -261,6 +287,7 @@ public final class ShipStores extends SavedData {
                 double plus = Math.min(Math.max(0, vise - o), budget); if (plus > 0) gas.add(Substance.O2, plus);
                 double trop = o - vise * 1.08; if (trop > 0) gas.add(Substance.O2, -Math.min(trop, budget));
                 double manque = Math.max(0, Gas.moles(ROOM_KPA, vol) - gas.total()), az = Math.min(manque, Math.max(budget, Gas.moles(ROOM_KPA, vol) * 0.06)); if (az > 0) gas.add(Substance.N2, az);
+                double exces = gas.total() - Gas.moles(ROOM_KPA * 1.04, vol); if (exces > 0 && nFill == 0) { gas.add(Substance.N2, -Math.min(gas.get(Substance.N2) * 0.5, Math.min(exces, Gas.moles(ROOM_KPA, vol) * 0.03))); m.setDirty(); }   // après une extinction
                 double co2 = gas.get(Substance.CO2) - Gas.moles(CO2_OK_KPA, vol); if (co2 > 0) gas.add(Substance.CO2, -Math.min(co2, Math.max(co2 * 0.2, 0.05)));
                 if (plus > 0 || az > 0 || trop > 0 || co2 > 0) m.setDirty();
             }
@@ -306,26 +333,25 @@ public final class ShipStores extends SavedData {
         for (ServerPlayer p : s.getPlayerList().getPlayers()) if (p.level().dimension().location().toString().equals(d)) l.add(p);
         return l;
     }
-    /** Annonce de bord : journal, console, et une ligne pour ceux qui sont à bord. */
+    /** Annonce de bord : journal, console, et une ligne pour tout l'équipage. Loin du vaisseau, elle arrive en retard et abîmée. */
     public static void alerte(MinecraftServer s, String t, boolean grave) {
         Damage.event(s, t, grave ? "crit" : "power");
-        Component c = Component.literal("A.T.L.A.S.  ").withStyle(ChatFormatting.AQUA).append(Component.literal(t).withStyle(grave ? ChatFormatting.GOLD : ChatFormatting.GRAY));
-        for (ServerPlayer p : equipage(s)) p.sendSystemMessage(c);
+        fr.wecraft.rebirth.comms.Comms.diffuser(s, Component.literal("A.T.L.A.S.  ").withStyle(ChatFormatting.AQUA).append(Component.literal(t).withStyle(grave ? ChatFormatting.GOLD : ChatFormatting.GRAY)), grave);
     }
 
     /** Pièces actuellement ventilées (climatiseur). */
     public List<Compartment> ventilatedRooms() { return ventilated; }
 
     public String summary(MinecraftServer s) {
-        return String.format(Locale.ROOT, "Combustible %.0f %%%s · oxygène %.0f %% · azote %.0f %% · eau %d / %d seaux · %d pièce(s) ventilée(s)%s",
-                combustible * 100, trappes ? " (trappes ouvertes)" : "", partO2() * 100, partN2() * 100, water(s) / 1000, waterCapacity(s) / 1000, roomsServed, fige ? " · réserves figées" : "");
+        return String.format(Locale.ROOT, "Combustible %.0f %%%s · réacteur %.0f %% · oxygène %.0f %% · azote %.0f %% · eau %d / %d seaux · %d pièce(s) ventilée(s)%s",
+                combustible * 100, trappes ? " (trappes ouvertes)" : "", reacteur * 100, partO2() * 100, partN2() * 100, water(s) / 1000, waterCapacity(s) / 1000, roomsServed, fige ? " · réserves figées" : "");
     }
 
     /* ------------------------------------------------------------------ sauvegarde */
 
     @Override
     public CompoundTag save(CompoundTag t, HolderLookup.Provider r) {
-        t.putDouble("o2", o2); t.putDouble("n2", n2); t.putDouble("fuel", combustible); t.putBoolean("trappes", trappes); t.putBoolean("fige", fige); t.putLong("joue", joue);
+        t.putDouble("o2", o2); t.putDouble("n2", n2); t.putDouble("fuel", combustible); t.putDouble("reacteur", reacteur); t.putBoolean("trappes", trappes); t.putBoolean("fige", fige); t.putLong("joue", joue);
         ListTag l = new ListTag();
         for (String k : tanks) l.add(StringTag.valueOf(k));
         t.put("tanks", l);
@@ -335,7 +361,7 @@ public final class ShipStores extends SavedData {
     private static ShipStores load(CompoundTag t, HolderLookup.Provider r) {
         ShipStores s = new ShipStores();
         s.o2 = t.getDouble("o2"); s.n2 = t.getDouble("n2");
-        s.combustible = t.contains("fuel") ? t.getDouble("fuel") : 1; s.trappes = t.getBoolean("trappes"); s.fige = t.getBoolean("fige"); s.joue = t.getLong("joue");
+        s.combustible = t.contains("fuel") ? t.getDouble("fuel") : 1; s.reacteur = t.contains("reacteur") ? t.getDouble("reacteur") : 1; s.nivReacteur = usure(s.reacteur); s.trappes = t.getBoolean("trappes"); s.fige = t.getBoolean("fige"); s.joue = t.getLong("joue");
         for (var e : t.getList("tanks", 8)) s.tanks.add(e.getAsString());
         return s;
     }

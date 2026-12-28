@@ -55,6 +55,7 @@ public class ThermiteChargeBlockEntity extends BlockEntity {
         sl.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 1.0f, 0.6f);
         sl.playSound(null, pos, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1.2f, 0.5f);
         burn(sl, target);
+        fr.wecraft.rebirth.fire.Incendies.thermite(sl, pos);
     }
 
     /** Effet sur la cible : serrure détruite. */

@@ -131,15 +131,20 @@ redstone, machines moddées…), ses blocs vivent à l'endroit dans une dimensio
 
 Chaque machine tourne ou ne tourne pas : rien à doser, aucun tuyau à poser. Les réserves ne baissent que pendant le jeu.
 
-- **Courant** : un réacteur à fusion en marche alimente tout. Sinon, courant de secours ; plombs sautés, les portes s'ouvrent.
-- **Combustible** : un plein dure 4 h de jeu. On ouvre les trappes extérieures depuis la console pour le refaire, au risque d'une panne ou des plombs.
+- **Courant** : un réacteur à fusion en marche alimente tout. Sinon, courant de secours ; plombs sautés, les portes s'ouvrent (sauf sas, vide et biométrie) et on réarme au réacteur.
+- **Combustible** : un plein dure 12 h de jeu. On ouvre les trappes extérieures depuis la console pour le refaire, au risque d'une panne ou des plombs.
+- **État du réacteur** : chaque plein et chaque panne l'abîment. Sous 40 %, des feux partent à bord ; on l'entretient à la trousse.
 - **Air** : un électrolyseur et un recycleur en marche, et une bouche d'aération dans la pièce. Si l'un s'arrête, une heure de réserve.
 - **Eau** : à rapporter des planètes, liquide ou en glace. Une cuve pleine dure 9 h de jeu.
-- **Méthane liquide** : produit tout seul, il faut vider la cuve. Une navette ne décolle pas sans.
+- **Ergol cryogénique** (méthane liquide) : produit tout seul, il faut vider la cuve. Une navette ne décolle pas sans.
 - **Matière noire** : un condenseur, des cristaux d'exotite.
-- **Avaries** : une machine en panne ou une paroi abîmée, même geste à la trousse à outils.
+- **Avaries** : une machine en panne ou, bien plus rarement, une paroi abîmée ; même geste à la trousse à outils.
+- **Incendies** : volontaires, par maladresse ou par un réacteur abîmé. Le vaisseau les détecte et prévient ; l'équipage lance l'extinction à l'azote.
+- **Communications** : nettes à bord, de plus en plus lentes et brouillées en s'éloignant. Sur une planète, il faut une antenne relais.
 
-Code : `atmosphere/ShipStores.java`, `power/PowerGrid.java`, `damage/`, `nav/Navettes.java`. Réglages : section `reserves` de la configuration.
+Code : `atmosphere/ShipStores.java`, `power/PowerGrid.java`, `damage/`, `fire/Incendies.java`, `comms/Comms.java`, `nav/Navettes.java`. Réglages : sections `reserves`, `incendies` et `communications` de la configuration.
+
+Pour l'organisation : `/rebirth declencher <plombs|incendie|rebellion|machine|coque>` et `/rebirth arreter <plombs|incendie|rebellion|avaries>`.
 
 ### Planètes et navigation
 - Les planètes sont des portails vers des dimensions plates (à construire soi-même) : une navette Sable qui y entre est transportée avec ses passagers. Remonter tout en haut de la dimension ramène dans l'espace.

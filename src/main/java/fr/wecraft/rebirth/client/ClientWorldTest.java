@@ -376,9 +376,9 @@ public final class ClientWorldTest {
             int n = k; LATE.add(new Shot("9" + k + "_giants", (mc, s) -> { mc.setScreen(null); mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); fr.wecraft.rebirth.client.uniform.AiCast.clear(); s.execute(() -> gallery(s, n, java.util.List.of(big[n]), n == 0 ? 9 : n == 3 ? 5 : 7, n == 0 ? 9.5 : 7.5, 4.2, 16)); }, 34));
             LATE.add(new Shot("9" + k + "_giants_on", (mc, s) -> { for (var p : net.minecraft.core.BlockPos.betweenClosed(mc.player.blockPosition().offset(-24, -8, -24), mc.player.blockPosition().offset(24, 8, 4))) if (mc.level.getBlockEntity(p) instanceof fr.wecraft.rebirth.giant.GiantCoreBlockEntity g) g.demo(); }, 40));
         }
-        String[][] neuves = {{"cuve_gaz", "cuve_cryo", "cuve_noire"}, {"catalyseur_ergol", "projecteur_bouclier"}};
-        for (int k = 0; k < 2; k++) {
-            int n = k; LATE.add(new Shot("93_reserves_" + k, (mc, s) -> s.execute(() -> gallery(s, 20 + n, java.util.List.of(neuves[n]), n == 0 ? 5 : 8, 7.2, 3.4, 8)), 34));
+        String[][] neuves = {{"cuve_gaz", "cuve_cryo", "cuve_noire"}, {"catalyseur_ergol", "projecteur_bouclier"}, {"antenne_relais"}};
+        for (int k = 0; k < 3; k++) {
+            int n = k; LATE.add(new Shot("93_reserves_" + k, (mc, s) -> s.execute(() -> gallery(s, 20 + n, java.util.List.of(neuves[n]), n == 0 ? 5 : 8, n == 2 ? 7.8 : 7.2, n == 2 ? 3.9 : 3.4, 8)), 34));
             LATE.add(new Shot("93_reserves_" + k + "_on", (mc, s) -> { for (var p : net.minecraft.core.BlockPos.betweenClosed(mc.player.blockPosition().offset(-24, -8, -24), mc.player.blockPosition().offset(24, 8, 4))) if (mc.level.getBlockEntity(p) instanceof fr.wecraft.rebirth.giant.GiantCoreBlockEntity g) g.demo(); }, 40));
         }
         // avaries : noyau d'A.T.L.A.S., extinction vue par l'équipage puis par l'ordinateur, réacteur en surchauffe, coque enfoncée
@@ -393,6 +393,8 @@ public final class ClientWorldTest {
         LATE.add(new Shot("94_reacteur", (mc, s) -> { fr.wecraft.rebirth.client.atlas.ClientAtlas.clear(); s.execute(() -> gallery(s, 5, java.util.List.of("fusion_reactor"), 9, 6.2, 3.2, 16)); }, 34));
         LATE.add(new Shot("94_coque", (mc, s) -> { mc.options.hideGui = true; s.execute(() -> gallery(s, 5, java.util.List.of(), 4, 3.6, 1.2, 0)); }, 30));
         LATE.add(new Shot("94_coque_dent", (mc, s) -> { var h = mc.player.pick(12, 1, false); if (h instanceof net.minecraft.world.phys.BlockHitResult b) fr.wecraft.rebirth.client.damage.ClientPanels.demoDent(b.getBlockPos(), b.getDirection()); }, 8));
+        LATE.add(new Shot("95_signal", (mc, s) -> { mc.setScreen(null); mc.options.hideGui = false; if (!fr.wecraft.rebirth.client.chip.ClientChip.overlay()) fr.wecraft.rebirth.client.chip.ClientChip.toggleOverlay(); fr.wecraft.rebirth.client.chip.ClientChip.onApp("signal", "{\"q\":0.07,\"via\":\"faible\",\"lat\":10.8}"); }, 6));
+        LATE.add(new Shot("95_signal_espace", (mc, s) -> { fr.wecraft.rebirth.client.chip.ClientChip.toggleOverlay(); fr.wecraft.rebirth.client.chip.ClientChip.onApp("signal", "{\"q\":0.55,\"via\":\"espace\",\"lat\":3.6}"); }, 6));
         LATE.add(new Shot("95_corps_hud", (mc, s) -> { mc.options.hideGui = false; fr.wecraft.rebirth.client.health.BodyHud.essai = true; fr.wecraft.rebirth.client.health.ClientHealth.update(mc.player.getId(), CORPS); }, 6));
         LATE.add(new Shot("95_corps", (mc, s) -> { fr.wecraft.rebirth.client.health.BodyHud.essai = false; mc.player.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.BANDAGE.get(), 5)); mc.player.getInventory().setItem(4, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.MEDKIT.get(), 2));
             fr.wecraft.rebirth.client.health.ClientHealth.update(mc.player.getId(), CORPS); mc.setScreen(new fr.wecraft.rebirth.client.identity.BodyScreen(mc.player.getId(), 0)); }, 6));
@@ -1077,6 +1079,7 @@ public final class ClientWorldTest {
         boolean ok = mode.equals("normal");
         return com.google.gson.JsonParser.parseString(("{'mode':'" + mode + "','why':'surtension','reactor':" + ok + ",'reactors':1,'fuel':" + (ok ? .72 : .18) + ",'fuelMin':" + (ok ? 173 : 43) + ",'hatch':" + !ok + ",'air':" + ok + ",'oxy':" + ok + ",'co2':" + ok + ",'leaks':0,"
                 + "'o2':" + (ok ? 1 : .46) + ",'o2Min':" + (ok ? 60 : 28) + ",'o2Why':'" + (ok ? "elle se refait" : "le recycleur de CO₂ est arrêté") + "','rooms':34,'starved':0,'water':" + (ok ? 174000 : 21000) + ",'waterCap':256000,'waterMin':" + (ok ? 367 : 44) + ",'ergol':41000,'ergolCap':64000,'am':3.4,'amCap':20,'n2':1,'frozen':false,'played':5400,"
+                + "'wear':" + (ok ? .82 : .31) + ",'fireAt':.4,'fires':" + (ok ? "[]" : "[{'id':'x','room':'Cuisine','sec':48,'on':false,'can':true},{'id':'y','room':'Serre haute','sec':130,'on':true,'can':true}]") + ","
                 + "'machines':[{'id':'a','name':'Climatisation centrale','room':'P1-R2','st':'" + (ok ? "marche" : "arret") + "'},{'id':'b','name':'Électrolyseur industriel','room':'P1-R1','st':'" + (ok ? "marche" : "arret") + "'},{'id':'c','name':'Générateur de gravité central','room':'P1-R4','st':'marche'},{'id':'d','name':'Moteur de saut','room':'P0-R1','st':'eteinte'},"
                 + "{'id':'e','name':'Réacteur à fusion','room':'P0-R2','st':'" + (ok ? "marche" : "arret") + "'},{'id':'f','name':'Recycleur atmosphérique','room':'P1-R1','st':'" + (ok ? "marche" : "panne") + "'}]}").replace('\'', '"')).getAsJsonObject();
     }

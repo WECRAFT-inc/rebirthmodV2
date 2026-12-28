@@ -20,20 +20,27 @@ Tant qu'un réacteur à fusion tourne, tout le vaisseau est alimenté. Il n'y a 
 | --- | --- | --- |
 | **Normal** | Un réacteur à fusion tourne | Tout |
 | **Secours** | Aucun réacteur en marche | Portes, ordinateurs, postes de travail, tables de craft, bouches d'aération, sécurité incendie ; éclairage rouge. Avec une pile à combustible ou un banc de batteries à bord : la gravité et l'éclairage normal en plus |
-| **Plombs sautés** | Trappes extérieures, console ou commande | Comme le secours, et toutes les portes s'ouvrent |
+| **Plombs sautés** | Trappes extérieures, console ou commande | Comme le secours, et toutes les portes s'ouvrent, sauf les sas, celles qui donnent sur le vide et les biométriques |
 
 ### Le combustible du réacteur
 
-- Un plein dure **quatre heures de jeu**. A.T.L.A.S. prévient à 25 %, à 10 %, puis à zéro.
+- Un plein dure **douze heures de jeu** : une ou deux recharges sur toute l'aventure. A.T.L.A.S. prévient à 25 %, à 10 %, puis à zéro.
 - Pour le refaire : console › page Machines › **Ouvrir les trappes extérieures** (niveau 4 par défaut, réglable page Structure). Le combustible remonte tout seul, dix minutes pour un plein, et les trappes se referment à la fin.
 - Le risque, pour un plein complet : 25 % que le réacteur tombe en panne, 35 % que les plombs sautent. Refermer plus tôt réduit le risque d'autant.
 - Impossible pendant un saut.
+
+### L'état du réacteur
+
+- Il s'abîme : 30 % par plein complet, 15 % par panne ou choc, 2 % par heure de marche.
+- Sous **40 %**, il provoque des surtensions : un feu part quelque part dans le vaisseau, au plus toutes les 45 minutes de jeu.
+- Entretien : trousse à outils, accroupi + clic droit sur le réacteur, cinq fois, un lot de pièces de rechange → +25 %.
+- `/rebirth reserve reacteur <0-100>` le règle (console : page Machines, poste admin).
 
 ### Les plombs
 
 - Quand ils sautent, toutes les portes du vaisseau s'ouvrent et le restent jusqu'au réarmement.
 - Restent fermées : les portes à lecteur **biométrique**, les portes de sas, et celles qui donnent sur l'espace ou sur une pièce sans air. Les ouvrir tuerait tout le monde.
-- Réarmer : accroupi + clic droit sur n'importe quel compteur ou armoire électrique, bouton du poste Machines, ou console.
+- Réarmer : **au réacteur à fusion**, clic droit maintenu trois secondes. Compteurs, armoires et écrans indiquent seulement où aller. L'orga a `/rebirth arreter plombs`.
 
 ### Couper le courant
 
@@ -90,16 +97,18 @@ Chaque réserve suit la même règle : une machine la remplit toute seule et s'a
 - La remplir : seau, tuyau ou réservoir de navette pour l'eau liquide ; glace et neige en main (bloc de neige ½ seau, glace 1, glace compactée 2, glace bleue 4). Les glaces des planètes comptent aussi.
 - Plusieurs cuves s'additionnent. Pour changer la durée : `eauHeuresParCuve`.
 
-### Méthane liquide et ergol : les navettes
+### Ergol cryogénique : les navettes
 
-- La machine à **méthane liquide** (5×4×3) recycle le CO₂ et l'hydrogène de la production d'air (c'est du récit : rien n'est calculé). Elle remplit 64 seaux en deux heures, puis s'arrête. Il faut donc la vider régulièrement : à la **bouteille cryogénique** (quatre seaux, soit un décollage) ou par tuyaux à fluides.
-- **Navettes Create Aeronautics** : elles ne décollent qu'avec de l'ergol ou du méthane liquide dans un réservoir à bord. Quatre seaux par décollage, rien en vol. Sans carburant, la navette est repoussée au sol et le pilote prévenu.
+L'ergol cryogénique, c'est du méthane liquide : un seul produit, un seul nom.
+
+- L'**unité d'ergol cryogénique** (5×4×3) recycle le CO₂ et l'hydrogène de la production d'air (c'est du récit : rien n'est calculé). Elle remplit 64 seaux en deux heures, puis s'arrête. Il faut donc la vider régulièrement : à la **bouteille cryogénique** (quatre seaux, soit un décollage) ou par tuyaux à fluides.
+- **Navettes Create Aeronautics** : elles ne décollent qu'avec de l'ergol dans un réservoir à bord. Quatre seaux par décollage, rien en vol. Sans carburant, la navette est repoussée au sol et le pilote prévenu.
 - Une pièce éjectée n'est pas une navette : elle part sans carburant.
 - Réglages : `navetteCarburant` (false : plus besoin de carburant), `navetteDecollageMb`.
 
 ### Azote et déchets
 
-- **Craqueur d'ammoniac** : tient la réserve d'azote, qui sert aux diffuseurs anti-incendie. Sans lui, elle se refait plus lentement quand l'air est produit.
+- **Craqueur d'ammoniac** : tient la réserve d'azote, qui sert à éteindre les incendies. Sans lui, elle se refait plus lentement quand l'air est produit.
 - **Compacteur** puis **cuve à biomasse** : les déchets du bord deviennent de l'engrais, sans rien transporter. Main vide pour prendre l'engrais.
 
 ### Gaz et liquides
@@ -174,7 +183,7 @@ Séquence, environ 32 s : alarme et lumières rouges clignotantes dans la pièce
 3. Cycler le sas vers l'extérieur.
 4. Dehors, l'extincteur à CO₂ sert de propulseur : visez derrière vous et maintenez le clic.
 5. **Batterie** de la combinaison (≈ 25 min dehors) : régulation thermique, communications et **lampe de casque** (touche V, visible des autres). Recharge au compresseur LIFEPACK. Batterie vide : le froid gagne et les appels sont coupés.
-6. **Jetpack Rebirth** au dos (emplacement du LIFEPACK) : Espace en l'air pour pousser (suivant le regard en apesanteur, Maj freine), ergol (clic sur la machine à méthane liquide ou une cuve d'ergol pour le plein, ≈ 100 s de poussée).
+6. **Jetpack Rebirth** au dos (emplacement du LIFEPACK) : Espace en l'air pour pousser (suivant le regard en apesanteur, Maj freine), ergol (clic sur l'unité d'ergol cryogénique ou une cuve d'ergol pour le plein, ≈ 100 s de poussée).
 
 **Les trois combinaisons** (il faut les quatre pièces) :
 
@@ -197,21 +206,21 @@ Il n'y a que **deux avaries** : une machine en panne, une paroi abîmée. Aucune
 | **Machine en panne** (la même pour toutes) | Fumée, étincelles, « en panne » au clic | La machine s'arrête, et avec elle ce qu'elle donne au vaisseau | Accroupi + clic à la trousse, cinq fois, 1 lot de pièces de rechange |
 | **Dommage de coque** | Paroi creusée sur trois blocs, sifflement, filet d'air | La réserve d'oxygène du vaisseau se vide en 1 h 30 | Le même geste, 1 lot |
 
-- **Rythme** : une avarie spontanée au plus toutes les 75 minutes de jeu, jamais deux à la fois, une sur trois sur la coque. Soit une ou deux par séance de 2 h 30. `/rebirth avaries rythme <minutes> [ouvertes]` change la règle (0 ouverte : plus aucune avarie spontanée).
-- **Déclencher** : console › Ordinateur de bord (une machine précise, une pièce, ou au hasard ; en silence si l'équipage doit la découvrir), ou `/rebirth avaries machine` et `/rebirth avaries coque`. `/rebirth avaries reparer` remet tout en état.
+- **Rythme des machines** : une panne au plus toutes les 75 minutes de jeu, jamais deux à la fois. Soit une ou deux par séance de 2 h 30. `/rebirth avaries rythme <minutes> [ouvertes]` change la règle (0 ouverte : plus aucune avarie spontanée).
+- **Rythme de la coque** : un dommage au plus toutes les **huit heures de jeu**, soit deux environ sur l'aventure. `/rebirth avaries rythme_coque <heures>` (0 : jamais).
+- **Déclencher** : console › Ordinateur de bord (une machine précise, une pièce, ou au hasard ; en silence si l'équipage doit la découvrir), ou `/rebirth declencher machine` et `/rebirth declencher coque`. `/rebirth arreter avaries` remet tout en état.
 - Une explosion ou un incendie contre une machine la met aussi en panne ; ce n'est pas compté dans le rythme.
 - Chaque avarie se lève seule sur la console quand elle est réparée en jeu, avec le nom de la personne.
 
 ### Les scènes à déclencher
 
-Elles n'arrivent jamais seules.
+| Scène | Commande | Effet | Comment en sortir |
+| --- | --- | --- | --- |
+| Plombs sautés | `/rebirth declencher plombs` | Courant de secours, portes ouvertes sauf sas, vide et biométrie | Réarmer au réacteur à fusion |
+| Incendie | `/rebirth declencher incendie [hasard\|ici\|piece <nom>]` | Trois foyers dans une pièce | L'équipage lance l'extinction, ou extincteur, ou vider l'air |
+| Rébellion de l'ordinateur de bord | `/rebirth declencher rebellion` | Celui qui joue l'IA fait ce qu'il veut | Débrancher les six modules de sa mémoire (voir plus bas) |
 
-| Scène | Effet | Comment en sortir |
-| --- | --- | --- |
-| Plombs sautés | Courant de secours, portes ouvertes | Réarmer à un compteur, une armoire électrique ou la console |
-| Incendie | Trois foyers dans une pièce | Extincteur, diffuseur à l'azote, vider l'air |
-| Ordinateur de bord hors de contrôle | Celui qui joue l'IA fait ce qu'il veut | Retirer les six modules du noyau (voir plus bas) |
-| Brouillage des communications | Appels hachés, un sur deux échoue | Lever la scène, ou trouver le brouilleur (boîtier d'intrusion, localisé après 1 min) |
+Chacune se déclenche aussi depuis la console (Ordinateur de bord), et s'arrête par `/rebirth arreter plombs`, `incendie` ou `rebellion`.
 
 ### Un vrai trou
 
@@ -219,7 +228,7 @@ Une explosion ou un incendie peut arracher la paroi : la pièce se vide. Rebouch
 
 ### Éteindre l'ordinateur de bord
 
-Une avarie à **jouer** : l'orga la déclenche (« Ordinateur de bord hors de contrôle », ou `/rebirth atlas rebellion`), le joueur qui incarne l'IA se retourne contre l'équipage, et l'équipage a un moyen de l'arrêter.
+Une avarie à **jouer** : l'orga la déclenche (« Rébellion de l'ordinateur de bord », ou `/rebirth declencher rebellion`), le joueur qui incarne l'IA se retourne contre l'équipage, et l'équipage a un moyen de l'arrêter.
 
 1. Poser un **Noyau A.T.L.A.S.** quelque part à bord avant l'event (3 × 3 blocs, 2 de profondeur). Sans noyau, l'avarie n'a pas de solution en jeu.
 2. L'avarie déverrouille ses six modules mémoire. Chacun se retire main vide, clic droit maintenu deux secondes. Le remettre est aussi simple : l'IA ou un allié peut le faire.
@@ -233,8 +242,20 @@ Une avarie à **jouer** : l'orga la déclenche (« Ordinateur de bord hors de co
 
 - Un foyer brûle 0,45 mol d'O₂/s, rejette du CO₂, s'étend dans la pièce et noircit les blocs qu'il touche. Exposée ~2 min 30, la coque cède.
 - Le feu meurt sous 10 kPa d'O₂ ou 15 % d'O₂.
-- Éteindre : extincteur à CO₂ (5 blocs), diffuseur anti-incendie à l'azote (redstone ou console, 60 s), ou vider la pièce.
-- Seul un détecteur incendie prévient A.T.L.A.S. ; il ne déclenche pas l'extinction lui-même.
+- **Détection** : les bouches d'aération sentent la fumée en douze secondes ; un détecteur incendie dans la pièce prévient tout de suite. A.T.L.A.S. annonce la pièce à tout l'équipage et l'alarme sonne.
+- **Extinction** : le système ne part jamais seul. Un joueur la lance depuis la console (Accueil ou fiche de la pièce, niveau 2 par défaut), l'écran « État du vaisseau », ou un bouton relié à un diffuseur. L'azote remplace l'air de la pièce ; il s'arrête quelques secondes après la dernière flamme et l'air revient seul.
+- Il faut une bouche d'aération ou un diffuseur dans la pièce. Sinon : extincteur à CO₂ (5 blocs), ou vider la pièce.
+
+**Ce qui met le feu**
+
+| Origine | Exemple |
+| --- | --- |
+| Volontaire | Briquet, boule de feu, thermite |
+| Maladresse | Plat oublié quatre minutes au four, appareil démonté sans couper son courant, eau versée sur un appareil allumé, flamme nue près d'un tissu |
+| Combat | Balle perdue dans une machine ou la réserve d'ergol, explosion |
+| Réacteur | Sous 40 % de son état, un départ de feu au hasard dans le vaisseau |
+
+Le staff reçoit la cause et le nom du joueur ; l'équipage, non : c'est à lui d'enquêter. Réglages : section `incendies` du fichier de configuration (`accidents` à false pour couper les maladresses, `risqueAccident`, `minutesEntreFeux`).
 
 ### Pièces de rechange
 
@@ -256,7 +277,7 @@ Vingt-neuf modules contiennent chacun une pièce entière et meublée (onglet «
 | Salle d'énergie | 19 × 8 × 11 | Trois réserves électriques et deux piles de secours, leurs tableaux et leurs interrupteurs à portée de main. |
 | Salle de la matière noire | 19 × 9 × 18 | Le condenseur au milieu, deux cuves au fond : la réserve des sauts, derrière des garde-corps. |
 | Salle du bouclier | 17 × 11 × 17 | Le projecteur de champ de force sous sa coupole, ses condensateurs autour, le poste de tir en face. |
-| Salle des ergols | 25 × 8 × 14 | La machine à méthane liquide entre deux citernes cryogéniques et deux cuves de gaz : tout le carburant des navettes. |
+| Salle des ergols | 25 × 8 × 14 | L'unité d'ergol cryogénique entre deux citernes cryogéniques et deux cuves de gaz : tout le carburant des navettes. |
 | Salle de recyclage | 19 × 8 × 11 | Compacteur, cuve à biomasse et craqueur d'ammoniac : rien ne se perd à bord. |
 
 #### Pièces du vaisseau
@@ -590,13 +611,17 @@ Chaque joueur règle le volume des alarmes, klaxons et sirènes du bord (50 % pa
 | Commande (niveau 2) | Effet |
 | --- | --- |
 | `/rebirth survie` | Courant, air, eau, combustible en une ligne |
-| `/rebirth reserve <combustible\|eau\|oxygene\|azote> <0-100>` | Règle une réserve |
+| `/rebirth reserve <combustible\|eau\|oxygene\|azote\|reacteur> <0-100>` | Règle une réserve, ou l'état du réacteur |
 | `/rebirth figer <true\|false>` | Plus rien ne se consomme, entre deux séances |
 | `/rebirth trappes <ouvrir\|fermer>` | Trappes extérieures |
-| `/rebirth plombs <sauter\|rearmer>` | Les plombs |
-| `/rebirth avaries` … | Rythme, `machine`, `coque`, `reparer` |
+| `/rebirth declencher plombs` | Fait sauter les plombs |
+| `/rebirth declencher incendie [hasard\|ici\|piece <nom>]` | Met le feu dans une pièce |
+| `/rebirth declencher rebellion` | L'ordinateur de bord n'obéit plus |
+| `/rebirth declencher <machine\|coque>` | Une panne, un dommage de coque |
+| `/rebirth arreter <plombs\|incendie\|rebellion\|avaries>` | Arrête tout de suite |
+| `/rebirth avaries rythme <minutes>`, `rythme_coque <heures>` | Leur fréquence |
 
-Les mêmes réglages sont dans la console, page Machines (poste admin). Durées et risques : section `reserves` du fichier de configuration (`combustibleHeures`, `trappesMinutes`, `trappesRisqueReacteur`, `trappesRisquePlombs`, `eauHeuresParCuve`, `reserveAirMinutes`, `rechargeAirMinutes`, `dommageCoqueMinutes`, `airChuteMinutes`, `methaneHeures`).
+Les mêmes réglages sont dans la console, page Machines (poste admin). Durées et risques : section `reserves` du fichier de configuration (`heuresParPleinDeCombustible`, `trappesMinutes`, `trappesRisqueReacteur`, `trappesRisquePlombs`, `eauHeuresParCuve`, `reserveAirMinutes`, `rechargeAirMinutes`, `dommageCoqueMinutes`, `airChuteMinutes`, `methaneHeures`, `usureReacteurParPlein`, `usureReacteurParHeure`, `usureReacteurParPanne`, `entretienReacteur`).
 
 L'écran « État du vaisseau » (poste Machines de la passerelle, ou bouton d'un compteur) montre la même chose en jeu.
 
@@ -648,20 +673,20 @@ Tout ce qu'il faut pour repartir d'un monde neuf, rangé dans `rebirth-sauvegard
 La console est l'interface d'A.T.L.A.S. : on y lit l'état du vaisseau et on y donne les ordres, selon le niveau de sa puce et le poste utilisé. À gauche, sept **espaces** : Accueil, Vaisseau (plan, portes, vue 3D, structure), Survie (machines, air, pannes, réserves, réseaux), Équipage (personnel, vie de bord, caméras), Navigation (cartes, saut), Communications (messages, alertes, diffusion, procédures, journal) et Administration (poste admin). Les pages d'un espace sont des onglets en haut. Le bouton **« Que voulez-vous faire ? »** liste toutes les actions permises à la puce, en mots simples, et mène à l'endroit où elles se font. La **fiche d'une pièce** (clic sur une pièce, au Plan ou dans Air) regroupe tout : pressuriser, vider, extinction, modes des bouches, courant, grilles, température, alarme, sceller les portes. La case Rechercher (touche /) trouve une page, une action, une pièce, une personne ou un article du manuel, parmi ce que la puce peut voir et faire ; Entrée ouvre le premier résultat.
 
 - **Accueil** (première page) : état du vaisseau, « À faire maintenant » en mots simples, tuiles par domaine. Chaque tâche liée à une pièce porte un numéro, repris sur le plan de l'accueil ; un clic sur la tâche ou sur le numéro ouvre la pièce.
-- **Machines** : courant, air, combustible et trappes extérieures, réserves, chaque machine et son état ; plus bas, le courant par pont et par pièce. Pour le poste admin : régler ou figer les réserves, faire sauter les plombs.
+- **Machines** : courant, air, combustible et trappes extérieures, réserves, chaque machine et son état ; plus bas, le courant par pont et par pièce. Pour le poste admin : régler ou figer les réserves et l'état du réacteur, faire sauter les plombs.
 - **Ordinateurs en jeu** : le bureau Mindows reprend « à faire maintenant » et les tuiles.
 
 | Page | Pour les ingénieurs |
 | --- | --- |
-| Machines | Réacteur, trappes extérieures, réserves, état de chaque machine ; réarmer les plombs ; couper un pont, une pièce ou un appareil |
+| Machines | Réacteur et son état, trappes extérieures, réserves, état de chaque machine ; couper un pont, une pièce ou un appareil |
 | Réseaux | Plan de chaque pont en cinq vues : Électricité, Aération, Chaleur, Respirabilité, Tuyaux. Clic sur une pièce : mesures, consigne de température, **couper le courant**, **fermer les grilles** (couper l'air) |
-| Atmosphère | Pressuriser, vider, extinction à l'azote d'une pièce |
+| Atmosphère | Pressuriser, vider, lancer l'extinction d'une pièce |
 | Avaries | Les avaries en cours avec leurs coordonnées, et le temps d'air qui reste ; poste admin : les lever |
 | Réserves et soute | Rations, pièces de rechange, eau (réservoirs + conduites), carburant, O₂ |
 | Caméras | Mur de 20 flux, orientation, zoom, affichage sur un écran du bord |
 | Portes et accès, Carte interstellaire, Équipage, Diffusion | Accès, sauts, personnel, alertes générales |
 
-Permissions propres aux ingénieurs (niveau 4 par défaut) : ouvrir les trappes extérieures, réarmer les plombs, couper un pont ou une pièce, éteindre un appareil, fermer les grilles d'une pièce. Les niveaux se changent dans la page Structure.
+Permissions propres aux ingénieurs (niveau 4 par défaut) : ouvrir les trappes extérieures, couper un pont ou une pièce, éteindre un appareil, fermer les grilles d'une pièce. Les niveaux se changent dans la page Structure.
 
 ## Avant la première séance
 
@@ -669,15 +694,17 @@ Neuf séances de 2 h 30, soit 22 h 30 de jeu. Avec les réglages par défaut et 
 
 | Réserve | Un plein dure | Sur l'aventure |
 | --- | --- | --- |
-| Combustible du réacteur | 4 h | Cinq ou six ouvertures des trappes, environ une toutes les deux séances |
+| Combustible du réacteur | 12 h | Une ou deux ouvertures des trappes sur toute l'aventure |
 | Eau, une seule cuve | 9 h | Une ou deux expéditions pour en rapporter |
 | Oxygène, si l'air s'arrête | 1 h | De quoi finir une réparation sans courir |
-| Avaries spontanées | | Une ou deux par séance |
+| Pannes de machine | | Une ou deux par séance |
+| Dommages de coque | | Deux environ sur toute l'aventure |
 
 - [ ] Un réacteur à fusion, un électrolyseur, un recycleur, une cuve d'eau pleine, un générateur de gravité.
 - [ ] Une pile à combustible ou un banc de batteries : sans cela, la moindre panne de réacteur coupe la gravité.
 - [ ] Au moins une bouche d'aération dans chaque pièce habitée, en mode NORMAL.
-- [ ] La machine à méthane liquide posée, et un réservoir dans chaque navette.
+- [ ] L'unité d'ergol cryogénique posée, et un réservoir dans chaque navette.
+- [ ] Une antenne relais dans chaque navette qui part vers une planète.
 - [ ] Cuves de matière noire remplies, moteur de saut chargé.
 - [ ] `/rebirth survie` : courant normal, air produit, réserves à 100 %.
 - [ ] Une trousse à outils et des pièces de rechange à plusieurs endroits ; bandages, attelles et trousses de soins à l'infirmerie.
@@ -687,11 +714,11 @@ Neuf séances de 2 h 30, soit 22 h 30 de jeu. Avec les réglages par défaut et 
 
 ## Inventaire du mod
 
-Le mod ajoute 118 blocs d'équipement, 101 blocs de décoration de bord, 336 blocs propres aux planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
+Le mod ajoute 119 blocs d'équipement, 101 blocs de décoration de bord, 336 blocs propres aux planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
 
 | Système | Blocs et objets |
 | --- | --- |
-| Machines centrales | Réacteur à fusion, Pile à combustible de secours, Banc de batteries, Électrolyseur industriel, Recycleur atmosphérique, Centrale de climatisation, Cuve d'eau, Générateur de gravité central, Moteur de saut, Condenseur de matière noire, Citerne de gaz (3×5×3), Citerne cryogénique (3×3×5), Cuve de matière noire (3×5×3), Méthane liquide (5×4×3), Projecteur de bouclier (5×6×5), les cinq derniers avec un écran à jour en direct |
+| Machines centrales | Réacteur à fusion, Pile à combustible de secours, Banc de batteries, Électrolyseur industriel, Recycleur atmosphérique, Centrale de climatisation, Cuve d'eau, Générateur de gravité central, Moteur de saut, Condenseur de matière noire, Citerne de gaz (3×5×3), Citerne cryogénique (3×3×5), Cuve de matière noire (3×5×3), Unité d'ergol cryogénique (5×4×3), Projecteur de bouclier (5×6×5), les cinq derniers avec un écran à jour en direct |
 | Électricité | Compteur de pont, Compteur de pièce, Convertisseur FE, Trousse à outils |
 | Aération et climat | Bouche (grille) d'aération, Gaine d'aération (déco), Grille de transfert d'air, Chauffage électrique, Refroidisseur électrique |
 | Gaz et liquides (déco) | Tuyau de gaz, Tuyau directionnel, Compresseur, Condenseur, Embouteilleur, Dépressuriseur, anciens petits modèles des cuves (déjà posés seulement), Conduite d'eau ; objets : Bouteille de gaz, Bouteille cryogénique |
@@ -704,7 +731,7 @@ Le mod ajoute 118 blocs d'équipement, 101 blocs de décoration de bord, 336 blo
 | Ordinateur et écrans | Ordinateur de bord, Noyau A.T.L.A.S. (3×3×2), Écran, Écran plat, Écran transparent, Relais écran, Haut-parleur, Micro de bord, Toile suspendue ; objet : Configurateur d'écrans |
 | Postes de travail | Bureau, Console et Terminal mural pour 9 métiers : ingénierie, médical, pilotage, sécurité, recherche, commandement, logistique, communications, agronomie |
 | Sécurité | Caméra de surveillance, Portique de sécurité ; objets : Boîtier d'intrusion (piratage, détournement de caméra, brouilleur), Caméra portative |
-| Navigation | Liaison com, Balise de détresse ; objet : Plan de balise |
+| Navigation | Liaison com, Antenne relais (3×7×3), Balise de détresse ; objet : Plan de balise |
 | Livraison et drones | Meridian Locker, Meridian Relay ; objets : Drone, Télécommande de drone |
 | Construction | Objets : Marqueur de zone (staff), Découpeur d'ingénieur |
 | Identité et uniformes | Objets : Puce d'identité, Écusson d'unité, Manuel de bord ; uniformes et insignes attribués par grade depuis la console |
@@ -804,8 +831,27 @@ Les joueurs doivent être connectés et porter une puce valide. Entre eux : vire
 - **Canaux** : « Contacter le staff » ouvre un ticket sans quitter la puce.
 - **Votes** : voir ci-dessous.
 - **Photos** : prises en jeu sans interface, gardées sur l'ordinateur du joueur (`rebirth-photos/`). Une photo partagée est réduite (30 Ko au plus) et stockée par le serveur (300 au total, les plus anciennes partent d'abord). Une photo envoyée en privé n'est lisible que des deux personnes.
-- **Coupures** : combinaison à plat, plus de messages, de fil ni de photos ; le brouillage abîme les textes.
+- **Coupures** : combinaison à plat, plus de messages, de fil ni de photos ; loin du vaisseau, les textes arrivent troués (voir Communications à distance).
 - Comptes, annonces, messages, fil, votes et photos sont dans l'export `joueurs.dat`.
+
+### Communications à distance
+
+Tout passe par le vaisseau : messages, alertes, annonces, appels, voix d'A.T.L.A.S. À bord, c'est net et immédiat. Dehors, le signal décide du retard (12 secondes au pire) et du brouillage : trous dans les textes, souffle et mots avalés dans les voix.
+
+| Où | Signal |
+| --- | --- |
+| À bord, et jusqu'à 150 blocs de la coque | Parfait |
+| Dans l'espace, plus loin | Baisse peu à peu ; presque rien à 3 000 blocs |
+| Sur une planète, sans antenne | Presque rien |
+| Sur une planète, à moins de 600 blocs d'une **antenne relais** | Bon, avec un léger retard |
+| Le vaisseau est dans un autre système | Aucun |
+
+- **Antenne relais** : 3 × 7 × 3 blocs, à ciel ouvert, vingt secondes pour accrocher le vaisseau. Aucun câble. Elle reste active même quand personne n'est à côté, et apparaît sur la carte de la console.
+- Deux personnes au même endroit se parlent normalement, sans passer par le vaisseau.
+- L'avertissement d'un saut arrive toujours, partout, sans brouillage.
+- Les messages troués redeviennent lisibles une fois revenu à portée.
+- Boîtier d'intrusion, accroupi, en l'air : étouffe les communications autour de son porteur pendant 3 minutes.
+- La console montre sur l'Accueil qui est dehors et son signal. Réglages : section `communications` du fichier de configuration.
 
 ### Votes et sondages
 

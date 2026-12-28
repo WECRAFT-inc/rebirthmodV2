@@ -366,6 +366,8 @@ public final class Navigation {
     }
 
     /** Vrai si cette personne est sur une planète du système où se trouve le vaisseau. */
+    /** Cette planète tourne-t-elle dans le système où se trouve le vaisseau ? */
+    public static boolean presente(String dim) { for (NavCatalog.Planet p : placedPlanets()) if (dim.equals(p.dimension)) return true; return false; }
     static boolean inCurrentSystem(ServerPlayer p) { return exitPlanet(p.level().dimension().location().toString(), p.getUUID()) != null; }
 
     /** Nom de la planète de ce monde, vide ailleurs. */

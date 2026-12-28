@@ -65,7 +65,7 @@ export const ACTIONS = {
   "access.edit":    ["Modifier les règles d’accès", 5, "doors"],
   "valve.set":      ["Manœuvrer une vanne", 4, "atmos"],
   "room.pressurize":["Pressuriser une pièce", 3, "atmos"],
-  "room.suppress":  ["Déclencher l’extinction à l’azote d’une pièce", 3, "atmos"],
+  "room.suppress":  ["Lancer l’extinction à l’azote d’une pièce", 2, "atmos"],
   "room.vent":      ["Vider l’air d’une pièce", 5, "atmos"],
   "room.alarm":     ["Alarme de pièce", 2, "plan"],
   "deck.act":       ["Agir sur un pont ou une section d’anneau entière", 5, "plan"],
@@ -221,6 +221,11 @@ export function netState(state) {
     delete state.life; state.power.telem = null;
     state.simple = 1;
   }
+  if (state.simple < 2) {   // 28/12/2026 (soir) : plus de brouillage à déclencher, les communications dépendent de la distance ; l'extinction est à la portée de l'équipage
+    if (Array.isArray(state.faults)) state.faults = state.faults.filter(f => FAULT_INDEX[f.key]);
+    if (state.perms && state.perms["room.suppress"] === 3) state.perms["room.suppress"] = 2;
+    state.simple = 2;
+  }
   return state;
 }
 export const defaultPerms = () => Object.fromEntries(Object.entries(ACTIONS).map(([k, v]) => [k, v[1]]));
@@ -232,10 +237,9 @@ export const FAULTS = [
     ["machine.fail", "Panne de machine", "machine", "La machine s’arrête et fume. Rien n’empire. Réparation : trousse à outils et un lot de pièces de rechange"],
     ["hull.breach", "Dommage de coque", "hull", "Une paroi se creuse et l’air fuit : la réserve d’oxygène se vide en une heure et demie de jeu. Même réparation"]]],
   ["Scènes", [
-    ["fuses.blow", "Plombs sautés", "ship", "Courant de secours et toutes les portes ouvertes, sauf les portes biométriques. On réarme à un compteur, à une armoire électrique ou depuis la page Machines"],
-    ["fire", "Incendie", "room", "Allume trois foyers : extincteur, diffuseur à l’azote ou vider l’air"],
-    ["computer.reboot", "Ordinateur de bord hors de contrôle", "ship", "À jouer par l’ordinateur de bord. L’équipage peut l’éteindre en retirant les six modules de son noyau (bloc « Noyau A.T.L.A.S. ») : il lui reste alors 3 minutes, puis consoles muettes et portes en manuel pendant le redémarrage"],
-    ["comms.jam", "Brouillage des communications", "ship", "Appels hachés, coupés, un appel sur deux n’aboutit pas. Aussi provoqué par un boîtier d’intrusion (repéré au bout d’une minute)"]]]
+    ["fuses.blow", "Plombs sautés", "ship", "Courant de secours, et toutes les portes s’ouvrent, sauf les sas, celles qui donnent sur le vide et les biométriques. L’équipage réarme au réacteur à fusion, sur place"],
+    ["fire", "Incendie", "hull", "Allume trois foyers dans une pièce, choisie ou au hasard. Les bouches d’aération le détectent ; l’équipage doit lancer l’extinction"],
+    ["computer.reboot", "Rébellion de l’ordinateur de bord", "ship", "À jouer par l’ordinateur de bord. L’équipage peut l’éteindre en débranchant les six modules de sa mémoire, à son noyau (bloc « Noyau A.T.L.A.S. ») : il lui reste alors 3 minutes, puis consoles muettes et portes en manuel pendant le redémarrage"]]]
 ];
 export const FAULT_INDEX = Object.fromEntries(FAULTS.flatMap(([cat, l]) => l.map(f => [f[0], { key: f[0], name: f[1], target: f[2], effect: f[3], cat }])));
 
@@ -665,6 +669,7 @@ export function computeAlerts(state, withSilent = false) {
     if (S.air === false) out.push({ key: "life:air", lvl: "crit", text: "Air non produit, le vaisseau vit sur sa réserve", room: null });
     if (S.reactors && S.fuel < .1) out.push({ key: "life:fuel", lvl: "warn", text: "Combustible du réacteur sous 10 %", room: null });
     if (S.waterCap && S.water / S.waterCap < .1) out.push({ key: "life:eau", lvl: "warn", text: "Réserve d’eau sous 10 %", room: null });
+    if (S.reactors && S.wear != null && S.wear < (S.fireAt ?? .4)) out.push({ key: "life:usure", lvl: "warn", text: `Réacteur à ${Math.round(S.wear * 100)} % de son état, départs de feu possibles`, room: null });
   }
   for (const r of Object.values(state.rooms)) {
     const st = roomStatus(state, r), e = r.env || {};
@@ -846,7 +851,7 @@ export const POSTS = [
   ["Équipage", "Passerelle", "Astrogateur", 2, "", "capcorvette lieutenant", "officier", "Caps et fenêtres de saut", "Proposer un détour"],
   ["Équipage", "Passerelle", "Pilote de passerelle", 2, "", "enseigne", "pilote", "Manœuvres, freinage", "Manœuvre d’urgence"],
   ["Équipage", "Passerelle", "Opérateur capteurs", 2, "", "qm", "equipage", "Surveiller scans et dangers", "Douter d’un capteur"],
-  ["Équipage", "Communications et drones", "Officier comms (standard)", 4, "", "enseigne qm", "communications", "Standard, annonces, canaux, brouillage", "Retarder ou couper un canal"],
+  ["Équipage", "Communications et drones", "Officier comms (standard)", 4, "", "enseigne qm", "communications", "Standard, annonces, canaux, antennes relais", "Retarder ou couper un canal"],
   ["Équipage", "Communications et drones", "Technicien réseau", 2, "", "qm", "communications", "Site de contrôle, journaux, pannes", "Détecter un piratage"],
   ["Équipage", "Communications et drones", "Opérateur de drone", 4, "", "matelot", "communications", "Piloter 2 drones chacun", "Reconfigurer un drone"],
   ["Équipage", "Ingénierie et techniciens", "Ingénieur énergie", 2, "", "enseigne", "ingenieur", "Combustible et plombs", "Ouvrir les trappes au bon moment"],
@@ -1141,7 +1146,7 @@ export function resetPerson(state, uuid, now = Date.now()) {
 export const POWER_MODES = {
   normal: ["Courant normal", "okc", "Un réacteur tourne : tout le vaisseau est alimenté."],
   secours: ["Courant de secours", "amb", "Aucun réacteur ne tourne : portes, ordinateurs, postes et bouches d’aération seulement."],
-  plombs: ["Plombs sautés", "red", "Courant de secours, et les portes restent ouvertes. Réarmez ici, à un compteur ou à une armoire électrique."]
+  plombs: ["Plombs sautés", "red", "Courant de secours, et les portes restent ouvertes. À réarmer sur place, au réacteur à fusion : clic droit maintenu."]
 };
 /* telemetry : { rooms:{id:{p,o2,co2,t,g,power,fire,breach}}, doors:{id:{open}}, players:[{uuid,name,room,vitals}], stocks:{} , full:true } */
 export function applyTelemetry(state, m, now = Date.now()) {
@@ -1192,13 +1197,13 @@ export function applyTelemetry(state, m, now = Date.now()) {
   if (typeof m.scorch === "number") state.scorch = m.scorch;
   if (m.comms && typeof m.comms === "object") state.comms = m.comms;
   if (m.airlocks) state.airlocks.list = m.airlocks;
-  /* Détecteur incendie : l'alarme de toute la section (ou de la pièce seule) se déclenche, l'alerte apparaît à la passerelle. */
+  /* Incendie détecté : l'alarme de toute la section (ou de la pièce seule) se déclenche, l'alerte apparaît à la passerelle. */
   for (const r of fired) {
     const sec = r.section && state.sections[r.section];
     const zone = sec ? Object.values(state.rooms).filter(x => x.section === sec.id) : [r];
     for (const x of zone) if (!x.alarm) { x.alarm = true; x.alarmBy = "fire"; cmds.push({ type: "alarm.set", room: x.id, on: true, level: "4" }); }
     state.acks = state.acks.filter(k => k !== "fire:" + r.id);
-    log(state, "A.T.L.A.S.", `Détecteur incendie : ${r.name}. Alarme ${sec ? "de la section " + sec.name : "de la pièce"} déclenchée.`, "crit", now);
+    log(state, "A.T.L.A.S.", `Incendie détecté : ${r.name}. Alarme ${sec ? "de la section " + sec.name : "de la pièce"} déclenchée ; extinction à lancer.`, "crit", now);
   }
   if (fired.length) cmds.push(paStateCmd(state));
   intrusionCheck(state, now);
@@ -1206,7 +1211,7 @@ export function applyTelemetry(state, m, now = Date.now()) {
 }
 
 /* Réserves du vaisseau réglables par l'orga : [libellé, champ de telemetry.life]. */
-export const SHIP_STORES = { combustible: ["Combustible du réacteur", "fuel"], eau: ["Eau", "water"], oxygene: ["Oxygène", "o2"], azote: ["Azote", "n2"] };
+export const SHIP_STORES = { combustible: ["Combustible du réacteur", "fuel"], eau: ["Eau", "water"], oxygene: ["Oxygène", "o2"], azote: ["Azote", "n2"], reacteur: ["État du réacteur", "wear"] };
 
 /* ------------------------------ Actions ----------------------------- */
 const ERR = (error) => ({ ok: false, error, cmds: [] });
@@ -1413,7 +1418,7 @@ export function apply(state, actor, a, ctx = {}) {
         L(`${open ? "ouvre" : "ferme"} les trappes extérieures.`, open ? "crit" : "power"); break;
       }
       case "ship.fuses": {
-        need("power.breaker"); if (state.life && state.life.mode !== "plombs") throw new Error("Les plombs n’ont pas sauté.");
+        if (!actor.admin) throw new Error("Les plombs se réarment au réacteur à fusion, sur place."); if (state.life && state.life.mode !== "plombs") throw new Error("Les plombs n’ont pas sauté.");
         cmds.push({ type: "ship.fuses", by: actor.name });
         if (state.ship.demo && state.life) { state.life.mode = "normal"; if (state.power.telem) state.power.telem.mode = "normal"; }
         L("réarme les plombs du vaisseau.", "power"); break;
@@ -2198,7 +2203,7 @@ export function seedDemo(now = Date.now()) {
   s.seq = 10;
   const L = (dt, who, t, k) => s.log.push({ t: now - dt, who, text: t, kind: k });
   L(60000, "Lina Fabre", "scelle toutes les portes de Cuisine.", "door");
-  L(180000, "SYSTÈME", "Détecteur incendie : Cuisine, pont 4.", "crit");
+  L(180000, "SYSTÈME", "Incendie détecté : Cuisine, pont 4.", "crit");
   L(300000, "Dr Okafor", "autorise Elit Varga sur Cabine 302.", "access");
   L(420000, "SYSTÈME", "Chute de pression : Maintenance extérieure, anneau Bêta.", "crit");
   L(600000, "Cdt Vasseur", "annonce : « Relève de nuit dans trente minutes. »", "announce");
@@ -2260,11 +2265,12 @@ export function seedDemo(now = Date.now()) {
   if (s.rooms["RB-4"]) air["RB-4"] = { vents: 2, locked: 2 };
   s.airVents = air;
   s.scorch = 14;
+  s.comms = { jammer: false, out: [{ uuid: "p-0417", n: "Colon 0417", q: 95, via: "antenne", at: "sur Luyten b" }, { uuid: "d1", n: "Ada Okafor", q: 62, via: "espace", at: "dans l'espace" }, { uuid: "d2", n: "Noé Brun", q: 7, via: "faible", at: "sur Luyten c" }] };
   s.power.telem = { mode: "normal", blown: false, why: "", backup: true, breakers: brk, devices, roomsOff: s.power.roomsOff };
   const mroom = (n) => (Object.values(s.rooms).filter(r => r.deck === "P6" && r.kind !== "corridor")[n % 6] || {}).id || "";
-  s.life = { mode: "normal", why: "", reactor: true, reactors: 1, fuel: .58, fuelMin: 139, hatch: false, air: true, oxy: true, co2: true, leaks: 1, o2: .88, o2Min: 79, o2Why: "Une paroi fuit", rooms: 52, starved: 0,
+  s.life = { mode: "normal", why: "", reactor: true, reactors: 1, fuel: .58, fuelMin: 418, hatch: false, wear: .52, fireAt: .4, fires: [], air: true, oxy: true, co2: true, leaks: 1, o2: .88, o2Min: 79, o2Why: "Une paroi fuit", rooms: 52, starved: 0,
     water: 189000, waterCap: 256000, waterMin: 398, ergol: 41000, ergolCap: 64000, am: 14.5, amCap: 30, n2: .91, frozen: false, played: 5400,
-    machines: [["Réacteur à fusion", 20, "marche"], ["Électrolyseur industriel", 60, "marche"], ["Recycleur atmosphérique", 70, "marche"], ["Générateur de gravité central", 90, "marche"], ["Climatisation centrale", 110, "marche"], ["Moteur de saut", 120, "marche"], ["Condenseur de matière noire", 130, "arret"], ["Méthane liquide", 135, "marche"], ["Craqueur d’ammoniac", 140, "panne"], ["Cuve à biomasse", 150, "marche"], ["Compacteur de déchets", 155, "arret"], ["Banc de batteries", 160, "marche"], ["Projecteur de champ de force", 170, "eteinte"]].map(([name, x, st], i) => ({ id: "minecraft:overworld|" + x + "|120|40", name, room: mroom(i), st })) };
+    machines: [["Réacteur à fusion", 20, "marche"], ["Électrolyseur industriel", 60, "marche"], ["Recycleur atmosphérique", 70, "marche"], ["Générateur de gravité central", 90, "marche"], ["Climatisation centrale", 110, "marche"], ["Moteur de saut", 120, "marche"], ["Condenseur de matière noire", 130, "arret"], ["Unité d’ergol cryogénique", 135, "marche"], ["Craqueur d’ammoniac", 140, "panne"], ["Cuve à biomasse", 150, "marche"], ["Compacteur de déchets", 155, "arret"], ["Banc de batteries", 160, "marche"], ["Projecteur de champ de force", 170, "eteinte"]].map(([name, x, st], i) => ({ id: "minecraft:overworld|" + x + "|120|40", name, room: mroom(i), st })) };
   s.damage = [{ id: "minecraft:overworld|140|120|40", label: "Craqueur d’ammoniac", kind: "panne", kindName: "Panne", cause: "panne soudaine", room: mroom(8), since: now - 900000, repair: 40, fault: "f3", x: 140, y: 120, z: 40 },
     { id: "minecraft:overworld|96|70|188", label: "Coque", kind: "hull", kindName: "Dommage de coque", cause: "micrométéorite", room: "RB-4", since: now - 420000, repair: 0, fault: "f2", x: 96, y: 70, z: 188 }];
   s.power.events = [{ t: now - 240000, text: "Trappes extérieures fermées : combustible à 58 %." }, { t: now - 3600000, text: "Craqueur d’ammoniac en panne." }];

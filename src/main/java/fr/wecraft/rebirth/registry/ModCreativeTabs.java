@@ -37,7 +37,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.LIFEPACK_COMPRESSOR.get());
                 out.accept(ModItems.HEATER.get());
                 out.accept(ModItems.COOLER.get());
-                out.accept(ModItems.DISTRESS_BEACON.get());
+                out.accept(ModItems.ANTENNE_RELAIS.get()); out.accept(ModItems.DISTRESS_BEACON.get());
                 out.accept(ModItems.MERIDIAN_LOCKER.get());
                 out.accept(ModItems.MERIDIAN_RELAY.get());
                 // Réseaux

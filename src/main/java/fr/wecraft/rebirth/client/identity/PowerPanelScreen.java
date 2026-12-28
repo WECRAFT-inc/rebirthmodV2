@@ -41,7 +41,6 @@ public class PowerPanelScreen extends MeridianPanel {
             else button("Couper", px + pw - 84, y - 4, 72, Style.GHOST, () -> act(id, "open"));
             y += 23;
         }
-        if (saute() && chain.size() > 0) { String id = chain.get(0).getAsJsonObject().get("id").getAsString(); button("Réarmer les plombs", px + pw - 130, py + 36, 118, Style.WARN, () -> act(id, "reset")); }
         button("État du vaisseau", px + 10, py + ph - 26, 110, Style.SOLID, () -> {
             com.google.gson.JsonObject o = new com.google.gson.JsonObject(); o.addProperty("op", "sys.open");
             fr.wecraft.rebirth.client.security.ClientSecurity.send(pos(), o);
@@ -55,7 +54,7 @@ public class PowerPanelScreen extends MeridianPanel {
         boolean deckM = data.has("deckMeter") && data.get("deckMeter").getAsBoolean();
         label(g, deckM ? "Pont " + data.get("deck").getAsString() : "Pièce " + data.get("room").getAsString() + " · pont " + data.get("deck").getAsString(), px + 12, py + 30);
         String mode = data.get("mode").getAsString(); boolean ok = mode.equals("normal");
-        text(g, ok ? "Un réacteur tourne : tout le vaisseau est alimenté." : mode.equals("plombs") ? "Plombs sautés : " + data.get("why").getAsString() + "." : "Aucun réacteur en marche : courant de secours.", px + 12, py + 43, pw - 24 - (saute() ? 128 : 0), ok ? OK : RED);
+        text(g, ok ? "Un réacteur tourne : tout le vaisseau est alimenté." : mode.equals("plombs") ? "Plombs sautés : " + data.get("why").getAsString() + ". À réarmer au réacteur à fusion." : "Aucun réacteur en marche : courant de secours.", px + 12, py + 43, pw - 24, ok ? OK : RED);
         JsonArray chain = data.getAsJsonArray("chain");
         int y = debut();
         for (int i = 0; i < chain.size(); i++) {

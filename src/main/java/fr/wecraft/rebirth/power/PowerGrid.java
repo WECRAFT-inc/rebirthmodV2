@@ -41,8 +41,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *   <li><b>normal</b> : un réacteur tourne, tous les appareils allumés ont du courant ;</li>
  *   <li><b>secours</b> : plus de réacteur. Seule la survie reste alimentée (postes et ordinateurs, portes, tables de craft, bouches
  *       d'aération), l'éclairage passe au rouge. Une pile à combustible ou un banc de batteries à bord garde en plus la gravité et l'éclairage ;</li>
- *   <li><b>plombs</b> : les plombs ont sauté. Comme au secours, mais les portes s'ouvrent (sauf les biométriques) et le restent jusqu'au
- *       réarmement sur un compteur ou une armoire électrique.</li>
+ *   <li><b>plombs</b> : les plombs ont sauté. Comme au secours, mais toutes les portes s'ouvrent, sauf les sas, celles qui donnent sur le vide et
+ *       les biométriques, et le restent jusqu'au réarmement au réacteur à fusion (clic droit maintenu).</li>
  * </ul>
  *
  * Un compteur de pièce sert à couper ou rendre le courant d'une pièce ; chaque appareil a son propre bouton marche/arrêt.
@@ -372,7 +372,14 @@ public final class PowerGrid extends SavedData {
             Appliances.refreshPanel(lv, pos);
         }
         fr.wecraft.rebirth.door.Doors.relacher(server, true);
-        fr.wecraft.rebirth.atmosphere.ShipStores.alerte(server, "Plombs sautés (" + cause + ") : les portes s'ouvrent, sauf les biométriques. Réarmer sur un compteur ou une armoire électrique, accroupi + clic droit.", true);
+        fr.wecraft.rebirth.atmosphere.ShipStores.alerte(server, "Plombs sautés (" + cause + ") : les portes s'ouvrent, sauf les sas, celles qui donnent sur le vide et les biométriques. À réarmer au réacteur à fusion.", true);
+    }
+    /** Où réarmer, si un réacteur est à bord ; null : aucun réacteur, un compteur suffit. */
+    @javax.annotation.Nullable
+    public static String auReacteur(MinecraftServer server) {
+        for (var f : new ArrayList<>(fr.wecraft.rebirth.giant.Machines.Fusion.LOADED)) if (!f.isRemoved() && f.getLevel() instanceof ServerLevel l && l.getServer() == server)
+            return "Plombs sautés : ils se réarment au réacteur à fusion (" + f.getBlockPos().toShortString() + "), clic droit maintenu.";
+        return null;
     }
     /** Réarme les plombs. Renvoie faux s'ils n'avaient pas sauté. */
     public boolean rearmer(MinecraftServer server, String qui) {
@@ -395,7 +402,7 @@ public final class PowerGrid extends SavedData {
 
     /* ------------------------------------------------------------ commandes (site, compteurs) */
 
-    /** Rend le courant d'un compteur coupé ; {@code repair} : le compteur est aussi réparé. Les plombs sautés se réarment du même geste. */
+    /** Rend le courant d'un compteur coupé ; {@code repair} : le compteur est aussi réparé. */
     public String reset(MinecraftServer server, String id, boolean repair) {
         Breaker b = breakers.get(id);
         if (b == null && id.startsWith("deck:")) b = deck(id.substring(5));

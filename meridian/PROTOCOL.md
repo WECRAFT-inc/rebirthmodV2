@@ -86,11 +86,12 @@ Toutes les 1 à 2 secondes. N'envoyer que ce qui change est permis ; `full: true
 }
 ```
 
-Trois blocs facultatifs décrivent le vaisseau lui-même :
+Quatre blocs facultatifs décrivent le vaisseau lui-même :
 
-- `life` : ce que montre la page Machines. `mode` (`normal`, `secours`, `plombs`), `why` (cause des plombs sautés), `reactor`, `reactors`, `fuel` (0 à 1), `fuelMin` (minutes de jeu restantes), `hatch` (trappes extérieures ouvertes), `air`, `oxy`, `co2` (l'air est produit ; oxygène ; recyclage), `leaks` (parois qui fuient), `o2` et `n2` (0 à 1), `o2Min`, `rooms`, `starved`, `water` et `waterCap` (mB), `waterMin`, `ergol` et `ergolCap` (mB), `am` et `amCap` (g), `frozen`, `played` (secondes de jeu), `machines` : `[{ id, name, room, st }]` avec `st` = `marche`, `arret`, `panne` ou `eteinte`.
+- `life` : ce que montre la page Machines. `mode` (`normal`, `secours`, `plombs`), `why` (cause des plombs sautés), `reactor`, `reactors`, `fuel` (0 à 1), `fuelMin` (minutes de jeu restantes), `hatch` (trappes extérieures ouvertes), `wear` (état du réacteur, 1 = neuf), `fireAt` (état sous lequel des feux partent), `fires` (`[{ id, zone, room, sec, on, can }]` : pièces en feu, depuis combien de secondes, extinction en cours, extinction possible), `air`, `oxy`, `co2` (l'air est produit ; oxygène ; recyclage), `leaks` (parois qui fuient), `o2` et `n2` (0 à 1), `o2Min`, `rooms`, `starved`, `water` et `waterCap` (mB), `waterMin`, `ergol` et `ergolCap` (mB), `am` et `amCap` (g), `frozen`, `played` (secondes de jeu), `machines` : `[{ id, name, room, st }]` avec `st` = `marche`, `arret`, `panne` ou `eteinte`.
 - `power` : `mode`, `blown`, `breakers` (compteurs : `name`, `kind`, `open`, `parent`, `room`, `deck`), `devices` (`id`, `label`, `f` = 0 ou 1, `vital`, `panel`, `cut`), `roomsOff`.
 - `damage` : les avaries en cours, `[{ id, label, kind, cause, room, since, repair, x, y, z, fault, silent }]` ; `kind` = `panne` (une machine) ou `hull` (une paroi) ; `fault` = identifiant de l'avarie de la console ; `silent` : cachée à l'équipage.
+- `comms` : `jammer` (un brouilleur est actif), `out` : ceux qui sont hors du vaisseau, `[{ uuid, n, q, via, at }]` ; `q` = signal en %, `via` = `espace`, `antenne`, `balise`, `faible` ou `absent`, `at` = lieu en clair.
 
 Unités : pression en kPa, O₂ et CO₂ en %, température en °C, gravité en g, `vitals.o2` = réserve du lifepack en %.
 
@@ -172,18 +173,18 @@ Les commandes non acquittées sont gardées (500 max) et renvoyées à la reconn
 | `countdown` | `target` (section), `ms` | Affiche le compte à rebours d'éjection. |
 | `countdown.cancel` | `target` | L'efface. |
 | `section.eject` | `section`, `rooms` | Largue le module (faux anneau, module en dérive). |
-| `fault` | `id`, `key`, `target`, `on`, `silent` | Déclenche ou résout une avarie ou une scène (catalogue dans `shared/core.js`, `FAULTS`). Clés : `machine.fail` (cible `machine`, `room` ou `any`), `hull.breach` (`room` ou `any`), `fuses.blow`, `fire` (`room`), `computer.reboot`, `comms.jam`. `silent` : rien n'est annoncé à l'équipage. Si le mod ne peut pas (pas de réacteur, pas de paroi sur le vide…), l'`ack` porte `ok: false` et `msg` : l'avarie passe « non déclenchée » avec cette raison. |
+| `fault` | `id`, `key`, `target`, `on`, `silent` | Déclenche ou résout une avarie ou une scène (catalogue dans `shared/core.js`, `FAULTS`). Clés : `machine.fail` (cible `machine`, `room` ou `any`), `hull.breach` (`room` ou `any`), `fuses.blow`, `fire` (`room` ou `any`), `computer.reboot`. `silent` : rien n'est annoncé à l'équipage. Si le mod ne peut pas (pas de réacteur, pas de paroi sur le vide…), l'`ack` porte `ok: false` et `msg` : l'avarie passe « non déclenchée » avec cette raison. |
 | `env.set` | `room`, `env` | Force des valeurs d'environnement (poste admin). |
 | `stocks.set` | `stocks` | Sans effet dans le mod : les réserves se règlent par `ship.set`. |
 | `ship.hatch` | `open` | Ouvre ou ferme les trappes extérieures (combustible du réacteur). Refus motivé dans l'`ack`. |
-| `ship.fuses` | `by` | Réarme les plombs du vaisseau. |
-| `ship.set` | `what`, `value` | Règle une réserve : `combustible`, `eau`, `oxygene` ou `azote`, de 0 à 1. |
+| `ship.fuses` | `by` | Réarme les plombs du vaisseau. Poste admin seulement : l'équipage le fait au réacteur à fusion. |
+| `ship.set` | `what`, `value` | Règle une réserve : `combustible`, `eau`, `oxygene`, `azote` ou `reacteur` (son état), de 0 à 1. |
 | `ship.freeze` | `on` | Fige ou relance l'usure des réserves. |
 
 ### 2.7 Journal (mod → Worker)
 
 ```json
-{ "type": "event", "who": "SYSTÈME", "text": "Détecteur incendie : cuisine.", "kind": "crit" }
+{ "type": "event", "who": "SYSTÈME", "text": "Incendie détecté : cuisine.", "kind": "crit" }
 ```
 
 `kind` : `crit`, `atmos`, `door`, `crew`, `alarm`, `sys`, `info`.
