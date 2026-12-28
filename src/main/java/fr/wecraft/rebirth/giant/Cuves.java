@@ -235,7 +235,7 @@ public final class Cuves {
         @Override protected void info(List<Component> l) {
             l.add(level instanceof ServerLevel sl && Damage.get(sl.getServer()).broken(sl, worldPosition) ? Machines.etat(this, false, null) : Component.literal(etat()).withStyle(running ? ChatFormatting.GREEN : ChatFormatting.GOLD));
             l.add(Component.literal(f("Ergol (méthane liquide) : %d seaux sur %d.", ergol.getFluidAmount() / 1000, CAP / 1000)).withStyle(ChatFormatting.GRAY));
-            l.add(Component.literal("Recycle le CO₂ et l'hydrogène laissés par la production d'air. Pleine, elle s'arrête : la vider régulièrement (seau, bouteille, tuyau en bas) vers les navettes, qui ne décollent pas sans.").withStyle(ChatFormatting.DARK_GRAY));
+            l.add(Component.literal("Recycle le CO₂ et l'hydrogène laissés par la production d'air. Pleine, elle s'arrête : la vider régulièrement (bouteille cryogénique, ou tuyau en bas) vers les navettes, qui ne décollent pas sans.").withStyle(ChatFormatting.DARK_GRAY));
         }
         @Override public void demo() { super.demo(); gaz = true; ergol.setFluid(ModFluids.ERGOL.stack(CAP * 45 / 100)); }
         @Override protected void saveClient(CompoundTag t) { t.putInt("ergol", ergol.getFluidAmount()); t.putBoolean("gaz", gaz); }

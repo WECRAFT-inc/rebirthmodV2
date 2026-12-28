@@ -86,7 +86,7 @@ public final class ClientWorldTest {
                         && "giant_machines".equals(w.current().id());
                 if (n >= 20 && page) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK wiki entries={}", n);
                 else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL wiki entries={} page={}", n, page);
-                fr.wecraft.rebirth.client.wiki.WikiScreen.open("survival_loop");
+                fr.wecraft.rebirth.client.wiki.WikiScreen.open("central_air");
             }
             case 262 -> capture(mc, "7_wiki_loop");
             case 270 -> {

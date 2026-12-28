@@ -54,10 +54,10 @@ equipage: [
 - Alarme d’une pièce : ses éclairages passent au rouge.
 - Alerte générale : tout le vaisseau change de couleur (jaune aux niveaux 1 et 2, orange au niveau 3, rouge aux niveaux 4 et 5).`],
 ["Votre puce d’identité", `Votre puce est votre identité pour le vaisseau. Les portes, les consoles et l’ordinateur de bord ne connaissent que la puce que vous portez.
-- Elle est remise par le bureau du personnel (RH) à votre arrivée, puis portée par clic droit.
+- Elle est remise à votre arrivée, puis portée par clic droit.
 - Touche N : votre puce, vos présentations, vos gestes et la demande d’aide.
 - Sans puce : portes fermées, consoles refusées.
-! Une puce perdue ou volée donne vos accès à quelqu’un d’autre. Signalez-la : le RH peut la réémettre, l’ancienne devient alors inutilisable.`],
+! Une puce perdue ou volée donne vos accès à quelqu’un d’autre. Signalez-la : l’administration du bord la réémet, l’ancienne devient inutilisable.`],
 ["Se présenter", `Personne ne connaît votre nom tant que vous ne vous êtes pas présenté. Au-dessus de votre tête, les autres voient « Inconnu ».
 - N › Se présenter : la personne visée apprend le nom de votre puce. Elle accepte avec la touche Y.
 - Se présenter à tous : toutes les personnes proches.
@@ -71,7 +71,7 @@ equipage: [
 - Niveau 5 : évacuation vers une zone sécurisée.
 > Une alarme de pièce ou de section ne sonne que sur les haut-parleurs de cette zone : c’est là que se trouve le danger.`],
 ["Respirer à bord", `L’air d’une pièce est mesuré en pressions : 101 kPa au total, dont 21 kPa d’oxygène. Le petit affichage en haut à gauche vous les donne en permanence.
-- Moins de 16 kPa d’O₂ : vous ralentissez. Moins de 10 kPa : vous vous blessez. Moins de 6 kPa : asphyxie.
+- Moins de 16 kPa d’O₂ : vous ralentissez. Moins de 10 kPa : la jauge d’asphyxie monte ; pleine, il vous reste quelques secondes.
 - Moins de 50 kPa au total : basse pression. Moins de 20 kPa : décompression.
 - Plus de 2 kPa de CO₂ : faiblesse. Plus de 5 kPa : intoxication.
 - Le lifepack (n’importe où dans l’inventaire) prend le relais dès que l’air devient irrespirable : environ 13 minutes (dans le vide, seule la combinaison EVA protège le corps).
@@ -95,6 +95,7 @@ equipage: [
 ],
 colon: [
 ["La vie à bord", `Le Meridian III emmène une colonie : chacun y a un métier, un niveau d’accès et des règles.
+- Votre métier vous est attribué par l’organisation. Menu N › Fiche de poste : votre mission, vos tâches, vos chefs et collègues.
 - Votre niveau (0 à 7) décide des portes et des actions de console autorisées. Les colons sont au niveau 1.
 - Les portes s’ouvrent par clic droit avec votre puce : refusé = pas le droit, ou porte verrouillée.
 - Certaines fabrications sont réservées à des métiers : si une recette ne donne rien, elle ne vous est pas autorisée.`],
@@ -109,57 +110,50 @@ colon: [
 - Plan du vaisseau : où vous êtes, l’état des pièces. Discussion : écrire à A.T.L.A.S.`],
 ],
 ingenieur: [
-["Réseau électrique et compteurs", `La salle des machines produit, tout le reste consomme : lumières, portes, établis, écrans, machines.
-- Un compteur de pont par pont. Une pièce peut avoir son compteur de pièce ; sinon ses appareils sont rattachés au compteur du pont. Aucun branchement à faire.
-- Chaque appareil a un bouton ⏻ en haut de son interface (ou [Éteindre] dans le chat).
-- Demande > production + batteries : les plombs de pont sautent (délestage). Ne reste que la survie : air, lumières en rouge, portes, ordinateurs et postes, tables de craft, chaîne du carburant, gravité.
-1. Éteignez des appareils non vitaux.
-2. Réarmez les plombs de pont (accroupi + clic droit sur le compteur de pont, ou page Énergie). Refusé tant que la production ne suffit pas.
-! Rarement, un plomb saute sans surcharge, ou un compteur prend feu : éteindre, puis réparer à la trousse (pièces de rechange).
-> Page Énergie : schéma du réseau, compteurs, appareils à éteindre à distance. Page Réseaux : couper le courant ou l’air d’une pièce.`],
-["Trousse à outils", `La trousse diagnostique et répare ; elle ne sert plus à brancher.
-- Clic sur un compteur : son état. Accroupi + clic : réparer et réarmer.
-- Machine en panne, fissure, panneau extérieur, bloc noirci par le feu, trou de coque : accroupi + clic, avec des pièces de rechange.
+["Le courant", `Tant qu’un réacteur à fusion tourne, tout le vaisseau est alimenté. Il n’y a rien à doser ni à calculer.
+- Combustible : un plein dure quatre heures de jeu. Pour le refaire, page Machines › « Ouvrir les trappes extérieures ». Il remonte tout seul en dix minutes.
+! Trappes ouvertes, le réacteur peut tomber en panne et les plombs sauter. Postez quelqu’un au réacteur avec une trousse avant de les ouvrir.
+- Sans réacteur : courant de secours. Portes, ordinateurs, postes et bouches restent alimentés, l’éclairage passe au rouge. Une pile à combustible ou un banc de batteries à bord garde aussi la gravité et l’éclairage normal.
+- Plombs sautés : courant de secours, et toutes les portes s’ouvrent, sauf les portes biométriques, les sas et celles qui donnent sur l’espace. Réarmer : page Machines, ou accroupi + clic droit sur un compteur ou une armoire électrique.
+> Couper le courant d’un pont, d’une pièce ou d’un appareil : page Machines, tout en bas.`],
+["Trousse à outils", `Une trousse, un lot de pièces de rechange : c’est la réparation de tout le bord.
+- Machine en panne ou paroi abîmée : accroupi + clic droit, plusieurs fois, jusqu’à 100 %.
+- Trou dans la coque : accroupi + clic droit sur le bord, une plaque le bouche. Suie d’incendie : même geste.
+- Compteur : accroupi + clic droit pour réarmer les plombs.
 - Sas : panneau, porte intérieure, porte extérieure, puis les bouches de la chambre.`],
-["Machines centrales", `Quelques grosses machines font tourner le vaisseau. Au départ, la salle des machines est réglée pour que tout fonctionne.
-- Réacteur à fusion : 2,5 MW au deutérium (H₂ des réserves), réglable de 0 à 120 % ; piles à combustible (250 kW) et batteries en secours.
-- Électrolyseur industriel : 1 mol/s d’eau des citernes → O₂ + H₂ dans les réserves centrales, de quoi faire respirer ~35 personnes (≈ 290 kW).
-- Recycleur atmosphérique : capte le CO₂ des pièces ventilées (cartouche filtrante à changer) ; avec l’H₂, Sabatier → méthane (réserves) et eau (citernes).
-- Climatisation centrale : tient la consigne de température des pièces ventilées.
-- Générateur de gravité central : toute la coque, 50 kW + 250 kW par g. Il n’agit qu’à l’intérieur.
-- Réservoir d’eau : 256 000 mB. La réserve d’eau compte tous les réservoirs.
-- Moteur de saut : se charge sur le réseau ; matière noire produite à partir d’exotite (WASP-12 b et Teegarden c en regorgent).`],
-["Le circuit de l’air", `L’air n’est pas fabriqué à partir de rien : chaque atome passe par une machine, et chaque transformation coûte de l’énergie.
+["Machines centrales", `Chaque machine tourne ou ne tourne pas. Clic droit dessus : la première ligne dit pourquoi elle est arrêtée.
 [[schema:chaine-gaz]]
-- Tout passe par les réserves centrales (O₂, N₂, H₂, CO₂, CH₄, NH₃) et l’eau des citernes : aucun tuyau à poser.
-- Électrolyseur industriel : l’eau devient O₂ et H₂, versés dans les réserves.
-- Recycleur : capte le CO₂ rendu par les bouches. Sa cartouche s’encrasse : clic droit avec une cartouche propre pour la changer ; la centrifugeuse régénère les encrassées.
-- Chaîne de l’azote : compacteur → cuve à biomasse → craqueur à ammoniac → N₂ et H₂ dans les réserves.
-> Suivre les réserves : panneau « Survie et électricité » (page Énergie), tableau des systèmes en jeu, ou /rebirth survie.`],
-["Aération : les bouches", `Chaque pièce échange son air avec les réserves centrales par ses bouches d’aération, tant qu’elles ont du courant.
+- Réacteur à fusion : le courant. Il lui faut du combustible.
+- Électrolyseur et recycleur : l’air, à deux. L’électrolyseur a besoin d’eau.
+- Climatisation : la température des pièces ventilées. Générateur de gravité : toute la coque.
+- Méthane liquide : le carburant des navettes et du jetpack. Craqueur d’ammoniac : l’azote des diffuseurs.
+- Condenseur : la matière noire des sauts, à partir d’exotite (WASP-12 b et Teegarden c en regorgent). Il remplit les cuves tout seul.
+! Une machine qui produit s’arrête quand son stock est plein : videz le méthane, l’engrais et les blocs de déchets.`],
+["L’air et l’eau", `Il faut un électrolyseur et un recycleur en marche. Alors, toute pièce du vaisseau qui a une bouche d’aération a de l’air. Aucun tuyau, aucun débit.
+- L’un des deux s’arrête : la réserve d’oxygène tient une heure de jeu. Vide, l’oxygène baisse partout ; il reste une vingtaine de minutes avant la suffocation.
+- Une paroi abîmée vide la réserve en une heure et demie, même si les machines tournent. Bouche de la pièce sur Pause et portes fermées : la perte s’arrête.
+- L’eau : une cuve pleine dure neuf heures de jeu. Il faut donc en rapporter une ou deux fois pendant l’aventure, liquide ou en glace. Cuve vide, l’équipage est lent et fatigué, sans en mourir.
+> Tout se lit page Machines. A.T.L.A.S. prévient à 25 % et à 10 % de chaque réserve.`],
+["Aération : les bouches", `Une bouche d’aération suffit pour donner de l’air à une pièce, tant que l’air du vaisseau est produit.
 [[schema:distribution]]
 - Quatre modes : NORMAL (renouvelle l’air : O₂ jusqu’à 21,2 kPa, puis N₂ jusqu’à 101,3 kPa), PAUSE, REMPLIR VITE, VIDER (l’air repart en réserve).
 - Changer le mode : accroupi + clic sur la bouche, fiche de la pièce, ou page Air (une pièce ou tout un pont).
 - Pièce percée ou qui se vide vite : ses bouches se verrouillent seules (volets rouges) et se rouvrent 10 s après le colmatage.
 - « Couper l’air » d’une pièce : mode PAUSE, ou fermer ses grilles (page Réseaux).
-- Température d’une pièce en particulier : chauffage ou refroidisseur de pièce (électriques).`],
+- Température d’une pièce en particulier : chauffage ou refroidisseur de pièce.`],
 ["Tuyaux, citernes et salles", `> Plus nécessaires à l’air du vaisseau : ils ne servent qu’à relier des cuves posées à la main.
 - Tuyau : passif. Les pressions s’égalisent (400 mol/s au plus), les compositions se mélangent.
-- Tuyau directionnel : clapet anti-retour sans énergie, pompe jusqu’à 40 mol/s avec du FE.
 - Ports des machines : entrée à l’arrière (bleu), sortie au-dessus (orange), sortie secondaire sur le côté. Chaque port contient 1 m³ et s’arrête à 1 000 kPa.
 - Citerne de gaz (3 × 5 × 3) : son écran donne la pression, la quantité et les gaz ; vanne : accroupi + clic droit.
 - Citerne cryogénique (3 × 3 × 5) : un liquide très froid, à la bouteille ou par tuyaux.
 - Salles préfabriquées : vingt-neuf modules, du réacteur au mess ; sept d’entre eux se clipsent pour former une base sur une planète.
 - Compresseur : jusqu’à 20 MPa, au prix du travail de compression réel.
 > Clic droit sur un tuyau : tous les volumes reliés, avec leur pression et leur composition.`],
-["Pressuriser ou vider une pièce", `« Pressuriser » ne crée pas d’air : les bouches de la pièce passent en REMPLIR VITE et puisent dans les réserves centrales. « Vider » les passe en VIDER (l’air repart en réserve) ; une pièce sans bouche est vidée d’un coup. « Arrêter » les remet en NORMAL.
-- Si la réserve d’azote est vide, la pièce ne remonte qu’en O₂ et la pression totale reste basse.
+["Pressuriser ou vider une pièce", `« Pressuriser » ne crée pas d’air : les bouches de la pièce passent en REMPLIR VITE et la remplissent en quelques secondes. « Vider » les passe en VIDER ; une pièce sans bouche est vidée d’un coup. « Arrêter » les remet en NORMAL.
+- Il faut que l’air soit produit, ou qu’il reste de l’oxygène en réserve.
 > Seul le poste admin remplit une pièce instantanément.`],
-["Énergie", `- Tout se compte en watts. Une lumière : 12 W ; une porte qui bouge : 1,5 kW ; l’électrolyseur : ≈ 290 kW ; la gravité à 1 g : 300 kW.
-- L’énergie suit la chimie réelle : décomposer l’eau ou le CO₂ coûte cher. Prévoyez la production avant d’ajouter des machines.
-- Une machine sans courant s’arrête simplement : clic droit pour voir son état et la cause.`],
 ["Gravité", `- Un seul générateur de gravité central, dans sa salle des machines. Il agit sur tout ce qui est à l’intérieur de la coque ; dehors, en EVA : 0 g.
-- Consigne de 0 à 2 g : boutons dans son état (clic droit) ou /gravite. Il fait partie de la survie.
+- Consigne de 0 à 2 g : boutons dans son état (clic droit) ou /gravite. Sans réacteur, elle ne tient que si une pile à combustible ou un banc de batteries est à bord.
 - Au-delà de 1 g : faim accrue ; 1,5 g : lenteur ; 2,5 g : faiblesse ; 4 g : voile gris ; 6 g : perte de connaissance.`],
 ["Portes pressurisées", `- Fermée : étanche, elle sépare deux compartiments. Ouverte : les deux pièces partagent leur air.
 - Redstone sur une de ses cases : ouvre ou ferme.
@@ -167,7 +161,7 @@ ingenieur: [
 - Elle ne se referme pas sur quelqu’un, sauf scellé d’urgence.`],
 ["Sécurité incendie", `[[schema:incendie]]
 - Détecteur incendie : au plafond, rayon de 10 blocs. Il bipe, donne un signal redstone et prévient l’ordinateur de bord, qui déclenche l’alarme de la section.
-- Diffuseur anti-incendie : au plafond, il puise l’azote dans les réserves centrales. Il s’ouvre sur redstone ou sur ordre de la console (60 s).
+- Diffuseur anti-incendie : au plafond, il puise dans la réserve d’azote. Il s’ouvre sur redstone ou sur ordre de la console (60 s).
 - Le feu meurt sous 10 kPa d’O₂ ou 15 % d’O₂ dans l’air.
 ! Le détecteur ne déclenche pas l’extinction : il prévient. Câblez-le vous-même au diffuseur si vous voulez une extinction automatique.`],
 ["Réparer une brèche", `1. Pièce isolée : fermez et faites sceller les portes voisines.
@@ -175,21 +169,27 @@ ingenieur: [
 3. Rebouchez le trou : la pièce redevient étanche… mais vide.
 4. Repressurisez : bouches en REMPLIR VITE, ou ordre « Pressuriser » de la console.
 > Un bloc de coque remplacé repart à froid : il ne garde pas la fatigue due au feu.`],
-["Dépannage rapide", `- Appareil muet : pont délesté, plomb ouvert, courant coupé depuis la console, ou appareil éteint (bandeau ⏻).
-- Machine à l’arrêt : sortie pleine (1 000 kPa) ou entrée vide ; machine en panne (trousse + pièces).
-- Électrolyseur : plus d’eau, ou hydrogène non évacué.
-- Recycleur : cartouche absente ou encrassée.
-- Pièce sans air neuf : grilles fermées depuis la console, ou verrouillées après une brèche.
-- Blocs noircis : la suie d’un incendie reste jusqu’à réparation (trousse, accroupi, 1 lot de pièces pour 3 × 3 blocs).`],
+["Dépannage rapide", `- Dans l’ordre : le courant, ce qu’il faut à la machine, puis la panne.
+- Appareil muet : réacteur arrêté, plombs sautés, pont ou pièce coupés à la console, ou appareil éteint (bouton ⏻).
+- Machine à l’arrêt : clic droit, elle dit ce qui manque (eau, exotite, place dans son stock).
+- Machine qui fume : trousse à outils, un lot de pièces.
+- Pièce sans air : a-t-elle une bouche, sur Normal ? Bouche verrouillée : la pièce est percée.
+- Blocs noircis : la suie d’un incendie reste jusqu’à réparation (trousse, accroupi, un lot pour 3 × 3 blocs).`],
 ],
 medecin: [
+["Examiner et soigner", `Clic droit sur quelqu’un avec un bandage, une attelle, une trousse ou de la morphine : sa fiche s’ouvre, partie par partie. Pour soi : touche K.
+- Saignement : un bandage. Fracture : une attelle, puis six minutes. Blessure sérieuse : une trousse de soins.
+- Morphine : masque la douleur trois minutes. Elle ne soigne rien.
+- Tête ou torse à zéro : la mort. Bras ou jambe à zéro : hors service jusqu’à un bandage ou une trousse.
+- Jambe touchée : on marche lentement. Bras touché : on travaille et on frappe moins bien.
+! Asphyxie et surpression ne se bandent pas : il faut d’abord faire cesser la cause.`],
 ["Lire les signes vitaux", `La console (page Équipage) donne pour chaque personne : vie, faim, réserve du lifepack, pièce occupée.
 - « Signal vital perdu » apparaît dans les alertes et le journal à chaque décès.
 - La pièce occupée permet de remonter à la cause : air, feu, décompression.`],
-["Hypoxie", `Manque d’oxygène, mesuré en pression partielle d’O₂.
+["Asphyxie", `Manque d’oxygène, mesuré en pression partielle d’O₂.
 - Sous 16 kPa : lenteur, gestes ralentis.
-- Sous 10 kPa : faiblesse, nausée, blessures.
-- Sous 6 kPa : asphyxie.
+- Sous 10 kPa : la jauge d’asphyxie monte, deux fois plus vite sous 6 kPa. Pleine, il reste quelques secondes à vivre.
+- Elle redescend seule en une demi-minute dès que l’air est bon. Une trousse de soins au torse la soulage tout de suite.
 > À faire : air respirable ou lifepack. Une pièce noyée à l’azote reste dangereuse même quand le feu est éteint.`],
 ["Décompression", `- Sous 50 kPa : basse pression, lenteur.
 - Sous 20 kPa : décompression, blessures importantes.
@@ -201,12 +201,13 @@ medecin: [
 - Une pièce manquante = plus d’étanchéité : le lifepack seul ne vous laisse que quelques secondes dans le vide.
 - Avec un uniforme attribué, la combinaison prend les couleurs de votre métier ; le grade se lit aux bandes du casque, du sac dorsal et des cuisses, et les écussons restent sur les bras.
 > Recettes : laine blanche et fer ; le torse demande un lifepack, le casque un bloc de verre.`],
-["Intoxication au CO₂", `- Au-dessus de 2 kPa : faiblesse. Au-dessus de 5 kPa : intoxication et blessures.
-- Causes : filtreur à l’arrêt, pièce surpeuplée, incendie, extincteur vidé dans un petit local.
-> À faire : quitter la pièce, faire relancer le filtreur.`],
+["Intoxication au CO₂", `- Au-dessus de 2 kPa : faiblesse. Au-dessus de 5 kPa : la jauge d’asphyxie monte.
+- Causes : recycleur à l’arrêt, pièce surpeuplée, incendie, extincteur vidé dans un petit local.
+> À faire : quitter la pièce, faire relancer le recycleur.`],
 ["Brûlures", `- Marcher dans un foyer enflamme et blesse.
 - L’extincteur éteint aussi une personne en feu : visez-la.`],
-["Gravité et organisme", `- Au-dessus de 1 g : faim accrue. 1,5 g : lenteur. 2,5 g : faiblesse. 4 g : voile gris et blessures légères. 6 g : perte de connaissance.
+["Gravité et organisme", `- Au-dessus de 1 g : faim accrue. 1,5 g : lenteur. 2,5 g : faiblesse. Au-delà de 4 g : voile gris et jauge de surpression ; pleine, on en meurt. 6 g : perte de connaissance.
+- Traitement : quitter l’endroit ou baisser la gravité. Une trousse de soins à la tête soulage.
 - Sur les planètes, la gravité change (Kepler-442b : 1,5 g ; Néo-Titan : 0,14 g).`],
 ],
 pilote: [
@@ -221,8 +222,12 @@ pilote: [
 - Loin du plan de vol, vingt-quatre systèmes restent atteignables, deux ou trois couloirs partant de chacun. La voie du milieu donne du carburant, les bords de l’eau, des vivres et des métaux.
 > Le prix à payer pour vivre sur un monde ne se lit pas de loin : posez-y un analyseur de terrain.`],
 ["Matière noire", `- Chaque Cuve de matière noire pressurisée (3 × 5 × 3, avec son écran) contient 10 g ; la somme des cuves donne le carburant du vaisseau.
-- Une capsule ajoute 2 g. Le condenseur en produit à partir d’exotite, rapportée de certains mondes.
+- Une capsule ajoute 2 g. Le condenseur en produit à partir d’exotite, rapportée de certains mondes, et remplit les cuves tout seul.
 > Avant un saut, vérifiez qu’il en restera assez pour le suivant.`],
+["Navettes : le carburant", `Une navette ne décolle pas sans carburant : il lui faut à bord un réservoir avec de l’ergol ou du méthane liquide.
+- Un décollage brûle quatre seaux. En vol, plus rien. Comptez huit seaux pour un aller-retour, et emportez une marge.
+- Le plein se fait à la machine à méthane liquide du bord. Une bouteille cryogénique contient quatre seaux : un décollage. Ou par tuyaux à fluides.
+! Sans carburant, elle est repoussée au sol. Sur une planète, c’est rester sur place : vérifiez avant de partir.`],
 ["Étoiles", `Le vaisseau n’est jamais au centre d’un système : il arrive quelque part sur son orbite.
 - À 4 rayons de l’étoile : alerte de proximité.
 - À 2,5 rayons : alerte rouge.
@@ -272,10 +277,8 @@ militaire: [
 - Son code à 5 caractères est inscrit dessus (survol de l’objet).
 - Avec ce code, n’importe qui suit le flux : page Caméras de la console, ou application Surveillance de Mindows (onglet Caméra portative).
 - Les caméras fixes, elles, demandent l’accréditation et un poste Sécurité ou Commandement.`],
-["Brouillage et pannes de communication", `- Brouillage : appels hachés, coupés, un appel sur deux n’aboutit pas. Un boîtier d’intrusion utilisé accroupi en l’air brouille 3 minutes ; A.T.L.A.S. localise la source au bout d’une minute.
-- Panne réseau : plus aucun appel.
-- Anomalie : on tombe sur la mauvaise personne, d’autres entendent la conversation.
-- Perte de liaison navette : impossible de joindre ceux qui sont hors du vaisseau.`],
+["Brouillage des communications", `- Brouillage : appels hachés, coupés, un appel sur deux n’aboutit pas. Un boîtier d’intrusion utilisé accroupi en l’air brouille 3 minutes ; A.T.L.A.S. localise la source au bout d’une minute.
+- Combinaison sans batterie : plus d’appels ni de messages pour son porteur.`],
 ["Intrusion informatique", `Un terminal peut être piraté avec un boîtier d’intrusion : l’opération prend plusieurs minutes, sur place.
 - L’ordinateur de bord peut repérer l’intrusion avant la fin : alerte « Intrusion détectée » et emplacement du terminal.
 - Réagissez vite : l’intrus doit rester près du terminal jusqu’au bout.`],

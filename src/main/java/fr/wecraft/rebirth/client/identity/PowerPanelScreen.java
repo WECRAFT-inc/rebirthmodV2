@@ -21,6 +21,10 @@ public class PowerPanelScreen extends MeridianPanel {
     public BlockPos pos() { return pos; }
     public void update(String json) { data = JsonParser.parseString(json).getAsJsonObject(); rebuildWidgets(); }
 
+    private boolean saute() { return data.has("blown") && data.get("blown").getAsBoolean(); }
+    /** Première ligne de compteurs : plus bas quand le message des plombs tient sur deux lignes. */
+    private int debut() { return py + (saute() ? 72 : 62); }
+
     void act(String breaker, String action) { PacketDistributor.sendToServer(new fr.wecraft.rebirth.power.PowerPayloads.PanelAction(pos, breaker, action)); }
 
     @Override
@@ -28,17 +32,16 @@ public class PowerPanelScreen extends MeridianPanel {
         super.init();
         tag = "";
         JsonArray chain = data.has("chain") ? data.getAsJsonArray("chain") : new JsonArray();
-        int y = py + 62;
+        int y = debut();
         for (int i = 0; i < chain.size(); i++) {
             JsonObject b = chain.get(i).getAsJsonObject();
             String id = b.get("id").getAsString();
             if (b.get("health").getAsDouble() <= 0) {}
             else if (b.get("open").getAsBoolean()) button("Rétablir", px + pw - 84, y - 4, 72, Style.PRIMARY, () -> act(id, "close"));
             else button("Couper", px + pw - 84, y - 4, 72, Style.GHOST, () -> act(id, "open"));
-            y += 20;
+            y += 23;
         }
-        if (data.has("blown") && data.get("blown").getAsBoolean() && chain.size() > 0) { String id = chain.get(0).getAsJsonObject().get("id").getAsString(); button("Réarmer les plombs", px + pw - 130, py + 38, 118, Style.WARN, () -> act(id, "reset")); }
-        button("Fermer", px + pw - 70, py + ph - 26, 60, Style.GHOST, this::onClose);
+        if (saute() && chain.size() > 0) { String id = chain.get(0).getAsJsonObject().get("id").getAsString(); button("Réarmer les plombs", px + pw - 130, py + 36, 118, Style.WARN, () -> act(id, "reset")); }
         button("État du vaisseau", px + 10, py + ph - 26, 110, Style.SOLID, () -> {
             com.google.gson.JsonObject o = new com.google.gson.JsonObject(); o.addProperty("op", "sys.open");
             fr.wecraft.rebirth.client.security.ClientSecurity.send(pos(), o);
@@ -52,14 +55,14 @@ public class PowerPanelScreen extends MeridianPanel {
         boolean deckM = data.has("deckMeter") && data.get("deckMeter").getAsBoolean();
         label(g, deckM ? "Pont " + data.get("deck").getAsString() : "Pièce " + data.get("room").getAsString() + " · pont " + data.get("deck").getAsString(), px + 12, py + 30);
         String mode = data.get("mode").getAsString(); boolean ok = mode.equals("normal");
-        g.drawString(font, ok ? "Un réacteur tourne : tout le vaisseau est alimenté." : mode.equals("plombs") ? "Plombs sautés : " + data.get("why").getAsString() : "Aucun réacteur en marche : courant de secours.", px + 12, py + 43, ok ? OK : RED, false);
+        text(g, ok ? "Un réacteur tourne : tout le vaisseau est alimenté." : mode.equals("plombs") ? "Plombs sautés : " + data.get("why").getAsString() + "." : "Aucun réacteur en marche : courant de secours.", px + 12, py + 43, pw - 24 - (saute() ? 128 : 0), ok ? OK : RED);
         JsonArray chain = data.getAsJsonArray("chain");
-        int y = py + 62;
+        int y = debut();
         for (int i = 0; i < chain.size(); i++) {
             JsonObject b = chain.get(i).getAsJsonObject(); boolean coupe = b.get("open").getAsBoolean(), casse = b.get("health").getAsDouble() <= 0;
             g.drawString(font, b.get("name").getAsString(), px + 12, y, TX, false);
             g.drawString(font, casse ? "compteur détruit, à réparer à la trousse" : coupe ? "coupé" : "en service", px + 130, y, casse ? RED : coupe ? DIM : OK, false);
-            y += 20;
+            y += 23;
         }
         y += 2;
         card(g, px + 10, y, pw - 20, py + ph - 32 - y, "Appareils rattachés");

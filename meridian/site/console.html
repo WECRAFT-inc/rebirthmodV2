@@ -158,6 +158,21 @@ footer .tk span{margin-right:42px}
 .bar.seg{background:repeating-linear-gradient(90deg,var(--cyd) 0 6px,transparent 6px 8px);height:8px}
 .bar.seg i{background:repeating-linear-gradient(90deg,var(--cy) 0 6px,transparent 6px 8px)}
 .bar.warn i{background:var(--amb)}.bar.crit i{background:var(--red)}
+.etat{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:var(--ln)}
+.etat>div{background:var(--bg);padding:12px 16px 14px}
+.etat span{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.etat b{display:block;font-size:24px;font-weight:500;line-height:1.25;margin:2px 0 4px}
+.etat small{display:block;color:var(--mu);font-size:13px;line-height:1.45}.etat em{font-style:normal}.etat .btns{margin-top:10px}
+.rsvs{display:grid;gap:14px}
+.rsv>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rsv b{font:500 16px var(--f-mono)}.rsv small{color:var(--mu);font-size:12px}
+.rsv.warn b,.rsv.warn small{color:var(--amb)}.rsv.crit b,.rsv.crit small{color:var(--red)}
+.fus-v{display:flex;align-items:baseline;gap:14px}.fus-v b{font:500 42px/1 var(--f-mono)}.fus-v i{font-style:normal;font-size:18px;color:var(--mu);margin-left:3px}.fus-v span{color:var(--mu)}
+.fus .bar{height:14px;margin:12px 0}.fus p{margin:0 0 12px;line-height:1.5;max-width:62ch}
+.fus.on .bar i{background:repeating-linear-gradient(90deg,var(--amb) 0 6px,transparent 6px 8px)}
+.mch>span:first-child{flex:1}.mch small{display:block;font-size:12px}.mch .st{min-width:96px}
+.cpt{padding:4px 0 8px}.cpt .cpt-n{flex:1;cursor:pointer}.cpt .cpt-n.sel b{color:var(--cy)}.cpt-r{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 0 14px}
+.cpt-r .b.sel{border-color:var(--cy);color:var(--cy)}.cpt-r .b.cut{color:var(--dim)}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .b{--bc:var(--cy2);--bt:var(--cy);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 14px;background:rgba(98,230,242,.06);border:1px solid var(--bc);color:var(--bt);font-weight:600;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
 .b:hover:not(:disabled){background:rgba(98,230,242,.16)}
@@ -174,7 +189,7 @@ footer .tk span{margin-right:42px}
 .tab .s{display:inline-block;width:7px;height:7px;margin-right:6px;vertical-align:1px}
 .st{display:inline-flex;align-items:center;gap:6px;font:600 11px var(--f-disp);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
 .st::before{content:"";width:8px;height:8px;background:currentColor}
-.st.ok{color:var(--ok)}.st.warn{color:var(--amb)}.st.fire,.st.crit{color:var(--red)}.st.vac{color:var(--vio)}.st.gone{color:var(--dim)}
+.st.ok{color:var(--ok)}.st.warn{color:var(--amb)}.st.fire,.st.crit{color:var(--red)}.st.vac{color:var(--vio)}.st.gone{color:var(--dim)}.st.off{color:var(--mu)}
 .tbl{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th{text-align:left;font-weight:500;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu);padding:6px 8px;border-bottom:1px solid var(--ln2);white-space:nowrap}
@@ -598,10 +613,10 @@ const NAVN = Object.fromEntries(NAV);
 const PAGE_WORDS = {
   home: "accueil debut tuiles a faire urgence resume", overview: "resume etat general tableau de bord alerte generale", alerts: "alarme alerte urgence probleme", plan: "plan carte ponts pieces salles ou",
   vue3d: "3d maquette vaisseau", atmos: "air oxygene pression co2 pressuriser vider extinction azote vanne temperature",
-  energy: "electricite courant plomb compteur delestage batterie reacteur production watt eteindre appareil rearmer",
+  energy: "machines electricite courant plomb compteur reacteur fusion combustible carburant trappes exterieures eau oxygene methane ergol rearmer eteindre appareil",
   networks: "reseau cable electricite aeration grille gaine gaz conduite chaleur respirabilite couper courant air piece",
   doors: "porte acces badge verrouiller sceller sas confinement", cameras: "camera video surveillance image flux portative code",
-  avaries: "panne avarie reparation fissure fuite eva panneau trousse pieces", crew: "equipage personnel personne grade affectation puce etat position",
+  avaries: "panne avarie reparation dommage coque fuite trousse pieces", crew: "equipage personnel personne grade affectation puce etat position",
   procs: "procedure manuel aide ejection ejecter larguer code officier urgence mode d emploi",
   pa: "diffusion annonce haut-parleur alerte generale signal quart", chat: "discussion message atlas ordinateur parler",
   starmap: "carte stellaire planete navette liaison com systeme", galaxy: "saut hyperespace interstellaire voyage matiere noire antimatiere carburant",
@@ -618,13 +633,13 @@ function navLink(k, alerts, label) {
 const ESPACES = [
   ["accueil", "Accueil", "Ce qu’il faut faire maintenant", ["home"], "M3 11l9-7 9 7v9h-6v-6H9v6H3z"],
   ["vaisseau", "Vaisseau", "Plan, portes, structure", ["plan", "doors", "vue3d", "overview", "structure"], "M12 2l4 6v10l-4 4-4-4V8zM8 12l-5 4v3l5-2M16 12l5 4v3l-5-2"],
-  ["survie", "Survie", "Air, électricité, pannes, réserves", ["atmos", "energy", "avaries", "stocks", "networks"], "M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z"],
+  ["survie", "Survie", "Machines, air, pannes, réserves", ["energy", "atmos", "avaries", "stocks", "networks"], "M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z"],
   ["equipage", "Équipage", "Personnel, vie à bord, caméras", ["crew", "bord", "cameras"], "M9 11a3 3 0 100-6 3 3 0 000 6zM17 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"],
   ["navigation", "Navigation", "Cartes et saut", ["galaxy", "starmap"], "M12 2a10 10 0 100 20 10 10 0 000-20zM16 8l-2 6-6 2 2-6z"],
   ["comms", "Communications", "Messages, alertes, procédures", ["chat", "alerts", "pa", "procs", "log"], "M4 5h16v10H9l-5 4z"],
   ["admin", "Administration", "Réglages de l’orga", ["admin", "screens", "craft", "branding", "orga"], "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"],
 ];
-const SUBNAME = { overview: "Vue d’ensemble", atmos: "Air", energy: "Électricité", networks: "Réseaux (plans)", avaries: "Pannes", stocks: "Réserves", galaxy: "Carte interstellaire", starmap: "Carte stellaire", chat: "Messages", pa: "Diffusion", procs: "Procédures et manuel", log: "Journal", crew: "Équipage", bord: "Vie de bord", cameras: "Caméras", plan: "Plan", doors: "Portes et accès", vue3d: "Vue 3D", structure: "Structure", admin: "Ordinateur de bord", screens: "Écrans", craft: "Fabrication", branding: "Identité visuelle", orga: "Ressources orga" };
+const SUBNAME = { overview: "Vue d’ensemble", atmos: "Air", energy: "Machines", networks: "Réseaux (plans)", avaries: "Pannes", stocks: "Réserves", galaxy: "Carte interstellaire", starmap: "Carte stellaire", chat: "Messages", pa: "Diffusion", procs: "Procédures et manuel", log: "Journal", crew: "Équipage", bord: "Vie de bord", cameras: "Caméras", plan: "Plan", doors: "Portes et accès", vue3d: "Vue 3D", structure: "Structure", admin: "Ordinateur de bord", screens: "Écrans", craft: "Fabrication", branding: "Identité visuelle", orga: "Ressources orga" };
 function espaceOf(page) { return ESPACES.find(e => e[3].includes(page)) || ESPACES[0]; }
 function espaceBadge(id) {
   if (id === "accueil") { const n = todoList().length; return n ? `<span class="bad${todoList().some(t => t.lvl === 2) ? "" : " amb"}">${n}</span>` : ""; }
@@ -670,7 +685,7 @@ const DO_WHERE = {
   "door.remote": "Portes et accès › cliquez une porte", "door.lock": "Portes et accès › cliquez une porte", "door.lockdown": "Portes et accès, ou fiche d’une pièce", "access.edit": "Portes et accès › une porte › Modifier la règle",
   "room.pressurize": "Fiche d’une pièce (Plan ou Air)", "room.vent": "Fiche d’une pièce (Plan ou Air)", "room.suppress": "Fiche d’une pièce (Plan ou Air)", "air.mode": "Air › colonne Bouches, ou fiche d’une pièce",
   "room.alarm": "Fiche d’une pièce", "deck.act": "Plan › cliquez un pont", "thermal.set": "Fiche d’une pièce › Température", "power.room": "Fiche d’une pièce › Alimentation", "air.vent": "Fiche d’une pièce › Alimentation et air",
-  "power.reactor": "Électricité › Survie et électricité", "power.system": "Électricité › Survie et électricité", "power.breaker": "Électricité › plombs", "power.device": "Électricité › appareils",
+  "ship.hatch": "Machines › Réacteur à fusion", "power.breaker": "Machines › Courant", "power.device": "Machines › liste des machines",
   "alarm.general": "Vue d’ensemble", "announce": "Vue d’ensemble ou Diffusion", "nav.jump": "Carte interstellaire › un système en surbrillance",
 };
 /* Recherche : pages visibles, actions permises, articles du manuel, pièces, personnes (selon les droits). */
@@ -1049,7 +1064,7 @@ function roomPanel(rid) {
   if (valves.length) b += `<div class="lbl">Vannes</div>` + (valves.length ? valves.map(v => `<div class="vrow"><span>${esc(v.name)} <span class="dim m" style="font-size:11px">${esc(v.kind)}</span></span>${sw(v.open, { type: "valve.set", valve: v.id, open: !v.open }, "valve.set")}</div>`).join("") : `<p class="empty">Aucune vanne reliée.</p>`);
   b += `<div class="lbl">Portes</div>` + doors.map(d => `<div class="vrow"><a data-door="${esc(d.id)}" data-go="doors" style="cursor:pointer"><span class="m cy">${esc(d.id)}</span> ${esc(d.name)}</a><span class="row" style="gap:6px">${doorState(d)}</span></div>`).join("");
   if (perm("crew.vitals")) b += `<div class="lbl">Présents · ${occ.length}</div>` + (occ.length ? occ.map(p => `<div class="vrow" data-person="${esc(p.id)}" data-go="crew" style="cursor:pointer"><span>${esc(p.name)} <span class="mu" style="font-size:12px">${esc(p.job || p.role || "")}</span></span>${vitalState(p)}</div>`).join("") : `<p class="empty">Personne.</p>`);
-  if (V.me.admin) b += `<div class="lbl">Poste admin</div><div class="btns">${btn("Incendie", { type: "admin.fault", key: "fire", target: { kind: "room", id: r.id } }, { cls: "red sm" })}${btn("Brèche", { type: "admin.fault", key: "hull.breach", target: { kind: "room", id: r.id } }, { cls: "red sm" })}${btn("Coupure", { type: "admin.fault", key: "power.surge", target: { kind: "room", id: r.id } }, { cls: "amb sm" })}${btn("Gravité 0 g", { type: "admin.env", room: r.id, env: { g: 0 } }, { cls: "amb sm" })}${btn("Rétablir", { type: "admin.env", room: r.id, env: { p: 101.3, o2: 20.9, co2: .04, t: 21, g: 1, power: true } }, { cls: "ghost sm" })}</div>`;
+  if (V.me.admin) b += `<div class="lbl">Poste admin</div><div class="btns">${btn("Incendie", { type: "admin.fault", key: "fire", target: { kind: "room", id: r.id } }, { cls: "red sm" })}${btn("Dommage de coque", { type: "admin.fault", key: "hull.breach", target: { kind: "room", id: r.id } }, { cls: "red sm" })}${btn("Panne de machine", { type: "admin.fault", key: "machine.fail", target: { kind: "room", id: r.id } }, { cls: "amb sm" })}${btn("Gravité 0 g", { type: "admin.env", room: r.id, env: { g: 0 } }, { cls: "amb sm" })}${btn("Rétablir", { type: "admin.env", room: r.id, env: { p: 101.3, o2: 20.9, co2: .04, t: 21, g: 1, power: true } }, { cls: "ghost sm" })}</div>`;
   return panel(r.name, r.id, b);
 }
 function doorState(d) {
@@ -1073,12 +1088,12 @@ const PAGE_HELP = {
   overview: ["État général, alarmes et procédures en cours.", "Les boutons d’alerte générale annoncent un niveau d’alerte sur tout le vaisseau. Acquittez une alarme une fois traitée."],
   alerts: ["Toutes les alarmes actives, de la plus grave à la moins grave.", "Cliquez une alarme pour aller à la pièce concernée. « Acquitter » la retire de la liste (le problème doit être réglé sur place)."],
   plan: ["Le plan des ponts et des pièces : cliquez une pièce pour tout savoir et agir dessus.", "Couleur d’une pièce : vert normal, orange à surveiller, rouge danger. Dans le panneau de la pièce : air, bouches, courant, portes, occupants."],
-  atmos: ["L’air de chaque pièce : pression, oxygène, CO₂, température.", "Une pièce en rouge manque d’air : vérifiez ses bouches (mode normal) et le courant de son pont. « Remplissage rapide » remet une pièce en air en quelques secondes ; « Vidage » renvoie son air en réserve."],
-  energy: ["La production électrique, le réacteur et les systèmes du vaisseau.", "Si la production ne suffit plus, le vaisseau coupe d’abord le confort, puis les machines, l’éclairage, les portes ; la survie en dernier. Pour gagner de la marge : coupez un système peu utile ou montez le réacteur (au-delà de 100 %, il risque de tomber en panne). Un plomb de pont sauté se réarme ici."],
-  networks: ["Câbles, aération et tuyaux, pièce par pièce.", "Couper le courant ou l’air d’une pièce se fait ici. Utile pour isoler une pièce en panne ou en feu."],
+  atmos: ["L’air de chaque pièce : pression, oxygène, CO₂, température.", "Une pièce en rouge manque d’air : a-t-elle une bouche d’aération, en mode Normal ? L’électrolyseur et le recycleur tournent-ils (page Machines) ? « Remplir vite » remet une pièce en air en quelques secondes ; « Vider » la vide."],
+  energy: ["Ce qui fait vivre le vaisseau : réacteur, air, eau, carburant.", "Une machine tourne ou ne tourne pas : il n’y a rien à régler. Quand le combustible baisse, ouvrez les trappes extérieures : il remonte tout seul, au risque d’une panne. Si les plombs ont sauté, réarmez-les ici."],
+  networks: ["Courant, aération et tuyaux, pièce par pièce.", "Couper le courant ou l’air d’une pièce se fait ici. Utile pour isoler une pièce en panne ou en feu."],
   doors: ["Portes, accès et sas.", "Ouvrir, verrouiller ou sceller une porte à distance ; régler qui peut passer ; faire cycler un sas."],
-  avaries: ["Les pannes à réparer et où elles sont.", "Chaque panne indique sa pièce et ce qu’il faut : trousse à outils et pièces de rechange, parfois une sortie dans l’espace."],
-  crew: ["L’équipage : qui est à bord, où, dans quel état, avec quel métier.", "Cliquez une personne pour sa fiche. Les responsables affectent grade, métier et niveau d’accès."],
+  avaries: ["Les pannes à réparer et où elles sont.", "Toujours le même geste : trousse à outils en main, un lot de pièces de rechange sur soi, accroupi + clic droit jusqu’à 100 %."],
+  crew: ["L’équipage : qui est à bord, où, dans quel état, avec quel métier.", "Cliquez une personne pour sa fiche. Les responsables affectent grade, rôle et niveau d’accès ; le métier est attribué par l’organisation."],
   procs: ["Procédures d’urgence et manuel de bord.", "Suivez les étapes dans l’ordre ; les procédures sensibles demandent les codes de plusieurs officiers."],
   pa: ["Annonces et signaux sur les haut-parleurs du bord.", "Choisissez un signal ou écrivez une annonce : tout le vaisseau l’entend."],
   galaxy: ["La carte interstellaire et les sauts hyperespace.", "Choisissez une destination, vérifiez le carburant, puis lancez le saut (il faut le niveau requis)."],
@@ -1115,34 +1130,34 @@ function todoList() {
   const add = (lvl, text, what, page, room) => out.push({ lvl, text, what, page, room });
   const vis = new Set(V.me.pages);
   const hint = (t, crit) => /incendie|feu/i.test(t) ? "Évacuez, puis extincteur ou extinction à l’azote (page Air)."
-    : /dépressur|brèche|pression/i.test(t) ? "Portes fermées, combinaisons ; réparez la brèche, puis « Remplir vite » la pièce."
-    : /oxyg/i.test(t) ? "Vérifiez les bouches de la pièce (mode normal) et le courant de son pont."
-    : /co₂|co2/i.test(t) ? "Vérifiez la cartouche du recycleur et les bouches de la pièce."
+    : /dépressur|brèche|pression/i.test(t) ? "Portes fermées, combinaisons ; rebouchez la paroi, puis « Remplir vite » la pièce."
+    : /oxyg/i.test(t) ? "Bouche de la pièce en mode Normal ? Électrolyseur et recycleur en marche ?"
+    : /co₂|co2/i.test(t) ? "Le recycleur tourne-t-il ? Bouche de la pièce en mode Normal ?"
     : /temp/i.test(t) ? "Vérifiez la climatisation et le chauffage de la pièce."
     : /signal vital|vital/i.test(t) ? "Envoyez quelqu’un à sa position."
     : crit ? "Allez voir la pièce et suivez la procédure." : "À surveiller.";
   const where = (rid) => { const n = rid ? roomName(rid) : ""; return n && n !== "—" ? " · " + n : ""; };
   for (const a of V.alerts.filter(a => !a.ack).slice(0, 12))
     add(a.lvl === "crit" ? 2 : 1, a.text + where(a.room), hint(a.text, a.lvl === "crit"), a.room ? "plan" : "alerts", a.room);
-  const T = PW();
-  if (T && T.mode && T.mode !== "normal") add(2, T.mode === "pénurie" ? "Pénurie d’électricité : la survie n’est plus couverte" : "Délestage électrique en cours", "Coupez un système peu utile ou montez le réacteur.", "energy");
-  if (T && T.breakers) for (const b of Object.values(T.breakers)) if (b.kind === "deck" && b.tripped) add(2, "Plomb sauté : " + (deckName(b.deck) || b.deck), "Pont dans le noir, aération arrêtée : réarmez le plomb.", "energy");
   const L = V.life;
-  if (L && L.air) {
-    const pct = (g) => L.air[g] && L.air[g].cap ? L.air[g].mol / L.air[g].cap : 1;
-    if (pct("O2") < 0.15) add(2, "Réserve d’oxygène presque vide", "Faites tourner l’électrolyseur : il lui faut de l’eau et du courant.", "energy");
-    else if (pct("O2") < 0.35) add(1, "Réserve d’oxygène basse", "Surveillez l’électrolyseur et l’eau des citernes.", "energy");
-    if (pct("N2") < 0.2) add(1, "Réserve d’azote basse", "Évitez de vider des pièces ; réparez les brèches vite.", "energy");
-    if (L.air.waterCap && L.air.water / L.air.waterCap < 0.15) add(1, "Citernes d’eau presque vides", "Ramenez de l’eau (expédition, glace) et remplissez les citernes.", "stocks");
-    if (L.air.starved > 0) add(2, L.air.starved + " pièce(s) sans oxygène", "Les bouches n’ont plus rien à donner : remplissez la réserve d’O₂.", "atmos");
+  if (L) {
+    if (L.mode === "plombs") add(2, "Plombs sautés", "Portes ouvertes et courant de secours : réarmez-les.", "energy");
+    else if (L.mode === "secours") add(2, "Aucun réacteur en marche", L.fuel <= 0 ? "Plus de combustible : ouvrez les trappes extérieures." : "Le vaisseau est sur le courant de secours : réparez le réacteur.", "energy");
+    else if (L.fuel < .25) add(L.fuel < .1 ? 2 : 1, "Combustible du réacteur bas · " + Math.round(L.fuel * 100) + " %", "Ouvrez les trappes extérieures avant la panne sèche.", "energy");
+    if (L.hatch) add(1, "Trappes extérieures ouvertes", "Le combustible remonte ; le réacteur est exposé.", "energy");
+    if (!L.air && L.waterCap && L.water <= 0) add(2, "Plus d’eau : l’oxygène n’est plus produit", "Rapportez de l’eau ou de la glace et videz-la dans la cuve d’eau.", "energy");
+    else if (!L.air) add(2, L.oxy ? "Le CO₂ n’est plus traité" : "L’oxygène n’est plus produit", "Le vaisseau vit sur sa réserve : encore " + dureeJeu(L.o2Min) + ".", "energy");
+    else if (L.leaks > 0 && !(V.damage || []).some(d => d.kind === "hull")) add(1, "L’air fuit par la coque", "La réserve d’oxygène se vide : encore " + dureeJeu(L.o2Min) + ".", "avaries");
+    if (L.waterCap && L.water > 0 && L.water / L.waterCap < .25) add(1, "Eau basse · " + Math.round(L.water / L.waterCap * 100) + " %", "Une expédition doit rapporter de l’eau ou de la glace.", "energy");
+    if (L.starved > 0) add(2, L.starved + " pièce(s) sans oxygène", "La réserve est vide : remettez l’air en route.", "atmos");
   }
-  for (const d of (V.damage || []).slice(0, 6)) add(1, "Panne : " + (d.label || d.kind) + where(d.room), "Trousse à outils et pièces de rechange.", "avaries", d.room);
+  for (const d of (V.damage || []).slice(0, 6)) add(1, (d.kind === "hull" ? "Dommage de coque" : "Panne : " + (d.label || d.kind)) + where(d.room), (d.kind === "hull" && L && L.leaks ? "L’air fuit, la réserve tient encore " + dureeJeu(L.o2Min) + ". " : "") + "Trousse à outils et pièces de rechange.", "avaries", d.room);
   return out.filter(t => vis.has(t.page)).sort((a, b) => b.lvl - a.lvl);
 }
 
 /* Tuiles : une par domaine visible, avec son chiffre clé et un état en clair. */
 function homeTiles() {
-  const vis = new Set(V.me.pages), T = PW(), L = V.life;
+  const vis = new Set(V.me.pages), L = V.life;
   const rooms = Object.values(V.rooms).filter(r => rs(r) !== "gone" && r.kind !== "corridor");
   const bad = rooms.filter(r => rs(r) !== "ok").length;
   const minO2 = rooms.reduce((a, r) => Math.min(a, +r.env.o2 || 99), 99);
@@ -1150,10 +1165,10 @@ function homeTiles() {
   const doors = Object.values(V.doors || {}), locked = doors.filter(d => d.state && (d.state.lockdown || d.state.locked)).length;
   const tiles = [
     ["plan", "Plan du vaisseau", bad ? bad + " pièce(s) hors norme" : "Toutes les pièces sont normales", bad ? "amb" : "ok", rooms.length + " pièces"],
+    ["energy", "Machines", !L ? "Pas de données" : MC.POWER_MODES[L.mode] ? MC.POWER_MODES[L.mode][0] : L.mode, !L ? "dim" : L.mode === "normal" ? (L.hatch || L.fuel < .25 ? "amb" : "ok") : L.mode === "plombs" ? "red" : "amb",
+      L ? "Combustible " + Math.round(L.fuel * 100) + " %" + (L.waterCap ? " · eau " + Math.round(L.water / L.waterCap * 100) + " %" : "") : ""],
     ["atmos", "Air", minO2 < 15 ? "Oxygène dangereux quelque part" : minO2 < 18 ? "Oxygène bas quelque part" : "Air respirable partout", minO2 < 15 ? "red" : minO2 < 18 ? "amb" : "ok",
-      L && L.air && L.air.O2 ? "Réserve O₂ " + Math.round(L.air.O2.mol / Math.max(1, L.air.O2.cap) * 100) + " %" : "O₂ mini " + n1(minO2) + " %"],
-    ["energy", "Électricité", !T ? "Pas de données" : T.mode === "normal" ? "Tout est alimenté" : T.mode === "délestage" ? "Délestage en cours" : "Pénurie", !T ? "dim" : T.mode === "normal" ? "ok" : T.mode === "délestage" ? "amb" : "red",
-      T ? fmtW(T.prod) + " produits · " + fmtW(T.demand) + " demandés" : ""],
+      L ? (L.air ? "Air produit" : "Sur la réserve") + " · oxygène " + Math.round(L.o2 * 100) + " %" : "O₂ mini " + n1(minO2) + " %"],
     ["doors", "Portes et accès", locked ? locked + " porte(s) verrouillée(s)" : "Aucune porte verrouillée", locked ? "amb" : "ok", doors.length + " portes"],
     ["crew", "Équipage", hurt ? hurt + " blessé(s)" : "Personne de blessé", hurt ? "amb" : "ok", ppl.filter(p => p.online).length + " en ligne sur " + ppl.length],
     ["avaries", "Avaries", (V.damage || []).length ? (V.damage || []).length + " panne(s) à réparer" : "Aucune panne", (V.damage || []).length ? "amb" : "ok", ""],
@@ -1176,21 +1191,43 @@ PAGE.home = () => {
   return `<div class="hm">${head}<div class="grid g-2"><div class="stack">${panel("À faire maintenant", "TODO." + todo.length, list)}${plan}</div><div class="stack">${homeTiles()}</div></div></div>`;
 };
 
-/* Centrale : réacteur, systèmes par priorité, réserves d'air et d'eau (page Énergie). */
+/* Durées de jeu en clair : « 1 h 20 ». */
+const dureeJeu = (m) => { m = Math.max(0, Math.round(+m || 0)); return m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "") : m + " min"; };
+const niveau = (p) => p < .1 ? "crit" : p < .25 ? "warn" : "";
+/* Une réserve : son nom, son niveau, ce que cela représente. */
+function reserve(nom, part, valeur, note, cls) {
+  const c = cls === undefined ? niveau(part) : cls;
+  return `<div class="rsv ${c}"><div><span>${esc(nom)}</span><b>${esc(valeur)}</b></div>${bar(part * 100, c)}<small>${esc(note)}</small></div>`;
+}
+/* Réglages de l'orga : niveau de chaque réserve, tout figer, faire sauter les plombs. */
+function orgaReserves() {
+  const L = V.life; if (!L) return "";
+  const w = L.waterCap ? L.water / L.waterCap : 0;
+  return panel("Réglages de l’organisation", "ORGA", `${Object.entries(MC.SHIP_STORES).map(([k, [l, f]]) => { const v = f === "water" ? w : +L[f] || 0; return `<label class="f">${esc(l)} · <span class="m">${Math.round(v * 100)} %</span><input type="range" min="0" max="100" value="${Math.round(v * 100)}" id="sh-${k}" data-fn="shipSet" data-arg="${k}"></label>`; }).join("")}
+<div class="vrow"><span>Figer les réserves<div class="mu" style="font-size:12px">Entre deux séances : plus rien ne se consomme. Elles sont déjà figées quand personne ne joue.</div></span>${sw(!!L.frozen, { type: "admin.ship.freeze", on: !L.frozen })}</div>
+<div class="btns" style="margin-top:10px">${btn("Faire sauter les plombs", { type: "admin.fault", key: "fuses.blow", target: { kind: "ship" } }, { cls: "red sm", confirm: "Faire sauter les plombs ? Toutes les portes s’ouvrent, sauf les portes biométriques, les sas et celles qui donnent sur l’espace." })}</div><p class="note">Temps de jeu compté : ${dureeJeu((L.played || 0) / 60)}.</p>`);
+}
+const ST_MACHINE = { marche: ["En marche", "ok"], arret: ["À l’arrêt", "off"], panne: ["En panne", "crit"], eteinte: ["Éteinte", "off"] };
 function lifePanel() {
   const L = V.life;
-  if (!L) return "";
-  const r = +L.reactor || 0;
-  const reactor = `<div class="row" style="gap:6px;flex-wrap:wrap">${[0, 50, 80, 100, 120].map(v => btn(v + " %", { type: "power.reactor", value: v / 100 }, { perm: "power.reactor", cls: (Math.round(r * 100) === v ? "solid " : "ghost ") + (v > 100 ? "amb " : "") + "sm", confirm: v > 100 ? "Surrégime : plus de chaleur et risque de panne du réacteur. Continuer ?" : v === 0 ? "Arrêter le réacteur ? Seules les batteries et la pile de secours resteront." : null })).join("")}</div>`;
-  const sys = (L.systems || []).map(s => `<div class="vrow"><span><b style="font-weight:500">${esc(s.label)}</b> <span class="mu">${fmtW(s.w)}</span></span><span class="row" style="gap:8px">${s.off ? `<span class="pill">coupé</span>` : s.shed ? `<span class="pill amb">délesté</span>` : `<span class="pill cy">alimenté</span>`}${s.id === "SURVIE" ? "" : btn(s.off ? "Rétablir" : "Couper", { type: "power.system", system: s.id, on: !!s.off }, { perm: "power.system", cls: (s.off ? "" : "ghost ") + "sm" })}</span></div>`).join("");
-  const A = L.air || {};
-  const gas = [["O2", "Oxygène"], ["N2", "Azote"], ["H2", "Deutérium (carburant)"], ["CO2", "CO₂ capté"]].map(([k, l]) => {
-    const g = A[k] || { mol: 0, cap: 1 }, p = g.cap ? g.mol / g.cap * 100 : 0;
-    return `<div class="kv"><span>${l}</span><b>${Math.round(p)} %</b></div>${bar(p, k === "CO2" ? "" : p < 15 ? "crit" : p < 35 ? "warn" : "")}`;
-  }).join("");
-  const water = A.waterCap ? A.water / A.waterCap * 100 : 0;
-  return `<div class="grid g-2">${panel("Réacteur et systèmes", "CORE", kv("Consigne du réacteur", Math.round(r * 100) + " %", r > 1 ? "amb" : "") + reactor + `<div class="lbl">Systèmes, du plus au moins prioritaire</div>` + sys + `<p class="note">En cas de manque, le vaisseau coupe d’abord le bas de la liste.</p>`)}
-  ${panel("Réserves centrales", "STORE", gas + `<div class="kv"><span>Eau des citernes</span><b>${Math.round((A.water || 0) / 1000)} L</b></div>${bar(water, water < 15 ? "crit" : water < 35 ? "warn" : "")}` + kv("Pièces ventilées", (A.rooms || 0) + (A.starved ? " · " + A.starved + " sans oxygène" : ""), A.starved ? "red" : "") + `<p class="note">L’électrolyseur tire l’oxygène et le deutérium de l’eau ; le recycleur capte le CO₂ ; les bouches de chaque pièce puisent ici.</p>`)}</div>`;
+  if (!L) return panel("Machines", "SYS", `<p class="empty">Pas encore de données : elles arrivent avec la télémétrie du mod.</p>`);
+  const M = MC.POWER_MODES[L.mode] || [L.mode, "amb", ""], w = L.waterCap ? L.water / L.waterCap : 0, e = L.ergolCap ? L.ergol / L.ergolCap : 0, am = L.amCap ? L.am / L.amCap : 0;
+  const airTxt = L.air ? ["Air produit", "okc", "Oxygène et recyclage du CO₂ : les deux tournent."] : L.water <= 0 && L.waterCap ? ["Plus d’eau", "red", "Sans eau, pas d’oxygène."] : !L.oxy ? ["Oxygène arrêté", "red", "L’électrolyseur ne tourne pas."] : ["CO₂ non traité", "red", "Le recycleur ne tourne pas."];
+  const etat = `<div class="etat"><div><span>Courant</span><b class="${M[1]}">${esc({ normal: "Normal", secours: "De secours" }[L.mode] || M[0])}</b><small>${esc(L.mode === "plombs" && L.why ? "Cause : " + L.why + ". " : "")}${esc(M[2])}</small>${L.mode === "plombs" ? `<div class="btns">${btn("Réarmer les plombs", { type: "ship.fuses" }, { perm: "power.breaker", cls: "solid amb" })}</div>` : ""}</div>
+<div><span>Air</span><b class="${airTxt[1]}">${esc(airTxt[0])}</b><small>${esc(airTxt[2])}${L.leaks ? ` <em class="red">${L.leaks > 1 ? L.leaks + " parois fuient." : "Une paroi fuit."}</em>` : ""} ${L.rooms > 1 ? n0(L.rooms) + " pièces ventilées" : n0(L.rooms) + " pièce ventilée"}${L.starved ? `, <em class="red">${L.starved} sans oxygène</em>` : ""}.</small></div></div>`;
+  const res = reserve("Oxygène", L.o2, Math.round(L.o2 * 100) + " %", L.air && !L.leaks ? "réserve : " + dureeJeu(L.o2Min) + " si l’air s’arrête" : "se vide : encore " + dureeJeu(L.o2Min))
+    + (L.waterCap ? reserve("Eau", w, Math.round(w * 100) + " %", Math.round(L.water / 1000) + " seaux · encore " + dureeJeu(L.waterMin)) : reserve("Eau", 0, "aucune cuve", "posez une cuve d’eau et remplissez-la"))
+    + (L.ergolCap ? reserve("Méthane et ergol", e, Math.round(L.ergol / 1000) + " seaux", e > .98 ? "plein : la machine s’est arrêtée, videz-la" : "4 seaux par décollage de navette", e > .98 ? "warn" : "") : "")
+    + (L.amCap ? reserve("Matière noire", am, n1(L.am) + " g", "carburant des sauts · " + n0(L.amCap) + " g au plus") : "")
+    + reserve("Azote", L.n2, Math.round(L.n2 * 100) + " %", "pour les diffuseurs anti-incendie");
+  const plein = L.fuel > .995;
+  const fuel = `<div class="fus ${L.hatch ? "on" : ""}"><div class="fus-v"><b class="${niveau(L.fuel) === "crit" ? "red" : niveau(L.fuel) === "warn" ? "amb" : ""}">${Math.round(L.fuel * 100)}<i>%</i></b><span>${L.reactor ? "encore " + dureeJeu(L.fuelMin) : L.reactors ? "réacteur arrêté" : "aucun réacteur à bord"}</span></div>${bar(L.fuel * 100, niveau(L.fuel), true)}
+<p>${L.hatch ? `<b class="amb">Trappes extérieures ouvertes.</b> Le combustible remonte. Tant qu’elles le restent, un débris peut mettre le réacteur en panne et une surtension faire sauter les plombs.` : `Pour refaire le plein, ouvrez les trappes extérieures : le combustible remonte tout seul, en dix minutes environ. Elles se referment à la fin.`}</p>
+<div class="btns">${L.hatch ? btn("Refermer les trappes", { type: "ship.hatch", open: false }, { perm: "ship.hatch", cls: "solid amb" }) : btn("Ouvrir les trappes extérieures", { type: "ship.hatch", open: true }, { perm: "ship.hatch", cls: "amb", disabled: plein || !L.reactors, confirm: "Ouvrir les trappes extérieures ? Le réacteur peut tomber en panne, et les plombs sauter : toutes les portes s’ouvriraient, sauf les portes biométriques." })}${plein ? `<span class="mu" style="font-size:12px;align-self:center">Combustible plein</span>` : ""}</div></div>`;
+  const mach = (L.machines || []).slice().sort((a, b) => (a.st === "panne" ? 0 : 1) - (b.st === "panne" ? 0 : 1) || a.name.localeCompare(b.name)).map(m => { const S = ST_MACHINE[m.st] || [m.st, "off"];
+    return `<div class="vrow mch"><span style="min-width:0"><b style="font-weight:500">${esc(m.name)}</b><small class="mu">${esc(roomName(m.room) !== "—" ? roomName(m.room) : m.room || "")}</small></span><span class="st ${S[1]}">${S[0]}</span>${m.st === "panne" ? btn("Voir la panne", null, { fn: "goAvaries", cls: "sm ghost" }) : btn(m.st === "eteinte" ? "Allumer" : "Éteindre", { type: "power.device", device: m.id, off: m.st !== "eteinte", label: m.name }, { perm: "power.device", cls: "sm ghost", confirm: m.st === "eteinte" ? null : `Éteindre : ${m.name} ?` })}</div>`; }).join("") || `<p class="empty">Aucune machine posée à bord.</p>`;
+  const orga = V.me.admin ? orgaReserves() : "";
+  return `<div class="stack">${panel("État du vaisseau", "SYS." + String(L.mode || "").toUpperCase().slice(0, 6), etat)}<div class="grid g-2"><div class="stack">${panel("Réacteur à fusion", "COMBUSTIBLE", fuel)}${panel("Réserves", "RES", `<div class="rsvs">${res}</div>`)}</div><div class="stack">${panel("Machines", "M." + (L.machines || []).length, mach)}${orga}</div></div></div>`;
 }
 
 /* Bouches d'une pièce : quatre modes. */
@@ -1198,8 +1235,8 @@ function ventModes(r) {
   const a = (V.airVents || {})[r.id];
   if (!a) return "";
   const cur = a.mode || "normal";
-  const M = [["normal", "Normal", "renouvelle l’air"], ["pause", "Pause", "n’échange plus"], ["fill", "Remplir vite", "remet la pièce en air"], ["drain", "Vider", "l’air repart en réserve"]];
-  return `<div class="lbl">Bouches d’aération · ${a.vents || 0}${a.locked ? ` <span class="pill red">verrouillées (brèche)</span>` : ""}</div><div class="btns">${M.map(([k, l, t]) => btn(l, { type: "air.mode", room: r.id, mode: k }, { perm: "air.mode", cls: (cur === k ? "solid " : "ghost ") + (k === "drain" ? "red " : "") + "sm", title: t, confirm: k === "drain" ? `Vider l’air de ${r.name} dans la réserve ? Les occupants doivent porter une combinaison.` : null })).join("")}</div>`;
+  const M = [["normal", "Normal", "renouvelle l’air"], ["pause", "Pause", "n’échange plus"], ["fill", "Remplir vite", "remet la pièce en air"], ["drain", "Vider", "vide la pièce"]];
+  return `<div class="lbl">Bouches d’aération · ${a.vents || 0}${a.locked ? ` <span class="pill red">verrouillées (pièce percée)</span>` : ""}</div><div class="btns">${M.map(([k, l, t]) => btn(l, { type: "air.mode", room: r.id, mode: k }, { perm: "air.mode", cls: (cur === k ? "solid " : "ghost ") + (k === "drain" ? "red " : "") + "sm", title: t, confirm: k === "drain" ? `Vider l’air de ${r.name} ? Les occupants doivent porter une combinaison.` : null })).join("")}</div>`;
 }
 
 PAGE.overview = () => {
@@ -1249,7 +1286,7 @@ PAGE.atmos = () => {
   const rows = list.map(r => { const e = r.env, s = rs(r); return `<tr data-room="${esc(r.id)}" class="${ui.room === r.id ? "sel" : ""}"><td>${esc(r.name)}<div class="dim m" style="font-size:11px">${esc(r.deck)}</div></td><td><span class="st ${s}">${ST[s]}</span></td><td class="m r ${envCls("p", e.p)}">${s === "gone" ? "—" : n1(e.p)}</td><td class="m r ${envCls("o2", e.o2)}">${s === "gone" ? "—" : n1(e.o2)}</td><td class="m r ${envCls("t", e.t)}">${s === "gone" ? "—" : n0(e.t)}</td><td class="m r">${s === "gone" ? "—" : n1(e.g)}</td>${modeCell(r)}</tr>`; }).join("");
   const deckId = V.decks.find(d => d.id === ui.atF) ? ui.atF : null;
   const deckBar = deckId && canMode && perm("deck.act") ? `<div class="lbl">Toutes les bouches du pont ${esc(deckId)}</div><div class="btns">${btn("Normal", { type: "air.modeDeck", deck: deckId, mode: "normal" }, { cls: "sm" })}${btn("Pause", { type: "air.modeDeck", deck: deckId, mode: "pause" }, { cls: "sm ghost" })}${btn("Remplir vite", { type: "air.modeDeck", deck: deckId, mode: "fill" }, { cls: "sm" })}</div>` : (canMode && perm("deck.act") ? `<p class="note">Choisissez un pont dans « Afficher » pour régler toutes ses bouches d’un coup.</p>` : "");
-  const help = `<p class="note">Bouches : <b>Normal</b> renouvelle l’air, <b>Pause</b> n’échange plus, <b>Remplir vite</b> remet la pièce en air depuis les réserves, <b>Vider</b> renvoie l’air en réserve (pièce vide de monde !).</p>`;
+  const help = `<p class="note">Bouches : <b>Normal</b> donne de l’air, <b>Pause</b> ne fait plus rien, <b>Remplir vite</b> remet la pièce en air en quelques secondes, <b>Vider</b> la vide (personne dedans !).</p>`;
   return `<div class="grid g-2">${panel("Air par pièce", "ENV.TBL", filt + deckBar + `<div class="tbl"><table><thead><tr><th>Pièce</th><th>État</th><th class="r">kPa</th><th class="r">O₂ %</th><th class="r">°C</th><th class="r">g</th><th>Bouches</th></tr></thead><tbody>${rows}</tbody></table></div>` + help)}${ui.room && V.rooms[ui.room] ? roomPanel(ui.room) : panel("Pièce", "—", `<p class="empty">Cliquez une pièce du tableau pour toutes ses commandes.</p>`)}</div>`;
 };
 
@@ -1518,19 +1555,18 @@ ${panel("Pièces", "ROOM." + Object.keys(V.rooms).length, `<div class="toolbar">
 /* ---------------------------- Ordinateur de bord ---------------------------- */
 PAGE.admin = () => {
   if (!V.me.admin) return panel("Ordinateur de bord", "ADM", `<p class="empty">Réservé au poste admin.</p>`);
-  const targets = (kind) => kind === "room" ? Object.values(V.rooms).filter(r => r.kind !== "corridor" && rs(r) !== "gone").map(r => [r.id, r.deck + " · " + r.name]) : kind === "door" ? Object.values(V.doors).map(d => [d.id, "Porte " + d.id + " · " + d.name]) : kind === "section" ? Object.values(V.sections).map(s => [s.id, s.name]) : [];
+  const targets = (kind) => kind === "machine" ? [["", "Au hasard"], ...((V.life && V.life.machines) || []).filter(m => m.st !== "panne").map(m => [m.id, m.name + (roomName(m.room) !== "—" ? " · " + roomName(m.room) : "")])] : kind === "hull" ? [["", "Au hasard"], ...Object.values(V.rooms).filter(r => r.kind !== "corridor" && rs(r) !== "gone").map(r => [r.id, r.deck + " · " + r.name])] : kind === "room" ? Object.values(V.rooms).filter(r => r.kind !== "corridor" && rs(r) !== "gone").map(r => [r.id, r.deck + " · " + r.name]) : kind === "door" ? Object.values(V.doors).map(d => [d.id, "Porte " + d.id + " · " + d.name]) : kind === "section" ? Object.values(V.sections).map(s => [s.id, s.name]) : [];
   const cats = MC.FAULTS.map(([cat, list]) => `<div class="lbl">${esc(cat)}</div>` + list.map(([k, name, tk, eff]) => {
     const opts = targets(tk);
     const defSel = tk === "room" ? ui.room : tk === "door" ? ui.door : "";
     return `<div class="vrow" style="flex-wrap:wrap"><div style="flex:1 1 220px;min-width:0"><b style="font-weight:600">${esc(name)}</b><div class="mu" style="font-size:12px">${esc(eff)}</div></div><div class="row" style="gap:6px;flex:1 1 260px;justify-content:flex-end">${opts.length ? `<select id="ft-${k}" aria-label="Cible" style="flex:1;min-width:0">${opts.map(([id, l]) => `<option value="${esc(id)}"${id === defSel ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>` : `<span class="dim" style="font-size:12px">tout le vaisseau</span>`}<label class="chk"><input type="checkbox" id="fs-${k}"> silencieuse</label>${btn("Déclencher", null, { fn: "fault", arg: k + "|" + tk, cls: "red sm" })}</div></div>`;
   }).join("")).join("");
   const active = V.faults.filter(f => f.active);
-  const fl = active.map(f => `<div class="vrow"><span><b style="font-weight:600">${esc(MC.FAULT_INDEX[f.key]?.name || f.key)}</b> ${f.silent ? `<span class="pill vio" style="color:var(--vio);border-color:var(--vio)">silencieuse</span>` : ""}<div class="mu m" style="font-size:11.5px">${fmtT(f.t)} · ${f.target.kind === "ship" ? "vaisseau" : esc(f.target.kind === "room" ? roomName(f.target.id) : f.target.kind === "door" ? "porte " + f.target.id : V.sections[f.target.id]?.name || f.target.id)}</div></span>${btn("Résoudre", { type: "admin.clearFault", id: f.id }, { cls: "sm ghost" })}</div>`).join("") || `<p class="empty">Aucune avarie active.</p>`;
-  const stocks = [["fuel", "Carburant"], ["water", "Eau"], ["food", "Vivres"], ["o2", "Oxygène"], ["parts", "Pièces"]].map(([k, l]) => `<label class="f">${l} · <span class="m">${n0(V.stocks[k])} %</span><input type="range" id="stk-${k}" min="0" max="100" value="${n0(V.stocks[k])}" data-fn="stock" data-arg="${k}"></label>`).join("");
-  return `<div class="grid g-2"><div class="stack">${panel("Avaries déclenchables", "FLT.CAT", cats + `<p class="note">Une avarie silencieuse n’apparaît pas aux joueurs : le mod reçoit l’ordre mais aucune alarme n’est levée.</p>`)}</div><div class="stack">
+  const fl = active.map(f => `<div class="vrow"><span><b style="font-weight:600">${esc(MC.FAULT_INDEX[f.key]?.name || f.key)}</b> ${f.silent ? `<span class="pill vio" style="color:var(--vio);border-color:var(--vio)">silencieuse</span>` : ""}<div class="mu m" style="font-size:11.5px">${fmtT(f.t)} · ${f.target.kind === "ship" ? "vaisseau" : f.target.kind === "any" ? "au hasard" : f.target.kind === "machine" ? esc((((V.life && V.life.machines) || []).find(m => m.id === f.target.id) || { name: "machine" }).name) : esc(f.target.kind === "room" ? roomName(f.target.id) : f.target.kind === "door" ? "porte " + f.target.id : V.sections[f.target.id]?.name || f.target.id)}</div></span>${btn("Résoudre", { type: "admin.clearFault", id: f.id }, { cls: "sm ghost" })}</div>`).join("") || `<p class="empty">Aucune avarie active.</p>`;
+  return `<div class="grid g-2"><div class="stack">${panel("Avaries et scènes à déclencher", "FLT.CAT", cats + `<p class="note">Les avaries arrivent aussi toutes seules, une au plus toutes les 75 minutes de jeu et jamais deux à la fois. Celles que vous déclenchez s’ajoutent. Cochée « silencieuse », l’avarie n’est ni annoncée ni listée : l’équipage la découvre sur place.</p>`)}</div><div class="stack">
 ${panel("Avaries actives", "FLT." + active.length, fl + V.faults.filter(f => f.refused && now() - f.t < 600000).slice(0, 3).map(f => `<div class="vrow"><span><b style="font-weight:600">${esc(MC.FAULT_INDEX[f.key]?.name || f.key)}</b> <span class="amb">non déclenchée</span><div class="mu" style="font-size:12px">${esc(f.refused)}</div></span></div>`).join(""))}
 ${panel("Comportement d’A.T.L.A.S.", "AI.CORE", `<div class="vrow"><span>Refuser les commandes de l’équipage</span><button class="sw" role="switch" aria-checked="${V.computer.refuse}" data-fn="aiToggle" aria-label="Refuser les commandes"></button></div><label class="f" style="margin-top:10px">Message affiché aux joueurs<input type="text" id="ai-msg" maxlength="140" placeholder="ORDINATEUR : la survie de la mission prime."></label><p class="note">Toutes les actions non admin sont alors rejetées avec ce message.</p>`)}
-${panel("Réserves", "STK.SET", stocks)}
+${orgaReserves()}
 ${(() => { const sec = V.security || { firewall: "2", hackLevel: 4, intrusions: [] }; const st = { running: "en cours", done: "aboutie", aborted: "interrompue" };
   return panel("Sécurité informatique", "SEC.FW", `<div class="f2"><label class="f">Pare-feu<select id="fw-l">${Object.entries(MC.FIREWALL).map(([k, f]) => `<option value="${k}"${sec.firewall === k ? " selected" : ""}>${esc(f[0])} · ${Math.round(f[1] / 60)} min · repéré ${Math.round(f[2] * 100)} %</option>`).join("")}</select></label><label class="f">Niveau d’une session piratée<input type="number" id="fw-h" min="1" max="6" value="${sec.hackLevel || 4}"></label></div><div class="btns">${btn("Enregistrer", null, { fn: "saveSecurity", cls: "sm" })}</div><p class="note">Un boîtier d’intrusion branché sur un ordinateur de bord travaille le temps indiqué ; l’intrus doit rester à côté. S’il est repéré, l’équipage voit l’alerte « Intrusion informatique ». Au bout : un fragment de données (livre) et une console « ACCÈS INCONNU » pendant 15 min.</p><div class="lbl">Dernières intrusions</div>${(sec.intrusions || []).slice(0, 12).map(r => `<div class="vrow"><span>${esc(r.name || "?")} <span class="dim m" style="font-size:11.5px">${esc(r.id)}${r.room && V.rooms[r.room] ? " · " + esc(V.rooms[r.room].name) : ""}</span></span><span class="m" style="font-size:12px">${fmtT(r.start)} · <span class="${r.status === "done" ? "red" : r.status === "running" ? "amb" : "dim"}">${st[r.status] || r.status}</span>${r.detected ? ` · <span class="okc">repérée</span>` : ` · <span class="dim">non repérée</span>`}</span></div>`).join("") || `<p class="empty">Aucune intrusion.</p>`}`); })()}
 ${!DEMO ? panel("Accès à la console", "ADM.URL", `<p style="margin-top:0">Adresse fixe du poste admin : <span class="m cy">${esc(location.origin + location.pathname)}?connexion</span></p><p class="note">Connectez-vous une fois avec la clé admin en cochant « rester connecté » : sur cet appareil, la console s’ouvre ensuite directement en admin pendant 30 jours.</p><div class="btns" style="margin-top:10px">${btn("Se déconnecter de cet appareil", null, { fn: "logout", cls: "ghost sm" })}</div>`) : ""}
@@ -1636,7 +1672,7 @@ const FN = {
   perm(el) { act({ type: "perms.set", action: el.dataset.arg, level: +el.value }, "Niveau mis à jour."); },
   stock(el) { act({ type: "admin.stocks", stocks: { [el.dataset.arg]: +el.value } }); },
   grant(el) { const v = val("grant-" + el.dataset.arg); if (!v) return toast("Choisissez une personne.", "err"); act({ type: "door.grant", door: el.dataset.arg, person: v, on: true }, "Autorisation accordée."); },
-  fault(el) { const [k, tk] = el.dataset.arg.split("|"); const tgt = tk === "ship" ? { kind: "ship" } : { kind: tk, id: val("ft-" + k) }; act({ type: "admin.fault", key: k, target: tgt, silent: !!(document.getElementById("fs-" + k) || {}).checked }, "Avarie déclenchée."); },
+  fault(el) { const [k, tk] = el.dataset.arg.split("|"); const v = tk === "ship" ? "" : val("ft-" + k); const tgt = tk === "ship" ? { kind: "ship" } : tk === "machine" || tk === "hull" ? (v ? { kind: tk === "hull" ? "room" : "machine", id: v } : { kind: "any" }) : { kind: tk, id: v }; act({ type: "admin.fault", key: k, target: tgt, silent: !!(document.getElementById("fs-" + k) || {}).checked }, "Avarie déclenchée."); },
   announce() {
     openModal(() => `<h3>Annonce générale</h3><p class="mu">Diffusée sur les haut-parleurs du vaisseau.</p><label class="f">Message<textarea id="an-t" rows="3" maxlength="280"></textarea></label>${mfoot("Diffuser")}`,
       () => { const t = val("an-t"); if (!t.trim()) { toast("Le message est vide.", "err"); return false; } act({ type: "announce", text: t }, "Annonce diffusée."); return true; });
@@ -1670,8 +1706,8 @@ const FN = {
   },
   assign(el) {
     const p = V.people[el.dataset.arg], max = V.me.admin ? 7 : Math.max(0, V.me.level - 1);
-    openModal(() => `<h3>Affecter ${esc(p.name)}</h3><div class="f2"><label class="f">Nom à bord<input type="text" id="as-name" maxlength="32" value="${esc(p.name)}"></label><label class="f">Niveau d’accès<select id="as-lv">${MC.LEVELS.filter(([l]) => l <= max || l === p.level).map(([l, n]) => `<option value="${l}"${p.level === l ? " selected" : ""}>${l} · ${esc(n)}</option>`).join("")}</select></label><label class="f">Grade<select id="as-grade"><option value="">— aucun —</option>${Object.entries(MC.GRADE_CATEGORIES).map(([c, l]) => `<optgroup label="${esc(l)}">${(V.grades || []).filter(g => g.category === c).sort((a, b) => a.order - b.order).map(g => `<option value="${esc(g.id)}"${p.grade === g.id ? " selected" : ""}>${esc(g.name)}</option>`).join("")}</optgroup>`).join("")}</select></label><label class="f">Tenue<select id="as-outfit"><option value="">Selon le grade</option>${Object.entries(MC.UNIFORM_TEMPLATES).map(([k, l]) => `<option value="${k}"${p.outfit === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label><label class="f">Métier<input type="text" id="as-job" maxlength="40" value="${esc(p.job)}" placeholder="Technicien coque"></label><label class="f">Rôle à bord<input type="text" id="as-role" maxlength="40" value="${esc(p.role)}"></label><label class="f">Groupe<select id="as-grp"><option value="">—</option>${MC.GROUPS.map(g => `<option${p.group === g ? " selected" : ""}>${g}</option>`).join("")}</select></label><label class="f">Équipe<select id="as-team">${MC.TEAMS.map(t => `<option${p.team === t ? " selected" : ""}>${t}</option>`).join("")}</select></label><label class="f">Étiquettes<input type="text" id="as-tags" value="${esc((p.tags || []).join(", "))}" placeholder="armurerie, eva"></label></div><p class="note">Vous ne pouvez pas donner un niveau égal ou supérieur au vôtre.</p>${mfoot()}`,
-      () => { act({ type: "crew.assign", person: p.id, fields: { name: val("as-name"), level: +val("as-lv"), grade: val("as-grade"), outfit: val("as-outfit"), job: val("as-job"), role: val("as-role"), group: val("as-grp"), team: val("as-team"), tags: val("as-tags").split(",").map(s => s.trim()).filter(Boolean) } }, "Affectation enregistrée."); return true; });
+    openModal(() => `<h3>Affecter ${esc(p.name)}</h3><div class="f2"><label class="f">Nom à bord<input type="text" id="as-name" maxlength="32" value="${esc(p.name)}"></label><label class="f">Niveau d’accès<select id="as-lv">${MC.LEVELS.filter(([l]) => l <= max || l === p.level).map(([l, n]) => `<option value="${l}"${p.level === l ? " selected" : ""}>${l} · ${esc(n)}</option>`).join("")}</select></label><label class="f">Grade<select id="as-grade"><option value="">— aucun —</option>${Object.entries(MC.GRADE_CATEGORIES).map(([c, l]) => `<optgroup label="${esc(l)}">${(V.grades || []).filter(g => g.category === c).sort((a, b) => a.order - b.order).map(g => `<option value="${esc(g.id)}"${p.grade === g.id ? " selected" : ""}>${esc(g.name)}</option>`).join("")}</optgroup>`).join("")}</select></label><label class="f">Tenue<select id="as-outfit"><option value="">Selon le grade</option>${Object.entries(MC.UNIFORM_TEMPLATES).map(([k, l]) => `<option value="${k}"${p.outfit === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label><label class="f">Métier<input type="text" value="${esc(p.job || "Aucun")}" disabled title="Attribué par l’organisation (attributions.json)"></label><label class="f">Rôle à bord<input type="text" id="as-role" maxlength="40" value="${esc(p.role)}"></label><label class="f">Groupe<select id="as-grp"><option value="">—</option>${MC.GROUPS.map(g => `<option${p.group === g ? " selected" : ""}>${g}</option>`).join("")}</select></label><label class="f">Équipe<select id="as-team">${MC.TEAMS.map(t => `<option${p.team === t ? " selected" : ""}>${t}</option>`).join("")}</select></label><label class="f">Étiquettes<input type="text" id="as-tags" value="${esc((p.tags || []).join(", "))}" placeholder="armurerie, eva"></label></div><p class="note">Vous ne pouvez pas donner un niveau égal ou supérieur au vôtre.</p>${mfoot()}`,
+      () => { act({ type: "crew.assign", person: p.id, fields: { name: val("as-name"), level: +val("as-lv"), grade: val("as-grade"), outfit: val("as-outfit"), role: val("as-role"), group: val("as-grp"), team: val("as-team"), tags: val("as-tags").split(",").map(s => s.trim()).filter(Boolean) } }, "Affectation enregistrée."); return true; });
   },
   editSection(el) {
     const s = V.sections[el.dataset.arg];
@@ -2549,88 +2585,36 @@ function groupPanel() {
 /* Écran des alertes de la passerelle : lisible de loin, pensé pour un écran en jeu. */
 
 /* =====================================================================
-   Énergie : production, compteurs (pont → pièce), appareils, délestage
+   Machines : état du vaisseau, réacteur, réserves, machines, et le courant par pont et par pièce
    ===================================================================== */
-const fmtW = (w) => { w = +w || 0; const a = Math.abs(w); return a >= 1e6 ? (w / 1e6).toFixed(2).replace(".", ",") + " MW" : a >= 1e3 ? (w / 1e3).toFixed(1).replace(".", ",") + " kW" : Math.round(w) + " W"; };
 const PW = () => (V.power && V.power.telem) || null;
-const MODE_TXT = { normal: ["Réseau normal : tout est alimenté", "okc"], "délestage": ["Délestage : seule la survie est alimentée. Éteignez des appareils, puis réarmez les plombs de pont.", "amb"], "pénurie": ["Pénurie : même la survie n’est plus couverte", "red"] };
-function brkState(b) {
-  if (b.tripped) return `<span class="st crit">${b.shed ? "Délesté" : "Sauté"}${b.reason && !b.shed ? " · " + esc(b.reason) : ""}</span>`;
-  if (b.open) return `<span class="st off">Ouvert</span>`;
-  if (b.health < 100) return `<span class="st warn">Abîmé ${b.health} %</span>`;
-  return `<span class="st ok">En service</span>`;
-}
-function brkActs(id, b) {
-  if (b.tripped || b.health <= 0) return btn("Réarmer", { type: "power.breaker", breaker: id, action: "reset" }, { perm: "power.breaker", cls: "amb sm" });
-  if (b.open) return btn("Refermer", { type: "power.breaker", breaker: id, action: "close" }, { perm: "power.breaker", cls: "sm" });
-  return btn("Ouvrir", { type: "power.breaker", breaker: id, action: "open" }, { perm: "power.breaker", cls: "ghost sm", confirm: `Ouvrir ${b.name} ? Tout ce qui y est rattaché s’éteint${b.kind === "deck" ? " (la survie du pont passe en rouge)" : ""}.` });
-}
-/* Schéma unifilaire simulé : salle des machines → barre principale → compteurs de pont → compteurs de pièce. */
-function powerDiagram(T) {
-  const B = T.breakers || {};
-  const decks = Object.entries(B).filter(([, b]) => b.kind === "deck" || b.kind == null && b.deck && !b.room).sort((a, b) => String(a[1].deck).localeCompare(String(b[1].deck)));
-  if (!decks.length) return `<p class="empty">Aucun compteur posé.</p>`;
-  const col = (b) => b.tripped ? "var(--red)" : b.open ? "var(--dim)" : b.health < 100 ? "var(--amb)" : "var(--ok)";
-  const n = decks.length, W = Math.max(980, n * 150 + 40), colW = (W - 40) / n, maxRooms = 7;
-  const roomsOf = (did) => Object.entries(B).filter(([, b]) => b.kind === "room" && b.parent === did);
-  const H = 206 + maxRooms * 42;
-  const live = T.mode === "normal";
-  let g = `<rect x="${W / 2 - 230}" y="10" width="460" height="56" rx="3" fill="var(--pn2,#0b1f2a)" stroke="var(--cy2)" stroke-width="1.3"/>
-<text x="${W / 2}" y="32" text-anchor="middle" class="dt">Salle des machines</text>
-<text x="${W / 2}" y="50" text-anchor="middle" class="ds">production ${fmtW(T.prod)} · demande ${fmtW(T.demand)}${T.battery ? " · batteries " + (T.battery > 0 ? "+" : "−") + fmtW(Math.abs(T.battery)) : ""}</text>
-<line x1="${W / 2}" y1="66" x2="${W / 2}" y2="92" stroke="${live ? "#f5d13a" : "var(--amb)"}" stroke-width="3"/>
-<line x1="${20 + colW / 2}" y1="92" x2="${W - 20 - colW / 2}" y2="92" stroke="${live ? "#f5d13a" : "var(--amb)"}" stroke-width="4"/>
-<text x="24" y="86" class="dl" fill="var(--mu)">BARRE PRINCIPALE</text>`;
-  decks.forEach(([did, d], i) => {
-    const cx = 20 + colW * i + colW / 2, on = !d.tripped && !d.open, c = col(d);
-    g += `<line x1="${cx}" y1="92" x2="${cx}" y2="118" stroke="${on ? "#f5d13a" : "var(--red)"}" stroke-width="3" ${on ? "" : `stroke-dasharray="4 3"`}/>`;
-    g += `<g class="hit" data-fn="brkSel" data-arg="${esc(did)}" style="cursor:pointer"><rect x="${cx - colW / 2 + 8}" y="118" width="${colW - 16}" height="58" rx="3" fill="${ui.brk === did ? "rgba(98,230,242,.12)" : "var(--bg2,#06121a)"}" stroke="${c}" stroke-width="${ui.brk === did ? 2.4 : 1.6}"/>
-<text x="${cx}" y="138" text-anchor="middle" class="dt">${esc(deckName(d.deck) || d.deck)}</text>
-<text x="${cx}" y="154" text-anchor="middle" class="ds">${d.tripped ? (d.shed ? "DÉLESTÉ" : "SAUTÉ") : d.open ? "OUVERT" : fmtW(d.load)}</text>
-<text x="${cx}" y="168" text-anchor="middle" class="ds" fill="var(--dim)">survie ${fmtW(d.vitalLoad || 0)}</text><title>${esc(d.name)}</title></g>`;
-    const rs = roomsOf(did);
-    rs.slice(0, maxRooms).forEach(([rid, r], k) => {
-      const y = 194 + k * 42, rc = col(r), ron = on && !r.tripped && !r.open;
-      g += `<path d="M${cx - colW / 2 + 18} 176 L${cx - colW / 2 + 18} ${y + 17} L${cx - colW / 2 + 26} ${y + 17}" fill="none" stroke="${ron ? "#f5d13a" : "var(--dim)"}" stroke-width="1.6"/>`;
-      g += `<g class="hit" data-fn="brkSel" data-arg="${esc(rid)}" style="cursor:pointer"><rect x="${cx - colW / 2 + 26}" y="${y}" width="${colW - 42}" height="34" rx="2" fill="${ui.brk === rid ? "rgba(98,230,242,.12)" : "transparent"}" stroke="${rc}" stroke-width="1.2"/>
-<text x="${cx - colW / 2 + 32}" y="${y + 14}" class="ds" fill="var(--tx)">${esc(clip(roomName(r.room) !== "—" ? roomName(r.room) : r.name, Math.floor((colW - 54) / 6.7)))}</text>
-<text x="${cx - colW / 2 + 32}" y="${y + 28}" class="ds" fill="${rc}">${r.tripped ? "sauté" : r.open ? "ouvert" : fmtW(r.load)}</text><title>${esc(r.name)}</title></g>`;
-    });
-    if (rs.length > maxRooms) g += `<text x="${cx}" y="${194 + maxRooms * 42 + 12}" text-anchor="middle" class="ds">+ ${rs.length - maxRooms} compteur(s)</text>`;
-    if (!rs.length) g += `<text x="${cx}" y="206" text-anchor="middle" class="ds" fill="var(--dim)">appareils sur le compteur de pont</text>`;
-  });
-  return `<div class="svgw" style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(W, 1400)}px" role="img" aria-label="Schéma du réseau électrique"><style>.dt{font:600 13px "IBM Plex Sans",system-ui,sans-serif;fill:var(--tx)}.ds{font:11px "IBM Plex Mono",ui-monospace,monospace;fill:var(--mu)}.dl{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.14em}</style>${g}</svg></div>`;
-}
 const clip = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, Math.max(2, n - 1)) + "…" : s; };
+function brkActs(id, b) {
+  if (b.open) return btn("Rétablir", { type: "power.breaker", breaker: id, action: "close" }, { perm: "power.breaker", cls: "sm" });
+  return btn("Couper", { type: "power.breaker", breaker: id, action: "open" }, { perm: "power.breaker", cls: "ghost sm", confirm: `Couper le courant : ${b.name} ? Tout ce qui y est rattaché s’éteint${b.kind === "deck" ? ", sur tout le pont" : ""}.` });
+}
+/* Un pont par ligne ; ses compteurs de pièce dessous. */
+function courantPanel(T) {
+  const B = T.breakers || {}, decks = Object.entries(B).filter(([, b]) => b.kind === "deck").sort((a, b) => String(a[1].deck).localeCompare(String(b[1].deck)));
+  if (!decks.length) return `<p class="empty">Aucun compteur posé. Tous les appareils du vaisseau sont quand même alimentés.</p>`;
+  return decks.map(([did, d]) => {
+    const rs = Object.entries(B).filter(([, b]) => b.kind === "room" && b.parent === did);
+    return `<div class="cpt"><div class="vrow"><a class="cpt-n ${ui.brk === did ? "sel" : ""}" data-fn="brkSel" data-arg="${esc(did)}" tabindex="0"><b>${esc(deckName(d.deck) || d.deck)}</b></a><span class="st ${d.open ? "off" : T.mode === "plombs" ? "crit" : "ok"}">${d.open ? "Coupé" : T.mode === "plombs" ? "Sauté" : "En service"}</span>${brkActs(did, d)}</div>${rs.length ? `<div class="cpt-r">${rs.map(([rid, x]) => `<button class="b sm ghost ${ui.brk === rid ? "sel" : ""} ${x.open ? "cut" : ""}" data-fn="brkSel" data-arg="${esc(rid)}">${esc(clip(roomName(x.room) !== "—" ? roomName(x.room) : x.name, 26))}${x.open ? " · coupé" : ""}</button>`).join("")}</div>` : ""}</div>`;
+  }).join("");
+}
 PAGE.energy = () => {
   const T = PW();
-  if (!T) return lifePanel() + panel("Énergie", "PWR", `<p class="empty">Aucune donnée du réseau électrique (mod hors ligne ou aucun compteur posé).</p>`);
-  const m = MODE_TXT[T.mode] || [T.mode, "amb"];
-  const bat = T.batteryCapJ ? T.batteryJ / T.batteryCapJ * 100 : 0;
-  const head = `<div class="tiles"><div class="tile"><span>Production</span><div class="big">${fmtW(T.prod)}</div></div><div class="tile"><span>Demande</span><div class="big ${T.demand > T.prod + Math.max(0, -T.battery) ? "amb" : ""}">${fmtW(T.demand)}</div><div class="m dim" style="font-size:11px">dont survie ${fmtW(T.vital || 0)}</div></div><div class="tile"><span>Fournie</span><div class="big">${fmtW(T.delivered)}</div>${bar(T.demand ? T.delivered / T.demand * 100 : 100, T.delivered < T.demand * .98 ? "warn" : "", true)}</div><div class="tile"><span>Batteries</span><div class="big">${n0(bat)}<small>%</small></div>${bar(bat, bat < 20 ? "crit" : bat < 40 ? "warn" : "", true)}<div class="m dim" style="font-size:11px">${T.battery > 0 ? "charge " + fmtW(T.battery) : T.battery < 0 ? "décharge " + fmtW(-T.battery) : "au repos"}</div></div></div>
-  <p class="${m[1]}" style="margin:10px 0 0;letter-spacing:.08em;text-transform:uppercase">${esc(m[0])}</p>`;
-  const B = T.breakers || {};
-  const shed = Object.entries(B).filter(([, b]) => b.kind === "deck" && b.tripped);
-  const resetAll = shed.length ? `<div class="btns" style="margin-top:10px">${shed.map(([id, b]) => btn("Réarmer " + (deckName(b.deck) || b.deck), { type: "power.breaker", breaker: id, action: "reset" }, { perm: "power.breaker", cls: "amb sm" })).join("")}</div><p class="note">Le réarmement est refusé tant que la production (et les batteries) ne couvre pas la demande du pont : éteignez d’abord des appareils non vitaux.</p>` : "";
-  const sel = ui.brk && B[ui.brk];
-  let side = panel("Compteur", "MTR", `<p class="empty">Cliquez un compteur sur le schéma pour son détail et ses appareils.</p>`);
+  if (!T) return lifePanel();
+  const B = T.breakers || {}, sel = ui.brk && B[ui.brk];
+  let side = panel("Compteur", "CPT", `<p class="empty">Cliquez un pont ou une pièce pour voir ses appareils et les éteindre un par un.</p>`);
   if (sel) {
-    const devs = (T.devices || []).filter(d => d.panel === ui.brk).sort((a, b) => b.w - a.w);
-    let b = `<div class="row" style="gap:8px;justify-content:space-between">${brkState(sel)}<span class="row" style="gap:6px">${brkActs(ui.brk, sel)}</span></div>` + kv("Charge", fmtW(sel.load)) + kv("Dont survie", fmtW(sel.vitalLoad || 0)) + kv("État du matériel", sel.health + " %", sel.health < 50 ? "red" : "");
-    if (sel.kind === "room" && sel.room) {
-      const off = roomOff(sel.room);
-      b += `<div class="btns" style="margin-top:8px">${btn(off ? "Rétablir le courant de la pièce" : "Couper le courant de la pièce", { type: "power.room", room: sel.room, off: !off }, { perm: "power.room", cls: off ? "sm" : "ghost sm", confirm: off ? null : "Couper tout le courant de cette pièce, survie comprise ?" })}</div>`;
-    }
-    b += `<div class="lbl">Appareils · ${devs.length}</div>` + (devs.map(d => `<div class="vrow"><span style="min-width:0"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${d.cut ? "var(--dim)" : d.f > .95 ? "var(--ok)" : d.f > .05 ? "var(--amb)" : "var(--red)"};margin-right:6px"></span>${esc(d.label)}${d.vital ? ` <span class="pill cy">survie</span>` : ""}<span class="m dim" style="font-size:11px"> · ${fmtW(d.w)}</span></span>${btn(d.cut ? "Allumer" : "Éteindre", { type: "power.device", device: d.id, off: !d.cut, label: d.label }, { perm: "power.device", cls: "sm " + (d.cut ? "" : "ghost") })}</div>`).join("") || `<p class="empty">Aucun appareil rattaché.</p>`);
-    side = panel(sel.name, sel.kind === "deck" ? "DECK" : "ROOM", b);
+    const devs = (T.devices || []).filter(d => d.panel === ui.brk).sort((a, b) => a.label.localeCompare(b.label));
+    let b = `<div class="row" style="gap:8px;justify-content:space-between"><span class="st ${sel.open ? "off" : "ok"}">${sel.open ? "Coupé" : "En service"}</span>${brkActs(ui.brk, sel)}</div>`;
+    b += `<div class="lbl">Appareils · ${devs.length}</div>` + (devs.map(d => `<div class="vrow"><span style="min-width:0"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${d.cut ? "var(--dim)" : d.f > .5 ? "var(--ok)" : "var(--red)"};margin-right:6px"></span>${esc(d.label)}${d.vital ? ` <span class="pill cy" title="Reste alimenté par le courant de secours">secours</span>` : ""}</span>${btn(d.cut ? "Allumer" : "Éteindre", { type: "power.device", device: d.id, off: !d.cut, label: d.label }, { perm: "power.device", cls: "sm " + (d.cut ? "" : "ghost") })}</div>`).join("") || `<p class="empty">Aucun appareil rattaché.</p>`);
+    side = panel(sel.name, sel.kind === "deck" ? "PONT" : "PIÈCE", b);
   }
   const ev = (V.power.events || []).slice(0, 14).map(e => `<div class="kv" style="border:0;padding:2px 0"><span class="m dim">${fmtT(e.t)}</span><b style="font-weight:400;text-align:right">${esc(e.text)}</b></div>`).join("") || `<p class="empty">Aucun événement récent.</p>`;
-  const help = `<p class="note">La salle des machines alimente un compteur par pont ; une pièce peut avoir son propre compteur, sinon ses appareils sont rattachés au compteur du pont. Si la demande dépasse la production, les plombs de pont sautent (délestage) : seule la survie reste alimentée — air, lumières en rouge, portes, ordinateurs et postes, tables de craft, chaîne du carburant, gravité. Pour relancer : éteindre des appareils, puis réarmer les plombs de pont.</p>`;
-  const DMG = (V.damage || []).filter(d => ["short", "burnt", "impact", "worn"].includes(d.kind));
-  const DK = { short: ["Court-circuit", "red"], burnt: ["Grillé", "red"], impact: ["Choc", "amb"], worn: ["Usure", "amb"] };
-  const dmg = DMG.length ? DMG.map(d => `<div class="vrow"><span style="min-width:0"><span class="pill ${DK[d.kind] ? DK[d.kind][1] : "amb"}">${esc(DK[d.kind] ? DK[d.kind][0] : d.kind)}</span> <b style="font-weight:500">${esc(d.label)}</b> <span class="mu">· ${esc(roomName(d.room) !== "—" ? roomName(d.room) : d.room)} · ${d.x} ${d.y} ${d.z}</span><div class="dim" style="font-size:12px">${esc(d.cause)}${d.parts ? " · pièces de rechange requises" : ""}${d.repair ? ` · réparation ${d.repair} %` : ""} · depuis ${fmtT(d.since)}</div></span>${V.me.admin ? btn("Lever", { type: "damage.clear", id: d.id }, { cls: "sm ghost" }) : ""}</div>`).join("")
-    : `<p class="empty">Aucune machine en panne.</p>`;
-  return `<div class="stack">${lifePanel()}${panel("Réseau électrique", "PWR." + (T.mode || "").toUpperCase().slice(0, 4), head + resetAll)}${panel("Schéma du réseau", "BUS." + Object.keys(B).length, powerDiagram(T) + help)}<div class="grid g-2"><div class="stack">${side}</div><div class="stack">${panel("Machines en panne", "DMG." + DMG.length, dmg, DMG.some(d => d.kind === "short") ? "crit" : "")}${panel("Événements", "PWR.LOG", ev)}</div></div></div>`;
+  return `<div class="stack">${lifePanel()}<div class="grid g-2"><div class="stack">${panel("Courant, pont par pont", "CPT." + Object.keys(B).length, courantPanel(T))}</div><div class="stack">${side}${panel("Événements", "JOURNAL", ev)}</div></div></div>`;
 };
 PAGE.orga = orgaPage;
 Object.assign(FN, orgaFns());
@@ -2643,6 +2627,8 @@ FN.doMenu = () => doMenuOpen();
 FN.closeDo = (el) => { closeModal(); if (el.dataset.go) { ui.page = el.dataset.go; render(); document.getElementById("main")?.scrollTo(0, 0); } };
 FN.navSec = (el) => { const k = el.dataset.arg; ui.navOpen[k] = !ui.navOpen[k]; render(); };
 FN.manGo = (el) => { const [r, i] = el.dataset.arg.split("|"); ui.manRole = r; ui.manArt = +i; ui.procTab = "manuel"; ui.page = "procs"; ui.navQ = ""; render(); };
+FN.goAvaries = () => { ui.page = "avaries"; render(); };
+FN.shipSet = (el) => { act({ type: "admin.ship.set", what: el.dataset.arg, value: +el.value / 100 }, "Réserve réglée."); };
 FN.brkSel = (el) => { ui.brk = el.dataset.arg; render(); };
 
 /* =====================================================================
@@ -2717,7 +2703,7 @@ function netPlan(did, layer) {
     const T = PW(), Bk = (T && T.breakers) || {}, dk = pos["deck:" + did];
     if (dk) for (const p of N.panels || []) {
       if (!String(p[2]).startsWith("room:")) continue;
-      const [u, v] = P(p[0], p[1]), b = Bk[p[2]] || {}, dB = Bk["deck:" + did] || {}, on = !b.tripped && !b.open && !dB.tripped && !dB.open;
+      const [u, v] = P(p[0], p[1]), b = Bk[p[2]] || {}, dB = Bk["deck:" + did] || {}, on = !b.open && !dB.open && T.mode !== "plombs";
       g += `<path d="M${dk[0]} ${dk[1]} L${u} ${dk[1]} L${u} ${v}" fill="none" stroke="${on ? "#f5d13a" : "var(--red)"}" stroke-width="${fs * .22}" stroke-dasharray="${on ? "none" : fs * .5}" opacity=".9"/>`;
     }
     for (const d of N.devices || []) { const a = P(d[0], d[1]), b = pos[d[2]]; if (b) g += `<path d="M${a[0]} ${a[1]} L${a[0]} ${b[1]} L${b[0]} ${b[1]}" fill="none" stroke="${d[3] > .95 ? "#f5d13a" : d[3] > .05 ? "var(--amb)" : "var(--red)"}" stroke-width="${fs * .12}" stroke-dasharray="${d[3] > .05 ? "none" : fs * .4}" opacity=".85"/>`; }
@@ -2729,7 +2715,7 @@ function netPlan(did, layer) {
 function netLegend(layer) {
   if (layer === "heat") return `<div class="row" style="gap:4px;align-items:center;font-size:12px"><span class="mu">−40 °C</span>${[-40, -10, 5, 15, 21, 27, 35, 50, 70].map(t => `<span style="width:26px;height:10px;background:${heatCol(t)}"></span>`).join("")}<span class="mu">70 °C</span></div>`;
   if (layer === "breath") return `<div class="row" style="gap:14px;font-size:12px">${BREATH.map(([c, l]) => `<span><span style="display:inline-block;width:10px;height:10px;background:${c};margin-right:5px"></span>${l}</span>`).join("")}</div>`;
-  if (layer === "cables") return `<p class="note">Grand carré : compteur de pont, relié aux compteurs de pièce (petits carrés) ; jaune sous tension, rouge sauté, gris ouvert. Point : appareil, relié à son compteur. Pièce rosée : courant coupé depuis la console. Cliquez un compteur pour l’ouvrir dans « Énergie », une pièce pour la couper.</p>`;
+  if (layer === "cables") return `<p class="note">Grand carré : compteur de pont, relié aux compteurs de pièce (petits carrés) ; jaune sous tension, rouge sauté, gris coupé. Point : appareil, relié à son compteur. Pièce rosée : courant coupé depuis la console. Cliquez un compteur pour l’ouvrir dans « Machines », une pièce pour la couper.</p>`;
   if (layer === "air") return `<div class="row" style="gap:14px;font-size:12px;flex-wrap:wrap">${AIR.map(([c, l]) => `<span><span style="display:inline-block;width:10px;height:10px;background:${c};margin-right:5px"></span>${l}</span>`).join("")}<span class="mu">Cliquez une pièce pour fermer ou rouvrir ses grilles.</span></div>`;
   return `<div class="row" style="gap:12px;font-size:12px;flex-wrap:wrap">${["AIR", "O2", "N2", "H2", "CO2", "CH4", "NH3", "vide"].map(k => `<span><span style="display:inline-block;width:10px;height:10px;background:${GAS_COL[k]};margin-right:5px"></span>${GAS_NAME[k]}</span>`).join("")}<span class="mu">Flèche : sens de circulation</span></div>`;
 }
@@ -3142,32 +3128,22 @@ FN.bhSub = () => { ui.bhSel = null; ui.bhPop = "Paiement refusé : votre puce n�
 
 
 /* ----------------------------------------------------------------- Avaries */
-const DKIND = { short: ["Court-circuit", "red", "Machine"], burnt: ["Grillé", "red", "Machine"], impact: ["Choc", "amb", "Machine"], worn: ["Usure", "amb", "Machine"],
-  crack: ["Fissure", "red", "Coque"], leak: ["Fuite", "red", "Conduite"], ring: ["Anneau", "amb", "Extérieur"], engine: ["Moteur", "red", "Extérieur"], struct: ["Structure", "amb", "Extérieur"] };
 function damageRows(list, admin) {
-  return list.map(d => { const k = DKIND[d.kind] || [d.kind, "amb", "?"];
-    const where = d.ext ? `coque extérieure · ${d.x} ${d.y} ${d.z}` : `${esc(roomName(d.room) !== "—" ? roomName(d.room) : d.room)} · ${d.x} ${d.y} ${d.z}`;
-    const how = d.ext ? (d.open ? "panneau ouvert, réparation en cours" : "EVA : ouvrir le panneau à la trousse, puis réparer") : d.kind === "crack" ? "colmater à la trousse (accroupi)" : "réparer à la trousse (accroupi)";
-    return `<div class="vrow"><span style="min-width:0"><span class="pill ${k[1]}">${esc(k[0])}</span> <b style="font-weight:500">${esc(d.label)}</b> <span class="mu">· ${where}</span>
-<div class="dim" style="font-size:12px">${esc(d.cause)}${d.area ? ` · fuite ${String(d.area).replace(".", ",")} m²` : ""} · ${how}${d.parts ? ` · ${d.parts} lot${d.parts > 1 ? "s" : ""} de pièces` : ""}${d.repair ? ` · ${d.repair} %` : ""} · depuis ${fmtT(d.since)}</div></span>${admin ? btn("Lever", { type: "damage.clear", id: d.id }, { cls: "sm ghost" }) : ""}</div>`; }).join("");
+  return list.map(d => {
+    return `<div class="vrow"><span style="min-width:0;flex:1"><b style="font-weight:500">${esc(d.label)}</b> <span class="mu">· ${esc(roomName(d.room) !== "—" ? roomName(d.room) : d.room)} · ${d.x} ${d.y} ${d.z}</span>
+<div class="dim" style="font-size:12px">${esc(d.cause)} · depuis ${fmtT(d.since)}${d.repair ? ` · réparation en cours, ${d.repair} %` : ""}</div>${d.repair ? bar(d.repair, "", true) : ""}</span>${admin ? btn("Réparer d’office", { type: "damage.clear", id: d.id }, { cls: "sm ghost" }) : ""}</div>`; }).join("");
 }
 PAGE.avaries = () => {
-  const D = V.damage || [], admin = V.me.admin;
-  const groups = [["Coque et structure", d => ["crack", "struct", "ring", "engine"].includes(d.kind)], ["Conduites", d => d.kind === "leak"], ["Machines", d => DKIND[d.kind] && DKIND[d.kind][2] === "Machine"]];
-  const crit = D.filter(d => ["crack", "leak", "short", "engine"].includes(d.kind)).length;
-  const tile = (l, v, c) => `<div class="tile"><span>${l}</span><div class="big ${v ? c : "okc"}">${v}</div></div>`;
-  const head = `<div class="tiles">${tile("Avaries", D.length, crit ? "red" : "amb")}${tile("Fissures de coque", D.filter(d => d.kind === "crack").length, "red")}${tile("Panneaux extérieurs (EVA)", D.filter(d => d.ext).length, "amb")}${tile("Machines en panne", D.filter(d => (DKIND[d.kind] || [])[2] === "Machine").length, "amb")}</div>`;
-  const body = groups.map(([t, f]) => { const l = D.filter(f); return l.length ? panel(t, "DMG." + l.length, damageRows(l, admin)) : ""; }).join("") || panel("Avaries", "DMG.0", `<p class="empty">Aucune avarie en cours. A.T.L.A.S. surveille la coque, les conduites et les machines.</p>`);
-  const help = panel("Interventions", "DMG.AIDE", `<ul class="note" style="margin:0;padding-left:18px;line-height:1.6">
-<li><b>Fuite de coque</b> : un trou sombre dans une paroi, l’air s’échappe vers l’espace (sifflement, filet de gaz). Elle s’élargit avec le temps. Trousse à outils, accroupi + clic droit sur le bloc percé, 1 lot de pièces de rechange.</li>
-<li><b>Brèche</b> : la paroi est arrachée, la pièce se vide. Fermer les portes, reboucher le trou avec des blocs (ou accroupi + clic droit à la trousse sur le bord : plaque de colmatage, 1 lot), puis repressuriser.</li>
-<li><b>Fuite de carburant</b> : une cuve de matière noire perd 0,5 % par minute. Seul un léger sifflement la trahit : la trouver, puis accroupi + clic droit à la trousse (1 lot).</li>
-<li><b>Gravité déréglée ou coupée</b> : la gravité de la pièce saute entre 0 et 3 g avec des pics à 4 g, ou tombe à 0. Pas de réparation à bord : l’avarie est levée par l’organisation.</li>
-<li><b>Communications</b> : brouillage (appels hachés, un sur deux échoue ; un brouilleur porté est localisé au bout d’une minute), panne réseau (plus aucun appel), anomalie (mauvais correspondant, écoutes parasites), perte de liaison navette (plus d’appel avec ceux qui sont hors du vaisseau).</li>
-<li><b>Fuite de conduite</b> : le tuyau vide son réseau dans la pièce (gaz parfois dangereux). Même réparation que la fissure.</li>
-<li><b>Avaries extérieures</b> (anneau, moteur, structure) : sortie en EVA aux coordonnées indiquées, repérer les étincelles. Clic droit à la trousse ouvre le panneau, accroupi + clic droit répare (2 lots de pièces). Moteur : saut impossible. Anneau : gravité instable. Structure : nouvelles fissures toutes les quelques minutes.</li>
-<li><b>Machines</b> : court-circuit, surcharge, usure ou choc. Accroupi + clic droit à la trousse.</li></ul>`);
-  return `<div class="stack">${panel("État des avaries", "A.T.L.A.S.", head)}<div class="grid g-2"><div class="stack">${body}</div><div class="stack">${help}</div></div></div>`;
+  const D = V.damage || [], admin = V.me.admin, L = V.life, hull = D.filter(d => d.kind === "hull"), mach = D.filter(d => d.kind !== "hull");
+  const body = D.length ? (hull.length ? panel("Coque", "DMG." + hull.length, damageRows(hull, admin)) : "") + (mach.length ? panel("Machines", "DMG." + mach.length, damageRows(mach, admin)) : "") : panel("Avaries", "DMG.0", `<p class="empty">Aucune avarie en cours.</p>`);
+  const temps = !L ? "" : L.air && !L.leaks ? `<p class="note">Rien ne presse : l’air est produit et aucune avarie n’empire.</p>` : `<p class="amb" style="margin:0 0 10px">${L.leaks ? "L’air fuit" : "L’air n’est plus produit"} : la réserve d’oxygène tient encore ${dureeJeu(L.o2Min)}.</p>${bar(L.o2 * 100, niveau(L.o2), true)}<div style="height:12px"></div>`;
+  const help = panel("Réparer", "DMG.AIDE", `${temps}<ol class="note" style="margin:0;padding-left:18px;line-height:1.7">
+<li>Prenez une trousse à outils et un lot de pièces de rechange.</li>
+<li>Allez aux coordonnées indiquées : la machine fume, ou la paroi est creusée et siffle.</li>
+<li>Accroupi, clic droit à la trousse, plusieurs fois, jusqu’à 100 %.</li></ol>
+<p class="note"><b>Dommage de coque</b> : en attendant, mettez la bouche de la pièce sur Pause (page Air) et fermez ses portes ; la réserve cesse de se vider.</p>
+<p class="note"><b>Vrai trou</b> après une explosion ou un incendie : même geste sur le bord du trou, une plaque le bouche. Puis « Remplir vite » la pièce.</p>`);
+  return `<div class="grid g-2"><div class="stack">${body}</div><div class="stack">${help}</div></div>`;
 };
 /* ----------------------------------------------------------------- Caméras de surveillance */
 let CAM_WATCH = "";

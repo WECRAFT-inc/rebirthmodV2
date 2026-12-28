@@ -86,6 +86,12 @@ Toutes les 1 à 2 secondes. N'envoyer que ce qui change est permis ; `full: true
 }
 ```
 
+Trois blocs facultatifs décrivent le vaisseau lui-même :
+
+- `life` : ce que montre la page Machines. `mode` (`normal`, `secours`, `plombs`), `why` (cause des plombs sautés), `reactor`, `reactors`, `fuel` (0 à 1), `fuelMin` (minutes de jeu restantes), `hatch` (trappes extérieures ouvertes), `air`, `oxy`, `co2` (l'air est produit ; oxygène ; recyclage), `leaks` (parois qui fuient), `o2` et `n2` (0 à 1), `o2Min`, `rooms`, `starved`, `water` et `waterCap` (mB), `waterMin`, `ergol` et `ergolCap` (mB), `am` et `amCap` (g), `frozen`, `played` (secondes de jeu), `machines` : `[{ id, name, room, st }]` avec `st` = `marche`, `arret`, `panne` ou `eteinte`.
+- `power` : `mode`, `blown`, `breakers` (compteurs : `name`, `kind`, `open`, `parent`, `room`, `deck`), `devices` (`id`, `label`, `f` = 0 ou 1, `vital`, `panel`, `cut`), `roomsOff`.
+- `damage` : les avaries en cours, `[{ id, label, kind, cause, room, since, repair, x, y, z, fault, silent }]` ; `kind` = `panne` (une machine) ou `hull` (une paroi) ; `fault` = identifiant de l'avarie de la console ; `silent` : cachée à l'équipage.
+
 Unités : pression en kPa, O₂ et CO₂ en %, température en °C, gravité en g, `vitals.o2` = réserve du lifepack en %.
 
 ### 2.3 Joueurs (mod → Worker)
@@ -160,9 +166,13 @@ Les commandes non acquittées sont gardées (500 max) et renvoyées à la reconn
 | `countdown` | `target` (section), `ms` | Affiche le compte à rebours d'éjection. |
 | `countdown.cancel` | `target` | L'efface. |
 | `section.eject` | `section`, `rooms` | Largue le module (faux anneau, module en dérive). |
-| `fault` | `id`, `key`, `target`, `on`, `silent` | Déclenche ou résout une avarie (catalogue dans `shared/core.js`, `FAULTS`). Si le mod ne peut pas (pas de réacteur, pas de paroi sur le vide…), l'`ack` porte `ok: false` et `msg` : l'avarie passe « non déclenchée » avec cette raison. |
+| `fault` | `id`, `key`, `target`, `on`, `silent` | Déclenche ou résout une avarie ou une scène (catalogue dans `shared/core.js`, `FAULTS`). Clés : `machine.fail` (cible `machine`, `room` ou `any`), `hull.breach` (`room` ou `any`), `fuses.blow`, `fire` (`room`), `computer.reboot`, `comms.jam`. `silent` : rien n'est annoncé à l'équipage. Si le mod ne peut pas (pas de réacteur, pas de paroi sur le vide…), l'`ack` porte `ok: false` et `msg` : l'avarie passe « non déclenchée » avec cette raison. |
 | `env.set` | `room`, `env` | Force des valeurs d'environnement (poste admin). |
-| `stocks.set` | `stocks` | Ajuste les réserves. |
+| `stocks.set` | `stocks` | Sans effet dans le mod : les réserves se règlent par `ship.set`. |
+| `ship.hatch` | `open` | Ouvre ou ferme les trappes extérieures (combustible du réacteur). Refus motivé dans l'`ack`. |
+| `ship.fuses` | `by` | Réarme les plombs du vaisseau. |
+| `ship.set` | `what`, `value` | Règle une réserve : `combustible`, `eau`, `oxygene` ou `azote`, de 0 à 1. |
+| `ship.freeze` | `on` | Fige ou relance l'usure des réserves. |
 
 ### 2.7 Journal (mod → Worker)
 
@@ -175,11 +185,11 @@ Les commandes non acquittées sont gardées (500 max) et renvoyées à la reconn
 ### 2.7 bis Avaries réglées en jeu et ordinateur de bord éteint (mod → Worker)
 
 ```json
-{ "type": "fault.done", "key": "airlock.open", "target": "121", "how": "réparé par Awa Mbaye" }
+{ "type": "fault.done", "key": "machine.fail", "id": "f12", "how": "réparé par Awa Mbaye" }
 { "type": "atlas", "phase": "countdown", "until": 1766631600000, "modules": 6 }
 ```
 
-- `fault.done` : l'avarie active la plus récente de ce type est close, avec la phrase `how`. `key` peut contenir plusieurs clés séparées par `|` (un même dégât en jeu correspond parfois à deux avaries du catalogue) ; `target` est facultatif.
+- `fault.done` : l'avarie active la plus récente de ce type est close, avec la phrase `how`. Avec `id`, c'est celle-là précisément. `key` peut contenir plusieurs clés séparées par `|`.
 - `atlas` : `phase` vaut `ok`, `hostile` (hors de contrôle), `countdown` (six modules retirés) ou `off` (éteint) ; `until` est l'heure de fin en ms, `modules` le nombre de modules retirés. En phase `off`, le Worker refuse les commandes des consoles (poste admin excepté) jusqu'à `until` + 60 s, même si le message de rétablissement se perd.
 
 ### 2.8 Navigation (mod ↔ Worker)

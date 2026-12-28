@@ -80,6 +80,8 @@ public final class Damage extends SavedData {
         public double repair;
         /** Coque : face tournée vers la pièce, −1 sans objet. */
         public int face = -1;
+        /** Déclenchée en silence depuis la console : ni annonce ni journal, l'équipage la découvre sur place. */
+        public boolean muette;
         Fault(String key) { this.key = key; }
         public BlockPos pos() { return PowerGrid.posAt(key); }
         public String dim() { return key.split("\\|")[0]; }
@@ -87,13 +89,13 @@ public final class Damage extends SavedData {
         CompoundTag save() {
             CompoundTag t = new CompoundTag();
             t.putString("k", key); t.putString("kind", kind.id); t.putString("cause", cause); t.putString("label", label); t.putString("console", console);
-            t.putString("room", room); t.putLong("since", since); t.putDouble("rep", repair); t.putInt("face", face);
+            t.putString("room", room); t.putLong("since", since); t.putDouble("rep", repair); t.putInt("face", face); if (muette) t.putBoolean("muette", true);
             return t;
         }
         @Nullable static Fault load(CompoundTag t) {
             Fault f = new Fault(t.getString("k")); f.kind = Kind.of(t.getString("kind")); if (f.kind == null) return null;
             f.cause = t.getString("cause"); f.label = t.getString("label"); f.console = t.getString("console");
-            f.room = t.getString("room"); f.since = t.getLong("since"); f.repair = t.getDouble("rep"); f.face = t.contains("face") ? t.getInt("face") : -1;
+            f.room = t.getString("room"); f.since = t.getLong("since"); f.repair = t.getDouble("rep"); f.face = t.contains("face") ? t.getInt("face") : -1; f.muette = t.getBoolean("muette");
             return f;
         }
     }
@@ -143,7 +145,7 @@ public final class Damage extends SavedData {
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 30, .6, .6, .6, .1); level.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y, c.z, 20, .5, .5, .5, .03);
         }
         String ou = String.format(Locale.ROOT, "%s, %d %d %d", f.room, pos.getX(), pos.getY(), pos.getZ());
-        ShipStores.alerte(level.getServer(), kind == Kind.COQUE ? "Dommage de coque (" + ou + ") : " + cause + ". L'air fuit." : f.label + " en panne (" + ou + ") : " + cause + ".", true);
+        if (!silence) ShipStores.alerte(level.getServer(), kind == Kind.COQUE ? "Dommage de coque (" + ou + ") : " + cause + ". L'air fuit." : f.label + " en panne (" + ou + ") : " + cause + ".", true);
         return f;
     }
 
@@ -377,7 +379,11 @@ public final class Damage extends SavedData {
         }
     }
 
+    /** Vrai le temps de créer une avarie silencieuse : rien n'est annoncé. */
+    private static boolean silence;
+
     public static void event(MinecraftServer server, String text, String kind) {
+        if (silence) return;
         fr.wecraft.rebirth.salle.Journal.ajouter(server, text);
         var svc = fr.wecraft.rebirth.meridian.MeridianService.get();
         if (svc != null && svc.link() != null) svc.link().event("A.T.L.A.S.", text, kind);
@@ -391,7 +397,12 @@ public final class Damage extends SavedData {
     /**
      * Avarie déclenchée (ou levée) depuis la console. Cible : une machine, une pièce, ou rien (au hasard). Renvoie null si c'est fait, sinon pourquoi.
      */
-    public static String fault(MinecraftServer server, String id, String key, String quoi, String cible, boolean on, @Nullable Compartment room) {
+    public static String fault(MinecraftServer server, String id, String key, String quoi, String cible, boolean on, boolean muette, @Nullable Compartment room) {
+        silence = muette;
+        try { return fault(server, id, key, quoi, cible, on, room, muette); } finally { silence = false; }
+    }
+
+    private static String fault(MinecraftServer server, String id, String key, String quoi, String cible, boolean on, @Nullable Compartment room, boolean muette) {
         Damage d = get(server); boolean coque = key.equals("hull.breach");
         if (!coque && !key.equals("machine.fail")) return SKIP;
         if (!on) { for (Fault f : new ArrayList<>(d.faults.values())) if (f.console.equals(id)) d.clear(f.key); return null; }
@@ -409,7 +420,7 @@ public final class Damage extends SavedData {
             if (l.isEmpty()) return "Aucune machine en état dans cette pièce.";
             String k = l.get(server.overworld().random.nextInt(l.size())); f = d.panne(PowerGrid.levelAt(server, k), PowerGrid.posAt(k), "panne soudaine");
         } else { f = d.panneAuHasard(server, "panne soudaine"); if (f == null) return "Aucune machine en état à bord."; }
-        f.console = id; d.setDirty();
+        f.console = id; f.muette = muette; d.setDirty();
         return null;
     }
 
@@ -421,7 +432,7 @@ public final class Damage extends SavedData {
             BlockPos p = f.pos();
             JsonObject j = new JsonObject();
             j.addProperty("id", f.key); j.addProperty("label", f.label); j.addProperty("kind", f.kind.id); j.addProperty("kindName", f.kind.label); j.addProperty("cause", f.cause);
-            j.addProperty("room", f.room); j.addProperty("since", f.since); j.addProperty("repair", Math.round(f.repair * 100)); if (!f.console.isEmpty()) j.addProperty("fault", f.console);
+            j.addProperty("room", f.room); j.addProperty("since", f.since); j.addProperty("repair", Math.round(f.repair * 100)); if (!f.console.isEmpty()) j.addProperty("fault", f.console); if (f.muette) j.addProperty("silent", true);
             j.addProperty("x", p.getX()); j.addProperty("y", p.getY()); j.addProperty("z", p.getZ());
             a.add(j);
         }

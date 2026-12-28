@@ -259,7 +259,7 @@ public final class MeridianService {
                 default -> {}
             }
             if ("room".equals(what) && room == null && "hull.breach".equals(key)) return on ? "Pièce introuvable dans le monde." : null;
-            String r = fr.wecraft.rebirth.damage.Damage.fault(srv, faultId, key, what, at, on, room);
+            String r = fr.wecraft.rebirth.damage.Damage.fault(srv, faultId, key, what, at, on, silent, room);
             return fr.wecraft.rebirth.damage.Damage.SKIP.equals(r) ? on ? "Avarie « " + key + " » inconnue du mod" : null : r;
         }
         @Override public String forceEnv(String roomId, JsonObject env) {

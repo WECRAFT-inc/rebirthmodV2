@@ -57,18 +57,30 @@ public final class ChipData {
         try { String[] p = t.split(":"); return Integer.parseInt(p[0].trim()) * 60 + Integer.parseInt(p[1].trim()); } catch (Exception e) { return 0; }
     }
 
+    /** Déroulé d'une séance, réglé dans la console ; par défaut, de 21 h à 23 h 30. */
+    private static JsonArray slots(JsonObject sched) {
+        JsonArray slots = arr(sched, "slots");
+        if (!slots.isEmpty()) return slots;
+        slots = new JsonArray();
+        String[][] def = {{"briefing", "21:00"}, {"jour", "21:10"}, {"releve", "22:05"}, {"nuit", "22:15"}, {"rapport", "23:20"}, {"hors", "23:30"}};
+        for (String[] d : def) { JsonArray a = new JsonArray(); a.add(d[0]); a.add(d[1]); slots.add(a); }
+        return slots;
+    }
+
+    /** Part de la séance déjà écoulée, de la première phase à la fin (0 à 1). */
+    public static float avancement(JsonObject sched, double minute) {
+        JsonArray s = slots(sched);
+        int a = hm(s.get(0).getAsJsonArray().get(1).getAsString()), b = hm(s.get(s.size() - 1).getAsJsonArray().get(1).getAsString());
+        return b <= a ? 0 : (float) Math.max(0, Math.min(1, (minute - a) / (b - a)));
+    }
+
     /** Même calcul que phaseNow() du site. */
     public static Phase phase(JsonObject sched, long epochMs) {
         String tz = str(sched, "tz", "Europe/Paris");
         ZonedDateTime z;
         try { z = Instant.ofEpochMilli(epochMs).atZone(ZoneId.of(tz)); } catch (Exception e) { z = Instant.ofEpochMilli(epochMs).atZone(ZoneId.of("Europe/Paris")); }
         double m = z.getHour() * 60 + z.getMinute() + z.getSecond() / 60.0;
-        JsonArray slots = arr(sched, "slots");
-        if (slots.isEmpty()) {
-            slots = new JsonArray();
-            String[][] def = {{"briefing", "19:00"}, {"jour", "19:10"}, {"releve", "20:30"}, {"nuit", "20:45"}, {"rapport", "22:20"}, {"hors", "22:30"}};
-            for (String[] d : def) { JsonArray a = new JsonArray(); a.add(d[0]); a.add(d[1]); slots.add(a); }
-        }
+        JsonArray slots = slots(sched);
         int n = slots.size();
         String[] k = new String[n]; int[] t = new int[n];
         for (int i = 0; i < n; i++) { JsonArray a = slots.get(i).getAsJsonArray(); k[i] = a.get(0).getAsString(); t[i] = hm(a.get(1).getAsString()); }
