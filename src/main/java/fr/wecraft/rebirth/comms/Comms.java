@@ -100,6 +100,7 @@ public final class Comms {
         String dim = l.dimension().location().toString();
         double fond, plus = 0; String via;
         if (l == espace) { fond = espace(loin(ShipMotion.zone(s), p)); via = fond >= 1 ? "bord" : "espace"; }
+        else if (!Navigation.isDeepSpace(l) && !Navigation.isPlanetDimension(l)) return BORD;   // sections pivotées, monde d'accueil : rien à voir avec l'éloignement
         else {
             if (Navigation.isDeepSpace(l) || Navigation.isPlanetDimension(l) && (Navigation.jumping() || !Navigation.presente(dim))) return new Lien(0, "absent");
             fond = RebirthConfig.COM_FOND.get(); via = "faible";
@@ -221,7 +222,7 @@ public final class Comms {
     private static int palier(double q) { return q >= 0.8 ? 2 : q >= 0.25 ? 1 : 0; }
 
     private static void mesurer(ServerPlayer p) {
-        Lien avant = LIENS.get(p.getUUID()), l = lieu(p.serverLevel(), p.position());
+        Lien avant = LIENS.get(p.getUUID()), l = p.isSpectator() ? BORD : lieu(p.serverLevel(), p.position());
         if (avant != null) l = l.q >= 1 && avant.q >= 0.98 ? l : new Lien(Math.abs(l.q - avant.q) < 0.01 ? l.q : avant.q + (l.q - avant.q) * 0.5, l.via);   // pas de saut brutal
         LIENS.put(p.getUUID(), l);
         if (avant == null) { montrer(p, l); return; }
