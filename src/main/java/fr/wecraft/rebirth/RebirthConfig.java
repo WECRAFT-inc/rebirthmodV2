@@ -98,7 +98,6 @@ public final class RebirthConfig {
     public static final ModConfigSpec.IntValue CRYO_TANK_CAPACITY_MB;
     public static final ModConfigSpec.DoubleValue GAS_CYLINDER_VOLUME_M3;
     public static final ModConfigSpec.IntValue CRYO_BOTTLE_CAPACITY_MB;
-    public static final ModConfigSpec.DoubleValue ERGOL_CH4_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue LIFEPACK_O2_MOL_PER_SECOND;
     public static final ModConfigSpec.DoubleValue EVA_MINUTES, ET_MINUTES;
     public static final ModConfigSpec.IntValue ATLAS_SHUTDOWN, ATLAS_REBOOT;
@@ -109,12 +108,14 @@ public final class RebirthConfig {
     public static final ModConfigSpec.DoubleValue BIOWASTE_BASE_PER_HOUR, BIOWASTE_PER_CREW_PER_HOUR, BIOMASS_SECONDS_PER_BLOCK;
     /** Rythme des avaries spontanées, tout le vaisseau confondu. */
     public static final ModConfigSpec.DoubleValue AVARIES_MINUTES;
-    public static final ModConfigSpec.IntValue AVARIES_MAX, AVARIES_COQUE;
+    public static final ModConfigSpec.IntValue AVARIES_MAX;
+    public static final ModConfigSpec.DoubleValue COQUE_HEURES;
     /** Réserves du vaisseau : tout se compte en temps de jeu (un joueur au moins à bord). */
     public static final ModConfigSpec.DoubleValue COMBUSTIBLE_HEURES, TRAPPES_MINUTES, TRAPPES_RISQUE_REACTEUR, TRAPPES_RISQUE_PLOMBS, EAU_HEURES, AIR_RESERVE_MINUTES, AIR_RECHARGE_MINUTES,
-            BRECHE_MINUTES, AIR_CHUTE_MINUTES, AIR_PLANCHER_KPA, METHANE_HEURES;
-    public static final ModConfigSpec.IntValue NAVETTE_DECOLLAGE_MB;
-    public static final ModConfigSpec.BooleanValue NAVETTE_CARBURANT;
+            BRECHE_MINUTES, AIR_CHUTE_MINUTES, AIR_PLANCHER_KPA, METHANE_HEURES, USURE_PLEIN, USURE_HEURE, USURE_PANNE, SOIN_REACTEUR,
+            FEU_ETAT, FEU_MINUTES, FEU_CHANCE, COM_NET, COM_MAX, COM_RADIO, COM_ANTENNE, COM_RETARD, COM_FOND;
+    public static final ModConfigSpec.IntValue NAVETTE_DECOLLAGE_MB, FEU_DETECTION, COM_ACCROCHE;
+    public static final ModConfigSpec.BooleanValue NAVETTE_CARBURANT, FEU_ACCIDENTS, COM_DISTANCE;
 
     // --- Affichage ---
     public static final ModConfigSpec.DoubleValue JOULES_PER_FE;
@@ -245,8 +246,6 @@ public final class RebirthConfig {
         GAS_CYLINDER_VOLUME_M3 = B.comment("Volume intérieur d'une bouteille de gaz (m³). 0,05 m³ à 20 MPa ≈ 410 mol.")
                 .defineInRange("gasCylinderVolumeM3", 0.05, 0.001, 10.0);
         CRYO_BOTTLE_CAPACITY_MB = B.defineInRange("cryoBottleCapacityMb", 4000, 100, 1_000_000);
-        ERGOL_CH4_MOL_PER_SECOND = B.comment("Catalyseur à ergol : méthane liquide mélangé (mol/s), avec 2 mol d'O₂ liquide par mol de CH₄.")
-                .defineInRange("ergolCh4MolPerSecond", 0.5, 0.0, 1000.0);
         LIFEPACK_O2_MOL_PER_SECOND = B.comment("O₂ consommé depuis un lifepack (mol/s) quand l'air ambiant est irrespirable.")
                 .defineInRange("lifepackO2MolPerSecond", 0.015, 0.0, 100.0);
         EVA_MINUTES = B.comment("Minutes d'air de la réserve d'une combinaison EVA (dans le vide comme sur une planète).").defineInRange("evaMinutes", 10.0, 0.5, 600.0);
@@ -271,11 +270,12 @@ public final class RebirthConfig {
                 .defineInRange("avariesMinutesDeJeu", 75.0, 1.0, 1440.0);
         AVARIES_MAX = B.comment("Avaries ouvertes à la fois : au-delà, plus aucune n'arrive seule tant que l'équipage n'a pas réparé. 0 : jamais d'avarie spontanée.")
                 .defineInRange("avariesEnMemeTemps", 1, 0, 100);
-        AVARIES_COQUE = B.comment("Part des avaries spontanées qui touchent la coque plutôt qu'une machine (%).").defineInRange("avariesCoquePourcent", 30, 0, 100);
+        COQUE_HEURES = B.comment("Dommages de coque qui arrivent seuls : heures de jeu au moins entre deux. 8 h : deux environ sur les neuf séances. 0 : jamais.")
+                .defineInRange("dommageCoqueHeures", 8.0, 0.0, 1000.0);
         B.pop();
 
         B.comment("Réserves du vaisseau. Une machine tourne ou ne tourne pas : rien à doser. Les réserves ne baissent que pendant le jeu (un joueur au moins en ligne).").push("reserves");
-        COMBUSTIBLE_HEURES = B.comment("Réacteur à fusion : heures de jeu avec un plein de combustible.").defineInRange("combustibleHeures", 4.0, 0.05, 1000.0);
+        COMBUSTIBLE_HEURES = B.comment("Réacteur à fusion : heures de jeu avec un plein de combustible. 12 h : une recharge ou deux sur les neuf séances.").defineInRange("heuresParPleinDeCombustible", 12.0, 0.05, 1000.0);
         TRAPPES_MINUTES = B.comment("Trappes extérieures ouvertes : minutes pour refaire un plein complet de combustible.").defineInRange("trappesMinutes", 10.0, 0.1, 1000.0);
         TRAPPES_RISQUE_REACTEUR = B.comment("Trappes ouvertes le temps d'un plein complet : probabilité d'endommager le réacteur (0 à 1).").defineInRange("trappesRisqueReacteur", 0.25, 0.0, 1.0);
         TRAPPES_RISQUE_PLOMBS = B.comment("Trappes ouvertes le temps d'un plein complet : probabilité de faire sauter les plombs (0 à 1).").defineInRange("trappesRisquePlombs", 0.35, 0.0, 1.0);
@@ -285,9 +285,32 @@ public final class RebirthConfig {
         BRECHE_MINUTES = B.comment("Dommage de coque dans une pièce ventilée : minutes pour vider la réserve d'oxygène, production comprise.").defineInRange("dommageCoqueMinutes", 90.0, 1.0, 10000.0);
         AIR_CHUTE_MINUTES = B.comment("Réserve vide et air non produit : minutes pour que l'oxygène des pièces tombe à zéro.").defineInRange("airChuteMinutes", 40.0, 1.0, 10000.0);
         AIR_PLANCHER_KPA = B.comment("Quand seule l'eau manque, l'oxygène des pièces ne descend pas sous ce seuil (kPa) : l'équipage est lent et fatigué, il n'en meurt pas. Sous 10, l'asphyxie commence. 0 : aucun plancher.").defineInRange("airPlancherManqueEauKPa", 10.5, 0.0, 21.0);
-        METHANE_HEURES = B.comment("Unité de méthane liquide : heures pour remplir sa cuve (64 seaux). Pleine, elle s'arrête.").defineInRange("methaneHeures", 2.0, 0.01, 1000.0);
-        NAVETTE_CARBURANT = B.comment("Les navettes (Create Aeronautics) ne décollent qu'avec du méthane liquide ou de l'ergol dans un réservoir à bord.").define("navetteCarburant", true);
+        METHANE_HEURES = B.comment("Unité d'ergol cryogénique (méthane liquide) : heures pour remplir sa cuve (64 seaux). Pleine, elle s'arrête.").defineInRange("methaneHeures", 2.0, 0.01, 1000.0);
+        NAVETTE_CARBURANT = B.comment("Les navettes (Create Aeronautics) ne décollent qu'avec de l'ergol cryogénique dans un réservoir à bord.").define("navetteCarburant", true);
         NAVETTE_DECOLLAGE_MB = B.comment("Carburant brûlé par une navette à chaque décollage (mB).").defineInRange("navetteDecollageMb", 4000, 0, 1_000_000);
+        USURE_PLEIN = B.comment("État du réacteur : part perdue pour un plein complet, trappes extérieures ouvertes (0 à 1).").defineInRange("usureReacteurParPlein", 0.30, 0.0, 1.0);
+        USURE_HEURE = B.comment("État du réacteur : part perdue par heure de marche (0 à 1).").defineInRange("usureReacteurParHeure", 0.02, 0.0, 1.0);
+        USURE_PANNE = B.comment("État du réacteur : part perdue à chaque panne ou choc (0 à 1).").defineInRange("usureReacteurParPanne", 0.15, 0.0, 1.0);
+        SOIN_REACTEUR = B.comment("État du réacteur : part rendue par un entretien (trousse à outils et un lot de pièces, 0 à 1).").defineInRange("entretienReacteur", 0.25, 0.01, 1.0);
+        B.pop();
+
+        B.comment("Incendies.").push("incendies");
+        FEU_ETAT = B.comment("État du réacteur sous lequel des feux partent au hasard dans le vaisseau (0 à 1). 0 : jamais.").defineInRange("etatReacteurQuiDeclenche", 0.40, 0.0, 1.0);
+        FEU_MINUTES = B.comment("Minutes de jeu au moins entre deux de ces feux.").defineInRange("minutesEntreFeux", 45.0, 1.0, 10000.0);
+        FEU_DETECTION = B.comment("Secondes avant que les bouches d'aération sentent la fumée. Un détecteur incendie dans la pièce donne l'alerte tout de suite.").defineInRange("secondesAvantDetection", 12, 1, 600);
+        FEU_ACCIDENTS = B.comment("Les maladresses des joueurs peuvent mettre le feu : plat oublié au four, appareil démonté sous tension, eau sur l'électricité, flamme nue près du tissu, balle perdue, explosion.").define("accidents", true);
+        FEU_CHANCE = B.comment("Multiplicateur du risque de chaque accident (1 : normal).").defineInRange("risqueAccident", 1.0, 0.0, 20.0);
+        B.pop();
+
+        B.comment("Communications : tout passe à bord ; plus on s'éloigne, plus c'est lent et brouillé.").push("communications");
+        COM_DISTANCE = B.comment("Les communications dépendent de la distance au vaisseau.").define("distance", true);
+        COM_NET = B.comment("Dans l'espace : distance de la coque jusqu'où tout passe net (blocs).").defineInRange("porteeNette", 150.0, 0.0, 100000.0);
+        COM_MAX = B.comment("Dans l'espace : distance où il ne reste presque rien (blocs).").defineInRange("porteeMaximale", 3000.0, 1.0, 1000000.0);
+        COM_RADIO = B.comment("Entre deux personnes du même lieu, sans passer par le vaisseau : portée de la radio (blocs).").defineInRange("porteeRadio", 400.0, 1.0, 100000.0);
+        COM_ANTENNE = B.comment("Antenne relais posée sur une planète : rayon couvert (blocs).").defineInRange("porteeAntenne", 600.0, 1.0, 100000.0);
+        COM_ACCROCHE = B.comment("Antenne relais : secondes pour trouver le vaisseau.").defineInRange("antenneAccrocheSecondes", 20, 1, 3600);
+        COM_RETARD = B.comment("Retard des messages au plus mauvais signal (secondes).").defineInRange("retardMaximal", 12.0, 0.0, 120.0);
+        COM_FOND = B.comment("Ce qui passe encore sur une planète sans antenne (0 à 1).").defineInRange("signalSansAntenne", 0.07, 0.0, 1.0);
         B.pop();
 
         B.push("decompression");

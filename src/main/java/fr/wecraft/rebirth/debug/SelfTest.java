@@ -226,6 +226,8 @@ public final class SelfTest {
                 if (soi == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK soins"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL soins : {}", soi);
                 String vot = fr.wecraft.rebirth.chip.Votes.selfTest();
                 if (vot == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK votes"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL votes : {}", vot);
+                String com = fr.wecraft.rebirth.comms.Comms.selfTest(); if (com == null) com = fr.wecraft.rebirth.pa.SouffleFilter.selfTest();
+                if (com == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK communications"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL communications : {}", com);
                 screenTest = new ScreenSelfTest(event.getServer().overworld());
             }
             return;

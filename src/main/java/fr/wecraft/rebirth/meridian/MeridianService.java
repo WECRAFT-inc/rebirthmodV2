@@ -175,7 +175,7 @@ public final class MeridianService {
     }
 
     private void broadcast(String msg, ChatFormatting color) {
-        if (server != null) server.getPlayerList().broadcastSystemMessage(Component.literal("[MERIDIAN] " + msg).withStyle(color), false);
+        if (server != null) fr.wecraft.rebirth.comms.Comms.diffuser(server, Component.literal("[MERIDIAN] " + msg).withStyle(color), color == ChatFormatting.RED || color == ChatFormatting.GOLD);
     }
 
     /* ---------------------- Commandes reçues du site ---------------------- */
@@ -209,11 +209,8 @@ public final class MeridianService {
         }
         @Override public String suppressFire(String roomId) {
             Compartment c = room(roomId);
-            long now = server.overworld().getGameTime();
-            if (!fr.wecraft.rebirth.fire.ShipFires.hasSuppressor(c, now)) return "Aucun diffuseur anti-incendie dans cette pièce.";
-            fr.wecraft.rebirth.fire.ShipFires.suppress(c, now + 20L * 60);
-            broadcast("Extinction à l'azote déclenchée : " + roomId + ".", ChatFormatting.RED);
-            return null;
+            var l = levelOf(c);
+            return l == null ? "Pièce introuvable dans le monde." : fr.wecraft.rebirth.fire.Incendies.lancer(server, l, c, "la console");
         }
         private net.minecraft.server.level.ServerLevel levelOf(Compartment c) {
             for (net.minecraft.server.level.ServerLevel l : server.getAllLevels())
@@ -248,9 +245,10 @@ public final class MeridianService {
             Compartment room = "room".equals(what) ? snapshot.room(at) : null;
             switch (key) {
                 case "computer.reboot" -> { return fr.wecraft.rebirth.atlas.Atlas.fault(srv, on); }
-                case "comms.jam" -> { return fr.wecraft.rebirth.damage.SystemFaults.fault(srv, key, on); }
                 case "fuses.blow" -> { var g = fr.wecraft.rebirth.power.PowerGrid.get(srv); if (on) g.sauter(srv, "surtension"); else g.rearmer(srv, null); return null; }
                 case "fire" -> {
+                    if (on && !"room".equals(what)) return fr.wecraft.rebirth.fire.Incendies.hasard(srv, 3, "lancé depuis la console") == null ? "Aucune pièce du vaisseau où allumer un feu." : null;
+                    if (!on && room == null) { fr.wecraft.rebirth.fire.Incendies.toutEteindre(srv); return null; }
                     net.minecraft.server.level.ServerLevel lvl = room == null ? null : levelOf(room);
                     if (lvl == null) return "Pièce introuvable dans le monde.";
                     if (on) return fr.wecraft.rebirth.fire.ShipFires.ignite(lvl, room, 3) > 0 ? null : "Aucun endroit où allumer un feu dans cette pièce (pas de sol libre).";

@@ -403,7 +403,7 @@ public final class Identity {
         net.minecraft.network.chat.MutableComponent tags = ChatTags.prefix(from);
         for (ServerPlayer to : from.server.getPlayerList().getPlayers()) {
             String n = shown(from.server, to, from);
-            to.sendSystemMessage(tags.copy().append(Component.literal("<" + n + "> ").withStyle(n.equals(UNKNOWN) ? ChatFormatting.GRAY : ChatFormatting.WHITE))
+            fr.wecraft.rebirth.comms.Comms.envoyer(from, to, tags.copy().append(Component.literal("<" + n + "> ").withStyle(n.equals(UNKNOWN) ? ChatFormatting.GRAY : ChatFormatting.WHITE))
                     .append(Component.literal(e.getRawText()).withStyle(ChatFormatting.WHITE)));
         }
         RebirthMod.LOGGER.info("[chat] <{} / {}> {}", from.getGameProfile().getName(), shipName(from), e.getRawText());

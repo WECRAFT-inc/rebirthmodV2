@@ -25,7 +25,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Compteur de pièce : tous les appareils de la pièce s'y rattachent automatiquement, on peut y couper la pièce.
- * Clic droit : tableau. Accroupi + clic droit : réarmer les plombs du vaisseau et rendre le courant.
+ * Clic droit : tableau. Accroupi + clic droit : rendre le courant à la pièce ou au pont. Les plombs du vaisseau, eux, se réarment au réacteur.
  */
 public class PowerPanelBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<PowerPanelBlock> CODEC = simpleCodec(PowerPanelBlock::new);
@@ -75,9 +75,10 @@ public class PowerPanelBlock extends HorizontalDirectionalBlock {
         PowerGrid g = PowerGrid.get(sl.getServer());
         if (player.isShiftKeyDown()) {
             String id = breakerId(sl, pos), err = g.reset(sl.getServer(), id, false);
-            boolean plombs = err == null && g.rearmer(sl.getServer(), fr.wecraft.rebirth.identity.Identity.shipName(sp));
+            String ou = g.plombsSautes() ? PowerGrid.auReacteur(sl.getServer()) : null;
+            boolean plombs = err == null && ou == null && g.rearmer(sl.getServer(), fr.wecraft.rebirth.identity.Identity.shipName(sp));
             if (err == null) g.setOpen(sl.getServer(), id, false);
-            sp.displayClientMessage(Component.literal(err != null ? err : plombs ? "Plombs réarmés." : isDeckMeter() ? "Pont sous tension." : "Pièce sous tension.").withStyle(err == null ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+            sp.displayClientMessage(Component.literal(err != null ? err : ou != null ? ou : plombs ? "Plombs réarmés." : isDeckMeter() ? "Pont sous tension." : "Pièce sous tension.").withStyle(ou != null ? ChatFormatting.GOLD : err == null ? ChatFormatting.GREEN : ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
         }
         PacketDistributor.sendToPlayer(sp, new PowerPayloads.PanelInfo(pos, g.panelInfo(sl.getServer(), sl, pos).toString()));

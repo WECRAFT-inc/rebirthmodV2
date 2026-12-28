@@ -54,7 +54,7 @@ public final class Bestiaire extends SavedData {
             int prime = Mondes.ESPECES.containsKey(id) ? RebirthConfig.DISCOVERY_REWARD.get() : RebirthConfig.DISCOVERY_REWARD.get() / 5;
             var who = Identity.shipIdentity(p);
             boolean paye = prime > 0 && who != null && fr.wecraft.rebirth.eco.Eco.add(p.server, who.toString(), prime, "Découverte : " + nom);
-            for (ServerPlayer q : p.server.getPlayerList().getPlayers()) { q.sendSystemMessage(Component.literal("Carnet d'exploration, nouvelle espèce : ").withStyle(ChatFormatting.GRAY).append(Component.literal(nom).withStyle(ChatFormatting.AQUA)).append(Component.literal(", par " + qui + ".").withStyle(ChatFormatting.GRAY))); }
+            fr.wecraft.rebirth.comms.Comms.depuis(p.serverLevel(), p.position(), Component.literal("Carnet d'exploration, nouvelle espèce : ").withStyle(ChatFormatting.GRAY).append(Component.literal(nom).withStyle(ChatFormatting.AQUA)).append(Component.literal(", par " + qui + ".").withStyle(ChatFormatting.GRAY)));
             p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.6f, 1.2f);
             return nom + " : première observation" + (paye ? ", prime de " + fr.wecraft.rebirth.eco.Eco.fmt(prime) : "") + ".";
         }

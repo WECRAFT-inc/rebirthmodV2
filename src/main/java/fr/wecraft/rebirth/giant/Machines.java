@@ -90,10 +90,36 @@ public final class Machines {
         public void lancer() { spool = 1; running = true; }
         @Override protected float spinSpeed() { return 9f; }
         @Override public String runSound() { return "giant.fusion"; }
+        /** Réarmement des plombs, clic droit maintenu trois secondes. Par joueur : premier clic, dernier clic, déjà fait. */
+        private final java.util.Map<java.util.UUID, int[]> mains = new java.util.HashMap<>();
+        private static final int TENIR = 60;
+        @Override public net.minecraft.world.InteractionResult use(net.minecraft.world.entity.player.Player p) {
+            if (!(level instanceof ServerLevel l) || !(p instanceof net.minecraft.server.level.ServerPlayer sp)) return net.minecraft.world.InteractionResult.SUCCESS;
+            int t = l.getServer().getTickCount(); int[] h = mains.get(p.getUUID()); PowerGrid g = PowerGrid.get(l.getServer());
+            if (h != null && t - h[1] > 9) { mains.remove(p.getUUID()); h = null; }
+            if (h == null && !g.plombsSautes()) return super.use(p);
+            if (h == null) mains.put(p.getUUID(), h = new int[]{t, t, 0});
+            h[1] = t; if (h[2] == 1 || !g.plombsSautes()) return net.minecraft.world.InteractionResult.CONSUME;   // il faut relâcher
+            int fait = t - h[0]; BlockPos b = worldPosition;
+            if (fait < TENIR) {
+                int n = fait * 10 / TENIR;
+                if (fait % 8 < 4) l.playSound(null, b, net.minecraft.sounds.SoundEvents.COPPER_GRATE_STEP, net.minecraft.sounds.SoundSource.BLOCKS, 1f, .6f + fait * .01f);
+                p.displayClientMessage(Component.literal("Réarmement des plombs  " + "▮".repeat(n) + "▯".repeat(10 - n)).withStyle(ChatFormatting.AQUA), true);
+                return net.minecraft.world.InteractionResult.CONSUME;
+            }
+            h[2] = 1; g.rearmer(l.getServer(), fr.wecraft.rebirth.identity.Identity.shipName(sp));
+            l.playSound(null, b, net.minecraft.sounds.SoundEvents.IRON_TRAPDOOR_CLOSE, net.minecraft.sounds.SoundSource.BLOCKS, 1.4f, .5f); l.playSound(null, b, net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE, net.minecraft.sounds.SoundSource.BLOCKS, 1.6f, .7f);
+            l.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, b.getX() + .5, b.getY() + 1.4, b.getZ() + .5, 40, .8, .6, .8, .3);
+            p.displayClientMessage(Component.literal("Plombs réarmés.").withStyle(ChatFormatting.GREEN), true);
+            return net.minecraft.world.InteractionResult.CONSUME;
+        }
         @Override protected void info(List<Component> l) {
             ShipStores st = level instanceof ServerLevel sl ? ShipStores.get(sl.getServer()) : null; double c = st == null ? 0 : st.combustible;
             l.add(etat(this, running, c <= 0 ? "Plus de combustible." : "Démarrage."));
             l.add(Component.literal(f("Combustible : %.0f %%, soit %s de jeu%s.", c * 100, ShipStores.duree(c * RebirthConfig.COMBUSTIBLE_HEURES.get() * 60), st != null && st.trappes() ? " · trappes ouvertes, il remonte" : "")).withStyle(c < .25 ? ChatFormatting.RED : ChatFormatting.GRAY));
+            double u = st == null ? 1 : st.reacteur;
+            l.add(Component.literal(f("État : %.0f %%%s.", u * 100, u < RebirthConfig.FEU_ETAT.get() ? ", des feux peuvent partir dans le vaisseau" : "")).withStyle(u < RebirthConfig.FEU_ETAT.get() ? ChatFormatting.RED : u < .65 ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+            l.add(Component.literal("Chaque plein par les trappes l'abîme. Entretien : trousse à outils et pièces de rechange, accroupi + clic droit.").withStyle(ChatFormatting.DARK_GRAY));
             l.add(Component.literal("Tant qu'il tourne, tout le vaisseau est alimenté. Combustible : ouvrir les trappes extérieures depuis la console, page Machines.").withStyle(ChatFormatting.DARK_GRAY));
         }
         @Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); t.putDouble("spool", spool); }

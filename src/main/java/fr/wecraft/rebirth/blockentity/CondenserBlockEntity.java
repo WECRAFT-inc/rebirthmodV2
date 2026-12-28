@@ -24,7 +24,7 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 /**
  * Condenseur : liquéfie une espèce choisie (O₂, N₂, H₂ ou CH₄) prélevée dans le gaz reçu à l'arrière.
- * Le liquide est poussé vers les blocs à fluides voisins (cuve cryogénique, embouteilleur, catalyseur à ergol,
+ * Le liquide est poussé vers les blocs à fluides voisins (cuve cryogénique, embouteilleur,
  * tuyaux d'autres mods). Accroupi + clic droit (réservoir vide) : changer d'espèce.
  */
 public class CondenserBlockEntity extends GasMachineBlockEntity {

@@ -40,7 +40,7 @@ public class IntrusionKitItem extends Item {
     public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
         ItemStack st = player.getItemInHand(hand);
         if (!player.isShiftKeyDown()) return net.minecraft.world.InteractionResultHolder.pass(st);
-        if (!level.isClientSide && player instanceof ServerPlayer p) fr.wecraft.rebirth.damage.SystemFaults.startJammer(p);
+        if (!level.isClientSide && player instanceof ServerPlayer p) fr.wecraft.rebirth.comms.Brouilleurs.basculer(p);
         return net.minecraft.world.InteractionResultHolder.sidedSuccess(st, level.isClientSide);
     }
 

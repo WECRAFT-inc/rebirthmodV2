@@ -270,6 +270,7 @@ public final class ModItems {
     public static final DeferredItem<net.minecraft.world.item.BoneMealItem> FERTILIZER = ITEMS.registerItem("fertilizer", net.minecraft.world.item.BoneMealItem::new);
     public static final DeferredItem<BlockItem> HEATER = ITEMS.registerSimpleBlockItem("heater", ModBlocks.HEATER);
     public static final DeferredItem<BlockItem> COOLER = ITEMS.registerSimpleBlockItem("cooler", ModBlocks.COOLER);
+    public static final DeferredItem<BlockItem> ANTENNE_RELAIS = ITEMS.registerItem("antenne_relais", p -> new BlockItem(ModBlocks.ANTENNE_RELAIS.get(), p.stacksTo(4)));
     public static final DeferredItem<BlockItem> DISTRESS_BEACON = ITEMS.registerItem("distress_beacon", p -> new BlockItem(ModBlocks.DISTRESS_BEACON.get(), p.stacksTo(1)));
     /** Plan remis à qui reste en arrière : sans lui, la balise ne se fabrique pas. */
     public static final DeferredItem<Item> BEACON_PLAN = ITEMS.registerItem("beacon_plan", p -> new Item(p.stacksTo(1)));

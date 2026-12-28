@@ -106,6 +106,14 @@ public class ToolkitItem extends BlockItem {
             msg(sp, f.label + " : " + f.kind.label.toLowerCase(java.util.Locale.ROOT) + " (" + f.cause + "). Accroupi + clic droit pour réparer (1 lot de pièces de rechange).", false);
             return InteractionResult.CONSUME;
         }
+        if (sneak && sl.getBlockEntity(core) instanceof fr.wecraft.rebirth.giant.Machines.Fusion) {   // entretien : le réacteur s'abîme à chaque plein
+            if (sp.getCooldowns().isOnCooldown(this)) return InteractionResult.CONSUME;
+            sp.getCooldowns().addCooldown(this, 16);
+            sl.playSound(null, clicked, net.minecraft.sounds.SoundEvents.ANVIL_USE, net.minecraft.sounds.SoundSource.BLOCKS, .35f, 1.5f);
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, clicked.getX() + .5, clicked.getY() + .5, clicked.getZ() + .5, 6, .4, .4, .4, .1);
+            msg(sp, fr.wecraft.rebirth.atmosphere.ShipStores.get(sl.getServer()).entretenir(sp), true);
+            return InteractionResult.CONSUME;
+        }
         if (sneak && fr.wecraft.rebirth.damage.Scorch.get(sl.getServer()).scorched(sl, clicked)) {
             if (sp.getCooldowns().isOnCooldown(this)) return InteractionResult.CONSUME;
             sp.getCooldowns().addCooldown(this, 16);
@@ -180,9 +188,9 @@ public class ToolkitItem extends BlockItem {
             var pn = g.panel(sl, pos);
             String id = pb.isDeckMeter() ? "deck:" + (pn == null ? "?" : pn.deck) : "room:" + PowerGrid.key(sl, pos);
             if (player.isShiftKeyDown()) {
-                String err = g.reset(sl.getServer(), id, true); boolean pl = g.rearmer(sl.getServer(), fr.wecraft.rebirth.identity.Identity.shipName(sp));
-                msg(sp, err != null ? err : pl ? "Plombs réarmés." : "Compteur en état.", err == null);
-            } else msg(sp, "Compteur : les appareils s'y rattachent tout seuls. Accroupi + clic droit : réarmer les plombs.", true);
+                String err = g.reset(sl.getServer(), id, true); String ou = g.plombsSautes() ? PowerGrid.auReacteur(sl.getServer()) : null; boolean pl = ou == null && g.rearmer(sl.getServer(), fr.wecraft.rebirth.identity.Identity.shipName(sp));
+                msg(sp, err != null ? err : ou != null ? "Compteur en état. " + ou : pl ? "Plombs réarmés." : "Compteur en état.", err == null);
+            } else msg(sp, "Compteur : les appareils s'y rattachent tout seuls. Accroupi + clic droit : le remettre en état.", true);
             return InteractionResult.CONSUME;
         }
         if ((type.equals("suppressor") || type.equals("airlock")) && from != null && sl.getBlockEntity(from) instanceof ToolLinkable tl) {
@@ -225,6 +233,6 @@ public class ToolkitItem extends BlockItem {
     public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.literal("Clic droit sur un appareil : son état électrique (le raccordement est automatique).").withStyle(ChatFormatting.GRAY));
         lines.add(Component.literal("Diffuseur → tuyau ; panneau de sas → portes et bouches.").withStyle(ChatFormatting.GRAY));
-        lines.add(Component.literal("Accroupi + clic droit : réparer un panneau ou une machine en panne · poser la trousse.").withStyle(ChatFormatting.DARK_GRAY));
+        lines.add(Component.literal("Accroupi + clic droit : réparer une machine ou la coque, entretenir le réacteur · poser la trousse.").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

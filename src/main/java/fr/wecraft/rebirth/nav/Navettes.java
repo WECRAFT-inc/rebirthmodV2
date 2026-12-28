@@ -29,7 +29,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /**
- * Carburant des navettes (Create Aeronautics, moteur Sable). Une navette posée ne décolle qu'avec du méthane liquide ou de l'ergol dans un
+ * Carburant des navettes (Create Aeronautics, moteur Sable). Une navette posée ne décolle qu'avec de l'ergol cryogénique dans un
  * réservoir à bord ; le décollage en brûle une quantité fixe. En vol, elle ne consomme plus rien : on ne tombe jamais en panne sèche dans l'espace.
  *
  * Posée : quelque chose de solide sous elle, et immobile trois secondes. Décoller : ne plus rien avoir sous elle sans être en train de tomber.
@@ -75,7 +75,7 @@ public final class Navettes {
         SableEject.pushSub(n, new Vec3(-v.x * 0.9, -v.y - 1.5, -v.z * 0.9), Vec3.ZERO);   // les moteurs calent, elle se repose
         if (t - x.dit > 50) {
             x.dit = t; Vec3 c = b.getCenter(); l.playSound(null, c.x, c.y, c.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.2f, .5f);
-            dire(l, b, Component.literal("Pas assez de carburant : il faut " + seaux(faut) + " de méthane liquide ou d'ergol dans un réservoir de la navette pour décoller.").withStyle(ChatFormatting.RED));
+            dire(l, b, Component.literal("Pas assez de carburant : il faut " + seaux(faut) + " d'ergol cryogénique dans un réservoir de la navette pour décoller.").withStyle(ChatFormatting.RED));
         }
     }
 
@@ -103,10 +103,8 @@ public final class Navettes {
         for (BlockEntity be : SableEject.blockEntities(navette)) for (Direction d : cotes) {
             IFluidHandler h = l.getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), be.getBlockState(), be, d);
             if (h == null || !vus.add(h)) continue;
-            for (ModFluids.Entry f : new ModFluids.Entry[]{ModFluids.ERGOL, ModFluids.LIQUID_METHANE}) {
-                FluidStack got = h.drain(f.stack(reste), sim ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE); reste -= got.getAmount();
-                if (reste <= 0) return mb;
-            }
+            FluidStack got = h.drain(ModFluids.ERGOL.stack(reste), sim ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE); reste -= got.getAmount();
+            if (reste <= 0) return mb;
         }
         return mb - reste;
     }

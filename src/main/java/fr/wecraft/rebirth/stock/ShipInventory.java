@@ -139,7 +139,7 @@ public final class ShipInventory {
                             Fluid fl = fs.getFluid();
                             double mb = fs.getAmount(), cap = f.getTankCapacity(t);
                             if (fl.is(FluidTags.WATER)) { water += mb; waterCap += cap; }
-                            else if (is(fl, ModFluids.ERGOL) || is(fl, ModFluids.LIQUID_METHANE) || is(fl, ModFluids.LIQUID_HYDROGEN)) { fuel += mb; fuelCap += cap; }
+                            else if (is(fl, ModFluids.ERGOL) || is(fl, ModFluids.LIQUID_HYDROGEN)) { fuel += mb; fuelCap += cap; }
                             else if (is(fl, ModFluids.LIQUID_OXYGEN)) o2kg += mb * 1.141;
                         }
                     }

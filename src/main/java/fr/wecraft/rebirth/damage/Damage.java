@@ -103,6 +103,8 @@ public final class Damage extends SavedData {
     final Map<String, Fault> faults = new LinkedHashMap<>();
     /** Seconde de jeu de la dernière avarie arrivée seule (−1 : aucune encore). */
     long derniere = -1;
+    /** Seconde de jeu du dernier dommage de coque arrivé seul (−1 : aucun encore). */
+    long derniereCoque = -1;
     private static Damage cached;
     private static MinecraftServer cachedServer;
     /** Les parois abîmées ont changé : à renvoyer aux clients. */
@@ -144,6 +146,7 @@ public final class Damage extends SavedData {
             level.playSound(null, pos, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.BLOCKS, .5f, 1.8f); level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, .8f, .7f);
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 30, .6, .6, .6, .1); level.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y, c.z, 20, .5, .5, .5, .03);
         }
+        if (level.getBlockEntity(pos) instanceof Machines.Fusion) { ShipStores st0 = ShipStores.get(level.getServer()); if (silence) st0.reacteur = Math.max(0, st0.reacteur - RebirthConfig.USURE_PANNE.get()); else st0.user(level.getServer(), RebirthConfig.USURE_PANNE.get()); }
         String ou = String.format(Locale.ROOT, "%s, %d %d %d", f.room, pos.getX(), pos.getY(), pos.getZ());
         if (!silence) ShipStores.alerte(level.getServer(), kind == Kind.COQUE ? "Dommage de coque (" + ou + ") : " + cause + ". L'air fuit." : f.label + " en panne (" + ou + ") : " + cause + ".", true);
         return f;
@@ -467,14 +470,14 @@ public final class Damage extends SavedData {
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider reg) {
         ListTag l = new ListTag();
         for (Fault f : faults.values()) l.add(f.save());
-        tag.put("faults", l); tag.putLong("derniere", derniere);
+        tag.put("faults", l); tag.putLong("derniere", derniere); tag.putLong("derniereCoque", derniereCoque);
         return tag;
     }
 
     static Damage load(CompoundTag tag, HolderLookup.Provider reg) {
         Damage d = new Damage();
         for (Tag t : tag.getList("faults", Tag.TAG_COMPOUND)) { Fault f = Fault.load((CompoundTag) t); if (f != null) d.faults.put(f.key, f); }
-        d.derniere = tag.contains("derniere") ? tag.getLong("derniere") : -1;
+        d.derniere = tag.contains("derniere") ? tag.getLong("derniere") : -1; d.derniereCoque = tag.contains("derniereCoque") ? tag.getLong("derniereCoque") : -1;
         return d;
     }
 }

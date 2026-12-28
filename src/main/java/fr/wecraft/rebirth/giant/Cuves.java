@@ -49,7 +49,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 /**
- * Cuves de gaz, de liquides cryogéniques et de matière noire, catalyseur à ergol, projecteur de bouclier : autrefois un bloc chacun, ce sont
+ * Cuves de gaz, de liquides cryogéniques et de matière noire, unité d'ergol cryogénique, antenne relais, projecteur de bouclier : autrefois un bloc chacun, ce sont
  * des machines entières. Les anciens petits blocs déjà posés marchent toujours ; leur objet pose désormais la grande.
  */
 public final class Cuves {
@@ -194,8 +194,8 @@ public final class Cuves {
         return l.getBlockEntity(p) instanceof GiantPartBlockEntity q && q.coreBe() instanceof Noire n ? n.getBlockPos() : null;
     }
 
-    /* ===================================================================== catalyseur à ergol */
-    /** Méthane et oxygène, liquéfiés depuis les réserves centrales ou amenés par tuyaux : 1 mol pour 2, et l'ergol sort devant. */
+    /* ===================================================================== ergol cryogénique */
+    /** Le CO₂ et l'hydrogène que laisse la production d'air deviennent du méthane liquide : c'est l'ergol cryogénique des navettes. */
     public static final class Ergol extends Cuve {
         public static final int CAP = 64_000;
         private final FluidTank ergol = new FluidTank(CAP, ModFluids.ERGOL::is) { @Override protected void onContentsChanged() { setChanged(); } };
@@ -226,7 +226,7 @@ public final class Cuves {
         @Override protected float spinSpeed() { return 5f; }
         @Override public float[] vitre() { return new float[]{0, 17.6f, 4.75f, 18.4f, 13.4f}; }
         private String etat() { return running ? "En marche." : ergol.getSpace() <= 0 ? "Cuve pleine : production arrêtée." : !gaz ? "En attente : l'air du bord n'est pas produit." : "À l'arrêt."; }
-        @Override public Lecture lecture() { return Lecture.un("MÉTHANE LIQUIDE", ergol.getFluidAmount() / 1000 + " seaux", ergol.getSpace() <= 0 ? "cuve pleine, arrêtée" : running ? "en production" : !gaz ? "manque l'air du bord" : "à l'arrêt", AM, ergol.getFluidAmount() / (double) CAP); }
+        @Override public Lecture lecture() { return Lecture.un("ERGOL", ergol.getFluidAmount() / 1000 + " seaux", ergol.getSpace() <= 0 ? "cuve pleine, arrêtée" : running ? "en production" : !gaz ? "manque l'air du bord" : "à l'arrêt", AM, ergol.getFluidAmount() / (double) CAP); }
         @Override public InteractionResult use(Player p) {
             if (level == null || level.isClientSide) return InteractionResult.SUCCESS;
             if (FluidUtil.getFluidHandler(p.getMainHandItem()).isPresent()) { FluidUtil.interactWithFluidHandler(p, InteractionHand.MAIN_HAND, prise); return InteractionResult.CONSUME; }
@@ -234,8 +234,8 @@ public final class Cuves {
         }
         @Override protected void info(List<Component> l) {
             l.add(level instanceof ServerLevel sl && Damage.get(sl.getServer()).broken(sl, worldPosition) ? Machines.etat(this, false, null) : Component.literal(etat()).withStyle(running ? ChatFormatting.GREEN : ChatFormatting.GOLD));
-            l.add(Component.literal(f("Ergol (méthane liquide) : %d seaux sur %d.", ergol.getFluidAmount() / 1000, CAP / 1000)).withStyle(ChatFormatting.GRAY));
-            l.add(Component.literal("Recycle le CO₂ et l'hydrogène laissés par la production d'air. Pleine, elle s'arrête : la vider régulièrement (bouteille cryogénique, ou tuyau en bas) vers les navettes, qui ne décollent pas sans.").withStyle(ChatFormatting.DARK_GRAY));
+            l.add(Component.literal(f("Ergol cryogénique : %d seaux sur %d.", ergol.getFluidAmount() / 1000, CAP / 1000)).withStyle(ChatFormatting.GRAY));
+            l.add(Component.literal("Du méthane liquide, tiré du CO₂ et de l'hydrogène que laisse la production d'air. Pleine, elle s'arrête : la vider régulièrement (bouteille cryogénique, ou tuyau en bas) vers les navettes, qui ne décollent pas sans.").withStyle(ChatFormatting.DARK_GRAY));
         }
         @Override public void demo() { super.demo(); gaz = true; ergol.setFluid(ModFluids.ERGOL.stack(CAP * 45 / 100)); }
         @Override protected void saveClient(CompoundTag t) { t.putInt("ergol", ergol.getFluidAmount()); t.putBoolean("gaz", gaz); }
@@ -269,5 +269,59 @@ public final class Cuves {
         @Override protected void saveClient(CompoundTag t) { t.putBoolean("marche", marche); t.putFloat("charge", charge); t.putFloat("solide", solidite); t.putInt("n", nombre); t.putString("etat", etat); }
         @Override protected void loadClient(CompoundTag t) { marche = t.getBoolean("marche"); charge = t.getFloat("charge"); solidite = t.getFloat("solide"); nombre = t.getInt("n"); etat = t.getString("etat"); }
         @Override public void demo() { super.demo(); marche = true; charge = 0.86f; solidite = 0.97f; etat = "bouclier levé"; }
+    }
+
+    /* ===================================================================== antenne relais */
+    public static final GiantSpec ANTENNE = new GiantSpec("antenne_relais", 3, 7, 3);
+    /** Posée sur une planète, à découvert, elle cherche le vaisseau puis relaie messages, voix et alertes à la ronde. Elle vit de ses panneaux. */
+    public static final class Antenne extends Cuve {
+        private String id = ""; private int accroche; private boolean ciel, presente; private double portee;
+        public Antenne(BlockPos p, BlockState s) { super(ModBlockEntities.ANTENNE_RELAIS.get(), p, s); }
+        @Override public GiantSpec spec() { return ANTENNE; }
+        private static int faut() { return Math.max(1, RebirthConfig.COM_ACCROCHE.get()); }
+        public boolean liee() { return running; }
+        @Override protected void serverTick(ServerLevel l) {
+            if (ticks % 20 == 0) {
+                BlockPos h = worldPosition.above(ANTENNE.h()); boolean espace = l == Navigation.spaceLevel(l.getServer());
+                BlockPos c = at(0, ANTENNE.h(), -1);
+                ciel = l.canSeeSky(c) || l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, c.getX(), c.getZ()) <= h.getY();
+                presente = espace || !Navigation.jumping() && Navigation.presente(l.dimension().location().toString());
+                portee = RebirthConfig.COM_ANTENNE.get();
+                boolean peut = ciel && presente;
+                accroche = peut ? Math.min(faut(), accroche + 1) : 0;
+                boolean avant = running; running = accroche >= faut(); intensity = running ? 1 : peut ? 0.6f : 0.15f;
+                if (id.isEmpty()) { id = String.format(Locale.ROOT, fr.wecraft.rebirth.comms.Comms.ANTENNE + "%04X", l.random.nextInt(0x10000)); setChanged(); }
+                if (running) {
+                    net.minecraft.world.phys.Vec3 v = net.minecraft.world.phys.Vec3.atCenterOf(worldPosition); String lieu = Navigation.placeName(l);
+                    Navigation.updateComLink(id, "Antenne relais " + (lieu.startsWith("sur ") ? lieu.substring(4) : ""), l, v, false);
+                } else if (avant) { Navigation.removeComLink(id); MeridianNav.changed(); }
+                if (running != avant) {
+                    l.playSound(null, worldPosition, running ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1.4f, 1.3f);
+                    if (running) for (net.minecraft.server.level.ServerPlayer p : l.players()) if (p.blockPosition().closerThan(worldPosition, 64)) p.displayClientMessage(Component.literal("Antenne relais : liaison établie avec le vaisseau.").withStyle(ChatFormatting.AQUA), true);
+                    envoyer();
+                } else if (!running && peut && accroche % 2 == 0) l.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, .5f, 1.2f + accroche * .03f);
+            }
+            ecran();
+        }
+        @Override protected float spinSpeed() { return running ? 0.6f : 3f; }
+        @Override public String runSound() { return null; }
+        @Override public float[] vitre() { return new float[]{0, 12.6f, -5.45f, 13.6f, 9.8f}; }
+        private String etat() { return running ? "liaison établie" : !ciel ? "ciel masqué" : !presente ? "vaisseau absent" : "recherche du vaisseau"; }
+        @Override public Lecture lecture() { return Lecture.un("SIGNAL", running ? "95 %" : f("%d %%", accroche * 100 / faut()), etat(), running ? CY : ciel && presente ? AM : RO, running ? .95 : accroche / (double) faut()); }
+        @Override public String powerLabel() { return "Antenne relais"; }
+        @Override public InteractionResult use(Player p) {
+            if (level == null || level.isClientSide) return InteractionResult.SUCCESS;
+            List<Component> l = new java.util.ArrayList<>(); l.add(Component.literal("Antenne relais").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)); info(l); l.forEach(p::sendSystemMessage); return InteractionResult.CONSUME;
+        }
+        @Override protected void info(List<Component> l) {
+            l.add(Component.literal(running ? f("Liaison établie avec le vaisseau, à %.0f blocs à la ronde.", portee) : !ciel ? "Ciel masqué : dégagez ce qu'il y a au-dessus du mât." : !presente ? "Le vaisseau n'est pas dans ce système : aucun signal." : f("Recherche du vaisseau… %d %%.", accroche * 100 / faut())).withStyle(running ? ChatFormatting.GREEN : ChatFormatting.GOLD));
+            l.add(Component.literal("Elle relaie messages, appels, alertes et diffusions. Panneaux solaires : aucun câble à tirer.").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        @Override protected void removed() { super.removed(); if (!id.isEmpty()) { Navigation.removeComLink(id); MeridianNav.changed(); } }
+        @Override protected void saveAdditional(CompoundTag t, HolderLookup.Provider r) { super.saveAdditional(t, r); t.putString("ant", id); }
+        @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider r) { super.loadAdditional(t, r); id = t.getString("ant"); }
+        @Override protected void saveClient(CompoundTag t) { t.putInt("acc", accroche); t.putBoolean("ciel", ciel); t.putBoolean("la", presente); }
+        @Override protected void loadClient(CompoundTag t) { accroche = t.getInt("acc"); ciel = t.getBoolean("ciel"); presente = t.getBoolean("la"); }
+        @Override public void demo() { super.demo(); accroche = faut(); ciel = presente = true; }
     }
 }

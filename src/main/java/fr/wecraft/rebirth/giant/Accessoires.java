@@ -215,13 +215,13 @@ public final class Accessoires {
         @Override public GiantSpec spec() { return SPEC; }
         @Override public InteractionResult use(Player p) {
             if (!(level instanceof ServerLevel l)) return InteractionResult.SUCCESS;
-            if (p.isShiftKeyDown() && PowerGrid.get(l.getServer()).rearmer(l.getServer(), p instanceof net.minecraft.server.level.ServerPlayer sp ? fr.wecraft.rebirth.identity.Identity.shipName(sp) : "")) return InteractionResult.CONSUME;
+            if (p.isShiftKeyDown() && PowerGrid.auReacteur(l.getServer()) == null && PowerGrid.get(l.getServer()).rearmer(l.getServer(), p instanceof net.minecraft.server.level.ServerPlayer sp ? fr.wecraft.rebirth.identity.Identity.shipName(sp) : "")) return InteractionResult.CONSUME;
             GiantCoreBlockEntity m = machine(); List<Component> t = new ArrayList<>();
             t.add(Component.literal("Armoire électrique" + (m == null ? "" : " · " + m.powerLabel())).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
             if (m == null) info(t);
             else {
                 m.info(t); PowerGrid g = PowerGrid.get(l.getServer());
-                t.add(Component.literal(switch (g.mode()) { case "normal" -> "Un réacteur tourne : tout le vaisseau est alimenté."; case "plombs" -> "Plombs sautés : accroupi + clic droit ici pour réarmer."; default -> "Aucun réacteur en marche : courant de secours."; }).withStyle(g.mode().equals("normal") ? ChatFormatting.GRAY : ChatFormatting.RED));
+                t.add(Component.literal(switch (g.mode()) { case "normal" -> "Un réacteur tourne : tout le vaisseau est alimenté."; case "plombs" -> "Plombs sautés : à réarmer au réacteur à fusion, clic droit maintenu."; default -> "Aucun réacteur en marche : courant de secours."; }).withStyle(g.mode().equals("normal") ? ChatFormatting.GRAY : ChatFormatting.RED));
                 t.add(fr.wecraft.rebirth.power.Appliances.chatLine(l, m.getBlockPos()));
             }
             t.forEach(p::sendSystemMessage); return InteractionResult.CONSUME;

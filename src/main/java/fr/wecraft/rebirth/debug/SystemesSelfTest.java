@@ -30,7 +30,7 @@ final class SystemesSelfTest {
     /** Renvoie ce qui cloche, ou null. */
     static String run(ServerLevel l, BlockPos p) {
         MinecraftServer s = l.getServer(); ShipStores st = ShipStores.get(s); PowerGrid g = PowerGrid.get(s); Damage d = Damage.get(s);
-        double o2 = st.o2, n2 = st.n2, fuel = st.combustible;
+        double o2 = st.o2, n2 = st.n2, fuel = st.combustible, etat = st.reacteur;
         GiantCoreBlockEntity fus = poser(l, p, ModBlocks.FUSION_REACTOR.get()), ele = poser(l, p.east(14), ModBlocks.INDUSTRIAL_ELECTROLYZER.get()), rec = poser(l, p.east(20), ModBlocks.ATMO_RECYCLER.get()), eau = poser(l, p.east(26), ModBlocks.WATER_TANK.get());
         GiantCoreBlockEntity[] t = {fus, ele, rec, eau};
         PressureDoorBlockEntity porte = Doors.placeForTest(l, p.offset(0, 12, 0), 1, 2, Direction.SOUTH, Direction.EAST, Direction.UP);
@@ -52,9 +52,10 @@ final class SystemesSelfTest {
             if (st.air() || st.partO2() >= a) return "recycleur en panne sans effet";
             d.forget(l, rec.getBlockPos()); tours(l, 20, t); st.avancer(s, 2); if (!st.air()) return "recycleur réparé, pas d'air : " + st.cause(s);
             // trappes
-            st.combustible = 0.4; String e = st.ouvrirTrappes(s, true); if (e != null) return "trappes : " + e;
-            double c = st.combustible; for (int i = 0; i < 30; i++) st.avancer(s, 1); boolean monte = st.combustible > c; st.ouvrirTrappes(s, false); if (!monte) return "trappes ouvertes, le combustible ne monte pas";
+            st.reacteur = 1; st.combustible = 0.4; String e = st.ouvrirTrappes(s, true); if (e != null) return "trappes : " + e;
+            double c = st.combustible; for (int i = 0; i < 30; i++) st.avancer(s, 1); boolean monte = st.combustible > c; st.ouvrirTrappes(s, false); if (!monte) return "trappes ouvertes, le combustible ne monte pas"; if (st.reacteur >= 1) return "trappes ouvertes, le réacteur ne s'use pas";
             d.forget(l, fus.getBlockPos()); g.rearmer(s, null); tours(l, 20, t);
+            if (PowerGrid.auReacteur(s) == null) return "réacteur à bord introuvable pour le réarmement";
             // plombs : la porte s'ouvre, puis se referme au réarmement
             if (porte == null || porte.isOpen()) return "porte de l'essai absente ou ouverte";
             g.sauter(s, "auto-test"); boolean vide = fr.wecraft.rebirth.atmosphere.CompartmentManager.isVacuumDimension(l);
@@ -65,7 +66,7 @@ final class SystemesSelfTest {
         } finally {
             for (GiantCoreBlockEntity m : t) { d.forget(l, m.getBlockPos()); l.setBlock(m.getBlockPos(), Blocks.AIR.defaultBlockState(), 2); }
             for (int v = 0; v < 2; v++) l.setBlock(p.offset(0, 12 + v, 0), Blocks.AIR.defaultBlockState(), 2);
-            g.rearmer(s, null); st.o2 = o2; st.n2 = n2; st.combustible = fuel; g.calculer(s);
+            g.rearmer(s, null); st.o2 = o2; st.n2 = n2; st.combustible = fuel; st.reacteur = etat; g.calculer(s);
         }
     }
     private static boolean calc(PowerGrid g, MinecraftServer s, ServerLevel l, GiantCoreBlockEntity m) { g.calculer(s); return g.powered(l, m.getBlockPos()); }

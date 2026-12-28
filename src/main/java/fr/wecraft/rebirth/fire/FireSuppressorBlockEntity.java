@@ -20,7 +20,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Diffuseur anti-incendie : raccordé par l'arrière à un réseau d'azote (cuve de N₂). Quand il se déclenche
+ * Diffuseur anti-incendie : comme les bouches d'aération, il envoie l'azote quand l'équipage lance l'extinction ; en plus, il souffle droit sur les
+ * foyers proches, plus vite. Raccordé par l'arrière à un réseau d'azote (cuve de N₂). Quand il se déclenche
  * (redstone ou ordre du Meridian), il ouvre le réseau sur la pièce :
  * l'azote noie l'air jusqu'à ce que l'oxygène ne suffise plus à la flamme. Il souffle aussi directement
  * sur les foyers proches.

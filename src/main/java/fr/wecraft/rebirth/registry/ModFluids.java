@@ -16,7 +16,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-/** Liquides cryogéniques et carburant. 1 mB = 1 mL ; la quantité de matière suit la densité réelle du liquide. */
+/** Liquides cryogéniques. L'ergol cryogénique des navettes est du méthane liquide : un seul produit, un seul fluide. 1 mB = 1 mL ; la quantité de matière suit la densité réelle du liquide. */
 public final class ModFluids {
     public static final DeferredRegister<FluidType> TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, RebirthMod.MODID);
     public static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, RebirthMod.MODID);
@@ -57,9 +57,13 @@ public final class ModFluids {
     public static final Entry LIQUID_OXYGEN = new Entry("liquid_oxygen", 0xFF8FC8FF, 90, 1141, Substance.O2);
     public static final Entry LIQUID_NITROGEN = new Entry("liquid_nitrogen", 0xFFDDE6F0, 77, 807, Substance.N2);
     public static final Entry LIQUID_HYDROGEN = new Entry("liquid_hydrogen", 0xFFE8F4FF, 20, 71, Substance.H2);
-    public static final Entry LIQUID_METHANE = new Entry("liquid_methane", 0xFFB8F0C0, 112, 422, Substance.CH4);
-    /** Ergol : méthane liquide + oxygène liquide (rapport stœchiométrique 1:2 en moles). */
-    public static final Entry ERGOL = new Entry("ergol", 0xFFFFB347, 100, 850, null);
+    /** Ergol cryogénique : du méthane liquide (CH₄). L'ancien fluide « liquid_methane » devient celui-ci dans les mondes existants. */
+    public static final Entry ERGOL = new Entry("ergol", 0xFFFFB347, 112, 422, Substance.CH4);
+    static {
+        TYPES.addAlias(RebirthMod.id("liquid_methane"), RebirthMod.id("ergol"));
+        FLUIDS.addAlias(RebirthMod.id("liquid_methane"), RebirthMod.id("ergol"));
+        FLUIDS.addAlias(RebirthMod.id("liquid_methane_flowing"), RebirthMod.id("ergol_flowing"));
+    }
 
     /** Liquide correspondant à une espèce condensable, ou null. */
     @Nullable

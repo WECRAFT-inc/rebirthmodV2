@@ -50,6 +50,15 @@ public class ChipHud implements LayeredDraw.Layer {
             bar(g, x + 6, y + 44, W - 12, 3, c.onDuty() ? 1 - c.frac() : 0, c.onDuty() ? (c.frac() > 0.9f ? AMB : CY) : FAINT);
         }
         y += h + 5;
+        // ---- liaison avec le vaisseau, dès qu'elle n'est plus nette
+        if (mal()) {
+            JsonObject n = ClientChip.app("signal"); double q = q(); int col = q >= 0.25 ? AMB : RED; String conseil = conseil();
+            panel(g, x, y, W, conseil.isEmpty() ? 18 : 28, col); barres(g, x + 6, y + 5, q, col);
+            caps(g, q >= 0.8 ? "Signal correct" : q >= 0.25 ? "Signal faible" : q > 0.01 ? "Signal presque perdu" : "Aucun signal", x + 22, y + 6, col);
+            double lat = n.has("lat") ? n.get("lat").getAsDouble() : 0; String t = Math.round(q * 100) + " %" + (lat >= 1 ? " · " + Math.round(lat) + " s" : ""); small(g, t, x + W - 6 - smallWidth(t), y + 7, MUTED);
+            if (!conseil.isEmpty()) small(g, conseil, x + 6, y + 18, TXT);
+            y += conseil.isEmpty() ? 23 : 33;
+        }
         // ---- atmosphère (widget)
         int ah = fr.wecraft.rebirth.client.EnvironmentHud.widget(g, x, y, W);
         if (ah > 0) y += ah + 5;
@@ -109,6 +118,16 @@ public class ChipHud implements LayeredDraw.Layer {
         hints(g, x, y);
     }
 
+    /** Qualité de la liaison avec le vaisseau, 0 à 1 (dernier relevé du serveur). */
+    private static double q() { JsonObject n = ClientChip.app("signal"); return n.has("q") ? n.get("q").getAsDouble() : 1; }
+    private static boolean mal() { return q() < 0.97; }
+    private static String conseil() {
+        String via = ChipData.str(ClientChip.app("signal"), "via", "");
+        return via.equals("faible") || via.equals("balise") ? "Posez une antenne relais à découvert." : via.equals("espace") && q() < 0.5 ? "Le vaisseau s'éloigne." : via.equals("absent") ? "Le vaisseau n'est plus dans ce système." : "";
+    }
+    /** Cinq barres qui montent, allumées selon la qualité. */
+    private static void barres(GuiGraphics g, int x, int y, double q, int col) { for (int i = 0; i < 5; i++) { int h = 2 + i * 3 / 2; g.fill(x + i * 3, y + 8 - h, x + i * 3 + 2, y + 8, q > i * 0.2 + 0.02 ? col : 0x50FFFFFF); } }
+
     /** Surimpression masquée : un petit voyant dit l'état de la puce, l'alerte d'air éventuelle, et comment l'ouvrir. */
     private static void indicator(GuiGraphics g, Minecraft mc) {
         boolean chip = ChipData.bool(ClientChip.data, "chip");
@@ -122,6 +141,9 @@ public class ChipHud implements LayeredDraw.Layer {
         panel(g, x, y, w, 14, col);
         icon(g, Icon.CHIP, x + 5, y + 3, col);
         small(g, s, x + 18, y + 4, col == FAINT ? MUTED : TXT);
+        if (!mal()) return;
+        double q = q(); int c = q >= 0.25 ? AMB : RED; String m = "Signal " + Math.round(q * 100) + " %" + (conseil().isEmpty() ? "" : " · " + conseil());
+        int w2 = smallWidth(m) + 30, x2 = g.guiWidth() - w2 - 6; panel(g, x2, y + 18, w2, 14, c); barres(g, x2 + 5, y + 21, q, c); small(g, m, x2 + 23, y + 22, TXT);
     }
 
     private static void hints(GuiGraphics g, int x, int y) {

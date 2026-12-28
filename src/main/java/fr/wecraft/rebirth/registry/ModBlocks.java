@@ -258,6 +258,8 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> BIOWASTE = BLOCKS.register("biowaste", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.8f).sound(SoundType.MUD).noOcclusion()));
     public static final DeferredBlock<fr.wecraft.rebirth.climate.ClimateBlock> HEATER = BLOCKS.register("heater", () -> new fr.wecraft.rebirth.climate.ClimateBlock(machine(), false));
     public static final DeferredBlock<fr.wecraft.rebirth.climate.ClimateBlock> COOLER = BLOCKS.register("cooler", () -> new fr.wecraft.rebirth.climate.ClimateBlock(machine(), true));
+    public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> ANTENNE_RELAIS = BLOCKS.register("antenne_relais",
+            () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.giant.Cuves.ANTENNE, () -> ModBlockEntities.ANTENNE_RELAIS.get(), fr.wecraft.rebirth.giant.Cuves.Antenne::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> DISTRESS_BEACON = BLOCKS.register("distress_beacon",
             () -> new fr.wecraft.rebirth.giant.GiantCoreBlock(giant(), fr.wecraft.rebirth.nav.DistressBeacon.SPEC, () -> ModBlockEntities.DISTRESS_BEACON.get(), fr.wecraft.rebirth.nav.DistressBeacon::new));
     public static final DeferredBlock<fr.wecraft.rebirth.giant.GiantCoreBlock> ATLAS_CORE = BLOCKS.register("atlas_core",

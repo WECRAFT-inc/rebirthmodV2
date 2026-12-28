@@ -1,6 +1,6 @@
 # Cuves, catalyseur et bouclier : ce qui tenait dans un bloc prend enfin sa vraie taille. Leurs écrans sont vivants (client/giant/CadranRenderer).
-for a in (("n_o2", "GAZ COMPRIMÉS", "cyan", "#0d2b33", 20), ("n_cryo", "LIQUIDES CRYOGÉNIQUES", "blue", "#ffffff", 18), ("n_noire", "MATIÈRE NOIRE", "violet", "#ffffff", 22), ("n_ergol", "CATALYSEUR ERGOL", "amber", "#1b1f25", 22), ("n_champ", "CHAMP DE FORCE", "violet", "#ffffff", 22),
-          ("t_ch4", "CH4", "orange", "#ffffff", 20), ("t_lox", "LOX", "blue", "#ffffff", 20), ("t_erg", "ERGOL", "amber", "#1b1f25", 18), ("t_300", "300 BAR", "white", "#22282f", 16), ("t_vac", "VIDE POUSSÉ", "char", "#d9b8ff", 14)): label(*a)
+for a in (("n_o2", "GAZ COMPRIMÉS", "cyan", "#0d2b33", 20), ("n_cryo", "LIQUIDES CRYOGÉNIQUES", "blue", "#ffffff", 18), ("n_noire", "MATIÈRE NOIRE", "violet", "#ffffff", 22), ("n_ergol", "ERGOL CRYOGÉNIQUE", "amber", "#1b1f25", 22), ("n_champ", "CHAMP DE FORCE", "violet", "#ffffff", 22),
+          ("t_ch4", "CH4", "orange", "#ffffff", 20), ("t_lox", "LOX", "blue", "#ffffff", 20), ("t_co2e", "CO2", "blue", "#ffffff", 20), ("t_erg", "ERGOL", "amber", "#1b1f25", 18), ("t_300", "300 BAR", "white", "#22282f", 16), ("t_vac", "VIDE POUSSÉ", "char", "#d9b8ff", 14)): label(*a)
 def cadran(m, x, y, z, w, hh, rx=0, col="char", pied=True):
     """Caisson d'écran vide : la vitre reste noire, le jeu écrit dessus. (x, y, z) : milieu bas de la vitre."""
     with m.at(x, y, z, rx=rx):
@@ -98,13 +98,13 @@ def cuve_noire():
     plate(m, 0, 64, 5.6, "n_noire", 25, lamp=False)
     return m
 
-# ================================================================ catalyseur à ergol (5 × 4 × 3) : deux sphères, une colonne
+# ================================================================ unité d'ergol cryogénique (5 × 4 × 3) : deux sphères, une colonne
 @reg
 def catalyseur_ergol():
     m = Model("catalyseur_ergol"); Z = -16
     m.cbox((-39.6, 0, -39.6), (39.6, 2.6, 7.6), "dark", 3); m.cbox((-38, 2.6, -38), (38, 5, 6), "steel_p", 3, .8); m.box((-34, 5, -34), (34, 5.12, 2), "tread", faces=("up",))
-    # sphères : oxygène à gauche, méthane à droite, posées sur six jambes
-    for q, col, led, nom in ((-1, "blue", "led_blue", "t_lox"), (1, "orange", "led_orange", "t_ch4")):
+    # sphères : CO₂ à gauche, hydrogène à droite, posées sur six jambes
+    for q, col, led, nom in ((-1, "blue", "led_blue", "t_co2e"), (1, "orange", "led_orange", "t_h2")):
         with m.at(q * 25.4, 24.6, Z):
             R = 13.2; m.lathe([(R * math.cos(t), R * math.sin(t)) for t in [math.pi * i / 8 - math.pi / 2 for i in range(9)]], "white_p", 16); m.lathe([(R + .2, -2.4), (R + .9, -1.4), (R + .9, 1.4), (R + .2, 2.4)], col, 16); m.lathe([(R + 1, -.4), (R + 1, .4)], led, 16, glow=1)
             m.radial(6, lambda i: (m.sweep([(0, -19.4, 12.6), (0, -2, 13.4)], 1.1, "steel", 6), m.cyl(0, -18.8, 12.6, 2, 1.2, "iron", n=8)), .5)
@@ -151,4 +151,65 @@ def projecteur_bouclier():
         with m.group("coeur2", (0, H, 0), "y", -2.2, 1.1, .1): m.ball(0, H, 0, 9.4, "led_violet", 12, 6, glow=1, alpha=.18)
     m.cbox((-15, 6, -1.4), (15, 12, 6), "char_p", 1.4, 1); m.cbox((-13, 11, -.6), (13, 31, 3.4), "white_p", 1.2, axis="z"); cadran(m, 0, 14.6, 5, 21, 14, pied=False); m.box((-11, 7.4, 6), (11, 10.6, 6.1), "dark", faces=("south",), front={"south": "keys"}); plate(m, 0, 34.6, 2.6, "n_champ", 30)
     for q in (-1, 1): m.led(q * 13.4, 9, 6.2, "violet" if q > 0 else "amber", 1.4, 1.4, .4)
+    return m
+
+# ================================================================ antenne relais (3 × 6 × 3) : mât haubané, parabole qui cherche le vaisseau
+label("n_relais", "ANTENNE RELAIS", "char", "#9fefff", 18); label("t_ndb", "NE PAS MASQUER LE CIEL", "amber", "#1b1f25", 11)
+def cellules(W, H):
+    """Panneau solaire : cellules bleu nuit, argent des contacts, un reflet en biais."""
+    a = np.zeros((H, W, 4), np.uint8); n = max(4, H // 3)
+    for y in range(H):
+        for x in range(W):
+            c = "#c9d6de" if x % n == 0 or y % n == 0 else "#1d3f7a" if (x // n + y // n) % 2 else "#19366a"
+            if x % n == n // 2 and c != "#c9d6de": c = "#3d6bb0"
+            a[y, x] = k(c, 1.28 if (x + y) % 23 < 3 and c != "#c9d6de" else 1)
+    return a
+AT.make("solaire", cellules, (48, 32, 12))
+@reg
+def antenne_relais():
+    m = Model("antenne_relais"); Z = -16
+    with m.at(0, 0, Z):
+        # trépied : pieds à crampons, jambes en caisson, vérins
+        def jambe(i):
+            m.cbox((-3.4, 0, 16.6), (3.4, 1.6, 23.4), "rubber", 1); m.cbox((-2.6, 1.4, 17.6), (2.6, 3.4, 22.4), "iron", .8); m.cyl(0, 3.6, 20, 1.5, 1.6, "steel", n=8)
+            m.sweep([(0, 3.6, 20), (0, 19, 5.4)], 1.7, "white", 4); m.sweep([(0, 7.4, 17.4), (0, 14.6, 10.4)], 2.1, "amber", 4); m.sweep([(0, 4, 18.6), (0, 8.4, 5)], .7, "steel", 6)
+        m.radial(3, jambe, .5)
+        # caisson d'électronique au pied du mât
+        m.lathe([(8.4, 3), (9.2, 4), (9.2, 7), (8, 8.4)], ["dark", "char", "iron"], 8, ("dark", None)); m.cbox((-7, 8, -7), (7, 22, 7), "white_p", 1.4, 1); m.cbox((-7.6, 11, -5), (7.6, 19, 5), "char_p", .8)
+        for q in (-1, 1): m.box((q * 7.7 - .1, 12.4, -3.6), (q * 7.7 + .1, 17.6, 3.6), "ribs_d", faces=("east" if q > 0 else "west",)); m.led(q * 6, 20.4, 7.1, "cyan" if q < 0 else "green", 1.2, 1.2, .3)
+        m.lathe([(5.4, 22), (5.8, 23), (5.8, 25.4), (4, 27)], ["iron", "amber", "steel"], 8)
+        # mât télescopique : trois fûts, colliers serrés, échelons
+        m.lathe([(3.3, 27), (3.3, 45)], "white", 8); m.lathe([(4.2, 44), (4.6, 45), (4.6, 47.4), (3.4, 48.4)], ["char", "amber", "iron"], 8); m.lathe([(2.6, 48), (2.6, 63)], "white", 8)
+        m.lathe([(3.4, 62), (3.8, 63), (3.8, 65), (2.6, 66)], ["char", "amber", "iron"], 8); m.lathe([(2, 65), (2, 74)], "steel", 8)
+        for y in (30, 34, 38, 42): m.box((-3.4, y, -4.6), (3.4, y + .7, -3.9), "iron"); [m.c(q * 3, y + .35, -3.6, .7, .7, 1.4, "iron") for q in (-1, 1)]
+        # haubans, tendeurs
+        def hauban(i): m.sweep([(0, 46.4, 4.4), (0, 4.6, 21.4)], .28, "steel", 4); m.c(0, 12.6, 18.4, 1, 3, 1, "red")
+        m.radial(3, hauban, .5)
+        # panneaux solaires, dépliés de part et d'autre
+        for q in (-1, 1):
+            m.sweep([(q * 6.6, 17, 0), (q * 13, 24, 0)], .9, "steel", 6)
+            with m.at(q * 16.6, 25.4, 0, rz=-q * 24):
+                m.cbox((-6.6, -.7, -11), (6.6, .5, 11), "char", .5); m.face(((-6, .56, 10.4), (6, .56, 10.4), (6, .56, -10.4), (-6, .56, -10.4)), "solaire", turn=True)
+                for z in (-10.9, 10.9): m.c(0, .1, z, 13.6, 1.8, .7, "white")
+        # antennes de secteur : la zone couverte autour du mât
+        def secteur(i):
+            m.sweep([(0, 53, 2.4), (0, 53, 5.4)], .7, "iron", 4); m.sweep([(0, 60, 2.4), (0, 60, 5.4)], .7, "iron", 4); m.cbox((-2.4, 49.4, 5), (2.4, 63.4, 7.4), "pearl", .8); m.box((-1.4, 51, 7.4), (1.4, 61.6, 7.55), "white", faces=("south",))
+            m.led(0, 50.4, 7.5, "cyan", 1.4, .6, .3); m.cable([(0, 49.6, 6), (0, 46.6, 5.2), (0, 40, 3.7)], .4, "rubber")
+        m.radial(3, secteur, 0)
+        # tête orientable : berceau, parabole, cornet
+        with m.group("tete", (0, 74, 0), "y", .55):
+            m.lathe([(4.4, 73), (5, 74), (5, 76.4), (3.6, 77.6)], ["char", "white", "iron"], 8, ("char", "char"))
+            for q in (-1, 1): m.cbox((q * 4.6 - 1, 75.6, -2.4), (q * 4.6 + 1, 85.4, 2.4), "amber", .7)
+            m.cyl(0, 83.4, 0, 1.5, 11.6, "steel", "x", 8); m.cbox((-3.2, 80.4, -7.4), (3.2, 86.4, -1.4), "char_p", .9); m.led(0, 87, -4.4, "amber", 2.4, .8, 2.4)
+            with m.at(0, 83.4, 0, rx=52):
+                P = [(1.6, .6), (6.4, 1.6), (11, 4.2), (14, 7.4), (14.8, 8.8)]
+                m.lathe(P, "white", 16); m.lathe([(r_ - .7, y + .55) for r_, y in P][::-1], "pearl", 16); m.lathe([(14.9, 8.2), (15.5, 8.6), (15.5, 9.4), (14.2, 9.6)], "amber", 16)
+                m.radial(3, lambda i: m.sweep([(0, 6.4, 11.6), (0, 17, 1.4)], .4, "steel", 4), .5); m.cyl(0, 17.4, 0, 1.9, 3, "char", n=8); m.cyl(0, 15.6, 0, 1.2, 1, "led_cyan", n=8, glow=1); m.radial(8, lambda i: m.sweep([(0, 1.4, 3), (0, 6.6, 13.4)], .45, "steel", 4), .5)
+        # feu à éclats et fouets
+        for x, z, t in ((-7.4, -7, 40), (7.4, -7, 36)): m.cyl(x * .86, 23, z * .86, .9, 2.4, "char", n=6); m.sweep([(x * .86, 24, z * .86), (x * .95, t, z * .95)], .3, "dark", 4)
+        m.sweep([(0, 66, -2), (0, 66, -7)], .5, "iron", 4); m.cyl(0, 66.4, -7.6, 1.6, 1.6, "char", n=8)
+        with m.group("feu", (0, 68.4, -7.6), "y", 0, 0, .5): m.cyl(0, 68.6, -7.6, 1.2, 2.8, "led_red", n=8, glow=1)
+        # façade : écran vivant, clavier, étiquettes
+        m.cbox((-8.4, 9, 6.4), (8.4, 24.4, 9.4), "char_p", 1, axis="z"); cadran(m, 0, 12.6, 10.4, 13.6, 9.8, col="white", pied=False); m.face(((-6.4, 9.5, 9.46), (6.4, 9.5, 9.46), (6.4, 11.2, 9.46), (-6.4, 11.2, 9.46)), "keyboard", stretch=True)
+    plate(m, 0, 27.6, -5.6, "n_relais", 17)
     return m

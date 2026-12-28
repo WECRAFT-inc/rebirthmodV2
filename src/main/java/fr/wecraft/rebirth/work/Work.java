@@ -426,7 +426,8 @@ public final class Work {
                 .append(Component.literal(from == null ? text : from + " : " + text).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(from == null ? 0x9AA8B6 : 0xE8EEF2)).withBold(false)));
         for (String u : g.getAsJsonObject("members").keySet()) {
             ServerPlayer q = srv.getPlayerList().getPlayer(UUID.fromString(u));
-            if (q != null) q.sendSystemMessage(line);
+            if (q == null) continue;
+            if (who == null) q.sendSystemMessage(line); else fr.wecraft.rebirth.comms.Comms.envoyer(who, q, line);
         }
     }
 
