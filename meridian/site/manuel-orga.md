@@ -714,7 +714,7 @@ Neuf séances de 2 h 30, soit 22 h 30 de jeu. Avec les réglages par défaut et 
 
 ## Inventaire du mod
 
-Le mod ajoute 118 blocs d'équipement, 101 blocs de décoration de bord, 336 blocs propres aux planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
+Le mod ajoute 119 blocs d'équipement, 101 blocs de décoration de bord, 336 blocs propres aux planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
 
 | Système | Blocs et objets |
 | --- | --- |
@@ -731,7 +731,7 @@ Le mod ajoute 118 blocs d'équipement, 101 blocs de décoration de bord, 336 blo
 | Ordinateur et écrans | Ordinateur de bord, Noyau A.T.L.A.S. (3×3×2), Écran, Écran plat, Écran transparent, Relais écran, Haut-parleur, Micro de bord, Toile suspendue ; objet : Configurateur d'écrans |
 | Postes de travail | Bureau, Console et Terminal mural pour 9 métiers : ingénierie, médical, pilotage, sécurité, recherche, commandement, logistique, communications, agronomie |
 | Sécurité | Caméra de surveillance, Portique de sécurité ; objets : Boîtier d'intrusion (piratage, détournement de caméra, brouilleur), Caméra portative |
-| Navigation | Liaison com, Balise de détresse ; objet : Plan de balise |
+| Navigation | Liaison com, Antenne relais (3×7×3), Balise de détresse ; objet : Plan de balise |
 | Livraison et drones | Meridian Locker, Meridian Relay ; objets : Drone, Télécommande de drone |
 | Construction | Objets : Marqueur de zone (staff), Découpeur d'ingénieur |
 | Identité et uniformes | Objets : Puce d'identité, Écusson d'unité, Manuel de bord ; uniformes et insignes attribués par grade depuis la console |
