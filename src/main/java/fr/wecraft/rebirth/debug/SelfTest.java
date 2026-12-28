@@ -132,7 +132,7 @@ public final class SelfTest {
         var all = fr.wecraft.rebirth.work.Jobs.all();
         var cap = fr.wecraft.rebirth.work.Jobs.byName("Capitaine");
         var mag = fr.wecraft.rebirth.work.Jobs.byName("Magasinier");
-        if (all.size() < 50 || cap == null || !cap.chief() || cap.level() != 7 || mag == null || mag.rh() || !fr.wecraft.rebirth.work.Jobs.byName("Responsable RH et accès").rh())
+        if (all.size() < 50 || cap == null || !cap.chief() || cap.level() != 7 || mag == null || all.stream().anyMatch(j -> j.description().isEmpty() || j.tasks().size() < 3))
             RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL metiers : {} métier(s), capitaine {}", all.size(), cap);
         else RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK metiers {} ({})", all.size(), fr.wecraft.rebirth.work.Jobs.file());
     }
@@ -222,6 +222,8 @@ public final class SelfTest {
                 if (atl == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK atlas"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL atlas {}", atl);
                 String fus = SystemesSelfTest.run(event.getServer().overworld(), new net.minecraft.core.BlockPos(60, 180, 60));
                 if (fus == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK systemes"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL systemes {}", fus);
+                String soi = fr.wecraft.rebirth.health.Health.selfTest();
+                if (soi == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK soins"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL soins : {}", soi);
                 String vot = fr.wecraft.rebirth.chip.Votes.selfTest();
                 if (vot == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK votes"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL votes : {}", vot);
                 screenTest = new ScreenSelfTest(event.getServer().overworld());

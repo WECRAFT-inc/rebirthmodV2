@@ -112,6 +112,10 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.NETWORK_KEY.get());
                 out.accept(ModItems.TOOLKIT.get());
                 out.accept(ModItems.REPAIR_PARTS.get());
+                out.accept(ModItems.BANDAGE.get());
+                out.accept(ModItems.SPLINT.get());
+                out.accept(ModItems.MEDKIT.get());
+                out.accept(ModItems.MORPHINE.get());
                 out.accept(ModItems.DOOR_TOOL.get());
                 out.accept(ModItems.SCREEN_LINKER.get());
                 out.accept(ModItems.HULL_CUTTER.get());

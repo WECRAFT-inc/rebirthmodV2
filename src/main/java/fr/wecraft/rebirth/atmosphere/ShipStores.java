@@ -249,7 +249,7 @@ public final class ShipStores extends SavedData {
                     double tot = gas.total(); if (tot > 1e-6) { gas.takeFraction(Math.min(1, nDrain * fast / tot)); m.setDirty(); }
                     continue;
                 }
-                if (nNormal + nFill == 0) continue;
+                if (nNormal + nFill == 0 || fr.wecraft.rebirth.airlock.AirlockCoreBlockEntity.auVide(level, c)) continue;
                 ventilated.add(c); served++;
                 if (!tient) {
                     if (c.o2KPa() < 16) starved++;

@@ -23,7 +23,7 @@ import java.util.Locale;
  * et fiches), gestes, réglages, aide. La mise en page suit la hauteur réelle de l'écran.
  */
 public class MenuScreen extends MeridianPanel {
-    private enum Tab { STATUS("Mon état", ChipUi.Icon.CHIP), PRESENT("Présenter", ChipUi.Icon.USER), WORK("Travail", ChipUi.Icon.GROUP), GUIDE("Guide", ChipUi.Icon.PIN),
+    private enum Tab { STATUS("Mon état", ChipUi.Icon.CHIP), PRESENT("Présenter", ChipUi.Icon.USER), WORK("Fiche de poste", ChipUi.Icon.GROUP), GUIDE("Guide", ChipUi.Icon.PIN),
         MANUAL("Manuel", ChipUi.Icon.CHAT), GESTURES("Gestes", ChipUi.Icon.USER), SETTINGS("Réglages", ChipUi.Icon.GEAR), HELP("Aide", ChipUi.Icon.BELL);
         final String label; final ChipUi.Icon icon;
         Tab(String l, ChipUi.Icon i) { label = l; icon = i; } }
@@ -38,9 +38,11 @@ public class MenuScreen extends MeridianPanel {
     private static final Step[] GUIDE = {
         new Step("Votre puce", "Votre puce vous identifie. Sans elle, les portes restent fermées et les ordinateurs vous refusent. Choisissez celle que vous portez dans « Mon état ».", "puce_interface", ChipUi.Icon.CHIP),
         new Step("Ouvrir une porte", "Faites un clic droit sur le lecteur à côté de la porte. Vert : c'est ouvert. Rouge : votre niveau d'accès ne suffit pas, demandez à un responsable.", "card_reader", ChipUi.Icon.CHIP),
-        new Step("Respirer", "Chaque pièce a son propre air. Si l'alarme sonne ou si la jauge d'oxygène baisse, fermez les portes derrière vous et rejoignez une pièce saine.", "breathing", ChipUi.Icon.ALERT),
+        new Step("Respirer", "Le vaisseau fait son air tout seul. Si une alarme sonne ou si vous étouffez, quittez la pièce, fermez la porte derrière vous et prévenez l'ingénierie.", "breathing", ChipUi.Icon.ALERT),
         new Step("Sortir dans le vide", "Dehors, il faut une combinaison et un lifepack plein. Remplissez-le au compresseur de lifepack avant de passer le sas.", "lifepack", ChipUi.Icon.PIN),
         new Step("Un incendie", "Le feu brûle l'oxygène de la pièce. Prenez un extincteur, visez la base des flammes et prévenez l'équipage.", "extinguisher", ChipUi.Icon.ALERT),
+        new Step("Une machine en panne", "Elle fume et s'arrête. Trousse à outils en main et un lot de pièces de rechange sur vous : accroupi, clic droit, jusqu'à 100 %. Rien ne presse, sauf si l'air manque.", "damage", ChipUi.Icon.ALERT),
+        new Step("Se soigner", "Touche K : votre corps, partie par partie. Bandage contre un saignement, attelle contre une fracture, trousse de soins pour le reste. Choisissez le soin, puis la partie.", "soins", ChipUi.Icon.USER),
         new Step("Les ordinateurs", "Les ordinateurs du vaisseau ouvrent Meridian. Son accueil dit ce qu'il faut faire maintenant, et où.", "meridian_computer", ChipUi.Icon.CAM),
         new Step("Besoin d'aide ?", "Le manuel (touche J) explique chaque objet. Pour un souci de jeu ou un bug, écrivez au staff depuis l'onglet « Aide ».", null, ChipUi.Icon.CHAT),
     };
@@ -78,7 +80,7 @@ public class MenuScreen extends MeridianPanel {
         int ry = top();
         for (Tab t : Tab.values()) {
             addRenderableWidget(new MButton(px + 14, ry, RAIL, Math.min(20, rs() - 2), t.label, Style.TAB, () -> {
-                if (t == Tab.WORK) { ClientIdentity.send(ClientIdentity.act("work")); return; }   // écran Travail à part
+                if (t == Tab.WORK) { ClientIdentity.send(ClientIdentity.act("work")); return; }   // fiche de poste et groupes : écran à part
                 tab = t; aliasMode = false; rebuildWidgets(); })).left(23).selected(tab == t);
             ry += rs();
         }

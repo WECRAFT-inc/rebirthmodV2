@@ -259,13 +259,13 @@ public final class ClientWorldTest {
             case 885 -> capture(mc, "32_face");
             case 886 -> mc.setScreen(new fr.wecraft.rebirth.client.identity.FaceScreen(com.google.gson.JsonParser.parseString("{\"target\":\"" + mc.player.getUUID() + "\",\"name\":\"Victor Mare\",\"alias\":true,\"introduced\":true}").getAsJsonObject()));
             case 889 -> capture(mc, "32b_face_alias");
-            case 890 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc, false), 0));
+            case 890 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc), 0));
             case 893 -> capture(mc, "34_work_job");
-            case 894 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc, true), 1));
-            case 897 -> capture(mc, "35_work_offers");
-            case 898 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc, false), 1));
-            case 901 -> capture(mc, "36_work_offers_player");
-            case 902 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc, false), 2));
+            case 894 -> mc.setScreen(new SystemsScreen(net.minecraft.core.BlockPos.ZERO, SYSTEMES("normal")));
+            case 897 -> capture(mc, "35_systemes");
+            case 898 -> mc.setScreen(new SystemsScreen(net.minecraft.core.BlockPos.ZERO, SYSTEMES("plombs")));
+            case 901 -> capture(mc, "36_systemes_plombs");
+            case 902 -> mc.setScreen(fr.wecraft.rebirth.client.identity.WorkScreen.forTest(WORK_DEMO(mc), 1));
             case 905 -> capture(mc, "37_work_groups");
             case 906 -> chipShot(mc, "HOME"); case 909 -> capture(mc, "40_chip_home");
             case 910 -> chipShot(mc, "MSG"); case 913 -> capture(mc, "41_chip_msg");
@@ -311,6 +311,10 @@ public final class ClientWorldTest {
 
     /** Suite des captures : une vue toutes les cinq images du jeu, puis arrêt. Ajouter une ligne suffit. */
     private static int late = -1;
+    /** Corps d'essai : tête et bras touchés, jambe cassée, manque d'air. */
+    private static final String CORPS = "{\"name\":\"Victor Mare\",\"parts\":[{\"hp\":3.1,\"max\":8,\"bleed\":true,\"fracture\":false,\"splint\":false,\"hs\":false,\"soin\":false},{\"hp\":11.5,\"max\":14,\"bleed\":false,\"fracture\":false,\"splint\":false,\"hs\":false,\"soin\":true},{\"hp\":7,\"max\":7,\"bleed\":false,\"fracture\":false,\"splint\":false,\"hs\":false,\"soin\":false},"
+            + "{\"hp\":0,\"max\":7,\"bleed\":false,\"fracture\":false,\"splint\":false,\"hs\":true,\"soin\":false},{\"hp\":3.6,\"max\":8,\"bleed\":false,\"fracture\":true,\"splint\":false,\"hs\":false,\"soin\":false},{\"hp\":7.8,\"max\":8,\"bleed\":false,\"fracture\":true,\"splint\":true,\"hs\":false,\"soin\":false}],\"asphyxie\":0.46,\"pression\":0.12,\"morphine\":0,\"sain\":false}";
+
     private record Shot(String name, java.util.function.BiConsumer<Minecraft, MinecraftServer> setup, int hold) {}
     private static final java.util.List<Shot> LATE = new java.util.ArrayList<>();
 
@@ -389,6 +393,11 @@ public final class ClientWorldTest {
         LATE.add(new Shot("94_reacteur", (mc, s) -> { fr.wecraft.rebirth.client.atlas.ClientAtlas.clear(); s.execute(() -> gallery(s, 5, java.util.List.of("fusion_reactor"), 9, 6.2, 3.2, 16)); }, 34));
         LATE.add(new Shot("94_coque", (mc, s) -> { mc.options.hideGui = true; s.execute(() -> gallery(s, 5, java.util.List.of(), 4, 3.6, 1.2, 0)); }, 30));
         LATE.add(new Shot("94_coque_dent", (mc, s) -> { var h = mc.player.pick(12, 1, false); if (h instanceof net.minecraft.world.phys.BlockHitResult b) fr.wecraft.rebirth.client.damage.ClientPanels.demoDent(b.getBlockPos(), b.getDirection()); }, 8));
+        LATE.add(new Shot("95_corps_hud", (mc, s) -> { mc.options.hideGui = false; fr.wecraft.rebirth.client.health.BodyHud.essai = true; fr.wecraft.rebirth.client.health.ClientHealth.update(mc.player.getId(), CORPS); }, 6));
+        LATE.add(new Shot("95_corps", (mc, s) -> { fr.wecraft.rebirth.client.health.BodyHud.essai = false; mc.player.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.BANDAGE.get(), 5)); mc.player.getInventory().setItem(4, new net.minecraft.world.item.ItemStack(fr.wecraft.rebirth.registry.ModItems.MEDKIT.get(), 2));
+            fr.wecraft.rebirth.client.health.ClientHealth.update(mc.player.getId(), CORPS); mc.setScreen(new fr.wecraft.rebirth.client.identity.BodyScreen(mc.player.getId(), 0)); }, 6));
+        LATE.add(new Shot("95_compteur", (mc, s) -> mc.setScreen(new fr.wecraft.rebirth.client.identity.PowerPanelScreen(net.minecraft.core.BlockPos.ZERO, "{\"room\":\"P1-R4\",\"deck\":\"P1\",\"deckMeter\":false,\"mode\":\"plombs\",\"blown\":true,\"why\":\"surtension par les trappes extérieures\",\"chain\":[{\"id\":\"room:x\",\"name\":\"Pièce P1-R4\",\"open\":false,\"closed\":true,\"health\":1},{\"id\":\"deck:P1\",\"name\":\"Pont P1\",\"open\":true,\"closed\":false,\"health\":1}],\"devices\":[{\"label\":\"Poste ingénieur\",\"f\":1,\"vital\":true,\"on\":true},{\"label\":\"Four\",\"f\":0,\"vital\":false,\"on\":true},{\"label\":\"Écran\",\"f\":0,\"vital\":false,\"on\":false}]}")), 6));
+        LATE.add(new Shot("95_soins_objets", (mc, s) -> { mc.setScreen(null); mc.options.hideGui = false; for (int i = 0; i < 4; i++) mc.player.getInventory().setItem(i, new net.minecraft.world.item.ItemStack(java.util.List.of(fr.wecraft.rebirth.registry.ModItems.BANDAGE, fr.wecraft.rebirth.registry.ModItems.SPLINT, fr.wecraft.rebirth.registry.ModItems.MEDKIT, fr.wecraft.rebirth.registry.ModItems.MORPHINE).get(i).get())); }, 8));
         String[] small = {"incubator assay_bench compressor condenser bottler ergol_catalyst lifepack_compressor", "centrifuge depressurizer gas_tank cryo_tank antimatter_tank", "microscope blood_analyzer pharma_synthesizer morgue biowaste", "comlink screen_relay toolkit safe safe_biometric force_field_generator",
                 "bridge_command_chair bridge_navigation bridge_engines bridge_sensors helm", "bridge_comms bridge_tactical bridge_holotable workstation_ingenieur workstation_medecin_console", "camera card_reader_unlinked card_reader_managed light_switch ship_light fire_detector fire_suppressor", "speaker microphone power_panel deck_meter fe_converter workstation_pilote_wall", "heater cooler airlock_panel vent transfer_grille gas_pipe"};
         for (int k = 0; k < small.length; k++) { int n = k; boolean wall = k >= 6; LATE.add(new Shot("95_" + (char) ('a' + k) + "_blocks", (mc, s) -> s.execute(() -> gallery(s, 6 + n, java.util.List.of(small[n].split(" ")), wall ? 1 : 2, wall ? 3.6 : 5.2, wall ? 0.4 : 1.1, wall ? 6 : 20)), 26)); }
@@ -1063,18 +1072,21 @@ public final class ClientWorldTest {
     }
 
     /** Données de démonstration de l'écran Travail (rh : vue des RH avec candidatures). */
-    static com.google.gson.JsonObject WORK_DEMO(Minecraft mc, boolean rh) {
+    /** État du vaisseau d'essai : tout va bien, ou plombs sautés, recycleur en panne et trappes ouvertes. */
+    static com.google.gson.JsonObject SYSTEMES(String mode) {
+        boolean ok = mode.equals("normal");
+        return com.google.gson.JsonParser.parseString(("{'mode':'" + mode + "','why':'surtension','reactor':" + ok + ",'reactors':1,'fuel':" + (ok ? .72 : .18) + ",'fuelMin':" + (ok ? 173 : 43) + ",'hatch':" + !ok + ",'air':" + ok + ",'oxy':" + ok + ",'co2':" + ok + ",'leaks':0,"
+                + "'o2':" + (ok ? 1 : .46) + ",'o2Min':" + (ok ? 60 : 28) + ",'o2Why':'" + (ok ? "elle se refait" : "le recycleur de CO₂ est arrêté") + "','rooms':34,'starved':0,'water':" + (ok ? 174000 : 21000) + ",'waterCap':256000,'waterMin':" + (ok ? 367 : 44) + ",'ergol':41000,'ergolCap':64000,'am':3.4,'amCap':20,'n2':1,'frozen':false,'played':5400,"
+                + "'machines':[{'id':'a','name':'Climatisation centrale','room':'P1-R2','st':'" + (ok ? "marche" : "arret") + "'},{'id':'b','name':'Électrolyseur industriel','room':'P1-R1','st':'" + (ok ? "marche" : "arret") + "'},{'id':'c','name':'Générateur de gravité central','room':'P1-R4','st':'marche'},{'id':'d','name':'Moteur de saut','room':'P0-R1','st':'eteinte'},"
+                + "{'id':'e','name':'Réacteur à fusion','room':'P0-R2','st':'" + (ok ? "marche" : "arret") + "'},{'id':'f','name':'Recycleur atmosphérique','room':'P1-R1','st':'" + (ok ? "marche" : "panne") + "'}]}").replace('\'', '"')).getAsJsonObject();
+    }
+
+    static com.google.gson.JsonObject WORK_DEMO(Minecraft mc) {
         String me = mc.player == null ? "00000000-0000-0000-0000-000000000001" : mc.player.getUUID().toString();
-        String cands = rh ? ",'cands':[{'id':'C3','offer':'O1','job':'Magasinier','who':'x','name':'Noé Brun','text':'J’ai tenu un entrepôt sur Callisto.','status':'wait'}]" : "";
-        String cands2 = rh ? ",'cands':[]" : "";
-        return com.google.gson.JsonParser.parseString(("{'chip':true,'staff':false,'link':true,'rh':" + rh + ","
-                + "'me':{'job':'Chef de soute','team':'jour','service':'Soute','category':'Équipage','level':5,'chief':true,'rh':false,'shift':'jour',"
-                + "'desc':'Organise la soute, tient l’inventaire et répartit les livraisons.','tags':['soute']},"
+        return com.google.gson.JsonParser.parseString(("{'chip':true,'staff':false,'link':true,"
+                + "'me':{'job':'Chef de soute','team':'jour','service':'Soute','category':'Équipage','level':5,'chief':true,'shift':'jour','place':'Soute',"
+                + "'desc':'Vous dirigez la soute et tout ce qui y entre ou en sort.','tasks':['Répartir les chargements.','Organiser le chargement des navettes.','Contrôler les accès aux réserves.'],'tags':['soute']},"
                 + "'chiefs':[],'mates':[{'n':'Lina Okafor','job':'Magasinier','on':true},{'n':'Tom Varga','job':'Magasinier','on':false}],"
-                + "'offers':[{'id':'O1','kind':'poste','job':'Magasinier','service':'Soute','text':'Inventaire du quart de nuit, port de charges.','places':2,'applied':" + !rh + cands + "},"
-                + "{'id':'O2','kind':'mission','job':'Réparer l’antenne du pont 4','service':'Mission','text':'Sortie EVA à deux, combinaison fournie.','places':2,'applied':false" + cands2 + "},"
-                + "{'id':'O3','kind':'poste','job':'Cuisinier','service':'Agriculture et cuisine','text':'Service du mess, deux repas par session.','places':1,'applied':false" + cands2 + "}],"
-                + "'myApps':" + (rh ? "[]" : "[{'id':'C3','job':'Magasinier','status':'wait'}]") + (rh ? ",'jobs':['Capitaine','Magasinier','Cuisinier']" : "") + ","
                 + "'groups':[{'id':'G1','name':'Coopérative de la Soute','sigle':'COOP','kind':'entreprise','color':6481650,'rank':'chef','caisse':120,"
                 + "'members':[{'uuid':'" + me + "','n':'Victor Mare','rank':'chef','on':true},{'uuid':'a','n':'Lina Okafor','rank':'adjoint','on':true},{'uuid':'b','n':'Tom Varga','rank':'membre','on':false}],"
                 + "'chat':[{'n':'','x':'Lina Okafor rejoint le groupe.'},{'n':'Lina Okafor','x':'Livraison de rations prévue au pont 3.'},{'n':'Victor Mare','x':'Parfait, je préviens le mess.'}]},"

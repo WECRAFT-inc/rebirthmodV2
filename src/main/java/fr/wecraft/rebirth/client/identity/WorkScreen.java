@@ -11,24 +11,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Écran Travail (menu N › Travail, ou /travail) : mon métier, offres (postes et missions publiés par les RH) et groupes.
+ * Fiche de poste et groupes (menu N, ou /travail). La fiche se consulte, elle ne se choisit pas : le staff attribue les métiers dans un fichier.
  * Tout vient du serveur (panneau « work ») ; chaque action renvoie l'écran à jour (« work-refresh »).
  */
 public class WorkScreen extends MeridianPanel {
-    enum Tab { JOB("Métier", ChipUi.Icon.USER), OFFERS("Offres", ChipUi.Icon.BELL), GROUPS("Groupes", ChipUi.Icon.GROUP);
+    enum Tab { JOB("Fiche de poste", ChipUi.Icon.USER), GROUPS("Groupes", ChipUi.Icon.GROUP);
         final String label; final ChipUi.Icon icon;
         Tab(String l, ChipUi.Icon i) { label = l; icon = i; } }
 
     private static Tab tab = Tab.JOB;
     private static String groupSel = "";
     private JsonObject data;
-    /** Sous-mode : "" ; "publish" (nouvelle offre) ; "apply:<id>" ; "create" (groupe) ; "quit" (confirmer). */
+    /** Sous-mode : "" ou "create" (nouveau groupe). */
     private String mode = "";
-    private int jobPick, placesPick = 1, nearPick;
-    private boolean entreprise, mission;
+    private int nearPick;
+    private boolean entreprise;
     private EditBox box, box2;
 
-    public WorkScreen(JsonObject data) { super("Travail"); this.data = data; pw = 480; ph = 300; tag = "Menu N"; }
+    public WorkScreen(JsonObject data) { super("À bord"); this.data = data; pw = 480; ph = 300; tag = "Menu N"; }
 
     public static WorkScreen forTest(JsonObject o, int t) { tab = Tab.values()[t]; return new WorkScreen(o); }
 
@@ -45,11 +45,6 @@ public class WorkScreen extends MeridianPanel {
     private static String s(JsonObject o, String k) { return o != null && o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsString() : ""; }
     private static boolean b(JsonObject o, String k) { return o != null && o.has(k) && o.get(k).getAsBoolean(); }
 
-    private boolean rh() { return data.has("rh") && data.get("rh").getAsBoolean(); }
-
-    /** Hauteur d'une offre : en-tête, et une ligne par candidature pour les RH. */
-    private int offerH(JsonObject of) { return 33 + (of.has("cands") ? of.getAsJsonArray("cands").size() * 15 + (of.getAsJsonArray("cands").isEmpty() ? 0 : 3) : 0); }
-
     private void act(JsonObject a) { ClientIdentity.send(a); }
     private JsonObject a(String op) { return ClientIdentity.act(op); }
 
@@ -65,69 +60,7 @@ public class WorkScreen extends MeridianPanel {
         }
         addRenderableWidget(new MButton(px + 14, py + ph - 34, RAIL, 20, "‹ Menu", Style.GHOST, () -> ClientIdentity.send(ClientIdentity.act("menu"))));
         int x = cx() + 8, w = cw() - 16, y = top() + 20, bottom = top() + ch();
-        switch (tab) {
-            case JOB -> {
-                if (!s(me(), "job").isEmpty()) {
-                    if (mode.equals("quit")) {
-                        button("Oui, quitter mon poste", x, bottom - 26, w / 2 - 2, Style.DANGER, () -> act(a("work.quit")));
-                        button("Annuler", x + w / 2 + 2, bottom - 26, w / 2 - 2, Style.GHOST, () -> { mode = ""; rebuildWidgets(); });
-                    } else button("Quitter mon poste…", x + w / 2 + 2, bottom - 26, w / 2 - 2, Style.WARN, () -> { mode = "quit"; rebuildWidgets(); });
-                }
-                if (!mode.equals("quit")) button("Voir les offres", x, bottom - 26, w / 2 - 2, Style.GHOST, () -> { tab = Tab.OFFERS; rebuildWidgets(); });
-            }
-            case OFFERS -> {
-                JsonArray jobs = arr("jobs");
-                if (mode.equals("publish") && rh()) {
-                    small((!mission ? "✔ " : "") + "Poste", x, y, 60, Style.TAB, () -> { mission = false; rebuildWidgets(); }).selected(!mission);
-                    small((mission ? "✔ " : "") + "Mission", x + 64, y, 64, Style.TAB, () -> { mission = true; rebuildWidgets(); }).selected(mission);
-                    small("− place", x + w - 76, y, 38, Style.GHOST, () -> { placesPick = Math.max(1, placesPick - 1); rebuildWidgets(); });
-                    small("+ " + placesPick, x + w - 36, y, 36, Style.GHOST, () -> { placesPick = Math.min(20, placesPick + 1); rebuildWidgets(); });
-                    if (!mission && !jobs.isEmpty()) {
-                        jobPick = Math.floorMod(jobPick, jobs.size());
-                        small("‹", x, y + 20, 16, Style.GHOST, () -> { jobPick--; rebuildWidgets(); });
-                        small(fit(jobs.get(jobPick).getAsString(), w - 44), x + 18, y + 20, w - 36, Style.TAB, () -> {}).selected(true);
-                        small("›", x + w - 16, y + 20, 16, Style.GHOST, () -> { jobPick++; rebuildWidgets(); });
-                    } else box2 = field(x, y + 17, w, "Titre de la mission (ex. : réparer l'antenne du pont 4)", 60);
-                    box = field(x, y + 40, w, "Description : ce qu'il faut faire, quand, qui on cherche…", 200);
-                    button("Publier", x, y + 64, w / 2 - 2, Style.SOLID, () -> {
-                        JsonObject o = a("work.offer"); o.addProperty("kind", mission ? "mission" : "poste");
-                        if (!mission && !jobs.isEmpty()) o.addProperty("job", jobs.get(jobPick).getAsString());
-                        if (mission && box2 != null) o.addProperty("title", box2.getValue());
-                        o.addProperty("text", box.getValue()); o.addProperty("places", placesPick); act(o); });
-                    button("Annuler", x + w / 2 + 2, y + 64, w / 2 - 2, Style.GHOST, () -> { mode = ""; rebuildWidgets(); });
-                    return;
-                }
-                if (mode.startsWith("apply:")) {
-                    String id = mode.substring(6);
-                    box = field(x, y + 14, w, "Votre mot : expérience, motivation…", 200);
-                    setInitialFocus(box);
-                    button("Envoyer ma candidature", x, y + 40, w / 2 - 2, Style.SOLID, () -> { JsonObject o = a("work.apply"); o.addProperty("id", id); o.addProperty("text", box.getValue()); act(o); });
-                    button("Annuler", x + w / 2 + 2, y + 40, w / 2 - 2, Style.GHOST, () -> { mode = ""; rebuildWidgets(); });
-                    return;
-                }
-                if (rh()) small("+ Publier", x + w - 66, top() + 4, 66, Style.SOLID, () -> { mode = "publish"; rebuildWidgets(); });
-                int cy = y + 2;
-                for (JsonElement e : arr("offers")) {
-                    JsonObject of = e.getAsJsonObject();
-                    if (cy + offerH(of) > bottom - 4) break;
-                    String id = s(of, "id");
-                    if (rh()) {
-                        small("Fermer", x + w - 54, cy + 2, 54, Style.WARN, () -> { JsonObject o = a("work.offer.close"); o.addProperty("id", id); act(o); });
-                        int ly = cy + 33;
-                        if (of.has("cands")) for (JsonElement c : of.getAsJsonArray("cands")) {
-                            String cid = s(c.getAsJsonObject(), "id");
-                            boolean mis = s(of, "kind").equals("mission");
-                            small(mis ? "Retenir" : "Embaucher", x + w - 136, ly, 74, Style.SOLID, () -> { JsonObject o = a("work.app"); o.addProperty("id", cid); o.addProperty("ok", true); act(o); });
-                            small("Refuser", x + w - 60, ly, 60, Style.GHOST, () -> { JsonObject o = a("work.app"); o.addProperty("id", cid); o.addProperty("ok", false); act(o); });
-                            ly += 15;
-                        }
-                    } else if (b(of, "applied")) small("Envoyée", x + w - 76, cy + 2, 76, Style.TAB, () -> {}).active = false;
-                    else small("Candidater", x + w - 76, cy + 2, 76, Style.SOLID, () -> { mode = "apply:" + id; rebuildWidgets(); }).active = data.has("chip") && data.get("chip").getAsBoolean();
-                    cy += offerH(of) + 3;
-                }
-            }
-            case GROUPS -> groupsInit(x, y, w, bottom);
-        }
+        if (tab == Tab.GROUPS) groupsInit(x, y, w, bottom);
     }
 
     private JsonObject selectedGroup() {
@@ -223,15 +156,13 @@ public class WorkScreen extends MeridianPanel {
         super.renderBackground(g, mx, my, pt);
         int x = cx() + 8, w = cw() - 16, y = top(), bottom = top() + ch();
         card(g, cx(), y, cw(), ch(), switch (tab) {
-            case JOB -> "Mon métier";
-            case OFFERS -> mode.equals("publish") ? "Nouvelle offre des RH" : mode.startsWith("apply:") ? "Candidater" : "Postes et missions à pourvoir";
+            case JOB -> "Fiche de poste";
             case GROUPS -> mode.equals("create") ? "Créer un groupe" : "Groupes";
         });
         int ty = y + 20;
         if (!data.has("link") || !data.get("link").getAsBoolean()) pill(g, "Ordinateur de bord hors ligne", x + w - spacedWidth("ORDINATEUR DE BORD HORS LIGNE", 1) - 9, y + 4, AMB);
         switch (tab) {
             case JOB -> job(g, x, ty, w);
-            case OFFERS -> offers(g, x, ty, w, bottom);
             case GROUPS -> groups(g, x, ty, w, bottom);
         }
     }
@@ -244,79 +175,35 @@ public class WorkScreen extends MeridianPanel {
     private void job(GuiGraphics g, int x, int y, int w) {
         JsonObject me = me();
         if (s(me, "job").isEmpty()) {
-            int ny = text(g, "Vous n'avez pas encore de poste à bord.", x, y, w, TX);
-            text(g, "Consultez les offres d'emploi : un chef de service peut vous embaucher. Le bureau RH peut aussi vous affecter depuis la console.", x, ny + 4, w, MU);
+            int ny = text(g, "Aucun métier ne vous est encore attribué.", x, y + 4, w, TX);
+            text(g, "C'est l'équipe d'organisation qui répartit les postes. Votre fiche apparaîtra ici dès que ce sera fait.", x, ny + 4, w, MU);
             return;
         }
-        row(g, "Poste", s(me, "job"), x, y, w);
-        row(g, "Service", s(me, "service") + (s(me, "category").isEmpty() ? "" : " · " + s(me, "category")), x, y + 13, w);
-        String shift = s(me, "shift");
-        row(g, "Quart", shift.isEmpty() ? "libre" : shift, x, y + 26, w / 2);
-        row(g, "Accès", me.has("level") ? "niveau " + me.get("level").getAsInt() : "—", x + w / 2, y + 26, w / 2);
-        StringBuilder t = new StringBuilder();
-        if (me.has("tags")) for (JsonElement e : me.getAsJsonArray("tags")) { if (t.length() > 0) t.append(", "); t.append("#").append(e.getAsString()); }
-        String extra = (b(me, "chief") ? "chef de service" : "") + (b(me, "rh") ? (b(me, "chief") ? " · " : "") + "RH : publie les offres" : "");
-        row(g, "Droits", t + (t.length() > 0 && !extra.isEmpty() ? " · " : "") + extra, x, y + 39, w);
-        int ny = y + 54;
-        if (!s(me, "desc").isEmpty()) ny = text(g, s(me, "desc"), x, ny, w, MU) + 4;
-        g.fill(x, ny, x + w, ny + 1, 0x5522505E);
-        ny += 5;
-        label(g, "Chefs", x, ny);
-        int cy = ny + 12;
-        for (JsonElement e : arr("chiefs")) { person(g, e.getAsJsonObject(), x, cy, w / 2 - 6); cy += 11; if (cy > top() + ch() - 40) break; }
-        if (arr("chiefs").isEmpty()) g.drawString(font, "—", x + 8, cy, DIM, false);
-        label(g, "Collègues", x + w / 2, ny);
-        int my = ny + 12;
-        for (JsonElement e : arr("mates")) { person(g, e.getAsJsonObject(), x + w / 2, my, w / 2); my += 11; if (my > top() + ch() - 40) break; }
-        if (arr("mates").isEmpty()) g.drawString(font, "—", x + w / 2 + 8, my, DIM, false);
+        g.pose().pushPose(); g.pose().translate(x, y + 2, 0); g.pose().scale(1.35f, 1.35f, 1); g.drawString(font, fit(s(me, "job"), (int) (w / 1.35f)), 0, 0, TX, false); g.pose().popPose();
+        g.drawString(font, fit(s(me, "service") + (s(me, "category").isEmpty() ? "" : " · " + s(me, "category")) + (b(me, "chief") ? " · chef de service" : ""), w), x, y + 17, CY, false);
+        int ny = y + 32;
+        if (!s(me, "desc").isEmpty()) ny = text(g, s(me, "desc"), x, ny, w, TX) + 5;
+        if (me.has("tasks") && !me.getAsJsonArray("tasks").isEmpty()) {
+            label(g, "Vos tâches", x, ny); ny += 13;
+            for (JsonElement e : me.getAsJsonArray("tasks")) { g.fill(x, ny + 3, x + 3, ny + 5, CY); ny = text(g, e.getAsString(), x + 9, ny, w - 9, MU) + 2; }
+        }
+        ny += 4; g.fill(x, ny, x + w, ny + 1, 0x5522505E); ny += 6;
+        row(g, "Lieu", s(me, "place"), x, ny, w); ny += 12;
+        String shift = s(me, "shift"); StringBuilder t = new StringBuilder(me.has("level") ? "niveau " + me.get("level").getAsInt() : "");
+        if (me.has("tags")) for (JsonElement e : me.getAsJsonArray("tags")) t.append(t.length() > 0 ? ", " : "").append(e.getAsString());
+        row(g, "Accès", t + (shift.isEmpty() ? "" : " · quart " + shift), x, ny, w); ny += 15;
+        int max = top() + ch() - 12;
+        label(g, "Chefs", x, ny); label(g, "Collègues", x + w / 2, ny);
+        liste(g, arr("chiefs"), x, ny + 12, w / 2 - 6, max); liste(g, arr("mates"), x + w / 2, ny + 12, w / 2, max);
+    }
+    private void liste(GuiGraphics g, JsonArray l, int x, int y, int w, int max) {
+        if (l.isEmpty()) { g.drawString(font, "personne pour l'instant", x, y, DIM, false); return; }
+        int i = 0; for (JsonElement e : l) { if (y > max - 10 && l.size() - i > 1) { g.drawString(font, "et " + (l.size() - i) + " autres", x, y, DIM, false); return; } person(g, e.getAsJsonObject(), x, y, w); y += 11; i++; }
     }
 
     private void person(GuiGraphics g, JsonObject p, int x, int y, int w) {
         ChipUi.dot(g, x + 2, y + 3, b(p, "on") ? OK : DIM);
         g.drawString(font, fit(s(p, "n") + "  ·  " + s(p, "job"), w - 10), x + 8, y, b(p, "on") ? TX : MU, false);
-    }
-
-    private void offers(GuiGraphics g, int x, int y, int w, int bottom) {
-        if (mode.equals("publish")) { text(g, "Postes : un métier du fichier ; l'embauche le donne. Missions : une tâche ponctuelle.", x, y + 88, w, DIM); return; }
-        if (mode.startsWith("apply:")) { text(g, "Les RH du vaisseau reçoivent votre candidature et vous répondent.", x, y, w, MU); return; }
-        JsonArray offers = arr("offers");
-        if (offers.isEmpty()) text(g, "Aucun poste ni mission à pourvoir pour l'instant." + (rh() ? " Publiez-en avec « + Publier »." : ""), x, y + 4, w, MU);
-        int cy = y + 2;
-        for (JsonElement e : offers) {
-            JsonObject of = e.getAsJsonObject();
-            int h = offerH(of);
-            if (cy + h > bottom - 4) { g.drawString(font, "…", x, cy, DIM, false); break; }
-            boolean mis = s(of, "kind").equals("mission");
-            int acc = mis ? AMB : CY2;
-            g.fill(x, cy, x + w, cy + h, 0x40030A0E);
-            g.fill(x, cy, x + 2, cy + h, acc);
-            g.drawString(font, fit(s(of, "job"), w - 90), x + 6, cy + 3, TX, false);
-            g.drawString(font, fit((mis ? "Mission" : "Poste · " + s(of, "service")) + " · " + s(of, "places") + " place(s)", w - 90), x + 6, cy + 13, acc, false);
-            if (!s(of, "text").isEmpty()) g.drawString(font, fit(s(of, "text"), w - 12), x + 6, cy + 23, MU, false);
-            if (of.has("cands")) {
-                int ly = cy + 33;
-                if (of.getAsJsonArray("cands").isEmpty()) g.drawString(font, "", x, ly, DIM, false);
-                for (JsonElement c : of.getAsJsonArray("cands")) {
-                    JsonObject ap = c.getAsJsonObject();
-                    g.drawString(font, fit("▸ " + s(ap, "name") + (s(ap, "text").isEmpty() ? "" : " — « " + s(ap, "text") + " »"), w - 150), x + 10, ly + 3, TX, false);
-                    ly += 15;
-                }
-            }
-            cy += h + 3;
-        }
-        JsonArray mine = arr("myApps");
-        if (!mine.isEmpty() && cy < bottom - 24 && !rh()) {
-            label(g, "Mes candidatures", x, cy + 2);
-            cy += 14;
-            for (int i = mine.size() - 1; i >= 0 && cy < bottom - 10; i--) {
-                JsonObject ap = mine.get(i).getAsJsonObject();
-                String st = s(ap, "status");
-                int c = st.equals("ok") ? OK : st.equals("no") ? RED : st.equals("closed") ? DIM : AMB;
-                String lbl = st.equals("ok") ? "retenue" : st.equals("no") ? "refusée" : st.equals("closed") ? "offre fermée" : "en attente";
-                g.drawString(font, fit(s(ap, "job") + " — " + lbl, w), x + 8, cy, c, false);
-                cy += 10;
-            }
-        }
     }
 
     private void groups(GuiGraphics g, int x, int y, int w, int bottom) {
@@ -373,7 +260,6 @@ public class WorkScreen extends MeridianPanel {
         int ry = top();
         for (Tab t : Tab.values()) {
             ChipUi.icon(g, t.icon, px + 14 + 7, ry + 6, tab == t ? CY : MU);
-            if (t == Tab.OFFERS && rh()) { int n = 0; for (JsonElement e : arr("offers")) if (e.getAsJsonObject().has("cands")) n += e.getAsJsonObject().getAsJsonArray("cands").size(); if (n > 0) ChipUi.dot(g, px + 14 + RAIL - 9, ry + 9, AMB); }
             if (t == Tab.GROUPS && !arr("invites").isEmpty()) ChipUi.dot(g, px + 14 + RAIL - 9, ry + 9, AMB);
             ry += 23;
         }

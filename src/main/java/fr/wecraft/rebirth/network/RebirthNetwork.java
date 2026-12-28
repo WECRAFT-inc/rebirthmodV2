@@ -112,6 +112,11 @@ public final class RebirthNetwork {
                 (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.camera.CameraHack.watch(sp, p.id()); }));
         registrar.playToClient(fr.wecraft.rebirth.damage.Scorch.Sync.TYPE, fr.wecraft.rebirth.damage.Scorch.Sync.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.scorch(payload)));
+        registrar.playToClient(fr.wecraft.rebirth.health.Health.Sync.TYPE, fr.wecraft.rebirth.health.Health.Sync.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.body(payload)));
+        registrar.playToServer(fr.wecraft.rebirth.health.Health.Treat.TYPE, fr.wecraft.rebirth.health.Health.Treat.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.health.Health.handleTreat(sp, payload); }));
+        registrar.playToServer(fr.wecraft.rebirth.health.Health.Examine.TYPE, fr.wecraft.rebirth.health.Health.Examine.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.health.Health.handleExamine(sp, payload); }));
         registrar.playToClient(fr.wecraft.rebirth.damage.DamagePayloads.Panels.TYPE, fr.wecraft.rebirth.damage.DamagePayloads.Panels.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.damagePanels(payload)));
         registrar.playToServer(fr.wecraft.rebirth.nav.PlanetSheets.Ask.TYPE, fr.wecraft.rebirth.nav.PlanetSheets.Ask.CODEC, (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.nav.PlanetSheets.open(sp, p.focus()); }));
@@ -213,6 +218,8 @@ public final class RebirthNetwork {
         static void scorch(fr.wecraft.rebirth.damage.Scorch.Sync p) {
             fr.wecraft.rebirth.client.damage.ClientScorch.onSync(p.pos(), p.lvl());
         }
+
+        static void body(fr.wecraft.rebirth.health.Health.Sync p) { fr.wecraft.rebirth.client.health.ClientHealth.update(p.entity(), p.json()); }
 
         static void damagePanels(fr.wecraft.rebirth.damage.DamagePayloads.Panels p) {
             fr.wecraft.rebirth.client.damage.ClientPanels.onSync(p.json());

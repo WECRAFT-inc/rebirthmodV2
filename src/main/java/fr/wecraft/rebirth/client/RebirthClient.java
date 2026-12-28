@@ -95,7 +95,7 @@ public class RebirthClient {
         NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.emote.ClientEmotes::onRenderHand);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent e) -> {
             e.register(ClientSuit.LAMP_KEY);
-            e.register(MANUAL_KEY); e.register(MENU_KEY); e.register(ADMIN_KEY); e.register(ACCEPT_KEY);
+            e.register(fr.wecraft.rebirth.client.health.ClientHealth.BODY_KEY); e.register(MANUAL_KEY); e.register(MENU_KEY); e.register(ADMIN_KEY); e.register(ACCEPT_KEY);
             e.register(SALUTE_KEY); e.register(ATTENTION_KEY); e.register(MARCH_KEY); e.register(CAST_KEY);
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderNameTagEvent e) -> fr.wecraft.rebirth.client.identity.ClientIdentity.onNameTag(e));
@@ -149,6 +149,7 @@ public class RebirthClient {
             while (SALUTE_KEY.consumeClick()) if (mc.screen == null && mc.player != null) mc.player.connection.sendCommand("geste salut");
             while (ATTENTION_KEY.consumeClick()) if (mc.screen == null && mc.player != null) mc.player.connection.sendCommand("geste gardeavous");
             while (MARCH_KEY.consumeClick()) if (mc.screen == null && mc.player != null) mc.player.connection.sendCommand("geste marche");
+            fr.wecraft.rebirth.client.health.ClientHealth.tick();
             while (MANUAL_KEY.consumeClick()) {
                 if (mc.screen == null && mc.player != null) fr.wecraft.rebirth.client.wiki.WikiScreen.openContextual();
             }
@@ -224,6 +225,7 @@ public class RebirthClient {
         event.registerAboveAll(RebirthMod.id("hotbar"), new fr.wecraft.rebirth.client.hud.HotbarHud());
         event.registerAboveAll(RebirthMod.id("vitals"), new fr.wecraft.rebirth.client.hud.VitalsHud());
         event.registerAboveAll(RebirthMod.id("gauges"), new RebirthHud());
+        event.registerAboveAll(RebirthMod.id("body"), new fr.wecraft.rebirth.client.health.BodyHud());
         event.registerAboveAll(RebirthMod.id("ai_cast"), fr.wecraft.rebirth.client.uniform.AiCast::hud);
         event.registerAboveAll(RebirthMod.id("atmo_entry"), new EntryCinematic());
         event.registerAboveAll(RebirthMod.id("hyperspace_timer"), new HyperspaceHud());

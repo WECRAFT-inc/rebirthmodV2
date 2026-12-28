@@ -284,7 +284,7 @@ public final class RebirthConfig {
         AIR_RECHARGE_MINUTES = B.comment("Réserve d'oxygène : minutes pour la refaire quand l'air est produit.").defineInRange("rechargeAirMinutes", 30.0, 1.0, 10000.0);
         BRECHE_MINUTES = B.comment("Dommage de coque dans une pièce ventilée : minutes pour vider la réserve d'oxygène, production comprise.").defineInRange("dommageCoqueMinutes", 90.0, 1.0, 10000.0);
         AIR_CHUTE_MINUTES = B.comment("Réserve vide et air non produit : minutes pour que l'oxygène des pièces tombe à zéro.").defineInRange("airChuteMinutes", 40.0, 1.0, 10000.0);
-        AIR_PLANCHER_KPA = B.comment("Quand seule l'eau manque, l'oxygène des pièces ne descend pas sous ce seuil (kPa) : l'équipage est épuisé, il n'en meurt pas. 0 : aucun plancher.").defineInRange("airPlancherManqueEauKPa", 8.0, 0.0, 21.0);
+        AIR_PLANCHER_KPA = B.comment("Quand seule l'eau manque, l'oxygène des pièces ne descend pas sous ce seuil (kPa) : l'équipage est lent et fatigué, il n'en meurt pas. Sous 10, l'asphyxie commence. 0 : aucun plancher.").defineInRange("airPlancherManqueEauKPa", 10.5, 0.0, 21.0);
         METHANE_HEURES = B.comment("Unité de méthane liquide : heures pour remplir sa cuve (64 seaux). Pleine, elle s'arrête.").defineInRange("methaneHeures", 2.0, 0.01, 1000.0);
         NAVETTE_CARBURANT = B.comment("Les navettes (Create Aeronautics) ne décollent qu'avec du méthane liquide ou de l'ergol dans un réservoir à bord.").define("navetteCarburant", true);
         NAVETTE_DECOLLAGE_MB = B.comment("Carburant brûlé par une navette à chaque décollage (mB).").defineInRange("navetteDecollageMb", 4000, 0, 1_000_000);
