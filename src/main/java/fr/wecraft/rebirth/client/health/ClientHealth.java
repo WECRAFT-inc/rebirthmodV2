@@ -55,6 +55,7 @@ public final class ClientHealth {
             }
         }
     }
+    private static boolean b(JsonObject o, String k) { return o.has(k) && o.get(k).getAsBoolean(); }
     /** Une partie : remplie d'un voile de sa couleur, qui s'éteint vers le bas, et cernée d'un trait net. */
     private static void forme(GuiGraphics g, float[][] p, float x, float y, float u, int c, boolean vise) {
         float s = Gfx.begin(g); int n = p.length; float[] xs = new float[n], ys = new float[n]; int[] cs = new int[n]; float a = 1e9f, b = -1e9f;
