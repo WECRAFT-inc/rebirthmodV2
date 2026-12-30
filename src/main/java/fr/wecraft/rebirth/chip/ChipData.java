@@ -104,6 +104,8 @@ public final class ChipData {
 
     public static Phase phaseNow() { return phase(obj(data, "sched"), System.currentTimeMillis()); }
 
+    /** Alerte générale en cours, ou null. */
+    public static String alarmShip() { JsonObject al = obj(data, "alarms"); return al != null && al.has("ship") && al.get("ship").isJsonPrimitive() ? al.get("ship").getAsString() : null; }
     /** Alerte en cours pour une pièce : niveau de l'alerte générale, sinon de la pièce (null = aucune). */
     public static String alarmFor(String roomId) {
         JsonObject al = obj(data, "alarms");

@@ -796,8 +796,8 @@ public final class Ejection {
             BlockPos p = BlockPos.of(it.nextLong());
             if (!area.contains(p.getX() + .5, p.getY() + .5, p.getZ() + .5) || !lvl.isLoaded(p)) continue;
             BlockState s = lvl.getBlockState(p);
-            if (!(s.getBlock() instanceof ShipLightBlock)) continue;
-            ShipLightBlock.Ambiance want = ShipLights.current(lvl, p, s.getValue(ShipLightBlock.FACING));
+            if (!s.hasProperty(ShipLightBlock.AMBIANCE)) continue;
+            ShipLightBlock.Ambiance want = ShipLights.current(lvl, p, s);
             if (s.getValue(ShipLightBlock.AMBIANCE) != want) lvl.setBlock(p, s.setValue(ShipLightBlock.AMBIANCE, want), Block.UPDATE_CLIENTS);
         }
     }

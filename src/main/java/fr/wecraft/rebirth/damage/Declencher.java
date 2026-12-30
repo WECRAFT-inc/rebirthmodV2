@@ -11,7 +11,6 @@ import fr.wecraft.rebirth.atlas.Atlas;
 import fr.wecraft.rebirth.atmosphere.Compartment;
 import fr.wecraft.rebirth.atmosphere.CompartmentManager;
 import fr.wecraft.rebirth.fire.Incendies;
-import fr.wecraft.rebirth.fire.ShipFires;
 import fr.wecraft.rebirth.nav.Navigation;
 import fr.wecraft.rebirth.power.PowerGrid;
 import net.minecraft.commands.CommandSourceStack;
@@ -75,7 +74,7 @@ public final class Declencher {
     private static int piece(CommandSourceStack s, String nom) {
         ServerLevel v = Navigation.spaceLevel(s.getServer()); if (v == null) return non(s, "Vaisseau introuvable.");
         for (Compartment c : new ArrayList<>(CompartmentManager.get(v).all())) if (c.status() == Compartment.Status.SEALED && Incendies.nom(v, c).equalsIgnoreCase(nom.trim()))
-            return ShipFires.ignite(v, c, 3) > 0 ? oui(s, "Incendie : " + nom.trim() + ".") : non(s, "Pas de sol libre dans cette pièce.");
+            return Incendies.electrique(v, c, 3, "lancé par commande") ? oui(s, "Incendie : " + nom.trim() + ".") : non(s, "Pas de sol libre dans cette pièce.");
         return non(s, "Pièce inconnue ou non étanche : " + nom + ".");
     }
 }

@@ -6,6 +6,8 @@ import java.util.Map;
 import javax.annotation.Nullable;
 
 import fr.wecraft.rebirth.bridge.SeatEntity;
+import fr.wecraft.rebirth.chip.ShipLightBlock;
+import fr.wecraft.rebirth.chip.ShipLights;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -50,12 +52,14 @@ public final class Meubles {
         private static Deco.Bloc enCours;
         private static Properties note(Properties p, Deco.Bloc b) { enCours = b; return p; }
         public Meuble(Properties p, Deco.Bloc b) {
-            super(note(p, b)); this.b = b; BlockState s = stateDefinition.any(); if (s.hasProperty(FACING)) s = s.setValue(FACING, Direction.NORTH); if (s.hasProperty(ALLUME)) s = s.setValue(ALLUME, true); registerDefaultState(s);
+            super(note(p, b)); this.b = b; BlockState s = stateDefinition.any(); if (s.hasProperty(FACING)) s = s.setValue(FACING, Direction.NORTH); if (s.hasProperty(ALLUME)) s = s.setValue(ALLUME, true); if (s.hasProperty(ShipLightBlock.AMBIANCE)) s = s.setValue(ShipLightBlock.AMBIANCE, ShipLightBlock.Ambiance.JOUR); registerDefaultState(s);
             for (Direction d : Direction.Plane.HORIZONTAL) formes.put(d, Deco.forme(b, 0, 0, 0, d));
         }
         @Override public float assise() { return b.assise; }
         /** L'ajout de l'interrupteur dépend du bloc, que le constructeur parent ne connaît pas encore. */
-        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> d) { d.add(FACING); if (enCours != null && enCours.inter) d.add(ALLUME); }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> d) { d.add(FACING); if (enCours != null && enCours.inter) d.add(ALLUME); if (enCours != null && enCours.eclaire()) d.add(ShipLightBlock.AMBIANCE); }
+        @Override protected void onPlace(BlockState s, Level l, BlockPos p, BlockState old, boolean m) { super.onPlace(s, l, p, old, m); ShipLights.pose(s, l, p, old); }
+        @Override protected void onRemove(BlockState s, Level l, BlockPos p, BlockState now, boolean m) { ShipLights.retire(s, l, p, now); super.onRemove(s, l, p, now, m); }
         @Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(FACING, c.getHorizontalDirection().getOpposite()); }
         @Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return formes.get(s.getValue(FACING)); }
         @Override protected boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) { return true; }
@@ -205,10 +209,12 @@ public final class Meubles {
         private final Map<Direction, VoxelShape> formes = new EnumMap<>(Direction.class); private final Deco.Bloc b; private static Deco.Bloc enCours;
         private static Properties note(Properties p, Deco.Bloc b) { enCours = b; return p; }
         public Libre(Properties p, Deco.Bloc b) {
-            super(note(p, b)); this.b = b; BlockState s = stateDefinition.any().setValue(FACE, Direction.UP); if (s.hasProperty(ALLUME)) s = s.setValue(ALLUME, true); registerDefaultState(s); double[] q = b.f[0]; double r = Math.min(8, Math.max(q[3], q[5])), h = Math.min(16, q[4]), a = 8 - r, z = 8 + r;
+            super(note(p, b)); this.b = b; BlockState s = stateDefinition.any().setValue(FACE, Direction.UP); if (s.hasProperty(ALLUME)) s = s.setValue(ALLUME, true); if (s.hasProperty(ShipLightBlock.AMBIANCE)) s = s.setValue(ShipLightBlock.AMBIANCE, ShipLightBlock.Ambiance.JOUR); registerDefaultState(s); double[] q = b.f[0]; double r = Math.min(8, Math.max(q[3], q[5])), h = Math.min(16, q[4]), a = 8 - r, z = 8 + r;
             formes.put(Direction.UP, Block.box(a, 0, a, z, h, z)); formes.put(Direction.DOWN, Block.box(a, 16 - h, a, z, 16, z)); formes.put(Direction.NORTH, Block.box(a, a, 16 - h, z, z, 16)); formes.put(Direction.SOUTH, Block.box(a, a, 0, z, z, h)); formes.put(Direction.WEST, Block.box(16 - h, a, a, 16, z, z)); formes.put(Direction.EAST, Block.box(0, a, a, h, z, z));
         }
-        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> d) { d.add(FACE); if (enCours != null && enCours.inter) d.add(ALLUME); }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> d) { d.add(FACE); if (enCours != null && enCours.inter) d.add(ALLUME); if (enCours != null && enCours.eclaire()) d.add(ShipLightBlock.AMBIANCE); }
+        @Override protected void onPlace(BlockState s, Level l, BlockPos p, BlockState old, boolean m) { super.onPlace(s, l, p, old, m); ShipLights.pose(s, l, p, old); }
+        @Override protected void onRemove(BlockState s, Level l, BlockPos p, BlockState now, boolean m) { ShipLights.retire(s, l, p, now); super.onRemove(s, l, p, now, m); }
         @Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(FACE, c.getClickedFace()); }
         @Override protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return formes.get(s.getValue(FACE)); }
         @Override protected boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) { return true; }

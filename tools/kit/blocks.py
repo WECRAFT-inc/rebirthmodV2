@@ -32,7 +32,7 @@ def ecrire(m, name, item=True, gui=None, hand=None, view=(24, 212), keep=False):
     def wr(fn, mts):
         L = ["mtllib rebirth:models/block/kit/kit.mtl", "o kit"] + ["v %g %g %g" % v for v in V] + ["vt %g %g" % v for v in VT] + ["vn %g %g %g" % v for v in VN] + ["vc %g %g %g %g" % v for v in VC]
         for mt in mts:
-            if F[mt]: L += ["usemtl " + mt] + F[mt]
+            if F[mt]: L += ["usemtl " + ("kit_lampe" if mt == "kit_glow" and name == "ship_light" else mt)] + F[mt]   # le panneau prend la teinte de l'ambiance de bord
         open(os.path.join(OUT, fn + ".obj"), "w").write("\n".join(L) + "\n")
     glass = bool(F["kit_glass"]); wr(name, ("kit", "kit_glow"))
     if glass:   # vitres à part, avec leurs seuls sommets
@@ -57,7 +57,7 @@ def ecrire(m, name, item=True, gui=None, hand=None, view=(24, 212), keep=False):
     json.dump(j, open(os.path.join(BLOCK, name + ".json"), "w"), indent=1)
     if item: json.dump({"parent": "rebirth:block/" + name}, open(os.path.join(ITEM, (item if isinstance(item, str) else name) + ".json"), "w"))
     return len(a)
-open(os.path.join(OUT, "kit.mtl"), "w").write("newmtl kit\nKa 0 0 0\nKd 1 1 1\nmap_Kd rebirth:block/kit\n\nnewmtl kit_glow\nKa 1 1 1\nKd 1 1 1\nmap_Kd rebirth:block/kit\n\nnewmtl kit_glass\nKa 0 0 0\nKd 1 1 1\nmap_Kd rebirth:block/kit\n")
+open(os.path.join(OUT, "kit.mtl"), "w").write("newmtl kit\nKa 0 0 0\nKd 1 1 1\nmap_Kd rebirth:block/kit\n\nnewmtl kit_glow\nKa 1 1 1\nKd 1 1 1\nmap_Kd rebirth:block/kit\n\nnewmtl kit_glass\nKa 0 0 0\nKd 1 1 1\nmap_Kd rebirth:block/kit\n\nnewmtl kit_lampe\nKa 1 1 1\nKd 1 1 1\nneoforge_TintIndex 0\nmap_Kd rebirth:block/kit\n")
 
 # ================================================================ pièces communes
 def scr(m, x, y, z, w, hh, tex, rx=0, frame="dark", glow=True, ry=0, d=1.0, lip=.5, rz=0):

@@ -1,6 +1,99 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "rebirth:block/airlock_light"
-  }
+    "all": "rebirth:block/airlock_light",
+    "lampe": "rebirth:block/airlock_light_l",
+    "particle": "rebirth:block/airlock_light"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#all",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#all",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#all",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#all",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#all",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#all",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "down": {
+          "texture": "#lampe",
+          "cullface": "down",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#lampe",
+          "cullface": "up",
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#lampe",
+          "cullface": "north",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#lampe",
+          "cullface": "south",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#lampe",
+          "cullface": "west",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#lampe",
+          "cullface": "east",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
 }

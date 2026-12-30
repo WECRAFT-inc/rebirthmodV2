@@ -38,6 +38,8 @@ final class DamageSelfTest {
                 case 260 -> {
                     Compartment c = room(); String e = c == null || c.status() != Compartment.Status.SEALED ? "pièce non refermée" : fr.wecraft.rebirth.fire.Incendies.essai(level, c, new BlockPos(X0 + 1, Y0, Z0 + 1));
                     if (e == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK incendie"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL incendie : {}", e);
+                    String f = fr.wecraft.rebirth.chip.ShipLights.autoTest(level, new BlockPos(X0 + 2, Y0, Z0 + 1));
+                    if (f == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK lumière du bord"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL lumière du bord : {}", f);
                     finish(); return true;
                 }
                 default -> {}

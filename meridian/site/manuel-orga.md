@@ -251,11 +251,12 @@ Une avarie à **jouer** : l'orga la déclenche (« Rébellion de l'ordinateur de
 | Origine | Exemple |
 | --- | --- |
 | Volontaire | Briquet, boule de feu, thermite |
-| Maladresse | Plat oublié quatre minutes au four, appareil démonté sans couper son courant, eau versée sur un appareil allumé, flamme nue près d'un tissu |
-| Combat | Balle perdue dans une machine ou la réserve d'ergol, explosion |
-| Réacteur | Sous 40 % de son état, un départ de feu au hasard dans le vaisseau |
+| Flamme nue | Bougie, torche ou feu de camp allumé près d'un tissu, d'un livre, d'une plante, de bois. Elle fume au bout d'une minute, puis le risque se joue chaque minute : 5 % si quelqu'un est là, 12 % sinon ; le double pour un feu de camp |
+| Tir | Réserve d'ergol 30 %, appareil sous tension 6 %, tissu ou bois 5 %, ailleurs 0,3 % par balle |
+| Explosion | 70 % ; thermite 75 % |
+| Court-circuit | Sous 40 % de son état, le réacteur en provoque au hasard ; c'est aussi l'explication des feux lancés par l'orga (commande, console). Il part d'un appareil ou d'une lampe de la pièce, la lumière grésille avant l'alerte et A.T.L.A.S. annonce une origine électrique probable |
 
-Le staff reçoit la cause et le nom du joueur ; l'équipage, non : c'est à lui d'enquêter. Réglages : section `incendies` du fichier de configuration (`accidents` à false pour couper les maladresses, `risqueAccident`, `minutesEntreFeux`).
+Le staff reçoit la cause et le nom du joueur ; l'équipage, non (sauf l'origine électrique) : c'est à lui d'enquêter. Réglages : section `incendies` du fichier de configuration (`accidents` à false pour couper les feux accidentels, `risqueAccident`, `minutesEntreFeux`).
 
 ### Pièces de rechange
 
@@ -551,7 +552,11 @@ Un système de soins de base, partie par partie. Touche **K** : son propre corps
 - **Fabrication réglementée** : la console décide qui peut fabriquer quoi (libre, réservé, interdit, recette de remplacement).
 - **Armurerie** : P-9 « Alterra » (9 mm), « Vigile » (.45 ACP), AR-7 « Meridian » (5,56 mm), « Breacher 12 » (calibre 12), LR-338 « Horizon » (.338). À bord, munitions frangibles. Le portique de sécurité sonne sur arme ou boîtier d'intrusion.
 - **Caméras** : image 320×180 avec les vraies textures des blocs (le serveur les demande aux clients connectés et les garde dans le monde ; tant qu'une texture manque, la couleur de carte du bloc la remplace), contours, jusqu'à 20 sur la console ; un boîtier d'intrusion détourne un flux vers sa puce (12 s à côté de la caméra). Caméra portative : flux par code (console ou Mindows › Surveillance).
-- **Éclairage de bord** : suit la session (chaud, blanc, ambre, bleu nuit), rouge en alarme ou sur le courant de secours, éteint si la pièce est coupée.
+- **Éclairage de bord** : tous les blocs lumineux du mod (panneau, paroi, plafond, réglette, applique, projecteur, balise, gyrophare, tube, lampes, lumière de sas) suivent la session (chaud, blanc, ambre, bleu nuit) et réagissent :
+  - par pièce : feu (orange et rouge), air qui s'échappe (bleu qui clignote), plus d'air (bleu fixe), azote (bleu pâle), machine en panne ou court-circuit (grésillement), alarme de la pièce ;
+  - partout : alerte 1 à 5 (jaune qui respire, orange, rouge qui bat, double éclat), courant de secours (rouge sombre), réacteur abîmé (creux brefs) ;
+  - A.T.L.A.S. : cramoisi au rythme d'un cœur hors de contrôle, plus faible à chaque module retiré ; gris éteint ; au redémarrage la lumière repart du noyau.
+  - Les lampes de Minecraft prennent la teinte et les variations générales, pas le clignotement par pièce. Chaque joueur règle l'effet : menu N › Réglages › « Lumière ». `lumiereSansAir` à false coupe le bleu des pièces sans air.
 
 ### Effets visuels et pack de shaders
 

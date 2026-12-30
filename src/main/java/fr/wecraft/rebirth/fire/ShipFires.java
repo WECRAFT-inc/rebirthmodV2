@@ -244,7 +244,7 @@ public final class ShipFires {
     static void stopSuppress(Compartment c) { SUPPRESS.remove(c); }
     static boolean seen(Compartment c, long now) { return burning(c, now); }
 
-    static boolean suppressing(Compartment c, long now) {
+    public static boolean suppressing(Compartment c, long now) {
         Long t = SUPPRESS.get(c);
         return t != null && now < t;
     }

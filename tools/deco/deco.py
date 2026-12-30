@@ -118,10 +118,11 @@ def garnir():
     AT.im.crop((0, 0, 2048, 2048)).save(os.path.join(A, "textures", "block", "kit_deco.png")); print("atlas", AT.cur)
     # l'atlas est à part : les .obj de la déco visent leur propre matière
     O = os.path.join(A, "models", "block", "kit"); open(os.path.join(O, "deco.mtl"), "w").write(open(os.path.join(O, "kit.mtl")).read().replace("rebirth:block/kit\n", "rebirth:block/kit_deco\n"))
+    LAMPES = tuple(b["id"] for b in TOUS if b["o"] == "lumiere")   # leur partie lumineuse prend la teinte de l'ambiance
     for n in NOMS:
         for s in ("", "_glass", "_objet", "_objet_glass"):
             p = os.path.join(O, n + s + ".obj")
-            if os.path.exists(p): t = open(p).read(); open(p, "w").write(t.replace("kit/kit.mtl", "kit/deco.mtl"))
+            if os.path.exists(p): t = open(p).read(); t = t.replace("usemtl kit_glow", "usemtl kit_lampe") if n.startswith(LAMPES) else t; open(p, "w").write(t.replace("kit/kit.mtl", "kit/deco.mtl"))
 NOMS = []; _m = modele
 def modele(n, *a, **k): NOMS.append(n); return _m(n, *a, **k)
 

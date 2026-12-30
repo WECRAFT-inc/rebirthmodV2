@@ -250,7 +250,7 @@ public final class MeridianService {
                     if (!on && room == null) { fr.wecraft.rebirth.fire.Incendies.toutEteindre(srv); return null; }
                     net.minecraft.server.level.ServerLevel lvl = room == null ? null : levelOf(room);
                     if (lvl == null) return "Pièce introuvable dans le monde.";
-                    if (on) return fr.wecraft.rebirth.fire.ShipFires.ignite(lvl, room, 3) > 0 ? null : "Aucun endroit où allumer un feu dans cette pièce (pas de sol libre).";
+                    if (on) return fr.wecraft.rebirth.fire.Incendies.electrique(lvl, room, 3, "lancé depuis la console") ? null : "Aucun endroit où allumer un feu dans cette pièce (pas de sol libre).";
                     fr.wecraft.rebirth.fire.ShipFires.extinguishRoom(lvl, room); return null;
                 }
                 default -> {}

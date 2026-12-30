@@ -241,10 +241,17 @@ public final class PowerGrid extends SavedData {
     public boolean surSecours() { return !"normal".equals(mode); }
     public boolean isOn(Level level, BlockPos pos) { return !cut.contains(key(level, pos)); }
 
+    /** Pièce (identifiant de la console) où se trouve ce bloc, "" si inconnue. */
+    public String piece(ServerLevel level, BlockPos pos) { String[] pl = placeOf(level.getServer(), key(level, pos), level, pos, level.getGameTime()); return pl == null || pl[0] == null ? "" : pl[0]; }
+
     /** Éclairage : allumé, de secours (rouge) ou éteint. 0 éteint, 1 secours, 2 normal. */
     public int lightState(ServerLevel level, BlockPos pos) {
         String[] pl = placeOf(level.getServer(), key(level, pos), level, pos, level.getGameTime());
-        if (pl == null) return 2;
+        return pl == null ? 2 : eclairage(pl[0], pl[1]);
+    }
+    /** La même chose pour un lieu déjà connu (joueurs : leur position change sans cesse, on ne la met pas en cache). */
+    public int eclairage(String piece, String pont) {
+        String[] pl = {piece, pont};
         if (roomsOff.contains(pl[0])) return 0;
         String m = roomMeter(pl[0]);
         Breaker rb = m == null ? null : breakers.get("room:" + m);

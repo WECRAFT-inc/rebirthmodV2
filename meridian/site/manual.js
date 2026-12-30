@@ -172,7 +172,7 @@ ingenieur: [
 - L’ordinateur de bord annonce la pièce à tout l’équipage et sonne l’alarme de la section. Il n’éteint rien.
 - L’équipage lance l’extinction : console, écran « État du vaisseau » ou bouton relié à un diffuseur. L’azote remplace l’air de la pièce, puis l’air revient seul une fois le feu mort.
 - Diffuseur anti-incendie : au plafond, il souffle l’azote droit sur les flammes et va plus vite que les bouches.
-- D’où vient un feu : une flamme, un plat oublié au four, un appareil démonté sous tension, de l’eau sur l’électricité, une balle perdue, une explosion, ou un réacteur trop abîmé.
+- D’où vient un feu : une flamme nue près d’un tissu, un tir, une explosion, ou un court-circuit (réacteur trop abîmé). Avant un court-circuit, la lumière de la pièce grésille.
 - Le feu meurt sous 10 kPa d’O₂ ou 15 % d’O₂ dans l’air.
 ! L’azote étouffe aussi l’équipage : faites sortir tout le monde avant de lancer.`],
 ["Réparer une brèche", `1. Pièce isolée : fermez et faites sceller les portes voisines.

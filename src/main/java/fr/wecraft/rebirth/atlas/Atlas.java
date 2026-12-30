@@ -85,6 +85,11 @@ public final class Atlas extends SavedData {
 
     /** Ordinateur éteint : consoles muettes, portes en manuel. */
     public static boolean down() { return down; }
+    /** Ordinateur hors de contrôle, encore allumé. */
+    public static boolean hostile() { return cached != null && cached.hostile && !down; }
+    public static int modulesRetires() { return cached == null ? 0 : Integer.bitCount(cached.out); }
+    /** Secondes avant l'extinction engagée, -1 sinon. */
+    public static int restant() { return dying ? (int) Math.max(0, (dieAt - System.currentTimeMillis()) / 1000) : -1; }
     /** Ce joueur est l'ordinateur de bord, éteint : ni gestes, ni voix. */
     public static boolean frozen(UUID id) { return down && ShipAi.is(id); }
     /** Voix qui s'éteint : 0 normale, 1 sur le point de se taire (dernière minute et demie). Lu par le fil de la voix. */
@@ -136,6 +141,7 @@ public final class Atlas extends SavedData {
         changed(); tell();
         for (ServerPlayer p : s.getPlayerList().getPlayers()) if (ShipAi.is(p)) wake(p);
         if (!rebooted) return;
+        for (AtlasCore c : AtlasCore.LOADED) if (!c.isRemoved() && c.getLevel() instanceof ServerLevel l) fr.wecraft.rebirth.chip.ShipLights.vague(l, c.getBlockPos());
         sound(s, SoundEvents.BEACON_ACTIVATE, 2f, 0.9f);
         ConsoleFaults.done(s, "computer.reboot", null, "redémarré, il obéit de nouveau");
         for (ServerPlayer p : s.getPlayerList().getPlayers()) if (aboard(s, p)) p.sendSystemMessage(Component.literal("Ordinateur de bord redémarré. Toutes les fonctions répondent.").withStyle(ChatFormatting.AQUA));

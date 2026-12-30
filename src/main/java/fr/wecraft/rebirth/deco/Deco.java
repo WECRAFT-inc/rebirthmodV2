@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -39,6 +40,13 @@ public final class Deco {
         public double[][] f = {};
         /** On passe au travers ; hauteur d'assise (0 : on ne s'assied pas) ; s'allume et s'éteint d'un clic. */
         public boolean passe, inter; public float assise;
+        /** Éclairage : suit l'ambiance de bord (heure, alertes, avaries, A.T.L.A.S.). */
+        public boolean eclaire() { return "lumiere".equals(o); }
+        int lueur(BlockState s) {
+            if (inter && !s.getValue(Meubles.ALLUME)) return 0;
+            int m = g.equals("haut") && s.getValue(Meubles.Haut.MOITIE) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER ? l / 2 : l;
+            return eclaire() ? fr.wecraft.rebirth.chip.ShipLightBlock.lueur(s, m) : m;
+        }
     }
     public static final Map<String, Bloc> TOUS = new LinkedHashMap<>();
     public static final Map<String, DeferredBlock<Block>> BLOCS = new LinkedHashMap<>();
@@ -58,7 +66,7 @@ public final class Deco {
         boolean plein = switch (b.g) { case "mur", "sol", "plafond", "guide", "cube", "dalle", "escalier", "lumineux" -> true; default -> false; };
         if (!plein) p.noOcclusion().isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q) -> false).isValidSpawn((s, l, q, t) -> false);
         if (b.passe) p.noCollission();
-        if (b.l > 0) p.lightLevel(b.inter ? s -> s.getValue(Meubles.ALLUME) ? b.l : 0 : b.g.equals("lumineux") ? s -> s.getValue(fr.wecraft.rebirth.chip.ShipLightBlock.AMBIANCE).light : b.g.equals("haut") ? s -> s.getValue(Meubles.Haut.MOITIE) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER ? b.l / 2 : b.l : s -> b.l);
+        if (b.l > 0) p.lightLevel(b.g.equals("lumineux") ? s -> s.getValue(fr.wecraft.rebirth.chip.ShipLightBlock.AMBIANCE).light : b::lueur);
         DeferredBlock<Block> d = ModBlocks.BLOCKS.register(b.id, () -> switch (b.g) {
             case "mur" -> new Habillage.Paroi(p, Habillage.Pan.MUR); case "sol" -> new Habillage.Paroi(p, Habillage.Pan.SOL); case "plafond" -> new Habillage.Paroi(p, Habillage.Pan.PLAFOND); case "lumineux" -> new Habillage.ParoiEclairee(p, Habillage.Pan.PLAFOND); case "vitre" -> new Habillage.Vitre(p); case "guide" -> new Habillage.Guide(p);
             case "dalle" -> new SlabBlock(p); case "escalier" -> new StairBlock(ModBlocks.PAROI_BORD.get().defaultBlockState(), p); case "cube" -> new Block(p);
