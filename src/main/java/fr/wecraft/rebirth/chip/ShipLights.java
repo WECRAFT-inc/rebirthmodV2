@@ -104,6 +104,9 @@ public final class ShipLights {
     }
     private static Regime heure() { Ambiance a = phaseAmbiance(); return new Regime(a, a.getSerializedName()); }
 
+    /** Sur un monde, une base s'éclaire seule : elle ne suit ni le courant de secours, ni les alertes, ni l'horloge du vaisseau. */
+    private static boolean terre(ServerLevel l) { return fr.wecraft.rebirth.monde.Mondes.de(l) != null; }
+    private static final Regime SOL = new Regime(Ambiance.JOUR, "");
     /** Régime d'une pièce ({@code c} null : hors de toute pièce connue, seul l'état du bord compte). {@code piece} : son nom dans le réseau électrique. */
     public static Regime regime(ServerLevel l, @Nullable Compartment c, String piece) {
         if (force != null) return force;
@@ -112,12 +115,13 @@ public final class ShipLights {
         if (c != null) {
             if (ShipFires.suppressing(c, now)) return AZOTE;
             if (Incendies.connu(c)) return FEU;
-            if (!essai && RebirthConfig.LUMIERE_AIR.get() && !c.neuve() && c.status() != Compartment.Status.UNSCANNED && !c.positions().isEmpty()) {
+            if (!essai && !(terre(l) && !c.positions().isEmpty() && fr.wecraft.rebirth.monde.Colonie.dans(l, BlockPos.of(c.positions().iterator().nextLong()))) && RebirthConfig.LUMIERE_AIR.get() && !c.neuve() && c.status() != Compartment.Status.UNSCANNED && !c.positions().isEmpty()) {
                 double p = c.pressureKPa();
                 if (p < 2) return VIDE;
                 if (p < 60 || c.status() == Compartment.Status.BREACHED) return FUITE;
             }
         }
+        if (terre(l)) return SOL;
         String bord = ChipData.alarmShip();
         if (bord == null) {
             String a = ChipData.alarmFor(id); if (a == null && !piece.isEmpty()) a = ChipData.alarmFor(piece);
@@ -156,7 +160,7 @@ public final class ShipLights {
         Compartment c = lieu(l, p, s); Regime r = c == null || vus == null ? null : vus.get(c);
         if (r == null) { r = regime(l, c, g.piece(l, p)); if (c != null && vus != null) vus.put(c, r); }
         if (ordinaire(r) || r == REBELLE) {
-            if (power == 1 && !essai && force == null) r = SECOURS;
+            if (power == 1 && !essai && force == null && !terre(l)) r = SECOURS;
             else if (enVague(l, p)) return Ambiance.MANUEL;
         }
         boolean gres = ordinaire(r) && force == null && instable(l, c, g.piece(l, p));
@@ -223,7 +227,7 @@ public final class ShipLights {
         Compartment c = CompartmentManager.get(l).at(at); JsonObject o = new JsonObject(); String nom = "";
         if (c != null || force != null || fr.wecraft.rebirth.nav.ShipMotion.aboard(srv, l, p.position())) {
             fr.wecraft.rebirth.power.ShipPlace ou = fr.wecraft.rebirth.power.ShipPlace.of(l, at); Regime r = regime(l, c, ou.room()); int power = PowerGrid.get(srv).eclairage(ou.room(), ou.deck());
-            if (power == 1 && force == null && !essai && (ordinaire(r) || r == REBELLE)) r = SECOURS; else if (ordinaire(r) && enVague(l, at)) r = MANUEL;
+            if (power == 1 && force == null && !essai && !terre(l) && (ordinaire(r) || r == REBELLE)) r = SECOURS; else if (ordinaire(r) && enVague(l, at)) r = MANUEL;
             nom = r.nom;
             if (r == REBELLE) { o.addProperty("m", Atlas.modulesRetires()); int t = Atlas.restant(); if (t >= 0) o.addProperty("t", t / 5 * 5); }
             if (ordinaire(r)) { ShipStores st = ShipStores.get(srv); double seuil = RebirthConfig.FEU_ETAT.get(); if (st.temps() && seuil > 0 && st.reacteur < seuil) o.addProperty("u", 1); }

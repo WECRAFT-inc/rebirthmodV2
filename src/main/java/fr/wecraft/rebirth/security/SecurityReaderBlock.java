@@ -77,7 +77,7 @@ public class SecurityReaderBlock extends BaseEntityBlock {
         var d = be.bind(sl);
         if (by instanceof Player p) p.displayClientMessage(d == null
                 ? Component.literal("Aucune porte à moins de 2 blocs : " + kind.label.toLowerCase() + " sans effet.").withStyle(ChatFormatting.GOLD)
-                : Component.literal(kind.label + " lié à la porte " + d.doorId() + ". Accroupi + clic : réglages.").withStyle(ChatFormatting.AQUA), true);
+                : Component.literal(kind.label + " lié à la porte " + d.doorId() + (be.reprise ? " : réglages précédents repris." : ".") + " Accroupi + clic : réglages.").withStyle(ChatFormatting.AQUA), true);
         be.changed();
     }
 

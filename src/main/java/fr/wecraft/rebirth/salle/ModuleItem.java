@@ -51,6 +51,8 @@ public class ModuleItem extends Item {
         if (!l.isClientSide) { nue(st, !nue(st)); p.displayClientMessage(Component.literal(nue(st) ? "Équipement seul : ni murs, ni plancher, ni plafond." : "Salle complète, murs compris.").withStyle(ChatFormatting.AQUA), true); l.playSound(null, p.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.4f, 1.4f); }
         return InteractionResultHolder.sidedSuccess(st, l.isClientSide);
     }
+    /** Vrai si une autre salle préfabriquée tient déjà la place (deux salles peuvent partager une paroi). */
+    public static boolean occupe(ServerLevel l, Salle s, Salle.Lieu g) { for (Chantiers.Pose q : Chantiers.de(l).poses()) if (q.salle.boite(q.lieu).deflate(1).intersects(s.boite(g).deflate(1))) return true; return false; }
     @Override
     public InteractionResult useOn(UseOnContext c) {
         Player p = c.getPlayer(); if (p == null) return InteractionResult.PASS;
@@ -60,7 +62,7 @@ public class ModuleItem extends Item {
         ItemStack st = c.getItemInHand(); boolean nue = nue(st); Salle.Lieu g = lieu(c.getClickedPos(), c.getClickedFace(), p, s);
         BlockPos b = Chantiers.gene(l, s, g, nue, sp.isCreative());
         if (b != null) { sp.displayClientMessage(Component.literal("Pas la place : il faut " + s.largeur + " × " + s.hauteur() + " × " + s.profondeur + " blocs libres. Première gêne en " + b.toShortString() + ".").withStyle(ChatFormatting.RED), true); return InteractionResult.FAIL; }
-        for (Chantiers.Pose q : Chantiers.de(l).poses()) if (q.salle.boite(q.lieu).deflate(1).intersects(s.boite(g).deflate(1))) { sp.displayClientMessage(Component.literal("Une autre salle préfabriquée occupe cette place.").withStyle(ChatFormatting.RED), true); return InteractionResult.FAIL; }
+        if (occupe(l, s, g)) { sp.displayClientMessage(Component.literal("Une autre salle préfabriquée occupe cette place.").withStyle(ChatFormatting.RED), true); return InteractionResult.FAIL; }
         Chantiers.de(l).commencer(l, s, g, nue, sp.getGameProfile().getName(), sp.getUUID());
         if (!sp.getAbilities().instabuild) st.shrink(1);
         sp.displayClientMessage(Component.literal(s.nom + " : montage en cours…").withStyle(ChatFormatting.AQUA), true);

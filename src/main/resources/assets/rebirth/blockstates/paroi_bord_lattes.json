@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_lattes_222"
+  }
+ }
+}

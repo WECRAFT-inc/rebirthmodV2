@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/plancher_bord_dalles_222"
+  }
+ }
+}

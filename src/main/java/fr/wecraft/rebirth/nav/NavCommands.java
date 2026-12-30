@@ -173,6 +173,10 @@ public final class NavCommands {
                                 .then(Commands.literal("arrivee")
                                         .then(Commands.literal("hasard").executes(c -> depart(c, Depart.viser(""), "Le saut dévié ressortira au hasard.")))
                                         .then(Commands.argument("system", StringArgumentType.word()).suggests(SYSTEMS).executes(c -> depart(c, Depart.viser(StringArgumentType.getString(c, "system")), "Point de sortie du saut dévié : " + StringArgumentType.getString(c, "system") + ".")))))
+                        // Décret de colonisation : l'accorder (le cœur est remis à qui tape la commande), ou le révoquer
+                        .then(Commands.literal("colonie")
+                                .then(Commands.literal("decreter").then(Commands.argument("planet", StringArgumentType.word()).suggests(PLANETS).executes(c -> { var p = c.getSource().getPlayer(); String e = fr.wecraft.rebirth.monde.CoeurItem.decreter(c.getSource().getServer(), StringArgumentType.getString(c, "planet"), c.getSource().getTextName(), p == null ? "" : p.getUUID().toString()); if (e != null) { c.getSource().sendFailure(Component.literal(e)); return 0; } return ok(c, Component.literal("Décret enregistré.")); })))
+                                .then(Commands.literal("revoquer").then(Commands.argument("planet", StringArgumentType.word()).suggests(PLANETS).executes(c -> { Navigation.revoquer(StringArgumentType.getString(c, "planet")); return ok(c, Component.literal("Décret révoqué.")); }))))
                         // Analyses de terrain : en donner une, ou l'oublier
                         .then(Commands.literal("analyse")
                                 .then(Commands.literal("donner").then(Commands.argument("planet", StringArgumentType.word()).suggests(PLANETS).executes(c -> { Navigation.analyser(StringArgumentType.getString(c, "planet"), "A.T.L.A.S."); return ok(c, Component.literal("Analyse de terrain enregistrée.")); })))

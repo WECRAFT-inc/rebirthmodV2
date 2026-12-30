@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_reperage_222"
+  }
+ }
+}

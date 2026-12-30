@@ -1,0 +1,31 @@
+{
+ "variants": {
+  "px=0,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_rond_010"
+  },
+  "px=0,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_rond_011"
+  },
+  "px=0,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_rond_012"
+  },
+  "px=1,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_rond_110"
+  },
+  "px=1,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_rond_111"
+  },
+  "px=1,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_rond_112"
+  },
+  "px=2,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_rond_210"
+  },
+  "px=2,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_rond_211"
+  },
+  "px=2,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_rond_212"
+  }
+ }
+}

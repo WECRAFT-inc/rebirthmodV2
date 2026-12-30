@@ -11,6 +11,9 @@ export const PROTOCOL_VERSION = 1;
 export const EJECT_COUNTDOWN_MS = 15000;
 /* Éjection d'une pièce : deux codes personnels d'officiers de niveau ≥ 6, saisis depuis un terminal de la passerelle. */
 export const OFFICER_LEVEL = 6;
+/* Décret de colonisation : deux codes d’officiers différents, dès le niveau 3, depuis n’importe quel terminal. */
+export const COLONY_LEVEL = 3;
+export const COLONY_WAIT_MS = 30 * 60000;
 export const EJECT_SEQUENCE_S = 32;   // alarme et évacuation, fermeture puis scellage des portes, détachement (côté mod)
 export const EJECT_DRIFT_MIN = 25;
 export const secGone = (s) => !!s && (s.state === "ejected" || s.state === "drifting");
@@ -19,23 +22,23 @@ function newOfficerCode(state) {
   let c; do { c = String(100000 + Math.floor(Math.random() * 900000)); } while (used.has(c));
   return c;
 }
-/* Chaque officier (niveau ≥ 6, hors démo) reçoit un code à six chiffres qui lui est propre ; il le perd s'il descend. */
+/* Chaque officier (niveau ≥ 3, hors démo ; l’éjection demande le niveau 6) reçoit un code à six chiffres qui lui est propre ; il le perd s'il descend. */
 export function ensureOfficerCodes(state) {
   if (!state.officerCodes) state.officerCodes = {};
   const codes = state.officerCodes;
   for (const p of Object.values(state.people)) {
-    const off = (p.level | 0) >= OFFICER_LEVEL && p.id !== "admin" && p.id !== "display";
+    const off = (p.level | 0) >= COLONY_LEVEL && p.id !== "admin" && p.id !== "display";
     if (off && !codes[p.id]) codes[p.id] = newOfficerCode(state);
     if (!off && codes[p.id]) delete codes[p.id];
   }
   for (const id of Object.keys(codes)) if (!state.people[id]) delete codes[id];
 }
-function officerByCode(state, code) {
+function officerByCode(state, code, min = OFFICER_LEVEL) {
   const c = String(code || "").replace(/\D/g, "");
   if (c.length !== 6) return null;
   const id = Object.keys(state.officerCodes || {}).find(k => state.officerCodes[k] === c);
   const p = id && state.people[id];
-  return p && (p.level | 0) >= OFFICER_LEVEL ? p : null;
+  return p && (p.level | 0) >= min ? p : null;
 }
 export const isBridgeTerm = (state, term) => !!(term && state.terminals[term] && state.terminals[term].bridge);
 export const LOG_MAX = 400;
@@ -365,6 +368,8 @@ export function applyNav(state, m, now = Date.now()) {
   for (const k of ["visited"]) if (Array.isArray(m[k])) n[k] = m[k].slice(0, 200).map(x => String(x).slice(0, 60));
   if (n.system && !(n.visited || (n.visited = [])).includes(n.system)) n.visited.push(n.system);
   if (m.analyses && typeof m.analyses === "object") n.analyses = Object.fromEntries(Object.entries(m.analyses).slice(0, 300).map(([k, v]) => [clean(k, 60), clean(v, 60)]));
+  if (m.decrets && typeof m.decrets === "object") n.decrets = Object.fromEntries(Object.entries(m.decrets).slice(0, 300).map(([k, v]) => [clean(k, 60), clean(v, 120)]));
+  if (m.colonies && typeof m.colonies === "object") n.colonies = Object.fromEntries(Object.entries(m.colonies).slice(0, 100).map(([k, v]) => [clean(k, 60), { nom: clean(v.nom || "", 40), jour: +v.jour || 0, ouverte: !!v.ouverte }]));
   if (m.depart && typeof m.depart === "object") n.depart = { charge: +m.depart.charge || 0, reste: +m.depart.reste || 0, total: +m.depart.total || 0, vers: clean(m.depart.vers || "", 60), at: now };
   if (m.fuelMode) n.fuelMode = m.fuelMode;
   if (m.tanks !== undefined) n.tanks = m.tanks | 0;
@@ -1231,16 +1236,19 @@ export function apply(state, actor, a, ctx = {}) {
   /* Code d'officier saisi à un terminal de la passerelle : 5 erreurs bloquent le terminal une minute. */
   const ejectCode = (code) => {
     if (!actor.admin && !isBridgeTerm(state, term)) throw new Error("Les codes d’éjection se saisissent depuis un terminal de la passerelle.");
+    return officerCode(code, OFFICER_LEVEL, "d’éjection");
+  };
+  const officerCode = (code, min, quoi) => {
     ensureOfficerCodes(state);
     if (!state.codeFails) state.codeFails = {};
     const key = term || actor.id, f = state.codeFails[key] || { n: 0, until: 0 };
     if (f.until > now) throw new Error(`Terminal verrouillé après trop de codes erronés : réessayez dans ${Math.ceil((f.until - now) / 1000)} s.`);
-    const o = officerByCode(state, code);
+    const o = officerByCode(state, code, min);
     if (!o) {
       f.n++; if (f.n >= 5) { f.n = 0; f.until = now + 60000; }
       state.codeFails[key] = f;
-      log(state, "A.T.L.A.S.", `Code d’éjection erroné saisi par ${who}${term && state.terminals[term] ? " au terminal " + state.terminals[term].name : ""}.`, "crit", now);
-      throw new Error("Code d’officier invalide.");
+      log(state, "A.T.L.A.S.", `Code ${quoi} erroné saisi par ${who}${term && state.terminals[term] ? " au terminal " + state.terminals[term].name : ""}.`, "crit", now);
+      throw new Error(`Code invalide : il faut celui d’un officier de niveau ${min} ou plus.`);
     }
     delete state.codeFails[key];
     return o;
@@ -1553,12 +1561,28 @@ export function apply(state, actor, a, ctx = {}) {
         p.status = "cancelled"; p.endsAt = null;
         L(`annule l’éjection de ${s ? s.name : p.target}.`, "crit"); break;
       }
+      /* Colonisation : deux officiers décrètent un monde ; le mod remet alors le Cœur de colonie, une seule fois par monde. */
+      case "colony.code": {
+        const n = state.nav, id = clean(a.planet || "", 60); let pl = null; for (const y of n.catalog.systems) for (const q of y.planets || []) if (q.id === id) pl = q;
+        if (!pl) throw new Error("Monde inconnu."); if (pl.rethium) throw new Error("Ce monde est pris par le Rethium.");
+        n.decrets = n.decrets || {}; if (n.decrets[id]) throw new Error(`${pl.name} est déjà décrétée apte à la colonisation.`);
+        const o = officerCode(a.code, COLONY_LEVEL, "de colonisation"), w = state.colonyWait || (state.colonyWait = {}); if (w[id] && now - w[id].t > COLONY_WAIT_MS) delete w[id];
+        if (!w[id]) { w[id] = { id: o.id, name: o.name, t: now }; L(`saisit le code de ${o.name} (1/2) pour décréter ${pl.name} apte à la colonisation.`, "nav"); break; }
+        if (w[id].id === o.id) throw new Error(`Le code de ${o.name} est déjà saisi : il faut celui d’un second officier.`);
+        const par = `${w[id].name} et ${o.name}`; delete w[id]; n.decrets[id] = par; cmds.push({ type: "nav.decret", planet: id, by: par, to: actor.id });
+        L(`saisit le code de ${o.name} (2/2) : ${pl.name} est décrétée apte à la colonisation.`, "nav"); break;
+      }
+      case "colony.cancel": { const id = clean(a.planet || "", 60); if (!state.colonyWait || !state.colonyWait[id]) throw new Error("Aucun code en attente."); delete state.colonyWait[id]; L("retire le premier code d’un décret de colonisation.", "nav"); break; }
+      case "admin.colony.revoke": {
+        if (!actor.admin) throw new Error("Réservé au poste admin."); const id = clean(a.planet || "", 60); if (!(state.nav.decrets || {})[id]) throw new Error("Aucun décret sur ce monde.");
+        delete state.nav.decrets[id]; cmds.push({ type: "nav.decret", planet: id, on: false, by: who }); L("révoque un décret de colonisation.", "admin"); break;
+      }
       case "officer.code.reset": {
         const p = person(a.person || actor.id);
         if (!actor.admin && p.id !== actor.id) throw new Error("Seul l’intéressé ou un administrateur peut changer ce code.");
-        if ((p.level | 0) < OFFICER_LEVEL) throw new Error(`Seuls les officiers de niveau ${OFFICER_LEVEL} ou plus ont un code d’éjection.`);
+        if ((p.level | 0) < COLONY_LEVEL) throw new Error(`Seuls les officiers de niveau ${COLONY_LEVEL} ou plus ont un code.`);
         ensureOfficerCodes(state); state.officerCodes[p.id] = newOfficerCode(state);
-        L(`renouvelle le code d’éjection de ${p.name}.`, "admin"); break;
+        L(`renouvelle le code d’officier de ${p.name}.`, "admin"); break;
       }
       /* Équipage */
       case "crew.assign": {

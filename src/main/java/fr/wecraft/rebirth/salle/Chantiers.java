@@ -43,14 +43,21 @@ public final class Chantiers extends SavedData {
         int fait; boolean fini;
         /** Posée par un organisateur : une fois montée, la salle devient une zone incassable, comme le reste du vaisseau. */
         boolean staff; int zone;
+        /** Montée depuis son cœur : chaque bloc en part et vole jusqu'à sa place. Lancés : ceux qui sont en l'air ou posés. */
+        boolean eclos; private int lances; private final java.util.ArrayDeque<int[]> vols = new java.util.ArrayDeque<>();
         private final LongArrayList cases = new LongArrayList(); private final IntArrayList etats = new IntArrayList(); private final List<BlockState> palette = new ArrayList<>(); private final List<CompoundTag> contenus = new ArrayList<>();
         private List<Salle.Bloc> ordre;
         Pose(Salle s, Salle.Lieu l, boolean nue, String qui, java.util.UUID id, long quand) { salle = s; lieu = l; this.nue = nue; this.qui = qui; this.id = id; this.quand = quand; }
 
         /** Ordre de montage : du bas vers le haut, du fond vers l'entrée. */
         List<Salle.Bloc> ordre() {
-            if (ordre == null) { ordre = new ArrayList<>(); for (Salle.Bloc b : salle.blocs) if (!nue || !b.coque()) ordre.add(b); ordre.sort(java.util.Comparator.comparingInt((Salle.Bloc b) -> b.y()).thenComparingInt(b -> -b.p()).thenComparingInt(b -> Math.abs(b.x()))); }
+            if (ordre == null) { ordre = new ArrayList<>(); for (Salle.Bloc b : salle.blocs) if (!nue || !b.coque()) ordre.add(b); ordre.sort(eclos ? java.util.Comparator.comparingDouble(this::rang) : java.util.Comparator.comparingInt((Salle.Bloc b) -> b.y()).thenComparingInt(b -> -b.p()).thenComparingInt(b -> Math.abs(b.x()))); }
             return ordre;
+        }
+        /** Éclosion : le plancher s'étend en cercles depuis le cœur, les murs montent en tournant, le plafond se referme vers le centre. */
+        private double rang(Salle.Bloc b) {
+            Salle.Machine m = salle.machines.get(0); double x = b.x() - m.x(), z = b.p() - m.p() - (m.bloc().spec.d() - 1) / 2.0, d = Math.sqrt(x * x + z * z), a = (Math.atan2(z, x) + Math.PI) / (2 * Math.PI);
+            return b.y() == salle.bas ? d + a * 0.6 : b.y() == salle.haut ? 10000 - d + a * 0.6 : 100 + b.y() * 20 + a * 19;
         }
         public int total() { return ordre().size() + salle.machines.size(); }
         public boolean fini() { return fini; }
@@ -82,7 +89,7 @@ public final class Chantiers extends SavedData {
     }
 
     /** Sol, roche et plantes d'un monde : une base s'y fait sa place. Ni minerai rare, ni bloc posé par quelqu'un. */
-    private static boolean terrain(ServerLevel l, BlockPos p, BlockState s) {
+    public static boolean terrain(net.minecraft.world.level.Level l, BlockPos p, BlockState s) {
         return l.getBlockEntity(p) == null && s.getDestroySpeed(l, p) >= 0 && !fr.wecraft.rebirth.zone.Protected.at(l, p) && (s.getBlock() instanceof fr.wecraft.rebirth.monde.Mondes.Vivant || s.is(net.minecraft.tags.BlockTags.OVERWORLD_CARVER_REPLACEABLES) || s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(net.minecraft.tags.BlockTags.ICE));
     }
     /** Pieds d'une base : sous chaque coin et au milieu des grands côtés, jusqu'au sol, douze blocs au plus. */
@@ -94,8 +101,15 @@ public final class Chantiers extends SavedData {
         return r;
     }
 
-    public Pose commencer(ServerLevel l, Salle s, Salle.Lieu g, boolean nue, String qui, java.util.UUID id) {
-        Pose q = new Pose(s, g, nue, qui, id, System.currentTimeMillis()); var pose = l.getServer().getPlayerList().getPlayer(id); q.staff = pose != null && (pose.isCreative() || pose.hasPermissions(2));
+    /** Monte la salle depuis son cœur (première machine du plan), qui se pose d'abord ; le reste en sort. */
+    public Pose eclore(ServerLevel l, Salle s, Salle.Lieu g, String qui, java.util.UUID id) {
+        Pose q = commencer(l, s, g, false, qui, id, true); Salle.Machine m = s.machines.get(0); BlockPos p = g.at(m.x(), m.y(), m.p());
+        m.bloc().poser(l, p, s.facade(g, m)); Vec3 v = s.boite(g, m).getCenter(); l.playSound(null, v.x, v.y, v.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 2f, 0.7f); l.sendParticles(ParticleTypes.END_ROD, v.x, v.y + 1, v.z, 160, 0.6, 1.2, 0.6, 0.18);
+        return q;
+    }
+    public Pose commencer(ServerLevel l, Salle s, Salle.Lieu g, boolean nue, String qui, java.util.UUID id) { return commencer(l, s, g, nue, qui, id, false); }
+    private Pose commencer(ServerLevel l, Salle s, Salle.Lieu g, boolean nue, String qui, java.util.UUID id, boolean eclos) {
+        Pose q = new Pose(s, g, nue, qui, id, System.currentTimeMillis()); q.eclos = eclos; var pose = l.getServer().getPlayerList().getPlayer(id); q.staff = pose != null && (pose.isCreative() || pose.hasPermissions(2));
         Map<BlockState, Integer> ix = new HashMap<>(); int r = s.largeur / 2;
         // photographie du lieu : tout ce que la salle va toucher
         java.util.LinkedHashSet<BlockPos> touche = new java.util.LinkedHashSet<>();
@@ -111,7 +125,8 @@ public final class Chantiers extends SavedData {
             BlockEntity be = l.getBlockEntity(c); if (be != null) { CompoundTag t = be.saveWithFullMetadata(l.registryAccess()); q.contenus.add(t); net.minecraft.world.Clearable.tryClear(be); }
         }
         // le volume se vide d'abord : ce qui doit rester libre le devient
-        for (BlockPos c : touche) if (!l.getBlockState(c).isAir()) l.setBlock(c, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+        int solY = g.o().getY() + s.bas;   // éclosion : le sol reste sous les pieds jusqu'à ce que le plancher le remplace
+        for (BlockPos c : touche) if (!l.getBlockState(c).isAir() && !(eclos && c.getY() == solY)) l.setBlock(c, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
         for (BlockPos c : pieds) l.setBlock(c, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(fr.wecraft.rebirth.RebirthMod.id("poutre_treillis")).defaultBlockState(), Block.UPDATE_CLIENTS);
         poses.add(q); setDirty(); return q;
     }
@@ -119,7 +134,21 @@ public final class Chantiers extends SavedData {
     public static void onTick(LevelTickEvent.Post e) {
         if (!(e.getLevel() instanceof ServerLevel l)) return;
         Chantiers c = de(l); if (c.poses.isEmpty()) return;
-        for (Pose q : List.copyOf(c.poses)) if (!q.fini && l.isLoaded(q.lieu.o())) { c.avancer(l, q, Math.max(10, q.ordre().size() / 90)); c.setDirty(); }
+        for (Pose q : List.copyOf(c.poses)) if (!q.fini && l.isLoaded(q.lieu.o())) { if (q.eclos && q.fait < q.ordre().size()) c.envoler(l, q); else c.avancer(l, q, Math.max(10, q.ordre().size() / 90)); c.setDirty(); }
+    }
+
+    /** Éclosion : les blocs suivants quittent le cœur, ceux partis il y a VOL ticks se posent. Vingt secondes environ. */
+    private void envoler(ServerLevel l, Pose q) {
+        List<Salle.Bloc> o = q.ordre(); var tour = q.lieu.tour(); int n = Math.max(2, (o.size() + 399) / 400), t = l.getServer().getTickCount(); if (q.lances < q.fait) q.lances = q.fait;
+        Salle.Machine m = q.salle.machines.get(0); BlockPos c = q.lieu.at(m.x(), m.y(), m.p()).relative(q.lieu.dir(), (m.bloc().spec.d() - 1) / 2);
+        int k = Math.min(n, o.size() - q.lances);
+        if (k > 0) {
+            long[] cs = new long[k]; int[] es = new int[k]; for (int i = 0; i < k; i++) { Salle.Bloc b = o.get(q.lances + i); cs[i] = q.lieu.at(b.x(), b.y(), b.p()).asLong(); es[i] = Block.getId(b.etat().rotate(tour)); }
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear(l, null, c.getX(), c.getY(), c.getZ(), 128, new Montage(c, cs, es)); q.lances += k; q.vols.add(new int[]{t + Montage.VOL, k});
+            float f = q.lances / (float) o.size(); if (t % 4 == 0) l.playSound(null, c.getX(), c.getY() + 2, c.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.2f, 0.6f + 1.2f * f); if (t % 2 == 0) l.sendParticles(ParticleTypes.END_ROD, c.getX() + .5, c.getY() + 3.2, c.getZ() + .5, 2, .2, .3, .2, .06);
+        }
+        while (!q.vols.isEmpty() && q.vols.peek()[0] <= t) avancer(l, q, q.vols.poll()[1]);
+        if (q.vols.isEmpty() && q.lances >= o.size() && q.fait < o.size()) avancer(l, q, o.size() - q.fait);
     }
 
     /** Pose n éléments de plus. Les blocs d'abord, puis une machine tous les quatre ticks. */
@@ -139,7 +168,7 @@ public final class Chantiers extends SavedData {
         int k = q.fait - o.size();
         if (k < q.salle.machines.size()) {
             if (n < Integer.MAX_VALUE / 2 && l.getGameTime() % 4 != 0) return;
-            Salle.Machine m = q.salle.machines.get(k); BlockPos p = q.lieu.at(m.x(), m.y(), m.p()); m.bloc().poser(l, p, q.salle.facade(q.lieu, m)); q.fait++;
+            Salle.Machine m = q.salle.machines.get(k); BlockPos p = q.lieu.at(m.x(), m.y(), m.p()); q.fait++; if (q.eclos && l.getBlockState(p).is(m.bloc())) return; m.bloc().poser(l, p, q.salle.facade(q.lieu, m));
             if (m.lien() >= 0 && l.getBlockEntity(p) instanceof Accessoires.Accessoire a) { Salle.Machine c = q.salle.machines.get(m.lien()); a.lier(q.lieu.at(c.x(), c.y(), c.p())); }
             Vec3 v = q.salle.boite(q.lieu, m).getCenter(); l.sendParticles(ParticleTypes.ELECTRIC_SPARK, v.x, v.y, v.z, 16, 0.6, 0.8, 0.6, 0.3); l.playSound(null, v.x, v.y, v.z, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.8f, 0.6f + r.nextFloat() * 0.3f);
             return;
@@ -180,7 +209,7 @@ public final class Chantiers extends SavedData {
         for (Tag x : t.getList("poses", Tag.TAG_COMPOUND)) {
             CompoundTag n = (CompoundTag) x; Salle s = Salle.de(n.getString("salle")); if (s == null) continue;
             Pose q = new Pose(s, new Salle.Lieu(BlockPos.of(n.getLong("o")), Direction.from2DDataValue(n.getByte("dir"))), n.getBoolean("nue"), n.getString("qui"), n.hasUUID("id") ? n.getUUID("id") : new java.util.UUID(0, 0), n.getLong("quand"));
-            q.fait = n.getInt("fait"); q.fini = n.getBoolean("fini"); q.staff = n.getBoolean("staff"); q.zone = n.getInt("zone"); for (long l : n.getLongArray("cases")) q.cases.add(l); for (int i : n.getIntArray("etats")) q.etats.add(i);
+            q.fait = n.getInt("fait"); q.fini = n.getBoolean("fini"); q.staff = n.getBoolean("staff"); q.eclos = n.getBoolean("eclos"); q.zone = n.getInt("zone"); for (long l : n.getLongArray("cases")) q.cases.add(l); for (int i : n.getIntArray("etats")) q.etats.add(i);
             for (Tag b : n.getList("palette", Tag.TAG_COMPOUND)) q.palette.add(NbtUtils.readBlockState(blocs, (CompoundTag) b)); for (Tag b : n.getList("contenus", Tag.TAG_COMPOUND)) q.contenus.add((CompoundTag) b);
             c.poses.add(q);
         }
@@ -189,7 +218,7 @@ public final class Chantiers extends SavedData {
     @Override public CompoundTag save(CompoundTag t, HolderLookup.Provider r) {
         ListTag l = new ListTag();
         for (Pose q : poses) {
-            CompoundTag n = new CompoundTag(); n.putString("salle", q.salle.id); n.putLong("o", q.lieu.o().asLong()); n.putByte("dir", (byte) q.lieu.dir().get2DDataValue()); n.putBoolean("nue", q.nue); n.putString("qui", q.qui); n.putUUID("id", q.id); n.putLong("quand", q.quand); n.putInt("fait", q.fait); n.putBoolean("fini", q.fini); n.putBoolean("staff", q.staff); n.putInt("zone", q.zone);
+            CompoundTag n = new CompoundTag(); n.putString("salle", q.salle.id); n.putLong("o", q.lieu.o().asLong()); n.putByte("dir", (byte) q.lieu.dir().get2DDataValue()); n.putBoolean("nue", q.nue); n.putString("qui", q.qui); n.putUUID("id", q.id); n.putLong("quand", q.quand); n.putInt("fait", q.fait); n.putBoolean("fini", q.fini); n.putBoolean("staff", q.staff); n.putBoolean("eclos", q.eclos); n.putInt("zone", q.zone);
             n.putLongArray("cases", q.cases.toLongArray()); n.putIntArray("etats", q.etats.toIntArray()); ListTag p = new ListTag(); for (BlockState s : q.palette) p.add(NbtUtils.writeBlockState(s)); n.put("palette", p); ListTag b = new ListTag(); b.addAll(q.contenus); n.put("contenus", b); l.add(n);
         }
         t.put("poses", l); return t;

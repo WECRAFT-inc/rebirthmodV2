@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "bonus_rolls": 0,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "rebirth:projecteur_chantier"
+    }
+   ],
+   "conditions": [
+    {
+     "condition": "minecraft:survives_explosion"
+    },
+    {
+     "condition": "minecraft:block_state_property",
+     "block": "rebirth:projecteur_chantier",
+     "properties": {
+      "half": "lower"
+     }
+    }
+   ]
+  }
+ ],
+ "random_sequence": "rebirth:blocks/projecteur_chantier"
+}

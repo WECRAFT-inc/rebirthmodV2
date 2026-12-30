@@ -172,7 +172,7 @@ Une pièce qui s'ouvre sur le vide perd son air en quelques secondes (pression d
 
 Une pièce peut être larguée dans le vide si l'organisation l'a déclarée éjectable : `/ejectable <pos1> <pos2> [nom]` (opérateur), murs compris. La commande refuse une zone dont aucun mur ne donne sur le vide. La pièce sera éjectée dans la direction que regarde l'organisateur quand il tape la commande ; si un mur du vaisseau est devant, elle part vers un autre côté libre, jamais vers le bas. Pas de limite pratique de taille (jusqu'à 4 millions de blocs de volume). Jamais d'éjection vers le bas ; `/ejectable direction <id>` réoriente une pièce déjà déclarée vers la direction regardée (pratique pour les pièces enregistrées avant ce réglage), et `/ejectable liste` montre la direction de chacune. Les objets lâchés par une pièce détruite ou supprimée par `/undo eject` sont supprimés aussitôt, autour de la pièce (pas à son emplacement d'origine). Une section d'anneau entière, avec toutes ses pièces, se déclare avec `/ejectable section <anneau-numéro> [nom]` (par exemple `R1-3`, suggestions à la tabulation) : l'extérieur de l'anneau doit donner sur le vide, et la section éjectable apparaît dans la console sous son nom de section. `/ejectable liste` montre les pièces et leur état, `/ejectable retirer <id>` en retire une, `/ejectable tester <id>` lance la séquence sans codes et `/ejectable annuler <id>` l'arrête avant le détachement. Pour les tests, `/undo eject <id>` remet une pièce ou une section éjectée là où elle était, comme si de rien n'était : l'entité en dérive disparaît, les blocs reviennent (avec leur contenu), les portes sont descellées et la pièce redevient arrimée.
 
-À bord, l'éjection exige les codes personnels de deux officiers différents de niveau 6 ou plus. Chaque officier voit son code dans Procédures (« Mon code d'officier ») ; n'importe qui peut le saisir, mais seulement depuis un terminal marqué « passerelle » (Structure → Terminaux). Le poste admin voit et renouvelle tous les codes. Cinq codes faux bloquent le terminal une minute.
+À bord, l'éjection exige les codes personnels de deux officiers différents de niveau 6 ou plus. Chaque officier (niveau 3 et plus) voit son code dans Manuel et éjection (« Mon code d'officier ») ; n'importe qui peut le saisir, mais seulement depuis un terminal marqué « passerelle » (Structure → Terminaux). Le poste admin voit et renouvelle tous les codes. Cinq codes faux bloquent le terminal une minute.
 
 Séquence, environ 32 s : alarme et lumières rouges clignotantes dans la pièce et 12 blocs autour, vagues de particules vertes au sol qui mènent aux portes, fermeture des portes une à une (à partir de 15 s), scellage (28 s), puis détachement. Avec Sable / Create Aeronautics, la pièce devient une entité physique qui part dans un jet de fumée à 12 blocs/s, ralentit progressivement sur une quarantaine de blocs puis dérive lentement à partir d'environ 50 blocs ; sans Sable, ses blocs disparaissent. Au bout de 25 minutes, elle est supprimée avec des explosions là où elle se trouve. Les portes restent scellées sur le trou.
 
@@ -264,7 +264,7 @@ Recette : 2 cuivre + 1 fer + 2 redstone → 2 lots. Un lot par réparation.
 
 ### Salles préfabriquées
 
-Vingt-neuf modules contiennent chacun une pièce entière et meublée (onglet « Rebirth · Salles préfabriquées »).
+Quarante et un modules contiennent chacun une pièce entière et meublée (onglet « Rebirth · Salles préfabriquées »). En survie, ils se fabriquent au Cœur de colonie (voir « Fonder une colonie »).
 
 #### Salles de machines
 
@@ -296,6 +296,10 @@ Vingt-neuf modules contiennent chacun une pièce entière et meublée (onglet «
 | Serre hydroponique | 15 × 7 × 17 | Quatre rangées de culture sous lumière, un mur végétal, une allée de caillebotis. |
 | Sanitaires | 11 × 6 × 11 | Trois douches, trois toilettes, une rangée de lavabos sous les miroirs. |
 | Tronçon de couloir | 5 × 6 × 10 | Neuf blocs de couloir : cliquez au bout pour poser la suite, sur un côté pour ouvrir une salle. |
+| Salle de sport | 15 × 7 × 13 | Tapis de course, bancs, sacs de frappe et un tapis libre. |
+| Salon et bibliothèque | 15 × 6 × 15 | Des livres, des fauteuils, des jeux et une grande vitre. |
+| Atelier de bord | 17 × 7 × 13 | Deux établis, les outils au mur, les servantes à portée de main. |
+| Cabine du commandant | 13 × 6 × 13 | Un bureau face aux étoiles, un coin salon, une chambre et sa salle d'eau. |
 | Carrefour | 11 × 6 × 11 | Un nœud de couloirs, un banc, un arbre : chaque côté s'ouvre en y posant un module. |
 
 #### Bases de terrain
@@ -311,6 +315,14 @@ Elles se clipsent les unes aux autres : on commence par le sas, posé au sol sur
 | Base : serre | 13 × 7 × 13 | Toit et flancs vitrés : on y cultive en regardant dehors. |
 | Base : énergie et air | 13 × 8 × 13 | Batteries, pile de secours, recyclage de l'air et réserve d'eau : une base qui tient seule. |
 | Base : nœud | 9 × 6 × 9 | Quatre côtés, quatre modules : le centre d'une base qui s'étend. |
+| Base : dortoir | 13 × 6 × 13 | Six couchettes derrière des claustras, une armoire chacun. |
+| Base : infirmerie | 13 × 6 × 10 | Trois lits, une pharmacie, un lavabo. |
+| Base : atelier | 13 × 7 × 13 | Un long établi, les outils au mur, un groupe électrogène (décor). |
+| Base : entrepôt | 13 × 8 × 16 | Des rayonnages jusqu'au plafond et une allée pour manœuvrer. |
+| Base : réfectoire | 13 × 6 × 16 | Deux tables, une cuisine au fond, des fenêtres de chaque côté. |
+| Base : observatoire | 13 × 8 × 13 | Murs et toit de verre. |
+| Base : hangar à véhicules | 17 × 9 × 17 | Une baie de 9 × 5 ouverte sur l'extérieur : l'air n'y tient pas. |
+| Base : place couverte | 17 × 8 × 13 | Des bancs, des arbres et le drapeau, sous verrière. |
 
 - **Poser** : module en main, viser un mur ; la salle se monte derrière, le sol à hauteur des pieds. Le cadre bleu montre l'emprise, le rouge ce qui gêne. En créatif, ce qui gêne est remplacé.
 - **Avec ou sans murs** : accroupi + clic droit. Sans les murs, seul l'équipement est posé, pour une salle déjà bâtie aux mêmes dimensions.
@@ -319,7 +331,7 @@ Elles se clipsent les unes aux autres : on commence par le sas, posé au sol sur
 - **Interrupteur à cadre** : clic droit maintenu pour l'abaisser ou le relever. Il éteint la machine ; la console et lui montrent toujours le même état. Relevé sur le réacteur, le vaisseau passe au courant de secours ; A.T.L.A.S., lui, passe sur ses batteries de secours.
 - **Autour** : armoire électrique (état de la machine), baie mémoire (journal technique du bord, en morceaux), soufflerie (évacue la chaleur), bobines (décor ; les toucher fait mal). Posés à la main, ils suivent la machine la plus proche, à 18 blocs au plus.
 - **Couloir et carrefour** se clipsent comme les bases : bout à bout, ou sur un mur pour y ouvrir une salle.
-- `/rebirth salle poser <salle> [equipement_seul]` monte une salle devant soi ; la commande propose les vingt-neuf noms.
+- `/rebirth salle poser <salle> [equipement_seul]` monte une salle devant soi ; la commande propose tous les noms.
 
 ### Bâtir avec les plaques et le mobilier de bord
 
@@ -479,11 +491,22 @@ Pour l'organisateur : les joueurs découvrent la dernière colonne dans le carne
 | Proxima b (AUBE) | C'est toujours l'aube. D'un côté l'horizon brûle, de l'autre il gèle, et la forêt entière regarde du même côté. | Les arbres-panneaux | Le soleil ne se couche pas, il reste au ras du sol. Chaque arbre dresse ses feuilles face à lui, et les plus vieux font de l'ombre à une vallée. |
 | Alpha Centauri Ab | On lève la tête, et on continue de la lever. Des montagnes passent au-dessus des arbres. Pour la première fois du voyage, rien ne vous en veut. | Les monts suspendus | Des algues de l'air, gonflées d'hydrogène, ont germé dans la roche et l'ont soulevée avec elles. Leurs racines enserrent la montagne ; quand une outre crève, l'île descend un peu, et une autre pousse. |
 
+### Fonder une colonie
+
+1. **Décret.** Console, page Navigation, système actuel, planète choisie, bloc « Colonisation » : deux officiers différents de niveau 3 ou plus y entrent chacun leur code, depuis n'importe quel terminal. Le premier code attend trente minutes. Chaque officier voit son code dans « Manuel et éjection ».
+2. **Le Cœur.** Il ne se fabrique pas. Il est remis une seule fois par monde, à qui a saisi le second code ; si cette personne n'est pas en jeu, au premier officier présent.
+3. **La pose.** Clic droit au sol, sur le monde décrété. Le Cœur s'ouvre et la pièce centrale (17 × 9 × 17) se monte autour de lui en une vingtaine de secondes. Il lui faut du terrain naturel ; des pieds comblent une pente.
+4. **Les modules.** Clic droit sur le Cœur : les quarante et un modules préfabriqués s'y fabriquent, un à la fois, avec le fer, le quartz, le verre, le cuivre, la poudre lumineuse et la redstone de son inventaire, plus la machine centrale pour les salles de machines. Ils n'ont plus de recette à l'établi.
+5. **L'ouverture.** Un officier de niveau 3 ou plus y déclare la colonie ouverte : titre à l'écran pour tout l'équipage, ligne au journal, état visible dans la console. Le même bouton la ferme.
+
+- Dôme de 24 blocs : air respirable, loi du monde suspendue. Chaque essence (vie, feu, froid, mémoire) donnée au Cœur l'élargit de 4 blocs, jusqu'à 40.
+- Cassé, le Cœur se ramasse ; reposé dans sa pièce, il reprend sa place. La plaque à droite de l'entrée démonte toute la pièce et le rend.
+- Organisateur : `/rebirth nav colonie decreter <planète>` remet le Cœur sans code, `/rebirth nav colonie revoquer <planète>` annule le décret (un nouveau décret remet un autre Cœur). En créatif, il se pose sur n'importe quel monde ; accroupi, il se pose seul, sans la pièce.
+
 ### Ce que les mondes permettent de fabriquer
 
-Cinq objets, pas plus, et l'analyseur de terrain qui se fait avec du métal ordinaire. Le reste du butin sert à bâtir, à décorer et à vendre.
+Quatre objets, pas plus, et l'analyseur de terrain qui se fait avec du métal ordinaire. Le reste du butin sert à bâtir, à décorer et à vendre.
 
-- **Cœur de colonie** : quatre essences (vie, feu, froid, mémoire), une par sorte de monde. Toute route menant à Alpha du Centaure croise les quatre. Posé, il rend l'air respirable et suspend la loi du monde dans un rayon de 24 blocs ; tout l'équipage l'apprend. Une étiquette nommée le baptise.
 - **Catalyseur boréal** : dans le condenseur, seize cristaux d'exotite comptent double.
 - **Doublure thermique** : cousue dans une combinaison, contre l'usure du froid et du chaud.
 - **Sifflet** : pose ou rappelle un compagnon.
@@ -578,6 +601,7 @@ Pavés à code, lecteurs biométriques et lecteurs polyvalents verrouillent une 
 - **Coffres** : 27 emplacements, code ou empreinte ; seuls le propriétaire et l'organisation les cassent.
 - **Forcer** (boîtier d'intrusion) : terminal en trois étapes (caler l'onde, reproduire une séquence, injecter au bon moment) puis injection à moins de 3,5 blocs : 25 s (pavé), 40 s (biométrique), 55 s (polyvalent), 50 à 75 s (coffre). Réussite : verrou contourné 60 s. Échec (3 erreurs, ou on s'éloigne) : bloqué 20 s et propriétaire prévenu.
 - **Tous les lecteurs d'une porte partagent les mêmes réglages** (code, empreintes, propriétaire) : un pavé ajouté à une porte déjà équipée prend ses réglages, on ne se crée pas d'accès en posant son propre lecteur.
+- **Un lecteur cassé puis reposé** sur sa porte reprend code, empreintes, propriétaire et modes : la porte s'en souvient, même si c'était le seul. Les cartes acceptées et le détecteur de mouvement restent aussi sur la porte.
 - **Charge thermique** : collée sur une porte, un coffre ou un lecteur, brûle 12 s. La porte est arrachée (cadre droit, battant au sol ou pièces figées ouvertes et calcinées, débris dans le passage : on voit qu'on passe), reste ouverte et n'est plus étanche : elle se répare à la trousse (accroupi, 3 passes de 2 pièces de rechange). Le coffre s'ouvre à tous, le lecteur est détruit ; « Réparer » dans les réglages les remet en service.
 - **Taser T-4 « Torpeur »** (remplace le pistolet LX-2) : une cartouche, 9 blocs ; la personne touchée tombe, paralysée 6 s (`taserStunSeconds`).
 - **Menottes** : sur une personne paralysée ou qui se rend (accroupie). Menotté : ni outils, ni inventaire, ni machines, ni portes. Laisse ou chaîne en main : clic sur la personne pour la faire suivre, puis clic sur une barrière, un mur, des barreaux pour l'y attacher. Frapper comme pour casser un bloc use les menottes : elles cèdent après 5 min de frappe cumulée, en une ou plusieurs fois (`handcuffWearSeconds`). **Clé de menottes** : clic sur la personne, ou menotté avec la clé sur soi (même au fond de l'inventaire) : clic droit.
@@ -649,6 +673,7 @@ La gravité du vaisseau s'applique à toutes les entités, pas seulement aux jou
 Remplace l'ancien système de zones et de permissions de construction (page Construction de la console, retirée).
 
 - **Marqueur de zone** (staff, onglet créatif) : clic sur un coin, clic sur le coin opposé, et tout le volume devient incassable. Accroupi + clic dans une zone : la retirer. Marqueur ou découpeur en main, les contours sont visibles.
+- **Super baguette** (staff, onglet créatif) : clic gauche sur un coin, clic droit sur l'autre, jusqu'à 256 blocs de distance ; accroupi + clic droit pour protéger. Hors du mode créatif, rien ne s'y casse, même au découpeur. Sans sélection, accroupi + clic droit retire la zone visée. Ses contours sont violets. Ce qu'un joueur pose lui-même dans la zone reste démontable par lui.
 - **Incassable** veut dire : ni la main, ni un outil, ni une explosion, un tir, un incendie ou un piston. Le mode créatif passe.
 - **Découpeur d'ingénieur** : seul outil de survie qui démonte ces blocs. Sans recette, à remettre aux ingénieurs du bâtiment.
 - **Blocs posés par les joueurs** dans une zone : ils restent démontables, sauf s'ils ont été posés par quelqu'un qui porte le découpeur.
@@ -731,7 +756,7 @@ Neuf séances de 2 h 30, soit 22 h 30 de jeu. Avec les réglages par défaut et 
 
 ## Inventaire du mod
 
-Le mod ajoute 119 blocs d'équipement, 101 blocs de décoration de bord, 336 blocs propres aux planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
+Le mod ajoute 119 blocs d'équipement, 148 blocs de décoration de bord, 336 blocs propres aux planètes et plus de soixante-dix objets, regroupés ici par système. Les petites machines en double (électrolyseur, filtreur à CO₂, séparateur, catalyseur à méthane, générateurs de gravité par pièce) et la station de cuisine ont été retirées, y compris des anciens mondes.
 
 | Système | Blocs et objets |
 | --- | --- |
@@ -750,13 +775,13 @@ Le mod ajoute 119 blocs d'équipement, 101 blocs de décoration de bord, 336 blo
 | Sécurité | Caméra de surveillance, Portique de sécurité ; objets : Boîtier d'intrusion (piratage, détournement de caméra, brouilleur), Caméra portative |
 | Navigation | Liaison com, Antenne relais (3×7×3), Balise de détresse ; objet : Plan de balise |
 | Livraison et drones | Meridian Locker, Meridian Relay ; objets : Drone, Télécommande de drone |
-| Construction | Objets : Marqueur de zone (staff), Découpeur d'ingénieur |
+| Construction | Objets : Marqueur de zone et Super baguette (staff), Découpeur d'ingénieur |
 | Identité et uniformes | Objets : Puce d'identité, Écusson d'unité, Manuel de bord ; uniformes et insignes attribués par grade depuis la console |
 | Laboratoire (décor) | Microscope, Analyseur sanguin, Incubateur, Banc d'essais, Synthétiseur pharmaceutique : un clic allume ou éteint, rien d'autre |
 | Morts | Table d'autopsie, Tiroirs de morgue ; objet : Housse mortuaire |
 | Armement | 5 armes, 9 munitions (9 mm, .45 ACP et leurs frangibles, 5,56 mm et perforantes, calibre 12 chevrotine et balle, .338 Lapua), cellule d'énergie ; pièces : canon, canon long, mécanisme, carcasse, crosse, lunette |
 | Éclairage et fenêtres | Éclairage de bord, Interrupteur, Rideau extérieur à lamelles |
-| Salles | Vingt-neuf modules préfabriqués (dix salles de machines, douze pièces, sept modules de base), Interrupteur à cadre, Bobine haute tension, Armoire électrique, Baie mémoire, Soufflerie, Couronne A.T.L.A.S., Passerelle et son escalier, Chemin de câbles, Câbles pendants, Parois de bord (lisse, à trappe, ventilée, éclairée), Montant, Plancher et Plafond techniques |
+| Salles | Quarante et un modules préfabriqués (dix salles de machines, seize pièces, quinze modules de base) et la pièce centrale d'une colonie, Interrupteur à cadre, Bobine haute tension, Armoire électrique, Baie mémoire, Soufflerie, Couronne A.T.L.A.S., Passerelle et son escalier, Chemin de câbles, Câbles pendants, Parois de bord (lisse, à trappe, ventilée, éclairée), Montant, Plancher et Plafond techniques |
 | Mondes | 333 blocs, plantes et cristaux des quarante planètes (onglet créatif « Rebirth · Les quarante mondes ») ; objets : Cœur de colonie, Catalyseur boréal, Doublure thermique, Sifflet |
 
 ### Onglets créatifs
@@ -769,7 +794,7 @@ Chaque objet n'est que dans un onglet.
 | Rebirth · Outils | Outils, cartes, combinaisons, bâtons lumineux, drone, armes et munitions |
 | Rebirth · Portes et fenêtres | Toutes les portes, fenêtres, verrières, volets et sas |
 | Rebirth · Déco | Parois, sols, plafonds, mobilier, éclairage, panneaux |
-| Rebirth · Salles préfabriquées | Les vingt-neuf modules |
+| Rebirth · Salles préfabriquées | Les quarante et un modules |
 | Rebirth · Identité visuelle | Écusson d'unité, toiles et tableaux de la mission, d'Alterra, des services et du Meridian |
 | Rebirth · Les quarante mondes, Matières | Blocs propres à chaque monde ; matières communes aux planètes |
 | Rebirth · Anciennes machines à gaz | Décor, sans recette |

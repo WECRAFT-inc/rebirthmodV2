@@ -166,6 +166,8 @@ public class RebirthClient {
         StarWatch.init();
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, ShieldRenderer::onRender);   // après la lentille du trou de ver, qui ne doit pas le courber
         NeoForge.EVENT_BUS.addListener(ZoneView::onRender);
+        NeoForge.EVENT_BUS.addListener(ZoneView::onInput);
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.salle.ClientMontage::rendre);
         NeoForge.EVENT_BUS.addListener(EntryCinematic::onCamera);
         NeoForge.EVENT_BUS.addListener(RebirthClient::planetFog);
         NeoForge.EVENT_BUS.addListener(ClientAirlock::preview);

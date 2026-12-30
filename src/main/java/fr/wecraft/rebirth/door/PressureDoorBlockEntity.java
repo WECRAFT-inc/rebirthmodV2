@@ -73,6 +73,11 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
     /** Lecteurs liés : position → administré (vrai) ou délié (faux). */
     private final java.util.Map<Long, Boolean> readers = new java.util.HashMap<>();
 
+    /** Réglages du dernier lecteur électronique retiré (code, empreintes, propriétaire, modes) : le prochain lecteur posé les reprend. */
+    private CompoundTag serrure = new CompoundTag();
+    public CompoundTag serrure() { return serrure; }
+    public void serrure(CompoundTag t) { serrure = t; setChanged(); }
+
     public boolean hasReaders() { return !readers.isEmpty(); }
     /** Un lecteur délié coupe la porte du système d'administration. */
     public boolean standalone() { return readers.containsValue(false); }
@@ -557,6 +562,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
             for (String c : cards) l.add(net.minecraft.nbt.StringTag.valueOf(c));
             tag.put("cards", l);
         }
+        if (!serrure.isEmpty()) tag.put("serrure", serrure);
         if (!readers.isEmpty()) {
             CompoundTag r = new CompoundTag();
             for (var e : readers.entrySet()) r.putBoolean(Long.toString(e.getKey()), e.getValue());
@@ -589,6 +595,7 @@ public class PressureDoorBlockEntity extends BlockEntity implements fr.wecraft.r
         plateOwner = tag.hasUUID("plateOwner") ? tag.getUUID("plateOwner") : null;
         cards.clear();
         for (var c : tag.getList("cards", 8)) cards.add(c.getAsString());
+        serrure = tag.getCompound("serrure");
         readers.clear();
         CompoundTag rt = tag.getCompound("readers");
         for (String k : rt.getAllKeys()) try { readers.put(Long.parseLong(k), rt.getBoolean(k)); } catch (NumberFormatException ignored) {}
