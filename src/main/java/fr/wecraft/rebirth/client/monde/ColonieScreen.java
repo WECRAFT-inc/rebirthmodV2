@@ -79,7 +79,7 @@ public class ColonieScreen extends MeridianPanel {
     @Override public boolean mouseScrolled(double mx, double my, double sx, double sy) { defile = Mth.clamp(defile - sy * LIG * 2, 0, max()); return true; }
     @Override
     public boolean mouseClicked(double mx, double my, int bt) {
-        if (mx >= mx0() && mx < mx0() + mw() && my >= listeHaut() && my < listeBas()) { int k = (int) ((my - listeHaut() + defile) / LIG); if (k >= 0 && k < liste.size()) { choix = liste.get(k).id; minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.3f, 0.3f)); rebuildWidgets(); return true; } }
+        if (mx >= mx0() && mx < mx0() + mw() && my >= listeHaut() && my < listeBas()) { int k = (int) ((my - listeHaut() + defile) / LIG); if (k >= 0 && k < liste.size()) { choix = liste.get(k).id; minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1.3f, 0.3f)); rebuildWidgets(); return true; } }
         return super.mouseClicked(mx, my, bt);
     }
 
