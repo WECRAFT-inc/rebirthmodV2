@@ -1879,8 +1879,8 @@ ${where}${DEMO && p.status === "wait" ? `<p class="note">Démo : les codes des o
   const rows = secs.map(s => { const rooms = Object.values(V.rooms).filter(r => r.section === s.id), occ = people().filter(x => rooms.some(r => r.id === x.room)), busy = active.some(p => p.target === s.id);
     const launch = s.state === "attached" && !busy ? `<div class="row" style="gap:6px">${codeInput(s.id, !here)}${btn("Code 1", null, { fn: "ejStart", arg: s.id, cls: "red sm", disabled: !here })}</div>` : `<span class="dim">—</span>`;
     return `<tr><td data-fn="sec" data-arg="${esc(s.id)}" style="cursor:pointer">${esc(s.name)}</td><td>${ejState(s)}</td><td class="m">${rooms.length}</td><td class="m ${occ.length ? "amb" : ""}">${perm("crew.vitals") ? occ.length : "—"}</td><td>${launch}</td></tr>`; }).join("");
-  const mine = V.me.officerCode ? panel("Mon code d’officier", "OFF", `<p>Ce code vous est propre : il valide une éjection en votre nom. Ne le donnez qu’à qui doit le saisir pour vous.</p><div class="row" style="gap:10px;align-items:center"><span class="m" style="font-size:22px;letter-spacing:.3em">${ui.showCode ? esc(V.me.officerCode) : "••••••"}</span>${btn(ui.showCode ? "Masquer" : "Afficher", null, { fn: "ejShow", cls: "sm ghost" })}${btn("Changer de code", { type: "officer.code.reset" }, { cls: "sm ghost", confirm: "Générer un nouveau code ? L’ancien ne fonctionnera plus." })}</div>`) : "";
-  const all = V.me.admin && V.officerCodes ? panel("Codes des officiers", "ADM", Object.entries(V.officerCodes).map(([id, c]) => `<div class="vrow"><span>${esc((V.people[id] || {}).name || id)} <span class="dim">niv. ${(V.people[id] || {}).level | 0}</span></span><span class="row" style="gap:8px"><span class="m">${esc(c)}</span>${btn("Renouveler", { type: "officer.code.reset", person: id }, { cls: "sm ghost" })}</span></div>`).join("") || `<p class="empty">Aucun officier de niveau ${MC.OFFICER_LEVEL} ou plus.</p>`) : "";
+  const mine = V.me.officerCode ? panel("Mon code d’officier", "OFF", `<p>Ce code vous est propre : il signe en votre nom un décret de colonisation${(V.people[V.me.id] || {}).level >= MC.OFFICER_LEVEL ? ", ou l’éjection d’une pièce" : ""}. Ne le donnez qu’à qui doit le saisir pour vous.</p><div class="row" style="gap:10px;align-items:center"><span class="m" style="font-size:22px;letter-spacing:.3em">${ui.showCode ? esc(V.me.officerCode) : "••••••"}</span>${btn(ui.showCode ? "Masquer" : "Afficher", null, { fn: "ejShow", cls: "sm ghost" })}${btn("Changer de code", { type: "officer.code.reset" }, { cls: "sm ghost", confirm: "Générer un nouveau code ? L’ancien ne fonctionnera plus." })}</div>`) : "";
+  const all = V.me.admin && V.officerCodes ? panel("Codes des officiers", "ADM", Object.entries(V.officerCodes).map(([id, c]) => `<div class="vrow"><span>${esc((V.people[id] || {}).name || id)} <span class="dim">niv. ${(V.people[id] || {}).level | 0}</span></span><span class="row" style="gap:8px"><span class="m">${esc(c)}</span>${btn("Renouveler", { type: "officer.code.reset", person: id }, { cls: "sm ghost" })}</span></div>`).join("") || `<p class="empty">Aucun officier de niveau ${MC.COLONY_LEVEL} ou plus.</p>`) : "";
   return `<div class="grid g-2"><div class="stack">${panel("Pièces éjectables", "EJ." + secs.length, `<div class="tbl"><table><thead><tr><th>Pièce</th><th>État</th><th>Pièces</th><th>Présents</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="5" class="empty">Aucune pièce éjectable. Un organisateur en déclare avec /ejectable &lt;pos1&gt; &lt;pos2&gt; [nom] ; la pièce doit avoir un mur sur le vide.</td></tr>`}</tbody></table></div><p class="note">Éjecter une pièce exige les codes personnels de deux officiers différents de niveau ${MC.OFFICER_LEVEL} ou plus, saisis par n’importe qui depuis un terminal de la passerelle. Ensuite : alarme et lumières clignotantes, repères vers les sorties, fermeture et scellage des portes, puis la pièce se détache et dérive ${MC.EJECT_DRIFT_MIN} minutes avant d’être détruite.</p>${where}`)}${mine}${all}</div><div class="stack">${act1 || panel("Procédure en cours", "PRC", `<p class="empty">Aucune procédure en cours.</p>`)}</div></div>`;
 }
 
@@ -2293,6 +2293,15 @@ function starMap(s) {
   return mapBox("star", v, `<svg ${svgAttrs(v, "Carte stellaire du système")}>${g}</svg>`, `<button class="w" data-fn="mapZoom" data-arg="star:ship" title="Centrer sur le vaisseau">VAISSEAU</button>`);
 }
 
+/* Colonisation d'un monde : le décret (deux codes d'officiers), puis ce qu'est devenue la colonie. */
+function colonieBloc(p) {
+  const n = NAVS(), par = (n.decrets || {})[p.id], col = (n.colonies || {})[p.id], w = (V.colonyWait || {})[p.id], att = w && now() - w.t < MC.COLONY_WAIT_MS ? w : null, adm = V.me.admin;
+  let b = "";
+  if (col) b += kv("Colonie", esc(col.nom)) + kv("État", col.ouverte ? `<span class="okc">ouverte</span>` : `<span class="amb">pas encore ouverte</span>`) + kv("Fondée", "jour " + (col.jour | 0));
+  if (par) b += `<p class="note">Décrétée apte à la colonisation par ${esc(par)}.${col ? "" : " Le Cœur de colonie a été remis à l’équipage : il se pose là-bas."}</p>${adm ? `<div class="btns">${btn("Révoquer le décret", { type: "admin.colony.revoke", planet: p.id }, { cls: "ghost sm", confirm: `Révoquer le décret sur ${p.name} ? Un nouveau décret remettra un autre Cœur.` })}</div>` : ""}`;
+  else b += `<p class="note">${att ? `Code de <b>${esc(att.name)}</b> accepté. Il manque celui d’un second officier.` : `Deux officiers de niveau ${MC.COLONY_LEVEL} ou plus la décrètent apte, chacun avec son code. L’équipage reçoit alors le Cœur de colonie.`}</p><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${codeInput("col-" + p.id)}${btn(att ? "Valider le second code" : "Saisir le premier code", null, { fn: "colCode", arg: p.id, cls: "sm" })}${att ? btn("Retirer le premier", { type: "colony.cancel", planet: p.id }, { cls: "sm ghost" }) : ""}</div>`;
+  return b;
+}
 PAGE.starmap = () => {
   const n = NAVS(), s = curSys(), adm = V.me.admin, ship = n.ship || n.catalog.ship || { x: 0, y: 100, z: 0 };
   const p = s && ui.planet ? s.planets.find(x => x.id === ui.planet) : null;
@@ -2311,6 +2320,7 @@ PAGE.starmap = () => {
     const here = (n.comlinks || []).filter(c => c.dim === p.dimension);
     if (here.length) b += `<div class="lbl">Navettes en surface</div>` + here.map(c => `<div class="vrow"><span>${esc(c.name)} <span class="m dim" style="font-size:11px">${esc(c.id)}</span></span><span class="mu" style="font-size:12px">${ago(c.seen)}</span></div>`).join("");
     if (adm) b += `<div class="btns" style="margin-top:10px">${btn("Modifier", null, { fn: "editPlanet", arg: p.id, cls: "sm" })}${btn("Retirer", { type: "admin.nav.planet.delete", system: s.id, id: p.id }, { cls: "sm red", confirm: `Retirer ${p.name} du système ${s.name} ?` })}</div>`;
+    if (!p.rethium) side += panel("Colonisation · " + p.name, "", colonieBloc(p));
     side += panel(p.name, "PLN." + p.id.toUpperCase().slice(0, 10), b);
   } else if (f) {
     side += panel(f.name, "AST", kv("Densité", esc(f.density)) + kv("Rayon", n0(f.radius) + " blocs") + kv("Position", `<span class="m">${n0(f.pos[0])} · ${n0(f.pos[1])}</span>`) +
@@ -3002,6 +3012,7 @@ Object.assign(FN, {
   camSee(el) { ui.cam = el.dataset.arg; ui.page = "cameras"; ui.tab.cameras = "bord"; navClear(); render(); },
   camPin(el) { const id = el.dataset.arg, l = (ui.camSel || []).filter(x => x !== id); if (l.length === (ui.camSel || []).length) l.push(id); ui.camSel = l.slice(-9); render(); },
   /* Éjection */
+  colCode(el) { const id = el.dataset.arg, w = (V.colonyWait || {})[id]; act({ type: "colony.code", planet: id, code: val("ejc-col-" + id) || "" }, w && now() - w.t < MC.COLONY_WAIT_MS ? "Décret signé : le Cœur de colonie est remis à l’équipage." : "Premier code accepté : il faut maintenant celui d’un second officier."); },
   ejStart(el) { act({ type: "proc.eject.start", section: el.dataset.arg, code: val("ejc-" + el.dataset.arg) || "" }, "Premier code accepté : il faut maintenant celui d’un second officier."); },
   ejConfirm(el) { act({ type: "proc.confirm", id: el.dataset.arg, code: val("ejc-" + el.dataset.arg) || "" }, "Second code accepté : séquence d’éjection engagée."); },
   ejCancel(el) { act({ type: "proc.cancel", id: el.dataset.arg, code: val("ejc-" + el.dataset.arg) || "" }, "Éjection annulée."); },

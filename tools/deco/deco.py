@@ -7,12 +7,12 @@ import json, os, sys, random, math, shutil
 ICI = os.path.dirname(os.path.abspath(__file__)); KIT = os.path.join(ICI, "..", "kit"); sys.path[:0] = [KIT, ICI]
 import numpy as np
 from PIL import Image, ImageDraw
-import plaques as Q
+import plaques as Q, plaques2 as Q2
 _arg, sys.argv = sys.argv, [sys.argv[0]]
 src = open(os.path.join(KIT, "blocks.py")).read().split('if __name__ == "__main__":')[0].replace("import armures as AR", "")
 src = src[:src.index('for f in ("blocks_lab.py"')]                                  # les outils du kit, sans les autres blocs
 exec(compile(src, "blocks.py", "exec")); sys.argv = _arg
-exec(compile(open(os.path.join(ICI, "meubles.py")).read(), "meubles.py", "exec"))
+for f_ in ("meubles.py", "meubles2.py"): exec(compile(open(os.path.join(ICI, f_)).read(), f_, "exec"))
 RES = os.path.join(ICI, "..", "..", "src", "main", "resources"); A = os.path.join(RES, "assets", "rebirth"); D = os.path.join(RES, "data", "rebirth")
 def js(p, o): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(o, open(p, "w"), indent=1, ensure_ascii=False)
 VOIR = "voir" in sys.argv; TOUS = []; PL = {}
@@ -53,10 +53,11 @@ def guide():
 def plates():
     shutil.rmtree(os.path.join(A, "textures", "block", "deco"), ignore_errors=True); shutil.rmtree(os.path.join(A, "models", "block", "deco"), ignore_errors=True)
     for L_, g in ((Q.MURS, "mur"), (Q.SOLS, "sol"), (Q.PLAFONDS, "plafond")):
-        for id, nom, f in L_: plaque(id, nom, g, f); ajoute(id, nom, g, g, h=3, **({"s": "tissu"} if id in ("moquette_bord", "paroi_bord_capitonnee") else {"s": "caoutchouc"} if "caoutchouc" in id else {}))
+        for id, nom, f in L_: plaque(id, nom, g, f); ajoute(id, nom, g, g, h=3, **({"s": "tissu"} if "moquette" in id or id == "paroi_bord_capitonnee" else {"s": "caoutchouc"} if "caoutchouc" in id else {}))
     guide()
     plaque("verriere_bord", "Verrière de bord", "vitre", Q.verriere); ajoute("verriere_bord", "Verrière de bord", "vitre", "portes", h=3, s="verre")
     plaque("plafond_bord_lumineux", "Plafond lumineux", "lumineux", Q.lumineux, Q.lumineux); ajoute("plafond_bord_lumineux", "Plafond lumineux", "lumineux", "plafond", h=2, l=14)
+    for id, nom, f, pan, l in Q2.LUMIERES: plaque(id, nom, "lumineux", f, f); ajoute(id, nom, "lumineux", {"MUR": "mur", "SOL": "sol"}.get(pan, "plafond"), h=2, l=l, pan=pan)
     # dalles et escaliers : une seule plaque par bloc, bord marqué
     for k, nom, f, ref in (("bord", "claire", Q.lisse, "paroi_bord_lisse"), ("sombre_bord", "sombre", Q.paroi_sombre, "paroi_bord_sombre"), ("plancher_bord", "de plancher", Q.P.plancher, "plancher_bord")):
         im = np.asarray(Image.fromarray(f().image()).crop((0, 0, 96, 96)).resize((32, 32), Image.BOX)).copy() if k != "plancher_bord" else f().image()[:48, :48][:32, :32].copy()

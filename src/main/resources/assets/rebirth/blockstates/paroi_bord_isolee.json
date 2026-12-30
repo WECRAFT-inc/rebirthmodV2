@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_isolee_222"
+  }
+ }
+}

@@ -1,0 +1,285 @@
+{
+ "atlas": {
+  "rebirth:atlas_core": 1,
+  "minecraft:iron_ingot": 208,
+  "minecraft:quartz": 40,
+  "minecraft:glowstone_dust": 16,
+  "minecraft:copper_ingot": 28
+ },
+ "reacteur": {
+  "rebirth:fusion_reactor": 1,
+  "minecraft:iron_ingot": 320,
+  "minecraft:quartz": 44,
+  "minecraft:glowstone_dust": 20,
+  "minecraft:copper_ingot": 44
+ },
+ "saut": {
+  "rebirth:jump_drive": 1,
+  "minecraft:iron_ingot": 448,
+  "minecraft:quartz": 48,
+  "minecraft:glowstone_dust": 20,
+  "minecraft:copper_ingot": 84
+ },
+ "vie": {
+  "rebirth:atmo_recycler": 1,
+  "rebirth:industrial_electrolyzer": 1,
+  "rebirth:water_tank": 1,
+  "rebirth:hvac": 1,
+  "minecraft:iron_ingot": 192,
+  "minecraft:quartz": 28,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 28
+ },
+ "gravite": {
+  "rebirth:gravity_core": 1,
+  "minecraft:iron_ingot": 196,
+  "minecraft:quartz": 28,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 28,
+  "minecraft:redstone": 8
+ },
+ "energie": {
+  "rebirth:battery_bank": 1,
+  "rebirth:fuel_cell": 1,
+  "minecraft:iron_ingot": 112,
+  "minecraft:quartz": 12,
+  "minecraft:glowstone_dust": 8,
+  "minecraft:copper_ingot": 28,
+  "minecraft:redstone": 4
+ },
+ "matiere_noire": {
+  "rebirth:antimatter_synth": 1,
+  "rebirth:antimatter_tank": 1,
+  "minecraft:iron_ingot": 212,
+  "minecraft:quartz": 24,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 36
+ },
+ "bouclier": {
+  "rebirth:force_field_generator": 1,
+  "minecraft:iron_ingot": 212,
+  "minecraft:quartz": 28,
+  "minecraft:glowstone_dust": 16,
+  "minecraft:copper_ingot": 28,
+  "minecraft:redstone": 4
+ },
+ "ergols": {
+  "rebirth:ergol_catalyst": 1,
+  "rebirth:cryo_tank": 1,
+  "minecraft:iron_ingot": 200,
+  "minecraft:quartz": 16,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 48,
+  "minecraft:redstone": 4
+ },
+ "recyclage": {
+  "rebirth:waste_compactor": 1,
+  "rebirth:biomass_tank": 1,
+  "rebirth:ammonia_cracker": 1,
+  "minecraft:iron_ingot": 104,
+  "minecraft:quartz": 12,
+  "minecraft:glowstone_dust": 8,
+  "minecraft:copper_ingot": 24
+ },
+ "mess": {
+  "minecraft:iron_ingot": 148,
+  "minecraft:quartz": 28,
+  "minecraft:glass": 12,
+  "minecraft:glowstone_dust": 16
+ },
+ "quartiers": {
+  "minecraft:iron_ingot": 88,
+  "minecraft:quartz": 44,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 4,
+  "minecraft:redstone": 4
+ },
+ "infirmerie": {
+  "minecraft:iron_ingot": 76,
+  "minecraft:quartz": 48,
+  "minecraft:glass": 4,
+  "minecraft:glowstone_dust": 12
+ },
+ "commandement": {
+  "rebirth:helm": 1,
+  "minecraft:iron_ingot": 116,
+  "minecraft:quartz": 16,
+  "minecraft:glass": 20,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 12,
+  "minecraft:redstone": 20
+ },
+ "soute": {
+  "minecraft:iron_ingot": 268,
+  "minecraft:quartz": 28,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 40
+ },
+ "laboratoire": {
+  "minecraft:iron_ingot": 72,
+  "minecraft:quartz": 36,
+  "minecraft:glass": 4,
+  "minecraft:glowstone_dust": 8,
+  "minecraft:copper_ingot": 8,
+  "minecraft:redstone": 8
+ },
+ "reunion": {
+  "minecraft:iron_ingot": 68,
+  "minecraft:quartz": 8,
+  "minecraft:glass": 12,
+  "minecraft:glowstone_dust": 8,
+  "minecraft:copper_ingot": 8,
+  "minecraft:redstone": 8
+ },
+ "securite": {
+  "minecraft:iron_ingot": 68,
+  "minecraft:quartz": 12,
+  "minecraft:glass": 12,
+  "minecraft:glowstone_dust": 8,
+  "minecraft:copper_ingot": 8,
+  "minecraft:redstone": 8
+ },
+ "serre": {
+  "minecraft:iron_ingot": 96,
+  "minecraft:quartz": 20,
+  "minecraft:glass": 24,
+  "minecraft:glowstone_dust": 28,
+  "minecraft:copper_ingot": 24
+ },
+ "sanitaires": {
+  "minecraft:iron_ingot": 40,
+  "minecraft:quartz": 28,
+  "minecraft:glowstone_dust": 8
+ },
+ "couloir": {
+  "minecraft:iron_ingot": 20,
+  "minecraft:quartz": 4,
+  "minecraft:glowstone_dust": 4,
+  "minecraft:copper_ingot": 4
+ },
+ "carrefour": {
+  "minecraft:iron_ingot": 44,
+  "minecraft:quartz": 16,
+  "minecraft:glowstone_dust": 8
+ },
+ "base_sas": {
+  "minecraft:iron_ingot": 24,
+  "minecraft:quartz": 12,
+  "minecraft:glowstone_dust": 8
+ },
+ "base_tunnel": {
+  "minecraft:iron_ingot": 12,
+  "minecraft:quartz": 8,
+  "minecraft:glass": 16,
+  "minecraft:glowstone_dust": 8
+ },
+ "base_habitat": {
+  "minecraft:iron_ingot": 56,
+  "minecraft:quartz": 32,
+  "minecraft:glass": 8,
+  "minecraft:glowstone_dust": 12
+ },
+ "base_labo": {
+  "minecraft:iron_ingot": 52,
+  "minecraft:quartz": 32,
+  "minecraft:glass": 8,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 8,
+  "minecraft:redstone": 12
+ },
+ "base_serre": {
+  "minecraft:iron_ingot": 60,
+  "minecraft:quartz": 16,
+  "minecraft:glass": 56,
+  "minecraft:glowstone_dust": 8
+ },
+ "base_energie": {
+  "rebirth:battery_bank": 1,
+  "rebirth:fuel_cell": 1,
+  "rebirth:atmo_recycler": 1,
+  "minecraft:iron_ingot": 92,
+  "minecraft:quartz": 16,
+  "minecraft:glowstone_dust": 8,
+  "minecraft:copper_ingot": 32
+ },
+ "base_noeud": {
+  "minecraft:iron_ingot": 32,
+  "minecraft:quartz": 16,
+  "minecraft:glowstone_dust": 8
+ },
+ "base_dortoir": {
+  "minecraft:iron_ingot": 68,
+  "minecraft:quartz": 20,
+  "minecraft:glowstone_dust": 16
+ },
+ "base_infirmerie": {
+  "minecraft:iron_ingot": 40,
+  "minecraft:quartz": 28,
+  "minecraft:glowstone_dust": 8
+ },
+ "base_atelier": {
+  "minecraft:iron_ingot": 80,
+  "minecraft:quartz": 12,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 24,
+  "minecraft:redstone": 16
+ },
+ "base_entrepot": {
+  "minecraft:iron_ingot": 120,
+  "minecraft:quartz": 16,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 20
+ },
+ "base_mess": {
+  "minecraft:iron_ingot": 76,
+  "minecraft:quartz": 28,
+  "minecraft:glass": 16,
+  "minecraft:glowstone_dust": 12
+ },
+ "base_observatoire": {
+  "minecraft:iron_ingot": 48,
+  "minecraft:quartz": 20,
+  "minecraft:glass": 88,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 8,
+  "minecraft:redstone": 12
+ },
+ "base_garage": {
+  "minecraft:iron_ingot": 120,
+  "minecraft:quartz": 20,
+  "minecraft:glowstone_dust": 16,
+  "minecraft:copper_ingot": 36,
+  "minecraft:redstone": 12
+ },
+ "base_place": {
+  "minecraft:iron_ingot": 64,
+  "minecraft:quartz": 28,
+  "minecraft:glass": 76,
+  "minecraft:glowstone_dust": 12
+ },
+ "sport": {
+  "minecraft:iron_ingot": 76,
+  "minecraft:quartz": 8,
+  "minecraft:glass": 12,
+  "minecraft:glowstone_dust": 12
+ },
+ "salon": {
+  "minecraft:iron_ingot": 80,
+  "minecraft:quartz": 20,
+  "minecraft:glass": 12,
+  "minecraft:glowstone_dust": 12
+ },
+ "atelier": {
+  "minecraft:iron_ingot": 88,
+  "minecraft:quartz": 12,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 36,
+  "minecraft:redstone": 20
+ },
+ "cabine": {
+  "minecraft:iron_ingot": 56,
+  "minecraft:quartz": 28,
+  "minecraft:glass": 12,
+  "minecraft:glowstone_dust": 8
+ }
+}

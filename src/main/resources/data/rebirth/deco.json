@@ -85,6 +85,69 @@
   "h": 3
  },
  {
+  "id": "paroi_bord_bandeau",
+  "nom": "Paroi à bandeau",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_perforee",
+  "nom": "Paroi perforée",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_isolee",
+  "nom": "Paroi isolée",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_imprimee",
+  "nom": "Paroi imprimée",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_beton",
+  "nom": "Paroi de béton imprimé",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_tole",
+  "nom": "Paroi de tôle ondulée",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_blindee",
+  "nom": "Paroi blindée",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_lattes",
+  "nom": "Paroi à lattes claires",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
+  "id": "paroi_bord_reperage",
+  "nom": "Paroi de repérage",
+  "g": "mur",
+  "o": "mur",
+  "h": 3
+ },
+ {
   "id": "plancher_bord_clair",
   "nom": "Plancher clair",
   "g": "sol",
@@ -136,6 +199,57 @@
   "h": 3
  },
  {
+  "id": "plancher_bord_damier",
+  "nom": "Carrelage à damier",
+  "g": "sol",
+  "o": "sol",
+  "h": 3
+ },
+ {
+  "id": "plancher_bord_larme",
+  "nom": "Tôle larmée",
+  "g": "sol",
+  "o": "sol",
+  "h": 3
+ },
+ {
+  "id": "moquette_bord_rouille",
+  "nom": "Moquette rouille",
+  "g": "sol",
+  "o": "sol",
+  "h": 3,
+  "s": "tissu"
+ },
+ {
+  "id": "moquette_bord_petrole",
+  "nom": "Dalles de tapis pétrole",
+  "g": "sol",
+  "o": "sol",
+  "h": 3,
+  "s": "tissu"
+ },
+ {
+  "id": "plancher_bord_regolithe",
+  "nom": "Sol de régolithe fondu",
+  "g": "sol",
+  "o": "sol",
+  "h": 3
+ },
+ {
+  "id": "plancher_bord_resine",
+  "nom": "Sol de résine sombre",
+  "g": "sol",
+  "o": "sol",
+  "h": 3
+ },
+ {
+  "id": "plancher_bord_dalles",
+  "nom": "Dalles de béton",
+  "g": "sol",
+  "o": "sol",
+  "h": 3
+ },
+ {
   "id": "plafond_bord_clair",
   "nom": "Plafond clair",
   "g": "plafond",
@@ -152,6 +266,20 @@
  {
   "id": "plafond_bord_acoustique",
   "nom": "Plafond acoustique",
+  "g": "plafond",
+  "o": "plafond",
+  "h": 3
+ },
+ {
+  "id": "plafond_bord_coffre",
+  "nom": "Plafond à caissons",
+  "g": "plafond",
+  "o": "plafond",
+  "h": 3
+ },
+ {
+  "id": "plafond_bord_lames",
+  "nom": "Plafond à lames",
   "g": "plafond",
   "o": "plafond",
   "h": 3
@@ -178,6 +306,42 @@
   "o": "plafond",
   "h": 2,
   "l": 14
+ },
+ {
+  "id": "paroi_bord_lumineuse",
+  "nom": "Paroi à colonnes de lumière",
+  "g": "lumineux",
+  "o": "mur",
+  "h": 2,
+  "l": 13,
+  "pan": "MUR"
+ },
+ {
+  "id": "plancher_bord_lumineux",
+  "nom": "Plancher à lisière lumineuse",
+  "g": "lumineux",
+  "o": "sol",
+  "h": 2,
+  "l": 9,
+  "pan": "SOL"
+ },
+ {
+  "id": "plafond_bord_rails",
+  "nom": "Plafond à rails lumineux",
+  "g": "lumineux",
+  "o": "plafond",
+  "h": 2,
+  "l": 14,
+  "pan": "PLAFOND"
+ },
+ {
+  "id": "plafond_bord_rond",
+  "nom": "Plafond à hublot lumineux",
+  "g": "lumineux",
+  "o": "plafond",
+  "h": 2,
+  "l": 14,
+  "pan": "PLAFOND"
  },
  {
   "id": "dalle_bord",
@@ -1478,6 +1642,521 @@
   ],
   "l": 4,
   "passe": true
+ },
+ {
+  "id": "lampadaire_colonie",
+  "nom": "Lampadaire de colonie",
+  "g": "haut",
+  "o": "lumiere",
+  "f": [
+   [
+    -3.6,
+    0,
+    -3.6,
+    3.6,
+    2.4,
+    3.6
+   ],
+   [
+    -1.6,
+    2.4,
+    -1.6,
+    1.6,
+    30,
+    1.6
+   ]
+  ],
+  "l": 15
+ },
+ {
+  "id": "borne_lumineuse",
+  "nom": "Borne lumineuse",
+  "g": "meuble",
+  "o": "lumiere",
+  "f": [
+   [
+    -3.2,
+    0,
+    -3.2,
+    3.2,
+    14,
+    3.2
+   ]
+  ],
+  "l": 11,
+  "inter": true
+ },
+ {
+  "id": "lanterne_bord",
+  "nom": "Lanterne portative",
+  "g": "meuble",
+  "o": "lumiere",
+  "f": [
+   [
+    -3.4,
+    0,
+    -3.4,
+    3.4,
+    13.2,
+    3.4
+   ]
+  ],
+  "l": 13,
+  "inter": true,
+  "passe": true
+ },
+ {
+  "id": "projecteur_chantier",
+  "nom": "Projecteur de chantier",
+  "g": "haut",
+  "o": "lumiere",
+  "f": [
+   [
+    -2,
+    0,
+    -2,
+    2,
+    24,
+    2
+   ],
+   [
+    -7,
+    23,
+    -2,
+    7,
+    30,
+    3
+   ]
+  ],
+  "l": 15
+ },
+ {
+  "id": "plafonnier_bord",
+  "nom": "Plafonnier rond",
+  "g": "libre",
+  "o": "lumiere",
+  "f": [
+   [
+    -6.6,
+    0,
+    -6.6,
+    6.6,
+    2.7,
+    6.6
+   ]
+  ],
+  "l": 14,
+  "inter": true,
+  "passe": true
+ },
+ {
+  "id": "cordon_lumineux",
+  "nom": "Cordon lumineux au sol",
+  "g": "rang",
+  "o": "lumiere",
+  "f": [
+   [
+    -8,
+    0,
+    -8,
+    8,
+    2,
+    -5.8
+   ]
+  ],
+  "l": 8,
+  "passe": true
+ },
+ {
+  "id": "parabole_bord",
+  "nom": "Parabole",
+  "g": "haut",
+  "o": "technique",
+  "f": [
+   [
+    -6,
+    0,
+    -6,
+    6,
+    1.6,
+    6
+   ],
+   [
+    -2.4,
+    1.6,
+    -2.4,
+    2.4,
+    18,
+    2.4
+   ],
+   [
+    -6.5,
+    18,
+    -6.5,
+    6.5,
+    29,
+    6.5
+   ]
+  ]
+ },
+ {
+  "id": "panneau_solaire_bord",
+  "nom": "Panneau solaire",
+  "g": "meuble",
+  "o": "technique",
+  "f": [
+   [
+    -5,
+    0,
+    -5,
+    5,
+    1.4,
+    5
+   ],
+   [
+    -1.5,
+    1.4,
+    -1.5,
+    1.5,
+    8,
+    1.5
+   ],
+   [
+    -8,
+    8,
+    -7,
+    8,
+    14,
+    7
+   ]
+  ]
+ },
+ {
+  "id": "drapeau_colonie",
+  "nom": "Drapeau de colonie",
+  "g": "haut",
+  "o": "signaux",
+  "f": [
+   [
+    -3.4,
+    0,
+    -3.4,
+    8.0,
+    31.9,
+    3.4
+   ]
+  ],
+  "passe": true,
+  "s": "tissu"
+ },
+ {
+  "id": "station_meteo",
+  "nom": "Station météo",
+  "g": "haut",
+  "o": "technique",
+  "f": [
+   [
+    -3,
+    0,
+    -3,
+    3,
+    24,
+    3
+   ]
+  ],
+  "l": 4
+ },
+ {
+  "id": "generateur_bord",
+  "nom": "Groupe électrogène",
+  "g": "meuble",
+  "o": "technique",
+  "f": [
+   [
+    -7.6,
+    0,
+    -6,
+    7.6,
+    12.4,
+    6.8
+   ]
+  ],
+  "l": 3
+ },
+ {
+  "id": "etabli_bord",
+  "nom": "Établi",
+  "g": "rang",
+  "o": "technique",
+  "f": [
+   [
+    -8,
+    12.6,
+    -8,
+    8,
+    16,
+    7.6
+   ],
+   [
+    -8,
+    0,
+    -7,
+    8,
+    12.6,
+    6.4
+   ]
+  ]
+ },
+ {
+  "id": "servante_outils",
+  "nom": "Servante d'atelier",
+  "g": "meuble",
+  "o": "technique",
+  "f": [
+   [
+    -7,
+    0,
+    -6,
+    7,
+    14.6,
+    6.4
+   ]
+  ]
+ },
+ {
+  "id": "panneau_outils",
+  "nom": "Panneau à outils",
+  "g": "rang_mural",
+  "o": "technique",
+  "f": [
+   [
+    -7.6,
+    0,
+    -8.0,
+    8.0,
+    15.4,
+    -5.8
+   ]
+  ]
+ },
+ {
+  "id": "bibliotheque_bord",
+  "nom": "Bibliothèque",
+  "g": "haut",
+  "o": "quartiers",
+  "f": [
+   [
+    -8,
+    0,
+    -8,
+    8,
+    32,
+    1
+   ]
+  ],
+  "l": 4
+ },
+ {
+  "id": "fontaine_eau",
+  "nom": "Fontaine à eau",
+  "g": "haut",
+  "o": "mess",
+  "f": [
+   [
+    -5,
+    0,
+    -7,
+    5,
+    30,
+    5
+   ]
+  ]
+ },
+ {
+  "id": "afficheur_bord",
+  "nom": "Afficheur de service",
+  "g": "mural",
+  "o": "signaux",
+  "f": [
+   [
+    -7.0,
+    3.6,
+    -8.0,
+    7.0,
+    13.0,
+    -6.2
+   ]
+  ],
+  "l": 5,
+  "passe": true
+ },
+ {
+  "id": "tableau_affichage",
+  "nom": "Tableau d'affichage",
+  "g": "rang_mural",
+  "o": "signaux",
+  "f": [
+   [
+    -7.6,
+    1.0,
+    -8.0,
+    7.6,
+    15.0,
+    -6.4
+   ]
+  ],
+  "passe": true
+ },
+ {
+  "id": "pouf_bord",
+  "nom": "Pouf",
+  "g": "meuble",
+  "o": "quartiers",
+  "f": [
+   [
+    -6.4,
+    0,
+    -6.4,
+    6.4,
+    8.4,
+    6.4
+   ]
+  ],
+  "assise": 4.4,
+  "s": "tissu"
+ },
+ {
+  "id": "table_jeu",
+  "nom": "Table de jeu",
+  "g": "meuble",
+  "o": "quartiers",
+  "f": [
+   [
+    -7.4,
+    11,
+    -7.4,
+    7.4,
+    13.2,
+    7.4
+   ],
+   [
+    -3,
+    0,
+    -3,
+    3,
+    11,
+    3
+   ]
+  ]
+ },
+ {
+  "id": "tapis_course",
+  "nom": "Tapis de course",
+  "g": "long",
+  "o": "quartiers",
+  "f": [
+   [
+    -7.4,
+    0,
+    -20,
+    7.4,
+    3,
+    8
+   ],
+   [
+    -7.4,
+    3,
+    -21,
+    7.4,
+    16,
+    -17
+   ]
+  ],
+  "l": 3
+ },
+ {
+  "id": "banc_musculation",
+  "nom": "Banc de musculation",
+  "g": "long",
+  "o": "quartiers",
+  "f": [
+   [
+    -3.6,
+    0,
+    -15,
+    3.6,
+    8.6,
+    7
+   ],
+   [
+    -8,
+    0,
+    -17,
+    8,
+    16,
+    -13
+   ]
+  ],
+  "assise": 5
+ },
+ {
+  "id": "sac_frappe",
+  "nom": "Sac de frappe",
+  "g": "haut",
+  "o": "quartiers",
+  "f": [
+   [
+    -6,
+    0,
+    -6,
+    6,
+    1.6,
+    6
+   ],
+   [
+    -4.6,
+    1.6,
+    -4.6,
+    4.6,
+    28.6,
+    4.6
+   ]
+  ],
+  "s": "tissu"
+ },
+ {
+  "id": "bac_tomates",
+  "nom": "Bac de tomates",
+  "g": "rang",
+  "o": "vert",
+  "f": [
+   [
+    -8,
+    0,
+    -6,
+    8,
+    8,
+    6
+   ]
+  ],
+  "s": "plante"
+ },
+ {
+  "id": "mini_serre",
+  "nom": "Mini-serre",
+  "g": "meuble",
+  "o": "vert",
+  "f": [
+   [
+    -7,
+    0,
+    -6,
+    7,
+    14.6,
+    6
+   ]
+  ],
+  "l": 6
  },
  {
   "id": "conduite_bord",

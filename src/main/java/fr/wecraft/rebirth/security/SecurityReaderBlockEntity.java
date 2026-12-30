@@ -37,6 +37,9 @@ public class SecurityReaderBlockEntity extends BlockEntity implements Lockable {
         if (state.getBlock() instanceof SecurityReaderBlock b && b.kind == SecurityReaderBlock.Kind.MULTI) lock.modes = SecurityLock.CARD | SecurityLock.CODE;
     }
 
+    /** Vrai juste après la pose, si ce lecteur a repris les réglages de sa porte. */
+    public boolean reprise;
+
     public SecurityReaderBlock.Kind kind() {
         return getBlockState().getBlock() instanceof SecurityReaderBlock b ? b.kind : SecurityReaderBlock.Kind.KEYPAD;
     }
@@ -63,7 +66,13 @@ public class SecurityReaderBlockEntity extends BlockEntity implements Lockable {
             door = best.getBlockPos();
             // un lecteur ajouté à une porte prend les réglages des lecteurs déjà en place : impossible de se créer un
             // accès en posant son propre pavé à côté d'une porte verrouillée
-            for (SecurityReaderBlockEntity o : siblings(level, best)) if (o.lock().configured() || o.lock().owner != null) { lock.copyConfig(o.lock()); break; }
+            boolean repris = false;
+            for (SecurityReaderBlockEntity o : siblings(level, best)) if (o.lock().configured() || o.lock().owner != null) { lock.copyConfig(o.lock()); repris = true; break; }
+            // la porte se souvient de son dernier lecteur : cassé puis remis (ou remplacé), il retrouve code, empreintes, propriétaire et modes
+            CompoundTag m = best.serrure();
+            if (!repris && m.contains("lock")) { SecurityLock vieux = new SecurityLock(lock.modes); vieux.load(m.getCompound("lock")); lock.copyConfig(vieux); repris = true; }
+            if (m.contains("modes_" + kind().name())) lock.modes = m.getInt("modes_" + kind().name());
+            reprise = repris;
             best.addReader(worldPosition, false);
             setChanged();
         }
@@ -90,7 +99,9 @@ public class SecurityReaderBlockEntity extends BlockEntity implements Lockable {
 
     public void unbind(ServerLevel level) {
         PressureDoorBlockEntity d = door(level);
-        if (d != null) d.removeReader(worldPosition);
+        if (d == null) return;
+        if (lock.configured() || lock.owner != null) { CompoundTag m = d.serrure().copy(); m.put("lock", lock.save()); m.putInt("modes_" + kind().name(), lock.modes); d.serrure(m); }
+        d.removeReader(worldPosition);
     }
 
     @Nullable

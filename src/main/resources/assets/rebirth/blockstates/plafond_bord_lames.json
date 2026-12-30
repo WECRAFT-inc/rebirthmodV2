@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_lames_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_lames_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_lames_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_lames_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_lames_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_lames_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_lames_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_lames_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_lames_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_lames_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_lames_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_lames_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_lames_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_lames_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_lames_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_lames_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_lames_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_lames_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_lames_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_lames_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_lames_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_lames_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_lames_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_lames_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_lames_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_lames_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_lames_222"
+  }
+ }
+}

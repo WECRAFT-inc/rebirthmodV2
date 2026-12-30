@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/table_jeu"
+  },
+  "facing=east": {
+   "model": "rebirth:block/table_jeu",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/table_jeu",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/table_jeu",
+   "y": 270
+  }
+ }
+}

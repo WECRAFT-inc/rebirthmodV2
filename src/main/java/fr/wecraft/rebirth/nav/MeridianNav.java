@@ -54,7 +54,9 @@ public final class MeridianNav {
         o.addProperty("fuel", Math.round(Navigation.fuel() * 1000) / 1000.0);
         o.addProperty("fuelMode", Navigation.fuelMode());
         JsonArray vu = new JsonArray(); Navigation.visited().forEach(vu::add); o.add("visited", vu);
-        JsonObject an = new JsonObject(); Navigation.analyses().forEach(an::addProperty); o.add("analyses", an); o.add("depart", Depart.etat());
+        JsonObject an = new JsonObject(); Navigation.analyses().forEach(an::addProperty); o.add("analyses", an);
+        JsonObject de = new JsonObject(); Navigation.decrets().forEach(de::addProperty); o.add("decrets", de);
+        JsonObject co = new JsonObject(); Navigation.colonies().forEach((k, t) -> { JsonObject j = new JsonObject(); j.addProperty("nom", t.getString("nom")); j.addProperty("jour", t.getLong("jour")); j.addProperty("ouverte", t.getBoolean("ouverte")); co.add(k, j); }); o.add("colonies", co); o.add("depart", Depart.etat());
         o.addProperty("tanks", Navigation.tankCount());
         if (Navigation.jumping()) {
             JsonObject j = new JsonObject();
@@ -123,6 +125,7 @@ public final class MeridianNav {
             }
             case "nav.depart" -> err = Depart.commande(str(c, "op") == null ? "" : str(c, "op"), c.has("minutes") && !c.get("minutes").isJsonNull() ? c.get("minutes").getAsDouble() : 0, str(c, "vers"), by);
             case "nav.analyse" -> { String id = str(c, "planet"); if (c.has("on") && !c.get("on").getAsBoolean()) Navigation.oublier(id == null ? "" : id); else if (id != null) Navigation.analyser(id, by); }
+            case "nav.decret" -> { String id = str(c, "planet"); if (id == null) err = "Monde inconnu."; else if (c.has("on") && !c.get("on").getAsBoolean()) Navigation.revoquer(id); else err = fr.wecraft.rebirth.monde.CoeurItem.decreter(Navigation.server(), id, by, str(c, "to") == null ? "" : str(c, "to")); }
             case "nav.catalog" -> {
                 NavCatalog cat = NavCatalog.parse(c.get("catalog").toString());
                 if (cat.systems == null || cat.systems.isEmpty()) err = "Catalogue vide.";

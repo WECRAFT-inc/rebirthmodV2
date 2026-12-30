@@ -123,7 +123,7 @@ class Salle:
 DECO = {b['id']: b for b in json.load(open(os.path.join(DATA, '..', 'deco.json')))}
 SALLES = {}
 def salle(f): SALLES[f.__name__] = f; return f
-for f_ in ("plans.py", "plans2.py"): exec(compile(open(os.path.join(HERE, f_)).read(), f_, "exec"))
+for f_ in ("plans.py", "plans2.py", "plans3.py"): exec(compile(open(os.path.join(HERE, f_)).read(), f_, "exec"))
 def voir(id, noms=()):
     import numpy as np, voir as V
     from PIL import Image, ImageDraw
@@ -146,20 +146,32 @@ def icone(id, n=64):
     al = np.clip(1 - abs(f[0] - f[1]).mean(2) / 170, 0, 1)[..., None]; im = np.concatenate([np.clip((f[0] - (1 - al) * (255, 0, 255)) / np.maximum(al, .02), 0, 255), al * 255], 2)
     ys, xs = np.nonzero(al[..., 0] > .3); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; k = max(y1 - y0, x1 - x0); cy, cx = (y0 + y1) // 2, (x0 + x1) // 2; pad = np.zeros((1024, 1024, 4)); pad[256:768, 256:768] = im; im = pad[cy + 256 - k // 2:cy + 256 - k // 2 + k, cx + 256 - k // 2:cx + 256 - k // 2 + k]
     K.icon(im, n).save(os.path.join(HERE, "..", "..", "src", "main", "resources", "assets", "rebirth", "textures", "item", f"module_{id}.png"))
-# Matériel d'un module : la machine de la salle, s'il y en a une, et ce qui la meuble.
-MATERIEL = dict(gravite=["gravity_core", "bobine_tesla", "passerelle"], energie=["battery_bank", "fuel_cell", "armoire_electrique"], matiere_noire=["antimatter_synth", "antimatter_tank", "baie_memoire"], bouclier=["force_field_generator", "baie_memoire", "ventilateur_geant"], ergols=["ergol_catalyst", "cryo_tank", "gas_tank"], recyclage=["waste_compactor", "biomass_tank", "ammonia_cracker"],
-    mess=["table_mess", "banc_mess", "distributeur_repas", "comptoir_bord"], quartiers=["couchette_bord", "armoire_bord", "bureau_bord"], infirmerie=["lit_medical", "potence_medicale", "pharmacie_murale"], commandement=["helm", "bridge_command_chair", "bridge_holotable"], soute=["rayonnage_bord", "caisse_bord", "palette_bord"], laboratoire=["microscope", "incubator", "assay_bench"], reunion=["table_mess", "chaise_bord", "ecran_bord"], securite=["casier_bord", "ecran_bord", "verriere_bord"],
-    serre=["bac_plantes", "reglette_bord", "mur_vegetal"], sanitaires=["douche_bord", "toilettes_bord", "lavabo_bord"], couloir=["plancher_bord_guide", "paroi_bord_double"], carrefour=["colonne_bord", "banc_mess", "plancher_bord_guide"], base_sas=["casier_bord", "bouteilles_bord", "balise_bord"], base_tunnel=["verriere_bord", "balise_bord"], base_habitat=["couchette_bord", "cuisson_bord", "balise_bord"], base_labo=["microscope", "pupitre_bord", "balise_bord"], base_serre=["bac_plantes", "verriere_bord", "balise_bord"],
-    base_energie=["battery_bank", "fuel_cell", "atmo_recycler", "balise_bord"], base_noeud=["holo_bord", "colonne_bord", "balise_bord"])
 TENUE = {"firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.4, 4.4, 0.6], "scale": [0.42, 0.42, 0.42]}, "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.4, 4.4, 0.6], "scale": [0.42, 0.42, 0.42]}, "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.4, 0.4, 0.4]}, "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.4, 0.4, 0.4]}}
+# Ce que demande chaque module au Cœur de colonie : des matières qu'on a à bord, au poids de la salle, et une fois la machine qui fait son utilité.
+MACHINES = dict(atlas=["atlas_core"], reacteur=["fusion_reactor"], saut=["jump_drive"], vie=["atmo_recycler", "industrial_electrolyzer", "water_tank", "hvac"], gravite=["gravity_core"], energie=["battery_bank", "fuel_cell"], matiere_noire=["antimatter_synth", "antimatter_tank"], bouclier=["force_field_generator"], ergols=["ergol_catalyst", "cryo_tank"], recyclage=["waste_compactor", "biomass_tank", "ammonia_cracker"], commandement=["helm"], base_energie=["battery_bank", "fuel_cell", "atmo_recycler"])
+def cout(k):
+    s = SALLES[k]().finir(); n = dict(iron_ingot=0, quartz=0, glass=0, glowstone_dust=0, copper_ingot=0, redstone=0)
+    for st in s.c.values():
+        if st.startswith("#"): n["iron_ingot"] += .3; n["copper_ingot"] += .1; continue
+        b = st.split(":")[1].split("[")[0]; o = DECO.get(b, {}).get("o")
+        if "verriere" in b: n["glass"] += .4
+        elif o == "lumiere" or b in ("ship_light", "paroi_bord_eclairee") or "lumineu" in b or "plafond_bord_r" in b: n["glowstone_dust"] += .08 if "paroi" in b or "plancher" in b or "plafond" in b else .5; n["iron_ingot"] += .05
+        elif o == "technique" or "ecran" in b or "pupitre" in b: n["redstone"] += .6; n["copper_ingot"] += .4; n["iron_ingot"] += .4
+        elif "conduites" in b or "cables" in b: n["copper_ingot"] += .12; n["iron_ingot"] += .05
+        elif "paroi" in b or "clair" in b or "medical" in b: n["quartz"] += .07; n["iron_ingot"] += .07
+        elif o in ("sol", "plafond", "mur") or "plancher" in b or "plafond" in b or "montant" in b or "passerelle" in b: n["iron_ingot"] += .12
+        else: n["iron_ingot"] += .4
+    r = {"minecraft:" + i: max(4, int(-(-v // 4) * 4)) for i, v in n.items() if v >= 2}
+    return {**{"rebirth:" + m: 1 for m in MACHINES.get(k, ())}, **r}
 def objets():
-    """Modèle, nom et recette de chaque module."""
+    """Modèle, nom et coût de chaque module."""
     A = os.path.join(HERE, "..", "..", "src", "main", "resources"); L = {l: json.load(open(os.path.join(A, "assets", "rebirth", "lang", l + ".json"))) for l in ("fr_fr", "en_us")}
+    json.dump({k: cout(k) for k in SALLES if k != "colonie_centre"}, open(os.path.join(DATA, "couts.json"), "w"), indent=1)
     for k, f in SALLES.items():
+        if k == "colonie_centre": continue                  # montée par le Cœur, sans module
         s = f(); json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": "rebirth:item/module_" + k}, "display": TENUE}, open(os.path.join(A, "assets", "rebirth", "models", "item", f"module_{k}.json"), "w"), indent=2)
-        if k in MATERIEL:
+        if k not in ("atlas", "reacteur", "saut", "vie"):
             L["fr_fr"][f"item.rebirth.module_{k}"] = ("Module préfabriqué : " + s.nom[0].lower() + s.nom[1:]) if s.serie != "base" else "Module de base : " + s.nom.split(" : ")[1]; L["en_us"][f"item.rebirth.module_{k}"] = "Module: " + k.replace("_", " ")
-            json.dump({"type": "minecraft:crafting_shapeless", "category": "building", "ingredients": [{"item": "rebirth:" + i} for i in MATERIEL[k] + ["paroi_bord", "paroi_bord", "paroi_bord_eclairee", "plancher_bord", "plafond_bord"]][:9], "result": {"id": "rebirth:module_" + k, "count": 1}}, open(os.path.join(A, "data", "rebirth", "recipe", f"module_{k}.json"), "w"), indent=2)
     for l, d in L.items(): open(os.path.join(A, "assets", "rebirth", "lang", l + ".json"), "w").write(json.dumps(d, ensure_ascii=False, indent=2))
 if __name__ == "__main__":
     if "voir" in sys.argv: a = sys.argv[sys.argv.index("voir") + 1:]; voir(a[0], a[1:])

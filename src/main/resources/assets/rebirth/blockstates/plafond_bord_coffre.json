@@ -1,0 +1,85 @@
+{
+ "variants": {
+  "px=0,py=0,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_000"
+  },
+  "px=0,py=0,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_001"
+  },
+  "px=0,py=0,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_002"
+  },
+  "px=0,py=1,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_010"
+  },
+  "px=0,py=1,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_011"
+  },
+  "px=0,py=1,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_012"
+  },
+  "px=0,py=2,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_020"
+  },
+  "px=0,py=2,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_021"
+  },
+  "px=0,py=2,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_022"
+  },
+  "px=1,py=0,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_100"
+  },
+  "px=1,py=0,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_101"
+  },
+  "px=1,py=0,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_102"
+  },
+  "px=1,py=1,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_110"
+  },
+  "px=1,py=1,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_111"
+  },
+  "px=1,py=1,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_112"
+  },
+  "px=1,py=2,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_120"
+  },
+  "px=1,py=2,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_121"
+  },
+  "px=1,py=2,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_122"
+  },
+  "px=2,py=0,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_200"
+  },
+  "px=2,py=0,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_201"
+  },
+  "px=2,py=0,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_202"
+  },
+  "px=2,py=1,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_210"
+  },
+  "px=2,py=1,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_211"
+  },
+  "px=2,py=1,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_212"
+  },
+  "px=2,py=2,pz=0": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_220"
+  },
+  "px=2,py=2,pz=1": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_221"
+  },
+  "px=2,py=2,pz=2": {
+   "model": "rebirth:block/deco/plafond_bord_coffre_222"
+  }
+ }
+}

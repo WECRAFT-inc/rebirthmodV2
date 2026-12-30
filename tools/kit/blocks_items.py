@@ -89,6 +89,12 @@ def zone_marker(m):
     """Balise de zone : piquet, tête lumineuse et écran."""
     with m.at(0, 8, 0, rz=-30):
         m.cyl(0, -3.4, 0, .75, 7, "iron", n=8); m.lathe([(.05, -8.6), (.75, -6.9)], "steel", 8); [m.cyl(0, y, 0, .95, .6, "orange", n=8) for y in (-5, -3, -1)]; m.cbox((-3, 0, -1.6), (3, 6, 1.6), "char", 1, axis="z"); m.box((-3.05, 4.6, -1.2), (3.05, 5.2, 1.2), "orange"); m.face(((-2.2, .7, 1.65), (2.2, .7, 1.65), (2.2, 4.4, 1.65), (-2.2, 4.4, 1.65)), "is_zone", 1, stretch=True); m.cyl(0, 6.8, 0, 1.5, 1.6, "led_orange", n=10, glow=1); m.cyl(0, 7.8, 0, 1.7, .5, "char", n=10)
+@reg(**S_)
+def zone_wand(m):
+    """Super baguette : hampe sombre à bagues d'or, griffe ouverte, cristal bleu en suspens dans son anneau."""
+    with m.at(0, 8, 0, rz=-38):
+        m.cyl(0, -2.6, 0, .75, 9, "char", n=8); m.lathe([(.1, -9.2), (.9, -8), (.9, -7)], "gold", 8); [m.cyl(0, y, 0, 1.05, .6, "gold", n=8) for y in (-5.6, -1.2, 1.4)]; m.cyl(0, -3.4, 0, .9, 2.8, "navy", n=8)
+        [m.sweep([(q * .5, 1.6, 0), (q * 2.6, 3, 0), (q * 2.8, 5.2, 0), (q * 1.9, 6.6, 0)], .42, "gold", 5) for q in (-1, 1)]; m.lathe([(.05, 2.6), (1.35, 4.8), (1.1, 5.8), (.05, 8.4)], "led_cyan", 6, glow=1); m.torus(0, 5, 0, 3.1, .26, "led_cyan", "y", 16, 4, glow=1)
 @reg(**T_)
 def intrusion_kit(m):
     m.cbox((-5.4, 3, -1.4), (5.4, 11.6, 1.4), "char", 1, axis="z"); [m.cbox((x - .9, 2.8, -1.7), (x + .9, 11.8, 1.7), "rubber", .4) for x in (-5, 5)]; m.face(((-3.6, 6, 1.45), (3.6, 6, 1.45), (3.6, 10.6, 1.45), (-3.6, 10.6, 1.45)), "is_kit", 1, stretch=True); [m.cyl(-3 + i * 2, 4.4, 1.5, .6, .4, c, "z", 8) for i, c in enumerate(("red", "amber", "green", "steel"))]

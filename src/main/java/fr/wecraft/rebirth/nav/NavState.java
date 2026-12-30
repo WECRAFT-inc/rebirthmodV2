@@ -38,6 +38,10 @@ public final class NavState extends SavedData {
     long chargeAt; int chargeTicks; String egare = "";
     /** Mondes dont le sol et l'air ont été analysés sur place : planète → qui et quand. */
     final Map<String, String> analyses = new LinkedHashMap<>();
+    /** Mondes décrétés aptes à la colonisation : planète → les deux officiers. Cœurs de colonie encore à remettre : planète → personne. */
+    final Map<String, String> decrets = new LinkedHashMap<>(), coeurs = new LinkedHashMap<>();
+    /** Colonies posées : planète → { nom, jour, ouverte }. */
+    final Map<String, CompoundTag> colonies = new LinkedHashMap<>();
     String jumpDirection = "north";
     long jumpElapsedMs;
     /** Meridian mobile : position dans le système, cap relatif (rad), vitesses et consignes (voir ShipMotion). */
@@ -113,6 +117,7 @@ public final class NavState extends SavedData {
         tag.putString("visited", String.join(",", visited));
         tag.putLong("chargeAt", chargeAt); tag.putInt("chargeTicks", chargeTicks); tag.putString("egare", egare);
         CompoundTag an = new CompoundTag(); analyses.forEach(an::putString); tag.put("analyses", an);
+        CompoundTag de = new CompoundTag(), co = new CompoundTag(), cl = new CompoundTag(); decrets.forEach(de::putString); coeurs.forEach(co::putString); colonies.forEach(cl::put); tag.put("decrets", de); tag.put("coeurs", co); tag.put("colonies", cl);
         tag.putDouble("manualFuel", manualFuel);
         CompoundTag t = new CompoundTag();
         tanks.forEach(t::putDouble);
@@ -170,6 +175,8 @@ public final class NavState extends SavedData {
         for (String q : tag.getString("visited").split(",")) if (!q.isEmpty()) s.visited.add(q);
         s.chargeAt = tag.getLong("chargeAt"); s.chargeTicks = tag.getInt("chargeTicks"); s.egare = tag.getString("egare");
         CompoundTag an = tag.getCompound("analyses"); for (String k : an.getAllKeys()) s.analyses.put(k, an.getString(k));
+        CompoundTag de = tag.getCompound("decrets"), co = tag.getCompound("coeurs"), cl = tag.getCompound("colonies");
+        for (String k : de.getAllKeys()) s.decrets.put(k, de.getString(k)); for (String k : co.getAllKeys()) s.coeurs.put(k, co.getString(k)); for (String k : cl.getAllKeys()) s.colonies.put(k, cl.getCompound(k));
         if (tag.contains("motion")) {
             CompoundTag m = tag.getCompound("motion");
             s.poseSet = m.getBoolean("set");

@@ -268,6 +268,16 @@ public final class Navigation {
     public static java.util.Map<String, String> analyses() { return state == null ? java.util.Map.of() : java.util.Collections.unmodifiableMap(state.analyses); }
     /** Oublie une analyse, ou toutes (organisateurs). */
     public static void oublier(String planete) { if (state == null) return; if (planete.isEmpty()) state.analyses.clear(); else state.analyses.remove(planete); state.setDirty(); MeridianNav.changed(); dire(null); }
+    /* ---------------- colonisation : décrets, cœurs à remettre, colonies posées ---------------- */
+    public static java.util.Map<String, String> decrets() { return state == null ? java.util.Map.of() : java.util.Collections.unmodifiableMap(state.decrets); }
+    public static java.util.Map<String, String> coeurs() { return state == null ? java.util.Map.of() : java.util.Map.copyOf(state.coeurs); }
+    public static java.util.Map<String, net.minecraft.nbt.CompoundTag> colonies() { return state == null ? java.util.Map.of() : java.util.Collections.unmodifiableMap(state.colonies); }
+    /** Enregistre un décret ; faux s'il existe déjà : un monde ne donne qu'un seul cœur. */
+    public static boolean decreter(String planete, String par, String pour) { if (state == null || state.decrets.containsKey(planete)) return false; state.decrets.put(planete, par); state.coeurs.put(planete, pour); state.setDirty(); MeridianNav.changed(); return true; }
+    public static void revoquer(String planete) { if (state == null) return; state.decrets.remove(planete); state.coeurs.remove(planete); state.setDirty(); MeridianNav.changed(); }
+    public static void coeurRemis(String planete) { if (state != null && state.coeurs.remove(planete) != null) state.setDirty(); }
+    /** État d'une colonie, ou null : le cœur a été retiré. */
+    public static void colonie(String planete, @Nullable net.minecraft.nbt.CompoundTag t) { if (state == null || java.util.Objects.equals(state.colonies.get(planete), t)) return; if (t == null) state.colonies.remove(planete); else state.colonies.put(planete, t); state.setDirty(); MeridianNav.changed(); }
     /** Envoie aux clients la liste des mondes analysés ; null : à tous. */
     private static void dire(@Nullable ServerPlayer p) { var m = new fr.wecraft.rebirth.monde.MondePayloads.Analyses(String.join(",", analyses().keySet())); if (p != null) PacketDistributor.sendToPlayer(p, m); else PacketDistributor.sendToAllPlayers(m); }
     /** Raison pour laquelle ce système n'est pas atteignable, ou null. */

@@ -104,7 +104,7 @@ def fabrication():
         dump(f"{D}/tags/item/essence/{e}.json", {"replace": False, "values": sorted(set(v))}, indent=2)
     I, T = (lambda i: {"item": i if ":" in i else "minecraft:" + i}), (lambda t: {"tag": t}); E_ = lambda e: T("rebirth:essence/" + e)
     def forme(id, motif, cle, n=1): dump(f"{D}/recipe/{id}.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": motif, "key": cle, "result": {"id": "rebirth:" + id, "count": n}}, indent=2)
-    forme("coeur_colonie", ["VGF", "MXT", "ISI"], {"V": E_("vie"), "F": E_("feu"), "M": E_("memoire"), "T": E_("froid"), "G": T("c:glass_blocks"), "X": I("rebirth:exotite"), "I": I("iron_block"), "S": T("minecraft:saplings")})
+    # le Cœur de colonie ne se fabrique pas : deux officiers décrètent un monde, l'équipage le reçoit (monde/CoeurItem)
     forme("analyseur_terrain", ["ILI", "GRG", "IDI"], {"I": I("iron_ingot"), "L": I("lightning_rod"), "G": T("c:glass_panes"), "R": I("redstone_block"), "D": I("diamond")})
     forme("catalyseur_boreal", [" B ", "CXC", " B "], {"B": I("rebirth:cristal_boreal"), "C": I("copper_ingot"), "X": I("rebirth:exotite")})
     forme("doublure_thermique", ["LCL", "FTF", "LCL"], {"L": I("leather"), "C": I("copper_ingot"), "F": E_("feu"), "T": E_("froid")})

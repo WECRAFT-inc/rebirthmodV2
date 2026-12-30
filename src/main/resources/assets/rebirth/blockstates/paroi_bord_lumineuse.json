@@ -1,0 +1,31 @@
+{
+ "variants": {
+  "px=0,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_lumineuse_010"
+  },
+  "px=0,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_lumineuse_011"
+  },
+  "px=0,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_lumineuse_012"
+  },
+  "px=1,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_lumineuse_110"
+  },
+  "px=1,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_lumineuse_111"
+  },
+  "px=1,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_lumineuse_112"
+  },
+  "px=2,pz=0": {
+   "model": "rebirth:block/deco/paroi_bord_lumineuse_210"
+  },
+  "px=2,pz=1": {
+   "model": "rebirth:block/deco/paroi_bord_lumineuse_211"
+  },
+  "px=2,pz=2": {
+   "model": "rebirth:block/deco/paroi_bord_lumineuse_212"
+  }
+ }
+}

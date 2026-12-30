@@ -27,6 +27,7 @@ public final class ClientSecurity {
             case "session" -> mc.setScreen(new SessionScreen(p.pos(), o));
             case "netdir" -> mc.setScreen(new NetDirectoryScreen(p.pos(), o));
             case "systems" -> { if (mc.screen instanceof fr.wecraft.rebirth.client.SystemsScreen ss) ss.update(o); else mc.setScreen(new fr.wecraft.rebirth.client.SystemsScreen(p.pos(), o)); }
+            case "colonie" -> { if (mc.screen instanceof fr.wecraft.rebirth.client.monde.ColonieScreen cs) cs.update(o); else mc.setScreen(new fr.wecraft.rebirth.client.monde.ColonieScreen(p.pos(), o)); }
             case "sign" -> mc.setScreen(new fr.wecraft.rebirth.client.sign.SignEditScreen(p.pos(), o));
             default -> { }
         }

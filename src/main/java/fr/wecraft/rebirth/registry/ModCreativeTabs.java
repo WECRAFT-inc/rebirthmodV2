@@ -124,6 +124,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.DRONE_REMOTE.get());
                 out.accept(ModItems.BEACON_PLAN.get());
                 out.accept(ModItems.ZONE_MARKER.get());
+                out.accept(ModItems.ZONE_WAND.get());
                 out.accept(ModItems.SAFELINE.get());
                 ModItems.GLOWSTICKS.forEach(d -> out.accept(d.get()));
                 // Combinaisons et réserves d'air
