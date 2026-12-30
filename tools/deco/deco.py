@@ -117,7 +117,7 @@ def garnir():
     js(os.path.join(A, "models", "block", "deco_vide.json"), {"textures": {"particle": "rebirth:block/kit_particle"}, "elements": []})
     AT.im.crop((0, 0, 2048, 2048)).save(os.path.join(A, "textures", "block", "kit_deco.png")); print("atlas", AT.cur)
     # l'atlas est à part : les .obj de la déco visent leur propre matière
-    O = os.path.join(A, "models", "block", "kit"); open(os.path.join(O, "deco.mtl"), "w").write(open(os.path.join(O, "kit.mtl")).read().replace("rebirth:block/kit\n", "rebirth:block/kit_deco\n") + "\nnewmtl kit_lampe\nKa 1 1 1\nKd 1 1 1\nneoforge_TintIndex 0\nmap_Kd rebirth:block/kit_deco\n")
+    O = os.path.join(A, "models", "block", "kit"); open(os.path.join(O, "deco.mtl"), "w").write(open(os.path.join(O, "kit.mtl")).read().replace("rebirth:block/kit\n", "rebirth:block/kit_deco\n"))
     LAMPES = tuple(b["id"] for b in TOUS if b["o"] == "lumiere")   # leur partie lumineuse prend la teinte de l'ambiance
     for n in NOMS:
         for s in ("", "_glass", "_objet", "_objet_glass"):
