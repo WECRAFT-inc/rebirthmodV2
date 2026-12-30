@@ -121,7 +121,7 @@ public final class ShipLights {
                 if (p < 60 || c.status() == Compartment.Status.BREACHED) return FUITE;
             }
         }
-        if (terre(l)) return SOL;
+        if (terre(l)) { int a = c == null || c.positions().isEmpty() ? 0 : fr.wecraft.rebirth.monde.Colonie.alerte(l, BlockPos.of(c.positions().iterator().nextLong())); return a > 1 ? alerte("4") : a > 0 ? alerte("2") : SOL; }
         String bord = ChipData.alarmShip();
         if (bord == null) {
             String a = ChipData.alarmFor(id); if (a == null && !piece.isEmpty()) a = ChipData.alarmFor(piece);

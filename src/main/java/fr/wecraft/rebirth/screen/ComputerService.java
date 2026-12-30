@@ -51,7 +51,7 @@ public final class ComputerService {
         String whoName = as != null && asName != null ? asName : who != null ? fr.wecraft.rebirth.identity.Identity.shipName(player) : MeridianService.displayName(player);
         link.requestConsoleUrl(who != null ? who : player.getUUID(), whoName, null, false).whenComplete((url, err) ->
                 player.server.execute(() -> PacketDistributor.sendToPlayer(player,
-                        new ScreenPayloads.OpenComputer(pos, err == null ? url + "&mirror=" + mirrorKey(level, pos) : "", mode, page, text, relays.size(), screens))));
+                        new ScreenPayloads.OpenComputer(pos, err == null ? url + "&mirror=" + mirrorKey(level, pos) + fr.wecraft.rebirth.local.WorkstationBlock.base(player) : "", mode, page, text, relays.size(), screens))));
     }
 
     private ComputerService() {}

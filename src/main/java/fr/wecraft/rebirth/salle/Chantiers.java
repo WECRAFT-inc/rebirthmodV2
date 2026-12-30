@@ -77,7 +77,7 @@ public final class Chantiers extends SavedData {
         int r = s.largeur / 2;
         for (int y = s.bas; y <= s.haut; y++) for (int p = 0; p < s.profondeur; p++) for (int x = -r; x <= r; x++) {
             boolean mur = p == 0 || p == s.profondeur - 1 || Math.abs(x) == r || y == s.bas || y == s.haut;
-            BlockPos q = g.at(x, y, p);
+            if (s.dehors(x, y, p)) continue; BlockPos q = g.at(x, y, p);
             if (l.isOutsideBuildHeight(q) || !l.getWorldBorder().isWithinBounds(q)) return q;
             if (force || nue && mur) continue;
             BlockState st = l.getBlockState(q);
@@ -96,6 +96,7 @@ public final class Chantiers extends SavedData {
     private static List<BlockPos> pieds(ServerLevel l, Salle s, Salle.Lieu g) {
         List<BlockPos> r = new ArrayList<>(); if (!s.serie.equals("base")) return r; int R = s.largeur / 2, D = s.profondeur - 1;
         for (int x : s.largeur > 9 ? new int[]{-R, 0, R} : new int[]{-R, R}) for (int p : s.profondeur > 9 ? new int[]{0, D / 2, D} : new int[]{0, D}) {
+            if (s.ronde() && x != 0 && p != D / 2) continue;
             List<BlockPos> c = new ArrayList<>(); BlockPos q = g.at(x, s.bas - 1, p); int n = 0; while (n < 12 && !l.isOutsideBuildHeight(q) && (l.getBlockState(q).isAir() || l.getBlockState(q).canBeReplaced())) { c.add(q); q = q.below(); n++; } if (n < 12) r.addAll(c);
         }
         return r;
@@ -117,7 +118,7 @@ public final class Chantiers extends SavedData {
         for (Salle.Machine m : s.machines) touche.addAll(s.cases(g, m)); if (!nue) for (Salle.Porte d : s.portes) touche.addAll(s.cases(g, d)); List<BlockPos> pieds = nue ? List.of() : pieds(l, s, g); touche.addAll(pieds);
         for (int y = s.bas; y <= s.haut; y++) for (int p = 0; p < s.profondeur; p++) for (int x = -r; x <= r; x++) {
             boolean mur = p == 0 || p == s.profondeur - 1 || Math.abs(x) == r || y == s.bas || y == s.haut;
-            if (nue && mur) continue;
+            if (nue && mur || s.dehors(x, y, p)) continue;
             BlockPos c = g.at(x, y, p); if (!l.getBlockState(c).isAir()) touche.add(c);
         }
         for (BlockPos c : touche) {

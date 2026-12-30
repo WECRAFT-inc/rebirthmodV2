@@ -116,11 +116,13 @@ public final class ShipStores extends SavedData {
     /** Une machine de ce genre tourne-t-elle à bord ? Alimentée et en état : cela suffit. */
     public static boolean marche(MinecraftServer s, Class<? extends GiantCoreBlockEntity> c) {
         for (GiantCoreBlockEntity m : GiantCoreBlockEntity.CHARGEES)
-            if (c.isInstance(m) && !m.isRemoved() && m.getLevel() instanceof ServerLevel l && l.getServer() == s && PowerGrid.get(s).powered(l, m.getBlockPos())) return true;
+            if (c.isInstance(m) && !m.isRemoved() && m.getLevel() instanceof ServerLevel l && l.getServer() == s && aBordDe(l) && PowerGrid.get(s).powered(l, m.getBlockPos())) return true;
         return false;
     }
+    /** Ce qui tourne sur une planète sert à la base, pas au vaisseau. */
+    public static boolean aBordDe(ServerLevel l) { return fr.wecraft.rebirth.monde.Mondes.de(l) == null; }
     public static boolean aBord(MinecraftServer s, Class<? extends GiantCoreBlockEntity> c) {
-        for (GiantCoreBlockEntity m : GiantCoreBlockEntity.CHARGEES) if (c.isInstance(m) && !m.isRemoved() && m.getLevel() instanceof ServerLevel l && l.getServer() == s) return true;
+        for (GiantCoreBlockEntity m : GiantCoreBlockEntity.CHARGEES) if (c.isInstance(m) && !m.isRemoved() && m.getLevel() instanceof ServerLevel l && l.getServer() == s && aBordDe(l)) return true;
         return false;
     }
 

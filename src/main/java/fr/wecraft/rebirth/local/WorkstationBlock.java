@@ -47,6 +47,9 @@ public class WorkstationBlock extends BaseEntityBlock {
     public WorkstationBlock(Properties p, String job) { this(p, job, Style.DESK); }
     public WorkstationBlock(Properties p, String job, Style style) { super(p); this.job = job; this.style = style; registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH)); }
 
+    /** Sur une planète, la console s'ouvre sur la base. */
+    public static String base(ServerPlayer p) { var m = fr.wecraft.rebirth.monde.Mondes.de(p.serverLevel()); return m != null && fr.wecraft.rebirth.nav.Navigation.colonies().containsKey(m.id) ? "&base=" + m.id : ""; }
+
     @Override protected MapCodec<? extends BaseEntityBlock> codec() { return MapCodec.unit(this); }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING); }
     @Override public RenderShape getRenderShape(BlockState s) { return RenderShape.MODEL; }
@@ -90,7 +93,7 @@ public class WorkstationBlock extends BaseEntityBlock {
         String term = "WS-" + job + "-" + Integer.toHexString(pos.hashCode() & 0xFFFF).toUpperCase();
         link.requestConsoleUrl(who != null ? who : sp.getUUID(), who != null ? fr.wecraft.rebirth.identity.Identity.shipName(sp) : MeridianService.displayName(sp), term, false)
             .whenComplete((url, err) -> sp.server.execute(() -> PacketDistributor.sendToPlayer(sp,
-                new ScreenPayloads.OpenComputer(pos, err == null ? url + "&ws=" + job : "", "default", "overview", "", 0, 0))));
+                new ScreenPayloads.OpenComputer(pos, err == null ? url + "&ws=" + job + base(sp) : "", "default", "overview", "", 0, 0))));
         return InteractionResult.CONSUME;
     }
 }

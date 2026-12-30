@@ -41,7 +41,7 @@ public class ModuleItem extends Item {
     private static BlockPos clipser(Level l, BlockPos clic, Direction face) {
         BlockPos b = clic; for (int i = 0; i < 24 && l.getBlockState(b.below()).getBlock() instanceof Habillage.Plaque; i++) b = b.below(); BlockPos sol = b.above(); Direction d = face.getClockWise(); int n = 0, m = 0;
         while (n < 24 && l.getBlockState(sol.relative(d, n + 1)).getBlock() instanceof Habillage.Plaque) n++; while (m < 24 && l.getBlockState(sol.relative(d, -m - 1)).getBlock() instanceof Habillage.Plaque) m++;
-        return n + m + 1 <= 15 ? sol.relative(d, Math.floorDiv(n - m, 2)) : sol;
+        return n + m + 1 <= 21 ? sol.relative(d, Math.floorDiv(n - m, 2)) : sol;
     }
 
     @Override

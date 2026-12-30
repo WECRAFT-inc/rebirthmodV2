@@ -76,13 +76,13 @@ public final class Machines {
         }
         /** Un réacteur tourne-t-il à bord ? */
         public static boolean enMarche(net.minecraft.server.MinecraftServer s) {
-            for (Fusion f : new java.util.ArrayList<>(LOADED)) if (!f.isRemoved() && f.running && f.level instanceof ServerLevel l && l.getServer() == s && f.peut(l)) return true;
+            for (Fusion f : new java.util.ArrayList<>(LOADED)) if (!f.isRemoved() && f.running && f.level instanceof ServerLevel l && l.getServer() == s && ShipStores.aBordDe(l) && f.peut(l)) return true;
             return false;
         }
         /** Met en panne le réacteur en marche (ou à défaut le premier trouvé). */
         public static boolean casser(net.minecraft.server.MinecraftServer s, String cause) {
             Fusion f = null;
-            for (Fusion x : new java.util.ArrayList<>(LOADED)) if (!x.isRemoved() && x.level instanceof ServerLevel l && l.getServer() == s && !enPanne(l, x.worldPosition) && (f == null || x.running)) f = x;
+            for (Fusion x : new java.util.ArrayList<>(LOADED)) if (!x.isRemoved() && x.level instanceof ServerLevel l && l.getServer() == s && ShipStores.aBordDe(l) && !enPanne(l, x.worldPosition) && (f == null || x.running)) f = x;
             if (f == null) return false;
             Damage.get(s).panne((ServerLevel) f.level, f.worldPosition, cause); return true;
         }

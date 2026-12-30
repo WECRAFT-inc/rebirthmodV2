@@ -33,6 +33,7 @@ public class RebirthMod {
     public RebirthMod(IEventBus modBus, ModContainer container) {
         fr.wecraft.rebirth.monde.Mondes.register();
         fr.wecraft.rebirth.deco.Deco.register();
+        fr.wecraft.rebirth.deco.Grands.register();
         ModBlocks.BLOCKS.register(modBus);
         fr.wecraft.rebirth.registry.ModArmorMaterials.MATERIALS.register(modBus);
         ModItems.ITEMS.register(modBus);

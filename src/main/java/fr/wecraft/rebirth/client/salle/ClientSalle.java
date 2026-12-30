@@ -55,7 +55,7 @@ public final class ClientSalle {
     private static void chercher(Minecraft mc, Salle s, Salle.Lieu g, boolean nue) {
         GENES.clear(); nb = 0; int r = s.largeur / 2;
         for (int y = s.bas; y <= s.haut; y++) for (int p = 0; p < s.profondeur; p++) for (int x = -r; x <= r; x++) {
-            if (p == 0 || nue && (p == s.profondeur - 1 || Math.abs(x) == r || y == s.bas || y == s.haut)) continue;
+            if (p == 0 || s.dehors(x, y, p) || nue && (p == s.profondeur - 1 || Math.abs(x) == r || y == s.bas || y == s.haut)) continue;
             BlockPos q = g.at(x, y, p); var st = mc.level.getBlockState(q);
             if (!st.isAir() && !st.canBeReplaced() && !(s.serie.equals("base") && fr.wecraft.rebirth.salle.Chantiers.terrain(mc.level, q, st))) { nb++; if (GENES.size() < 220) GENES.add(q); }
         }

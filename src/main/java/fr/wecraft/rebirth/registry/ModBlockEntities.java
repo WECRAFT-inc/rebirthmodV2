@@ -147,8 +147,9 @@ public final class ModBlockEntities {
     /** Machines à écran vivant. */
     public static java.util.List<DeferredHolder<BlockEntityType<?>, ? extends BlockEntityType<? extends fr.wecraft.rebirth.giant.GiantCoreBlockEntity>>> cadrans() { return java.util.List.of(CUVE_GAZ, CUVE_CRYO, CUVE_NOIRE, CATALYSEUR_ERGOL, PROJECTEUR_BOUCLIER, ANTENNE_RELAIS); }
     /** Types des cœurs de machines géantes (pour le rendu). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.deco.Grands.Decor>> GRAND_DECO = be("grand_deco", fr.wecraft.rebirth.deco.Grands.Decor::new, fr.wecraft.rebirth.deco.Grands::blocs);
     public static java.util.List<DeferredHolder<BlockEntityType<?>, ? extends BlockEntityType<? extends fr.wecraft.rebirth.giant.GiantCoreBlockEntity>>> giants() {
         return java.util.List.of(RELAY_POINT, DISTRESS_BEACON, FUSION_REACTOR, FUEL_CELL, BATTERY_BANK, INDUSTRIAL_ELECTROLYZER, ATMO_RECYCLER, HVAC, WATER_TANK, JUMP_DRIVE, ANTIMATTER_SYNTH, WASTE_COMPACTOR, BIOMASS_TANK, AMMONIA_CRACKER, GRAVITY_CORE, COEUR_COLONIE,
-                INTERRUPTEUR_LAME, ARMOIRE_ELECTRIQUE, BAIE_MEMOIRE, VENTILATEUR_GEANT, COURONNE_ATLAS);
+                GRAND_DECO, INTERRUPTEUR_LAME, ARMOIRE_ELECTRIQUE, BAIE_MEMOIRE, VENTILATEUR_GEANT, COURONNE_ATLAS);
     }
 }

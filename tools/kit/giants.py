@@ -13,6 +13,8 @@ screen("s_grav", "CHAMP", "violet", 96, 64, "hex", "1.00 g", ("STABLE", "12 PONT
 screen("s_batt", "CHARGE DU RÉSEAU", "green", 150, 44, "bars"); screen("s_cell", "SECOURS", "amber", 80, 56, "hex", "PRÊT", ("48 V",)); screen("s_hvac", "PONTS", "cyan", 80, 56, "bars"); screen("s_atmo", "O2 / CO2", "cyan", 96, 64, "graph", "20.9 %"); screen("s_elec", "CELLULES", "blue", 80, 56, "bars")
 screen("s_water", "NIVEAU", "blue", 80, 56, "hex", "82 %", ("16 °C",)); screen("s_crack", "FOUR", "orange", 80, 56, "graph", "620 °C"); screen("s_bio", "CULTURE", "lime", 80, 56, "hex", "37 °C", ("PH 7.1",)); screen("s_waste", "PRESSE", "amber", 80, 56, "text", "24 T")
 
+screen("s_colonie", "COLONIE", "amber", 112, 72, "hex", "DÔME", ("EN MARCHE", "AIR BON"))
+
 def feet(m, xs, zs, y=0, r=3, mat="iron"):
     for x in xs:
         for z in zs: m.cyl(x, y + .6, z, r, 1.2, "rubber", n=8); m.cyl(x, y + 2, z, r * .6, 1.8, mat, n=8)
@@ -90,10 +92,11 @@ def fusion_reactor():
 ALL = {}
 def reg(f): ALL[f.__name__] = f; return f
 reg(fusion_reactor)
-for f_ in ("giants2.py", "giants3.py", "giants4.py"): exec(compile(open(os.path.join(HERE, f_)).read(), f_, "exec"))
+for f_ in ("giants2.py", "giants3.py", "giants4.py", "giants5.py"): exec(compile(open(os.path.join(HERE, f_)).read(), f_, "exec"))
 
 if __name__ == "__main__":
-    names = [n for n in sys.argv[1:] if n in ALL] or list(ALL); AT.reset(3072, 5120)
+    if "grands" in sys.argv: grands(); sys.exit()
+    names = [n for n in sys.argv[1:] if n in ALL] or [n for n in ALL if n not in GRANDS]; AT.reset(3072, 5120)
     for n in names:
         m = ALL[n]().bake(14); lo, hi = m.bounds(); q = m.rbm()
         if n not in PIECES and n not in ICONE: flat(m, n, (24, 214), 64)

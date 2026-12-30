@@ -15,9 +15,9 @@ def specs():
         for f in fs:
             if f.endswith(".java"):
                 for m in re.finditer(r'new GiantSpec\("(\w+)", (\d+), (\d+), (\d+)\)', open(os.path.join(d, f)).read()): GEANTS[m[1]] = tuple(int(q) for q in m.groups()[1:])
-specs()
+specs(); GEANTS.update({g['id']: (g['w'], g['h'], g['d']) for g in json.load(open(os.path.join(DATA, '..', 'grands.json')))})
 class Salle:
-    def __init__(s, id, nom, w, d, bas, haut, texte): s.id, s.nom, s.w, s.d, s.bas, s.haut, s.texte, s.c, s.geants, s.lampes = id, nom, w, d, bas, haut, texte, {}, [], []; s.R = w // 2; s.portes = []; s.serie = 'machines'; s.mur_, s.sol_, s.plaf_, s.mont_ = 'paroi_bord', 'plancher_bord', 'plafond_bord', 'montant_bord'
+    def __init__(s, id, nom, w, d, bas, haut, texte): s.id, s.nom, s.w, s.d, s.bas, s.haut, s.texte, s.c, s.geants, s.lampes = id, nom, w, d, bas, haut, texte, {}, [], []; s.R = w // 2; s.portes = []; s.rond = False; s.serie = 'machines'; s.mur_, s.sol_, s.plaf_, s.mont_ = 'paroi_bord', 'plancher_bord', 'plafond_bord', 'montant_bord'
     def set(s, x, y, p, st): s.c[x, y, p] = st if ":" in st else "rebirth:" + st
     def rem(s, x0, x1, y0, y1, p0, p1, st):
         for x in range(min(x0, x1), max(x0, x1) + 1):
@@ -118,12 +118,12 @@ class Salle:
         for x, y, p, i, c in blocs:
             if R_ and R_[-1][0] == y and R_[-1][1] == p and R_[-1][4] == i and R_[-1][5] == c and R_[-1][2] + R_[-1][3] == x: R_[-1][3] += 1
             else: R_.append([y, p, x, 1, i, c])
-        o = dict(id=s.id, nom=s.nom, texte=s.texte, largeur=s.w, profondeur=s.d, bas=s.bas, haut=s.haut, palette=pal, blocs=R_, machines=[list(g) for g in s.geants], serie=s.serie, portes=s.portes, clipse=s.serie == 'base' or s.id in ('couloir', 'carrefour'))
+        o = dict(id=s.id, nom=s.nom, texte=s.texte, largeur=s.w, profondeur=s.d, bas=s.bas, haut=s.haut, palette=pal, blocs=R_, machines=[list(g) for g in s.geants], serie=s.serie, portes=s.portes, rond=s.rond, clipse=s.serie == 'base' or s.id in ('couloir', 'carrefour'))
         json.dump(o, open(os.path.join(DATA, s.id + ".json"), "w"), ensure_ascii=False, separators=(",", ":")); print(s.id, f"{s.w} × {s.haut - s.bas + 1} × {s.d}", len(blocs), "blocs,", len(s.geants), "machines,", len(pal), "états,", os.path.getsize(os.path.join(DATA, s.id + ".json")) // 1024, "ko")
 DECO = {b['id']: b for b in json.load(open(os.path.join(DATA, '..', 'deco.json')))}
 SALLES = {}
 def salle(f): SALLES[f.__name__] = f; return f
-for f_ in ("plans.py", "plans2.py", "plans3.py"): exec(compile(open(os.path.join(HERE, f_)).read(), f_, "exec"))
+for f_ in ("plans.py", "plans2.py", "plans3.py", "plans4.py"): exec(compile(open(os.path.join(HERE, f_)).read(), f_, "exec"))
 def voir(id, noms=()):
     import numpy as np, voir as V
     from PIL import Image, ImageDraw
@@ -149,6 +149,7 @@ def icone(id, n=64):
 TENUE = {"firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.4, 4.4, 0.6], "scale": [0.42, 0.42, 0.42]}, "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.4, 4.4, 0.6], "scale": [0.42, 0.42, 0.42]}, "thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.4, 0.4, 0.4]}, "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.4, 0.4, 0.4]}}
 # Ce que demande chaque module au Cœur de colonie : des matières qu'on a à bord, au poids de la salle, et une fois la machine qui fait son utilité.
 MACHINES = dict(atlas=["atlas_core"], reacteur=["fusion_reactor"], saut=["jump_drive"], vie=["atmo_recycler", "industrial_electrolyzer", "water_tank", "hvac"], gravite=["gravity_core"], energie=["battery_bank", "fuel_cell"], matiere_noire=["antimatter_synth", "antimatter_tank"], bouclier=["force_field_generator"], ergols=["ergol_catalyst", "cryo_tank"], recyclage=["waste_compactor", "biomass_tank", "ammonia_cracker"], commandement=["helm"], base_energie=["battery_bank", "fuel_cell", "atmo_recycler"])
+MACHINES.update({"base_" + k: MACHINES[k] for k in ("reacteur", "vie", "gravite", "bouclier", "ergols", "recyclage")})
 def cout(k):
     s = SALLES[k]().finir(); n = dict(iron_ingot=0, quartz=0, glass=0, glowstone_dust=0, copper_ingot=0, redstone=0)
     for st in s.c.values():
@@ -171,7 +172,7 @@ def objets():
         if k == "colonie_centre": continue                  # montée par le Cœur, sans module
         s = f(); json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": "rebirth:item/module_" + k}, "display": TENUE}, open(os.path.join(A, "assets", "rebirth", "models", "item", f"module_{k}.json"), "w"), indent=2)
         if k not in ("atlas", "reacteur", "saut", "vie"):
-            L["fr_fr"][f"item.rebirth.module_{k}"] = ("Module préfabriqué : " + s.nom[0].lower() + s.nom[1:]) if s.serie != "base" else "Module de base : " + s.nom.split(" : ")[1]; L["en_us"][f"item.rebirth.module_{k}"] = "Module: " + k.replace("_", " ")
+            L["fr_fr"][f"item.rebirth.module_{k}"] = ("Module préfabriqué : " + s.nom[0].lower() + s.nom[1:]) if s.serie != "base" else ("Dôme : " if k.startswith("dome_") else "Module de base : ") + s.nom.split(" : ")[1]; L["en_us"][f"item.rebirth.module_{k}"] = "Module: " + k.replace("_", " ")
     for l, d in L.items(): open(os.path.join(A, "assets", "rebirth", "lang", l + ".json"), "w").write(json.dumps(d, ensure_ascii=False, indent=2))
 if __name__ == "__main__":
     if "voir" in sys.argv: a = sys.argv[sys.argv.index("voir") + 1:]; voir(a[0], a[1:])

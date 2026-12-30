@@ -326,6 +326,7 @@ public final class ShipSnapshot {
         }
         JsonObject t = new JsonObject();
         t.addProperty("full", true);
+        t.add("bases", fr.wecraft.rebirth.monde.Bases.telemetry(server));
         t.add("rooms", roomsJson);
         t.add("players", players);
         t.add("doors", fr.wecraft.rebirth.door.Doors.telemetry(server));
