@@ -46,8 +46,9 @@ header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-block:10p
 .demo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;padding-block:6px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--ln);background:rgba(98,230,242,.04)}
 .demo b{color:var(--cy);letter-spacing:.14em;font-size:11px;font-weight:600;margin-right:6px}
 .demo select{min-height:30px;padding:4px 8px}
-select,input[type=text],input[type=number],input[type=time],input[type=search],input[type=password],textarea{background:var(--bg2);border:1px solid var(--ln2);padding:7px 9px;min-height:36px;border-radius:0;max-width:100%}
+select,input:not([type]),input[type=url],input[type=text],input[type=number],input[type=time],input[type=search],input[type=password],textarea{background:var(--bg2);border:1px solid var(--ln2);padding:7px 9px;min-height:36px;border-radius:0;max-width:100%}
 select:hover,input:hover{border-color:var(--cy2)}
+input[type=range],input[type=checkbox]{accent-color:var(--cy)}
 
 nav{border-right:1px solid var(--ln);padding:14px 0;overflow:auto;background:rgba(6,18,26,.6)}
 nav a{display:flex;align-items:center;gap:10px;padding:9px 18px;color:var(--mu);text-decoration:none;font-weight:500;letter-spacing:.06em;font-size:13.5px;border-left:2px solid transparent;cursor:pointer}
@@ -831,9 +832,8 @@ function render() {
   const snap = snapshotForm();
   if (V.me && MINDOWS && ui.app !== "meridian") return renderDesktop();
   if (!V.me) { app.innerHTML = `<div class="gate" style="grid-column:1/-1;grid-row:1/-1"><div><div class="brand">MERIDIAN</div><p class="red" style="margin-top:18px;letter-spacing:.12em">IDENTITÉ INCONNUE DU REGISTRE</p><p class="mu">Reconnectez-vous depuis un terminal du vaisseau.</p></div></div>`; return; }
-  const alerts = V.alerts.filter(a => !a.ack);
-  const crit = alerts.some(a => a.lvl === "crit");
-  const shipChip = V.ship.alert ? `<span class="chip ${V.ship.alert >= "3" ? "crit" : "warn"}" data-go="home"><i></i>Alerte niveau ${esc(V.ship.alert)}</span>` : crit ? `<span class="chip crit" data-go="home"><i></i>${alerts.filter(a => a.lvl === "crit").length} alarme${alerts.filter(a => a.lvl === "crit").length > 1 ? "s" : ""} critique${alerts.filter(a => a.lvl === "crit").length > 1 ? "s" : ""}</span>` : alerts.length ? `<span class="chip warn" data-go="home"><i></i>${alerts.length} alarme${alerts.length > 1 ? "s" : ""}</span>` : `<span class="chip ok"><i></i>Nominal</span>`;
+  const todo = todoGroups(), urg = todo.filter(t => t.lvl === 2).length;
+  const shipChip = V.ship.alert ? `<span class="chip ${V.ship.alert >= "3" ? "crit" : "warn"}" data-go="home"><i></i>Alerte niveau ${esc(V.ship.alert)}</span>` : urg ? `<span class="chip crit" data-go="home"><i></i>${urg} urgence${urg > 1 ? "s" : ""}</span>` : todo.length ? `<span class="chip warn" data-go="home"><i></i>${todo.length} à surveiller</span>` : `<span class="chip ok"><i></i>Nominal</span>`;
   const linkChip = LINK === "demo" ? `<span class="chip cy">Démo · sans mod</span>` : LINK === "lost" ? `<span class="chip crit">Liaison perdue</span>` : V.ship.modOnline ? `<span class="chip ok">Mod en ligne</span>` : `<span class="chip off">Mod hors ligne</span>`;
   const term = V.me.term && V.terminals[V.me.term];
   const d = new Date(now()), hh = d.getHours();
@@ -1934,7 +1934,7 @@ const pastille = (c) => `<i class="pt" style="background:${c}"></i>`;
 function phaseRows(sc, ph) { return sc.slots.map(([k, t], i) => { const nx = sc.slots[(i + 1) % sc.slots.length][1]; return `<div class="vrow${ph.key === k ? " sel" : ""}"><span>${pastille(MC.PHASES[k][1])}<b style="font-weight:${ph.key === k ? 700 : 500}">${esc(MC.PHASES[k][0])}</b></span><span class="m">${esc(t)} → ${esc(nx)}</span></div>`; }).join(""); }
 function seancePage() {
   const ph = MC.phaseNow(V, now()), sc = V.schedule || MC.scheduleDefault();
-  return `<div class="grid g-2b">${panel("En ce moment", "", `<div class="big" style="font-size:38px">${hhmm(ph.minute)}</div><p style="margin:6px 0 12px">${pastille(ph.color)}<b>${esc(ph.name)}</b>${ph.forced ? ` <span class="pill amb">imposée</span>` : ` · encore ${dureeJeu(ph.left)}`}</p>${phaseRows(sc, ph)}<div class="lbl">Imposer une ambiance lumineuse</div><div class="btns">${Object.entries(MC.PHASES).map(([k, [l]]) => btn(l, { type: "schedule.set", force: k }, { cls: "sm " + (sc.force === k ? "solid" : "ghost") })).join("")}${sc.force ? btn("Revenir à l’horaire", { type: "schedule.set", force: null }, { cls: "sm amb" }) : ""}</div>`)}${panel("Horaires de la séance", "", `<div class="f2">${sc.slots.map(([k, t], i) => `<label class="f">${esc(MC.PHASES[k][0])}<input type="time" id="sl-${i}" data-k="${k}" value="${esc(t)}"></label>`).join("")}<label class="f">Durée d’un cycle (min)<input type="number" id="sl-cycle" min="5" max="120" value="${sc.cycle || 30}"></label></div><div class="btns">${btn("Enregistrer", null, { fn: "schedSave", cls: "solid" })}</div><p class="note">L’éclairage du vaisseau suit ces horaires.</p>`)}</div>`;
+  return `<div class="grid g-2b">${panel("En ce moment", "", `<div class="big" style="font-size:38px">${hhmm(ph.minute)}</div><p style="margin:6px 0 12px">${pastille(ph.color)}<b>${esc(ph.name)}</b>${ph.forced ? ` <span class="pill amb">imposée</span>` : ` · encore ${dureeJeu(ph.left)}`}</p>${phaseRows(sc, ph)}<div class="lbl">Imposer une ambiance lumineuse</div><div class="btns">${Object.entries(MC.PHASES).map(([k, [l]]) => btn(l, { type: "schedule.set", force: k }, { cls: "sm " + (sc.force === k ? "solid" : "ghost") })).join("")}${sc.force ? btn("Revenir à l’horaire", { type: "schedule.set", force: null }, { cls: "sm amb" }) : ""}</div>`)}${panel("Horaires de la séance", "", `<div class="f2">${sc.slots.map(([k, t], i) => `<label class="f">${esc(MC.PHASES[k][0])}<input type="text" inputmode="numeric" maxlength="5" placeholder="21:00" id="sl-${i}" data-k="${k}" value="${esc(t)}"></label>`).join("")}<label class="f">Durée d’un cycle (min)<input type="number" id="sl-cycle" min="5" max="120" value="${sc.cycle || 30}"></label></div><div class="btns">${btn("Enregistrer", null, { fn: "schedSave", cls: "solid" })}</div><p class="note">L’éclairage du vaisseau suit ces horaires.</p>`)}</div>`;
 }
 PAGE.structure = () => ({ niveaux: niveauxPage, pieces: piecesPage, terminaux: terminauxPage, seance: seancePage }[curTab("structure")] || (() => panel("Réglages", "", `<p class="empty">Rien à régler avec votre accréditation.</p>`)))();
 
@@ -2297,7 +2297,7 @@ PAGE.starmap = () => {
   const n = NAVS(), s = curSys(), adm = V.me.admin, ship = n.ship || n.catalog.ship || { x: 0, y: 100, z: 0 };
   const p = s && ui.planet ? s.planets.find(x => x.id === ui.planet) : null;
   const f = s && ui.field ? (s.fields || []).find(x => x.id === ui.field) : null;
-  let side = panel("Système " + (s ? s.name : "inconnu"), "SYS." + (s ? s.id.toUpperCase() : "?"),
+  let side = panel(!s ? "Système inconnu" : /^syst/i.test(s.name) ? s.name : "Système " + s.name, "",
     kv("Étoile", esc(s ? s.star || "—" : "—")) + kv("Planètes", s ? s.planets.length + (s.planets.some(x => x.rethium) ? ` <span class="vio">(${s.planets.filter(x => x.rethium).length} à Rethium)</span>` : "") : "—") +
     kv("Matière noire", fmtG(n.fuel)) + (s && s.description ? `<p class="note">${esc(s.description)}</p>` : "") +
     (adm && s ? `<div class="btns" style="margin-top:10px">${btn("Ajouter une planète", null, { fn: "editPlanet", arg: "", cls: "sm" })}${btn("Ajouter un champ de météorites", null, { fn: "editField", arg: "", cls: "sm ghost" })}</div>` : ""));
@@ -2708,7 +2708,7 @@ PAGE.craft = () => {
   const help = `<p class="note" style="margin-top:0"><b class="okc">Libre</b> : recette normale pour tous. <b class="amb">Réservé</b> : seuls les métiers et personnes choisis obtiennent l’objet avec la recette normale. <b class="red">Interdit</b> : personne.</p><p class="note">Une <b class="cy">recette de remplacement</b> (grille 3×3) donne l’objet avec une autre formule, à tout le monde ou à certains seulement. Exemple : objet libre mais à une autre formule = « Interdit » + un remplacement pour tout le monde.</p><p class="note">Les règles s’appliquent à l’établi et à la grille de l’inventaire, aussitôt enregistrées. Le poste admin n’est jamais bloqué.</p>`;
   const jobs = knownJobs().map(j => `<span class="pill">${esc(j)}</span>`).join(" ") || `<span class="dim">aucun métier attribué</span>`;
   const src = DEMO ? "démo" : CRAFT_ITEMS ? items.length + " objets reçus du serveur" : "liste des objets en attente du mod";
-  return `<div class="stack">${panel("Règles de fabrication", "CRAFT." + rules.length, tools + table)}<div class="grid g-2"><div class="stack">${panel("Fonctionnement", "AIDE", help)}</div><div class="stack">${panel("Métiers de l’équipage", "JOBS", `<div class="row" style="gap:6px;flex-wrap:wrap">${jobs}</div><p class="note">Les métiers se règlent dans la fiche de chaque membre (page Équipage). ${esc(src)}.</p>`)}</div></div></div>`;
+  return `<div class="stack">${panel("Règles de fabrication", "CRAFT." + rules.length, tools + table)}<div class="grid g-2"><div class="stack">${panel("Fonctionnement", "AIDE", help)}</div><div class="stack">${panel("Métiers de l’équipage", "JOBS", `<div class="row" style="gap:6px;flex-wrap:wrap">${jobs}</div><p class="note">Les métiers sont attribués par l’organisation (/rebirth metiers), pas depuis la console. ${esc(src)}.</p>`)}</div></div></div>`;
 };
 function crAudience(prefix, jobs, people) {
   const kj = knownJobs(), extra = jobs.filter(j => !kj.includes(j));
@@ -3454,7 +3454,9 @@ FN.stockRef = () => { const ref = {}; for (const k of Object.keys(MC.INV_RES)) {
 
 FN.infoPost = (el) => { const ch = el.dataset.arg, t = val("ip-" + ch); if (!t.trim()) return toast("Message vide.", "err"); act({ type: "info.post", channel: ch, text: t }, "Publié sur les puces."); };
 FN.mobStart = () => { const groups = [...document.querySelectorAll(".mobg:checked")].map(x => x.value); act({ type: "mob.start", groups, text: val("mob-t"), room: val("mob-r") || null }, "Mobilisation lancée."); };
-FN.schedSave = () => { const slots = [...document.querySelectorAll("[id^=sl-]")].filter(x => x.dataset.k).map(x => [x.dataset.k, x.value]); act({ type: "schedule.set", slots, cycle: +val("sl-cycle") }, "Déroulé enregistré."); };
+/* Heures en texte (le navigateur du jeu affichait « 09:00 PM ») : 21:00, 21h, 21h05 ou 2105. */
+const heure = (t) => { const m = /^\s*(\d{1,2})\s*(?:[:h.]\s*(\d{2})?|(\d{2}))?\s*$/i.exec(t || ""); if (!m) return null; const h = +m[1], mn = +(m[2] || m[3] || 0); return h < 24 && mn < 60 ? String(h).padStart(2, "0") + ":" + String(mn).padStart(2, "0") : null; };
+FN.schedSave = () => { const slots = [...document.querySelectorAll("[id^=sl-]")].filter(x => x.dataset.k).map(x => [x.dataset.k, heure(x.value)]); if (slots.some(x => !x[1])) return toast("Une heure est mal écrite. Exemple : 21:00.", "err"); act({ type: "schedule.set", slots, cycle: +val("sl-cycle") }, "Déroulé enregistré."); };
 
 /* =====================================================================
    Vue 3D : coque scannée (silhouettes des ponts empilées) et pièces.
