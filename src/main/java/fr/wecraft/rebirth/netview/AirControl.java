@@ -49,7 +49,7 @@ public final class AirControl {
         return n == 0 ? "Aucune bouche dans cette pièce." : null;
     }
 
-    /** { room: {vents, closed, locked, mode} } pour la page Réseau. */
+    /** { room: {vents, closed, locked, mode} } pour la console (fiche des pièces). */
     public static JsonObject telemetry(MinecraftServer server) {
         JsonObject out = new JsonObject();
         for (ServerLevel level : server.getAllLevels()) {

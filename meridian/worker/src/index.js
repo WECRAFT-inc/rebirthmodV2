@@ -135,7 +135,7 @@ export class Ship extends DurableObject {
     super(ctx, env);
     this.state = null; this.outbox = []; this.lastSave = 0; this.bcTimer = null; this.saveTimer = null;
     ctx.blockConcurrencyWhile(async () => {
-      this.state = (await ctx.storage.get("state")) || C.seedDemo();
+      this.state = (await ctx.storage.get("state")) || C.seedDemo(); C.netState(this.state);   // et mise à jour d'un état enregistré par une version plus ancienne
       this.outbox = (await ctx.storage.get("outbox")) || [];
       /* Forme réelle du vaisseau (scan du mod), gardée à part : lourde et rarement modifiée. */
       this.hull = (await ctx.storage.get("hull")) || null;

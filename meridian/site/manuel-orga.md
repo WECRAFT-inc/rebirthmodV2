@@ -25,7 +25,7 @@ Tant qu'un réacteur à fusion tourne, tout le vaisseau est alimenté. Il n'y a 
 ### Le combustible du réacteur
 
 - Un plein dure **douze heures de jeu** : une ou deux recharges sur toute l'aventure. A.T.L.A.S. prévient à 25 %, à 10 %, puis à zéro.
-- Pour le refaire : console › page Machines › **Ouvrir les trappes extérieures** (niveau 4 par défaut, réglable page Structure). Le combustible remonte tout seul, dix minutes pour un plein, et les trappes se referment à la fin.
+- Pour le refaire : console › page Machines › **Ouvrir les trappes extérieures** (niveau 4 par défaut, réglable page Réglages). Le combustible remonte tout seul, dix minutes pour un plein, et les trappes se referment à la fin.
 - Le risque, pour un plein complet : 25 % que le réacteur tombe en panne, 35 % que les plombs sautent. Refermer plus tôt réduit le risque d'autant.
 - Impossible pendant un saut.
 
@@ -34,7 +34,7 @@ Tant qu'un réacteur à fusion tourne, tout le vaisseau est alimenté. Il n'y a 
 - Il s'abîme : 30 % par plein complet, 15 % par panne ou choc, 2 % par heure de marche.
 - Sous **40 %**, il provoque des surtensions : un feu part quelque part dans le vaisseau, au plus toutes les 45 minutes de jeu.
 - Entretien : trousse à outils, accroupi + clic droit sur le réacteur, cinq fois, un lot de pièces de rechange → +25 %.
-- `/rebirth reserve reacteur <0-100>` le règle (console : page Machines, poste admin).
+- `/rebirth reserve reacteur <0-100>` le règle (console : page Scènes, onglet Réserves).
 
 ### Les plombs
 
@@ -45,7 +45,7 @@ Tant qu'un réacteur à fusion tourne, tout le vaisseau est alimenté. Il n'y a 
 ### Couper le courant
 
 - Compteur de pont (un par pont) et compteur de pièce (facultatif) : bouton « Couper ». Aucun câble, tout se rattache tout seul.
-- Un appareil : bouton **⏻** en haut de son interface, `/courant`, ou console › Machines.
+- Un appareil : bouton **⏻** en haut de son interface, `/courant`, ou console › Machines, onglets Machines et Courant.
 - **Convertisseur FE** : tant que le vaisseau a du courant, il alimente les machines à énergie FE posées contre lui.
 
 ## Air et climat
@@ -71,9 +71,9 @@ La réserve se refait en une demi-heure dès que l'air est produit et que la coq
 
 [[schema:distribution]]
 
-- **Bouche d'aération** : quatre modes (accroupi + clic, fiche de la pièce, ou page Air pour une pièce ou un pont entier) : NORMAL (la pièce a de l'air), PAUSE (elle ne fait plus rien), REMPLIR VITE (air normal en quelques secondes), VIDER.
+- **Bouche d'aération** : quatre modes (accroupi + clic, ou page Plan et pièces : fiche de la pièce, ou du pont pour toutes ses bouches) : NORMAL (la pièce a de l'air), PAUSE (elle ne fait plus rien), REMPLIR VITE (air normal en quelques secondes), VIDER.
 - **Verrouillage automatique** : pièce percée ou pression qui chute de plus de 1,5 kPa/s → ses bouches se ferment (volets rouges). Elles se rouvrent 10 s après que la pièce est de nouveau étanche. Les bouches d'un sas en sont exemptées.
-- **Couper l'air** d'une pièce : mode PAUSE, ou fermer ses grilles depuis la console (page Réseaux).
+- **Couper l'air** d'une pièce : mode PAUSE, ou fermer ses grilles depuis la console (fiche de la pièce).
 - **Gaine d'aération** : décorative.
 - **Grille de transfert** : passe l'air à travers une paroi entre deux pièces, jusqu'à égaliser ; se ferme si un côté est percé.
 
@@ -85,7 +85,7 @@ La réserve se refait en une demi-heure dès que l'air est produit et que la coq
 | Pression totale | 101 kPa | < 50 lenteur, < 20 décompression |
 | CO₂ | 0,04 kPa | > 2 faiblesse, > 5 intoxication |
 
-« Pressuriser » (console) met les bouches de la pièce en remplissage rapide ; « Vider » les met en vidage, ou vide d'un coup une pièce sans bouche ; « Arrêter » les remet en normal.
+« Remplir vite » (console) met les bouches de la pièce en remplissage rapide ; « Vider » les met en vidage, ou vide d'un coup une pièce sans bouche ; « Normal » les remet en marche courante.
 
 ## Eau, carburant et matière noire
 
@@ -208,7 +208,7 @@ Il n'y a que **deux avaries** : une machine en panne, une paroi abîmée. Aucune
 
 - **Rythme des machines** : une panne au plus toutes les 75 minutes de jeu, jamais deux à la fois. Soit une ou deux par séance de 2 h 30. `/rebirth avaries rythme <minutes> [ouvertes]` change la règle (0 ouverte : plus aucune avarie spontanée).
 - **Rythme de la coque** : un dommage au plus toutes les **huit heures de jeu**, soit deux environ sur l'aventure. `/rebirth avaries rythme_coque <heures>` (0 : jamais).
-- **Déclencher** : console › Ordinateur de bord (une machine précise, une pièce, ou au hasard ; en silence si l'équipage doit la découvrir), ou `/rebirth declencher machine` et `/rebirth declencher coque`. `/rebirth arreter avaries` remet tout en état.
+- **Déclencher** : console › Scènes (une machine précise, une pièce, ou au hasard ; en silence si l'équipage doit la découvrir), ou `/rebirth declencher machine` et `/rebirth declencher coque`. `/rebirth arreter avaries` remet tout en état.
 - Une explosion ou un incendie contre une machine la met aussi en panne ; ce n'est pas compté dans le rythme.
 - Chaque avarie se lève seule sur la console quand elle est réparée en jeu, avec le nom de la personne.
 
@@ -220,7 +220,7 @@ Il n'y a que **deux avaries** : une machine en panne, une paroi abîmée. Aucune
 | Incendie | `/rebirth declencher incendie [hasard\|ici\|piece <nom>]` | Trois foyers dans une pièce | L'équipage lance l'extinction, ou extincteur, ou vider l'air |
 | Rébellion de l'ordinateur de bord | `/rebirth declencher rebellion` | Celui qui joue l'IA fait ce qu'il veut | Débrancher les six modules de sa mémoire (voir plus bas) |
 
-Chacune se déclenche aussi depuis la console (Ordinateur de bord), et s'arrête par `/rebirth arreter plombs`, `incendie` ou `rebellion`.
+Chacune se déclenche aussi depuis la console (page Scènes), et s'arrête par `/rebirth arreter plombs`, `incendie` ou `rebellion`.
 
 ### Un vrai trou
 
@@ -361,7 +361,7 @@ Le Meridian ne bouge jamais dans le monde : c'est l'univers qui défile autour d
 - **Rethium** : beaucoup de planètes non habitables en ont ; une navette qui n'en sort pas en 15 s explose.
 - **Analyseur de terrain** (3×4×3, fer, vitres, redstone, diamant, paratonnerre) : posé à même le sol d'un monde, il fore vingt-quatre mètres, goûte l'air, et rend son verdict en une minute et quart sur son écran. Le relevé profite à tout l'équipage : carte, fiches, carnet d'exploration, page « Où s'installer » du manuel en jeu. Il se récupère à la pioche.
 - **Fiches des planètes** : `/planetes`, table holographique (accroupi + clic droit) ou bouton « Fiche » du poste d'astrogation. Globe, température, gravité, pression, air, équipement à prévoir, et les lignes de la carte cochées « visible » dans la console. Au sol, la jauge de température du HUD affiche celle de la fiche.
-- **Liaison com** : balise posée sur une navette, visible en direct sur la carte stellaire de la console.
+- **Liaison com** : balise posée sur une navette, visible en direct sur la carte du système, dans la console.
 - **Mondes des planètes** : 40 planètes ont chacune leur monde (voir « Les quarante mondes ») ; toutes les planètes au Rethium mènent à un même vide noyé de brume violette, où l'on arrive en haut (chute ralentie).
 - **Froid et chaud extrêmes** : au-delà de 80 °C ou sous −55 °C, la combinaison s'use d'elle-même (huit minutes à plus de 350 °C, trois fois plus à l'ombre). Une doublure thermique cousue dans le torse ralentit cette usure de deux fois et demie.
 - **Entrée atmosphérique** : une navette qui plonge vers une planète chauffe 3 s avant de basculer ; les gens à bord voient la cinématique (plasma, tremblement, éclair, atmosphère qui s'ouvre).
@@ -621,7 +621,7 @@ Chaque joueur règle le volume des alarmes, klaxons et sirènes du bord (50 % pa
 | `/rebirth arreter <plombs\|incendie\|rebellion\|avaries>` | Arrête tout de suite |
 | `/rebirth avaries rythme <minutes>`, `rythme_coque <heures>` | Leur fréquence |
 
-Les mêmes réglages sont dans la console, page Machines (poste admin). Durées et risques : section `reserves` du fichier de configuration (`heuresParPleinDeCombustible`, `trappesMinutes`, `trappesRisqueReacteur`, `trappesRisquePlombs`, `eauHeuresParCuve`, `reserveAirMinutes`, `rechargeAirMinutes`, `dommageCoqueMinutes`, `airChuteMinutes`, `methaneHeures`, `usureReacteurParPlein`, `usureReacteurParHeure`, `usureReacteurParPanne`, `entretienReacteur`).
+Les mêmes réglages sont dans la console, page Scènes, onglet Réserves. Durées et risques : section `reserves` du fichier de configuration (`heuresParPleinDeCombustible`, `trappesMinutes`, `trappesRisqueReacteur`, `trappesRisquePlombs`, `eauHeuresParCuve`, `reserveAirMinutes`, `rechargeAirMinutes`, `dommageCoqueMinutes`, `airChuteMinutes`, `methaneHeures`, `usureReacteurParPlein`, `usureReacteurParHeure`, `usureReacteurParPanne`, `entretienReacteur`).
 
 L'écran « État du vaisseau » (poste Machines de la passerelle, ou bouton d'un compteur) montre la même chose en jeu.
 
@@ -670,23 +670,35 @@ Tout ce qu'il faut pour repartir d'un monde neuf, rangé dans `rebirth-sauvegard
 
 ## Console Meridian
 
-La console est l'interface d'A.T.L.A.S. : on y lit l'état du vaisseau et on y donne les ordres, selon le niveau de sa puce et le poste utilisé. À gauche, sept **espaces** : Accueil, Vaisseau (plan, portes, vue 3D, structure), Survie (machines, air, pannes, réserves, réseaux), Équipage (personnel, vie de bord, caméras), Navigation (cartes, saut), Communications (messages, alertes, diffusion, procédures, journal) et Administration (poste admin). Les pages d'un espace sont des onglets en haut. Le bouton **« Que voulez-vous faire ? »** liste toutes les actions permises à la puce, en mots simples, et mène à l'endroit où elles se font. La **fiche d'une pièce** (clic sur une pièce, au Plan ou dans Air) regroupe tout : pressuriser, vider, extinction, modes des bouches, courant, grilles, température, alarme, sceller les portes. La case Rechercher (touche /) trouve une page, une action, une pièce, une personne ou un article du manuel, parmi ce que la puce peut voir et faire ; Entrée ouvre le premier résultat.
+La console est l'interface d'A.T.L.A.S. : on y lit l'état du vaisseau et on y donne les ordres, selon le niveau de sa puce et le poste utilisé. Refaite le 30/12/2026 : dix-huit pages au lieu de vingt-six, un seul menu à gauche, et une page n'est jamais une liste interminable (recherche, filtres, blocs repliés).
 
-- **Accueil** (première page) : état du vaisseau, « À faire maintenant » en mots simples, tuiles par domaine. Chaque tâche liée à une pièce porte un numéro, repris sur le plan de l'accueil ; un clic sur la tâche ou sur le numéro ouvre la pièce.
-- **Machines** : courant, air, combustible et trappes extérieures, réserves, chaque machine et son état ; plus bas, le courant par pont et par pièce. Pour le poste admin : régler ou figer les réserves et l'état du réacteur, faire sauter les plombs.
-- **Ordinateurs en jeu** : le bureau Mindows reprend « à faire maintenant » et les tuiles.
+**La recherche** (en haut du menu, touche /) trouve une porte, une pièce, une personne, une action, une page ou un article du manuel, parmi ce que la puce peut voir et faire. Une porte trouvée s'ouvre directement depuis le résultat. Entrée ouvre le premier.
 
-| Page | Pour les ingénieurs |
+| Page | À quoi elle sert |
 | --- | --- |
-| Machines | Réacteur et son état, trappes extérieures, réserves, état de chaque machine ; couper un pont, une pièce ou un appareil |
-| Réseaux | Plan de chaque pont en cinq vues : Électricité, Aération, Chaleur, Respirabilité, Tuyaux. Clic sur une pièce : mesures, consigne de température, **couper le courant**, **fermer les grilles** (couper l'air) |
-| Atmosphère | Pressuriser, vider, lancer l'extinction d'une pièce |
-| Avaries | Les avaries en cours avec leurs coordonnées, et le temps d'air qui reste ; poste admin : les lever |
-| Réserves et soute | Rations, pièces de rechange, eau (réservoirs + conduites), carburant, O₂ |
-| Caméras | Mur de 20 flux, orientation, zoom, affichage sur un écran du bord |
-| Portes et accès, Carte interstellaire, Équipage, Diffusion | Accès, sauts, personnel, alertes générales |
+| Accueil | « À faire maintenant » : une ligne par pièce ou machine à problème, la plus grave en haut, avec le bouton qui agit (extinction, acquitter). Le vaisseau en bref, les mobilisations, qui est dehors et son signal |
+| Plan et pièces | Les ponts en colonne, le plan zoomable, quatre vues (État, Air, Température, Courant), la vue d'ensemble en coupe, en silhouette ou en 3D. **Fiche d'une pièce** : air, portes, température, courant, alarme, extinction, présents, caméras. **Fiche d'un pont** : la même chose d'un coup |
+| Portes | Trouver une porte (voir plus bas), régler qui peut l'ouvrir, faire cycler un sas |
+| Machines | État du courant et de l'air, réacteur et trappes, toutes les réserves ; onglets Pannes, Machines (allumer, éteindre) et Courant (un pont, une pièce, un appareil) |
+| Équipage | Registre, fiche de chacun, affectation, puce ; onglet Grades |
+| Caméras | Une grande image, la liste, une mosaïque de neuf au plus ; onglet des caméras portatives (code à 5 caractères) |
+| Messages | A.T.L.A.S., canal général, canal de l'équipage |
+| Alertes et annonces | Alerte de niveau 1 à 5, annonce, signaux ; mobilisation par la puce ; haut-parleurs, groupes, messages parlés et micros |
+| Navigation | Carte interstellaire et saut ; carte du système actuel |
+| Manuel et éjection | « En cas d'urgence », manuel par métier ; éjection d'une pièce avec deux codes d'officier |
+| Journal | Tout ce qui s'est passé, avec recherche et filtres |
+| Scènes (organisation) | Pannes et scènes à déclencher ; réserves ; A.T.L.A.S. et pare-feu ; technique |
+| Réglages | Niveaux d'accès, noms des ponts et des pièces, terminaux, horaires de la séance et ambiance lumineuse, fabrication réglementée |
+| Écrans (organisation) | Ce que montre chaque écran mural, par écran ou par groupe |
+| Ressources (organisation) | Ce manuel, le simulateur d'uniformes, l'identité visuelle |
 
-Permissions propres aux ingénieurs (niveau 4 par défaut) : ouvrir les trappes extérieures, couper un pont ou une pièce, éteindre un appareil, fermer les grilles d'une pièce. Les niveaux se changent dans la page Structure.
+**Trouver une porte.** Le mod ne donne qu'un numéro aux portes : la console les nomme par la pièce qu'elles desservent. On tape un numéro, une pièce, un pont, un état (« scellée ») ou le nom d'un gestionnaire ; « 9, 7, 121 » affiche ces trois-là. Sans rien taper, la page propose les portes de la pièce où l'on se trouve et des pièces voisines, ses favorites (l'étoile de la fiche) et les dernières utilisées. Le plan du pont montre les numéros ; ceux qui se chevauchent reviennent en zoomant. Au niveau 5, un même ordre s'applique à toutes les portes trouvées.
+
+**Écrans muraux.** Ils montrent des tableaux faits pour être lus de loin : vue d'ensemble, alertes, plan, air des pièces, machines, pannes, réserves, équipage, horloge et canal général, les deux cartes, le journal. Un écran réglé avant la refonte affiche la page la plus proche.
+
+**Retiré** : la page Réseaux et son plan des câbles et des tuyaux (décoratifs depuis la simplification), les vannes (jamais gérées en jeu), les silhouettes d'uniformes de la page Équipage (remplacées par le simulateur). Air, Vie de bord, Avaries, Réserves, Vue d'ensemble, Alertes et Vue 3D n'ont plus de page à elles : leur contenu est dans les pages ci-dessus.
+
+Permissions propres aux ingénieurs (niveau 4 par défaut) : ouvrir les trappes extérieures, couper un pont ou une pièce, éteindre un appareil, fermer les grilles d'une pièce. Les niveaux se changent page Réglages, onglet Niveaux d'accès.
 
 ## Avant la première séance
 
@@ -857,7 +869,7 @@ Tout passe par le vaisseau : messages, alertes, annonces, appels, voix d'A.T.L.A
 
 Appli **Votes** de la puce. Une identité, une voix ; le bulletin peut être changé ou retiré jusqu'à la clôture.
 
-- **Qui peut en ouvrir** : droit « Créer un vote ou un sondage (puce) » de la console (Structure › Niveaux requis), niveau 4 au départ. L'Ordinateur de bord et les opérateurs le peuvent toujours. Cinq votes ouverts à la fois par personne.
+- **Qui peut en ouvrir** : droit « Créer un vote ou un sondage (puce) » de la console (Réglages › Niveaux d’accès), niveau 4 au départ. L'Ordinateur de bord et les opérateurs le peuvent toujours. Cinq votes ouverts à la fois par personne.
 - **Types** : Pour / Contre / Abstention (vote officiel : adopté si les Pour dépassent les Contre), Oui / Non, ou 2 à 6 choix libres, avec une ou plusieurs réponses.
 - **Réglages** : durée (5 min, 15 min, 1 h, 24 h, sans limite), qui vote (tout l'équipage, niveau minimum, service de l'auteur), quorum (25, 50 ou 75 % des inscrits), secret ou nominatif, résultats en direct ou à la clôture.
 - **Inscrits** : les personnes concernées passées à bord pendant le vote. C'est sur elles que se calculent la participation et le quorum.

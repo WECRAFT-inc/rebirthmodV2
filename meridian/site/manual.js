@@ -16,6 +16,12 @@ function manualRoleOf(p) {
   if (p && p.level >= 5) return "commandement";
   return "equipage";
 }
+/* « Que faire en cas de… » : la question que l'on se pose, et l'article qui y répond (métier, titre). */
+const MANUAL_URGENCES = [
+  ["Il y a le feu", "equipage", "En cas d’incendie"], ["Une pièce perd son air", "equipage", "Décompression et brèche"], ["Quelqu’un étouffe", "medecin", "Asphyxie"], ["Quelqu’un est brûlé", "medecin", "Brûlures"],
+  ["Il n’y a plus de courant", "ingenieur", "Le courant"], ["Une machine est en panne", "ingenieur", "Dépannage rapide"], ["Une paroi est percée", "ingenieur", "Réparer une brèche"], ["On pirate un ordinateur", "militaire", "Intrusion informatique"],
+  ["Le vaisseau est parti sans moi", "explorateur", "Si le vaisseau part sans vous"], ["Il faut larguer une pièce", "militaire", "Éjection d’une pièce"]
+];
 const MANUAL = {
 equipage: [
 ["Uniformes et grades", `Votre tenue vient de l’ordinateur de bord : le commandement vous donne un grade (page Équipage), et ce grade porte un modèle d’uniforme et des insignes.
@@ -87,7 +93,7 @@ equipage: [
 3. Sinon, évacuez, fermez les portes et lancez l’extinction : console, ou écran « État du vaisseau ». Rien ne s’éteint tout seul.
 ! Un feu qui dure perce la coque : la pièce se dépressurise ensuite.`],
 ["Demander de l’aide", `- N › Demander de l’aide : une question, un souci de rôle, un bug ou une urgence. Vous pouvez rester anonyme.
-- La page Discussion de la console : écrire à l’ordinateur de bord, qui vous répond.
+- La page Messages de la console : écrire à A.T.L.A.S., l’ordinateur de bord, qui vous répond.
 > Les demandes d’aide arrivent au staff, pas aux autres joueurs.`],
 ["Gestes et tenue", `- G : salut militaire. H : garde-à-vous (on le rompt en bougeant). U : marche au pas.
 - Les mêmes gestes sont dans le menu N.
@@ -104,10 +110,11 @@ colon: [
 - Niveau 5 : zone sécurisée la plus proche, lifepack à la ceinture.
 > Suivez les ordres de l’équipage : ils voient le vaisseau entier sur la console.`],
 ["Les consoles", `Les terminaux ouvrent la console de bord avec vos droits. Un terminal n’affiche que les pages prévues pour son poste.
-- À gauche, les pages sont rangées par poste : « Mon poste » en premier (selon votre métier ou le poste de travail utilisé), puis « Pour tous », puis les autres postes, repliés.
-- La case Rechercher (touche /) trouve une page, une action (« couper le courant »), une pièce, une personne ou un article du manuel. Entrée ouvre le premier résultat.
+- Accueil : ce qui ne va pas, du plus grave au moins grave, avec le bouton qui agit.
+- La case en haut à gauche (touche /) trouve une porte, une pièce, une personne, une action (« couper le courant ») ou un article du manuel. Entrée ouvre le premier résultat.
+- Chercher une porte : son numéro, la pièce qu’elle dessert, son pont ou son état. La page Portes propose d’office celles qui sont autour de vous.
 - La recherche ne montre que ce que votre puce peut voir et faire.
-- Plan du vaisseau : où vous êtes, l’état des pièces. Discussion : écrire à A.T.L.A.S.`],
+- Messages : écrire à A.T.L.A.S. et lire le canal général.`],
 ],
 ingenieur: [
 ["Le courant", `Tant qu’un réacteur à fusion tourne, tout le vaisseau est alimenté. Il n’y a rien à doser ni à calculer.
@@ -116,7 +123,7 @@ ingenieur: [
 ! Trappes ouvertes, le réacteur peut tomber en panne et les plombs sauter. Postez quelqu’un au réacteur avec une trousse avant de les ouvrir.
 - Sans réacteur : courant de secours. Portes, ordinateurs, postes et bouches restent alimentés, l’éclairage passe au rouge. Une pile à combustible ou un banc de batteries à bord garde aussi la gravité et l’éclairage normal.
 - Plombs sautés : courant de secours, et toutes les portes s’ouvrent, sauf les portes biométriques, les sas et celles qui donnent sur l’espace. Un seul endroit pour les réarmer : le réacteur à fusion, clic droit maintenu trois secondes.
-> Couper le courant d’un pont, d’une pièce ou d’un appareil : page Machines, tout en bas.`],
+> Couper le courant d’un pont, d’une pièce ou d’un appareil : page Machines, onglet Courant.`],
 ["Trousse à outils", `Une trousse, un lot de pièces de rechange : c’est la réparation de tout le bord.
 - Machine en panne ou paroi abîmée : accroupi + clic droit, plusieurs fois, jusqu’à 100 %.
 - Trou dans la coque : accroupi + clic droit sur le bord, une plaque le bouche. Suie d’incendie : même geste.
@@ -138,9 +145,9 @@ ingenieur: [
 ["Aération : les bouches", `Une bouche d’aération suffit pour donner de l’air à une pièce, tant que l’air du vaisseau est produit.
 [[schema:distribution]]
 - Quatre modes : NORMAL (renouvelle l’air : O₂ jusqu’à 21,2 kPa, puis N₂ jusqu’à 101,3 kPa), PAUSE, REMPLIR VITE, VIDER (l’air repart en réserve).
-- Changer le mode : accroupi + clic sur la bouche, fiche de la pièce, ou page Air (une pièce ou tout un pont).
+- Changer le mode : accroupi + clic sur la bouche, ou page Plan et pièces : fiche de la pièce, ou du pont pour toutes ses bouches.
 - Pièce percée ou qui se vide vite : ses bouches se verrouillent seules (volets rouges) et se rouvrent 10 s après le colmatage.
-- « Couper l’air » d’une pièce : mode PAUSE, ou fermer ses grilles (page Réseaux).
+- « Couper l’air » d’une pièce : mode PAUSE, ou fermer ses grilles (fiche de la pièce).
 - Température d’une pièce en particulier : chauffage ou refroidisseur de pièce.`],
 ["Tuyaux, citernes et salles", `> Plus nécessaires à l’air du vaisseau : ils ne servent qu’à relier des cuves posées à la main.
 - Tuyau : passif. Les pressions s’égalisent (400 mol/s au plus), les compositions se mélangent.
@@ -150,7 +157,7 @@ ingenieur: [
 - Salles préfabriquées : vingt-neuf modules, du réacteur au mess ; sept d’entre eux se clipsent pour former une base sur une planète.
 - Compresseur : jusqu’à 20 MPa, au prix du travail de compression réel.
 > Clic droit sur un tuyau : tous les volumes reliés, avec leur pression et leur composition.`],
-["Pressuriser ou vider une pièce", `« Pressuriser » ne crée pas d’air : les bouches de la pièce passent en REMPLIR VITE et la remplissent en quelques secondes. « Vider » les passe en VIDER ; une pièce sans bouche est vidée d’un coup. « Arrêter » les remet en NORMAL.
+["Remplir ou vider une pièce d’air", `« Remplir vite » (fiche de la pièce) ne crée pas d’air : les bouches de la pièce passent en REMPLIR VITE et la remplissent en quelques secondes. « Vider » les passe en VIDER ; une pièce sans bouche est vidée d’un coup. « Normal » les remet en marche courante.
 - Il faut que l’air soit produit, ou qu’il reste de l’oxygène en réserve.
 > Seul le poste admin remplit une pièce instantanément.`],
 ["Gravité", `- Un seul générateur de gravité central, dans sa salle des machines. Il agit sur tout ce qui est à l’intérieur de la coque ; dehors, en EVA : 0 g.
@@ -171,7 +178,7 @@ ingenieur: [
 ["Réparer une brèche", `1. Pièce isolée : fermez et faites sceller les portes voisines.
 2. Équipe en lifepack, attachée par SAFELINE.
 3. Rebouchez le trou : la pièce redevient étanche… mais vide.
-4. Repressurisez : bouches en REMPLIR VITE, ou ordre « Pressuriser » de la console.
+4. Repressurisez : bouches en REMPLIR VITE, ou « Remplir vite » depuis la console.
 > Un bloc de coque remplacé repart à froid : il ne garde pas la fatigue due au feu.`],
 ["Dépannage rapide", `- Dans l’ordre : le courant, ce qu’il faut à la machine, puis la panne.
 - Appareil muet : réacteur arrêté, plombs sautés, pont ou pièce coupés à la console, ou appareil éteint (bouton ⏻).
@@ -236,7 +243,8 @@ pilote: [
 - À 4 rayons de l’étoile : alerte de proximité.
 - À 2,5 rayons : alerte rouge.
 - À 1,6 rayon : on brûle, et au bout de 5 secondes on explose, navette comprise.`],
-["Carte stellaire", `- Planètes, champs de météorites, navettes équipées d’une liaison com, position du vaisseau.
+["Carte du système", `- Page Navigation, onglet « Système actuel ».
+- Planètes, champs de météorites, navettes équipées d’une liaison com, position du vaisseau.
 - Molette pour zoomer, glisser pour déplacer, bouton VAISSEAU pour recentrer.`],
 ],
 explorateur: [
@@ -267,19 +275,20 @@ militaire: [
 - Clic droit : tirer (maintenu pour les automatiques). Accroupi : viser. R : recharger. Accroupi + R : changer de munition.
 ! À bord, préférez les munitions frangibles (9 mm, .45) : elles se brisent à l’impact et ne percent ni les vitres ni la coque. Les balles ordinaires et perforantes brisent le verre.
 - Portique de sécurité : deux blocs de haut, on le traverse. Arme, munition, pièce d’arme, arme blanche ou boîtier d’intrusion sur soi : il sonne, passe au rouge, envoie un signal de redstone et l’ordinateur de bord journalise le passage.
-> Fabrication : canon, mécanisme, carcasse, crosse, lunette ; les munitions demandent cuivre et poudre. L’ordinateur de bord peut réserver ces recettes à certains métiers (page Fabrication).`],
+> Fabrication : canon, mécanisme, carcasse, crosse, lunette ; les munitions demandent cuivre et poudre. L’ordinateur de bord peut réserver ces recettes à certains métiers (Réglages › Fabrication).`],
 ["Contrôle des accès", `Les portes appliquent les règles de la console.
 - Niveau minimum, niveaux précis, personnes nommées, rôle, métier, groupe, équipe ou étiquette (#armurerie…).
 - Groupes d’autorisation : une règle commune à plusieurs portes.
 - Verrouiller : plus d’ouverture à la main. Isoler (sceller) : fermée et bloquée, même par redstone.
-- Plan du vaisseau : un pont ou une section entière se verrouille ou s’isole d’un clic.`],
+- Page Portes : cherchez par numéro, pièce, pont, nom ou état ; les boutons agissent sur une porte ou sur toutes celles trouvées. Une étoile garde une porte sous la main.
+- Page Plan et pièces : un pont ou une section entière se verrouille ou se scelle d’un clic.`],
 ["Puces volées, fausses identités", `- Une puce ramassée sur un mort donne ses accès à celui qui la porte. Sur la console, le poste admin voit qui porte la puce de qui.
 - Réémettre la puce (fiche personnel) : l’ancienne devient inutilisable, une nouvelle est remise au propriétaire.
 - Un pseudonyme ne change pas la puce : seuls les noms connus changent.
 > Tout passage de porte est journalisé avec le nom de la puce portée.`],
 ["Caméras portatives", `Une caméra portative filme ce que voit son porteur, où qu’elle soit dans l’inventaire, une fois allumée (clic droit).
 - Son code à 5 caractères est inscrit dessus (survol de l’objet).
-- Avec ce code, n’importe qui suit le flux : page Caméras de la console, ou application Surveillance de Mindows (onglet Caméra portative).
+- Avec ce code, n’importe qui suit le flux : page Caméras de la console, onglet Caméras portatives, ou application Surveillance de Mindows (onglet Caméra portative).
 - Les caméras fixes, elles, demandent l’accréditation et un poste Sécurité ou Commandement.`],
 ["Communications à distance", `À bord, tout arrive net et tout de suite. Dehors, plus on est loin, plus c’est lent et brouillé : messages troués, voix hachées, puis plus rien.
 - Dans l’espace : net jusqu’à 150 blocs de la coque, presque rien à 3 000.
@@ -292,7 +301,7 @@ militaire: [
 - L’ordinateur de bord peut repérer l’intrusion avant la fin : alerte « Intrusion détectée » et emplacement du terminal.
 - Réagissez vite : l’intrus doit rester près du terminal jusqu’au bout.`],
 ["Éjection d’une pièce", `Dernier recours : larguer une pièce entière dans le vide (pièce en feu, ou abordée). Seules les pièces déclarées éjectables par l’organisation peuvent l’être ; elles ont toutes un mur sur l’extérieur.
-1. Depuis un terminal de la passerelle, page Procédures : saisir le code d’un premier officier (niveau 6 ou plus) face à la pièce, puis « Code 1 ».
+1. Depuis un terminal de la passerelle, page Manuel et éjection, onglet Éjecter une pièce : saisir le code d’un premier officier (niveau 6 ou plus) face à la pièce, puis « Code 1 ».
 2. Saisir le code d’un second officier, une autre personne. N’importe qui peut taper les codes : c’est le code qui engage l’officier.
 3. Séquence d’environ 30 s : alarme et lumières rouges clignotantes dans la pièce et autour, flèches vertes au sol vers les sorties, puis les portes se ferment une à une et se scellent.
 4. La pièce se détache dans un jet de fumée et dérive. Au bout de 25 minutes, elle explose.
@@ -308,21 +317,20 @@ militaire: [
 - Le garde-à-vous se rompt en bougeant.`],
 ],
 commandement: [
-["Vie de bord : canaux et mobilisation", `Page « Vie de bord » de la console.
-- Déroulé de session : horaires du briefing, des quarts, de la relève et du rapport (heure de Paris). Il règle l’horloge des puces et l’éclairage. Une ambiance peut être imposée.
-- Canal général : réservé à la passerelle. Canal de l’équipage : officiers.
-- Mobilisation : choisissez les groupes, le motif, un point de rendez-vous. Réservé aux urgences réelles, noté au journal. Les réponses « J’arrive » s’affichent en direct.`],
+["Messages, mobilisation et séance", `- Canal général (page Messages) : réservé à la passerelle. Canal de l’équipage : officiers.
+- Mobilisation (page Alertes et annonces) : le motif, un point de rendez-vous, les groupes. Réservée aux urgences réelles, notée au journal. Les réponses « J’arrive » s’affichent en direct, aussi sur l’accueil.
+- Séance (page Réglages) : horaires du briefing, des quarts, de la relève et du rapport (heure de Paris). Ils règlent l’horloge des puces et l’éclairage. Une ambiance peut être imposée.`],
 ["Réserves et soute", `L’inventaire est automatique : toutes les 30 s, le mod compte les coffres et réservoirs des pièces du vaisseau.
-- Vivres et pièces : comptés dans les coffres. Le comptage peut dériver : un magasinier ou le chef de soute fait un recompte (page Réserves et soute) pour corriger l’écart.
+- Vivres et pièces : comptés dans les coffres. Le comptage peut dériver : un magasinier ou le chef de soute fait un recompte (page Machines, onglet État et réserves) pour corriger l’écart.
 - Eau, ergols, oxygène et matière noire : jaugés dans les réservoirs, sans erreur possible.`],
 ["Niveaux et permissions", `- 0 non assigné, 1 colon, 2 travailleur, 3 technicien ou militaire, 4 officier, 5 chef de service, 6 second, 7 capitaine.
-- Chaque action de la console exige un niveau minimum, réglable sur la page Structure.
+- Chaque action de la console exige un niveau minimum, réglable page Réglages, onglet Niveaux d’accès.
 - On ne peut pas donner un niveau égal ou supérieur au sien, ni modifier un supérieur.`],
-["Alertes générales", `- Page Diffusion : alerte niveaux 1 à 5 sur tous les haut-parleurs, un groupe ou une pièce.
+["Alertes générales", `- Page Alertes et annonces : alerte niveaux 1 à 5 sur tous les haut-parleurs, un groupe ou une pièce.
 - Signaux : changement de quart, début et fin de communication.
-- La page Alertes est faite pour l’écran de la passerelle : tout ce qui est en cours, en grand.`],
+- Un écran mural réglé sur « Alertes » montre tout ce qui est en cours, en grand.`],
 ["Ponts et sections", `- Une section est un groupe de pièces d’un pont (ou une section d’anneau). L’alarme incendie et les actions groupées s’appliquent à toute la section.
-- Plan du vaisseau : vue de face des ponts et des anneaux. On isole, verrouille, met en alarme, pressurise ou vide un pont ou une section entière.`],
+- Page Plan et pièces : choisissez un pont ou un anneau dans la colonne de gauche. Sa fiche permet de tout sceller, verrouiller, mettre en alarme, remplir ou vider d’un coup.`],
 ["Le Meridian", `[[schema:meridian]]
 - L’ordinateur de bord fait autorité : registre, règles d’accès, journal.
 - Le vaisseau (le mod) mesure et applique : air, portes, alarmes, navigation.

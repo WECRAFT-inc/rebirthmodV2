@@ -7,9 +7,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Réglage d'un relais d'écran, sur le relais lui-même : ce que montrent les écrans qui lui sont reliés. */
 public class RelayScreen extends MeridianPanel {
+    /** Ce qu'un écran mural peut montrer (mêmes clés que SCREEN_PAGES dans meridian/shared/core.js). */
     static final String[][] PAGES = {
-        {"overview", "Vue d'ensemble"}, {"plan", "Plan du vaisseau"}, {"atmos", "Atmosphère"}, {"energy", "Énergie"}, {"networks", "Réseaux"},
-        {"doors", "Portes et accès"}, {"crew", "Équipage"}, {"procs", "Procédures"}, {"starmap", "Carte stellaire"}, {"galaxy", "Carte interstellaire"}, {"log", "Journal"}
+        {"overview", "Vue d'ensemble"}, {"alerts", "Alertes"}, {"plan", "Plan du vaisseau"}, {"atmos", "Air des pièces"}, {"energy", "Machines"}, {"avaries", "Pannes"},
+        {"stocks", "Réserves"}, {"crew", "Équipage"}, {"bord", "Horloge et canal"}, {"galaxy", "Interstellaire"}, {"starmap", "Carte du système"}, {"log", "Journal"}
     };
     private final ScreenPayloads.OpenRelay data;
     private String mode, page, text;

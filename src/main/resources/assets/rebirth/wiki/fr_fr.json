@@ -260,7 +260,7 @@
         "@ rebirth:safeline_anchor | Près des parois extérieures, accrochez-vous à une ancre SAFELINE : elle vous retient.",
         "@ rebirth:pressure_door_2x2 | Quittez la pièce : ses portes se ferment, ses bouches se verrouillent pour garder l'air des réserves.",
         "@ rebirth:hull_patch | Rebouchez la brèche (rustine de coque ou bloc de paroi).",
-        "@ rebirth:vent | Remplissez la pièce : console « Pressuriser », ou bouches en mode « Remplir vite ».",
+        "@ rebirth:vent | Remplissez la pièce : console « Remplir vite », ou bouches en mode « Remplir vite ».",
         "",
         "Quand une pièce pressurisée s'ouvre brutalement sur le vide (mur détruit, porte extérieure ouverte, hublot cassé), la différence de pression expulse tout l'air d'un coup.",
         "",
@@ -1006,6 +1006,7 @@
         "",
         "Ouvre votre console Meridian personnelle (avec vos droits d'accès) et commande les relais qui lui sont reliés.",
         "",
+        "- La recherche, en haut à gauche, trouve une porte (numéro, pièce ou pont), une pièce, une personne ou une action. Une porte trouvée s'ouvre de là.",
         "- Recopie d'écran : les écrans suivent la page que vous ouvrez dans la console.",
         "- Par défaut : les écrans affichent le réglage choisi par l'admin sur le site.",
         "- Écran précis : la page ouverte (cherchez-la dans la console) ou un texte, figés sur les écrans.",
@@ -1019,10 +1020,10 @@
       "title": "Haut-parleur",
       "item": "rebirth:speaker",
       "text": [
-        "= Il diffuse les alarmes et les annonces. On l'active et on le range par groupe depuis la console, page Diffusion.",
+        "= Il diffuse les alarmes et les annonces. On l'active et on le range par groupe depuis la console, page Alertes et annonces.",
         "# Pas à pas",
         "@ rebirth:speaker | Fixez-le sur un mur, au sol ou au plafond.",
-        "@ rebirth:meridian_computer | Console, page Diffusion : nommez-le et rangez-le dans un groupe.",
+        "@ rebirth:meridian_computer | Console, page Alertes et annonces, onglet Haut-parleurs : nommez-le et rangez-le dans un groupe.",
         "@ rebirth:microphone | Un micro peut maintenant parler dedans.",
         "",
         "Diffuse les alarmes, les signaux de passerelle et la voix des micros. Se fixe sur un mur, le sol ou le plafond.",
@@ -1290,14 +1291,14 @@
       "text": [
         "= Larguer une pièce demande les codes de deux officiers, depuis un terminal de la passerelle.",
         "# Pas à pas",
-        "@ rebirth:meridian_computer | Sur la passerelle, console, page Procédures.",
+        "@ rebirth:meridian_computer | Sur la passerelle, console, page Manuel et éjection.",
         "@ rebirth:id_card | Deux officiers donnent leur code.",
         "@ rebirth:ship_light | Dans la pièce : suivez les repères verts, vite.",
         "",
         "Dernier recours : larguer une pièce entière dans le vide. Seules les pièces déclarées éjectables par l'organisation peuvent l'être ; elles ont toutes un mur sur l'extérieur.",
         "",
         "# Lancer l'éjection",
-        "- Console Meridian, page Procédures, depuis un terminal de la passerelle.",
+        "- Console Meridian, page Manuel et éjection, onglet Éjecter une pièce, depuis un terminal de la passerelle.",
         "- Il faut les codes personnels de deux officiers différents (niveau 6 ou plus). N'importe qui peut les taper.",
         "- Chaque officier lit son code sur la même page (« Mon code d'officier ») et peut le changer.",
         "- Cinq codes faux bloquent le terminal une minute.",
@@ -1737,7 +1738,7 @@
         "1. Trousse : panneau → porte intérieure → porte extérieure → bouches.",
         "2. Clic sur le panneau : cycle vers l'autre côté (fermeture, pompage, ouverture).",
         "- Accroupi + clic : état et pression.",
-        "- Depuis la console (Portes et accès) : cycler, verrouiller, ou réserver aux personnes autorisées sur la porte intérieure."
+        "- Depuis la console (page Portes, onglet Sas) : cycler, verrouiller, ou réserver aux personnes autorisées sur la porte intérieure."
       ]
     },
     {
@@ -1752,7 +1753,7 @@
         "@ rebirth:workstation_ingenieur | Clic droit sur le poste de votre métier.",
         "@ rebirth:meridian_computer | La console s'ouvre sur vos pages.",
         "",
-        "Un poste par métier ouvre la console directement sur les pages de ce métier (ingénierie : énergie et réseaux ; sécurité : caméras et portes…).",
+        "Un poste par métier ouvre la console directement sur les pages de ce métier (ingénierie : machines et plan ; sécurité : portes et caméras…).",
         "- Consomme du courant : rattaché automatiquement au compteur de sa pièce (ou de son pont).",
         "- Il faut porter une puce valide."
       ]
@@ -1960,7 +1961,7 @@
         "@ rebirth:repair_parts | Prenez un lot de pièces de rechange.",
         "@ rebirth:toolkit | Accroupi + clic droit sur la machine en panne ou sur la paroi enfoncée, jusqu'à 100 %.",
         "",
-        "Il n'y a que deux avaries. A.T.L.A.S. les annonce avec la pièce et les coordonnées ; la console les liste, page Avaries.",
+        "Il n'y a que deux avaries. A.T.L.A.S. les annonce avec la pièce et les coordonnées ; la console les liste, page Machines, onglet Pannes.",
         "",
         "# Une machine en panne",
         "- Elle fume, fait des étincelles et s'arrête. C'est la même panne pour toutes ; ce qui change, c'est ce qu'elle donnait au vaisseau.",
@@ -2146,7 +2147,7 @@
         "- Son code à 5 caractères s'affiche au survol de l'objet.",
         "",
         "# Regarder le flux",
-        "- Console Meridian, page Caméras, panneau « Caméras portatives » : entrer le code.",
+        "- Console Meridian, page Caméras, onglet « Caméras portatives » : entrer le code.",
         "- Ou application Surveillance de Mindows, onglet « Caméra portative ».",
         "- Le code suffit : pas besoin d'accréditation.",
         "",
@@ -2241,14 +2242,14 @@
       "title": "A.T.L.A.S.",
       "item": "rebirth:meridian_computer",
       "text": [
-        "= L'ordinateur de bord. Il surveille, prévient et répond aux questions sur la page Discussion.",
+        "= L'ordinateur de bord. Il surveille, prévient et répond aux questions sur la page Messages.",
         "# Pas à pas",
-        "@ rebirth:meridian_computer | Ouvrez la console, page Discussion.",
+        "@ rebirth:meridian_computer | Ouvrez la console, page Messages.",
         "@ rebirth:chip | Écrivez votre question : A.T.L.A.S. répond et consigne.",
         "",
         "A.T.L.A.S. (Alterra Tactical Life-support & Adaptive System) est l'ordinateur de bord du Meridian.",
         "",
-        "- Il surveille l'air, l'énergie, la coque et l'équipage, signe le journal et répond sur la page Discussion.",
+        "- Il surveille l'air, l'énergie, la coque et l'équipage, signe le journal et répond sur la page Messages.",
         "- La console Meridian est son interface : on y pilote le vaisseau, A.T.L.A.S. exécute."
       ]
     },
@@ -2287,7 +2288,7 @@
       "text": [
         "= Un joueur peut incarner l'ordinateur du vaisseau : il a tous les droits à bord et peut apparaître à tout l'équipage.",
         "# Pas à pas",
-        "@ rebirth:meridian_computer | Un admin donne le grade : console, poste admin, ou /rebirth ia ajouter <joueur>.",
+        "@ rebirth:meridian_computer | Un admin donne le grade : console, page Équipage, ou /rebirth ia ajouter <joueur>.",
         "@ rebirth:unit_patch | /uniforme : uniforme de l'ordinateur, corps holographique, puis tenue civile.",
         "@ rebirth:microphone | Touche I : votre image apparaît en haut à gauche chez tous, et votre voix les atteint partout.",
         "@ rebirth:microphone | Touche I encore : fin de la diffusion.",

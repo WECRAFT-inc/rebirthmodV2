@@ -9,7 +9,6 @@ import com.google.gson.JsonObject;
  */
 public interface ShipControl {
     String setDoor(String doorId, Boolean open, Boolean locked, Boolean lockdown);
-    String setValve(String valveId, boolean open);
     /** @param force poste admin : remplit la pièce d'un coup ; sinon les électrolyseurs passent en débit accru. */
     String pressurize(String roomId, boolean force);
     String vent(String roomId);

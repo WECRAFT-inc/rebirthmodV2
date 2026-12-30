@@ -18,10 +18,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * à droite (recopie, par défaut, écran précis : page ou texte).
  */
 public class ComputerScreen extends Screen {
-    /** Pages proposées pour « écran précis » quand il n'y a pas de navigateur (les pages admin sont exclues). */
+    /** Pages de la console (mêmes clés que PAGES dans meridian/shared/core.js, sans celles de l'organisation) : liste sans navigateur, et page suivie en recopie. */
     static final String[][] PAGES = {
-        {"overview", "Vue d'ensemble"}, {"plan", "Plan du vaisseau"}, {"atmos", "Atmosphère et vannes"}, {"doors", "Portes et accès"},
-        {"crew", "Équipage"}, {"procs", "Procédures"}, {"starmap", "Carte stellaire"}, {"galaxy", "Carte interstellaire"}, {"log", "Journal"}
+        {"home", "Accueil"}, {"plan", "Plan et pièces"}, {"doors", "Portes"}, {"energy", "Machines"}, {"crew", "Équipage"}, {"cameras", "Caméras"},
+        {"chat", "Messages"}, {"pa", "Alertes et annonces"}, {"galaxy", "Carte interstellaire"}, {"starmap", "Carte du système"}, {"procs", "Manuel et éjection"}, {"log", "Journal"}
     };
     private static final int SIDE = 0, PAD = 8;
     /** Fenêtre : environ 84 % de l'écran, le jeu reste visible autour. */
@@ -92,7 +92,7 @@ public class ComputerScreen extends Screen {
             }
             if (!data.url().isEmpty()) {
                 addRenderableWidget(fr.wecraft.rebirth.client.ui.UiButton.builder(Component.translatable("screen.rebirth.computer.open_link"),
-                        b -> ConfirmLinkScreen.confirmLinkNow(this, data.url())).bounds(bx, by + 5 * 22 + 8, col * 2 + 10, 20).build());
+                        b -> ConfirmLinkScreen.confirmLinkNow(this, data.url())).bounds(bx, by + (PAGES.length + 1) / 2 * 22 + 8, col * 2 + 10, 20).build());
             }
         }
     }

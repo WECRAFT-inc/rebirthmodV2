@@ -208,7 +208,6 @@ public final class MeridianLink implements WebSocket.Listener {
         try {
             err = switch (c.get("type").getAsString()) {
                 case "door.set" -> control.setDoor(str(c, "door"), bool(c, "open"), bool(c, "locked"), bool(c, "lockdown"));
-                case "valve.set" -> control.setValve(str(c, "valve"), c.get("open").getAsBoolean());
                 case "room.pressurize" -> control.pressurize(str(c, "room"), c.has("force") && c.get("force").getAsBoolean());
                 case "room.vent" -> control.vent(str(c, "room"));
                 case "room.suppress" -> control.suppressFire(str(c, "room"));

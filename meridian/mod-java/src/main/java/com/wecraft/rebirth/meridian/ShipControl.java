@@ -9,7 +9,6 @@ import com.google.gson.JsonObject;
  */
 public interface ShipControl {
     String setDoor(String doorId, Boolean open, Boolean locked, Boolean lockdown);
-    String setValve(String valveId, boolean open);
     String pressurize(String roomId);
     String vent(String roomId);
     String stopCycle(String roomId);

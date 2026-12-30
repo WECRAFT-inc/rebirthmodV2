@@ -187,7 +187,6 @@ public final class MeridianService {
             return c;
         }
         @Override public String setDoor(String doorId, Boolean open, Boolean locked, Boolean lockdown) { return fr.wecraft.rebirth.door.Doors.set(server, doorId, open, locked, lockdown); }
-        @Override public String setValve(String valveId, boolean open) { return "Vannes pas encore gérées par le mod"; }
         @Override public String pressurize(String roomId, boolean force) {
             Compartment c = room(roomId);
             if (force) {
