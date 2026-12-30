@@ -124,7 +124,6 @@ public final class ShipSnapshot {
         o.add("decks", decks);
         o.add("rooms", roomsJson);
         o.add("doors", fr.wecraft.rebirth.door.Doors.structure(server));
-        o.add("valves", new JsonArray());
         o.add("sections", sectionsJson);
         o.add("terminals", new JsonArray());
         return o;
@@ -339,11 +338,8 @@ public final class ShipSnapshot {
         t.add("airlocks", fr.wecraft.rebirth.local.Airlocks.telemetry(server));
         t.add("cams", fr.wecraft.rebirth.camera.Cameras.telemetry(server));
         if (fr.wecraft.rebirth.stock.ShipInventory.json() != null) t.add("inv", fr.wecraft.rebirth.stock.ShipInventory.json());
-        long now = System.currentTimeMillis();
-        if (now - lastNet > 5000) { lastNet = now; t.add("networks", fr.wecraft.rebirth.netview.NetView.build(server)); }
         return t;
     }
 
     private static double round(double v) { return Math.round(v * 10) / 10.0; }
-    private static long lastNet;
 }

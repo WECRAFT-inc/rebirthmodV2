@@ -49,59 +49,68 @@ export const TEAMS = ["jour", "nuit", "aucune"];
 
 /* Pages de la console. Un terminal (bloc en jeu) n'ouvre que ses pages. */
 export const PAGES = {
-  home: "Accueil", overview: "Vue d’ensemble", alerts: "Alertes", plan: "Plan du vaisseau", atmos: "Air",
-  doors: "Portes et accès", crew: "Équipage", procs: "Procédures", starmap: "Carte stellaire",
-  galaxy: "Carte interstellaire", vue3d: "Vue 3D", chat: "Discussion", log: "Journal", structure: "Structure", screens: "Écrans", pa: "Diffusion", craft: "Fabrication", branding: "Identité visuelle", admin: "Ordinateur de bord",
-  energy: "Machines", networks: "Réseaux", bord: "Vie de bord", stocks: "Réserves et soute", cameras: "Caméras", avaries: "Avaries", orga: "Ressources orga"
+  home: "Accueil", plan: "Plan et pièces", doors: "Portes", energy: "Machines",
+  crew: "Équipage", cameras: "Caméras", chat: "Messages", pa: "Alertes et annonces",
+  galaxy: "Carte interstellaire", starmap: "Carte du système", procs: "Manuel et éjection", log: "Journal",
+  admin: "Scènes", structure: "Réglages", craft: "Fabrication", screens: "Écrans", orga: "Ressources", branding: "Identité visuelle"
 };
 /* Pages réservées au poste admin. */
 export const ADMIN_PAGES = ["admin", "screens", "craft", "branding", "orga"];
+/* Pages retirées le 30/12/2026 et celle qui les remplace : les terminaux, adresses et relais déjà réglés continuent de marcher. */
+export const PAGE_ALIAS = { overview: "home", alerts: "home", atmos: "plan", networks: "plan", vue3d: "plan", avaries: "energy", stocks: "energy", bord: "chat" };
+export const pageOf = (k) => (PAGES[k] ? k : PAGE_ALIAS[k] || null);
+/* Ce qu'un écran mural peut montrer : des tableaux en lecture seule, faits pour être lus de loin. */
+export const SCREEN_PAGES = {
+  overview: "Vue d’ensemble", alerts: "Alertes", plan: "Plan du vaisseau", atmos: "Air des pièces", energy: "Machines", avaries: "Pannes",
+  stocks: "Réserves", crew: "Équipage", bord: "Horloge et canal général", galaxy: "Carte interstellaire", starmap: "Carte du système", log: "Journal"
+};
+const SCREEN_ALIAS = { networks: "plan", vue3d: "plan", doors: "plan", procs: "alerts", pa: "alerts", chat: "bord" };
+export const screenPageOf = (k) => (SCREEN_PAGES[k] ? k : SCREEN_ALIAS[k] || "overview");
 
-/* action : [libellé, niveau minimum par défaut, page qui porte l'action] */
+/* action : [libellé, niveau minimum par défaut, page qui porte l'action (« pc » : ordinateurs, « puce » : appareil en jeu)] */
 export const ACTIONS = {
   "door.remote":    ["Ouvrir ou fermer une porte à distance", 3, "doors"],
   "door.lock":      ["Verrouiller une porte", 3, "doors"],
   "door.lockdown":  ["Sceller une porte (confinement)", 5, "doors"],
-  "access.edit":    ["Modifier les règles d’accès", 5, "doors"],
-  "valve.set":      ["Manœuvrer une vanne", 4, "atmos"],
-  "room.pressurize":["Pressuriser une pièce", 3, "atmos"],
-  "room.suppress":  ["Lancer l’extinction à l’azote d’une pièce", 2, "atmos"],
-  "room.vent":      ["Vider l’air d’une pièce", 5, "atmos"],
-  "room.alarm":     ["Alarme de pièce", 2, "plan"],
-  "deck.act":       ["Agir sur un pont ou une section d’anneau entière", 5, "plan"],
-  "alarm.general":  ["Alerte générale", 5, "overview"],
-  "alarm.ack":      ["Acquitter une alarme", 3, "log"],
-  "proc.eject":     ["Saisir un code d’officier pour éjecter une pièce (terminal de passerelle)", 0, "procs"],
-  "crew.vitals":    ["Voir l’état et la position de chacun", 3, "crew"],
-  "grades.edit":    ["Créer et organiser les grades", 6, "crew"],
-  "crew.assign":    ["Affecter le personnel", 5, "crew"],
-  "structure.edit": ["Nommer ponts, pièces et sections", 5, "structure"],
-  "perms.edit":     ["Changer les niveaux requis", 7, "structure"],
-  "announce":       ["Annonce générale", 6, "overview"],
-  "pa.play":        ["Diffuser un signal (quart, début/fin de communication)", 4, "pa"],
-  "nav.jump":       ["Lancer un saut hyperespace", 6, "galaxy"],
-  "comlink.rename": ["Renommer une liaison com (navette)", 4, "starmap"],
-  "ship.hatch":     ["Ouvrir les trappes extérieures (combustible du réacteur)", 4, "energy"],
-  "power.breaker":  ["Réarmer les plombs, couper un pont ou une pièce au compteur", 4, "energy"],
-  "power.device":   ["Éteindre ou rallumer un appareil à distance", 4, "energy"],
-  "power.room":     ["Couper le courant d’une pièce entière", 4, "networks"],
-  "air.vent":       ["Fermer les grilles d’aération d’une pièce (couper l’air)", 4, "networks"],
-  "air.mode":       ["Régler les bouches d’une pièce (normal, pause, vidage, remplissage)", 4, "atmos"],
-  "thermal.set":    ["Régler la consigne de température d’une pièce", 3, "atmos"],
+  "access.edit":    ["Modifier qui peut ouvrir une porte", 5, "doors"],
   "airlock.cycle":  ["Faire cycler un sas à distance", 3, "doors"],
   "airlock.lock":   ["Verrouiller un sas ou le réserver aux autorisés", 4, "doors"],
-  "kb.write":       ["Publier un document dans la bibliothèque (au-delà de ses notes)", 2, "overview"],
-  "kb.procedure":   ["Publier une procédure technique (lisible par tous)", 3, "overview"],
-  "info.general":   ["Publier sur le canal général (passerelle)", 5, "bord"],
-  "damage.view":    ["Consulter les avaries et leur emplacement", 2, "avaries"],
+  "room.pressurize":["Remplir une pièce d’air", 3, "plan"],
+  "air.mode":       ["Régler les bouches d’aération d’une pièce", 4, "plan"],
+  "air.vent":       ["Fermer les grilles d’aération d’une pièce", 4, "plan"],
+  "room.vent":      ["Vider l’air d’une pièce", 5, "plan"],
+  "room.suppress":  ["Lancer l’extinction à l’azote d’une pièce", 2, "plan"],
+  "room.alarm":     ["Déclencher l’alarme d’une pièce", 2, "plan"],
+  "power.room":     ["Couper le courant d’une pièce entière", 4, "plan"],
+  "thermal.set":    ["Régler la température d’une pièce", 3, "plan"],
+  "deck.act":       ["Agir sur tout un pont, une section ou plusieurs portes", 5, "plan"],
+  "alarm.ack":      ["Acquitter une alarme", 3, "home"],
+  "damage.view":    ["Consulter les pannes et leur emplacement", 2, "energy"],
+  "ship.hatch":     ["Ouvrir les trappes extérieures (combustible du réacteur)", 4, "energy"],
+  "power.breaker":  ["Couper ou rétablir un pont ou une pièce au compteur", 4, "energy"],
+  "power.device":   ["Éteindre ou rallumer un appareil à distance", 4, "energy"],
+  "crew.vitals":    ["Voir l’état et la position de chacun", 3, "crew"],
+  "crew.assign":    ["Affecter le personnel", 5, "crew"],
+  "grades.edit":    ["Créer et organiser les grades", 6, "crew"],
   "cam.view":       ["Consulter les caméras de surveillance", 3, "cameras"],
   "cam.move":       ["Orienter les caméras", 3, "cameras"],
   "cam.screen":     ["Afficher une caméra sur un écran", 3, "cameras"],
-  "info.crew":      ["Publier sur le canal de l’équipage", 4, "bord"],
-  "mobilize":       ["Mobiliser par alerte de puce", 6, "bord"],
-  "schedule.edit":  ["Régler le déroulé de session et l’ambiance lumineuse", 6, "bord"],
-  "switchboard":    ["Tenir le standard des appels de puce", 3, "bord"],
-  "vote.create":    ["Ouvrir un vote ou un sondage (puce)", 4, "bord"]
+  "info.general":   ["Publier sur le canal général", 5, "chat"],
+  "info.crew":      ["Publier sur le canal de l’équipage", 4, "chat"],
+  "alarm.general":  ["Déclarer une alerte sur le vaisseau", 5, "pa"],
+  "announce":       ["Faire une annonce", 6, "pa"],
+  "pa.play":        ["Diffuser un signal (quart, début ou fin de communication)", 4, "pa"],
+  "mobilize":       ["Mobiliser l’équipage par la puce", 6, "pa"],
+  "nav.jump":       ["Lancer un saut hyperespace", 6, "galaxy"],
+  "comlink.rename": ["Renommer une navette", 4, "starmap"],
+  "proc.eject":     ["Saisir un code d’officier pour éjecter une pièce (terminal de passerelle)", 0, "procs"],
+  "structure.edit": ["Nommer ponts, pièces et sections", 5, "structure"],
+  "schedule.edit":  ["Régler le déroulé de la séance et l’ambiance lumineuse", 6, "structure"],
+  "perms.edit":     ["Changer les niveaux d’accès", 7, "structure"],
+  "kb.write":       ["Publier un document dans la Bibliothèque (au-delà de ses notes)", 2, "pc"],
+  "kb.procedure":   ["Publier une procédure technique (lisible par tous)", 3, "pc"],
+  "switchboard":    ["Tenir le standard des appels", 3, "puce"],
+  "vote.create":    ["Ouvrir un vote ou un sondage", 4, "puce"]
 };
 
 /* =========================== Mindows : ordinateurs, bibliothèque, Abysse =========================== */
@@ -149,31 +158,18 @@ export function kbCanRead(state, actor, a) {
 
 /* Postes de travail (bloc en jeu, terminal « WS-métier-… ») : pages ouvertes d'office pour ce métier. */
 export const WS_PRESETS = {
-  ingenieur: ["overview", "avaries", "energy", "networks", "atmos", "plan", "procs", "alerts", "log"],
-  medecin: ["overview", "crew", "plan", "alerts", "log"],
-  pilote: ["overview", "starmap", "galaxy", "vue3d", "alerts", "log"],
-  securite: ["overview", "cameras", "doors", "crew", "plan", "alerts", "log"],
-  chercheur: ["overview", "starmap", "galaxy", "log"],
-  commandement: ["overview", "avaries", "bord", "stocks", "alerts", "plan", "vue3d", "atmos", "energy", "networks", "doors", "crew", "procs", "pa", "starmap", "galaxy", "log", "structure"],
-  logistique: ["overview", "stocks", "plan", "networks", "energy", "log"],
-  communications: ["overview", "bord", "pa", "alerts", "starmap", "log"],
-  agronome: ["overview", "atmos", "networks", "log"]
+  ingenieur: ["home", "energy", "plan", "procs", "log"],
+  medecin: ["home", "crew", "plan", "log"],
+  pilote: ["home", "galaxy", "starmap", "plan", "log"],
+  securite: ["home", "doors", "cameras", "crew", "plan", "log"],
+  chercheur: ["home", "galaxy", "starmap", "log"],
+  commandement: ["home", "plan", "doors", "energy", "crew", "pa", "galaxy", "starmap", "procs", "log", "structure"],
+  logistique: ["home", "energy", "plan", "log"],
+  communications: ["home", "pa", "starmap", "log"],
+  agronome: ["home", "plan", "energy", "log"]
 };
-/* Postes du bord : une section de la console par poste, avec les pages qui lui servent. « commun » = tout le monde. */
-export const POSTES = [
-  ["commun", "Pour tous", ["home", "overview", "alerts", "plan", "chat", "procs", "bord", "log"]],
-  ["commandement", "Commandement", ["crew", "pa", "avaries", "stocks", "doors", "galaxy", "energy", "structure"]],
-  ["ingenieur", "Ingénierie", ["energy", "networks", "atmos", "avaries", "vue3d", "stocks"]],
-  ["medecin", "Médical", ["crew", "atmos"]],
-  ["pilote", "Pilotage et navigation", ["galaxy", "starmap", "vue3d"]],
-  ["securite", "Sécurité", ["cameras", "doors", "crew", "avaries"]],
-  ["chercheur", "Recherche", ["starmap", "galaxy"]],
-  ["logistique", "Logistique", ["stocks", "networks", "energy"]],
-  ["communications", "Communications", ["pa", "bord", "starmap"]],
-  ["agronome", "Agronomie", ["atmos", "networks", "stocks"]],
-  ["admin", "Poste admin", ["admin", "screens", "craft", "branding", "structure"]],
-  ["orga", "Ressources admin orga", ["orga"]]
-];
+export const POSTES = { commun: "Pour tous", commandement: "Commandement", ingenieur: "Ingénierie", medecin: "Médical", pilote: "Pilotage et navigation", securite: "Sécurité",
+  chercheur: "Recherche", logistique: "Logistique", communications: "Communications", agronome: "Agronomie", admin: "Poste admin" };
 /* Poste d'une personne : le poste de travail utilisé, sinon son métier, son rôle ou son groupe. */
 export function posteOf(me) {
   if (!me) return "commun";
@@ -226,6 +222,13 @@ export function netState(state) {
     if (state.perms && state.perms["room.suppress"] === 3) state.perms["room.suppress"] = 2;
     state.simple = 2;
   }
+  if (state.simple < 3) {   // 30/12/2026 : console refaite, 26 pages ramenées à 18 ; les terminaux déjà réglés gardent l'équivalent, les vannes n'ont jamais existé en jeu
+    for (const t of Object.values(state.terminals || {})) t.pages = [...new Set((t.pages || []).map(pageOf).filter(Boolean))];
+    if (state.screens) for (const box of [state.screens.cfg, state.screens.groups]) for (const c of Object.values(box || {})) if (c && c.mode === "page") c.page = screenPageOf(c.page);
+    if (state.perms) delete state.perms["valve.set"];
+    delete state.valves; delete state.networks;
+    state.simple = 3;
+  }
   return state;
 }
 export const defaultPerms = () => Object.fromEntries(Object.entries(ACTIONS).map(([k, v]) => [k, v[1]]));
@@ -252,7 +255,7 @@ export function emptyShip(name = "Meridian") {
   return {
     v: PROTOCOL_VERSION,
     ship: { name, demo: false, alert: null, lastStructure: null, modOnline: false },
-    decks: [], rooms: {}, doors: {}, valves: {}, sections: {}, terminals: {},
+    decks: [], rooms: {}, doors: {}, sections: {}, terminals: {},
     accessGroups: {}, people: {}, perms: defaultPerms(),
     procs: [], faults: [], acks: [], log: [],
     computer: { refuse: false, message: "" },
@@ -410,7 +413,7 @@ export function cleanScreenCfg(c) {
   c = c || {};
   const mode = SCREEN_MODES[c.mode] ? c.mode : "status";
   const out = { mode };
-  if (mode === "page") { out.page = PAGES[c.page] && !ADMIN_PAGES.includes(c.page) ? c.page : "overview"; out.level = Math.max(0, Math.min(7, c.level | 0)); if (c.uuid) out.uuid = clean(c.uuid, 64); if (c.mirror) out.mirror = clean(String(c.mirror), 24); }
+  if (mode === "page") { out.page = screenPageOf(c.page); out.level = Math.max(0, Math.min(7, c.level | 0)); if (c.uuid) out.uuid = clean(c.uuid, 64); if (c.mirror) out.mirror = clean(String(c.mirror), 24); }
   if (mode === "text") { out.text = clean(c.text, 600); out.size = Math.max(1, Math.min(5, (c.size | 0) || 3)); out.color = /^#[0-9a-f]{6}$/i.test(c.color || "") ? c.color : "#62e6f2"; }
   if (mode === "url") { const u = String(c.url || "").trim().slice(0, 500); out.url = /^https:\/\//i.test(u) ? u : ""; }
   if (mode === "camera") out.cam = clean(c.cam, 24);
@@ -445,7 +448,7 @@ export function displayView(S, id) {
   const viewer = { id: "display", name: "ÉCRAN", level, role: "Écran", job: "", group: "", team: "aucune", tags: [], admin: false };
   const v = viewFor(S, viewer, null);
   for (const p of Object.values(v.people)) { p.vitals = null; p.room = null; }
-  if (cfg.mode === "page" && !v.me.pages.includes(cfg.page)) Object.assign(cfg, { mode: "status", denied: true });
+  if (cfg.mode === "page" && cfg.page === "energy" && !can(S, viewer, "damage.view", null)) Object.assign(cfg, { mode: "status", denied: true });
   const sc = S.screens || screensEmpty();
   v.display = { id, cfg, screen: sc.list[id] || null, name: (sc.meta[id] || {}).name || id };
   v.me.perms = Object.fromEntries(Object.keys(v.me.perms).map(k => [k, false]));
@@ -1023,7 +1026,7 @@ export function hackDump(state, now = Date.now()) {
 
 /* ------------------------- Données du mod --------------------------- */
 /* structure : { decks:[{id,name,kind,order,y0,y1}], rooms:[{id,name,deck,kind,rects:[[x1,z1,x2,z2]],volume}],
-   doors:[{id,name,deck,x,z,rooms:[a,b],size,airtight}], valves:[{id,name,room,kind}],
+   doors:[{id,name,deck,x,z,rooms:[a,b],size,airtight}], 
    sections:[{id,name,ejectable,rooms:[]}], terminals:[{id,name,room}] } */
 export function mergeStructure(state, s, now = Date.now()) {
   if (state.ship.demo) {
@@ -1067,13 +1070,6 @@ export function mergeStructure(state, s, now = Date.now()) {
     doors[n.id] = n;
   }
   state.doors = doors;
-
-  const valves = {};
-  for (const v of s.valves || []) {
-    const old = state.valves[v.id];
-    valves[v.id] = { id: v.id, name: (old && old.named) ? old.name : (v.name || v.id), named: !!(old && old.named), room: v.room, kind: v.kind || "gas", open: old ? old.open : !!v.open };
-  }
-  state.valves = valves;
 
   for (const sec of s.sections || []) {
     const old = state.sections[sec.id];
@@ -1191,7 +1187,6 @@ export function applyTelemetry(state, m, now = Date.now()) {
     if (state.power.events.length > 60) state.power.events.length = 60;
     if (prevMode && prevMode !== m.power.mode) log(state, "RÉSEAU", POWER_MODES[m.power.mode] ? POWER_MODES[m.power.mode][0] + "." : "Courant : " + clean(m.power.mode, 30) + ".", m.power.mode === "normal" ? "power" : "crit", now);
   }
-  if (m.networks) state.networks = m.networks;
   if (m.air && typeof m.air === "object") state.airVents = m.air;
   if (m.life && typeof m.life === "object") state.life = m.life;
   if (typeof m.scorch === "number") state.scorch = m.scorch;
@@ -1230,6 +1225,8 @@ export function apply(state, actor, a, ctx = {}) {
   /* Une porte équipée d'un lecteur de carte délié échappe à la commande à distance. */
   const remote = (d) => { if (d.reader === "unlinked") throw new Error(`${d.name} : lecteur de carte délié, commande à distance impossible.`); return d; };
   const person = (id) => { const p = state.people[id]; if (!p) throw new Error("Personne inconnue."); return p; };
+  /* Un seul réglage d'air par pièce : le cycle affiché et le mode des bouches vont ensemble. */
+  const airMode = (r, mode, force) => { r.mode = mode === "fill" ? "pressurize" : mode === "drain" ? "vent" : null; r.modeForce = !!force; if (state.airVents && state.airVents[r.id]) state.airVents[r.id].mode = mode; };
   const L = (t, k) => log(state, who, t, k, now);
   /* Code d'officier saisi à un terminal de la passerelle : 5 erreurs bloquent le terminal une minute. */
   const ejectCode = (code) => {
@@ -1270,6 +1267,31 @@ export function apply(state, actor, a, ctx = {}) {
         for (const id of ids) { const d = door(id); d.state.lockdown = !!a.on; if (a.on) d.state.open = false; cmds.push({ type: "door.set", door: d.id, lockdown: d.state.lockdown, open: d.state.open }); }
         L(`${a.on ? "scelle" : "lève le scellé de"} ${a.room ? "toutes les portes de " + state.rooms[a.room].name : state.doors[a.door].name}.`, "door"); break;
       }
+      case "door.fav": {   // portes favorites : propres à chacun, rien au journal
+        door(a.door); const f = state.favDoors || (state.favDoors = {}), l = (f[actor.id] || []).filter(x => x !== a.door && state.doors[x]);
+        if (a.on) l.push(a.door);
+        if (l.length) f[actor.id] = l.slice(-40); else delete f[actor.id];
+        break;
+      }
+      case "doors.act": {   // même ordre pour plusieurs portes choisies à l'écran
+        const OPS = { open: ["door.remote", "ouvre"], close: ["door.remote", "ferme"], lock: ["door.lock", "verrouille"], unlock: ["door.lock", "déverrouille"], lockdown: ["door.lockdown", "scelle"], unlockdown: ["door.lockdown", "lève le scellé de"] };
+        const op = OPS[a.op]; if (!op) throw new Error("Action inconnue.");
+        need("deck.act"); need(op[0]);
+        const ids = [...new Set([].concat(a.doors || []).map(String))].slice(0, 1000), list = ids.map(id => state.doors[id]).filter(d => d && d.reader !== "unlinked");
+        const seal = can(state, actor, "door.lockdown", term), done = [];
+        for (const d of list) {
+          if (a.op === "open" && d.state.lockdown && !seal) continue;
+          if (a.op === "open") d.state.open = true;
+          if (a.op === "close") d.state.open = false;
+          if (a.op === "lock") { d.state.locked = true; d.state.open = false; }
+          if (a.op === "unlock") d.state.locked = false;
+          if (a.op === "lockdown") { d.state.lockdown = true; d.state.open = false; }
+          if (a.op === "unlockdown") d.state.lockdown = false;
+          cmds.push({ type: "door.set", door: d.id, open: d.state.open, locked: d.state.locked, lockdown: d.state.lockdown }); done.push(d.id);
+        }
+        if (!done.length) throw new Error("Aucune de ces portes ne se commande à distance.");
+        L(`${op[1]} ${done.length} porte(s) : ${done.slice(0, 12).join(", ")}${done.length > 12 ? "…" : ""}.`, a.op === "lockdown" ? "crit" : "door"); break;
+      }
       case "door.setRule": { const d = door(a.door); need("access.edit"); d.rule = sanitizeRule(a.rule); L(`règle de ${d.name} : ${ruleText(state, effectiveRule(state, d))}.`, "access"); break; }
       case "door.setGroup": { const d = door(a.door); need("access.edit"); if (a.group && !state.accessGroups[a.group]) throw new Error("Groupe inconnu."); d.group = a.group || null; L(`${d.name} → groupe ${a.group ? state.accessGroups[a.group].name : "aucun"}.`, "access"); break; }
       case "door.setManagers": { const d = door(a.door); need("access.edit"); d.managers = (a.managers || []).filter(id => state.people[id]); L(`gestionnaires de ${d.name} : ${d.managers.map(id => state.people[id].name).join(", ") || "aucun"}.`, "access"); break; }
@@ -1294,15 +1316,10 @@ export function apply(state, actor, a, ctx = {}) {
         delete state.accessGroups[a.id]; L(`supprime le groupe « ${g.name} ».`, "access"); break;
       }
       /* Atmosphère */
-      case "valve.set": {
-        need("valve.set"); const v = state.valves[a.valve]; if (!v) throw new Error("Vanne inconnue."); room(v.room);
-        v.open = !!a.open; cmds.push({ type: "valve.set", valve: v.id, open: v.open });
-        L(`${v.open ? "ouvre" : "ferme"} la vanne ${v.name} (${state.rooms[v.room].name}).`, "atmos"); break;
-      }
-      case "room.pressurize": { need("room.pressurize"); const r = room(a.room); r.mode = "pressurize"; r.modeForce = !!actor.admin; cmds.push({ type: "room.pressurize", room: r.id, force: !!actor.admin }); L(actor.admin ? `remplit d’air ${r.name}.` : `lance le remplissage rapide de ${r.name} depuis les réserves.`, "atmos"); break; }
-      case "room.vent": { need("room.vent"); const r = room(a.room); r.mode = "vent"; cmds.push({ type: "room.vent", room: r.id }); L(`lance le vidage de l’air de ${r.name}.`, "crit"); break; }
+      case "room.pressurize": { need("room.pressurize"); const r = room(a.room); airMode(r, "fill", actor.admin); cmds.push({ type: "room.pressurize", room: r.id, force: !!actor.admin }); L(actor.admin ? `remplit d’air ${r.name}.` : `lance le remplissage rapide de ${r.name} depuis les réserves.`, "atmos"); break; }
+      case "room.vent": { need("room.vent"); const r = room(a.room); airMode(r, "drain"); cmds.push({ type: "room.vent", room: r.id }); L(`lance le vidage de l’air de ${r.name}.`, "crit"); break; }
       case "room.suppress": { need("room.suppress"); const r = room(a.room); r.suppressUntil = now + 60000; cmds.push({ type: "room.suppress", room: r.id }); L(`déclenche l’extinction à l’azote de ${r.name}.`, "atmos"); break; }
-      case "room.stop": { const r = room(a.room); need(r.mode === "vent" ? "room.vent" : "room.pressurize"); r.mode = null; cmds.push({ type: "room.stop", room: r.id }); L(`arrête le cycle d’air de ${r.name}.`, "atmos"); break; }
+      case "room.stop": { const r = room(a.room); need(r.mode === "vent" ? "room.vent" : "room.pressurize"); airMode(r, "normal"); cmds.push({ type: "room.stop", room: r.id }); L(`arrête le cycle d’air de ${r.name}.`, "atmos"); break; }
       case "room.alarm": { need("room.alarm"); const r = room(a.room); r.alarm = !!a.on; cmds.push({ type: "alarm.set", room: r.id, on: r.alarm, level: "4" }); cmds.push(paStateCmd(state)); if (!a.on) state.acks = state.acks.filter(k => k !== "man:" + r.id); L(`${a.on ? "déclenche" : "coupe"} l’alarme de ${r.name}.`, "alarm"); break; }
       case "room.rename": { need("structure.edit"); const r = state.rooms[a.room]; if (!r) throw new Error("Pièce inconnue."); r.name = clean(a.name, 40) || r.name; r.named = true; break; }
       case "room.setSection": { need("structure.edit"); const r = state.rooms[a.room]; if (!r) throw new Error("Pièce inconnue."); if (a.section && !state.sections[a.section]) throw new Error("Section inconnue."); r.section = a.section || null; r.sectionSet = true; break; }
@@ -1397,15 +1414,14 @@ export function apply(state, actor, a, ctx = {}) {
         if (!["normal", "pause", "fill"].includes(mode)) throw new Error("Mode de bouche inconnu pour un pont entier (vider un pont entier est interdit).");
         const list = Object.values(state.rooms).filter(r => r.deck === a.deck && state.airVents && state.airVents[r.id]);
         if (!list.length) throw new Error("Aucune bouche connue sur ce pont.");
-        for (const r of list) { cmds.push({ type: "air.mode", room: r.id, mode }); state.airVents[r.id].mode = mode; }
+        for (const r of list) { cmds.push({ type: "air.mode", room: r.id, mode }); airMode(r, mode); }
         L(`met les bouches de ${list.length} pièce(s) du pont ${a.deck} en mode ${{ normal: "normal", pause: "pause", fill: "remplissage rapide" }[mode]}.`, "atmos"); break;
       }
       case "air.mode": {
         need("air.mode"); const r = room(a.room); const mode = String(a.mode || "");
         if (!["normal", "pause", "drain", "fill"].includes(mode)) throw new Error("Mode de bouche inconnu.");
         if (mode === "drain" && !can(state, actor, "room.vent", term)) throw new Error("Vider une pièce demande l’autorisation « Vider l’air d’une pièce ».");
-        cmds.push({ type: "air.mode", room: r.id, mode });
-        if (state.airVents && state.airVents[r.id]) state.airVents[r.id].mode = mode;
+        cmds.push({ type: "air.mode", room: r.id, mode }); airMode(r, mode);
         L(`met les bouches de ${r.name} en mode ${{ normal: "normal", pause: "pause", drain: "vidage", fill: "remplissage rapide" }[mode]}.`, mode === "drain" ? "crit" : "atmos"); break;
       }
       /* Trappes extérieures : le combustible du réacteur remonte tout seul, au risque d'une panne ou des plombs. */
@@ -1497,7 +1513,11 @@ export function apply(state, actor, a, ctx = {}) {
         cmds.push(paStateCmd(state));
         break;
       }
-      case "alarm.ack": { need("alarm.ack"); if (!state.acks.includes(a.key)) state.acks.push(a.key); if (a.key.startsWith("dead:") && state.people[a.key.slice(5)]) state.people[a.key.slice(5)].vitals.reported = true; L(`acquitte une alarme.`, "alarm"); break; }
+      case "alarm.ack": {
+        need("alarm.ack"); const keys = [...new Set([].concat(a.keys || a.key || []).map(String))].slice(0, 60); if (!keys.length) throw new Error("Alarme inconnue.");
+        for (const k of keys) { if (!state.acks.includes(k)) state.acks.push(k); const p = k.startsWith("dead:") && state.people[k.slice(5)]; if (p && p.vitals) p.vitals.reported = true; }
+        L(keys.length > 1 ? `acquitte ${keys.length} alarmes.` : "acquitte une alarme.", "alarm"); break;
+      }
       case "announce": { need("announce"); const text = clean(a.text, 280); if (!text) throw new Error("Annonce vide."); cmds.push({ type: "announce", text, from: who }); L(`annonce : « ${text} »`, "announce"); break; }
       /* Procédures */
       case "proc.eject.start": {
@@ -1639,11 +1659,11 @@ export function apply(state, actor, a, ctx = {}) {
             L(`${on ? "déclenche" : "coupe"} l’alarme de ${label} (${rooms.length} pièce(s)).`, "alarm"); break;
           case "pressurize":
             need("room.pressurize");
-            for (const r of rooms) { r.mode = "pressurize"; r.modeForce = !!actor.admin; cmds.push({ type: "room.pressurize", room: r.id, force: !!actor.admin }); }
+            for (const r of rooms) { airMode(r, "fill", actor.admin); cmds.push({ type: "room.pressurize", room: r.id, force: !!actor.admin }); }
             L(`lance la pressurisation de ${label} (${rooms.length} pièce(s)).`, "atmos"); break;
           case "vent":
             need("room.vent");
-            for (const r of rooms) { r.mode = "vent"; cmds.push({ type: "room.vent", room: r.id }); }
+            for (const r of rooms) { airMode(r, "drain"); cmds.push({ type: "room.vent", room: r.id }); }
             L(`lance le vidage de l’air de ${label} (${rooms.length} pièce(s)).`, "crit"); break;
           default: throw new Error("Action inconnue.");
         }
@@ -1835,7 +1855,7 @@ export function apply(state, actor, a, ctx = {}) {
         if (a.type === "admin.screen.set") {
           const cfg = cleanScreenCfg(a.cfg);
           if (grp && !ids.length) sc.groups[grp] = cfg; else for (const id of ids) sc.cfg[id] = cfg;
-          L(`règle ${grp && !ids.length ? "le groupe d’écrans « " + grp + " »" : ids.length + " écran(s)"} : ${SCREEN_MODES[cfg.mode].toLowerCase()}${cfg.page ? " · " + PAGES[cfg.page] : ""}.`, "admin");
+          L(`règle ${grp && !ids.length ? "le groupe d’écrans « " + grp + " »" : ids.length + " écran(s)"} : ${SCREEN_MODES[cfg.mode].toLowerCase()}${cfg.page ? " · " + SCREEN_PAGES[cfg.page] : ""}.`, "admin");
         } else if (a.type === "admin.screen.reset") {
           if (a.all) { sc.cfg = {}; sc.groups = {}; L("remet tous les écrans par défaut.", "admin"); }
           else if (grp && !ids.length) { delete sc.groups[grp]; for (const [id, m] of Object.entries(sc.meta)) if (m.group === grp) delete sc.cfg[id]; L(`remet le groupe d’écrans « ${grp} » par défaut.`, "admin"); }
@@ -1947,11 +1967,10 @@ function sanitizeRule(r) {
    En production, c'est le mod qui calcule la physique et envoie la télémétrie. */
 export function simulate(S, dt, now = Date.now()) {
   navSimulate(S, now);
-  const valveOpen = (rid, kind) => { const v = Object.values(S.valves).filter(x => x.room === rid && x.kind === kind); return v.length ? v.some(x => x.open) : kind === "o2"; };
   for (const r of Object.values(S.rooms)) {
     const e = r.env, gone = roomStatus(S, r) === "gone";
     if (gone) { e.p = 0; e.o2 = 0; e.t = -120; continue; }
-    const vent = r.mode === "vent" || valveOpen(r.id, "vent"), o2 = valveOpen(r.id, "o2");
+    const vent = r.mode === "vent", o2 = !(S.airClosed || {})[r.id];
     if (vent) e.p = Math.max(0, e.p - 9 * dt);
     else if (r.flags.breach) e.p = Math.max(0, e.p - 0.5 * dt);
     else if (r.mode === "pressurize") e.p = Math.min(101.3, e.p + (r.modeForce ? 7 : 1.2) * dt);
@@ -1963,7 +1982,7 @@ export function simulate(S, dt, now = Date.now()) {
     if (e.p < 2) e.o2 = 0;
     const tt = (r.flags.breach || e.p < 20) ? -30 : r.flags.fire ? e.t : 21;
     e.t += (tt - e.t) * 0.01 * dt;
-    if (r.mode === "pressurize" && e.p >= 101) r.mode = null;
+    if (r.mode === "pressurize" && e.p >= 101) { r.mode = null; if (S.ship.demo && S.airVents && S.airVents[r.id]) S.airVents[r.id].mode = "normal"; }
     if (r.mode === "vent" && e.p <= 0.5) r.mode = null;
   }
   for (const p of Object.values(S.people)) {
@@ -2011,11 +2030,10 @@ export function viewFor(state, actor, term) {
   const perms = Object.fromEntries(Object.keys(ACTIONS).map(k => [k, can(state, actor, k, term)]));
   const tPages = termPages(state, term);
   let pages = Object.keys(PAGES).filter(p => adm || (tPages.includes(p) && !ADMIN_PAGES.includes(p)));
-  if (!adm && !perms["power.breaker"] && !perms["power.device"] && !perms["ship.hatch"]) pages = pages.filter(p => p !== "energy");
   if (actor && !pages.includes("chat")) pages.push("chat");
   if (actor) { pages = pages.filter(p => p !== "home"); pages.unshift("home"); }
-  if (!adm && !perms["structure.edit"] && !perms["perms.edit"]) pages = pages.filter(p => p !== "structure");
-  if (!adm && !perms["alarm.general"] && !perms["pa.play"]) pages = pages.filter(p => p !== "pa");
+  if (!adm && !perms["structure.edit"] && !perms["perms.edit"] && !perms["schedule.edit"]) pages = pages.filter(p => p !== "structure");
+  if (!adm && !["alarm.general", "pa.play", "announce", "mobilize"].some(k => perms[k])) pages = pages.filter(p => p !== "pa");
   v.alerts = computeAlerts(state, adm);
   if (!adm) {
     v.faults = []; v.computer = { refuse: state.computer.refuse, message: state.computer.refuse ? state.computer.message : "" };
@@ -2045,7 +2063,7 @@ export function viewFor(state, actor, term) {
   }
   if (!(actor && (adm || actor.id === "display" || can(state, actor, "cam.view")))) delete v.cameras;
   /* Inventaire : chiffres comptés (avec erreurs) pour tous ; vrais chiffres et erreurs pour l’admin. */
-  delete v.inv;
+  delete v.inv; delete v.favDoors;
   if (state.inv && state.inv.real) v.inv = { t: state.inv.t, ref: state.inv.ref, counted: invCounted(state), recount: canRecount(actor), ...(adm ? { real: state.inv.real, err: state.inv.err } : {}) };
   /* Vie de bord : canal de l’équipage réservé à l’équipage. */
   if (state.bord) { v.bord = clone(state.bord); if (!adm && !isCrew(actor)) v.bord.crew = []; v.bord.volunteer = !!actor && (state.bord.volunteers || []).includes(actor.id); delete v.bord.volunteers; }
@@ -2059,6 +2077,7 @@ export function viewFor(state, actor, term) {
     perms, pages, term: term || null, ws: wsJob(term), bridge: isBridgeTerm(state, term),
     officerCode: (state.officerCodes || {})[actor.id] || null,
     doors: Object.values(state.doors).filter(d => canOpenDoor(state, actor, d).ok).map(d => d.id),
+    favs: ((state.favDoors || {})[actor.id] || []).filter(id => state.doors[id]),
     manages: Object.values(state.doors).filter(d => (d.managers || []).includes(actor.id)).map(d => d.id)
   } : null;
   return v;
@@ -2112,17 +2131,13 @@ export function seedDemo(now = Date.now()) {
     rooms.forEach((n, k) => R({ id: did + "-" + k, name: n, deck: did, rects: [RECT[k]], section: did + "-" + Math.floor(k / 2) }));
     rooms.forEach((n, k) => D({ deck: did, x: DOORS[k][0], z: DOORS[k][1], rooms: [did + "-" + k, did + "-" + ((k + 1) % 8)], size: "3×3", name: rk + " " + (k + 1) + "→" + ((k + 1) % 8 + 1) }));
   });
-  for (const r of Object.values(s.rooms)) if (r.kind !== "corridor") {
-    s.valves["v-" + r.id + "-o2"] = { id: "v-" + r.id + "-o2", name: "Arrivée O₂", room: r.id, kind: "o2", open: true };
-    s.valves["v-" + r.id + "-vent"] = { id: "v-" + r.id + "-vent", name: "Purge extérieure", room: r.id, kind: "vent", open: false };
-  }
   const byName = (n) => Object.values(s.rooms).find(r => r.name === n).id;
   const doorOf = (n) => Object.values(s.doors).find(d => d.rooms[0] === byName(n)).id;
   s.terminals = {
-    "T-PASS": { id: "T-PASS", name: "Console passerelle", room: byName("Passerelle"), pages: Object.keys(PAGES).filter(k => k !== "admin"), bridge: true },
-    "T-ING": { id: "T-ING", name: "Poste ingénierie", room: byName("Salle des machines"), pages: ["overview", "plan", "atmos", "procs", "log"] },
-    "T-RH": { id: "T-RH", name: "Bureau RH", room: byName("Bureau RH"), pages: ["overview", "doors", "crew", "log", "structure"] },
-    "T-CAB": { id: "T-CAB", name: "Borne publique pont 3", room: "P3-cor", pages: ["overview", "doors", "log"] }
+    "T-PASS": { id: "T-PASS", name: "Console passerelle", room: byName("Passerelle"), pages: Object.keys(PAGES).filter(k => !ADMIN_PAGES.includes(k)), bridge: true },
+    "T-ING": { id: "T-ING", name: "Poste ingénierie", room: byName("Salle des machines"), pages: ["home", "plan", "energy", "procs", "log"] },
+    "T-RH": { id: "T-RH", name: "Bureau RH", room: byName("Bureau RH"), pages: ["home", "doors", "crew", "log", "structure"] },
+    "T-CAB": { id: "T-CAB", name: "Borne publique pont 3", room: "P3-cor", pages: ["home", "doors", "log"] }
   };
   const P = (id, name, level, job, group, team, extra = {}) => { s.people[id] = Object.assign({ id, name, level, rank: "", job, role: job, group, team, tags: [], online: true, demo: true, room: null, vitals: { alive: true, hp: 20, maxHp: 20, food: 18, o2: 100, temp: 37 } }, extra); };
   P("p-vasseur", "Cdt Vasseur", 7, "Capitaine", "Équipage", "jour", { rank: "Commandant", room: byName("Passerelle") });
@@ -2225,14 +2240,11 @@ export function seedDemo(now = Date.now()) {
 
   /* Réseaux de démonstration : électricité (compteurs de pont et de pièce), conduites, grilles, sas */
   netState(s);
-  const brk = {}, devices = [], net = { decks: {} }, air = {};
+  const brk = {}, devices = [], air = {};
   const hullDecks = s.decks.filter(d => d.kind === "hull");
   for (const dk of hullDecks) {
-    const N = net.decks[dk.id] = { gas: [], water: [], panels: [], devices: [] };
     const did = "deck:" + dk.id;
     const rooms = Object.values(s.rooms).filter(r => r.deck === dk.id && r.kind !== "corridor");
-    const first = rooms[0] && rooms[0].rects[0];
-    if (first) N.panels.push([first[0] + 2, first[1] + 2, did, 0]);
     rooms.forEach((r, i) => {
       const [x0, z0, x1, z1] = r.rects[0];
       const hasMeter = i % 2 === 0, key = "minecraft:overworld|" + Math.round(x0 + 4) + "|" + (dk.y0 + 2) + "|" + Math.round(z0 < 80 ? z1 - 3 : z0 + 3);
@@ -2240,20 +2252,14 @@ export function seedDemo(now = Date.now()) {
       ["Éclairage", "Four", "Poste de travail"].slice(0, 1 + i % 3).forEach((lab, k) => {
         const dx = Math.min(x1 - 3, x0 + 10 + k * 12), dz = (z0 + z1) / 2 + (k - 1) * 8;
         const id = "minecraft:overworld|" + Math.round(dx) + "|" + dk.y0 + "|" + Math.round(dz);
-        N.devices.push([dx, dz, rid, cut ? 0 : 1, lab + " · " + r.name, id]);
         devices.push({ id, label: lab + " · " + r.name, f: cut ? 0 : 1, vital: k !== 1, panel: rid, cut: false, room: r.id, deck: dk.id });
       });
       if (hasMeter) {
-        const px = x0 + 4, pz = z0 < 80 ? z1 - 3 : z0 + 3;
         brk[rid] = { name: "Compteur " + r.name, kind: "room", closed: !cut, open: cut, health: 100, parent: did, room: r.id, deck: dk.id };
-        N.panels.push([px, pz, rid, cut ? 2 : 0]);
       }
       air[r.id] = { vents: 2 };
     });
     brk[did] = { name: "Pont " + dk.name, kind: "deck", closed: true, open: false, health: 100, deck: dk.id };
-    for (let x = 6; x < 554; x++) N.gas.push([x, 78, x < 280 ? 5 : 4, "AIR", 0, "minecraft:overworld|" + x + "|" + (dk.y0 + 3) + "|78"]);
-    if (dk.id === "P6") for (let z = 79; z > 4; z--) N.gas.push([60, z, 2, "O2", 0, "minecraft:overworld|60|" + (dk.y0 + 3) + "|" + z]);
-    if (dk.id === "P6") for (let z = 79; z > 4; z--) N.gas.push([200, z, 3, "H2", 0, "minecraft:overworld|200|" + (dk.y0 + 3) + "|" + z]);
   }
   const p6 = Object.keys(brk).find(k => brk[k].kind === "deck" && brk[k].deck === "P6") || Object.keys(brk)[0];
   devices.push({ id: "minecraft:overworld|60|120|20", label: "Électrolyseur industriel", f: 1, vital: true, panel: p6, cut: false, deck: "P6" });
@@ -2274,7 +2280,6 @@ export function seedDemo(now = Date.now()) {
   s.damage = [{ id: "minecraft:overworld|140|120|40", label: "Craqueur d’ammoniac", kind: "panne", kindName: "Panne", cause: "panne soudaine", room: mroom(8), since: now - 900000, repair: 40, fault: "f3", x: 140, y: 120, z: 40 },
     { id: "minecraft:overworld|96|70|188", label: "Coque", kind: "hull", kindName: "Dommage de coque", cause: "micrométéorite", room: "RB-4", since: now - 420000, repair: 0, fault: "f2", x: 96, y: 70, z: 188 }];
   s.power.events = [{ t: now - 240000, text: "Trappes extérieures fermées : combustible à 58 %." }, { t: now - 3600000, text: "Craqueur d’ammoniac en panne." }];
-  s.networks = net;
   s.airlocks.list = [{ id: "SAS-1A2B3", phase: "idle", side: "in", kpa: 101.2, locked: false, restricted: true, doors: 2, vents: 2, deck: "P5", x: 520, z: 150 },
     { id: "SAS-4C5D6", phase: "to_outside", side: "in", kpa: 38.4, locked: false, restricted: false, doors: 2, vents: 1, deck: "RB", x: 100, z: 188 }];
   /* Bibliothèque et Abysse de démonstration */

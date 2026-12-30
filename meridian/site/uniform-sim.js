@@ -627,12 +627,11 @@ function orgaMd(md) {
 
 /* ---------------------------------------------------------------- page « Ressources orga » */
 function orgaPage() {
-  const tab = ui.orgaTab || "manuel";
-  const tabs = `<div class="tabs" style="margin-bottom:14px">${[["manuel", "Manuel du vaisseau"], ["sim", "Simulateur d’uniformes"]].map(([k, l]) => `<button class="b sm ${tab === k ? "solid" : "ghost"}" data-fn="orgaTab" data-arg="${k}">${l}</button>`).join("")}</div>`;
-  if (tab === "sim") return tabs + orgaSim();
+  const tab = curTab("orga");
+  if (tab === "sim") return orgaSim();
   const md = ORGA_MANUAL_HTML || (ORGA_MANUAL_HTML = orgaMd(ORGA_MANUAL));
   const toc = md.toc.map(([id, t], i) => `<a class="vrow" href="#${id}" data-fn="orgaToc" data-arg="${id}" style="cursor:pointer;text-decoration:none;color:inherit"><span>${esc(t)}</span><span class="m dim">${String(i + 1).padStart(2, "0")}</span></a>`).join("");
-  return tabs + `<div class="mangrid">${panel("Sommaire", "ORG.MAN", toc + `<p class="note">Réservé aux admins et à l’organisation. Ce manuel décrit tout le fonctionnement du vaisseau et l’inventaire du mod.</p>`)}${panel("Meridian III — manuel de fonctionnement", "ORG.DOC", `<div class="omd">${md.html}</div>`)}</div>`;
+  return `<div class="mangrid">${panel("Sommaire", "ORG.MAN", toc + `<p class="note">Réservé aux admins et à l’organisation. Ce manuel décrit tout le fonctionnement du vaisseau et l’inventaire du mod.</p>`)}${panel("Meridian III — manuel de fonctionnement", "ORG.DOC", `<div class="omd">${md.html}</div>`)}</div>`;
 }
 let ORGA_MANUAL_HTML = null;
 
@@ -677,7 +676,6 @@ function orgaSim() {
 function orgaFns() {
   const setDeep = (k, v) => { if (k.startsWith("patch.")) SIM.patch[k.slice(6)] = v; else SIM[k] = v; };
   return {
-    orgaTab: (el) => { ui.orgaTab = el.dataset.arg; render(); },
     orgaToc: (el) => { const t = document.getElementById(el.dataset.arg); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); },
     simSet: (el) => {
       const k = el.dataset.arg;

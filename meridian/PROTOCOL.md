@@ -50,10 +50,6 @@ Envoyée au démarrage du serveur et après chaque modification de la coque. Les
   "doors": [
     { "id": "121", "deck": "P1", "x": 150, "z": 72, "rooms": ["z-0042", "z-0001"], "size": "3×3", "airtight": true }
   ],
-  "valves": [
-    { "id": "v-0042-o2", "room": "z-0042", "kind": "o2", "name": "Arrivée O₂", "open": true },
-    { "id": "v-0042-vent", "room": "z-0042", "kind": "vent", "name": "Purge extérieure", "open": false }
-  ],
   "sections": [
     { "id": "beta-n", "name": "Bêta Nord", "ejectable": true, "rooms": ["z-0101", "z-0102"] }
   ],
@@ -65,8 +61,7 @@ Envoyée au démarrage du serveur et après chaque modification de la coque. Les
 
 - `rooms[].rects` : empreinte au sol en coordonnées de blocs `[x1, z1, x2, z2]`, dans le repère du pont. Une pièce en L = plusieurs rectangles. C'est ce que la console dessine.
 - Une pièce = un **compartiment scellé** détecté par le mod. Le nom est facultatif ; le site garde celui que l'équipage lui donne.
-- `doors[].id` : le numéro affiché sur la porte (« la 9, la 7, la 121 »).
-- `kind` de vanne : `o2`, `vent`, `water`, `n2`, `h2`… libre ; `o2` et `vent` sont reconnues par la console.
+- `doors[].id` : le numéro de la porte (« la 9, la 7, la 121 »). `name` est facultatif : sans lui, la console nomme la porte par la pièce qu'elle dessert (`rooms`).
 - `sections` : facultatif. L'équipage peut aussi créer des sections sur le site.
 
 ### 2.2 Télémétrie (mod → Worker)
@@ -164,7 +159,6 @@ Les commandes non acquittées sont gardées (500 max) et renvoyées à la reconn
 | `cmd.type` | Champs | Ce que le mod fait |
 |---|---|---|
 | `door.set` | `door`, et un ou plusieurs de `open`, `locked`, `lockdown` | Manœuvre la porte. |
-| `valve.set` | `valve`, `open` | Ouvre ou ferme la vanne. |
 | `room.pressurize` | `room` | Remplit la pièce jusqu'à 101 kPa. |
 | `room.vent` | `room` | Vide l'air de la pièce vers l'espace. |
 | `room.stop` | `room` | Arrête le cycle en cours. |
@@ -273,7 +267,7 @@ Messages enregistrés : `GET /api/mod/audio?id=…` (jeton du mod) → `{ "id", 
 
 ### 2.10 Écrans, recopie et forme du vaisseau
 
-- `{ "type": "screens", "list": [...] }` : écrans posés (voir la page Écrans).
+- `{ "type": "screens", "list": [...] }` : écrans posés (voir la page Écrans). `override.page` : une clé de `SCREEN_PAGES` (`overview`, `alerts`, `plan`, `atmos`, `energy`, `avaries`, `stocks`, `crew`, `bord`, `galaxy`, `starmap`, `log`) ; les anciennes clés sont converties.
 - `{ "type": "hull", "hull": {...} }` : scan de coque (`/meridian coque scan`), gardé à part et envoyé aux consoles.
 - Console d'ordinateur (`?mirror=CLÉ`) → Worker : `{ "type": "mirror", "key", "ui": { page, deck, room, …, scroll } }`, relayé aux écrans dont le réglage porte `mirror: CLÉ`.
 
@@ -306,7 +300,7 @@ En `GET` : `/api/mod/acl`, `/api/mod/outbox` (commandes en attente), `/api/mod/s
 
 ## 4. Modèle de permissions
 
-- **Niveau** 0 à 7 : 0 non assigné, 1 colon, 2 travailleur, 3 technicien ou militaire, 4 officier, 5 chef de service, 6 second, 7 capitaine. Chaque action de la console exige un niveau minimum, réglable par le capitaine sur la page Structure.
+- **Niveau** 0 à 7 : 0 non assigné, 1 colon, 2 travailleur, 3 technicien ou militaire, 4 officier, 5 chef de service, 6 second, 7 capitaine. Chaque action de la console exige un niveau minimum, réglable par le capitaine page Réglages, onglet Niveaux d'accès.
 - **Règle de porte** : liste de conditions reliées par « ou ». Conditions possibles : niveau minimum, niveaux précis (3, 5, 6), personne nommée (Elit), rôle, métier, groupe (Militaires…), équipe (jour, nuit), étiquette (#armurerie), ou « personne » (seuls gestionnaires et autorisations spéciales).
 - **Groupe d'autorisation** : une règle commune appliquée à plusieurs portes (« 9, 7, 121 »). La règle propre à une porte remplace celle du groupe.
 - **Gestionnaire spécial** : peut verrouiller sa porte et autoriser d'autres personnes à l'ouvrir (portes de cabine).
