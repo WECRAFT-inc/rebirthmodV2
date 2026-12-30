@@ -85,7 +85,7 @@ public class Colonie extends GiantCoreBlockEntity {
 
     private void annoncer(ServerLevel l, Mondes.Monde m) {
         for (ServerPlayer p : l.getServer().getPlayerList().getPlayers()) {
-            p.connection.send(new ClientboundSetTitlesAnimationPacket(20, 120, 40)); p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal("Colonie ouverte · " + m.planete + " · jour " + jour).withStyle(ChatFormatting.AQUA))); p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(nom).withStyle(ChatFormatting.WHITE)));
+            p.connection.send(new ClientboundSetTitlesAnimationPacket(20, 120, 40)); p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal("Colonie ouverte · " + m.planete + " · jour " + jour).withStyle(st -> st.withColor(ChatFormatting.AQUA).withFont(fr.wecraft.rebirth.RebirthMod.id("ui"))))); p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(nom).withStyle(st -> st.withColor(ChatFormatting.WHITE).withFont(fr.wecraft.rebirth.RebirthMod.id("ui_bold")))));
             p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.8f, 0.8f);
         }
         var svc = fr.wecraft.rebirth.meridian.MeridianService.get(); if (svc != null && svc.link() != null) svc.link().event("Colonie", nom + " est ouverte sur " + m.planete + (par.isEmpty() ? "." : ", décrétée par " + par + "."), "ok");

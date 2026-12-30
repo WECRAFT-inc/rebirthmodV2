@@ -211,7 +211,7 @@ Mod → Worker, à chaque changement (et au plus tard à chaque télémétrie) :
 
 ```json
 { "type": "nav", "system": "luyten", "visited": ["sol", "luyten"], "fuel": 14.5, "fuelMode": "tanks", "tanks": 3,
-  "analyses": { "luyten_b": "Lina Okafor" }, "depart": { "charge": 1, "reste": 0, "total": 0, "vers": "" },
+  "analyses": { "luyten_b": "Lina Okafor" }, "decrets": { "luyten_b": "Cdt Vasseur et Ilyan Roux" }, "colonies": { "luyten_b": { "nom": "Aube", "jour": 12, "ouverte": true } }, "depart": { "charge": 1, "reste": 0, "total": 0, "vers": "" },
   "jump": { "to": "teegarden", "seconds": 1188, "elapsedMs": 4200 },
   "comlinks": [ { "id": "COM-1A2F", "name": "Navette Hirondelle", "dim": "minecraft:overworld",
                   "x": 812.5, "y": 120, "z": -40, "seen": 1762358400000, "shuttle": true } ] }
@@ -220,6 +220,8 @@ Mod → Worker, à chaque changement (et au plus tard à chaque télémétrie) :
 `call` (facultatif) : départ annoncé, le mod attend les personnes hors du vaisseau. `{ "to": "teegarden", "left": 212, "out": ["Nom à bord"] }`, `left` en secondes. Absent quand aucun départ n'est annoncé.
 
 `visited` : systèmes où le vaisseau est passé. La console donne la fiche complète de ceux-là et de leurs voisins directs ; des autres, le nom et le nombre de mondes (`navKnown`).
+
+`decrets` : mondes décrétés aptes à la colonisation, avec les deux officiers. `colonies` : Cœurs de colonie posés, leur nom, le jour de fondation et s'ils sont déclarés ouverts.
 
 `analyses` : mondes dont un analyseur de terrain a rendu le relevé, avec le nom de qui l'a posé. Sans relevé, la console retire aux joueurs la `fiche` du monde et ses lignes d'information marquées `sol: true`.
 
@@ -238,6 +240,7 @@ Worker → mod (commandes `cmd`, acquittées comme les autres) :
 | `nav.set` | `system` | Arrivée immédiate, sans animation. |
 | `nav.depart` | `op` (`monter`\|`calmer`\|`partir`\|`viser`), `minutes?`, `vers?`, `by` | Départ manqué : fait monter la charge en Rethium, la calme, part tout de suite, ou choisit où ressort le saut dévié. |
 | `nav.analyse` | `planet`, `on`, `by` | Révèle (`on: true`) ou efface le relevé de terrain d'un monde. |
+| `nav.decret` | `planet`, `on`, `by`, `to` | Deux officiers ont décrété ce monde (`by` : leurs noms) : le mod remet le Cœur de colonie à la personne `to`, sinon au premier officier présent. `on: false` : révoque. |
 | `nav.fuel` | `mode` (`tanks`\|`manual`), `value` | Antimatière calculée depuis les cuves ou fixée. |
 | `nav.catalog` | `catalog` (objet complet) | Remplace le catalogue. Seul le dernier en attente est conservé. `version` : 7 depuis le départ manqué (`prevu` : le saut du plan de vol ; `egares` : où il peut ressortir). Un catalogue plus ancien, du côté du mod comme de la console, est remplacé par celui d'origine. |
 | `comlink.rename` | `id`, `name` | Renomme une liaison com (le bloc prend le nom). |

@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Écran du Cœur : à gauche la colonie et son décret, au milieu les modules, à droite ce que coûte celui qu'on a choisi. */
 public class ColonieScreen extends MeridianPanel {
-    private static final String[][] SERIES = {{"base", "Base"}, {"vaisseau", "Vaisseau"}, {"machines", "Machines"}};
+    private static final String[][] SERIES = {{"base", "Base"}, {"vaisseau", "Bord"}, {"machines", "Machines"}};
     private static final String[] ESS = {"vie", "feu", "froid", "mémoire"};
     private static final int[] TEINTES = {0xFF5CE69A, 0xFFF5A83A, 0xFF7FC4FF, 0xFFA88DFF};
     private static final int LIG = 20;
@@ -49,9 +49,9 @@ public class ColonieScreen extends MeridianPanel {
 
     private int haut() { return py + 33; }
     private int bas() { return py + ph - 12; }
-    private int gw() { return Math.min(136, (pw - 28) * 30 / 100); }
+    private int gw() { return Math.min(136, (pw - 28) * 29 / 100); }
     private int mx0() { return px + 14 + gw() + 16; }
-    private int mw() { return (px + pw - 14 - mx0() - 14) * 46 / 100; }
+    private int mw() { return (px + pw - 14 - mx0() - 14) * 50 / 100; }
     private int dx0() { return mx0() + mw() + 14; }
     private int dw() { return px + pw - 14 - dx0(); }
     private int listeHaut() { return haut() + 24; }
@@ -70,7 +70,8 @@ public class ColonieScreen extends MeridianPanel {
                 var o = button(b("ouverte") ? "Fermer la colonie" : "Déclarer ouverte", gx, bas() - 20, w, b("ouverte") ? Style.GHOST : Style.SOLID, () -> send("ouvrir", "")); o.active = b("marche");
             }
         }
-        int tw = (mw() - 4) / 3; for (int k = 0; k < 3; k++) { String id = SERIES[k][0]; button(SERIES[k][1], mx0() + k * (tw + 2), haut() - 4, tw, Style.TAB, () -> { serie = id; defile = 0; rebuildWidgets(); }).selected(serie.equals(id)); }
+        int[] lt = new int[3]; int som = 0; for (int k = 0; k < 3; k++) som += lt[k] = Gfx.width(minecraft.font, SERIES[k][1], false); int jeu = Math.max(0, mw() - 4 - som) / 3;
+        for (int k = 0, tx = mx0(); k < 3; tx += lt[k] + jeu + 2, k++) { String id = SERIES[k][0]; button(SERIES[k][1], tx, haut() - 4, lt[k] + jeu, Style.TAB, () -> { serie = id; defile = 0; rebuildWidgets(); }).selected(serie.equals(id)); }
         var f = button("Fabriquer", dx0(), bas() - 20, dw(), Style.SOLID, () -> send("faire", choix)); f.active = reste == 0 && minecraft.player != null && Couts.assez(minecraft.player, choix);
     }
 
@@ -124,11 +125,12 @@ public class ColonieScreen extends MeridianPanel {
         int tx = x + 47, ty = y + 1, n = 0; for (var l : font.split(net.minecraft.network.chat.Component.literal(court(q)), w - 47)) { if (n++ > 1) break; g.drawString(font, l, tx, ty, 0xFFFFFFFF, false); ty += 10; }
         g.drawString(font, q.largeur + " × " + q.hauteur() + " × " + q.profondeur, tx, ty + 2, CY, false); g.drawString(font, "à monter en " + (Couts.duree(q.id) + 19) / 20 + " s", tx, ty + 13, DIM, false);
         Map<Item, Integer> c = Couts.de(q.id); int rangs = (c.size() + 1) / 2, cy = bas() - 28 - rangs * 21, yy = y + 47; n = 0;
-        for (var l : font.split(net.minecraft.network.chat.Component.literal(q.texte), w)) { if (yy + 10 > cy - 16) break; g.drawString(font, l, x, yy, MU, false); yy += 10; }
-        label(g, "Il faut", x, cy - 13); int k = 0, cw = w / 2;
+        List<String> tx2 = new ArrayList<>(); font.getSplitter().splitLines(q.texte, w, net.minecraft.network.chat.Style.EMPTY, false, (st, a, z) -> tx2.add(q.texte.substring(a, z).trim())); int place = Math.max(1, (cy - 18 - yy) / 10);
+        for (int k = 0; k < Math.min(place, tx2.size()); k++) { String l = tx2.get(k); if (k == place - 1 && tx2.size() > place) { while (font.width(l + "…") > w && l.length() > 1) l = l.substring(0, l.length() - 1); l += "…"; } g.drawString(font, l, x, yy, MU, false); yy += 10; }
+        label(g, "Il faut (sur soi)", x, cy - 13); int k = 0, cw = w / 2;
         for (var e : c.entrySet()) {
             int ix = x + k % 2 * cw, iy = cy + k / 2 * 21; k++; int a = Couts.possede(minecraft.player, e.getKey()); boolean bon = minecraft.player.isCreative() || a >= e.getValue(); ItemStack st = new ItemStack(e.getKey());
-            Hud.cell(g, ix, iy, 18, false); g.renderItem(st, ix + 1, iy + 1); g.drawString(font, String.valueOf(e.getValue()), ix + 22, iy + 1, bon ? TX : RED, false); g.pose().pushPose(); g.pose().translate(ix + 22, iy + 11, 0); g.pose().scale(.8f, .8f, 1); g.drawString(font, "sur soi " + a, 0, 0, DIM, false); g.pose().popPose();
+            Hud.cell(g, ix, iy, 18, false); g.renderItem(st, ix + 1, iy + 1); g.drawString(font, String.valueOf(e.getValue()), ix + 22, iy + 1, bon ? TX : RED, false); g.pose().pushPose(); g.pose().translate(ix + 22, iy + 11, 0); g.pose().scale(.8f, .8f, 1); g.drawString(font, "(" + a + ")", 0, 0, DIM, false); g.pose().popPose();
             if (mx >= ix && mx < ix + 18 && my >= iy && my < iy + 18) bulle = st;
         }
         if (bulle != null) g.renderTooltip(font, bulle, mx, my);
