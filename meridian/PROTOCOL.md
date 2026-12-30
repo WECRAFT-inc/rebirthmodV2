@@ -2,7 +2,7 @@
 
 Version du protocole : **1**. Tout est en JSON UTF-8.
 
-Le Worker Cloudflare fait **autorité** : il garde l'état du vaisseau, les noms, le registre du personnel et toutes les règles d'accès. Le mod, lui, fait **la physique** : il détecte la forme du vaisseau, mesure l'environnement, applique les ordres (portes, vannes, alarmes, éjection) et contrôle les badges en local grâce à la liste d'accès que le Worker lui pousse.
+Le Worker Cloudflare fait **autorité** : il garde l'état du vaisseau, les noms, le registre du personnel et toutes les règles d'accès. Le mod, lui, fait **la physique** : il détecte la forme du vaisseau, mesure l'environnement, applique les ordres (portes, air, alarmes, éjection) et contrôle les badges en local grâce à la liste d'accès que le Worker lui pousse.
 
 ```
  Serveur Minecraft (mod)  ──WebSocket /api/mod/ws──▶  Worker + Durable Object « Ship »  ◀──WebSocket /api/ws──  Consoles (MCEF en jeu, navigateur admin)
@@ -18,7 +18,7 @@ Le Worker Cloudflare fait **autorité** : il garde l'état du vaisseau, les noms
 | Joueur en jeu | Le mod demande un jeton pour ce joueur et ce terminal (`/api/mod/session`), puis ouvre l'URL retournée dans le navigateur intégré. Le jeton est signé (HMAC), valable 8 h, et lie la console à **la puce du joueur** et **au bloc terminal**. |
 | Toi (admin hors jeu) | Ouvre `https://<worker>/?admin=<ADMIN_KEY>`. La clé est échangée contre un jeton puis retirée de l'adresse. |
 
-Le joueur ne choisit jamais son identité côté site : elle vient du jeton. Un terminal n'ouvre que les pages configurées pour lui (page **Structure → Terminaux**).
+Le joueur ne choisit jamais son identité côté site : elle vient du jeton. Un terminal n'ouvre que les pages configurées pour lui (page **Réglages → Terminaux**).
 
 ## 2. Connexion WebSocket du mod
 
