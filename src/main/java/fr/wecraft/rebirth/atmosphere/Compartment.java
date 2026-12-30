@@ -62,6 +62,8 @@ public class Compartment {
     }
 
     public Status status() { return status; }
+    /** Pièce qui n'a encore jamais eu d'air. */
+    public boolean neuve() { return fresh; }
     public LongSet positions() { return positions; }
     /** Cellules d'air (BlockPos.asLong), en lecture seule. Utilisé par Meridian pour dessiner le plan. */
     public it.unimi.dsi.fastutil.longs.LongSet cells() { return it.unimi.dsi.fastutil.longs.LongSets.unmodifiable(positions); }

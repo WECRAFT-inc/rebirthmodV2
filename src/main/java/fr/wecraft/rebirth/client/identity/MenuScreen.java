@@ -147,7 +147,9 @@ public class MenuScreen extends MeridianPanel {
                 int cy = y, hw = (w - 4) / 2;
                 toggle("Jauges", RebirthClientConfig.HUD_REBIRTH, x, cy, hw);
                 toggle("Inventaires", RebirthClientConfig.REBIRTH_INVENTORIES, x + hw + 4, cy, w - hw - 4);
-                button("Écran puce : " + (fr.wecraft.rebirth.client.chip.ClientChip.overlay() ? "oui" : "non"), x, cy + 22, w, Style.GHOST, () -> {
+                String[] lu = {"fixe", "douce", "vive"};
+                button("Lumière : " + lu[RebirthClientConfig.LUEURS.get()], x + hw + 4, cy + 22, w - hw - 4, Style.GHOST, () -> cycle(RebirthClientConfig.LUEURS));
+                button("Écran puce : " + (fr.wecraft.rebirth.client.chip.ClientChip.overlay() ? "oui" : "non"), x, cy + 22, hw, Style.GHOST, () -> {
                     fr.wecraft.rebirth.client.chip.ClientChip.toggleOverlay(); rebuildWidgets(); });
                 String[] fx = {"aucun", "légers", "complets"};
                 button("Effets : " + fx[RebirthClientConfig.VISUALS.get()], x, cy + 44, hw, Style.GHOST, () -> cycle(RebirthClientConfig.VISUALS));

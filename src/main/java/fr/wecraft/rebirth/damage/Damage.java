@@ -161,6 +161,12 @@ public final class Damage extends SavedData {
                 || m instanceof AntimatterSynth || m instanceof Cuves.Ergol || m instanceof Cuves.Bouclier || m instanceof Nitrogen.Compactor || m instanceof Nitrogen.Digester || m instanceof Nitrogen.Cracker;
     }
     /** Machines essentielles chargées, dans la dimension du vaisseau. */
+    /** Pièces où une machine est en panne : la lumière y grésille. */
+    public static java.util.Set<String> piecesEnPanne(MinecraftServer s) {
+        java.util.Set<String> r = new java.util.HashSet<>(); Damage d = get(s); if (d.count() == 0) return r;
+        for (GiantCoreBlockEntity m : machines(s)) if (d.broken(m.getLevel(), m.getBlockPos())) r.add(fr.wecraft.rebirth.power.ShipPlace.of((ServerLevel) m.getLevel(), m.getBlockPos()).room());
+        return r;
+    }
     static List<GiantCoreBlockEntity> machines(MinecraftServer s) {
         List<GiantCoreBlockEntity> l = new ArrayList<>(); String d = RebirthConfig.SPACE_DIMENSION.get();
         for (GiantCoreBlockEntity m : GiantCoreBlockEntity.CHARGEES) if (essentielle(m) && !m.isRemoved() && m.getLevel() instanceof ServerLevel w && w.getServer() == s && w.dimension().location().toString().equals(d)) l.add(m);

@@ -66,6 +66,7 @@ void main() {
 
 #ifdef FSH
 uniform sampler2D texture;
+uniform sampler2D lightmap;
 uniform sampler2DShadow shadowtex0;
 uniform sampler2DShadow shadowtex1;
 uniform sampler2D shadowcolor0;
@@ -139,6 +140,9 @@ vec3 lighting(vec3 albedo, vec3 n, vec2 lm, float emissive, float surcouche, flo
     float bl = lm.x;
     vec3 warm = mix(vec3(1.0), vec3(1.0, 0.68, 0.42), 0.6 * BLOCKLIGHT_WARMTH);
     vec3 blockCol = warm * (pow(bl, 4.0) * 2.0 + pow(bl, 1.6) * 0.22);
+    // Lumière du bord : le mod teinte et fait varier la table de lumière du jeu (alertes, avaries, A.T.L.A.S.) ; blanche partout ailleurs
+    vec3 bord = clamp(texture2D(lightmap, vec2(31.0, 1.0) / 32.0).rgb * 1.03, 0.0, 1.0);
+    blockCol *= bord; emissive *= mix(1.0, max(bord.r, max(bord.g, bord.b)), max(step(lm.y, 0.985), 1.0 - step(0.5, abs(blockId - 10013.0))));
     vec3 amb = vec3(0.03) + vec3(nightVision * 0.6);
     vec3 direct = directCol * NdotL * shadowLight(NdotL) * smoothstep(0.0, 0.3, lm.y);
     vec3 light = mix(amb + skyAmb + blockCol + direct, vec3(0.55), surcouche);
@@ -182,6 +186,11 @@ void main() {
         // La nuit, ce qui vit et luit prend le dessus
         if (blockId > 10030.5) emissive *= 1.0 + 0.9 * smoothstep(0.48, 0.54, sunAngle) * (1.0 - smoothstep(0.96, 1.0, sunAngle));
         if (abs(blockId - 10012.0) < 0.5) emissive += 0.35 * pow(1.0 - abs(dot(n, normalize(viewPos))), 3.0) * m;
+    }
+    if (abs(blockId - 10013.0) < 0.5) {
+        surcouche = step(0.985, lm.x) * step(0.985, lm.y);
+        float m = max(c.r, max(c.g, c.b));
+        emissive = surcouche * (0.1 + 0.9 * m * m);
     }
     if (blockId > 10029.5 && blockId < 10033.5) feuille = blockId < 10031.5 ? 0.75 : 0.6;
 #endif

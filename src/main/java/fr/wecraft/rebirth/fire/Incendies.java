@@ -37,16 +37,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
@@ -56,7 +52,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * La vie d'un incendie à bord, du départ à l'extinction. {@link ShipFires} s'occupe des flammes elles-mêmes.
  *
  * <pre>
- *   départ    briquet, thermite, maladresse (four oublié, appareil démonté sous tension…), réacteur trop abîmé, orga
+ *   départ    main d'un joueur, flamme nue près de ce qui brûle, tir, explosion ; ou court-circuit (réacteur trop abîmé, orga)
  *   détection détecteur incendie de la pièce, tout de suite ; sinon les bouches d'aération sentent la fumée au bout de quelques secondes
  *   alerte    l'équipage est prévenu : quelle pièce, et rien d'autre ne se passe tout seul
  *   extinction lancée par quelqu'un (console, « État du vaisseau », diffuseur) : l'azote remplace l'air de la pièce ; ou extincteur
@@ -71,6 +67,12 @@ public final class Incendies {
         ServerLevel level;
     }
     private static final Map<Compartment, Feu> FEUX = new HashMap<>();
+    /** Pièces dont le feu vient d'un court-circuit : la lumière y grésille avant l'alerte, et l'alerte le dit. */
+    private static final Set<Compartment> COURTS = new HashSet<>();
+    /** Feu détecté dans cette pièce ? */
+    public static boolean connu(Compartment c) { Feu f = FEUX.get(c); return f != null && f.connu && f.calme == 0; }
+    /** Court-circuit en cours, encore ignoré de l'équipage ? */
+    public static boolean couve(Compartment c) { if (!COURTS.contains(c)) return false; Feu f = FEUX.get(c); return f == null || !f.connu; }
     /** Seconde de jeu du dernier feu parti du réacteur. */
     private static long dernier = -1;
     /** Durée d'une extinction (ticks). Elle s'arrête d'elle-même quelques secondes après la dernière flamme. */
@@ -119,7 +121,7 @@ public final class Incendies {
         RandomSource r = l.getRandom(); int n = 0;
         for (int t = 0; t < 60 && n < foyers; t++) {
             BlockPos p = t == 0 ? pres : pres.offset(r.nextInt(5) - 2, r.nextInt(3) - 1, r.nextInt(5) - 2);
-            for (int k = 0; k < 4 && l.isEmptyBlock(p.below()); k++) p = p.below();
+            for (int k = 0; k < 12 && l.isEmptyBlock(p.below()); k++) p = p.below();
             if (CompartmentManager.get(l).at(p) == c && !fr.wecraft.rebirth.zone.Protected.at(l, p.below()) && ShipFires.tryIgnite(l, p)) n++;
         }
         if (n > 0) noter(l, c, qui, cause);
@@ -153,10 +155,29 @@ public final class Incendies {
         for (Compartment c : CompartmentManager.get(l).all()) if (c.status() == Compartment.Status.SEALED && c.volume() >= 12 && ShipFires.canBurn(l, c) && !fr.wecraft.rebirth.airlock.AirlockCoreBlockEntity.auVide(l, c)) k.add(c);
         return k.isEmpty() ? null : k.get(l.getRandom().nextInt(k.size()));
     }
+    /** Feu sans auteur : un court-circuit, à côté d'un appareil ou d'un éclairage de la pièce s'il y en a un. */
+    public static boolean electrique(ServerLevel l, Compartment c, int foyers, String cause) {
+        RandomSource r = l.getRandom(); BlockPos appareil = null, devant = null; int vus = 0, n = 0;
+        for (long v : c.positions()) {
+            if (n++ > 6000) break; BlockPos p = BlockPos.of(v);
+            for (Direction d : Direction.values()) {
+                BlockPos q = p.relative(d); BlockState b = l.getBlockState(q);
+                if ((b.hasProperty(fr.wecraft.rebirth.chip.ShipLightBlock.AMBIANCE) || sousTension(l, q)) && r.nextInt(++vus) == 0) { appareil = q; devant = p; }
+            }
+        }
+        COURTS.add(c);
+        String quoi = appareil == null ? "câblage" : l.getBlockState(appareil).getBlock().getName().getString();
+        boolean ok = false;
+        if (appareil != null) { courtCircuit(l, appareil); ok = depart(l, devant, foyers, null, "court-circuit, " + quoi + " (" + cause + ")"); }
+        if (!ok && ShipFires.ignite(l, c, foyers) > 0) { ok = true; noter(l, c, null, "court-circuit (" + cause + ")"); }
+        if (!ok) COURTS.remove(c);
+        return ok;
+    }
+
     /** Feu dans une pièce au hasard. Renvoie son nom, ou null si aucune ne convient. */
     @Nullable public static String hasard(MinecraftServer s, int foyers, String cause) {
         ServerLevel l = fr.wecraft.rebirth.nav.Navigation.spaceLevel(s); if (l == null) return null;
-        for (int i = 0; i < 6; i++) { Compartment c = auHasard(l); if (c != null && ShipFires.ignite(l, c, foyers) > 0) { noter(l, c, null, cause); return nom(l, c); } }
+        for (int i = 0; i < 6; i++) { Compartment c = auHasard(l); if (c != null && electrique(l, c, foyers, cause)) return nom(l, c); }
         return null;
     }
 
@@ -173,59 +194,41 @@ public final class Incendies {
         hasard(s, 2, "surtension du réacteur abîmé");
     }
 
-    /* ============================================================ maladresses */
+    /* ============================================================ flammes nues, tirs, explosions */
 
-    /** Fours refermés par un joueur, avec les secondes passées depuis que le plat est prêt sans que personne ne vienne. */
-    private static final Map<String, int[]> FOURS = new HashMap<>();
-    /** Flammes nues allumées ou posées par un joueur : secondes sans personne autour. */
+    /** Flammes nues posées ou allumées à bord : secondes passées près de quelque chose qui brûle. */
     private static final Map<String, int[]> FLAMMES = new HashMap<>();
-    private static final int PLAT_OUBLIE = 240, FLAMME_OUBLIEE = 180;
-
-    @SubscribeEvent
-    public static void onFermer(PlayerContainerEvent.Close e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || !(e.getContainer() instanceof net.minecraft.world.inventory.AbstractFurnaceMenu)) return;
-        HitResult h = p.pick(6, 1, false);
-        if (h instanceof BlockHitResult b && h.getType() == HitResult.Type.BLOCK && p.level().getBlockEntity(b.getBlockPos()) instanceof AbstractFurnaceBlockEntity && aBord(p.serverLevel(), b.getBlockPos().relative(b.getDirection())) != null)
-            FOURS.put(PowerGrid.key(p.level(), b.getBlockPos()), new int[]{0});
-    }
+    /** Au bout de ce temps ça fume, puis le risque se joue une fois par minute. */
+    private static final int CHAUFFE = 60;
 
     private static boolean quelquun(ServerLevel l, BlockPos p, double r) { return !l.getEntitiesOfClass(ServerPlayer.class, new AABB(p).inflate(r), q -> !q.isSpectator()).isEmpty(); }
 
-    private static void fours(MinecraftServer s) {
-        FOURS.entrySet().removeIf(en -> {
-            ServerLevel l = PowerGrid.levelAt(s, en.getKey()); BlockPos p = PowerGrid.posAt(en.getKey());
-            if (l == null || !l.isLoaded(p) || !(l.getBlockEntity(p) instanceof AbstractFurnaceBlockEntity f)) return true;
-            ItemStack plat = f.getItem(2);
-            if (plat.isEmpty() && f.getItem(0).isEmpty()) return true;
-            if (!f.getItem(0).isEmpty() || !plat.has(net.minecraft.core.component.DataComponents.FOOD) || !sousTension(l, p) || quelquun(l, p, 9)) { en.getValue()[0] = 0; return false; }
-            int t = en.getValue()[0] += 5;
-            if (t >= PLAT_OUBLIE - 60) {   // ça fume d'abord : quelqu'un peut encore arriver à temps
-                l.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.getX() + .5, p.getY() + 1.1, p.getZ() + .5, 4, .2, .1, .2, .01);
-                l.playSound(null, p, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, .8f, .8f);
-            }
-            if (t < PLAT_OUBLIE) return false;
-            f.setItem(2, new ItemStack(Items.CHARCOAL, Math.max(1, plat.getCount() / 2)));
-            if (malchance(l, .5)) { Direction d = l.getBlockState(p).hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? l.getBlockState(p).getValue(BlockStateProperties.HORIZONTAL_FACING) : Direction.NORTH; depart(l, p.relative(d), 1, null, "plat oublié dans un four"); }
-            return true;
-        });
-    }
-
     private static boolean flamme(BlockState b) {
-        return (b.is(BlockTags.CANDLES) || b.is(BlockTags.CAMPFIRES)) && b.hasProperty(BlockStateProperties.LIT) && b.getValue(BlockStateProperties.LIT) || b.is(Blocks.TORCH) || b.is(Blocks.WALL_TORCH);
+        return (b.is(BlockTags.CANDLES) || b.is(BlockTags.CANDLE_CAKES) || b.is(BlockTags.CAMPFIRES)) && b.hasProperty(BlockStateProperties.LIT) && b.getValue(BlockStateProperties.LIT)
+                || b.is(Blocks.TORCH) || b.is(Blocks.WALL_TORCH) || b.is(Blocks.SOUL_TORCH) || b.is(Blocks.SOUL_WALL_TORCH);
     }
-    private static boolean tissu(ServerLevel l, BlockPos p) {
-        for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 2, 1))) { BlockState b = l.getBlockState(q); if (b.is(BlockTags.WOOL) || b.is(BlockTags.WOOL_CARPETS) || b.is(BlockTags.BEDS) || b.is(BlockTags.LEAVES) || b.is(Blocks.BOOKSHELF) || b.is(BlockTags.BANNERS) || b.isFlammable(l, q, Direction.UP)) return true; }
+    /** Tissu, papier, feuillage, bois : ce qui prend feu au contact d'une flamme. */
+    private static boolean brule(ServerLevel l, BlockPos q) {
+        BlockState b = l.getBlockState(q);
+        return b.is(BlockTags.WOOL) || b.is(BlockTags.WOOL_CARPETS) || b.is(BlockTags.BEDS) || b.is(BlockTags.LEAVES) || b.is(Blocks.BOOKSHELF) || b.is(BlockTags.BANNERS) || b.isFlammable(l, q, Direction.UP);
+    }
+    private static boolean combustible(ServerLevel l, BlockPos p) {
+        for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 2, 1))) if (!q.equals(p) && brule(l, q)) return true;
         return false;
     }
     private static void flammes(MinecraftServer s) {
         FLAMMES.entrySet().removeIf(en -> {
             ServerLevel l = PowerGrid.levelAt(s, en.getKey()); BlockPos p = PowerGrid.posAt(en.getKey());
             if (l == null || !l.isLoaded(p) || !flamme(l.getBlockState(p))) return true;
-            if (quelquun(l, p, 9) || !tissu(l, p)) { en.getValue()[0] = 0; return false; }
-            if ((en.getValue()[0] += 5) < FLAMME_OUBLIEE) return false;
-            en.getValue()[0] = FLAMME_OUBLIEE - 60;   // une chance par minute
-            if (!malchance(l, .12)) return false;
-            depart(l, p.relative(Direction.Plane.HORIZONTAL.getRandomDirection(l.getRandom())), 1, null, "flamme nue laissée sans surveillance"); return true;
+            if (!combustible(l, p)) { en.getValue()[0] = 0; return false; }
+            int t = en.getValue()[0] += 5;
+            if (t < CHAUFFE) return false;
+            l.sendParticles(ParticleTypes.SMOKE, p.getX() + .5, p.getY() + .9, p.getZ() + .5, 5, .25, .1, .25, .01);   // ça roussit : on peut encore l'éteindre
+            if (t % 60 != 0) return false;
+            boolean camp = l.getBlockState(p).is(BlockTags.CAMPFIRES);
+            if (!malchance(l, (camp ? .16 : .08) * (quelquun(l, p, 9) ? .6 : 1.5))) return false;
+            for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 2, 1))) if (!q.equals(p) && brule(l, q) && depart(l, q.above().immutable(), 1, null, "flamme nue près de " + l.getBlockState(q).getBlock().getName().getString())) return true;
+            depart(l, p.relative(Direction.Plane.HORIZONTAL.getRandomDirection(l.getRandom())), 1, null, "flamme nue"); return true;
         });
     }
 
@@ -255,37 +258,17 @@ public final class Incendies {
         }
     }
 
-    /** Seau d'eau vidé contre un appareil sous tension. */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onSeau(PlayerInteractEvent.RightClickItem e) {
-        if (e.isCanceled() || !(e.getLevel() instanceof ServerLevel l) || !e.getItemStack().is(Items.WATER_BUCKET) || !(e.getEntity() instanceof ServerPlayer p)) return;
-        HitResult h = p.pick(p.blockInteractionRange(), 1, false);
-        if (!(h instanceof BlockHitResult b) || h.getType() != HitResult.Type.BLOCK) return;
-        BlockPos at = b.getBlockPos().relative(b.getDirection());
-        if (aBord(l, at) == null) return;
-        for (Direction d : Direction.values()) { BlockPos q = at.relative(d); if (!sousTension(l, q)) continue; if (!malchance(l, .35)) return; courtCircuit(l, q); depart(l, at.relative(d.getOpposite()), 2, p, "eau versée sur un appareil sous tension"); return; }
-    }
-
-    /** Appareil démonté sans couper son courant. */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onCasser(BlockEvent.BreakEvent e) {
-        if (e.isCanceled() || !(e.getLevel() instanceof ServerLevel l) || !(e.getPlayer() instanceof ServerPlayer p) || p.isCreative()) return;
-        BlockPos b = e.getPos().immutable();
-        if (!sousTension(l, b) || aBord(l, p.blockPosition()) == null || !malchance(l, .15)) return;
-        courtCircuit(l, b); p.hurt(l.damageSources().lightningBolt(), 2);
-        l.getServer().tell(new net.minecraft.server.TickTask(l.getServer().getTickCount() + 1, () -> depart(l, b, 1, p, "appareil démonté sous tension")));
-        p.displayClientMessage(Component.literal("Court-circuit : coupez un appareil avant de le démonter.").withStyle(ChatFormatting.GOLD), true);
-    }
-
-    /** Balle perdue dans un appareil sous tension, ou dans un réservoir d'ergol. */
+    /** Balle qui touche un bloc : grand risque dans l'ergol, moyen dans un appareil sous tension ou ce qui brûle, infime ailleurs. */
     public static void balle(ServerLevel l, BlockPos p, BlockPos devant, ServerPlayer qui) {
         if (aBord(l, devant) == null) return;
         var be = l.getBlockEntity(p); boolean ergol = be instanceof fr.wecraft.rebirth.giant.Cuves.Ergol || be instanceof fr.wecraft.rebirth.giant.GiantPartBlockEntity g && g.coreBe() instanceof fr.wecraft.rebirth.giant.Cuves.Ergol;
-        if (!ergol && !sousTension(l, p)) return;
-        if (malchance(l, ergol ? .3 : .06)) { courtCircuit(l, p); depart(l, devant, ergol ? 4 : 1, qui, ergol ? "balle dans la réserve d'ergol" : "balle dans un appareil sous tension"); }
+        boolean courant = !ergol && sousTension(l, p), tissu = !ergol && !courant && brule(l, p);
+        if (!malchance(l, ergol ? .3 : courant ? .06 : tissu ? .05 : .003)) return;
+        if (ergol || courant) courtCircuit(l, p);
+        depart(l, devant, ergol ? 4 : 1, qui, ergol ? "balle dans la réserve d'ergol" : courant ? "balle dans un appareil sous tension" : "balle perdue");
     }
-    /** Gerbe de thermite : ce qui traîne autour prend feu une fois sur deux. */
-    public static void thermite(ServerLevel l, BlockPos p) { if (malchance(l, .5)) depart(l, p, 2, null, "thermite"); }
+    /** Gerbe de thermite : ce qui traîne autour prend feu le plus souvent. */
+    public static void thermite(ServerLevel l, BlockPos p) { if (malchance(l, .75)) depart(l, p, 2, null, "thermite"); }
 
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate e) {
@@ -302,7 +285,7 @@ public final class Incendies {
         if (t % 20 != 9) return;
         surveiller(s);
         reacteur(s);
-        if (t % 100 == 9) { fours(s); flammes(s); }
+        if (t % 100 == 9) flammes(s);
     }
 
     static void surveiller(MinecraftServer s) {
@@ -321,6 +304,7 @@ public final class Incendies {
             Compartment c = en.getKey(); Feu f = en.getValue();
             if (vus.contains(c)) return false;
             if (++f.calme < 6) return false;   // une braise peut encore repartir
+            COURTS.remove(c);
             if (f.noye) ShipFires.stopSuppress(c);
             if (f.connu && CompartmentManager.get(f.level).all().contains(c)) {
                 ShipStores.alerte(s, "Incendie éteint : " + nom(f.level, c) + (f.noye ? ". L'air revient par les bouches, attendez avant d'entrer." : "."), false);
@@ -331,7 +315,7 @@ public final class Incendies {
     }
 
     private static void alerter(MinecraftServer s, ServerLevel l, Compartment c, boolean detecteur) {
-        ShipStores.alerte(s, "Incendie détecté : " + nom(l, c) + (detecteur ? "." : " (fumée dans l'aération).") + " Évacuez la pièce, puis lancez l'extinction à l'azote depuis la console ou l'écran « État du vaisseau ».", true);
+        ShipStores.alerte(s, "Incendie détecté : " + nom(l, c) + (detecteur ? "." : " (fumée dans l'aération).") + (COURTS.contains(c) ? " Origine électrique probable." : "") + " Évacuez la pièce, puis lancez l'extinction à l'azote depuis la console ou l'écran « État du vaisseau ».", true);
         for (ServerPlayer p : s.getPlayerList().getPlayers()) if (fr.wecraft.rebirth.comms.Comms.qualite(p) > 0.3) { p.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.MASTER, 1f, 1.1f); p.playNotifySound(SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.MASTER, .8f, .7f); }
         sonner(l, c);
     }
@@ -397,18 +381,21 @@ public final class Incendies {
         int n = 0; for (ServerLevel l : s.getAllLevels()) for (Compartment c : new ArrayList<>(ShipFires.pieces(l).keySet())) n += ShipFires.extinguishRoom(l, c);
         return n;
     }
-    @SubscribeEvent public static void onArret(net.neoforged.neoforge.event.server.ServerStoppedEvent e) { FEUX.clear(); FOURS.clear(); FLAMMES.clear(); dernier = -1; }
+    /** Flamme déjà posée, retrouvée en chargeant le monde. */
+    public static void flammeVue(ServerLevel l, BlockPos p) { FLAMMES.putIfAbsent(PowerGrid.key(l, p), new int[]{0}); }
+    public static boolean estFlamme(BlockState b) { return flamme(b); }
+    @SubscribeEvent public static void onArret(net.neoforged.neoforge.event.server.ServerStoppedEvent e) { FEUX.clear(); COURTS.clear(); FLAMMES.clear(); dernier = -1; }
 
     /** Auto-test : un feu dans cette pièce ventilée, de l'étincelle à l'alerte puis à l'extinction par l'azote. */
     @Nullable public static String essai(ServerLevel l, Compartment c, BlockPos at) {
         MinecraftServer s = l.getServer(); ShipStores st = ShipStores.get(s); double n2 = st.n2;
         try {
-            FEUX.clear(); st.n2 = ShipStores.capN2(); c.setPartialPressures(21.2, 79.0, 0.04);
-            if (!depart(l, at, 3, null, "auto-test")) return "aucun foyer (pièce " + c.status() + ")";
+            FEUX.clear(); COURTS.clear(); st.n2 = ShipStores.capN2(); c.setPartialPressures(21.2, 79.0, 0.04);
+            if (!electrique(l, c, 3, "auto-test")) return "aucun foyer (pièce " + c.status() + ")"; if (!couve(c)) return "court-circuit non signalé par la lumière";
             if (!bouche(l, c)) return "pièce sans bouche";
             for (int i = 1; i < RebirthConfig.FEU_DETECTION.get(); i++) surveiller(s);
             Feu f = FEUX.get(c); if (f == null) return "feu non suivi"; if (f.connu) return "détecté trop tôt";
-            surveiller(s); if (!f.connu || json(s).isEmpty()) return "fumée non détectée";
+            surveiller(s); if (!f.connu || json(s).isEmpty()) return "fumée non détectée"; if (couve(c) || !connu(c)) return "alerte sans changer la lumière";
             String e = lancer(s, cle(l, c), "auto-test"); if (e != null) return e;
             double a = st.n2, p = c.pressureKPa(); for (int i = 0; i < 25; i++) noyer(s, l, c, c.volume());
             if (ShipFires.canBurn(l, c)) return String.format(java.util.Locale.ROOT, "l'azote n'étouffe pas le feu : %.1f kPa d'oxygène", c.o2KPa());
@@ -418,6 +405,6 @@ public final class Incendies {
             for (int i = 0; i < 7; i++) surveiller(s);
             if (FEUX.containsKey(c) || ShipFires.suppressing(c, l.getGameTime())) return "incendie non clos";
             return null;
-        } finally { ShipFires.extinguishRoom(l, c); ShipFires.stopSuppress(c); FEUX.clear(); st.n2 = n2; c.setPartialPressures(21.2, 79.0, 0.04); }
+        } finally { ShipFires.extinguishRoom(l, c); ShipFires.stopSuppress(c); FEUX.clear(); COURTS.clear(); st.n2 = n2; c.setPartialPressures(21.2, 79.0, 0.04); }
     }
 }

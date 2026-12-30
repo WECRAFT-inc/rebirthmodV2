@@ -501,6 +501,13 @@ public final class ClientWorldTest {
             double dx = v[0] - c[0], dy = v[1] - c[1], dz = v[2] - c[2]; p.teleportTo(l, o.getX() + c[0], o.getY() + c[1] - 1.62, o.getZ() + c[2], (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
         });
     }
+    private static fr.wecraft.rebirth.chip.ShipLights.Regime regime(String k) {
+        return switch (k) {
+            case "jour" -> new fr.wecraft.rebirth.chip.ShipLights.Regime(fr.wecraft.rebirth.chip.ShipLightBlock.Ambiance.JOUR, null, 0, k); case "nuit" -> new fr.wecraft.rebirth.chip.ShipLights.Regime(fr.wecraft.rebirth.chip.ShipLightBlock.Ambiance.NUIT, null, 0, k);
+            case "feu" -> fr.wecraft.rebirth.chip.ShipLights.FEU; case "fuite" -> fr.wecraft.rebirth.chip.ShipLights.FUITE; case "secours" -> fr.wecraft.rebirth.chip.ShipLights.SECOURS; case "atlas" -> fr.wecraft.rebirth.chip.ShipLights.REBELLE; case "manuel" -> fr.wecraft.rebirth.chip.ShipLights.MANUEL;
+            default -> fr.wecraft.rebirth.chip.ShipLights.alerte(k.substring(1));
+        };
+    }
     private static void onglet(Minecraft mc, String id) {
         mc.options.hideGui = false; mc.gameMode.setLocalMode(GameType.CREATIVE);
         var R = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB; net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(mc.player.connection.enabledFeatures(), true, mc.level.registryAccess());
@@ -555,6 +562,10 @@ public final class ClientWorldTest {
         N.put("mess", new double[][]{{-7.2, 2, -2}, {4, .8, -12.5}}); N.put("quartiers", new double[][]{{.5, 1.7, .5}, {.5, 1.4, -9}}); N.put("infirmerie", new double[][]{{.5, 1.7, .6}, {.5, 1, -9}}); N.put("commandement", new double[][]{{.5, 1.9, .6}, {.5, 1.4, -11}}); N.put("soute", new double[][]{{.5, 1.8, .8}, {.5, 1.8, -12}}); N.put("laboratoire", new double[][]{{.5, 1.7, .5}, {.5, 1, -8}}); N.put("reunion", new double[][]{{.5, 1.8, .4}, {.5, 1, -9}});
         N.put("securite", new double[][]{{.5, 1.7, .4}, {-1, 1, -8}}); N.put("serre", new double[][]{{.5, 1.8, .4}, {.5, 1, -11}}); N.put("sanitaires", new double[][]{{.5, 1.7, .4}, {.5, 1, -8}}); N.put("couloir", new double[][]{{.5, 1.7, 1.4}, {.5, 1.5, -8}}); N.put("base_sas", new double[][]{{.5, 1.7, 5}, {.5, 1.6, 0}}); N.put("base_habitat", new double[][]{{.5, 1.8, .4}, {.5, 1, -9}}); N.put("base_serre", new double[][]{{.5, 1.8, .4}, {.5, 1.4, -9}}); N.put("base_energie", new double[][]{{.5, 1.8, .4}, {.5, 1.4, -9}});
         for (var e : N.entrySet()) { int a = fr.wecraft.rebirth.salle.Salle.IDS.indexOf(e.getKey()); boolean m = fr.wecraft.rebirth.salle.Salle.de(e.getKey()) != null && !fr.wecraft.rebirth.salle.Salle.de(e.getKey()).machines.isEmpty(); LATE.add(new Shot("R_" + e.getKey(), (mc, s) -> salleVue(mc, s, a, e.getValue()[0], e.getValue()[1], 88), 80)); if (m) LATE.add(new Shot("R_" + e.getKey() + "_marche", (mc, s) -> enMarche(mc), 50)); }
+        // la lumière du bord : une même salle dans chaque régime, puis les éclairages de déco pendant une alerte
+        String lt = fr.wecraft.rebirth.client.Lueurs.autoTest(); if (lt == null) RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK lueurs"); else RebirthMod.LOGGER.error("REBIRTH_SELFTEST_FAIL lueurs : {}", lt);
+        for (String k : new String[]{"jour", "nuit", "a1", "a3", "a5", "feu", "fuite", "secours", "atlas", "manuel"}) LATE.add(new Shot("L_" + k, (mc, s) -> { fr.wecraft.rebirth.chip.ShipLights.force = regime(k); salleVue(mc, s, fr.wecraft.rebirth.salle.Salle.IDS.indexOf("commandement"), N.get("commandement")[0], N.get("commandement")[1], 88); }, 70));
+        LATE.add(new Shot("L_deco_a4", (mc, s) -> { fr.wecraft.rebirth.chip.ShipLights.force = regime("a4"); decoPlanche(mc, s, 1); }, 70)); LATE.add(new Shot("L_deco_jour", (mc, s) -> { fr.wecraft.rebirth.chip.ShipLights.force = null; decoPlanche(mc, s, 1); }, 60));
         // une base entière sur Mars : sas, nœud, habitat, serre, énergie, vue du dehors puis du nœud
         LATE.add(new Shot("R_base_mars", (mc, s) -> baseMars(mc, s, false), 160)); LATE.add(new Shot("R_base_mars_dedans", (mc, s) -> baseMars(mc, s, true), 40));
         // les onglets créatifs : un objet, un onglet

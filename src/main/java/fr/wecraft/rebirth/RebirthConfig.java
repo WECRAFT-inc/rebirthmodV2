@@ -115,7 +115,7 @@ public final class RebirthConfig {
             BRECHE_MINUTES, AIR_CHUTE_MINUTES, AIR_PLANCHER_KPA, METHANE_HEURES, USURE_PLEIN, USURE_HEURE, USURE_PANNE, SOIN_REACTEUR,
             FEU_ETAT, FEU_MINUTES, FEU_CHANCE, COM_NET, COM_MAX, COM_RADIO, COM_ANTENNE, COM_RETARD, COM_FOND;
     public static final ModConfigSpec.IntValue NAVETTE_DECOLLAGE_MB, FEU_DETECTION, COM_ACCROCHE;
-    public static final ModConfigSpec.BooleanValue NAVETTE_CARBURANT, FEU_ACCIDENTS, COM_DISTANCE;
+    public static final ModConfigSpec.BooleanValue NAVETTE_CARBURANT, FEU_ACCIDENTS, LUMIERE_AIR, COM_DISTANCE;
 
     // --- Affichage ---
     public static final ModConfigSpec.DoubleValue JOULES_PER_FE;
@@ -298,7 +298,8 @@ public final class RebirthConfig {
         FEU_ETAT = B.comment("État du réacteur sous lequel des feux partent au hasard dans le vaisseau (0 à 1). 0 : jamais.").defineInRange("etatReacteurQuiDeclenche", 0.40, 0.0, 1.0);
         FEU_MINUTES = B.comment("Minutes de jeu au moins entre deux de ces feux.").defineInRange("minutesEntreFeux", 45.0, 1.0, 10000.0);
         FEU_DETECTION = B.comment("Secondes avant que les bouches d'aération sentent la fumée. Un détecteur incendie dans la pièce donne l'alerte tout de suite.").defineInRange("secondesAvantDetection", 12, 1, 600);
-        FEU_ACCIDENTS = B.comment("Les maladresses des joueurs peuvent mettre le feu : plat oublié au four, appareil démonté sous tension, eau sur l'électricité, flamme nue près du tissu, balle perdue, explosion.").define("accidents", true);
+        FEU_ACCIDENTS = B.comment("Ce que font les joueurs peut mettre le feu : flamme nue (bougie, torche, feu de camp) près de ce qui brûle, tir, explosion, thermite.").define("accidents", true);
+        LUMIERE_AIR = B.comment("Éclairage de bord : une pièce qui perd son air clignote en bleu, une pièce sans air reste bleue.").define("lumiereSansAir", true);
         FEU_CHANCE = B.comment("Multiplicateur du risque de chaque accident (1 : normal).").defineInRange("risqueAccident", 1.0, 0.0, 20.0);
         B.pop();
 

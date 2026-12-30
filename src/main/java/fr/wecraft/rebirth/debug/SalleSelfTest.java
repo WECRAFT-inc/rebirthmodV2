@@ -46,7 +46,7 @@ final class SalleSelfTest {
         Chantiers.Pose q = c.commencer(l, s, g, false, "essai", new java.util.UUID(1, 1)); c.finir(l, q); if (!q.fini()) return n + " : montage inachevé";
         for (Salle.Bloc x : s.blocs) {
             BlockPos p = g.at(x.x(), x.y(), x.p()); BlockState e = x.etat().rotate(g.tour()), r = l.getBlockState(p);
-            boolean ok = e.getBlock() instanceof Passerelle || e.getBlock() instanceof EscalierPasserelle || e.getBlock() instanceof fr.wecraft.rebirth.chip.ShipLightBlock ? r.is(e.getBlock()) : r == e;
+            boolean ok = e.getBlock() instanceof Passerelle || e.getBlock() instanceof EscalierPasserelle || e.hasProperty(fr.wecraft.rebirth.chip.ShipLightBlock.AMBIANCE) ? r.is(e.getBlock()) : r == e;
             if (!ok) return n + " : " + r + " au lieu de " + e + " en " + x.x() + " " + x.y() + " " + x.p();
             if (e.getBlock() instanceof Passerelle && r != e) return n + " : garde-corps " + r + " au lieu de " + e + " en " + x.x() + " " + x.y() + " " + x.p();
         }

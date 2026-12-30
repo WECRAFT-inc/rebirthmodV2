@@ -49,7 +49,7 @@ public final class ClientChip {
     public static void onApp(String app, String json) {
         try {
             JsonObject o = JsonParser.parseString(json).getAsJsonObject();
-            if (app.equals("jump")) fr.wecraft.rebirth.client.ClientJump.on(o); else if (app.equals("atlas")) fr.wecraft.rebirth.client.atlas.ClientAtlas.on(o); else if (app.equals("relay")) RelayScreen.on(o); else if (app.equals("toast")) toast(ChipData.str(o, "x", ""), ChipData.bool(o, "ok")); else apps.put(app, o);
+            if (app.equals("jump")) fr.wecraft.rebirth.client.ClientJump.on(o); else if (app.equals("atlas")) fr.wecraft.rebirth.client.atlas.ClientAtlas.on(o); else if (app.equals("lumiere")) fr.wecraft.rebirth.client.Lueurs.on(o); else if (app.equals("relay")) RelayScreen.on(o); else if (app.equals("toast")) toast(ChipData.str(o, "x", ""), ChipData.bool(o, "ok")); else apps.put(app, o);
         } catch (Exception ignored) { }
     }
 
@@ -67,7 +67,7 @@ public final class ClientChip {
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(RebirthMod.id("chip"), new ChipHud()));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(fr.wecraft.rebirth.client.ClientJump.LAYER, fr.wecraft.rebirth.client.ClientJump::hud));
         modBus.addListener((RegisterColorHandlersEvent.Block e) -> e.register((state, level, pos, tint) ->
-                tint == 0 && state.hasProperty(ShipLightBlock.AMBIANCE) ? state.getValue(ShipLightBlock.AMBIANCE).color : -1, fr.wecraft.rebirth.registry.ModBlocks.SHIP_LIGHT.get(), fr.wecraft.rebirth.registry.ModBlocks.PAROI_BORD_ECLAIREE.get(), fr.wecraft.rebirth.deco.Deco.BLOCS.get("plafond_bord_lumineux").get()));
+                tint == 0 && state.hasProperty(ShipLightBlock.AMBIANCE) ? state.getValue(ShipLightBlock.AMBIANCE).color : -1, net.minecraft.core.registries.BuiltInRegistries.BLOCK.stream().filter(b -> b.defaultBlockState().hasProperty(ShipLightBlock.AMBIANCE)).toArray(net.minecraft.world.level.block.Block[]::new)));
         modBus.addListener((RegisterColorHandlersEvent.Item e) -> e.register((stack, tint) -> tint == 0 ? 0xFFF2F6FF : -1, fr.wecraft.rebirth.registry.ModItems.SHIP_LIGHT.get(), fr.wecraft.rebirth.registry.ModBlocks.PAROI_BORD_ECLAIREE.get(), fr.wecraft.rebirth.deco.Deco.BLOCS.get("plafond_bord_lumineux").get()));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             Minecraft mc = Minecraft.getInstance();
@@ -80,7 +80,7 @@ public final class ClientChip {
         });
         ChipPhotos.init();
         NeoForge.EVENT_BUS.addListener(ClientChip::onRender);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { data = new JsonObject(); apps.clear(); dndSent = false; fr.wecraft.rebirth.client.ClientJump.clear(); ChipMusic.stop(); ChipPhotos.stop(false); path = new float[0]; gpsTarget = ""; gpsStatus = ""; Ship3D.load("{}"); });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { data = new JsonObject(); apps.clear(); fr.wecraft.rebirth.client.Lueurs.clear(); dndSent = false; fr.wecraft.rebirth.client.ClientJump.clear(); ChipMusic.stop(); ChipPhotos.stop(false); path = new float[0]; gpsTarget = ""; gpsStatus = ""; Ship3D.load("{}"); });
     }
 
     public static void onSync(String json) {

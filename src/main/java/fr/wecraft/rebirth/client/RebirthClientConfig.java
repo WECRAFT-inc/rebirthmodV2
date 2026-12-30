@@ -8,7 +8,7 @@ public final class RebirthClientConfig {
     private RebirthClientConfig() {}
 
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.IntValue VISUALS, PLANET_QUALITY, ASTEROIDS;
+    public static final ModConfigSpec.IntValue VISUALS, PLANET_QUALITY, ASTEROIDS, LUEURS;
     public static final ModConfigSpec.BooleanValue HUD_REBIRTH, HOTBAR_AUTOHIDE, REBIRTH_INVENTORIES;
     public static final ModConfigSpec.DoubleValue GAUGES_X, GAUGES_Y, ALERTS_X, ALERTS_Y;
 
@@ -31,6 +31,7 @@ public final class RebirthClientConfig {
         b.push("image");
         VISUALS = b.comment("Effets visuels Rebirth (post-traitement) : 0 désactivés, 1 légers (étalonnage, vignette), 2 complets (halo lumineux). Désactivés d'office avec Iris / Oculus.")
                 .translation("rebirth.configuration.visuals").defineInRange("visuals", 0, 0, 2);
+        LUEURS = b.comment("Variations de la lumière du bord (alertes, avaries, A.T.L.A.S.) : 0 aucune, 1 douces, 2 complètes. Douces d'office si « Masquer les éclairs » est actif.").defineInRange("lueurs", 2, 0, 2);
         b.pop();
         SPEC = b.build();
     }

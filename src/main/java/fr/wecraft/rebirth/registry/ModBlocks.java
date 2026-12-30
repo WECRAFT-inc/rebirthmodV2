@@ -328,7 +328,7 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> AIRLOCK_HULL = BLOCKS.register("airlock_hull", () -> new Block(hull()));
     public static final DeferredBlock<Block> AIRLOCK_FRAME = BLOCKS.register("airlock_frame", () -> new Block(hull()));
     public static final DeferredBlock<Block> AIRLOCK_FLOOR = BLOCKS.register("airlock_floor", () -> new Block(hull()));
-    public static final DeferredBlock<Block> AIRLOCK_LIGHT = BLOCKS.register("airlock_light", () -> new Block(hull().lightLevel(s -> 13)));
+    public static final DeferredBlock<Block> AIRLOCK_LIGHT = BLOCKS.register("airlock_light", () -> new fr.wecraft.rebirth.chip.ShipLightBlock.Plein(hull().lightLevel(s -> fr.wecraft.rebirth.chip.ShipLightBlock.lueur(s, 14))));
     public static final DeferredBlock<Block> AIRLOCK_PLATFORM = BLOCKS.register("airlock_platform", () -> new Block(hull()));
     /** Plateau mince de l'ascenseur de sas (3 px) : posé sur le plancher, on n'a pas de marche à monter. */
     public static final DeferredBlock<Block> AIRLOCK_LIFT_DECK = BLOCKS.register("airlock_lift_deck", () -> new Block(hull().noOcclusion()) {

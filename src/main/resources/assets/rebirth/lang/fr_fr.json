@@ -645,7 +645,7 @@
   "rebirth.configuration.etatReacteurQuiDeclenche": "Feux au hasard : état du réacteur qui les déclenche",
   "rebirth.configuration.minutesEntreFeux": "Feux au hasard : minutes de jeu entre deux",
   "rebirth.configuration.secondesAvantDetection": "Détection de la fumée (s)",
-  "rebirth.configuration.accidents": "Feux par maladresse",
+  "rebirth.configuration.accidents": "Feux accidentels",
   "rebirth.configuration.risqueAccident": "Feux par maladresse : risque",
   "rebirth.configuration.communications": "Communications",
   "rebirth.configuration.distance": "Dépendent de la distance au vaisseau",
@@ -1964,5 +1964,7 @@
   "block.rebirth.branche_rose": "Branche rosée",
   "block.rebirth.houppe_rose": "Houppe rosée",
   "block.rebirth.bulbe_rose": "Bulbe rosé",
-  "block.rebirth.rocaille_rose": "Rocaille rosée"
+  "block.rebirth.rocaille_rose": "Rocaille rosée",
+  "rebirth.configuration.lueurs": "Variations de la lumière du bord",
+  "rebirth.configuration.lumiereSansAir": "Lumière bleue dans une pièce sans air"
 }

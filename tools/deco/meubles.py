@@ -69,31 +69,32 @@ def grille(m):
 M("grille_murale", "Bouche de reprise", "mural", "structure", grille)
 
 # ================================================================ éclairage
+# Tout ce qui brille ici est blanc : le jeu lui donne la couleur du moment (ambiance de bord, alerte, avarie), voir chip/ShipLights.java.
 def reglette(m, g, d):
-    a, b = -8 if g else -7.2, 8 if d else 7.2; m.box((a, 14.4, -2.6), (b, 16, 2.6), "iron"); m.box((a, 12.8, -1.8), (b, 14.4, 1.8), "white_p"); m.box((a + (0 if g else .6), 12.3, -1.2), (b - (0 if d else .6), 12.9, 1.2), "lamp", glow=True)
+    a, b = -8 if g else -7.2, 8 if d else 7.2; m.box((a, 14.4, -2.6), (b, 16, 2.6), "iron"); m.box((a, 12.8, -1.8), (b, 14.4, 1.8), "white_p"); m.box((a + (0 if g else .6), 12.3, -1.2), (b - (0 if d else .6), 12.9, 1.2), "led_white", glow=True)
     for q, on in ((-1, g), (1, d)):
         if not on: m.box((min(q * 8, q * 7), 12, -2.4), (max(q * 8, q * 7), 16, 2.4), "char")
 M("reglette_bord", "Réglette lumineuse", "rang", "lumiere", reglette, l=14, passe=1)
 def applique(m, on=True):
-    m.cbox((-3, 4, -8), (3, 13, -6.6), "char_p", .8, axis="z"); m.cbox((-2.2, 5, -6.8), (2.2, 12, -4), "lamp" if on else "white", .6, axis="z", glow=on); m.box((-2.6, 12, -7), (2.6, 13.2, -3.4), "steel"); m.box((-2.6, 3.8, -7), (2.6, 5, -3.4), "steel"); m.box((-.5, 4.8, -4.1), (.5, 12.2, -3.6), "steel")
+    m.cbox((-3, 4, -8), (3, 13, -6.6), "char_p", .8, axis="z"); m.cbox((-2.2, 5, -6.8), (2.2, 12, -4), "led_white" if on else "white", .6, axis="z", glow=on); m.box((-2.6, 12, -7), (2.6, 13.2, -3.4), "steel"); m.box((-2.6, 3.8, -7), (2.6, 5, -3.4), "steel"); m.box((-.5, 4.8, -4.1), (.5, 12.2, -3.6), "steel")
 M("applique_bord", "Applique", "mural", "lumiere", applique, l=13, inter=1, passe=1)
 def spot(m, on=True):
-    m.cyl(0, .8, 0, 4.2, 1.6, "iron", "y", 8); m.cyl(0, 2.6, 0, 1.2, 2.4, "steel", "y", 6); m.cyl(0, 6, 0, 3.4, 5, "char", "y", 8); m.cyl(0, 8.7, 0, 3.9, .9, "steel", "y", 8); m.cyl(0, 9.2, 0, 3, .3, "lamp" if on else "white", "y", 8, glow=on); [m.box((q * 3.7 - .4, 1.4, -.8), (q * 3.7 + .4, 7, .8), "amber") for q in (-1, 1)]
+    m.cyl(0, .8, 0, 4.2, 1.6, "iron", "y", 8); m.cyl(0, 2.6, 0, 1.2, 2.4, "steel", "y", 6); m.cyl(0, 6, 0, 3.4, 5, "char", "y", 8); m.cyl(0, 8.7, 0, 3.9, .9, "steel", "y", 8); m.cyl(0, 9.2, 0, 3, .3, "led_white" if on else "white", "y", 8, glow=on); [m.box((q * 3.7 - .4, 1.4, -.8), (q * 3.7 + .4, 7, .8), "amber") for q in (-1, 1)]
 M("spot_bord", "Projecteur", "libre", "lumiere", spot, l=15, inter=1, passe=1)
-def balise(m, on=True): m.cbox((-3.4, 0, -3.4), (3.4, 1.2, 3.4), "iron", 1); m.cbox((-2.4, 1.2, -2.4), (2.4, 2, 2.4), "led_cyan" if on else "steel", .8, glow=on); [m.box((x - .5, 1.1, z - .5), (x + .5, 1.7, z + .5), "steel") for x in (-2.8, 2.8) for z in (-2.8, 2.8)]
+def balise(m, on=True): m.cbox((-3.4, 0, -3.4), (3.4, 1.2, 3.4), "iron", 1); m.cbox((-2.4, 1.2, -2.4), (2.4, 2, 2.4), "led_white" if on else "steel", .8, glow=on); [m.box((x - .5, 1.1, z - .5), (x + .5, 1.7, z + .5), "steel") for x in (-2.8, 2.8) for z in (-2.8, 2.8)]
 M("balise_bord", "Balise encastrée", "libre", "lumiere", balise, l=8, inter=1, passe=1)
 def gyro(m, on=True):
-    m.cyl(0, .9, 0, 4.4, 1.8, "char", "y", 8); m.cyl(0, 2.2, 0, 3.6, 1, "steel", "y", 8); m.cyl(0, 5, 0, 1.3, 4.6, "led_amber" if on else "steel", "y", 6, glow=on); m.box((-1.9, 3.6, -.3), (1.9, 6.6, .3), "led_white" if on else "steel", glow=on); m.cyl(0, 5.2, 0, 3.1, 5, "orange", "y", 8, alpha=.42); m.cyl(0, 8, 0, 3.3, .8, "char", "y", 8)
+    m.cyl(0, .9, 0, 4.4, 1.8, "char", "y", 8); m.cyl(0, 2.2, 0, 3.6, 1, "steel", "y", 8); m.cyl(0, 5, 0, 1.3, 4.6, "led_white" if on else "steel", "y", 6, glow=on); m.box((-1.9, 3.6, -.3), (1.9, 6.6, .3), "led_white" if on else "steel", glow=on); m.cyl(0, 5.2, 0, 3.1, 5, "orange", "y", 8, alpha=.42); m.cyl(0, 8, 0, 3.3, .8, "char", "y", 8)
 M("gyrophare_bord", "Gyrophare", "libre", "lumiere", gyro, l=9, inter=1, passe=1)
-def tube(m, on=True): m.cbox((-2.4, 0, -8), (2.4, 16, -6.8), "iron", .4, axis="z"); m.box((-1, 1.2, -6.8), (1, 14.8, -5.4), "led_cyan" if on else "white", glow=on); [m.box((-1.8, y, -7), (1.8, y + 1.4, -4.8), "char") for y in (0, 14.6)]
+def tube(m, on=True): m.cbox((-2.4, 0, -8), (2.4, 16, -6.8), "iron", .4, axis="z"); m.box((-1, 1.2, -6.8), (1, 14.8, -5.4), "led_white" if on else "white", glow=on); [m.box((-1.8, y, -7), (1.8, y + 1.4, -4.8), "char") for y in (0, 14.6)]
 M("tube_lumineux", "Tube lumineux", "mural", "lumiere", tube, l=11, inter=1, passe=1)
 def lampe(m, on=True):
     m.cyl(-1, .6, -1, 3.2, 1.2, "char", "y", 8); m.sweep([(-1, 1, -1), (-3, 6.4, -1), (1.6, 10.8, -.4)], .5, "steel", 4); m.cyl(-3, 6.4, -1, .9, 1.4, "amber", "z", 6)
-    with m.at(2.6, 10.6, 0, rz=-24): m.lathe([(3, -1.6), (2.4, .4), (1, 1.6)], "white", 8, ("lamp" if on else "white", "char"), glow=0); m.cyl(0, -1.7, 0, 2.3, .3, "lamp" if on else "white", "y", 8, glow=on)
+    with m.at(2.6, 10.6, 0, rz=-24): m.lathe([(3, -1.6), (2.4, .4), (1, 1.6)], "white", 8, ("led_white" if on else "white", "char"), glow=0); m.cyl(0, -1.7, 0, 2.3, .3, "led_white" if on else "white", "y", 8, glow=on)
 M("lampe_bureau", "Lampe de bureau", "meuble", "lumiere", lampe, l=11, inter=1, passe=1)
-def lampadaire(m, on=True): m.cyl(0, .8, 0, 5, 1.6, "char_p", "y", 8); m.cyl(0, 13, 0, .9, 23, "steel", "y", 6); m.torus(0, 23, 0, 3.4, .5, "amber", "y", 12, 4); m.lathe([(4.6, 21.4), (5.2, 22), (4.4, 29.4), (3.4, 30)], "lamp" if on else "white", 8, ("lamp" if on else "white", "char"), glow=1 if on else 0); m.cyl(0, 30.2, 0, 3.6, .8, "char", "y", 8)
+def lampadaire(m, on=True): m.cyl(0, .8, 0, 5, 1.6, "char_p", "y", 8); m.cyl(0, 13, 0, .9, 23, "steel", "y", 6); m.torus(0, 23, 0, 3.4, .5, "amber", "y", 12, 4); m.lathe([(4.6, 21.4), (5.2, 22), (4.4, 29.4), (3.4, 30)], "led_white" if on else "white", 8, ("led_white" if on else "white", "char"), glow=1 if on else 0); m.cyl(0, 30.2, 0, 3.6, .8, "char", "y", 8)
 M("lampadaire_bord", "Lampadaire", "haut", "lumiere", lampadaire, l=14, f=[[-3, 0, -3, 3, 30, 3]])
-def suspension(m, on=True): m.cyl(0, 15.4, 0, 2.4, 1.2, "char", "y", 8); m.cyl(0, 11.8, 0, .4, 6.4, "dark", "y", 4); m.lathe([(6, 4), (5.4, 6), (2.4, 8.4), (1.2, 9)], ["amber", "white_p", "steel"], 8); m.cyl(0, 4.3, 0, 5, .5, "lamp" if on else "white", "y", 8, glow=on)
+def suspension(m, on=True): m.cyl(0, 15.4, 0, 2.4, 1.2, "char", "y", 8); m.cyl(0, 11.8, 0, .4, 6.4, "dark", "y", 4); m.lathe([(6, 4), (5.4, 6), (2.4, 8.4), (1.2, 9)], ["amber", "white_p", "steel"], 8); m.cyl(0, 4.3, 0, 5, .5, "led_white" if on else "white", "y", 8, glow=on)
 M("suspension_bord", "Suspension", "meuble", "lumiere", suspension, l=14, inter=1, passe=1)
 
 # ================================================================ mess et cuisine
