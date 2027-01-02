@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Écran du Cœur : à gauche la colonie et son décret, au milieu les modules, à droite ce que coûte celui qu'on a choisi. */
 public class ColonieScreen extends MeridianPanel {
-    private static final String[][] SERIES = {{"base", "Base"}, {"vaisseau", "Bord"}, {"machines", "Machines"}};
+    private static final String[][] SERIES = {{"base", "Base"}, {"dome", "Dômes"}, {"vaisseau", "Vaisseau"}, {"machines", "Machines"}};
     private static final String[] ESS = {"vie", "feu", "froid", "mémoire"};
     private static final int[] TEINTES = {0xFF5CE69A, 0xFFF5A83A, 0xFF7FC4FF, 0xFFA88DFF};
     private static final int LIG = 20;
@@ -34,7 +34,7 @@ public class ColonieScreen extends MeridianPanel {
     private boolean nommer; private EditBox champ;
     private final List<Salle> liste = new ArrayList<>();
 
-    public ColonieScreen(BlockPos pos, JsonObject d) { super("Cœur de colonie"); this.pos = pos; pw = 480; ph = 284; lire(d); }
+    public ColonieScreen(BlockPos pos, JsonObject d) { super("Cœur de colonie"); this.pos = pos; pw = 520; ph = 284; lire(d); }
     public void update(JsonObject o) { lire(o); if (!nommer) rebuildWidgets(); }
     private void lire(JsonObject o) { d = o; reste = i("reste"); tag = s("monde").isEmpty() ? "en sommeil" : s("monde") + " · jour " + i("jour"); }
     /** Captures de contrôle. */
@@ -54,15 +54,17 @@ public class ColonieScreen extends MeridianPanel {
     private int mw() { return (px + pw - 14 - mx0() - 14) * 50 / 100; }
     private int dx0() { return mx0() + mw() + 14; }
     private int dw() { return px + pw - 14 - dx0(); }
-    private int listeHaut() { return haut() + 24; }
+    private int listeHaut() { return haut() + 44; }
     private int listeBas() { return bas() - (reste > 0 ? 30 : 0); }
-    private static String court(Salle s) { String n = s.nom.startsWith("Base : ") ? s.nom.substring(7) : s.nom; return Character.toUpperCase(n.charAt(0)) + n.substring(1); }
+    private static String rayon(Salle s) { return s.id.startsWith("dome_") ? "dome" : s.serie; }
+    private static String court(Salle s) { String n = s.nom.startsWith("Base : ") || s.nom.startsWith("Dôme : ") ? s.nom.substring(7) : s.nom; return Character.toUpperCase(n.charAt(0)) + n.substring(1); }
 
     @Override
     protected void init() {
         super.init(); champ = null; int gx = px + 14, w = gw();
-        liste.clear(); for (Salle q : Salle.toutes().values()) if (q.serie.equals(serie) && Couts.tous().containsKey(q.id)) liste.add(q);
+        liste.clear(); for (Salle q : Salle.toutes().values()) if (rayon(q).equals(serie) && Couts.tous().containsKey(q.id)) liste.add(q);
         if (liste.stream().noneMatch(q -> q.id.equals(choix)) && !liste.isEmpty()) choix = liste.get(0).id;
+        button("Panneau de la base", gx, bas() - (b("peut") ? 68 : 20), w, Style.GHOST, () -> send("panneau", "")).active = b("marche");
         if (b("peut")) {
             if (nommer) { champ = field(gx, bas() - 44, w, "Nom de la colonie", 32); champ.setValue(s("nom")); setInitialFocus(champ); button("Enregistrer", gx, bas() - 20, w, Style.SOLID, () -> { send("nom", champ.getValue()); nommer = false; rebuildWidgets(); }); }
             else {
@@ -70,8 +72,8 @@ public class ColonieScreen extends MeridianPanel {
                 var o = button(b("ouverte") ? "Fermer la colonie" : "Déclarer ouverte", gx, bas() - 20, w, b("ouverte") ? Style.GHOST : Style.SOLID, () -> send("ouvrir", "")); o.active = b("marche");
             }
         }
-        int[] lt = new int[3]; int som = 0; for (int k = 0; k < 3; k++) som += lt[k] = Gfx.width(minecraft.font, SERIES[k][1], false); int jeu = Math.max(0, mw() - 4 - som) / 3;
-        for (int k = 0, tx = mx0(); k < 3; tx += lt[k] + jeu + 2, k++) { String id = SERIES[k][0]; button(SERIES[k][1], tx, haut() - 4, lt[k] + jeu, Style.TAB, () -> { serie = id; defile = 0; rebuildWidgets(); }).selected(serie.equals(id)); }
+        int lo = (mw() - 4) / 2;
+        for (int k = 0; k < SERIES.length; k++) { String id = SERIES[k][0]; button(SERIES[k][1], mx0() + k % 2 * (lo + 4), haut() - 4 + k / 2 * 22, lo, Style.TAB, () -> { serie = id; defile = 0; rebuildWidgets(); }).selected(serie.equals(id)); }
         var f = button("Fabriquer", dx0(), bas() - 20, dw(), Style.SOLID, () -> send("faire", choix)); f.active = reste == 0 && minecraft.player != null && Couts.assez(minecraft.player, choix);
     }
 
@@ -114,9 +116,10 @@ public class ColonieScreen extends MeridianPanel {
         if (!marche) { text(g, "Il ne bat qu'à la surface d'une planète.", x, y, w, MU); return; }
         ligne(g, "Présents", String.valueOf(i("gens")), x, y, w, TX); y += 12; ligne(g, "Dôme", i("rayon") + " blocs", x, y, w, TX); y += 12;
         if (i("pose") < 100) { ligne(g, "Montage", i("pose") + " %", x, y, w, CY); y += 12; } else if (ouverte && !s("par").isEmpty()) { ligne(g, "Décrétée par", "", x, y, w, TX); y += 11; g.drawString(font, fit(s("par"), w), x, y, TX, false); y += 12; }
+        if (i("alerte") > 0) { ligne(g, "Alerte", i("alerte") > 1 ? "évacuation" : "vigilance", x, y, w, i("alerte") > 1 ? RED : AMB); y += 12; }
         y += 6; label(g, "Essences", x, y); y += 13; int e = i("ess"), dw = (w - 6) / 2;
         for (int k = 0; k < 4; k++) { boolean a = (e & 1 << k) != 0; int cx = x + (k % 2) * (dw + 6), cy = y + k / 2 * 13; Gfx.roundRect(g, cx, cy + 1, 6, 6, 3, a ? TEINTES[k] : 0x30BFE4EC, a ? TEINTES[k] : 0x20BFE4EC); g.drawString(font, ESS[k], cx + 10, cy, a ? TX : DIM, false); }
-        y += 28; int fin = b("peut") ? bas() - 50 : bas(); if (y + 30 <= fin) text(g, e == 15 ? "Le dôme est au plus large." : "Chacune, posée en main sur le cœur, élargit le dôme de 4 blocs.", x, y, w, DIM);
+        y += 28; int fin = bas() - (b("peut") ? 74 : 26); if (y + 30 <= fin) text(g, e == 15 ? "Le dôme est au plus large." : "Chacune, posée en main sur le cœur, élargit le dôme de 4 blocs.", x, y, w, DIM);
     }
 
     private void module(GuiGraphics g, int x, int y, int w, int mx, int my) {

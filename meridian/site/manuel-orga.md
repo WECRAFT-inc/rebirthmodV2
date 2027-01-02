@@ -264,7 +264,7 @@ Recette : 2 cuivre + 1 fer + 2 redstone → 2 lots. Un lot par réparation.
 
 ### Salles préfabriquées
 
-Quarante et un modules contiennent chacun une pièce entière et meublée (onglet « Rebirth · Salles préfabriquées »). En survie, ils se fabriquent au Cœur de colonie (voir « Fonder une colonie »).
+73 modules contiennent chacun une pièce entière et meublée (onglet « Rebirth · Salles préfabriquées »). En survie, ils se fabriquent au Cœur de colonie (voir « Fonder une colonie »).
 
 #### Salles de machines
 
@@ -301,6 +301,8 @@ Quarante et un modules contiennent chacun une pièce entière et meublée (ongle
 | Atelier de bord | 17 × 7 × 13 | Deux établis, les outils au mur, les servantes à portée de main. |
 | Cabine du commandant | 13 × 6 × 13 | Un bureau face aux étoiles, un coin salon, une chambre et sa salle d'eau. |
 | Carrefour | 11 × 6 × 11 | Un nœud de couloirs, un banc, un arbre : chaque côté s'ouvre en y posant un module. |
+| Salle de projection | 15 × 8 × 17 | Quatre rangées de fauteuils face à un mur d'écrans : on y passe les nouvelles de la Terre, et le reste. |
+| Observatoire | 17 × 11 × 17 | Un planétaire au centre, des vitres hautes de deux étages : on y prépare la route. |
 
 #### Bases de terrain
 
@@ -323,6 +325,43 @@ Elles se clipsent les unes aux autres : on commence par le sas, posé au sol sur
 | Base : observatoire | 13 × 8 × 13 | Murs et toit de verre. |
 | Base : hangar à véhicules | 17 × 9 × 17 | Une baie de 9 × 5 ouverte sur l'extérieur : l'air n'y tient pas. |
 | Base : place couverte | 17 × 8 × 13 | Des bancs, des arbres et le drapeau, sous verrière. |
+| Base : poste de commandement | 17 × 8 × 15 | La table holographique, six pupitres et de grandes vitres sur le terrain : on y suit tout ce qui sort et tout ce qui rentre. |
+| Base : salle du conseil | 13 × 6 × 13 | Une table ronde de pupitres, un tableau, une vitre : la colonie y décide. |
+| Base : sanitaires | 11 × 6 × 11 | Trois douches, trois toilettes, des lavabos sous un long miroir ; on y laisse la poussière du dehors. |
+| Base : poste de garde | 13 × 6 × 13 | Les écrans de surveillance, un râtelier de casiers et deux cellules vitrées. |
+| Base : salle de sport | 15 × 7 × 13 | Pour garder ses os sous une petite gravité : tapis, bancs, sacs, et la vue sur le terrain. |
+| Base : veillée | 13 × 6 × 13 | Des fauteuils, des livres, un aquarium : on y attend l'aube ensemble. |
+| Base : chambres | 15 × 6 × 15 | Six chambres fermées de part et d'autre d'un couloir, chacune avec sa fenêtre. |
+| Base : maison du gouverneur | 13 × 6 × 13 | Un bureau, un salon, une chambre et sa salle d'eau : pour celui ou celle qui répond de la colonie. |
+| Base : support de vie | 21 × 10 × 14 | Recycleur, électrolyseur, réservoir et climatisation : l'air et l'eau de toute une ville. |
+| Base : recyclage | 19 × 8 × 11 | Compacteur, cuve à biomasse et craqueur d'ammoniac : ici, rien ne se jette. |
+| Base : station d'ergol | 25 × 8 × 14 | De quoi refaire le plein des navettes sans remonter à bord. |
+| Base : bouclier | 17 × 11 × 17 | Le projecteur sous sa coupole : il tient les tempêtes et le reste à distance. |
+| Base : gravité | 17 × 11 × 17 | Un cœur de gravité pour les mondes qui pèsent trop peu, ou beaucoup trop. |
+| Base : réacteur | 21 × 13 × 23 | Un réacteur à fusion posé sur le sol d'une planète : la colonie ne dépend plus de personne. |
+| Base : tour de guet | 9 × 18 × 9 | Trois étages et une vigie vitrée : on voit venir le mauvais temps, et les visiteurs. |
+| Base : école | 13 × 6 × 13 | Six pupitres, un tableau, une carte du ciel : les premiers enfants de la colonie. |
+| Base : cantine du port | 15 × 6 × 13 | Un long comptoir, des tables hautes, de la lumière basse : le premier lieu que trouvent les équipages de passage. |
+| Base : aire d'atterrissage | 23 × 6 × 23 | Une dalle balisée où poser une navette, ses feux, son mât et de quoi ravitailler. |
+| Base : champ solaire | 19 × 6 × 15 | Quatre grands panneaux et leur transformateur, à ciel ouvert. |
+| Base : éoliennes | 21 × 12 × 9 | Trois éoliennes en ligne : là où il y a de l'air, il y a du courant. |
+| Base : chantier de forage | 15 × 10 × 15 | Une tour, ses tiges, une pompe et des conteneurs : la colonie cherche ce qu'il y a dessous. |
+
+#### Dômes
+
+Ronds et vitrés, avec un passage possible sur chacun des quatre côtés. Le terrain autour de la coupole reste comme il est.
+
+| Dôme | Largeur × hauteur × profondeur | Contenu |
+| --- | --- | --- |
+| À aménager | 17 × 11 × 17 | Une coupole vide, son sol et sa lumière : le reste est à vous. |
+| Grand, à aménager | 29 × 15 × 29 | Vingt-neuf blocs de large et rien dedans : de quoi y bâtir tout un quartier. |
+| Jardin | 17 × 12 × 17 | De la mousse, des fleurs et un grand arbre : l'endroit où l'on va respirer. |
+| Forêt | 31 × 17 × 31 | Quatre grands arbres, un sous-bois et un sentier : une forêt entière sous le verre. |
+| Cultures | 23 × 13 × 23 | Trois couronnes de bacs autour d'une cuve d'oxygène : de quoi nourrir toute la colonie. |
+| Habitations | 23 × 13 × 23 | Huit alcôves sous le verre, chacune avec son lit et son armoire, autour d'une place commune. |
+| Grand-place | 27 × 15 × 27 | Le monument au centre, des bancs, des étals : c'est là que la colonie se rassemble. |
+| Planétarium | 21 × 14 × 21 | Le système entier tourne au-dessus des sièges ; on vient y apprendre le ciel. |
+| Atelier lourd | 29 × 15 × 29 | Presse, bras robotisé, pont roulant et turbine : de quoi fabriquer gros. |
 
 - **Poser** : module en main, viser un mur ; la salle se monte derrière, le sol à hauteur des pieds. Le cadre bleu montre l'emprise, le rouge ce qui gêne. En créatif, ce qui gêne est remplacé.
 - **Avec ou sans murs** : accroupi + clic droit. Sans les murs, seul l'équipement est posé, pour une salle déjà bâtie aux mêmes dimensions.
@@ -495,9 +534,27 @@ Pour l'organisateur : les joueurs découvrent la dernière colonne dans le carne
 
 1. **Décret.** Console, page Navigation, système actuel, planète choisie, bloc « Colonisation » : deux officiers différents de niveau 3 ou plus y entrent chacun leur code, depuis n'importe quel terminal. Le premier code attend trente minutes. Chaque officier voit son code dans « Manuel et éjection ».
 2. **Le Cœur.** Il ne se fabrique pas. Il est remis une seule fois par monde, à qui a saisi le second code ; si cette personne n'est pas en jeu, au premier officier présent.
-3. **La pose.** Clic droit au sol, sur le monde décrété. Le Cœur s'ouvre et la pièce centrale (17 × 9 × 17) se monte autour de lui en une vingtaine de secondes. Il lui faut du terrain naturel ; des pieds comblent une pente.
-4. **Les modules.** Clic droit sur le Cœur : les quarante et un modules préfabriqués s'y fabriquent, un à la fois, avec le fer, le quartz, le verre, le cuivre, la poudre lumineuse et la redstone de son inventaire, plus la machine centrale pour les salles de machines. Ils n'ont plus de recette à l'établi.
+3. **La pose.** Clic droit au sol, sur le monde décrété. Le Cœur s'ouvre et la pièce centrale (21 × 14 × 21, deux étages) se monte autour de lui en une vingtaine de secondes. Il lui faut du terrain naturel ; des pieds comblent une pente.
+4. **Les modules.** Clic droit sur le Cœur : les 73 modules préfabriqués s'y fabriquent, un à la fois, avec le fer, le quartz, le verre, le cuivre, la poudre lumineuse et la redstone de son inventaire, plus la machine centrale pour les salles de machines. Ils n'ont plus de recette à l'établi.
 5. **L'ouverture.** Un officier de niveau 3 ou plus y déclare la colonie ouverte : titre à l'écran pour tout l'équipage, ligne au journal, état visible dans la console. Le même bouton la ferme.
+
+#### Le panneau de la base
+
+Le bouton « Panneau de la base », à l'écran du Cœur, ouvre la console sur la colonie ; tout poste informatique posé sur ce monde fait pareil. Depuis le vaisseau, on passe de l'un à l'autre en haut du menu. Les pages sont celles du bord, limitées à la base :
+
+- **Accueil** : carte des modules, habitants présents, temps qu'il fait dehors, ce qui demande une action.
+- **Colonie** : modules, machines, réserves, et l'onglet « Administrer ».
+- **Plan, Portes, Habitants, Caméras, Messages, Journal** : comme à bord.
+
+| Ordre | Niveau |
+| --- | --- |
+| Parler à toute la base | 2 |
+| Renommer, ouvrir ou fermer, lancer ou lever une alerte | 3 |
+| Sceller toutes les portes, démonter un module | 5 |
+
+Vigilance et évacuation font sonner la base et changent ses lumières ; le vaisseau voit l'alerte. Une base sans personne garde son dernier état connu et se réveille le temps d'exécuter un ordre. Elle a son propre courant : les pannes du vaisseau ne l'atteignent pas, et ses machines ne servent pas au vaisseau.
+
+#### Bon à savoir
 
 - Dôme de 24 blocs : air respirable, loi du monde suspendue. Chaque essence (vie, feu, froid, mémoire) donnée au Cœur l'élargit de 4 blocs, jusqu'à 40.
 - Cassé, le Cœur se ramasse ; reposé dans sa pièce, il reprend sa place. La plaque à droite de l'entrée démonte toute la pièce et le rend.
@@ -781,7 +838,8 @@ Le mod ajoute 119 blocs d'équipement, 148 blocs de décoration de bord, 336 blo
 | Morts | Table d'autopsie, Tiroirs de morgue ; objet : Housse mortuaire |
 | Armement | 5 armes, 9 munitions (9 mm, .45 ACP et leurs frangibles, 5,56 mm et perforantes, calibre 12 chevrotine et balle, .338 Lapua), cellule d'énergie ; pièces : canon, canon long, mécanisme, carcasse, crosse, lunette |
 | Éclairage et fenêtres | Éclairage de bord, Interrupteur, Rideau extérieur à lamelles |
-| Salles | Quarante et un modules préfabriqués (dix salles de machines, seize pièces, quinze modules de base) et la pièce centrale d'une colonie, Interrupteur à cadre, Bobine haute tension, Armoire électrique, Baie mémoire, Soufflerie, Couronne A.T.L.A.S., Passerelle et son escalier, Chemin de câbles, Câbles pendants, Parois de bord (lisse, à trappe, ventilée, éclairée), Montant, Plancher et Plafond techniques |
+| Salles | 73 modules préfabriqués (dix salles de machines, 18 pièces, 36 modules de base, 9 dômes) et la pièce centrale d'une colonie, Interrupteur à cadre, Bobine haute tension, Armoire électrique, Baie mémoire, Soufflerie, Couronne A.T.L.A.S., Passerelle et son escalier, Chemin de câbles, Câbles pendants, Parois de bord (lisse, à trappe, ventilée, éclairée), Montant, Plancher et Plafond techniques |
+| Grandes pièces | 22 décors de plusieurs blocs, animés, sans effet sur le vaisseau : Grosse turbine, Alternateur, Presse hydraulique, Bras robotisé, Cuve sous pression, Silo à grain, Échangeur thermique, Grosse pompe, Grappe de calcul, Grande parabole, Éolienne, Pont roulant, Champ solaire, Grand aquarium, Grand arbre, Planétaire, Monument des pionniers, Mur de ventilation, Caisson de sommeil, Transformateur, Conteneur, Tour de forage |
 | Mondes | 333 blocs, plantes et cristaux des quarante planètes (onglet créatif « Rebirth · Les quarante mondes ») ; objets : Cœur de colonie, Catalyseur boréal, Doublure thermique, Sifflet |
 
 ### Onglets créatifs

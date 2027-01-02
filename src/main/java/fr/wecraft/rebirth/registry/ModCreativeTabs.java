@@ -203,6 +203,7 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> DECO = onglet("deco", "itemGroup.rebirth.deco", PORTES.getId(), () -> ModItems.SHIP_LIGHT.get().getDefaultInstance(), (params, out) -> {
                 ModItems.SALLES.forEach(g -> out.accept(g.get()));
                 for (String r : RAYONS) { fr.wecraft.rebirth.deco.Deco.TOUS.values().stream().filter(b -> b.o.equals(r)).forEach(b -> out.accept(fr.wecraft.rebirth.deco.Deco.BLOCS.get(b.id).get())); if (r.equals("lumiere")) { out.accept(ModItems.SHIP_LIGHT.get()); out.accept(ModItems.LIGHT_SWITCH.get()); } if (r.equals("soins")) for (var a : java.util.List.of(ModItems.MICROSCOPE, ModItems.BLOOD_ANALYZER, ModItems.INCUBATOR, ModItems.ASSAY_BENCH, ModItems.PHARMA_SYNTHESIZER)) out.accept(a.get()); }
+                fr.wecraft.rebirth.deco.Grands.BLOCS.values().forEach(b -> out.accept(b.get()));
                 out.accept(ModItems.SHIP_SIGN.get());
                 out.accept(ModItems.MEMORIAL_PLAQUE.get());
                 out.accept(ModItems.MERIDIAN_MODEL.get());

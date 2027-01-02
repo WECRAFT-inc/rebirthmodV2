@@ -143,7 +143,7 @@ public class ChipHud implements LayeredDraw.Layer {
         small(g, s, x + 18, y + 4, col == FAINT ? MUTED : TXT);
         if (!mal()) return;
         double q = q(); int c = q >= 0.25 ? AMB : RED; String m = "Signal " + Math.round(q * 100) + " %" + (conseil().isEmpty() ? "" : " · " + conseil());
-        int w2 = smallWidth(m) + 30, x2 = g.guiWidth() - w2 - 6; panel(g, x2, y + 18, w2, 14, c); barres(g, x2 + 5, y + 21, q, c); small(g, m, x2 + 23, y + 22, TXT);
+        int w2 = smallWidth(m) + 30, x2 = g.guiWidth() - w2 - 6, y2 = x2 < fr.wecraft.rebirth.client.monde.MondeClient.bordJauge(g.guiWidth()) + 4 ? 36 : y + 18; panel(g, x2, y2, w2, 14, c); barres(g, x2 + 5, y2 + 3, q, c); small(g, m, x2 + 23, y2 + 4, TXT);
     }
 
     private static void hints(GuiGraphics g, int x, int y) {

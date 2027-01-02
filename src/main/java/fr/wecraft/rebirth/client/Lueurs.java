@@ -18,6 +18,8 @@ public final class Lueurs {
     private static String regime = "";
     private static int modules; private static boolean usure;
     private static long finAt;
+    /** Alerte de la base où l'on se trouve (0 à 2), ou -1 ailleurs. */
+    private static int base = -1;
     /** Teinte et intensité affichées, qui rejoignent en douceur celles du régime. */
     private static float r = 1, v = 1, b = 1, i = 1;
     private static long avant;
@@ -25,10 +27,12 @@ public final class Lueurs {
     private static long creuxAt, creuxFin;
 
     public static void on(JsonObject o) {
-        regime = ChipData.str(o, "r", ""); modules = o.has("m") ? o.get("m").getAsInt() : 0; usure = o.has("u");
+        regime = ChipData.str(o, "r", ""); modules = o.has("m") ? o.get("m").getAsInt() : 0; usure = o.has("u"); base = o.has("b") ? o.get("b").getAsInt() : -1;
         finAt = o.has("t") ? Util.getMillis() + o.get("t").getAsInt() * 1000L : 0;
     }
-    public static void clear() { regime = ""; usure = false; r = v = b = i = 1; }
+    public static void clear() { base = -1; regime = ""; usure = false; r = v = b = i = 1; }
+    /** Alerte à montrer : celle de la base quand on y est, sinon celle du vaisseau. */
+    public static String alerte() { return base < 0 ? ClientBridge.alert : base > 1 ? "rouge" : base > 0 ? "jaune" : "verte"; }
     public static String regime() { return regime; }
 
     /** Couleur de l'air ambiant et force de la teinte. */

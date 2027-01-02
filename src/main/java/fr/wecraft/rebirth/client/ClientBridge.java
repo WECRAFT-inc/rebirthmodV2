@@ -14,7 +14,8 @@ public final class ClientBridge {
         status = s.status();
     }
 
-    public static int alertColor() {
+    public static int alertColor() { return couleur(alert); }
+    public static int couleur(String alert) {
         return alert.equals("rouge") ? 0xFFFF4A4A : alert.equals("jaune") ? 0xFFFFC24A : 0xFF4AE08A;
     }
 }

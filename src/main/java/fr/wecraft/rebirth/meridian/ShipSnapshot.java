@@ -78,7 +78,7 @@ public final class ShipSnapshot {
                 JsonObject r = new JsonObject();
                 r.addProperty("id", id);
                 r.addProperty("deck", deckId);
-                r.addProperty("name", "Compartiment " + id);
+                String module = fr.wecraft.rebirth.monde.Bases.piece(level, BlockPos.containing(sx / n + 0.5, sy / n + 0.5, sz / n + 0.5)); r.addProperty("name", module != null ? module : "Compartiment " + id);
                 r.addProperty("volume", c.volume());
                 r.add("rects", rects(rows));
                 if (section != null) r.addProperty("section", section);
@@ -326,6 +326,7 @@ public final class ShipSnapshot {
         }
         JsonObject t = new JsonObject();
         t.addProperty("full", true);
+        t.add("bases", fr.wecraft.rebirth.monde.Bases.telemetry(server));
         t.add("rooms", roomsJson);
         t.add("players", players);
         t.add("doors", fr.wecraft.rebirth.door.Doors.telemetry(server));

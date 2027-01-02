@@ -116,7 +116,7 @@ def scene(cells, geants, cache=lambda p: False, spin=0):
                 out.append((t, P + o, UV, nn, C, g, .45 if gl else 1))
     for x, y, z, n, f in geants:
         M = K.rotm("y", ANG[f]); o = np.array((x + .5, y, z + .5))
-        for P, UV, nn, C, g, al in rbm(n, spin): out.append(("rebirth:giant/kit", P / 16 @ M.T + o, UV, M @ nn, C, g, al))
+        for P, UV, nn, C, g, al in rbm(n, spin): out.append(("rebirth:giant/kit_grand" if n.startswith("grand_") else "rebirth:giant/kit", P / 16 @ M.T + o, UV, M @ nn, C, g, al))
     return out
 def tableau(Q):
     a = np.zeros((len(Q), 37), np.float32); [TX.get(q[0]) for q in Q]

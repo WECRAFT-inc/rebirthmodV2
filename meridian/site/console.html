@@ -379,6 +379,7 @@ button.mn{background:#2c3a44;box-shadow:inset 2px 2px 0 #46606e,inset -2px -2px 
 .subtabs em.amb{color:var(--amb)}.subtabs em.red{color:var(--red)}
 .tab[aria-pressed=true] em{color:inherit}
 /* ---------- Menu ---------- */
+.sites{display:grid;gap:2px;padding:0 14px 12px}.sites button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:7px 10px;border:1px solid transparent;border-left:3px solid transparent;background:none;color:var(--mu);font:inherit;font-size:14px;cursor:pointer}.sites button:hover{color:var(--tx);background:rgba(98,230,242,.05)}.sites button[aria-pressed=true]{color:var(--tx);background:rgba(98,230,242,.09);border-left-color:var(--cy)}.sites b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sites small{font-size:11.5px;color:var(--dim)}.sites i{display:none}.sites button:has(i.red),.sites button:has(i.amb){grid-template-columns:8px minmax(0,1fr) auto}.sites i.red,.sites i.amb{display:block;width:8px;height:8px;border-radius:50%;background:var(--amb)}.sites i.red{background:var(--red)}
 nav .navq{position:relative;padding:0 14px 12px}
 nav .navq input{width:100%;font-size:14px;padding:9px 30px 9px 11px;border-color:var(--ln2)}
 nav .navq kbd{position:absolute;right:24px;top:9px;font:500 11px var(--f-mono);color:var(--dim);border:1px solid var(--ln);padding:0 5px;pointer-events:none}
@@ -473,7 +474,7 @@ input.xl{font-size:17px;padding:12px 14px;border-color:var(--cy2);background:rgb
 @media (max-width:1120px) and (min-width:861px){header{gap:12px;flex-wrap:nowrap}.brand{font-size:20px;letter-spacing:.16em}.brand small,.who span{display:none}.chip{white-space:nowrap}#app{grid-template-columns:206px 1fr}}
 .kio .btns,.kio .b{display:none}
 @media (max-width:1240px){.g-plan{grid-template-columns:minmax(0,1fr) minmax(290px,340px)}.g-plan>.rail{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:8px}.g-plan>.rail>input{width:190px;margin:0;flex:none}.rail-l{display:flex;max-height:none;min-height:0;margin:0;overflow-x:auto}.lv,.lv.mt{flex:none;border-left:0;border-bottom:2px solid transparent;padding:6px 10px;white-space:nowrap}.lv[aria-current=true]{border-bottom-color:var(--cy)}.lv em{margin-left:4px}.rail .lbl{margin:auto 0;white-space:nowrap}.rail .empty{padding:0 8px;white-space:nowrap}.rail .more{margin:0;width:auto;white-space:nowrap}}
-@media (max-width:860px){nav{display:block;padding:8px 0 0}nav .navq{padding:0 16px 8px}nav .menu{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 8px}nav .menu::-webkit-scrollbar{display:none}nav .mh{display:none}nav .menu a{flex:none;padding:9px 11px;gap:8px;font-size:13.5px}nav .menu .bad{margin-left:4px}nav .navq kbd{display:none}
+@media (max-width:860px){.sites{display:flex;overflow-x:auto;padding:0 16px 8px}.sites button{flex:none}nav{display:block;padding:8px 0 0}nav .navq{padding:0 16px 8px}nav .menu{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 8px}nav .menu::-webkit-scrollbar{display:none}nav .mh{display:none}nav .menu a{flex:none;padding:9px 11px;gap:8px;font-size:13.5px}nav .menu .bad{margin-left:4px}nav .navq kbd{display:none}
   .g-plan,.g-man,.g-portes{grid-template-columns:minmax(0,1fr)}.ficheAvant>.stack:last-child{order:-1}.etatv .btns{margin-left:0}.dr{gap:9px}.dr-n{min-width:32px}.dr .b{min-width:68px;padding:3px 8px}.brand small,.who span{display:none}header{gap:8px 14px}.pr-w{display:none}.duo,.duo2{grid-template-columns:minmax(0,1fr)}.pg-t button{margin-left:0}
   .simgrid,.mangrid{grid-template-columns:minmax(0,1fr)}.simgrid>:nth-child(2){order:-1}#simv{height:52vh!important}}
 </style>
@@ -605,6 +606,33 @@ async function boot() {
 }
 
 /* =====================================================================
+   Vaisseau ou base : la console montre un lieu à la fois. Les pages sont les mêmes, l'état qu'elles lisent est filtré.
+   ===================================================================== */
+let RAW = null;
+const siteOf = (deck) => { const i = String(deck || "").indexOf("/"), k = i > 0 ? String(deck).slice(0, i) : ""; return RAW && RAW.bases && RAW.bases[k] ? k : ""; };
+function siteView(st) {
+  RAW = st; if (st.display || !st.me) return st;
+  const B = st.bases || {}, ici = Object.values(B).find(b => b.ici);
+  if (ui.site === undefined) ui.site = Q.get("base") && B[Q.get("base")] ? Q.get("base") : ici ? ici.id : "";
+  if (ui.site && !B[ui.site]) ui.site = "";
+  HULL = ui.site ? null : HULL_SHIP;
+  if (!Object.keys(B).length) return st;
+  const k = ui.site, pick = (o, f) => Object.fromEntries(Object.entries(o || {}).filter(([, x]) => f(x))), inK = (d) => siteOf(d) === k;
+  const rooms = pick(st.rooms, r => inK(r.deck)), doors = pick(st.doors, d => inK(d.deck)), v = { ...st, rooms, doors };
+  v.decks = st.decks.filter(d => inK(d.id)); v.alerts = (st.alerts || []).filter(a => a.room ? rooms[a.room] : a.door ? doors[a.door] : !k);
+  if (st.cameras) v.cameras = pick(st.cameras, c => (c.room && st.rooms[c.room] ? siteOf(st.rooms[c.room].deck) : "") === k);
+  if (st.airlocks) v.airlocks = { ...st.airlocks, list: (st.airlocks.list || []).filter(a => inK(a.deck)) };
+  const lieu = (id) => { const d = String(id || "").split("|")[0].replace(/^rebirth:/, ""); return B[d] ? d : ""; };
+  v.damage = (st.damage || []).filter(d => lieu(d.id) === k);
+  if (!k) return v;
+  const b = v.site = B[k]; v.ship = { ...st.ship, alert: null }; v.life = null; v.sections = {}; v.comms = null;
+  v.decks = v.decks.slice().sort((a, c) => (a.y0 ?? 0) - (c.y0 ?? 0)).map((d, i) => d.named ? d : { ...d, name: v.decks.length > 1 ? "Niveau " + (i + 1) : "La base" });
+  const T = st.power && st.power.telem; v.power = { ...(st.power || {}), telem: { mode: "normal", breakers: T && T.breakers ? pick(T.breakers, x => inK(x.deck)) : undefined, devices: ((T && T.devices) || []).filter(x => lieu(x.id) === k), roomsOff: (T && T.roomsOff) || [] } };
+  v.me = { ...st.me, pages: ["home", "colonie", ...["plan", "doors", "crew", "cameras", "chat", "procs", "log"].filter(p => st.me.pages.includes(p))] };
+  return v;
+}
+
+/* =====================================================================
    État de l'interface
    ===================================================================== */
 const ui = { tab: {}, open: {}, more: {}, navQ: "", page: "home", deck: null, room: null, door: null, person: null, sec: null, crewF: "all", logF: "all", q: {}, draft: null, planet: null, field: null, comlink: null, system: null };
@@ -613,7 +641,7 @@ document.addEventListener("scroll", () => { if (MIRROR_KEY) mirrorPush(); }, tru
 { const h = location.hash.replace(/^#/, ""); if (h && MC.pageOf(h)) ui.page = MC.pageOf(h); }
 let lastHash = "";
 function syncHash() { if (SCREEN || ui.page === lastHash) return; lastHash = ui.page; try { history.replaceState(null, "", location.pathname + location.search + "#" + ui.page); } catch {} }
-function update(state, serverNow) { OFF = (serverNow || Date.now()) - Date.now(); V = state; chatWatch(); if (!LOGIN.done && V.me && !SCREEN && !MIRROR_KEY) loginAnim(); if (V.me && !V.me.pages.includes(ui.page)) ui.page = V.me.pages[0] || "home"; render(); }
+function update(state, serverNow) { OFF = (serverNow || Date.now()) - Date.now(); RAW = state; V = siteView(state); chatWatch(); if (!LOGIN.done && V.me && !SCREEN && !MIRROR_KEY) loginAnim(); if (V.me && !V.me.pages.includes(ui.page)) ui.page = V.me.pages[0] || "home"; render(); }
 
 function act(action, ok) {
   if (action.door && /^door\.(open|lock|lockdown)$/.test(action.type)) doorSeen(action.door);
@@ -631,7 +659,8 @@ const RANK = { gone: 0, ok: 1, warn: 2, vac: 3, fire: 4 };
 const rs = (r) => MC.roomStatus(V, r);
 const deckStatus = (did) => Object.values(V.rooms).filter(r => r.deck === did).map(rs).reduce((a, s) => RANK[s] > RANK[a] ? s : a, "ok");
 const roomsOf = (did) => Object.values(V.rooms).filter(r => r.deck === did);
-const roomName = (id) => V.rooms[id] ? V.rooms[id].name : "—";
+/* Une pièce de l’autre côté (vaisseau vu d’une base, base vue du vaisseau) garde son nom, précédé du lieu. */
+const roomName = (id) => V.rooms[id] ? V.rooms[id].name : RAW && RAW.rooms[id] ? ((RAW.bases || {})[siteOf(RAW.rooms[id].deck)] || { nom: "Vaisseau" }).nom + " · " + RAW.rooms[id].name : "—";
 const deckName = (id) => { const d = V.decks.find(x => x.id === id); return d ? d.name : id; };
 const fmtT = (t) => new Date(t + 0).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 const n1 = (x) => (x == null || isNaN(x)) ? "—" : (+x).toFixed(1).replace(".", ",");
@@ -688,7 +717,26 @@ const MENU = [
     ["screens", "Écrans", ["screens"], "M3 5h18v11H3zM9 20h6M12 16v4"],
     ["orga", "Ressources", ["orga", "branding"], "M3 6h6l2 2h10v11H3z"]]]
 ];
-const ENTRIES = MENU.flatMap(([, l]) => l).map(([id, name, pages, icon]) => ({ id, name, pages, icon }));
+const ico = (id) => MENU.flatMap(([, l]) => l).find(e => e[0] === id)[3];
+const MENU_BASE = [
+  ["", [["home", "Accueil", ["home"], ico("home")]]],
+  ["Base", [
+    ["colonie", "Colonie", ["colonie"], "M3 19h18M5 19a7 7 0 0114 0M12 12V5M12 5l5 2-5 2"],
+    ["plan", "Plan et pièces", ["plan"], ico("plan")],
+    ["doors", "Portes", ["doors"], ico("doors")]]],
+  ["Habitants", [
+    ["crew", "Habitants", ["crew"], ico("crew")],
+    ["cameras", "Caméras", ["cameras"], ico("cameras")],
+    ["chat", "Messages", ["chat"], ico("chat")]]],
+  ["Aide", [["procs", "Manuel", ["procs"], ico("procs")], ["log", "Journal", ["log"], ico("log")]]]
+];
+const ENTRIES = [...MENU, ["", MENU_BASE[1][1].slice(0, 1)]].flatMap(([, l]) => l).map(([id, name, pages, icon]) => ({ id, name, pages, icon }));
+/* Ce que les pages disent d’elles-mêmes quand on regarde une base. */
+const SITE_HELP = {
+  home: ["Ce qui s’y passe, qui s’y trouve, et ce qu’il faut faire maintenant.", "Un clic sur un module de la carte ouvre sa fiche. Les boutons du bandeau préviennent la base entière."],
+  colonie: ["Ses modules, ses machines, ses réserves, et les ordres qu’on peut lui donner.", "Les modules se fabriquent au Cœur de colonie, sur place : c’est là que se prennent les matières. D’ici, on suit la fabrication et on démonte."],
+  crew: ["Qui est sur place, et dans quel état.", ""], plan: ["Tout ce qui concerne une pièce de la base : son air, ses portes, son courant.", "Choisissez une pièce sur le plan. Les boutons Air, Température et Courant recolorent le plan."]
+};
 const entryOf = (page) => ENTRIES.find(e => e.pages.includes(page)) || ENTRIES[0];
 /* Ce que chaque page montre, en une phrase, et comment s'en servir. */
 const PAGE_HELP = {
@@ -723,16 +771,17 @@ const TABS = {
   procs: () => [["manuel", "Manuel de bord"], ["ejection", "Éjecter une pièce", V.procs.filter(p => p.status === "wait" || p.status === "countdown" || p.status === "running").length, "red"]],
   admin: () => [["scenes", "Pannes et scènes", V.faults.filter(f => f.active).length, "amb"], ["reserves", "Réserves"], ["atlas", "A.T.L.A.S. et sécurité"], ["technique", "Technique"]],
   structure: () => [...(perm("perms.edit") || V.me.admin ? [["niveaux", "Niveaux d’accès"]] : []), ...(perm("structure.edit") ? [["pieces", "Ponts et pièces"], ["terminaux", "Terminaux"]] : []), ...(perm("schedule.edit") ? [["seance", "Séance"]] : [])],
+  colonie: () => [["modules", "Modules", ((V.site || {}).modules || []).length], ["machines", "Machines", ((V.site || {}).machines || []).filter(m => m.st === "panne").length, "amb"], ["reserves", "Réserves"], ["gestion", "Administrer"]],
   orga: () => [["manuel", "Manuel du vaisseau"], ["sim", "Uniformes"]]
 };
 function curTab(p) { const l = TABS[p] ? TABS[p]() : [], c = ui.tab[p]; return l.some(x => x[0] === c) ? c : l[0] ? l[0][0] : ""; }
 function topOfPage() { const m = document.getElementById("main"); if (m) m.scrollTop = 0; }
 /* Titre de la page, à quoi elle sert, et ses onglets. */
 function pageHead() {
-  const e = entryOf(ui.page), vis = new Set(V.me.pages), h = PAGE_HELP[ui.page] || ["", ""];
+  const e = entryOf(ui.page), vis = new Set(V.me.pages), h = (V.site && SITE_HELP[ui.page]) || PAGE_HELP[ui.page] || ["", ""], nom = V.site ? (MENU_BASE.flatMap(([, l]) => l).find(x => x[0] === e.id) || [0, e.name])[1] : e.name;
   const tabs = e.pages.filter(p => vis.has(p)).flatMap(p => TABS[p] ? TABS[p]().map(t => [p, ...t]) : [[p, "", SUBNAME[p] || MC.PAGES[p]]]);
   const bar = tabs.length > 1 ? `<div class="subtabs" role="tablist">${tabs.map(([p, t, l, n, c]) => `<a data-fn="tabGo" data-arg="${p}/${t}" role="tab" tabindex="0" ${ui.page === p && (!t || t === curTab(p)) ? 'aria-selected="true"' : ""}>${esc(l)}${n ? `<em class="${c || ""}">${n}</em>` : ""}</a>`).join("")}</div>` : "";
-  return `<div class="pg"><div class="pg-t"><h1>${esc(e.name)}</h1><p>${esc(h[0])}</p>${h[1] ? `<button data-fn="aide" aria-expanded="${!!ui.aide}">${ui.aide ? "Masquer l’aide" : "Comment faire"}</button>` : ""}</div>${ui.aide && h[1] ? `<p class="pg-h">${esc(h[1])}</p>` : ""}${bar}</div>`;
+  return `<div class="pg"><div class="pg-t"><h1>${esc(nom)}</h1><p>${esc(h[0])}</p>${h[1] ? `<button data-fn="aide" aria-expanded="${!!ui.aide}">${ui.aide ? "Masquer l’aide" : "Comment faire"}</button>` : ""}</div>${ui.aide && h[1] ? `<p class="pg-h">${esc(h[1])}</p>` : ""}${bar}</div>`;
 }
 function menuBadge(id) {
   const b = (n, c) => n ? `<span class="bad ${c || ""}">${n}</span>` : "";
@@ -746,7 +795,9 @@ function menuBadge(id) {
 function navHtml() {
   const vis = new Set(V.me.pages), cur = entryOf(ui.page).id, q = (ui.navQ || "").trim();
   const search = `<div class="navq"><input id="navq" type="search" data-fn="navQ" placeholder="Porte, pièce, nom…" value="${esc(ui.navQ || "")}" aria-label="Rechercher une porte, une pièce, une personne ou une action" autocomplete="off"><kbd>/</kbd></div>`;
-  return search + `<div class="menu">` + MENU.map(([titre, l]) => {
+  const B = Object.values((RAW && RAW.bases) || {}).sort((a, b) => a.nom.localeCompare(b.nom));
+  const sites = B.length ? `<div class="sites"><button data-fn="site" data-arg="" aria-pressed="${!V.site}"><b>${esc(V.ship.name || "Vaisseau")}</b><small>vaisseau</small></button>${B.map(b => `<button data-fn="site" data-arg="${esc(b.id)}" aria-pressed="${!!V.site && V.site.id === b.id}"><i class="${b.alerte > 1 ? "red" : b.alerte ? "amb" : b.veille ? "off" : ""}"></i><b>${esc(b.nom)}</b><small>${esc(b.monde)}</small></button>`).join("")}</div>` : "";
+  return sites + search + `<div class="menu">` + (V.site ? MENU_BASE : MENU).map(([titre, l]) => {
     const items = l.filter(([, , pages]) => pages.some(k => vis.has(k)));
     if (!items.length) return "";
     return `${titre ? `<div class="mh">${esc(titre)}</div>` : ""}${items.map(([id, name, pages, icon]) => `<a data-go="${pages.find(k => vis.has(k))}" ${!q && cur === id ? 'aria-current="page"' : ""} tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg><span>${esc(name)}</span>${menuBadge(id)}</a>`).join("")}`;
@@ -833,7 +884,7 @@ function render() {
   if (V.me && MINDOWS && ui.app !== "meridian") return renderDesktop();
   if (!V.me) { app.innerHTML = `<div class="gate" style="grid-column:1/-1;grid-row:1/-1"><div><div class="brand">MERIDIAN</div><p class="red" style="margin-top:18px;letter-spacing:.12em">IDENTITÉ INCONNUE DU REGISTRE</p><p class="mu">Reconnectez-vous depuis un terminal du vaisseau.</p></div></div>`; return; }
   const todo = todoGroups(), urg = todo.filter(t => t.lvl === 2).length;
-  const shipChip = V.ship.alert ? `<span class="chip ${V.ship.alert >= "3" ? "crit" : "warn"}" data-go="home"><i></i>Alerte niveau ${esc(V.ship.alert)}</span>` : urg ? `<span class="chip crit" data-go="home"><i></i>${urg} urgence${urg > 1 ? "s" : ""}</span>` : todo.length ? `<span class="chip warn" data-go="home"><i></i>${todo.length} à surveiller</span>` : `<span class="chip ok"><i></i>Nominal</span>`;
+  const shipChip = V.site && V.site.alerte ? `<span class="chip ${V.site.alerte > 1 ? "crit" : "warn"}" data-go="home"><i></i>${V.site.alerte > 1 ? "Évacuation" : "Vigilance"}</span>` : V.ship.alert ? `<span class="chip ${V.ship.alert >= "3" ? "crit" : "warn"}" data-go="home"><i></i>Alerte niveau ${esc(V.ship.alert)}</span>` : urg ? `<span class="chip crit" data-go="home"><i></i>${urg} urgence${urg > 1 ? "s" : ""}</span>` : todo.length ? `<span class="chip warn" data-go="home"><i></i>${todo.length} à surveiller</span>` : `<span class="chip ok"><i></i>Nominal</span>`;
   const linkChip = LINK === "demo" ? `<span class="chip cy">Démo · sans mod</span>` : LINK === "lost" ? `<span class="chip crit">Liaison perdue</span>` : V.ship.modOnline ? `<span class="chip ok">Mod en ligne</span>` : `<span class="chip off">Mod hors ligne</span>`;
   const term = V.me.term && V.terminals[V.me.term];
   const d = new Date(now()), hh = d.getHours();
@@ -849,7 +900,7 @@ function render() {
   const tick = V.log.slice(0, 14).map(l => `<span>${fmtT(l.t)} · ${esc(l.who)} : ${esc(l.text)}</span>`).join("");
   morph(app, `
 <div class="top"><header>
-  <div class="brand">MERIDIAN<small>A.T.L.A.S. · CONSOLE DE BORD${term ? " · " + esc(term.name.toUpperCase()) : V.me.ws ? " · " + esc(MC.WS_NAMES[V.me.ws].toUpperCase()) : ""}</small></div>
+  <div class="brand">MERIDIAN<small>A.T.L.A.S. · ${V.site ? "BASE " + esc(V.site.nom.toUpperCase()) : "CONSOLE DE BORD"}${term ? " · " + esc(term.name.toUpperCase()) : V.me.ws ? " · " + esc(MC.WS_NAMES[V.me.ws].toUpperCase()) : ""}</small></div>
   <div class="hsep"></div>${MINDOWS ? `<button class="b sm ghost" data-fn="toDesk" title="Revenir au bureau Mindows">◂ Bureau</button>` : ""}${shipChip}${linkChip}
   <span class="sp"></span>
   <div class="clock" data-clock>${fmtT(now())}<small>${esc(MC.phaseNow(V, now()).name.toUpperCase())}</small></div>
@@ -917,7 +968,7 @@ function restoreForm(o) {
 /* ---------------------------- Forme réelle (scan de coque) ----------------------------
    Le mod envoie une vue de dessus, une vue de profil et une silhouette par pont, en codage par plages.
    Le grand axe du vaisseau est toujours affiché à l'horizontale. */
-let HULL = null;
+let HULL = null, HULL_SHIP = null;
 function unrle(b64, n) {
   const bin = atob(b64 || ""), out = new Uint8Array(n);
   let o = 0;
@@ -926,13 +977,14 @@ function unrle(b64, n) {
 }
 function hexRgb(h) { const n = parseInt(String(h).slice(1), 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 function setHull(h) {
-  if (!h || !h.w || !h.d) { HULL = null; return; }
+  if (!h || !h.w || !h.d) { HULL = HULL_SHIP = null; return; }
   const n = h.w * h.d, L = h.axis === "x" ? h.w : h.d;
   HULL = Object.assign({}, h, {
     rot: h.axis === "z", pal: (h.palette || []).map(hexRgb),
     tc: unrle(h.top.col, n), ty: unrle(h.top.y, n), sc: unrle(h.side.col, L * h.h), sd: unrle(h.side.depth, L * h.h),
     dk: (h.decks || []).map(d => ({ y0: d.y0, y1: d.y1, occ: d.occ, m: null })), url: {}
   });
+  HULL_SHIP = HULL; if (ui.site) HULL = null;
 }
 /* Passage monde → plan (u à droite, v vers le bas). Vaisseau orienté nord-sud : quart de tour. */
 const hullP = (x, z) => HULL && HULL.rot ? [z, -x] : [x, z];
@@ -1145,7 +1197,7 @@ function deckPlan(did, sec, o = {}) {
   const fs = v ? v.w * 11.5 / ((MAPV.px || {})[key] || 760) : Math.max(4, Math.min(W, H * 3) / 70), seen = (a, b, c, d) => !v || (c >= v.x0 && a <= v.x1 && d >= v.y0 && b <= v.y1);
   let g = "";
   if (hullUrl) g += hullImage(hullUrl, ` opacity=".9"`);
-  else if (deck && deck.kind !== "ring") {
+  else if (deck && deck.kind !== "ring" && !V.site) {
     const m = pad * 0.5;
     g += `<path d="M${x0 - m} ${z0 - m}L${x1 + m} ${z0 - m}L${x1 + pad * 1.8} ${(z0 + z1) / 2}L${x1 + m} ${z1 + m}L${x0 - m} ${z1 + m}L${x0 - m - pad * .4} ${z1 - H * .2}L${x0 - m - pad * .4} ${z0 + H * .2}Z" fill="rgba(98,230,242,.025)" stroke="var(--cy2)" stroke-width="${fs * .2}"/>`;
   }
@@ -1259,13 +1311,13 @@ function groupPanel() {
   const rooms = (sec ? roomsOfSection(sec.id) : roomsOf(deck.id)).filter(r => rs(r) !== "gone"), ids = new Set(rooms.map(r => r.id));
   const doors = Object.values(V.doors).filter(d => d.rooms.some(x => ids.has(x)) || (!sec && d.deck === deck.id)), occ = perm("crew.vitals") ? people().filter(p => p.room && ids.has(p.room)) : null;
   const st = sec ? sectionStatus(sec) : deckStatus(deck.id), bad = rooms.filter(r => rs(r) !== "ok").sort((a, b) => RANK[rs(b)] - RANK[rs(a)]), G = (op) => ({ type: "group.act", scope, id, op });
-  let b = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="st ${st}">${st === "gone" ? "Éjectée" : ST[st]}</span><span class="mu" style="font-size:12.5px">${sec ? "Section d’anneau" : deck.kind === "maintenance" ? "Coursives d’entretien" : deck.kind === "ring" ? "Anneau" : "Pont"}</span></div>`;
+  let b = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="st ${st}">${st === "gone" ? "Éjectée" : ST[st]}</span><span class="mu" style="font-size:12.5px">${sec ? "Section d’anneau" : deck.kind === "maintenance" ? "Coursives d’entretien" : deck.kind === "ring" ? "Anneau" : V.site ? "Base" : "Pont"}</span></div>`;
   b += `<div class="gauge g4"><div><span>Pièces</span><b>${rooms.length}</b></div><div><span>Portes</span><b>${doors.length}</b></div>${occ ? `<div><span>Présents</span><b>${occ.length}</b></div>` : ""}<div><span>Scellées</span><b class="${doors.some(d => d.state.lockdown) ? "crit" : ""}">${doors.filter(d => d.state.lockdown).length}</b></div></div>`;
   if (MC.secGone(sec)) return panel(nom, "", b + `<p class="empty">${sec.state === "drifting" ? "Pièce éjectée, en dérive." : "Section éjectée."}</p>`);
   const ligne = (r) => `<a class="fr" data-room="${esc(r.id)}" tabindex="0"><b>${esc(r.name)}</b><span class="st ${rs(r)}">${ST[rs(r)]}</span></a>`;
   b += `<div class="lbl">Pièces à surveiller</div>${lot("gb:" + id, bad, 8, ligne, `<p class="empty">Aucune : toutes les pièces sont normales.</p>`)}`;
   if (perm("deck.act")) {
-    const all = sec ? "toute la section" : "tout le pont", modes = !sec && perm("air.mode");
+    const all = sec ? "toute la section" : V.site ? (V.decks.length > 1 ? "tout le niveau" : "toute la base") : "tout le pont", modes = !sec && perm("air.mode");
     const portes = `${doors.some(d => d.state.lockdown) ? btn("Lever les scellés", G("unlockdown"), { perm: "door.lockdown", cls: "sm" }) : btn("Tout sceller", G("lockdown"), { perm: "door.lockdown", cls: "sm red", confirm: `Sceller les ${doors.length} portes de ${nom} ?` })}${btn("Verrouiller", G("lock"), { perm: "door.lock", cls: "sm amb", confirm: `Verrouiller les ${doors.length} portes de ${nom} ?` })}${btn("Déverrouiller", G("unlock"), { perm: "door.lock", cls: "sm ghost" })}`;
     const D = (mode, l, c) => btn(l, { type: "air.modeDeck", deck: id, mode }, { cls: "sm " + c });
     const air = `${modes ? D("normal", "Normal", "") + D("pause", "Pause", "ghost") + D("fill", "Remplir vite", "ghost") : btn("Remplir vite", G("pressurize"), { perm: "room.pressurize", cls: "sm" })}${btn("Vider", G("vent"), { perm: "room.vent", cls: "sm red", confirm: `Vider l’air de ${rooms.length} pièce(s) de ${nom} ?${occ && occ.length ? " " + occ.length + " personne(s) présente(s)." : ""}` })}`;
@@ -1286,7 +1338,7 @@ function deckRail() {
   } else {
     const it = (d) => { const bad = roomsOf(d.id).filter(r => !["ok", "gone"].includes(rs(r))).length, s = deckStatus(d.id); return `<a class="lv${d.kind === "maintenance" ? " mt" : ""}" data-deck="${esc(d.id)}" ${!ui.planAll && ui.deck === d.id ? 'aria-current="true"' : ""} tabindex="0"><i class="${s}"></i>${/^[A-Z]{1,2}\d{0,2}$/.test(d.id) ? `<b>${esc(d.id)}</b>` : ""}<span>${esc(d.name)}</span>${bad ? `<em class="${s}">${bad}</em>` : ""}</a>`; };
     const rings = ringDecks();
-    l = `<a class="lv tout" data-fn="planAll" data-arg="${ui.planAll || "coupe"}" ${ui.planAll ? 'aria-current="true"' : ""} tabindex="0"><i class="vide"></i><span>Tout le vaisseau</span></a>${hullAndCorridors().map(it).join("")}${rings.length ? `<div class="lbl">Anneaux</div>${rings.map(it).join("")}` : ""}`;
+    l = (V.site ? "" : `<a class="lv tout" data-fn="planAll" data-arg="${ui.planAll || "coupe"}" ${ui.planAll ? 'aria-current="true"' : ""} tabindex="0"><i class="vide"></i><span>Tout le vaisseau</span></a>`) + `${hullAndCorridors().map(it).join("")}${rings.length ? `<div class="lbl">Anneaux</div>${rings.map(it).join("")}` : ""}`;
   }
   return `<div class="rail">${champ("plan", "Trouver une pièce")}<div class="rail-l">${l}</div></div>`;
 }
@@ -1515,6 +1567,7 @@ function brefPanel() {
   return panel("Le vaisseau en bref", "", `<div class="bfs">${rows.join("")}</div>`);
 }
 PAGE.home = () => {
+  if (V.site) return baseHome();
   const todo = todoGroups(), lvl = V.ship.alert, urg = todo.filter(t => t.lvl === 2).length, vis = new Set(V.me.pages);
   const [t, s, c] = lvl ? ["Alerte niveau " + lvl, MC.PA_LEVELS[lvl] ? MC.PA_LEVELS[lvl][0].replace(/^Niveau \d · /, "") : "", lvl >= "3" ? "red" : "amb"] : urg ? [urg > 1 ? urg + " urgences à bord" : "Une urgence à bord", todo.length > urg ? "et " + (todo.length - urg) + " autre" + (todo.length - urg > 1 ? "s" : "") + " point" + (todo.length - urg > 1 ? "s" : "") + " à surveiller" : "", "red"] : todo.length ? [todo.length + " point" + (todo.length > 1 ? "s" : "") + " à surveiller", "rien d’urgent", "amb"] : ["Tout va bien à bord", "rien à faire pour l’instant", "ok"];
   const Q = [vis.has("doors") && ["doorAsk", "", perm("door.remote") ? "Ouvrir une porte" : "Trouver une porte"], vis.has("pa") && ["tabGo", "pa/alerter", lvl ? "Changer ou lever l’alerte" : "Prévenir tout le monde"], vis.has("procs") && ["tabGo", "procs/manuel", "Que faire en cas de…"], ["tabGo", "chat/atlas", V.me.admin ? "Répondre à l’équipage" : "Écrire à A.T.L.A.S."]].filter(Boolean).slice(0, 5);
@@ -1684,7 +1737,7 @@ PAGE.doors = () => {
   planDeck();
   const hits = new Set(doorList().map(d => d.id));
   const plan = panel("Sur le plan · " + deckName(ui.deck), "", `${deckChips("doorDeck")}${deckPlan(ui.deck, null, { map: true, doors: true, hits: hits.size && hits.size < 200 ? hits : null })}<p class="note">Cliquez une porte pour sa fiche, une pièce pour ne voir que ses portes.</p>`);
-  return `<div class="grid g-portes ${V.doors[ui.door] ? "ficheAvant" : ""}"><div class="stack">${panel("Trouver une porte · " + Object.keys(V.doors).length + " à bord", "", doorFinder())}</div><div class="stack">${doorPanel(ui.door)}${plan}</div></div>`;
+  return `<div class="grid g-portes ${V.doors[ui.door] ? "ficheAvant" : ""}"><div class="stack">${panel("Trouver une porte · " + Object.keys(V.doors).length + (V.site ? " sur place" : " à bord"), "", doorFinder())}</div><div class="stack">${doorPanel(ui.door)}${plan}</div></div>`;
 };
 
 /* ---------------------------- Équipage ---------------------------- */
@@ -1710,14 +1763,16 @@ function gradesPanel() {
   return `${ed ? `<div class="btns" style="margin-bottom:14px">${btn("Nouveau grade", null, { fn: "editGrade", arg: "", cls: "solid" })}</div>` : ""}<div class="grid g-2b"><div class="stack">${groups.slice(0, mi).join("")}</div><div class="stack">${groups.slice(mi).join("")}</div></div>`;
 }
 const qualite = (p) => [...new Set([p.rank, p.job || p.role].filter(Boolean))].join(" · ") || "sans affectation";
-const CREW_F = { all: ["Tous", () => true], on: ["En ligne", p => p.online], new: ["À affecter", p => !p.level], hurt: ["Blessés", p => p.vitals && p.vitals.alive !== false && hpCls(p.vitals), true], lost: ["Signal perdu", p => p.vitals && p.vitals.alive === false, true] };
+const CREW_F = { sur: ["Sur place", p => !V.site || V.site.gens.includes(p.id), true], all: ["Tous", () => true], on: ["En ligne", p => p.online], new: ["À affecter", p => !p.level], hurt: ["Blessés", p => p.vitals && p.vitals.alive !== false && hpCls(p.vitals), true], lost: ["Signal perdu", p => p.vitals && p.vitals.alive === false, true] };
 PAGE.crew = () => {
+  if (V.site ? ui.crewF === "all" && !ui.crewVu : ui.crewF === "sur") { ui.crewF = V.site ? "sur" : "all"; }
+  if (V.site) ui.crewVu = true;
   if (curTab("crew") === "grades") return gradesPanel();
   const vit = perm("crew.vitals"), all = people(), q = fold(ui.q.crew || "").trim(), f = CREW_F[ui.crewF] && (vit || !CREW_F[ui.crewF][2]) ? ui.crewF : "all";
   const list = all.filter(CREW_F[f][1]).filter(p => !q || q.split(/\s+/).every(t => fold([p.name, p.job, p.role, p.rank, p.group, p.room ? roomName(p.room) : ""].join(" ")).includes(t))).sort((a, b) => (MC.isAi(b) - MC.isAi(a)) || (b.online - a.online) || (b.level - a.level) || a.name.localeCompare(b.name));
   const row = (p) => { const sante = vit && p.vitals ? vitalState(p) : "";
     return `<div class="pr${ui.person === p.id ? " sel" : ""}" data-person="${esc(p.id)}" tabindex="0"><i class="pt" style="background:${p.online ? "var(--ok)" : "var(--dim)"}" title="${p.online ? "En ligne" : "Hors ligne"}"></i><span class="dr-t"><b>${esc(p.name)}</b><small>${esc(qualite(p))}</small></span>${!p.level ? `<span class="pill amb">à affecter</span>` : ""}<span class="pr-w">${p.room ? esc(roomName(p.room)) : ""}</span>${sante}<span class="lvl s" title="Niveau d’accès">${MC.levelText(p)}</span></div>`; };
-  return `<div class="grid g-2"><div class="stack">${panel("Registre · " + all.length, "", `<div class="finder">${champ("crew", "Nom, métier, grade ou pièce", "xl")}</div>${chips("crewF", f, Object.entries(CREW_F).filter(([, x]) => vit || !x[2]).map(([k, [l, fn]]) => [k, l, all.filter(fn).length]))}${lot("crew", list, 20, row, `<p class="empty">Personne ne correspond.</p>`)}`)}</div><div class="stack">${personPanel(ui.person)}</div></div>`;
+  return `<div class="grid g-2"><div class="stack">${panel("Registre · " + all.length, "", `<div class="finder">${champ("crew", "Nom, métier, grade ou pièce", "xl")}</div>${chips("crewF", f, Object.entries(CREW_F).filter(([k, x]) => (vit || !x[2]) && (k !== "sur" || V.site)).map(([k, [l, fn]]) => [k, l, all.filter(fn).length]))}${lot("crew", list, 20, row, `<p class="empty">Personne ne correspond.</p>`)}`)}</div><div class="stack">${personPanel(ui.person)}</div></div>`;
 };
 function personPanel(pid) {
   const p = V.people[pid];
@@ -2044,7 +2099,70 @@ function readClauses() {
 }
 const cloneRule = (r) => ({ any: r && r.any ? JSON.parse(JSON.stringify(r.any)) : [] });
 
+/* =====================================================================
+   Une base : son accueil, ses modules, ses machines, ses réserves, son administration.
+   ===================================================================== */
+const ESSENCE = ["vie", "feu", "froid", "mémoire"];
+const modNom = (m) => { const n = String(m.nom).split(" : ").pop(); return n[0].toUpperCase() + n.slice(1); };
+const baseAlerte = (b) => b.alerte > 1 ? ["Évacuation en cours", "tout le monde est appelé vers la pièce centrale", "red"] : b.alerte ? ["Vigilance", "chacun reste à l’abri, casque à portée de main", "amb"] : null;
+/* La carte : le dôme, les modules à leur place, les gens dont on connaît la pièce. */
+function baseCarte(b) {
+  const M = b.modules || []; if (b.x == null) return `<p class="empty">Aucun relevé : la base n’a pas encore répondu.</p>`;
+  let x0 = b.x - b.rayon, x1 = b.x + b.rayon, z0 = b.z - b.rayon, z1 = b.z + b.rayon;
+  for (const m of M) { x0 = Math.min(x0, m.x - m.w / 2); x1 = Math.max(x1, m.x + m.w / 2); z0 = Math.min(z0, m.z - m.d / 2); z1 = Math.max(z1, m.z + m.d / 2); }
+  const p = 3, W = x1 - x0 + p * 2, H = z1 - z0 + p * 2, f = W / 58, occ = (m) => perm("crew.vitals") ? people().filter(q => b.gens.includes(q.id) && q.room && V.rooms[q.room] && V.rooms[q.room].rects.some(r => (r[0] + r[2]) / 2 > m.x - m.w / 2 && (r[0] + r[2]) / 2 < m.x + m.w / 2 && (r[1] + r[3]) / 2 > m.z - m.d / 2 && (r[1] + r[3]) / 2 < m.z + m.d / 2)).length : 0;
+  let g = `<circle cx="${b.x}" cy="${b.z}" r="${b.rayon}" fill="rgba(98,230,242,.045)" stroke="var(--cy2)" stroke-width="${f * .16}" stroke-dasharray="${f} ${f * .7}"/>`;
+  for (const m of M) {
+    const rond = m.id.startsWith("dome_"), sel = ui.mod === m.k, c = m.id === "colonie_centre" ? "var(--cy)" : m.pct < 100 ? "var(--amb)" : "var(--cy2)", n = occ(m), nom = modNom(m), max = Math.floor(m.w / (f * .56)), att = `class="hit" data-fn="modSel" data-arg="${esc(m.k)}" fill="${c}" fill-opacity="${sel ? .34 : .13}" stroke="${sel ? "#fff" : c}" stroke-width="${f * (sel ? .22 : .13)}"`;
+    g += rond ? `<circle ${att} cx="${m.x}" cy="${m.z}" r="${m.w / 2}"><title>${esc(m.nom)}</title></circle>` : `<rect ${att} x="${m.x - m.w / 2}" y="${m.z - m.d / 2}" width="${m.w}" height="${m.d}"><title>${esc(m.nom)}</title></rect>`;
+    if (max >= 4) g += `<text x="${m.x}" y="${m.z + f * .35}" text-anchor="middle" font-size="${f}" fill="var(--tx)" pointer-events="none">${esc(clip(nom, max))}</text>`;
+    if (m.pct < 100) g += `<text x="${m.x}" y="${m.z + f * 1.7}" text-anchor="middle" font-size="${f * .85}" fill="var(--amb)" pointer-events="none">${m.pct} %</text>`;
+    else if (n) g += `<text x="${m.x}" y="${m.z + f * 1.7}" text-anchor="middle" font-size="${f * .85}" fill="var(--mu)" pointer-events="none">${n} pers.</text>`;
+  }
+  return `<div class="svgw"><svg viewBox="${x0 - p} ${z0 - p} ${W} ${H}" role="img" aria-label="Carte de la base" style="max-height:56vh">${g}</svg></div><p class="note">Le cercle est la limite du dôme : dedans, on respire sans casque. Nord en haut.</p>`;
+}
+function modFiche(b, k) {
+  const m = (b.modules || []).find(x => x.k === k); if (!m) return "";
+  const rm = Object.values(V.rooms).filter(r => r.rects.some(q => { const x = (q[0] + q[2]) / 2, z = (q[1] + q[3]) / 2; return Math.abs(x - m.x) < m.w / 2 && Math.abs(z - m.z) < m.d / 2; }));
+  return panel(modNom(m), "", `${kv("État", m.pct < 100 ? `<span class="amb">montage, ${m.pct} %</span>` : "monté")}${kv("Emprise", `${m.w} × ${m.d} blocs`)}${m.qui ? kv("Posé par", esc(m.qui)) : ""}${kv("Position", `<span class="m">${m.x} · ${m.z}</span>`)}<div class="btns" style="margin-top:12px">${rm.length ? `<button class="b sm" data-room="${esc(rm[0].id)}" data-go="plan">Air, portes et courant</button>` : ""}${m.id !== "colonie_centre" && m.pct >= 100 && perm("base.dismantle") ? btn("Démonter", { type: "base.dismantle", base: b.id, module: m.k }, { cls: "sm red ghost", confirm: `Démonter ${modNom(m)} ? Le module est perdu et le terrain revient comme avant. Les coffres doivent être vides et personne ne doit s’y trouver.` }) : ""}</div>`);
+}
+const baseFab = (b) => b.travail ? `<div class="vrow"><span><b>${esc(modNom({ nom: b.travail }))}</b><small class="mu" style="display:block">encore ${Math.ceil(b.reste / 20)} s au Cœur</small></span><span style="width:42%">${bar(100 - b.reste / Math.max(1, b.total) * 100)}</span></div>` : `<p class="empty">Rien en fabrication. Les modules se commandent au Cœur, sur place.</p>`;
+function baseHome() {
+  const b = V.site, al = baseAlerte(b), todo = todoGroups(), pan = (b.machines || []).filter(m => m.st === "panne"), E = b.dehors || {}, M = b.modules || [], G = perm("crew.vitals") ? people().filter(p => b.gens.includes(p.id)) : [];
+  const [t, s, c] = b.veille ? ["Base en veille", "personne n’y est : voici son dernier état connu", ""] : al || (todo.some(x => x.lvl === 2) ? ["Une urgence sur la base", "", "red"] : !b.ouverte ? ["Pas encore ouverte", "un officier la déclare ouverte au Cœur, ou d’ici", "amb"] : todo.length || pan.length ? ["À surveiller", "", "amb"] : ["Tout va bien", "", "ok"]);
+  const ordres = [perm("base.announce") ? `<button class="b sm" data-fn="tabGo" data-arg="colonie/gestion">Parler à la base</button>` : "", perm("base.manage") ? (b.alerte ? btn("Lever l’alerte", { type: "base.set", base: b.id, alerte: 0 }, { cls: "sm" }) : btn("Mettre en vigilance", { type: "base.set", base: b.id, alerte: 1 }, { cls: "sm ghost" })) : ""].join("");
+  const row = (l, v, d, c2 = "", go = "") => `<a class="bf ${c2}" ${go ? `data-fn="tabGo" data-arg="${go}" tabindex="0"` : ""}><span>${esc(l)}</span><b>${esc(v)}</b><small>${esc(d)}</small></a>`;
+  const bref = [row("Colonie", b.ouverte ? "Ouverte" : "Fermée", `jour ${b.jour || 1}${b.par ? ", décrétée par " + b.par : ""}`, b.ouverte ? "" : "warn", "colonie/gestion"), row("Présents", String(b.n ?? b.gens.length), (b.n ?? b.gens.length) ? "sous le dôme" : "personne sur place", "", "crew/registre"),
+    row("Dôme", (b.rayon || 24) + " blocs", (() => { const l = ESSENCE.filter((_, i) => b.ess & 1 << i); return l.length === 4 ? "au plus large" : l.length ? "essences : " + l.join(", ") : "aucune essence confiée au Cœur"; })()),
+    b.heure != null && row("Dehors", E.t != null ? n0(E.t) + " °C" : "—", `${b.nuit ? "nuit" : "jour"}, ${b.heure} h${E.p != null ? " · " + n1(E.p) + " kPa" : ""}${E.g != null ? " · " + String(E.g).replace(".", ",") + " g" : ""}`), b.danger && row("Danger", b.danger, b.conseil || ""),
+    b.reserves && row("Repas", String(b.reserves.Repas || 0), `dans ${b.reserves.coffres} rangement${b.reserves.coffres > 1 ? "s" : ""}`, (b.reserves.Repas || 0) < 20 ? "warn" : "", "colonie/reserves"), row("Machines", pan.length ? pan.length + " en panne" : (b.machines || []).length ? "Toutes en état" : "Aucune", (b.machines || []).length + " sur place", pan.length ? "warn" : "", "colonie/machines")].filter(Boolean).join("");
+  const L = [...todo.map((t, i) => todoRow(t, i)), ...pan.map(m => `<div class="todo l1" data-fn="tabGo" data-arg="colonie/machines" tabindex="0"><em class="tn">!</em><div><b>${esc(m.name)} en panne</b><small>Trousse à outils et pièces de rechange, sur place.</small></div></div>`)];
+  return `<div class="etatv ${c}"><div><b>${esc(t)}</b><span>${esc(s)}</span></div><div class="btns">${ordres}</div></div><div class="grid g-2"><div class="stack">${panel(b.nom + " · " + b.monde, "", baseCarte(b))}${L.length ? panel("À faire maintenant", "", L.join("")) : ""}</div><div class="stack">${ui.mod ? modFiche(b, ui.mod) : ""}${panel("La base en bref", "", `<div class="bfs">${bref}</div>`)}${b.travail ? panel("En fabrication", "", baseFab(b)) : ""}${G.length ? panel("Sur place", "", lot("sur", G, 8, p => `<a class="fr" data-person="${esc(p.id)}" data-go="crew" tabindex="0"><b>${esc(p.name)}</b><small>${esc(p.room && V.rooms[p.room] ? roomName(p.room) : "dehors, sous le dôme")}</small>${vitalState(p)}</a>`)) : ""}</div></div>`;
+}
+const MST = { marche: ["ok", "En marche"], arret: ["off", "À l’arrêt"], eteinte: ["warn", "Coupée"], panne: ["crit", "En panne"] };
+PAGE.colonie = () => {
+  const b = V.site; if (!b) return "";
+  const M = b.modules || [], t = curTab("colonie");
+  if (t === "machines") return `<div class="etroit">${panel("Machines de la base", "", lot("bm", b.machines || [], 20, m => `<div class="vrow"><span><b>${esc(m.name)}</b></span><span class="row" style="gap:10px"><span class="st ${MST[m.st] ? MST[m.st][0] : ""}">${MST[m.st] ? MST[m.st][1] : esc(m.st)}</span>${m.st !== "panne" && perm("power.device") ? btn(m.st === "eteinte" ? "Rallumer" : "Couper", { type: "power.device", device: m.id, off: m.st !== "eteinte" }, { cls: "sm ghost" }) : ""}</span></div>`, `<p class="empty">Aucune machine. Les modules « énergie et air », « support de vie » et « réacteur » apportent les leurs.</p>`) + `<p class="note">Une base a son propre courant : les pannes du vaisseau ne l’atteignent pas.</p>`)}</div>`;
+  if (t === "reserves") { const R = b.reserves || {}, l = Object.entries(R).filter(([k]) => k !== "coffres"); return `<div class="etroit">${panel("Ce que contiennent ses rangements", "", l.length ? l.map(([k, n]) => kv(k, n0(n), k === "Repas" && n < 20 ? "amb" : "")).join("") + `<p class="note">Compté dans ${R.coffres} rangement(s) sous le dôme, toutes les dix secondes. Un module se paie avec ce qu’on a sur soi, au Cœur.</p>` : `<p class="empty">Aucun rangement sous le dôme.</p>`)}</div>`; }
+  if (t === "gestion") {
+    const G = perm("base.manage"), port = Object.values(V.doors), sc = port.filter(d => d.state.lockdown).length;
+    const gauche = panel("Parler à la base", "", perm("base.announce") ? `<textarea id="base-txt" rows="3" maxlength="280" placeholder="Message affiché à tous ceux qui sont sur la base" style="width:100%"></textarea><div class="btns" style="margin-top:8px">${btn("Envoyer", null, { fn: "baseDire", cls: "solid" })}</div>` : `<p class="empty">Il faut le niveau ${need("base.announce")}.</p>`)
+      + panel("Alerte", "", `<p class="note" style="margin-top:0">${b.alerte > 1 ? "Évacuation : sirène, lumières rouges, tout le monde vers la pièce centrale." : b.alerte ? "Vigilance : sirène, lumières ambre." : "Aucune alerte. Elle fait sonner la base et change ses lumières ; le vaisseau la voit aussi."}</p><div class="btns" style="margin-top:10px">${[["Aucune", 0, ""], ["Vigilance", 1, "amb"], ["Évacuation", 2, "red"]].map(([l, n, c]) => btn(l, { type: "base.set", base: b.id, alerte: n }, { perm: "base.manage", cls: (n === (b.alerte || 0) ? "solid " : "ghost ") + c, confirm: n > 1 ? `Ordonner l’évacuation de ${b.nom} ?` : null })).join("")}</div>`)
+      + panel("Portes", "", `<p class="note" style="margin-top:0">${port.length} porte${port.length > 1 ? "s" : ""}, ${sc} scellée${sc > 1 ? "s" : ""}.</p><div class="btns" style="margin-top:10px">${btn("Tout sceller", { type: "base.seal", base: b.id, on: true }, { perm: "door.lockdown", cls: "red", confirm: `Sceller toutes les portes de ${b.nom} ?`, disabled: !port.length })}${sc ? btn("Lever les scellés", { type: "base.seal", base: b.id, on: false }, { perm: "door.lockdown" }) : ""}</div>`);
+    const droite = panel("La colonie", "", `${kv("État", b.ouverte ? "ouverte" : "fermée", b.ouverte ? "ok" : "amb")}${b.par ? kv("Décrétée par", esc(b.par)) : ""}${kv("Fondée il y a", `${b.jour || 1} jour${(b.jour || 1) > 1 ? "s" : ""}`)}<div class="btns" style="margin-top:12px">${btn(b.ouverte ? "Fermer la colonie" : "Déclarer ouverte", { type: "base.set", base: b.id, ouverte: !b.ouverte }, { perm: "base.manage", cls: b.ouverte ? "ghost" : "solid", confirm: b.ouverte ? `Fermer ${b.nom} ?` : null })}</div>`)
+      + panel("Nom", "", `<div class="row" style="gap:8px"><input id="base-nom" maxlength="32" value="${esc(b.nom)}" style="flex:1;min-width:0" aria-label="Nom de la base"${G ? "" : " disabled"}>${btn("Renommer", null, { fn: "baseNom", cls: "sm", perm: "base.manage" })}</div>`) + (b.veille ? panel("En veille", "", `<p class="note" style="margin:0">Personne n’est sur place. Un ordre réveille la base le temps de l’exécuter.</p>`) : "");
+    return `<div class="grid g-2"><div class="stack">${gauche}</div><div class="stack">${droite}</div></div>`;
+  }
+  const sel = ui.mod && M.some(m => m.k === ui.mod) ? ui.mod : M[0] && M[0].k;
+  return `<div class="grid g-2"><div class="stack">${panel("Modules · " + M.length, "", lot("mods", M, 14, m => `<div class="dr${sel === m.k ? " sel" : ""}" data-fn="modSel" data-arg="${esc(m.k)}" tabindex="0"><span class="dr-t"><b>${esc(modNom(m))}</b><small>${m.id.startsWith("dome_") ? "Dôme" : m.id === "colonie_centre" ? "Cœur de la colonie" : m.id.startsWith("base_") ? "Module de base" : "Module de bord"} · ${m.w} × ${m.d}</small></span>${m.pct < 100 ? `<span class="pill amb">${m.pct} %</span>` : ""}</div>`, `<p class="empty">Aucun module.</p>`))}</div><div class="stack">${sel ? modFiche(b, sel) : ""}${panel("En fabrication", "", baseFab(b))}${panel("Carte", "", baseCarte(b))}</div></div>`;
+};
+
 const FN = {
+  site(el) { ui.site = el.dataset.arg || ""; Object.assign(ui, { deck: null, room: null, door: null, sec: null, planAll: null, mod: null, crewVu: false, crewF: "all", doorRoom: null }); V = siteView(RAW); if (!V.me.pages.includes(ui.page)) ui.page = "home"; navClear(); topOfPage(); render(); },
+  modSel(el) { ui.mod = el.dataset.arg; render(); },
+  baseDire() { const t = val("base-txt"); act({ type: "base.announce", base: V.site.id, text: t || "" }, "Message envoyé à la base.").then(r => { if (r.ok) { const e = document.getElementById("base-txt"); if (e) e.value = ""; } }); },
+  baseNom() { act({ type: "base.set", base: V.site.id, nom: val("base-nom") || "" }, "Base renommée."); },
   editGrade(el) {
     const g = (V.grades || []).find(x => x.id === el.dataset.arg);
     const ins = g ? g.insignia : { kind: "bar", count: 1, color: "#c9d3d8" };

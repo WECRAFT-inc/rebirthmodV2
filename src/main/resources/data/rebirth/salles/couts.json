@@ -281,5 +281,229 @@
   "minecraft:quartz": 28,
   "minecraft:glass": 12,
   "minecraft:glowstone_dust": 8
+ },
+ "dome_nu": {
+  "minecraft:iron_ingot": 48,
+  "minecraft:quartz": 24,
+  "minecraft:glass": 64,
+  "minecraft:glowstone_dust": 12
+ },
+ "dome_grand_nu": {
+  "minecraft:iron_ingot": 112,
+  "minecraft:quartz": 36,
+  "minecraft:glass": 244,
+  "minecraft:glowstone_dust": 16
+ },
+ "dome_jardin": {
+  "minecraft:iron_ingot": 92,
+  "minecraft:quartz": 24,
+  "minecraft:glass": 72,
+  "minecraft:glowstone_dust": 12
+ },
+ "dome_foret": {
+  "minecraft:iron_ingot": 300,
+  "minecraft:quartz": 40,
+  "minecraft:glass": 312,
+  "minecraft:glowstone_dust": 16
+ },
+ "dome_cultures": {
+  "minecraft:iron_ingot": 124,
+  "minecraft:quartz": 40,
+  "minecraft:glass": 144,
+  "minecraft:glowstone_dust": 8,
+  "minecraft:copper_ingot": 8
+ },
+ "dome_habitat": {
+  "minecraft:iron_ingot": 96,
+  "minecraft:quartz": 52,
+  "minecraft:glass": 144,
+  "minecraft:glowstone_dust": 12
+ },
+ "dome_place": {
+  "minecraft:iron_ingot": 140,
+  "minecraft:quartz": 36,
+  "minecraft:glass": 216,
+  "minecraft:glowstone_dust": 16,
+  "minecraft:copper_ingot": 8
+ },
+ "dome_planetarium": {
+  "minecraft:iron_ingot": 116,
+  "minecraft:quartz": 28,
+  "minecraft:glass": 136,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 16,
+  "minecraft:redstone": 4
+ },
+ "dome_industrie": {
+  "minecraft:iron_ingot": 248,
+  "minecraft:quartz": 36,
+  "minecraft:glass": 244,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 44
+ },
+ "base_commandement": {
+  "minecraft:iron_ingot": 100,
+  "minecraft:quartz": 28,
+  "minecraft:glass": 20,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 12,
+  "minecraft:redstone": 20
+ },
+ "base_reunion": {
+  "minecraft:iron_ingot": 64,
+  "minecraft:quartz": 16,
+  "minecraft:glass": 12,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 4,
+  "minecraft:redstone": 8
+ },
+ "base_sanitaires": {
+  "minecraft:iron_ingot": 48,
+  "minecraft:quartz": 24,
+  "minecraft:glowstone_dust": 8
+ },
+ "base_securite": {
+  "minecraft:iron_ingot": 68,
+  "minecraft:quartz": 20,
+  "minecraft:glass": 12,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 8,
+  "minecraft:redstone": 8
+ },
+ "base_sport": {
+  "minecraft:iron_ingot": 72,
+  "minecraft:quartz": 20,
+  "minecraft:glass": 16,
+  "minecraft:glowstone_dust": 12
+ },
+ "base_salon": {
+  "minecraft:iron_ingot": 68,
+  "minecraft:quartz": 16,
+  "minecraft:glass": 8,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 4
+ },
+ "base_cabines": {
+  "minecraft:iron_ingot": 84,
+  "minecraft:quartz": 44,
+  "minecraft:glass": 4,
+  "minecraft:glowstone_dust": 12
+ },
+ "base_logement": {
+  "minecraft:iron_ingot": 64,
+  "minecraft:quartz": 20,
+  "minecraft:glass": 12,
+  "minecraft:glowstone_dust": 12
+ },
+ "base_vie": {
+  "rebirth:atmo_recycler": 1,
+  "rebirth:industrial_electrolyzer": 1,
+  "rebirth:water_tank": 1,
+  "rebirth:hvac": 1,
+  "minecraft:iron_ingot": 180,
+  "minecraft:quartz": 44,
+  "minecraft:glass": 4,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 28
+ },
+ "base_recyclage": {
+  "rebirth:waste_compactor": 1,
+  "rebirth:biomass_tank": 1,
+  "rebirth:ammonia_cracker": 1,
+  "minecraft:iron_ingot": 100,
+  "minecraft:quartz": 28,
+  "minecraft:glass": 8,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 12
+ },
+ "base_ergols": {
+  "rebirth:ergol_catalyst": 1,
+  "rebirth:cryo_tank": 1,
+  "minecraft:iron_ingot": 188,
+  "minecraft:quartz": 40,
+  "minecraft:glass": 4,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 32,
+  "minecraft:redstone": 4
+ },
+ "base_bouclier": {
+  "rebirth:force_field_generator": 1,
+  "minecraft:iron_ingot": 196,
+  "minecraft:quartz": 44,
+  "minecraft:glass": 8,
+  "minecraft:glowstone_dust": 20,
+  "minecraft:copper_ingot": 28,
+  "minecraft:redstone": 4
+ },
+ "base_gravite": {
+  "rebirth:gravity_core": 1,
+  "minecraft:iron_ingot": 184,
+  "minecraft:quartz": 44,
+  "minecraft:glass": 8,
+  "minecraft:glowstone_dust": 16,
+  "minecraft:copper_ingot": 28,
+  "minecraft:redstone": 8
+ },
+ "base_reacteur": {
+  "rebirth:fusion_reactor": 1,
+  "minecraft:iron_ingot": 304,
+  "minecraft:quartz": 68,
+  "minecraft:glass": 4,
+  "minecraft:glowstone_dust": 20,
+  "minecraft:copper_ingot": 44
+ },
+ "base_tour": {
+  "minecraft:iron_ingot": 64,
+  "minecraft:quartz": 28,
+  "minecraft:glass": 72,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 8,
+  "minecraft:redstone": 8
+ },
+ "base_ecole": {
+  "minecraft:iron_ingot": 60,
+  "minecraft:quartz": 24,
+  "minecraft:glass": 12,
+  "minecraft:glowstone_dust": 12
+ },
+ "base_bar": {
+  "minecraft:iron_ingot": 76,
+  "minecraft:quartz": 12,
+  "minecraft:glass": 8,
+  "minecraft:glowstone_dust": 12,
+  "minecraft:copper_ingot": 20
+ },
+ "base_piste": {
+  "minecraft:iron_ingot": 68,
+  "minecraft:glowstone_dust": 12
+ },
+ "base_solaire": {
+  "minecraft:iron_ingot": 172,
+  "minecraft:glowstone_dust": 4,
+  "minecraft:copper_ingot": 48
+ },
+ "base_eoliennes": {
+  "minecraft:iron_ingot": 172,
+  "minecraft:copper_ingot": 52
+ },
+ "base_forage": {
+  "minecraft:iron_ingot": 124,
+  "minecraft:glowstone_dust": 4,
+  "minecraft:copper_ingot": 32
+ },
+ "cinema": {
+  "minecraft:iron_ingot": 124,
+  "minecraft:quartz": 20,
+  "minecraft:glowstone_dust": 16,
+  "minecraft:copper_ingot": 20,
+  "minecraft:redstone": 28
+ },
+ "observatoire": {
+  "minecraft:iron_ingot": 152,
+  "minecraft:quartz": 16,
+  "minecraft:glass": 84,
+  "minecraft:glowstone_dust": 16,
+  "minecraft:copper_ingot": 24,
+  "minecraft:redstone": 12
  }
 }

@@ -49,6 +49,12 @@ public final class Salle {
     public final List<Bloc> blocs = new ArrayList<>();
     public final List<Machine> machines = new ArrayList<>();
 
+    /** Dôme : hors de ses parois et au-dessus de son toit, le terrain reste comme il est. Hauteur du toit de chaque colonne, ou null. */
+    private final int[] toits;
+    public boolean ronde() { return toits != null; }
+    /** Case de la boîte qui n'appartient pas à la salle. */
+    public boolean dehors(int x, int y, int p) { return toits != null && y > toits[(x + largeur / 2) * profondeur + p]; }
+
     private static Map<String, Salle> toutes;
     public static final List<String> IDS = new ArrayList<>();
     static { try (var in = Salle.class.getResourceAsStream("/data/rebirth/salles/index.json")) { for (var e : JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonArray()) IDS.add(e.getAsString()); } catch (Exception e) { throw new IllegalStateException("liste des salles illisible", e); } }
@@ -71,6 +77,7 @@ public final class Salle {
         List<BlockState> pal = new ArrayList<>();
         for (var s : j.getAsJsonArray("palette")) pal.add(BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), s.getAsString(), false).blockState());
         for (var e : j.getAsJsonArray("blocs")) { JsonArray a = e.getAsJsonArray(); for (int i = 0; i < a.get(3).getAsInt(); i++) blocs.add(new Bloc(a.get(2).getAsInt() + i, a.get(0).getAsInt(), a.get(1).getAsInt(), pal.get(a.get(4).getAsInt()), a.get(5).getAsInt() == 1)); }
+        if (j.has("rond") && j.get("rond").getAsBoolean()) { toits = new int[largeur * profondeur]; java.util.Arrays.fill(toits, Integer.MIN_VALUE); for (Bloc b : blocs) { int i = (b.x + largeur / 2) * profondeur + b.p; toits[i] = Math.max(toits[i], b.y); } } else toits = null;
         for (var e : j.getAsJsonArray("machines")) {
             JsonArray a = e.getAsJsonArray();
             if (BuiltInRegistries.BLOCK.get(RebirthMod.id(a.get(3).getAsString())) instanceof GiantCoreBlock b) machines.add(new Machine(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(), b, Direction.byName(a.get(4).getAsString()), a.get(5).getAsInt()));

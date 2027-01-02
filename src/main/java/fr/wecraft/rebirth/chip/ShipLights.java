@@ -131,6 +131,8 @@ public final class ShipLights {
         if (Atlas.hostile()) return REBELLE;
         return heure();
     }
+    /** Sous le dôme d'une colonie, l'alerte de la base passe avant le reste, même dans une pièce ouverte sur l'extérieur. */
+    private static Regime base(ServerLevel l, BlockPos p, Regime r) { int a = force == null && terre(l) ? fr.wecraft.rebirth.monde.Colonie.alerte(l, p) : 0; return a > 1 ? alerte("4") : a > 0 ? alerte("2") : r; }
     /** Lumière instable dans cette pièce : machine en panne, ou court-circuit qui couve. */
     private static boolean instable(ServerLevel l, @Nullable Compartment c, String piece) {
         return !piece.isEmpty() && pannes.contains(piece) || c != null && (pannes.contains(ShipSnapshot.roomId(l, c)) || Incendies.couve(c));
@@ -159,6 +161,7 @@ public final class ShipLights {
         if (power == 0) return Ambiance.ETEINT;
         Compartment c = lieu(l, p, s); Regime r = c == null || vus == null ? null : vus.get(c);
         if (r == null) { r = regime(l, c, g.piece(l, p)); if (c != null && vus != null) vus.put(c, r); }
+        r = base(l, p, r);
         if (ordinaire(r) || r == REBELLE) {
             if (power == 1 && !essai && force == null && !terre(l)) r = SECOURS;
             else if (enVague(l, p)) return Ambiance.MANUEL;
@@ -225,13 +228,14 @@ public final class ShipLights {
     private static void dire(MinecraftServer srv, ServerPlayer p) {
         ServerLevel l = p.serverLevel(); BlockPos at = BlockPos.containing(p.getEyePosition());
         Compartment c = CompartmentManager.get(l).at(at); JsonObject o = new JsonObject(); String nom = "";
-        if (c != null || force != null || fr.wecraft.rebirth.nav.ShipMotion.aboard(srv, l, p.position())) {
-            fr.wecraft.rebirth.power.ShipPlace ou = fr.wecraft.rebirth.power.ShipPlace.of(l, at); Regime r = regime(l, c, ou.room()); int power = PowerGrid.get(srv).eclairage(ou.room(), ou.deck());
+        if (c != null || force != null || terre(l) && fr.wecraft.rebirth.monde.Colonie.alerte(l, at) > 0 || fr.wecraft.rebirth.nav.ShipMotion.aboard(srv, l, p.position())) {
+            fr.wecraft.rebirth.power.ShipPlace ou = fr.wecraft.rebirth.power.ShipPlace.of(l, at); Regime r = base(l, at, regime(l, c, ou.room())); int power = PowerGrid.get(srv).eclairage(ou.room(), ou.deck());
             if (power == 1 && force == null && !essai && !terre(l) && (ordinaire(r) || r == REBELLE)) r = SECOURS; else if (ordinaire(r) && enVague(l, at)) r = MANUEL;
             nom = r.nom;
             if (r == REBELLE) { o.addProperty("m", Atlas.modulesRetires()); int t = Atlas.restant(); if (t >= 0) o.addProperty("t", t / 5 * 5); }
             if (ordinaire(r)) { ShipStores st = ShipStores.get(srv); double seuil = RebirthConfig.FEU_ETAT.get(); if (st.temps() && seuil > 0 && st.reacteur < seuil) o.addProperty("u", 1); }
         }
+        if (terre(l) && fr.wecraft.rebirth.monde.Colonie.dans(l, at)) o.addProperty("b", fr.wecraft.rebirth.monde.Colonie.alerte(l, at));   // sur une base, l'onglet d'alerte est le sien
         o.addProperty("r", nom); String s = o.toString();
         if (!s.equals(ENVOYE.put(p.getUUID(), s))) PacketDistributor.sendToPlayer(p, new ChipPayloads.App("lumiere", s));
     }

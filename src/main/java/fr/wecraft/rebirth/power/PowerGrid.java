@@ -175,7 +175,7 @@ public final class PowerGrid extends SavedData {
 
     /** Fait connaître un appareil au réseau (appelé à la pose, à l'usage, au chargement, ou quand il demande sa part). */
     public void register(Level level, BlockPos pos) {
-        if (level.isClientSide) return;
+        if (level.isClientSide || level.getBlockEntity(pos) instanceof fr.wecraft.rebirth.deco.Grands.Decor) return;
         if (nodes.add(key(level, pos))) setDirty();
     }
 
@@ -360,7 +360,7 @@ public final class PowerGrid extends SavedData {
             String meter = roomMeter(pl[0]);
             Breaker rb = meter == null ? null : breakers.get("room:" + meter), db = deck(pl[1]);
             boolean on = !cut.contains(k) && dmg.at(k) == null && !roomsOff.contains(pl[0]) && (rb == null || rb.closed()) && db.closed()
-                    && (mode.equals("normal") || vital || be instanceof fr.wecraft.rebirth.giant.GravityCore && secoursABord && !plombs);
+                    && (mode.equals("normal") || fr.wecraft.rebirth.monde.Mondes.de(lv) != null || vital || be instanceof fr.wecraft.rebirth.giant.GravityCore && secoursABord && !plombs);
             served.put(k, new Served(Math.max(0, d), on ? 1 : 0, vital, rb != null ? rb.id : db.id, label));
             if (on && d > 1) fr.wecraft.rebirth.atmosphere.Thermal.addJoules(lv, pos, d * 0.5 * STEP / 20.0);
         }
