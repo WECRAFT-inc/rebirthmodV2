@@ -106,6 +106,9 @@ export const ACTIONS = {
   "mobilize":       ["Mobiliser l’équipage par la puce", 6, "pa"],
   "nav.jump":       ["Lancer un saut hyperespace", 6, "galaxy"],
   "comlink.rename": ["Renommer une navette", 4, "starmap"],
+  "base.announce":  ["Parler à toute une base", 2, "starmap"],
+  "base.manage":    ["Administrer une base : nom, ouverture, alerte, scellés", 3, "starmap"],
+  "base.dismantle": ["Démonter un module de base", 5, "starmap"],
   "proc.eject":     ["Saisir un code d’officier pour éjecter une pièce (terminal de passerelle)", 0, "procs"],
   "structure.edit": ["Nommer ponts, pièces et sections", 5, "structure"],
   "schedule.edit":  ["Régler le déroulé de la séance et l’ambiance lumineuse", 6, "structure"],
@@ -670,6 +673,7 @@ export function computeAlerts(state, withSilent = false) {
   const out = [];
   if (state.comms && state.comms.jammer) out.push({ key: "jammer", lvl: "crit", text: "Brouillage des communications d’origine inconnue", room: null });
   if (state.ship.alert) out.push({ key: "ship", lvl: (PA_LEVELS[state.ship.alert] || [0, "warn"])[1], text: "Alerte générale · " + (PA_LEVELS[state.ship.alert] ? PA_LEVELS[state.ship.alert][0] : state.ship.alert), room: null });
+  for (const b of Object.values(state.bases || {})) if (b.alerte) out.push({ key: "base:" + b.id, lvl: b.alerte > 1 ? "crit" : "warn", text: `${b.nom} : ${b.alerte > 1 ? "évacuation ordonnée" : "vigilance"}`, room: null });
   const S = state.life;
   if (S) {   // le vaisseau lui-même : courant, air, réserves
     if (S.mode === "plombs") out.push({ key: "life:plombs", lvl: "crit", text: "Plombs sautés, portes ouvertes", room: null });
@@ -1192,6 +1196,7 @@ export function applyTelemetry(state, m, now = Date.now()) {
     if (state.power.events.length > 60) state.power.events.length = 60;
     if (prevMode && prevMode !== m.power.mode) log(state, "RÉSEAU", POWER_MODES[m.power.mode] ? POWER_MODES[m.power.mode][0] + "." : "Courant : " + clean(m.power.mode, 30) + ".", m.power.mode === "normal" ? "power" : "crit", now);
   }
+  if (Array.isArray(m.bases)) state.bases = Object.fromEntries(m.bases.slice(0, 60).map(b => [String(b.id), { ...b, id: String(b.id), nom: clean(b.nom || b.monde || b.id, 40), gens: (b.gens || []).map(String) }]));
   if (m.air && typeof m.air === "object") state.airVents = m.air;
   if (m.life && typeof m.life === "object") state.life = m.life;
   if (typeof m.scorch === "number") state.scorch = m.scorch;
@@ -1229,6 +1234,7 @@ export function apply(state, actor, a, ctx = {}) {
   const door = (id) => { const d = state.doors[id]; if (!d) throw new Error("Porte inconnue."); return d; };
   /* Une porte équipée d'un lecteur de carte délié échappe à la commande à distance. */
   const remote = (d) => { if (d.reader === "unlinked") throw new Error(`${d.name} : lecteur de carte délié, commande à distance impossible.`); return d; };
+  const baseOf = (id) => { const b = (state.bases || {})[id]; if (!b) throw new Error("Base inconnue."); return b; };
   const person = (id) => { const p = state.people[id]; if (!p) throw new Error("Personne inconnue."); return p; };
   /* Un seul réglage d'air par pièce : le cycle affiché et le mode des bouches vont ensemble. */
   const airMode = (r, mode, force) => { r.mode = mode === "fill" ? "pressurize" : mode === "drain" ? "vent" : null; r.modeForce = !!force; if (state.airVents && state.airVents[r.id]) state.airVents[r.id].mode = mode; };
@@ -1576,6 +1582,21 @@ export function apply(state, actor, a, ctx = {}) {
       case "admin.colony.revoke": {
         if (!actor.admin) throw new Error("Réservé au poste admin."); const id = clean(a.planet || "", 60); if (!(state.nav.decrets || {})[id]) throw new Error("Aucun décret sur ce monde.");
         delete state.nav.decrets[id]; cmds.push({ type: "nav.decret", planet: id, on: false, by: who }); L("révoque un décret de colonisation.", "admin"); break;
+      }
+      /* Bases : l'ordre part au Cœur de colonie, l'état affiché suit tout de suite. */
+      case "base.set": {
+        need("base.manage"); const b = baseOf(a.base), c = { type: "base.set", base: b.id, by: who };
+        if (a.nom !== undefined) { const n = clean(a.nom, 32); if (!n) throw new Error("Nom vide."); L(`rebaptise ${b.nom} : ${n}.`, "nav"); c.nom = b.nom = n; }
+        if (a.ouverte !== undefined) { c.ouverte = b.ouverte = !!a.ouverte; b.par = b.ouverte ? who : ""; L(`${b.ouverte ? "déclare ouverte" : "ferme"} ${b.nom}.`, "nav"); }
+        if (a.alerte !== undefined) { c.alerte = b.alerte = Math.max(0, Math.min(2, a.alerte | 0)); L(b.alerte ? `${b.alerte > 1 ? "ordonne l’évacuation de" : "met en vigilance"} ${b.nom}.` : `lève l’alerte de ${b.nom}.`, b.alerte > 1 ? "crit" : "info"); }
+        cmds.push(c); break;
+      }
+      case "base.announce": { need("base.announce"); const b = baseOf(a.base), text = clean(a.text, 280); if (!text) throw new Error("Annonce vide."); cmds.push({ type: "base.annonce", base: b.id, text, by: who }); L(`annonce à ${b.nom} : ${text}`, "info"); break; }
+      case "base.dismantle": { need("base.dismantle"); const b = baseOf(a.base), m = (b.modules || []).find(x => x.k === a.module); if (!m) throw new Error("Module introuvable."); if (m.id === "colonie_centre") throw new Error("La pièce centrale ne se démonte pas."); cmds.push({ type: "base.demonter", base: b.id, module: m.k, by: who }); L(`fait démonter ${m.nom} (${b.nom}).`, "nav"); break; }
+      case "base.seal": {
+        need("door.lockdown"); const b = baseOf(a.base), on = !!a.on, l = Object.values(state.doors).filter(d => String(d.deck).startsWith(b.id + "/") && d.reader !== "unlinked"); if (!l.length) throw new Error("Aucune porte à sceller dans cette base.");
+        for (const d of l) { d.state.lockdown = on; if (on) d.state.open = false; cmds.push({ type: "door.set", door: d.id, lockdown: on, open: d.state.open }); }
+        L(`${on ? "scelle" : "lève les scellés de"} toute la base ${b.nom} (${l.length} porte(s)).`, on ? "crit" : "door"); break;
       }
       case "officer.code.reset": {
         const p = person(a.person || actor.id);
@@ -2059,6 +2080,7 @@ export function viewFor(state, actor, term) {
   if (!adm && !perms["structure.edit"] && !perms["perms.edit"] && !perms["schedule.edit"]) pages = pages.filter(p => p !== "structure");
   if (!adm && !["alarm.general", "pa.play", "announce", "mobilize"].some(k => perms[k])) pages = pages.filter(p => p !== "pa");
   v.alerts = computeAlerts(state, adm);
+  for (const b of Object.values(v.bases || {})) { b.n = b.gens.length; b.ici = !!actor && b.gens.includes(actor.id); if (!perms["crew.vitals"]) b.gens = b.gens.filter(id => actor && id === actor.id); }
   if (!adm) {
     v.faults = []; v.computer = { refuse: state.computer.refuse, message: state.computer.refuse ? state.computer.message : "" };
     if (!perms["crew.vitals"]) for (const p of Object.values(v.people)) { if (p.id !== (actor && actor.id)) { p.vitals = null; p.room = null; } }
@@ -2155,6 +2177,13 @@ export function seedDemo(now = Date.now()) {
     rooms.forEach((n, k) => R({ id: did + "-" + k, name: n, deck: did, rects: [RECT[k]], section: did + "-" + Math.floor(k / 2) }));
     rooms.forEach((n, k) => D({ deck: did, x: DOORS[k][0], z: DOORS[k][1], rooms: [did + "-" + k, did + "-" + ((k + 1) % 8)], size: "3×3", name: rk + " " + (k + 1) + "→" + ((k + 1) % 8 + 1) }));
   });
+  /* Une base sur Mars : pièce centrale, quatre modules, un dôme. */
+  s.decks.push({ id: "mars/Y64", name: "Pont Y 64–79 · mars", kind: "hull", order: 60, y0: 64, y1: 79 });
+  const MB = [["colonie_centre", "Colonie : pièce centrale", 0, 0, 21, 21], ["base_sas", "Base : sas d’entrée", 0, 14, 7, 8], ["base_mess", "Base : réfectoire", 18, 0, 16, 13], ["base_labo", "Base : laboratoire", -16, 0, 13, 13], ["base_vie", "Base : support de vie", 0, -17, 21, 14], ["dome_jardin", "Dôme : jardin", 34, 0, 17, 17]];
+  MB.forEach(([k, n, x, z, w, d], i) => { const id = "mars:" + k; R({ id, name: n.split(" : ")[1].replace(/^./, c => c.toUpperCase()), deck: "mars/Y64", rects: [[1200 + x - (w >> 1) + 1, 840 + z - (d >> 1) + 1, 1200 + x + (w >> 1), 840 + z + (d >> 1)]] }); if (i) D({ deck: "mars/Y64", x: 1200 + (x ? Math.sign(x) * 10 : 0) + (k === "dome_jardin" ? 16 : 0), z: 840 + (z ? Math.sign(z) * 10 : 0), rooms: [id, k === "dome_jardin" ? "mars:base_mess" : "mars:colonie_centre"], size: "3×3", name: "" }); });
+  s.bases = { mars: { id: "mars", nom: "Arès", monde: "Mars", titre: "Le désert rouge", jour: 12, ouverte: true, par: "Cdt Vasseur", rayon: 28, ess: 1, alerte: 0, x: 1200, y: 65, z: 840, heure: 14, nuit: false, pluie: false, dehors: { t: -58, g: .38, p: .6 }, danger: "Tempêtes de poussière", conseil: "Rentrez avant le mur de sable.", note: 2, travail: "Base : serre", reste: 340, total: 700,
+    gens: ["p-lopes", "p-ivo"], modules: MB.map(([k, n, x, z, w, d], i) => ({ k: "m" + i, id: k, nom: n, pct: i === 4 ? 62 : 100, qui: "Ana Lopes", x: 1200 + x, z: 840 + z, w, d })),
+    machines: [{ id: "rebirth:mars|1200|65|823", name: "Recycleur d’air", room: "", st: "marche" }, { id: "rebirth:mars|1206|65|823", name: "Réservoir d’eau", room: "", st: "marche" }, { id: "rebirth:mars|1194|65|823", name: "Électrolyseur", room: "", st: "panne" }], reserves: { coffres: 9, Repas: 214, Fer: 380, Quartz: 96, Verre: 144, "Poudre lumineuse": 40, Cuivre: 61, Redstone: 25 } } };
   const byName = (n) => Object.values(s.rooms).find(r => r.name === n).id;
   const doorOf = (n) => Object.values(s.doors).find(d => d.rooms[0] === byName(n)).id;
   s.terminals = {
@@ -2169,7 +2198,7 @@ export function seedDemo(now = Date.now()) {
   P("p-okafor", "Dr Okafor", 5, "Responsable RH et accès", "Équipage", "jour", { rank: "Lieutenant", room: byName("Bureau RH") });
   P("p-fabre", "Lina Fabre", 5, "Chef de sécurité", "Équipage", "jour", { rank: "Lieutenant", room: byName("Poste de sécurité") });
   P("p-moreau", "M. Moreau", 4, "Ingénieur énergie", "Équipage", "nuit", { rank: "Enseigne", room: byName("Salle des machines") });
-  P("p-lopes", "Ana Lopes", 3, "Pilote de navette", "Équipage", "jour", { room: byName("Hangar des navettes") });
+  P("p-lopes", "Ana Lopes", 3, "Pilote de navette", "Équipage", "jour", { room: "mars:colonie_centre" });
   P("p-haddad", "Noor Haddad", 3, "Standardiste", "Équipage", "nuit", { room: byName("Salle com et drones") });
   P("p-ek", "Tomas Ek", 3, "Technicien coque", "Équipage", "jour", { room: s.rooms["RB-4"].id, vitals: { alive: true, hp: 9, maxHp: 20, food: 12, o2: 41, temp: 35.8 } });
   P("p-brenner", "Sgt Brenner", 3, "Sergent de patrouille", "Militaires", "nuit", { tags: ["armurerie"], room: byName("Armurerie") });

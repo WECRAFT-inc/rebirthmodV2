@@ -153,6 +153,7 @@ MACHINES.update({"base_" + k: MACHINES[k] for k in ("reacteur", "vie", "gravite"
 def cout(k):
     s = SALLES[k]().finir(); n = dict(iron_ingot=0, quartz=0, glass=0, glowstone_dust=0, copper_ingot=0, redstone=0)
     for st in s.c.values():
+        if st.startswith("#grand_arbre"): n["iron_ingot"] += .05; continue
         if st.startswith("#"): n["iron_ingot"] += .3; n["copper_ingot"] += .1; continue
         b = st.split(":")[1].split("[")[0]; o = DECO.get(b, {}).get("o")
         if "verriere" in b: n["glass"] += .4

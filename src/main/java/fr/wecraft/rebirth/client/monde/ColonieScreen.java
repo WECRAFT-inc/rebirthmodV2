@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Écran du Cœur : à gauche la colonie et son décret, au milieu les modules, à droite ce que coûte celui qu'on a choisi. */
 public class ColonieScreen extends MeridianPanel {
-    private static final String[][] SERIES = {{"base", "Base"}, {"dome", "Dômes"}, {"vaisseau", "Bord"}, {"machines", "Machines"}};
+    private static final String[][] SERIES = {{"base", "Base"}, {"dome", "Dômes"}, {"vaisseau", "Vaisseau"}, {"machines", "Machines"}};
     private static final String[] ESS = {"vie", "feu", "froid", "mémoire"};
     private static final int[] TEINTES = {0xFF5CE69A, 0xFFF5A83A, 0xFF7FC4FF, 0xFFA88DFF};
     private static final int LIG = 20;
@@ -54,7 +54,7 @@ public class ColonieScreen extends MeridianPanel {
     private int mw() { return (px + pw - 14 - mx0() - 14) * 50 / 100; }
     private int dx0() { return mx0() + mw() + 14; }
     private int dw() { return px + pw - 14 - dx0(); }
-    private int listeHaut() { return haut() + 24; }
+    private int listeHaut() { return haut() + 44; }
     private int listeBas() { return bas() - (reste > 0 ? 30 : 0); }
     private static String rayon(Salle s) { return s.id.startsWith("dome_") ? "dome" : s.serie; }
     private static String court(Salle s) { String n = s.nom.startsWith("Base : ") || s.nom.startsWith("Dôme : ") ? s.nom.substring(7) : s.nom; return Character.toUpperCase(n.charAt(0)) + n.substring(1); }
@@ -72,8 +72,8 @@ public class ColonieScreen extends MeridianPanel {
                 var o = button(b("ouverte") ? "Fermer la colonie" : "Déclarer ouverte", gx, bas() - 20, w, b("ouverte") ? Style.GHOST : Style.SOLID, () -> send("ouvrir", "")); o.active = b("marche");
             }
         }
-        int nb = SERIES.length; int[] lt = new int[nb]; int som = 0; for (int k = 0; k < nb; k++) som += lt[k] = Gfx.width(minecraft.font, SERIES[k][1], false); int jeu = Math.max(0, mw() - 2 * nb - som) / nb;
-        for (int k = 0, tx = mx0(); k < nb; tx += lt[k] + jeu + 2, k++) { String id = SERIES[k][0]; button(SERIES[k][1], tx, haut() - 4, lt[k] + jeu, Style.TAB, () -> { serie = id; defile = 0; rebuildWidgets(); }).selected(serie.equals(id)); }
+        int lo = (mw() - 4) / 2;
+        for (int k = 0; k < SERIES.length; k++) { String id = SERIES[k][0]; button(SERIES[k][1], mx0() + k % 2 * (lo + 4), haut() - 4 + k / 2 * 22, lo, Style.TAB, () -> { serie = id; defile = 0; rebuildWidgets(); }).selected(serie.equals(id)); }
         var f = button("Fabriquer", dx0(), bas() - 20, dw(), Style.SOLID, () -> send("faire", choix)); f.active = reste == 0 && minecraft.player != null && Couts.assez(minecraft.player, choix);
     }
 

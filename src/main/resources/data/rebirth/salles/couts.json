@@ -295,18 +295,16 @@
   "minecraft:glowstone_dust": 16
  },
  "dome_jardin": {
-  "minecraft:iron_ingot": 140,
+  "minecraft:iron_ingot": 92,
   "minecraft:quartz": 24,
   "minecraft:glass": 72,
-  "minecraft:glowstone_dust": 12,
-  "minecraft:copper_ingot": 24
+  "minecraft:glowstone_dust": 12
  },
  "dome_foret": {
-  "minecraft:iron_ingot": 500,
+  "minecraft:iron_ingot": 300,
   "minecraft:quartz": 40,
   "minecraft:glass": 312,
-  "minecraft:glowstone_dust": 16,
-  "minecraft:copper_ingot": 80
+  "minecraft:glowstone_dust": 16
  },
  "dome_cultures": {
   "minecraft:iron_ingot": 124,

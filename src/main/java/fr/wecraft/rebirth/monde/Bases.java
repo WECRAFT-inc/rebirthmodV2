@@ -97,6 +97,8 @@ public final class Bases {
         }
         o.add("machines", mac); o.add("reserves", reserves(l, c)); return o;
     }
+    /** Module préfabriqué où se trouve ce point d'une planète, ou null : c'est le nom de la pièce sur le plan de la base. */
+    @Nullable public static String piece(ServerLevel l, BlockPos p) { if (Mondes.de(l) == null) return null; Chantiers.Pose q = Chantiers.de(l).a(p); if (q == null) return null; String n = q.salle.nom; int i = n.indexOf(" : "); n = i < 0 ? n : n.substring(i + 3); return Character.toUpperCase(n.charAt(0)) + n.substring(1); }
     static String cle(Chantiers.Pose q) { return Long.toString(q.lieu.o().asLong(), 36); }
     @Nullable private static NavCatalog.Env env(String id) { for (var y : Navigation.catalog().systems) for (var q : y.planets) if (q.id.equals(id)) return q.env; return null; }
 
