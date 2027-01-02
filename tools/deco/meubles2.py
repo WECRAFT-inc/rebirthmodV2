@@ -104,12 +104,9 @@ M("banc_musculation", "Banc de musculation", "long", "quartiers", banc_muscu, as
 def sac(m): m.cbox((-6, 0, -6), (6, 1.6, 6), "char_p", 1); m.cyl(0, 3.4, 0, 1.2, 3.6, "steel", "y", 6); m.lathe([(2.6, 5), (4.4, 6), (4.6, 12), (4.6, 24), (4.2, 27.4), (2, 28.6)], ["char", "red", "tissu_o", "red", "char"], 10, ("char", "char")); m.torus(0, 12.4, 0, 4.65, .3, "white", "y", 12, 4); m.torus(0, 23.4, 0, 4.65, .3, "white", "y", 12, 4)
 M("sac_frappe", "Sac de frappe", "haut", "quartiers", sac, s="tissu", f=[[-6, 0, -6, 6, 1.6, 6], [-4.6, 1.6, -4.6, 4.6, 28.6, 4.6]])
 # ================================================================ cultures
-def bac_tomates(m, g, d):
-    a, b = -8 if g else -7.6, 8 if d else 7.6; m.box((a, 1, -5.6), (b, 7, 5.6), "steel_p"); m.box((a, 0, -4.6), (b, 1, 4.6), "char"); m.box((a, 7, -6), (b, 8, 6), "amber"); m.box((a + .4, 8, -5.2), (b - .4, 8.1, 5.2), "terre", faces=("up",)); rr = random.Random(17 + g + 2 * d)
-    for x in (-5, 0, 5):
-        m.box((x - .25, 8, -.25), (x + .25, 16, .25), "steel")
-        for k in range(5): y = 9 + k * 1.5; q = rr.uniform(0, 6.28); u, w = math.cos(q) * 1.7, math.sin(q) * 1.7; m.box((x + u - 1.3, y - .5, w - 1.3), (x + u + 1.3, y + .6, w + 1.3), rr.choice(("feuille", "feuille_s"))); m.cbox((x - u - .75, y - .6, -w - .75), (x - u + .75, y + .8, -w + .75), rr.choice(("red", "red", "tissu_o")), .3)
-M("bac_tomates", "Bac de tomates", "rang", "vert", bac_tomates, s="plante", f=[[-8, 0, -6, 8, 8, 6]])
+def bac_tomates(m, g, d):   # bac de culture : de la vraie terre à blé, carottes, pommes de terre, betteraves
+    a, b = -8 if g else -7.6, 8 if d else 7.6; m.box((a, 1, -6.4), (b, 13.4, 6.4), "steel_p"); m.box((a, 0, -5.4), (b, 1, 5.4), "char"); m.box((a, 13.4, -7), (b, 15.2, 7), "amber"); m.box((a + .4, 15.2, -6.2), (b - .4, 15.3, 6.2), "terre", faces=("up",)); m.cyl(0, 15.6, -5.6, .45, b - a, "steel", "x", 6); [m.box((x - .4, 15.2, -6), (x + .4, 15.9, -5.2), "copper") for x in (-5, 0, 5)]
+M("bac_tomates", "Bac de culture", "rang", "vert", bac_tomates, terre="culture", f=[[-8, 0, -7, 8, 15.3, 7]])
 def mini_serre(m):
-    m.cbox((-7, 0, -6), (7, 3, 6), "white_p", .8); m.box((-6.2, 3, -5.2), (6.2, 3.1, 5.2), "terre", faces=("up",)); [touffe(m, x, 3, z, 2.4, 6, 7, i) for i, (x, z) in enumerate(((-4, -1), (0, 1.6), (4, -1.4)))]; m.cbox((-6.8, 3, -5.8), (6.8, 13, 5.8), "glass", 1.4, alpha=.3); [m.box((x - .4, 3, z - .4), (x + .4, 13, z + .4), "steel") for x in (-6.6, 6.6) for z in (-5.6, 5.6)]; m.cbox((-7, 13, -6), (7, 14.6, 6), "white_p", 1); m.box((-5, 12.7, -3), (5, 13, 3), "led_white", glow=True)
+    m.cbox((-7, 0, -6), (7, 3, 6), "white_p", .8); m.box((-6.2, 3, -5.2), (6.2, 3.1, 5.2), "terre", faces=("up",)); m.cbox((-6.8, 3, -5.8), (6.8, 13, 5.8), "glass", 1.4, alpha=.3); [m.box((x - .4, 3, z - .4), (x + .4, 13, z + .4), "steel") for x in (-6.6, 6.6) for z in (-5.6, 5.6)]; m.cbox((-7, 13, -6), (7, 14.6, 6), "white_p", 1); m.box((-5, 12.7, -3), (5, 13, 3), "led_white", glow=True)
 M("mini_serre", "Mini-serre", "meuble", "vert", mini_serre, l=6, f=[[-7, 0, -6, 7, 14.6, 6]])

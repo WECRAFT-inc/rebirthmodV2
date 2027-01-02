@@ -82,7 +82,7 @@
   "minecraft:copper_ingot": 24
  },
  "mess": {
-  "minecraft:iron_ingot": 148,
+  "minecraft:iron_ingot": 144,
   "minecraft:quartz": 28,
   "minecraft:glass": 12,
   "minecraft:glowstone_dust": 16
@@ -188,7 +188,7 @@
   "minecraft:redstone": 12
  },
  "base_serre": {
-  "minecraft:iron_ingot": 60,
+  "minecraft:iron_ingot": 56,
   "minecraft:quartz": 16,
   "minecraft:glass": 56,
   "minecraft:glowstone_dust": 8
@@ -295,13 +295,13 @@
   "minecraft:glowstone_dust": 16
  },
  "dome_jardin": {
-  "minecraft:iron_ingot": 92,
+  "minecraft:iron_ingot": 36,
   "minecraft:quartz": 24,
   "minecraft:glass": 72,
   "minecraft:glowstone_dust": 12
  },
  "dome_foret": {
-  "minecraft:iron_ingot": 300,
+  "minecraft:iron_ingot": 72,
   "minecraft:quartz": 40,
   "minecraft:glass": 312,
   "minecraft:glowstone_dust": 16
@@ -320,7 +320,7 @@
   "minecraft:glowstone_dust": 12
  },
  "dome_place": {
-  "minecraft:iron_ingot": 140,
+  "minecraft:iron_ingot": 136,
   "minecraft:quartz": 36,
   "minecraft:glass": 216,
   "minecraft:glowstone_dust": 16,

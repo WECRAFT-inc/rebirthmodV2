@@ -36,6 +36,8 @@ public final class Deco {
         public String id, nom, g, o, s = "metal", pan = "PLAFOND";
         /** Lumière émise (0 à 15) ; solidité. */
         public int l; public float h = 2;
+        /** Bac de terre où l'on plante de vraies plantes : « plante », « arbuste » ou « culture » ; vide sinon. */
+        public String terre = "";
         /** Boîtes solides, façade vers +z : x0, y0, z0, x1, y1, z1. */
         public double[][] f = {};
         /** On passe au travers ; hauteur d'assise (0 : on ne s'assied pas) ; s'allume et s'éteint d'un clic. */
@@ -71,8 +73,8 @@ public final class Deco {
             case "mur" -> new Habillage.Paroi(p, Habillage.Pan.MUR); case "sol" -> new Habillage.Paroi(p, Habillage.Pan.SOL); case "plafond" -> new Habillage.Paroi(p, Habillage.Pan.PLAFOND); case "lumineux" -> new Habillage.ParoiEclairee(p, Habillage.Pan.valueOf(b.pan)); case "vitre" -> new Habillage.Vitre(p); case "guide" -> new Habillage.Guide(p);
             case "dalle" -> new SlabBlock(p); case "escalier" -> new StairBlock(ModBlocks.PAROI_BORD.get().defaultBlockState(), p); case "cube" -> new Block(p);
             case "axe" -> new Meubles.Axe(p, b); case "colonne" -> new Meubles.Colonne(p, b); case "tuyau" -> new Meubles.Tuyau(p, b); case "garde" -> new Meubles.GardeCorps(p, b);
-            case "rang" -> new Meubles.Rang(p, b); case "rang_mural" -> new Meubles.RangMural(p, b); case "haut" -> new Meubles.Haut(p, b); case "long" -> new Meubles.Long(p, b); case "mural" -> new Meubles.Mural(p, b); case "libre" -> new Meubles.Libre(p, b);
-            default -> new Meubles.Meuble(p, b);
+            case "rang" -> b.terre.isEmpty() ? new Meubles.Rang(p, b) : new Bacs.Rang(p, b); case "rang_mural" -> new Meubles.RangMural(p, b); case "haut" -> new Meubles.Haut(p, b); case "long" -> new Meubles.Long(p, b); case "mural" -> new Meubles.Mural(p, b); case "libre" -> new Meubles.Libre(p, b);
+            default -> b.terre.isEmpty() ? new Meubles.Meuble(p, b) : new Bacs.Pot(p, b);
         });
         ModItems.ITEMS.register(b.id, () -> new BlockItem(d.get(), new Item.Properties()));
         return d;

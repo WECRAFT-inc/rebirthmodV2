@@ -99,15 +99,14 @@ def dome_grand_nu():
     s = dome("dome_grand_nu", "grand, à aménager", 14, 10, "Vingt-neuf blocs de large et rien dedans : de quoi y bâtir tout un quartier.", nerv=8, rosace=("plancher_bord_hexagonal", 5)); couronne(s, "lampadaire_colonie", 11, 12, saute=3); return s
 @salle
 def dome_jardin():
-    s = dome("dome_jardin", "jardin", 8, 7, "De la mousse, des fleurs et un grand arbre : l'endroit où l'on va respirer.", mur="paroi_bord_lattes"); s.geant("grand_arbre", 0, 0, 6); allees(s, "plancher_bord_dalles", 1); herbe(s, lambda x, z: abs(x) > 1 and abs(z) > 1)
+    s = dome("dome_jardin", "jardin", 8, 7, "De la mousse, des fleurs et un grand arbre : l'endroit où l'on va respirer.", mur="paroi_bord_lattes"); allees(s, "plancher_bord_dalles", 1); herbe(s, lambda x, z: (abs(x) > 1 and abs(z) > 1) or math.hypot(x, z) < 2.9); s.arbre(0, 8, 6, "cherry", 3, 2.9)
     for q in (-1, 1): [s.rang("banc_mess", q * 4, q * 4, 0, 8 + d, 8 + d, "west" if q < 0 else "east") for d in ()]; s.rang("banc_mess", min(q * 4, q * 5), max(q * 4, q * 5), 0, 9 if q < 0 else 7, 9 if q < 0 else 7, "south" if q < 0 else "north"); s.m("lampadaire_colonie", q * 4, 0, 3); s.m("lampadaire_colonie", q * 4, 0, 13)
     bosquet(s, [(x, z) for x in range(-6, 7) for z in range(-6, 7) if (x * 7 + z * 13) % 5 == 0 and abs(x) > 2 and abs(z) > 2 and math.hypot(x, z) < 6.6]); return s
 @salle
 def dome_foret():
     s = dome("dome_foret", "forêt", 15, 12, "Quatre grands arbres, un sous-bois et un sentier : une forêt entière sous le verre.", mur="paroi_bord_lattes", nerv=8)
-    for x, p in ((-6, 7), (6, 7), (-6, 19), (6, 19)): s.geant("grand_arbre", x, 0, p)
     herbe(s, lambda x, z: not (abs(x + round(1.6 * math.sin(z * .45))) <= 1 or abs(z - round(1.6 * math.sin(x * .4))) <= 1)); s.rem(0, 0, -1, -1, 0, 0, lambda x, y, p: s.par("plancher_bord_dalles", x, 1, p)); [s.nue.add(q) for q in list(s.c) if q[1] == -1]
-    bosquet(s, [(x, z) for x in range(-13, 14) for z in range(-13, 14) if (x * 5 + z * 11) % 7 == 0 and math.hypot(x, z) < 13.4 and abs(x) > 2 and abs(z) > 2], 9); couronne(s, "lanterne_bord", 4, 8, saute=2, f=False); [s.m("banc_mess", x, 0, 15 + z, f) for x, z, f in ((-3, 3, "east"), (3, -3, "west"), (3, 3, "west"), (-3, -3, "east"))]; couronne(s, "borne_lumineuse", 13, 16, saute=3, f=False); return s
+    bosquet(s, [(x, z) for x in range(-13, 14) for z in range(-13, 14) if (x * 5 + z * 11) % 7 == 0 and math.hypot(x, z) < 13.4 and abs(x) > 2 and abs(z) > 2], 9); [s.arbre(x, 15 + z, h, e, i, r, l) for i, (x, z, h, e, r, l) in enumerate(((-7, -7, 8, "oak", 3, None), (7, -6, 9, "birch", 2.5, None), (-6, 7, 9, "birch", 2.5, None), (7, 7, 8, "oak", 3, ("oak_leaves", "oak_leaves", "azalea_leaves")), (-11, 1, 5, "oak", 2.3, ("azalea_leaves", "flowering_azalea_leaves")), (11, 2, 5, "oak", 2.3, ("azalea_leaves", "flowering_azalea_leaves"))))]; couronne(s, "lanterne_bord", 4, 8, saute=2, f=False); [s.m("banc_mess", x, 0, 15 + z, f) for x, z, f in ((-3, 3, "east"), (3, -3, "west"), (3, 3, "west"), (-3, -3, "east"))]; couronne(s, "borne_lumineuse", 13, 16, saute=3, f=False); return s
 @salle
 def dome_cultures():
     s = dome("dome_cultures", "cultures", 11, 8, "Trois couronnes de bacs autour d'une cuve d'oxygène : de quoi nourrir toute la colonie.", sol="plancher_bord_caillebotis", nerv=8); s.geant("grand_cuve", 0, 0, 10); allees(s, "plancher_bord_clair", 1)

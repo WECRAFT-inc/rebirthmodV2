@@ -143,8 +143,22 @@ def publier():
     def tag(p, v):
         q = os.path.join(RES, "data", p); o = json.load(open(q)) if os.path.exists(q) else {"replace": False, "values": []}; o["values"] = [x for x in o["values"] if not (isinstance(x, str) and x.startswith("rebirth:") and x[8:] in ids)] + ["rebirth:" + i for i in v]; js(q, o)
     tag("minecraft/tags/block/mineable/pickaxe.json", ids); tag("rebirth/tags/block/airtight.json", [b["id"] for b in TOUS if b["g"] in ("mur", "sol", "plafond", "lumineux", "vitre", "guide")]); tag("minecraft/tags/block/climbable.json", ["echelle_bord"]); tag("minecraft/tags/block/stairs.json", [b["id"] for b in TOUS if b["g"] == "escalier"]); tag("minecraft/tags/block/slabs.json", [b["id"] for b in TOUS if b["g"] == "dalle"])
+def feuillage():
+    """Mini-serre et mur végétal : le bâti vient du kit, la verdure des textures du jeu, pour ne pas jurer à côté des vraies plantes."""
+    B = os.path.join(A, "models", "block"); T = lambda t: "minecraft:block/" + t; f = lambda t, uv: {"texture": "#" + t, "uv": uv}
+    def croix(x, z, t, y=3, h=8):
+        o = []
+        for a in (45, -45): o.append({"from": [x - h / 2, y, z], "to": [x + h / 2, y + h, z], "shade": False, "rotation": {"origin": [x, y, z], "axis": "y", "angle": a}, "faces": {d: f(t, [0, 0, 16, 16]) for d in ("north", "south")}})
+        return o
+    js(os.path.join(B, "mini_serre_plantes.json"), {"render_type": "minecraft:cutout", "ambientocclusion": False, "textures": {"particle": T("red_tulip"), "a": T("red_tulip"), "b": T("azure_bluet"), "c": T("allium")}, "elements": croix(4, 7, "a") + croix(8, 9.4, "b") + croix(12, 6.8, "c")})
+    E = []; rr = random.Random(12)
+    for j in range(4):
+        for i in range(4): p = rr.choice((1, 2, 2, 3, 4)); t = rr.choice("aaab"); u, v = i * 4, j * 4; E.append({"from": [u, max(1, v), 1.4], "to": [u + 4, min(15, v + 4), 1.4 + p], "faces": {d: f(t, [u, 16 - min(15, v + 4), u + 4, 16 - max(1, v)]) if d == "south" else f(t, [u, 12 - v, u + p, 16 - v] if d in ("east", "west") else [u, 12 - v, u + 4, 12 - v + p]) for d in ("south", "east", "west", "up", "down")}})
+    js(os.path.join(B, "mur_vegetal_feuilles.json"), {"render_type": "minecraft:cutout", "textures": {"particle": T("azalea_leaves"), "a": T("azalea_leaves"), "b": T("flowering_azalea_leaves")}, "elements": E})
+    for id, p, dy in (("mini_serre", "mini_serre_plantes", 180), ("mur_vegetal", "mur_vegetal_feuilles", 180)):
+        js(os.path.join(A, "blockstates", id + ".json"), {"multipart": [{"when": {"facing": d}, "apply": q} for d, y in YR.items() for q in (var(id, y), var(p, (y + dy) % 360))]})
 EN = {}
 if __name__ == "__main__":
-    plates(); garnir(); publier(); I = PL["m"]
+    plates(); garnir(); feuillage(); publier(); I = PL["m"]
     for i in range(0, len(I), 30): tile(I[i:i + 30], f"/tmp/kit/deco_{i // 30}.png", 6)
     print(len(TOUS), "blocs de déco,", len(I), "modèles")

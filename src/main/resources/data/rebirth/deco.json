@@ -1521,31 +1521,31 @@
    [
     -8,
     0,
-    -6,
+    -7,
     8,
-    9.4,
-    6
+    15.5,
+    7
    ]
   ],
   "l": 4,
-  "s": "plante"
+  "terre": "plante"
  },
  {
   "id": "plante_bord",
-  "nom": "Plante en pot",
+  "nom": "Pot de bord",
   "g": "meuble",
   "o": "vert",
   "f": [
    [
-    -4.8,
+    -6,
     0,
-    -4.8,
-    4.8,
-    13,
-    4.8
+    -6,
+    6,
+    15.4,
+    6
    ]
   ],
-  "s": "plante"
+  "terre": "plante"
  },
  {
   "id": "mur_vegetal",
@@ -1566,29 +1566,21 @@
  },
  {
   "id": "arbuste_bord",
-  "nom": "Arbuste en bac",
-  "g": "haut",
+  "nom": "Grand bac carré",
+  "g": "meuble",
   "o": "vert",
   "f": [
    [
-    -6.4,
+    -7.6,
     0,
-    -6.4,
-    6.4,
-    8.6,
-    6.4
-   ],
-   [
-    -4,
-    8.6,
-    -4,
-    4,
-    30,
-    4
+    -7.6,
+    7.6,
+    15.5,
+    7.6
    ]
   ],
   "l": 3,
-  "s": "plante"
+  "terre": "arbuste"
  },
  {
   "id": "panneau_sortie",
@@ -2126,20 +2118,20 @@
  },
  {
   "id": "bac_tomates",
-  "nom": "Bac de tomates",
+  "nom": "Bac de culture",
   "g": "rang",
   "o": "vert",
   "f": [
    [
     -8,
     0,
-    -6,
+    -7,
     8,
-    8,
-    6
+    15.3,
+    7
    ]
   ],
-  "s": "plante"
+  "terre": "culture"
  },
  {
   "id": "mini_serre",

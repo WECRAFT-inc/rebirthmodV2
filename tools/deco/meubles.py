@@ -273,22 +273,17 @@ def touffe(m, x, y, z, r, h, n, seed, c=("feuille", "feuille_s")):
         a = i * 2.4 + rr.uniform(-.3, .3); rx, rz = math.cos(a), math.sin(a); L_ = h * rr.uniform(.7, 1); w = rr.uniform(.6, 1.1); e = r * rr.uniform(.6, 1); k = c[i % len(c)]; p = [(x, y, z), (x + rx * e * .5, y + L_ * .75, z + rz * e * .5), (x + rx * e, y + L_, z + rz * e), (x + rx * e * 1.4, y + L_ * .72, z + rz * e * 1.4)]
         for (p0, p1), w0, w1 in zip(zip(p, p[1:]), (w * .5, w, w * .8), (w, w * .8, .1)):
             q = [(p0[0] - rz * w0, p0[1], p0[2] + rx * w0), (p0[0] + rz * w0, p0[1], p0[2] - rx * w0), (p1[0] + rz * w1, p1[1], p1[2] - rx * w1), (p1[0] - rz * w1, p1[1], p1[2] + rx * w1)]; m.face(q, k); m.face(q[::-1], k)
-def bac(m, g, d):
-    a, b = -8 if g else -7.6, 8 if d else 7.6; m.box((a, 1, -5.6), (b, 8, 5.6), "white_p"); m.box((a, 0, -4.6), (b, 1, 4.6), "char"); m.box((a, 8, -6.2), (b, 9.2, 6.2), "steel_p"); m.box((a + .6, 9.2, -5.2), (b - .6, 9.3, 5.2), "terre", faces=("up",)); m.box((a, 3.4, 5.6), (b, 4.2, 5.8), "led_lime", glow=True); [touffe(m, x, 9.2, z, 3.4, h, 9, s) for x, z, h, s in ((-4.6, -1.4, 6, 1 + g), (0, 1.4, 5, 2), (4.6, -1, 6.6, 3 + d))]
-M("bac_plantes", "Bac à plantes", "rang", "vert", bac, l=4, s="plante", f=[[-8, 0, -6, 8, 9.4, 6]])
-def pot(m): m.lathe([(3.4, 0), (4.8, 6), (5.2, 6.2), (5.2, 7.4)], ["white_p", "amber", "white_p"], 8, (None, "terre")); touffe(m, 0, 7.2, 0, 5.4, 8.4, 14, 4)
-M("plante_bord", "Plante en pot", "meuble", "vert", pot, s="plante", f=[[-4.8, 0, -4.8, 4.8, 13, 4.8]])
-def mur_vert(m):
-    m.box((-8, 0, -8), (8, 16, -6.6), "char_p"); m.box((-8, 0, -6.6), (8, 1, -5), "steel"); m.box((-8, 15, -6.6), (8, 16, -5), "steel"); rr = random.Random(12)
-    for j in range(4):
-        for i in range(5): x, y = -6.6 + i * 3.2 + (j % 2) * .8, 2.4 + j * 3.6; s = rr.uniform(1.5, 2.3); c = rr.choice(("feuille", "feuille_s", "feuille", "olive")); m.box((x - s, y - s * .8, -6.6), (x + s, y + s, -5.4 + rr.uniform(0, 1.6)), c)
-    touffe(m, -3, 6, -6, 3, 3, 6, 21); touffe(m, 4, 10, -6, 3, 3, 6, 22); [m.cbox((x - .7, y - .7, -4.6), (x + .7, y + .7, -3.6), "white" if i % 2 else "tissu_o", .3) for i, (x, y) in enumerate(((-5, 11.4), (2, 4.6), (6, 7.4), (-1, 13)))]
+def bac(m, g, d):   # la terre affleure à quinze pixels : on y plante de vraies plantes du jeu
+    a, b = -8 if g else -7.6, 8 if d else 7.6; m.box((a, 1, -6.4), (b, 13.6, 6.4), "white_p"); m.box((a, 0, -5.4), (b, 1, 5.4), "char"); m.box((a, 13.6, -7), (b, 15.4, 7), "steel_p"); m.box((a + .6, 15.4, -6), (b - .6, 15.5, 6), "terre", faces=("up",)); m.box((a, 4.4, 6.4), (b, 5.2, 6.6), "led_lime", glow=True); [m.box((x - .5, 6.6, 6.4), (x + .5, 12.4, 6.7), "steel_p") for x in (-4, 0, 4)]
+M("bac_plantes", "Bac à plantes", "rang", "vert", bac, l=4, terre="plante", f=[[-8, 0, -7, 8, 15.5, 7]])
+def pot(m): m.lathe([(4.2, 0), (6, 11), (6.6, 11.4), (6.6, 15.4)], ["white_p", "amber", "white_p"], 8, (None, "terre"))
+M("plante_bord", "Pot de bord", "meuble", "vert", pot, terre="plante", f=[[-6, 0, -6, 6, 15.4, 6]])
+def mur_vert(m):   # le cadre seul : le feuillage est fait de feuilles du jeu (voir FEUILLAGE dans deco.py)
+    m.box((-8, 0, -8), (8, 16, -6.6), "char_p"); m.box((-8, 0, -6.6), (8, 1, -5), "steel"); m.box((-8, 15, -6.6), (8, 16, -5), "steel")
 M("mur_vegetal", "Mur végétal", "mural", "vert", mur_vert, s="plante", f=[[-8, 0, -8, 8, 16, -4.4]])
 def arbuste(m):
-    m.cbox((-6, 0, -6), (6, 8, 6), "white_p", 1.4); m.cbox((-6.4, 7, -6.4), (6.4, 8.6, 6.4), "steel_p", 1.4); m.cbox((-5, 8.6, -5), (5, 8.7, 5), "terre", 1); m.box((-6.1, 3, -2), (6.1, 3.8, 2), "led_lime", glow=True); m.sweep([(0, 8, 0), (1, 13, .4), (-.4, 18, -.6)], .9, "copper", 5); m.sweep([(.6, 13, .4), (3.4, 17, 1.6)], .6, "copper", 4)
-    rr = random.Random(31)
-    for x, y, z, r in ((0, 24, -.4, 5.4), (4, 20, 2, 3.6), (-3.8, 20.6, -2, 3.8), (-1, 28.4, 1, 3.4), (2.6, 26, -3, 3)): m.cbox((x - r, y - r * .8, z - r), (x + r, y + r * .8, z + r), rr.choice(("feuille", "feuille_s")), r * .38, axis="y"); [m.box((x + rr.uniform(-r, r) - .8, y + rr.uniform(-r, r) * .8 - .8, z + rr.uniform(-r, r) - .8), (x + rr.uniform(-.2, .2) + .8, y + .8, z + .8), "feuille") for _ in range(2)]
-M("arbuste_bord", "Arbuste en bac", "haut", "vert", arbuste, l=3, s="plante", f=[[-6.4, 0, -6.4, 6.4, 8.6, 6.4], [-4, 8.6, -4, 4, 30, 4]])
+    m.cbox((-7, 0, -7), (7, 13.6, 7), "white_p", 1.4); m.cbox((-7.6, 13.4, -7.6), (7.6, 15.4, 7.6), "steel_p", 1.4); m.cbox((-6, 15.4, -6), (6, 15.5, 6), "terre", 1); m.box((-7.1, 4.4, -2.6), (7.1, 5.2, 2.6), "led_lime", glow=True); m.box((-2.6, 4.4, -7.1), (2.6, 5.2, 7.1), "led_lime", glow=True)
+M("arbuste_bord", "Grand bac carré", "meuble", "vert", arbuste, l=3, terre="arbuste", f=[[-7.6, 0, -7.6, 7.6, 15.5, 7.6]])
 def sortie(m): m.cbox((-7.4, 4.6, -8), (7.4, 11.4, -6.4), "char_p", .6, axis="z"); dec(m, 0, 8, -6.3, 13.4, 5.4, "t_sortie", 1); m.box((-7, 11.4, -7.8), (7, 12, -6), "steel")
 M("panneau_sortie", "Panneau de sortie", "mural", "signaux", sortie, l=7, passe=1)
 def extincteur(m): m.cbox((-4.4, 1, -8), (4.4, 15.4, -7.2), "white_p", .5, axis="z"); m.cyl(0, 6, -4.8, 2.3, 9.4, "red", "y", 8); m.dome(0, 10.7, -4.8, 2.3, "red", n=8, steps=3); m.cyl(0, 13.2, -4.8, .7, 1.4, "steel", "y", 6); m.box((-.6, 13.6, -6), (.6, 14.6, -2.6), "char"); m.cable([(.6, 13.4, -4.8), (3.2, 11, -4.4), (2.8, 5, -3.6)], .5, "rubber"); [m.box((-2.8, y, -7.4), (2.8, y + .8, -2.4), "steel") for y in (4, 8.6)]; dec(m, 0, 6.8, -2.36, 3, 1.4, "t_co2")

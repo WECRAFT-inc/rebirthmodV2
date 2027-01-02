@@ -1,19 +1,74 @@
 {
- "variants": {
-  "facing=north": {
-   "model": "rebirth:block/mini_serre"
+ "multipart": [
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/mini_serre"
+   }
   },
-  "facing=east": {
-   "model": "rebirth:block/mini_serre",
-   "y": 90
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
+    "model": "rebirth:block/mini_serre_plantes",
+    "y": 180
+   }
   },
-  "facing=south": {
-   "model": "rebirth:block/mini_serre",
-   "y": 180
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/mini_serre",
+    "y": 90
+   }
   },
-  "facing=west": {
-   "model": "rebirth:block/mini_serre",
-   "y": 270
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "rebirth:block/mini_serre_plantes",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/mini_serre",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "rebirth:block/mini_serre_plantes"
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/mini_serre",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "rebirth:block/mini_serre_plantes",
+    "y": 90
+   }
   }
- }
+ ]
 }

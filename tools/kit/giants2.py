@@ -90,14 +90,9 @@ def coeur_colonie():
         m.tube(0, Y, 0, 30.6, 27.6, 1.8, "steel_p", "y", 24); m.radial(12, lambda i: m.cbox((-1.8, Y - 1.6, 27), (1.8, Y + 1.6, 31.6), "char" if i % 3 else "copper", .4)); m.radial(12, lambda i: m.box((-1, Y - .5, 31.6), (1, Y + .5, 31.8), "led_cyan", glow=True, faces=("south",)))
         # pivots des pôles
         m.lathe([(5, 33.4), (5, 35), (2.6, 36.4), (2.6, 38.6)], ["iron", "copper", "steel"], 8, (None, "amber")); m.lathe([(2.6, Y + 21.6), (2.6, Y + 24), (5, Y + 25), (5, Y + 27)], ["steel", "copper", "iron"], 8, ("amber", None))
-        with m.group("monde", (0, Y, 0), "y", .5):
-            with m.at(0, Y, 0): globe(m, 6, 3)
-        # nuages, puis le vaisseau en orbite
-        with m.group("nuages", (0, Y, 0), "y", .85):
-            rr = random.Random(5)
-            for k_ in range(13):
-                a, b = rr.uniform(0, 6.28), rr.uniform(-.9, .9); n = rr.randint(2, 4)
-                for j in range(n): t = a + j * .13; R0 = 23.4; m.c(math.sin(t) * math.cos(b) * R0, Y + math.sin(b) * R0, math.cos(t) * math.cos(b) * R0, 2.8, 1.2, 2.8, "white", alpha=.5)
+        # le monde lui-même est un hologramme : ColonieRenderer y projette la planète où l'on se trouve. Ici, les deux projecteurs et leurs cônes.
+        m.lathe([(4.4, 38.6), (5.6, 39.6), (5.6, 41)], ["iron", "char"], 8, (None, "dark")); m.cyl(0, 41.1, 0, 4.4, .5, "led_cyan", "y", 8, glow=1); m.lathe([(4, 41.4), (11, 47)], "plasma_cyan", 8, glow=1, alpha=.16)
+        m.lathe([(5.6, 79.2), (5.6, 80.6), (4.4, 81.6)], ["char", "iron"], 8, ("dark", None)); m.cyl(0, 79, 0, 4.4, .5, "led_cyan", "y", 8, glow=1); m.lathe([(11, 73), (4, 78.8)], "plasma_cyan", 8, glow=1, alpha=.16)
         with m.group("orbite", (0, Y, 0), "y", -1.7):
             with m.at(0, Y + 7.6, 0): m.torus(0, 0, 0, 25.2, .22, "led_cyan", n=24, m=4, glow=1, alpha=.35); m.cbox((-2.6, -.8, 24.4), (2.6, .8, 26), "pearl", .4); m.cbox((-1, .4, 24.6), (.8, 1.7, 25.8), "white", .3); m.c(-2.9, 0, 25.2, .8, 1.1, 1.1, "led_blue", glow=True); m.c(1.6, 0, 25.2, .8, 2.2, 2.2, "amber")
         # projecteur du dôme : couronne à quatre ailettes, lentille, faisceau

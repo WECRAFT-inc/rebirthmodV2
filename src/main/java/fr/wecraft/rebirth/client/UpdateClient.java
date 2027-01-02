@@ -15,6 +15,7 @@ public final class UpdateClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             for (var t : fr.wecraft.rebirth.registry.ModBlockEntities.giants()) register(e, t.get());
             for (var t : fr.wecraft.rebirth.registry.ModBlockEntities.cadrans()) cadran(e, t.get());
+            e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.COEUR_COLONIE.get(), fr.wecraft.rebirth.client.monde.ColonieRenderer::new);
             e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.ANALYSEUR_TERRAIN.get(), fr.wecraft.rebirth.client.monde.AnalyseurRenderer::new);
             e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.BOBINE_TESLA.get(), fr.wecraft.rebirth.client.salle.ArcRenderer::new);
         });

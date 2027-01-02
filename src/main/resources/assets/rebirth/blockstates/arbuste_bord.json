@@ -1,31 +1,19 @@
 {
  "variants": {
-  "facing=north,half=lower": {
+  "facing=north": {
    "model": "rebirth:block/arbuste_bord"
   },
-  "facing=north,half=upper": {
-   "model": "rebirth:block/deco_vide"
-  },
-  "facing=east,half=lower": {
+  "facing=east": {
    "model": "rebirth:block/arbuste_bord",
    "y": 90
   },
-  "facing=east,half=upper": {
-   "model": "rebirth:block/deco_vide"
-  },
-  "facing=south,half=lower": {
+  "facing=south": {
    "model": "rebirth:block/arbuste_bord",
    "y": 180
   },
-  "facing=south,half=upper": {
-   "model": "rebirth:block/deco_vide"
-  },
-  "facing=west,half=lower": {
+  "facing=west": {
    "model": "rebirth:block/arbuste_bord",
    "y": 270
-  },
-  "facing=west,half=upper": {
-   "model": "rebirth:block/deco_vide"
   }
  }
 }

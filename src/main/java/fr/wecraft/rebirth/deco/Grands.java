@@ -99,7 +99,7 @@ public final class Grands {
         Objet(Block b, Fiche f) { super(b, new Item.Properties().stacksTo(16)); this.f = f; }
         @Override public void appendHoverText(ItemStack st, TooltipContext c, List<Component> t, TooltipFlag g) {
             t.add(Component.literal(f.spec.w() + " × " + f.spec.h() + " × " + f.spec.d() + " blocs (largeur, hauteur, profondeur)").withStyle(ChatFormatting.DARK_AQUA));
-            t.add(Component.literal("Décor : ne consomme rien. Clic : arrêt ou marche.").withStyle(ChatFormatting.DARK_GRAY));
+            t.add(Component.literal(f.id.equals("grand_arbre") ? "Un vrai chêne, dans un parterre posé au sol." : "Décor : ne consomme rien. Clic : arrêt ou marche.").withStyle(ChatFormatting.DARK_GRAY));
         }
     }
     public static final class Decor extends GiantCoreBlockEntity {
@@ -108,7 +108,12 @@ public final class Grands {
         private Fiche fiche() { return ((Bloc) getBlockState().getBlock()).fiche; }
         @Override public GiantSpec spec() { return fiche().spec; }
         @Nullable @Override public String runSound() { String s = fiche().son; return s.isEmpty() ? null : s; }
-        @Override protected void serverTick(ServerLevel l) { running = marche; intensity = marche ? 1 : 0; }
+        /** Le grand arbre est un vrai arbre : sitôt posé (ou retrouvé dans un ancien monde), le modèle laisse place à du bois et des feuilles. */
+        private void pousser(ServerLevel l) {
+            BlockPos c = worldPosition.relative(facing().getOpposite(), spec().d() / 2); l.removeBlock(worldPosition, false);
+            l.getServer().execute(() -> Bacs.arbre(l, c));
+        }
+        @Override protected void serverTick(ServerLevel l) { if (fiche().id.equals("grand_arbre")) { pousser(l); return; } running = marche; intensity = marche ? 1 : 0; }
         @Override protected void info(List<Component> l) {}
         @Override public InteractionResult use(Player p) {
             if (level == null || level.isClientSide) return InteractionResult.SUCCESS;

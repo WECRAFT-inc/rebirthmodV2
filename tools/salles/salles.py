@@ -72,6 +72,27 @@ class Salle:
         elif g == "axe": s.set(x, y, p, "rebirth:" + id + f"[axis={f}]")
         elif g == "colonne": s.set(x, y, p, e())
         else: s.set(x, y, p, e(facing=f))
+        t = DECO.get(id, {}).get("terre")                       # un bac n'a que sa terre : on y met une vraie plante
+        if t:
+            s.c[x, y, p] = s.c[x, y, p].replace("[", "[ancien=false,"); k = (x * 7 + p * 13 + y * 5) % 11
+            if (x, y + 1, p) not in s.c and y + 1 < s.haut: s.set(x, y + 1, p, "minecraft:" + (("carrots[age=7]", "wheat[age=7]", "potatoes[age=7]", "beetroots[age=3]")[k % 4] if t == "culture" else ("flowering_azalea", "azalea")[k % 2] if t == "arbuste" else ("fern", "azalea", "oxeye_daisy", "fern", "allium", "flowering_azalea", "fern", "cornflower", "azalea", "fern", "fern")[k]))
+    def arbre(s, x, p, h, essence="oak", g=1, r=2.6, feuilles=None):
+        """Un vrai arbre : tronc, branches et feuilles du jeu, tenu sous la coupole."""
+        import random, math
+        rr = random.Random(g); L = feuilles or (essence + "_leaves",); coque = lambda q: q in s.c and ("verriere" in s.c[q] or "bord" in s.c[q])
+        def dedans(a, b, c): return (a, b, c) not in s.c and any(coque((a, k, c)) for k in range(b + 1, s.haut + 1))
+        bois = lambda a, b, c, ax="y": (a, b, c) not in s.c and s.set(a, b, c, f"minecraft:{essence}_log[axis={ax}]"); boules = [(x, h - .5, p, r)]
+        for y in range(h): bois(x, y, p)
+        for i in range(4):
+            a = i * math.pi / 2 + rr.uniform(-.4, .4); y = h - 3 + i % 2; n = 2 + rr.randint(0, 1); ax = "x" if abs(math.sin(a)) > .7 else "z"
+            for k in range(1, n + 1): bois(x + round(math.sin(a) * k), y + k // 2, p + round(math.cos(a) * k), ax)
+            boules.append((x + math.sin(a) * (n + .4), y + n // 2 + .4, p + math.cos(a) * (n + .4), r * .8))
+        for bx, by, bp, q in boules:
+            for a in range(-4, 5):
+                for b in range(-3, 4):
+                    for c in range(-4, 5):
+                        d = math.sqrt(a * a + (b * 1.35) ** 2 + c * c); u = (round(bx) + a, round(by) + b, round(bp) + c)
+                        if d <= q - rr.random() * .7 and dedans(*u) and u[1] > 2: s.set(*u, f"minecraft:{rr.choice(L)}[distance=1,persistent=true]")
     def rang(s, id, x0, x1, y, p0, p1, f="south"):
         """Suite de meubles raccordés, le long de x ou de p."""
         d = dict(south=(1, 0), north=(-1, 0), east=(0, 1), west=(0, -1))[f]; C = [(x, p) for x in range(x0, x1 + 1) for p in range(p0, p1 + 1)]
@@ -153,7 +174,7 @@ MACHINES.update({"base_" + k: MACHINES[k] for k in ("reacteur", "vie", "gravite"
 def cout(k):
     s = SALLES[k]().finir(); n = dict(iron_ingot=0, quartz=0, glass=0, glowstone_dust=0, copper_ingot=0, redstone=0)
     for st in s.c.values():
-        if st.startswith("#grand_arbre"): n["iron_ingot"] += .05; continue
+        if st.startswith("minecraft:"): continue            # bois, feuilles, fleurs : livrés avec le module
         if st.startswith("#"): n["iron_ingot"] += .3; n["copper_ingot"] += .1; continue
         b = st.split(":")[1].split("[")[0]; o = DECO.get(b, {}).get("o")
         if "verriere" in b: n["glass"] += .4
