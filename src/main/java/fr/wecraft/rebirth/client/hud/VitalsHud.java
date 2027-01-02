@@ -638,8 +638,8 @@ public final class VitalsHud implements LayeredDraw.Layer {
         // --- niveau d'alerte du vaisseau : onglet sous la case centrale (plus courte), entre les coins coupés voisins
         var envNow = fr.wecraft.rebirth.network.ClientEnvironment.current();
         if (envNow != null && envNow.managed()) {
-            int ac = fr.wecraft.rebirth.client.ClientBridge.alertColor();
-            boolean red = fr.wecraft.rebirth.client.ClientBridge.alert.equals("rouge");
+            String niv = fr.wecraft.rebirth.client.Lueurs.alerte(); int ac = fr.wecraft.rebirth.client.ClientBridge.couleur(niv);
+            boolean red = niv.equals("rouge");
             float ty0 = sh - 27 + 1 + HotbarHud.CENTER_H + 0.8f, ty1 = fy0 - 0.6f, tw0 = 8.7f, tw1 = tw0 + (ty1 - ty0) / Gfx.CHAMFER;   // flancs parallèles aux coins coupés des cases
             float S = Gfx.begin(g);
             // onglet plein de la couleur de l'alerte, lettres sombres : lisible même tout petit
@@ -647,7 +647,7 @@ public final class VitalsHud implements LayeredDraw.Layer {
             int hi = dim ? 0xE0301015 : Gfx.mix(ac, 0xFFFFFFFF, 0.15f), lo = dim ? 0xE0301015 : shade(ac, 0.85f);
             Gfx.poly(g, new float[]{(cx - tw0) * S, (cx + tw0) * S, (cx + tw1) * S, (cx - tw1) * S}, new float[]{ty0 * S, ty0 * S, ty1 * S, ty1 * S}, new int[]{hi, hi, lo, lo});
             Gfx.end(g);
-            String al = "ALERTE " + fr.wecraft.rebirth.client.ClientBridge.alert.toUpperCase(Locale.ROOT);
+            String al = "ALERTE " + niv.toUpperCase(Locale.ROOT);
             float k = Math.min(0.46f, (tw0 + tw1 - 2.5f) / Math.max(1, Gfx.spacedWidth(font, al, 0.3f, true)));
             g.pose().pushPose();
             g.pose().translate(cx - Gfx.spacedWidth(font, al, 0.3f, true) * k / 2f, (ty0 + ty1) / 2f - 4f * k, 0);

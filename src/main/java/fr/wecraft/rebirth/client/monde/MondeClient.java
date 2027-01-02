@@ -351,12 +351,15 @@ public final class MondeClient {
         }
     }
 
+    /** Bord droit de la jauge du haut, 0 si elle n'est pas affichée : ce qui vient du coin droit passe alors dessous. */
+    public static int bordJauge(int W) { return cache() || jauge.titre().isEmpty() || System.currentTimeMillis() - jaugeAt > 6000 ? 0 : xJauge(W) + 176; }
+    private static int xJauge(int W) { return Math.max(6, Math.min((W - 176) / 2, W - 352)); }
     private static void hud(GuiGraphics g) {
         if (cache()) return; int W = g.guiWidth(), H = g.guiHeight();
         if (Mondes.de(Minecraft.getInstance().level) != null) { carton(g, W, H); lieu(g, W, H); }   // à bord, seule la jauge peut servir (charge en Rethium)
         if (jauge.titre().isEmpty() || System.currentTimeMillis() - jaugeAt > 6000) return;
         vue += (jauge.v() - vue) * 0.18f;
-        int w = 176, x = Math.max(6, Math.min((W - w) / 2, W - 176 - w)), y = 5, h = 27, c = jauge.couleur(); boolean vif = jauge.alerte() > 0; float p = vif ? 0.6f + 0.4f * (float) Math.sin(System.currentTimeMillis() * (jauge.alerte() == 2 ? 0.012 : 0.007)) : 1;
+        int w = 176, x = xJauge(W), y = 5, h = 27, c = jauge.couleur(); boolean vif = jauge.alerte() > 0; float p = vif ? 0.6f + 0.4f * (float) Math.sin(System.currentTimeMillis() * (jauge.alerte() == 2 ? 0.012 : 0.007)) : 1;
         if (vif) Gfx.glow(g, x, y, w, h, 7, Gfx.a(c, 0.32f * p), 6);
         Gfx.roundRect(g, x, y, w, h, 7, 0xB00B151B, 0xA0060C10); Gfx.roundStroke(g, x, y, w, h, 7, ChipUi.hair(), vif ? Gfx.a(c, 0.35f + 0.65f * p) : 0x40BFE4EC);
         ChipUi.caps(g, jauge.titre(), x + 9, y + 5, c);

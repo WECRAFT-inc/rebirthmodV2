@@ -221,6 +221,8 @@ Mod → Worker, à chaque changement (et au plus tard à chaque télémétrie) :
 
 `visited` : systèmes où le vaisseau est passé. La console donne la fiche complète de ceux-là et de leurs voisins directs ; des autres, le nom et le nombre de mondes (`navKnown`).
 
+`bases` (dans la télémétrie) : une entrée par Cœur de colonie. `id` est le monde, `nom`, `monde`, `jour`, `ouverte`, `par`, `rayon`, `ess` (un bit par essence), `alerte` (0, 1 vigilance, 2 évacuation), `x y z`, `heure`, `nuit`, `dehors` (`t`, `g`, `p`), `gens` (UUID présents), `modules` (`k`, `id`, `nom`, `pct`, `x`, `z`, `w`, `d`), `machines` (`id`, `name`, `st` : marche, arret, eteinte, panne), `reserves`, `travail`, `reste`, `total`. `veille: true` : personne sur place, c'est le dernier état connu. Les pièces et portes d'une base ont un pont `<monde>/…`.
+
 `decrets` : mondes décrétés aptes à la colonisation, avec les deux officiers. `colonies` : Cœurs de colonie posés, leur nom, le jour de fondation et s'ils sont déclarés ouverts.
 
 `analyses` : mondes dont un analyseur de terrain a rendu le relevé, avec le nom de qui l'a posé. Sans relevé, la console retire aux joueurs la `fiche` du monde et ses lignes d'information marquées `sol: true`.
@@ -241,6 +243,9 @@ Worker → mod (commandes `cmd`, acquittées comme les autres) :
 | `nav.depart` | `op` (`monter`\|`calmer`\|`partir`\|`viser`), `minutes?`, `vers?`, `by` | Départ manqué : fait monter la charge en Rethium, la calme, part tout de suite, ou choisit où ressort le saut dévié. |
 | `nav.analyse` | `planet`, `on`, `by` | Révèle (`on: true`) ou efface le relevé de terrain d'un monde. |
 | `nav.decret` | `planet`, `on`, `by`, `to` | Deux officiers ont décrété ce monde (`by` : leurs noms) : le mod remet le Cœur de colonie à la personne `to`, sinon au premier officier présent. `on: false` : révoque. |
+| `base.set` | `base`, `nom`, `ouverte`, `alerte`, `by` | Renomme, ouvre ou ferme, met en alerte une base. Seuls les champs présents changent. |
+| `base.annonce` | `base`, `text`, `by` | Message à tous ceux qui sont sur la base. |
+| `base.demonter` | `base`, `module`, `by` | Démonte un module (`k`). Refusé s'il est occupé, en montage, ou si ses rangements ne sont pas vides. |
 | `nav.fuel` | `mode` (`tanks`\|`manual`), `value` | Antimatière calculée depuis les cuves ou fixée. |
 | `nav.catalog` | `catalog` (objet complet) | Remplace le catalogue. Seul le dernier en attente est conservé. `version` : 7 depuis le départ manqué (`prevu` : le saut du plan de vol ; `egares` : où il peut ressortir). Un catalogue plus ancien, du côté du mod comme de la console, est remplacé par celui d'origine. |
 | `comlink.rename` | `id`, `name` | Renomme une liaison com (le bloc prend le nom). |

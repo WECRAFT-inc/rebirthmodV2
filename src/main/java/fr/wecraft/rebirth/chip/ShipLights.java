@@ -235,6 +235,7 @@ public final class ShipLights {
             if (r == REBELLE) { o.addProperty("m", Atlas.modulesRetires()); int t = Atlas.restant(); if (t >= 0) o.addProperty("t", t / 5 * 5); }
             if (ordinaire(r)) { ShipStores st = ShipStores.get(srv); double seuil = RebirthConfig.FEU_ETAT.get(); if (st.temps() && seuil > 0 && st.reacteur < seuil) o.addProperty("u", 1); }
         }
+        if (terre(l) && fr.wecraft.rebirth.monde.Colonie.dans(l, at)) o.addProperty("b", fr.wecraft.rebirth.monde.Colonie.alerte(l, at));   // sur une base, l'onglet d'alerte est le sien
         o.addProperty("r", nom); String s = o.toString();
         if (!s.equals(ENVOYE.put(p.getUUID(), s))) PacketDistributor.sendToPlayer(p, new ChipPayloads.App("lumiere", s));
     }
