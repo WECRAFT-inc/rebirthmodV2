@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/engrenage_mural"
+  },
+  "facing=east": {
+   "model": "rebirth:block/engrenage_mural",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/engrenage_mural",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/engrenage_mural",
+   "y": 270
+  }
+ }
+}

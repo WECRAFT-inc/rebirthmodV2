@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/manometre"
+  },
+  "facing=east": {
+   "model": "rebirth:block/manometre",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/manometre",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/manometre",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "rebirth:block/contreventement"
+  },
+  "facing=east": {
+   "model": "rebirth:block/contreventement",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/contreventement",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "rebirth:block/contreventement",
+   "y": 270
+  }
+ }
+}

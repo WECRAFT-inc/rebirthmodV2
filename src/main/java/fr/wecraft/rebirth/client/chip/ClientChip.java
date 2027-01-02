@@ -98,6 +98,7 @@ public final class ClientChip {
 
     public static boolean overlay() { return overlay; }
     public static void toggleOverlay() { overlay = !overlay; }
+    public static boolean puce() { return ChipData.bool(data, "chip"); }
     public static boolean gpsActive() { return data.has("gps") || path.length >= 6; }
     static JsonObject me() { return ChipData.obj(data, "me"); }
     static JsonArray arr(String k) { return ChipData.arr(data, k); }

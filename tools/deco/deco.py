@@ -12,7 +12,7 @@ _arg, sys.argv = sys.argv, [sys.argv[0]]
 src = open(os.path.join(KIT, "blocks.py")).read().split('if __name__ == "__main__":')[0].replace("import armures as AR", "")
 src = src[:src.index('for f in ("blocks_lab.py"')]                                  # les outils du kit, sans les autres blocs
 exec(compile(src, "blocks.py", "exec")); sys.argv = _arg
-for f_ in ("meubles.py", "meubles2.py", "autres.py"): exec(compile(open(os.path.join(ICI, f_)).read(), f_, "exec"))
+for f_ in ("meubles.py", "meubles2.py", "meubles3.py", "autres.py", "cameleons.py"): exec(compile(open(os.path.join(ICI, f_)).read(), f_, "exec"))
 RES = os.path.join(ICI, "..", "..", "src", "main", "resources"); A = os.path.join(RES, "assets", "rebirth"); D = os.path.join(RES, "data", "rebirth")
 def js(p, o): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(o, open(p, "w"), indent=1, ensure_ascii=False)
 VOIR = "voir" in sys.argv; TOUS = []; PL = {}
@@ -160,6 +160,6 @@ def feuillage():
         js(os.path.join(A, "blockstates", id + ".json"), {"multipart": [{"when": {"facing": d}, "apply": q} for d, y in YR.items() for q in (var(id, y), var(p, (y + dy) % 360))]})
 EN = {}
 if __name__ == "__main__":
-    plates(); garnir(); feuillage(); publier(); autres_donnees(); I = PL["m"]
+    plates(); garnir(); feuillage(); publier(); autres_donnees(); cameleons(); I = PL["m"]
     for i in range(0, len(I), 30): tile(I[i:i + 30], f"/tmp/kit/deco_{i // 30}.png", 6)
     print(len(TOUS), "blocs de déco,", len(I), "modèles")

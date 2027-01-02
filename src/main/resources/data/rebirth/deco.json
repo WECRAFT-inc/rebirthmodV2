@@ -2151,6 +2151,358 @@
   "l": 6
  },
  {
+  "id": "poutre_treillis",
+  "nom": "Poutre en treillis",
+  "g": "axe",
+  "o": "structure",
+  "f": [
+   [
+    -6,
+    0,
+    -6,
+    6,
+    16,
+    6
+   ]
+  ],
+  "s": "grille"
+ },
+ {
+  "id": "poutre_h",
+  "nom": "Poutrelle en H",
+  "g": "axe",
+  "o": "structure",
+  "f": [
+   [
+    -6,
+    0,
+    -6,
+    6,
+    16,
+    6
+   ]
+  ]
+ },
+ {
+  "id": "colonne_ronde",
+  "nom": "Colonne ronde à brides",
+  "g": "axe",
+  "o": "structure",
+  "f": [
+   [
+    -5,
+    0,
+    -5,
+    5,
+    16,
+    5
+   ]
+  ]
+ },
+ {
+  "id": "contreventement",
+  "nom": "Croix de contreventement",
+  "g": "mural",
+  "o": "structure",
+  "f": [
+   [
+    -8.0,
+    0,
+    -8.0,
+    8.0,
+    16.1,
+    -6.1
+   ]
+  ],
+  "passe": true,
+  "s": "grille"
+ },
+ {
+  "id": "chaine_lourde",
+  "nom": "Chaîne lourde",
+  "g": "axe",
+  "o": "structure",
+  "f": [
+   [
+    -2.4,
+    0,
+    -2.4,
+    2.4,
+    16,
+    2.4
+   ]
+  ],
+  "s": "grille"
+ },
+ {
+  "id": "cable_acier",
+  "nom": "Câble d'acier",
+  "g": "axe",
+  "o": "structure",
+  "f": [
+   [
+    -1.4,
+    0,
+    -1.4,
+    1.4,
+    16,
+    1.4
+   ]
+  ],
+  "s": "grille",
+  "passe": true
+ },
+ {
+  "id": "engrenage_mural",
+  "nom": "Engrenage mural",
+  "g": "mural",
+  "o": "technique",
+  "f": [
+   [
+    -7,
+    1,
+    -8,
+    7,
+    15,
+    -3
+   ]
+  ]
+ },
+ {
+  "id": "manometre",
+  "nom": "Manomètre",
+  "g": "mural",
+  "o": "technique",
+  "f": [
+   [
+    -5.5,
+    0,
+    -8.4,
+    5.5,
+    14.5,
+    -4.5
+   ]
+  ],
+  "passe": true
+ },
+ {
+  "id": "volant_vanne",
+  "nom": "Volant de vanne",
+  "g": "mural",
+  "o": "technique",
+  "f": [
+   [
+    -5.7,
+    2.3,
+    -8.0,
+    5.7,
+    13.7,
+    -2.5
+   ]
+  ],
+  "passe": true
+ },
+ {
+  "id": "radiateur_bord",
+  "nom": "Radiateur",
+  "g": "rang",
+  "o": "quartiers",
+  "f": [
+   [
+    -8,
+    0,
+    -8,
+    8,
+    13.4,
+    -3.6
+   ]
+  ]
+ },
+ {
+  "id": "cheminee_usine",
+  "nom": "Cheminée d'usine",
+  "g": "colonne",
+  "o": "structure",
+  "f": [
+   [
+    -5,
+    0,
+    -5,
+    5,
+    16,
+    5
+   ]
+  ]
+ },
+ {
+  "id": "chaudiere_bord",
+  "nom": "Chaudière",
+  "g": "colonne",
+  "o": "technique",
+  "f": [
+   [
+    -8,
+    0,
+    -8,
+    8,
+    16,
+    8
+   ]
+  ],
+  "l": 4
+ },
+ {
+  "id": "touret_cable",
+  "nom": "Touret de câble",
+  "g": "meuble",
+  "o": "soute",
+  "f": [
+   [
+    -7,
+    0,
+    -7.4,
+    7,
+    15,
+    7.4
+   ]
+  ]
+ },
+ {
+  "id": "ventilateur_mural",
+  "nom": "Ventilateur mural",
+  "g": "mural",
+  "o": "technique",
+  "f": [
+   [
+    -7.4,
+    0,
+    -8.0,
+    7.4,
+    15.4,
+    -4.0
+   ]
+  ]
+ },
+ {
+  "id": "isolateur",
+  "nom": "Isolateur haute tension",
+  "g": "libre",
+  "o": "technique",
+  "f": [
+   [
+    -3.4,
+    0,
+    -3.4,
+    3.4,
+    16,
+    3.4
+   ]
+  ]
+ },
+ {
+  "id": "coffret_jonction",
+  "nom": "Coffret de jonction",
+  "g": "mural",
+  "o": "technique",
+  "f": [
+   [
+    -5.0,
+    0,
+    -8.0,
+    5.0,
+    14.0,
+    -3.0
+   ]
+  ],
+  "passe": true
+ },
+ {
+  "id": "feu_signal",
+  "nom": "Feu de signalisation",
+  "g": "mural",
+  "o": "signaux",
+  "f": [
+   [
+    -3.0,
+    2.0,
+    -8.0,
+    3.0,
+    14.0,
+    -3.0
+   ]
+  ],
+  "l": 7,
+  "inter": true,
+  "passe": true
+ },
+ {
+  "id": "hublot_mural",
+  "nom": "Hublot riveté",
+  "g": "mural",
+  "o": "portes",
+  "f": [
+   [
+    -7.4,
+    0,
+    -8.0,
+    7.4,
+    15.4,
+    -5.9
+   ]
+  ],
+  "passe": true
+ },
+ {
+  "id": "trappe_visite",
+  "nom": "Trappe de visite",
+  "g": "mural",
+  "o": "technique",
+  "f": [
+   [
+    -7.0,
+    1.0,
+    -8.0,
+    7.0,
+    15.0,
+    -4.0
+   ]
+  ],
+  "passe": true
+ },
+ {
+  "id": "crochet_levage",
+  "nom": "Crochet de levage",
+  "g": "libre",
+  "o": "structure",
+  "f": [
+   [
+    -2.6,
+    0,
+    -2.0,
+    3.1,
+    15.5,
+    2.0
+   ]
+  ],
+  "passe": true
+ },
+ {
+  "id": "butoir_mural",
+  "nom": "Butoir de protection",
+  "g": "rang_mural",
+  "o": "signaux",
+  "f": [
+   [
+    -8,
+    1.4,
+    -8,
+    8,
+    8.6,
+    -4.8
+   ]
+  ]
+ },
+ {
   "id": "conduite_bord",
   "nom": "Grosse conduite",
   "g": "tuyau",

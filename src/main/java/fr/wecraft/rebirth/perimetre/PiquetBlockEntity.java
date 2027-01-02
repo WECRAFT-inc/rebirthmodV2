@@ -33,7 +33,7 @@ public class PiquetBlockEntity extends BlockEntity {
         if (essai) return true;
         if (!Perimetres.planete(l)) { if (PowerGrid.get(l.getServer()).mode().equals("normal") && fr.wecraft.rebirth.nav.ShipMotion.aboard(l.getServer(), l, worldPosition.getCenter())) return true; }
         else if (Colonie.dans(l, worldPosition) || Colonie.proche(l, worldPosition, 24)) return true;
-        for (GiantCoreBlockEntity m : GiantCoreBlockEntity.CHARGEES) if ((m instanceof Machines.Secours || m instanceof Machines.Fusion f && f.running) && !m.isRemoved() && m.getLevel() == l && m.getBlockPos().distSqr(worldPosition) < 64 * 64) return true;
+        for (GiantCoreBlockEntity m : GiantCoreBlockEntity.CHARGEES) if ((m instanceof Machines.Secours || m instanceof Machines.Fusion f && f.running()) && !m.isRemoved() && m.getLevel() == l && m.getBlockPos().distSqr(worldPosition) < 64 * 64) return true;
         if (fe.getEnergyStored() < 20) return false; fe.extractEnergy(20, false); setChanged(); return true;
     }
     void montrer(@Nullable BlockPos n, boolean a) {

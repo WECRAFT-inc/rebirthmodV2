@@ -1,0 +1,30 @@
+{
+ "variants": {
+  "facing=up": {
+   "model": "rebirth:block/crochet_levage"
+  },
+  "facing=down": {
+   "model": "rebirth:block/crochet_levage",
+   "x": 180
+  },
+  "facing=north": {
+   "model": "rebirth:block/crochet_levage",
+   "x": 90
+  },
+  "facing=east": {
+   "model": "rebirth:block/crochet_levage",
+   "y": 90,
+   "x": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/crochet_levage",
+   "y": 180,
+   "x": 90
+  },
+  "facing=west": {
+   "model": "rebirth:block/crochet_levage",
+   "y": 270,
+   "x": 90
+  }
+ }
+}

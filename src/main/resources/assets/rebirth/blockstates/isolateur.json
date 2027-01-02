@@ -1,0 +1,30 @@
+{
+ "variants": {
+  "facing=up": {
+   "model": "rebirth:block/isolateur"
+  },
+  "facing=down": {
+   "model": "rebirth:block/isolateur",
+   "x": 180
+  },
+  "facing=north": {
+   "model": "rebirth:block/isolateur",
+   "x": 90
+  },
+  "facing=east": {
+   "model": "rebirth:block/isolateur",
+   "y": 90,
+   "x": 90
+  },
+  "facing=south": {
+   "model": "rebirth:block/isolateur",
+   "y": 180,
+   "x": 90
+  },
+  "facing=west": {
+   "model": "rebirth:block/isolateur",
+   "y": 270,
+   "x": 90
+  }
+ }
+}

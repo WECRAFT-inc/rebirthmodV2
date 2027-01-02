@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "rebirth:block/cable_acier"
+  },
+  "axis=z": {
+   "model": "rebirth:block/cable_acier",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "rebirth:block/cable_acier",
+   "y": 90,
+   "x": 90
+  }
+ }
+}

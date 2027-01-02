@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "rebirth:block/chaine_lourde"
+  },
+  "axis=z": {
+   "model": "rebirth:block/chaine_lourde",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "rebirth:block/chaine_lourde",
+   "y": 90,
+   "x": 90
+  }
+ }
+}

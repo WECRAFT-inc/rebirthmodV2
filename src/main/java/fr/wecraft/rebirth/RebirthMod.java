@@ -34,6 +34,8 @@ public class RebirthMod {
         fr.wecraft.rebirth.monde.Mondes.register();
         fr.wecraft.rebirth.deco.Deco.register();
         fr.wecraft.rebirth.deco.Grands.register();
+        fr.wecraft.rebirth.cameleon.Cameleon.register();
+        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.cameleon.Cameleon.Gestes.class);
         ModBlocks.BLOCKS.register(modBus);
         fr.wecraft.rebirth.registry.ModArmorMaterials.MATERIALS.register(modBus);
         ModItems.ITEMS.register(modBus);

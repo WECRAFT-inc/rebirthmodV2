@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "rebirth:block/colonne_ronde"
+  },
+  "axis=z": {
+   "model": "rebirth:block/colonne_ronde",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "rebirth:block/colonne_ronde",
+   "y": 90,
+   "x": 90
+  }
+ }
+}

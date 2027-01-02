@@ -627,6 +627,10 @@ public final class ClientWorldTest {
             for (int i = 0; i < T.length; i++) { BlockPos q = PERI.offset(-18 + i, 0, 16); pose(l, p, fr.wecraft.rebirth.deco.Deco.BLOCS.get(T[i]).get(), q, net.minecraft.core.Direction.NORTH); if (V[i] != null) l.setBlock(q.above(), V[i], 3); if (V[i] != null && !l.getBlockState(q.above()).canSurvive(l, q.above())) rate("bac " + T[i] + " : la plante ne tient pas"); }
             for (int x = 0; x < 2; x++) { l.setBlock(PERI.offset(-16 + x, 0, 13), fr.wecraft.rebirth.registry.ModBlocks.PAROI_BORD.get().defaultBlockState(), 2); pose(l, p, fr.wecraft.rebirth.deco.Deco.BLOCS.get("mur_vegetal").get(), PERI.offset(-16 + x, 0, 14), net.minecraft.core.Direction.NORTH); }
             fr.wecraft.rebirth.deco.Bacs.arbre(l, PERI.offset(-14, 0, 9)); }); }, 60));
+        LATE.add(new Shot("P_cameleons", (mc, s) -> s.execute(() -> {
+            var l = s.overworld(); var p = s.getPlayerList().getPlayers().get(0); vueDe(s, 8, 4.6, 21, 8, .6, 14.5); BlockState[] M = {Blocks.OAK_PLANKS.defaultBlockState(), Blocks.SPRUCE_LOG.defaultBlockState(), fr.wecraft.rebirth.registry.ModBlocks.PAROI_BORD.get().defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState()}; int i = 0;
+            for (var b : fr.wecraft.rebirth.cameleon.Cameleon.TOUS.values()) { BlockPos q = PERI.offset(2 + i % 7 * 2, 0, 16 - i / 7 * 3); pose(l, p, b.get(), q, net.minecraft.core.Direction.NORTH); if (l.getBlockEntity(q) instanceof fr.wecraft.rebirth.cameleon.CameleonBlockEntity c) { if (i != 13) c.montrer(M[i % 4]); } else rate("caméléon sans entité : " + b.getId()); i++; }
+            RebirthMod.LOGGER.info("REBIRTH_SELFTEST_OK cameleons {}", i); }), 60));
     }
     private static void salles() {
         colonies(); outils(); for (int i = 0; i < 4; i++) { int k = i; LATE.add(new Shot("G_grands_" + i, (mc, s) -> grands(mc, s, k), 80)); }
