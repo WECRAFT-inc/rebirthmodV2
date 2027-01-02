@@ -2055,5 +2055,10 @@
   "item.rebirth.module_base_eoliennes": "Module: base eoliennes",
   "item.rebirth.module_base_forage": "Module: base forage",
   "item.rebirth.module_cinema": "Module: cinema",
-  "item.rebirth.module_observatoire": "Module: observatoire"
+  "item.rebirth.module_observatoire": "Module: observatoire",
+  "block.rebirth.piquet_perimetre": "Security perimeter post",
+  "block.rebirth.borne_palier": "Elevator call panel",
+  "item.rebirth.cabine_ascenseur": "Elevator cabin",
+  "entity.rebirth.ascenseur": "Elevator cabin",
+  "block.rebirth.champ_perimetre": "Electromagnetic barrier"
 }

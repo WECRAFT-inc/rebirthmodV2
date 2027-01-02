@@ -87,7 +87,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.SAFE_BIOMETRIC.get());
                 out.accept(ModItems.FIRE_DETECTOR.get());
                 out.accept(ModItems.FIRE_SUPPRESSOR.get());
-                out.accept(ModItems.SAFELINE_ANCHOR.get());
+                out.accept(ModItems.CABINE_ASCENSEUR.get()); out.accept(ModItems.BORNE_PALIER.get()); out.accept(ModItems.PIQUET.get()); out.accept(ModItems.SAFELINE_ANCHOR.get());
                 // Médecine légale
                 out.accept(ModItems.AUTOPSY_TABLE.get());
                 out.accept(ModItems.MORGUE.get());

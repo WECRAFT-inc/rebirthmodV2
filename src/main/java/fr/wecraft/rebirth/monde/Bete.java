@@ -374,7 +374,7 @@ public class Bete extends PathfinderMob {
         for (Mondes.Espece e : Mondes.ESPECES.values()) if (e.monde.equals(m.id) && !e.conduite.equals("hostile") && !e.conduite.equals("gardien") && !e.conduite.equals("meute") && !(e.id.equals("bal_masque") && !Mondes.cycle("minuit").actif(l.getGameTime())) && la.stream().filter(b -> b.espece() == e).count() < (e.taille > 2.2 || e.petit || e.id.equals("grand_cerf") ? 1 : e.id.equals("semeuse") ? 7 : 5)) q.add(e);
         if (q.isEmpty()) return;
         Mondes.Espece e = q.get(l.random.nextInt(q.size())); double a = l.random.nextDouble() * Math.PI * 2, r = 26 + l.random.nextInt(24); int x = Mth.floor(p.getX() + Math.cos(a) * r), z = Mth.floor(p.getZ() + Math.sin(a) * r);
-        if (!l.hasChunk(x >> 4, z >> 4)) return;
+        if (!l.hasChunk(x >> 4, z >> 4) || fr.wecraft.rebirth.perimetre.Perimetres.protege(l, x + 0.5, z + 0.5)) return;
         int y = terre(l, x, z, p.getY()); boolean eau = !l.getFluidState(new BlockPos(x, y, z)).isEmpty(); if (eau) y = m.mer + 1; BlockState b = l.getBlockState(new BlockPos(x, y - 1, z));
         if (e.id.equals("crabe_diamant") && eau) y = terre(l, x, z, p.getY());
         if (y < 8 || e.nage() != eau && !e.vole() && !e.id.equals("crabe_diamant")) return;
@@ -391,7 +391,7 @@ public class Bete extends PathfinderMob {
     static void appeler(ServerLevel l, String id, ServerPlayer p, int n, int dist, int vie) {
         for (int i = 0; i < n; i++) {
             double a = l.random.nextDouble() * Math.PI * 2; int x = Mth.floor(p.getX() + Math.cos(a) * dist), z = Mth.floor(p.getZ() + Math.sin(a) * dist), y = p.getBlockY();
-            BlockPos q = new BlockPos(x, y, z); for (int k = 0; k < 8 && !l.getBlockState(q).isAir(); k++) q = q.above(); for (int k = 0; k < 8 && l.getBlockState(q.below()).isAir(); k++) q = q.below();
+            if (fr.wecraft.rebirth.perimetre.Perimetres.protege(l, x + 0.5, z + 0.5)) continue; BlockPos q = new BlockPos(x, y, z); for (int k = 0; k < 8 && !l.getBlockState(q).isAir(); k++) q = q.above(); for (int k = 0; k < 8 && l.getBlockState(q.below()).isAir(); k++) q = q.below();
             Bete b = naitre(l, id, Vec3.atBottomCenterOf(q)); if (b == null) continue;
             b.vie = vie; b.chasser(p, vie); l.sendParticles(ParticleTypes.POOF, q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5, 14, 0.4, 0.4, 0.4, 0.03);
         }
@@ -399,7 +399,7 @@ public class Bete extends PathfinderMob {
     /** Lâche une meute à distance, sur le terrain : elle vient de la nuit. */
     static void lacher(ServerLevel l, String id, ServerPlayer p, int n, int dist) {
         double a0 = l.random.nextDouble() * Math.PI * 2;
-        for (int i = 0; i < n; i++) { double a = a0 + i * 0.7; int x = Mth.floor(p.getX() + Math.cos(a) * dist), z = Mth.floor(p.getZ() + Math.sin(a) * dist); if (!l.hasChunk(x >> 4, z >> 4)) continue; Bete b = naitre(l, id, new Vec3(x + 0.5, terre(l, x, z, p.getY()) + 0.2, z + 0.5)); if (b != null) b.chasser(p, 2400); }
+        for (int i = 0; i < n; i++) { double a = a0 + i * 0.7; int x = Mth.floor(p.getX() + Math.cos(a) * dist), z = Mth.floor(p.getZ() + Math.sin(a) * dist); if (!l.hasChunk(x >> 4, z >> 4) || fr.wecraft.rebirth.perimetre.Perimetres.protege(l, x + 0.5, z + 0.5)) continue; Bete b = naitre(l, id, new Vec3(x + 0.5, terre(l, x, z, p.getY()) + 0.2, z + 0.5)); if (b != null) b.chasser(p, 2400); }
     }
     /** Toutes les bêtes de cette conduite s'en prennent à ce joueur. */
     static void alarme(ServerLevel l, Vec3 at, double r, @Nullable LivingEntity q, int temps, String conduite) { for (Bete b : l.getEntitiesOfClass(Bete.class, new AABB(at, at).inflate(r))) if (b.espece().conduite.equals(conduite) && !(q instanceof Player p && Lois.famille(p))) b.chasser(q, temps); }

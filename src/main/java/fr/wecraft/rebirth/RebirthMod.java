@@ -54,6 +54,7 @@ public class RebirthMod {
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.monde.Lois.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.monde.Compagnon.class);
         NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.monde.Colonie.class);
+        NeoForge.EVENT_BUS.register(fr.wecraft.rebirth.perimetre.Perimetres.class);
         ModFluids.TYPES.register(modBus);
         ModFluids.FLUIDS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);

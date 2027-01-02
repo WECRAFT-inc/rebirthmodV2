@@ -22,6 +22,7 @@ public final class ModCapabilities {
 
         // FE externe : passe désormais par un convertisseur FE relié à un panneau (réseau du vaisseau).
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.FE_CONVERTER.get(), (be, side) -> be.energy(side));
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.PIQUET.get(), (be, side) -> be.energie(side));
         fr.wecraft.rebirth.giant.GiantCapabilities.register(event);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.CRYO_TANK.get(), (be, side) -> be.tank());
         event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> CryoBottleItem.handler(stack), ModItems.CRYO_BOTTLE.get());

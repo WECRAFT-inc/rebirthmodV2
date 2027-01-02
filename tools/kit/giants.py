@@ -14,6 +14,7 @@ screen("s_batt", "CHARGE DU RÉSEAU", "green", 150, 44, "bars"); screen("s_cell"
 screen("s_water", "NIVEAU", "blue", 80, 56, "hex", "82 %", ("16 °C",)); screen("s_crack", "FOUR", "orange", 80, 56, "graph", "620 °C"); screen("s_bio", "CULTURE", "lime", 80, 56, "hex", "37 °C", ("PH 7.1",)); screen("s_waste", "PRESSE", "amber", 80, 56, "text", "24 T")
 
 screen("s_colonie", "COLONIE", "amber", 112, 72, "hex", "DÔME", ("EN MARCHE", "AIR BON"))
+screen("s_asc", "ÉTAGES", "cyan", 80, 80, "bars")
 
 def feet(m, xs, zs, y=0, r=3, mat="iron"):
     for x in xs:

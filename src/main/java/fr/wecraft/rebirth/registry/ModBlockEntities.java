@@ -87,6 +87,8 @@ public final class ModBlockEntities {
     private static <T extends net.minecraft.world.level.block.entity.BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> be(String n, BlockEntityType.BlockEntitySupplier<T> f, java.util.function.Supplier<java.util.List<net.minecraft.world.level.block.Block>> blocks) {
         return BLOCK_ENTITIES.register(n, () -> BlockEntityType.Builder.of(f, blocks.get().toArray(new net.minecraft.world.level.block.Block[0])).build(null));
     }
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.ascenseur.BorneBlockEntity>> BORNE_PALIER = be("borne_palier", fr.wecraft.rebirth.ascenseur.BorneBlockEntity::new, () -> java.util.List.of(ModBlocks.BORNE_PALIER.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.perimetre.PiquetBlockEntity>> PIQUET = be("piquet_perimetre", fr.wecraft.rebirth.perimetre.PiquetBlockEntity::new, () -> java.util.List.of(ModBlocks.PIQUET.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.window.WindowBlockEntity>> WINDOW = be("window", fr.wecraft.rebirth.window.WindowBlockEntity::new,
             () -> java.util.List.of(ModBlocks.WINDOW.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<fr.wecraft.rebirth.sign.ShipSignBlockEntity>> SHIP_SIGN = be("ship_sign", fr.wecraft.rebirth.sign.ShipSignBlockEntity::new,

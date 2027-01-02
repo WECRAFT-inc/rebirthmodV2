@@ -70,6 +70,8 @@ public class Colonie extends GiantCoreBlockEntity {
     }
     /** Vrai sous le dôme d'une colonie : l'air y est bon, la loi du monde n'y entre pas. */
     public static boolean dans(ServerLevel l, BlockPos p) { return zone(l, p) != null; }
+    /** Sous le dôme, ou à moins de {@code marge} blocs de son bord. */
+    public static boolean proche(ServerLevel l, BlockPos p, int marge) { Map<BlockPos, Zone> z = ZONES.get(l.dimension()); if (z != null) for (var e : z.entrySet()) if (l.getGameTime() - e.getValue().vu() < 80 && Math.sqrt(e.getKey().distSqr(p)) <= e.getValue().rayon() + marge) return true; return false; }
     static String nom(ServerLevel l, BlockPos p) { BlockPos z = zone(l, p); return z == null ? "" : ZONES.get(l.dimension()).get(z).nom(); }
     /** Remet les cœurs que des décrets ont accordés. */
     @SubscribeEvent public static void onTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) { if (e.getServer().getTickCount() % 100 == 0 && !fr.wecraft.rebirth.nav.Navigation.coeurs().isEmpty()) CoeurItem.remettre(e.getServer(), false); }

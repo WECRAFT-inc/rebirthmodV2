@@ -560,6 +560,22 @@ def reactor_wheel():
         with m.at(rz=a_): m.box((-.42, 1, 5.9), (.42, 4.2, 6.7), "amber")
     return m
 
+# ================================================================ cabine d'ascenseur (3 × 3 × 3) : plancher de caillebotis, quatre montants, deux côtés ouverts
+@reg
+def cabine_ascenseur():
+    m = Model("cabine_ascenseur")
+    m.cbox((-23, 0, -23), (23, 3, 23), "char_p", 1.6, .8); m.box((-22.4, 3, -22.4), (22.4, 4, 22.4), "iron"); m.box((-20, 4, -20), (20, 4.15, 20), "tread", faces=("up",)); [m.box((-22.4, 4, q * 21.6 - .8), (22.4, 4.2, q * 21.6 + .8), "hazard", faces=("up",)) for q in (-1, 1)]
+    [m.box((q * 23 - (.2 if q < 0 else 0), 1, -18), (q * 23 + (.2 if q > 0 else 0), 1.8, 18), "led_cyan", glow=True) for q in (-1, 1)]
+    for x in (-1, 1):
+        for z in (-1, 1): m.cbox((x * 21 - 1.8, 4, z * 21 - 1.8), (x * 21 + 1.8, 44, z * 21 + 1.8), "white_p", .6); m.cbox((x * 21 - 2.2, 4, z * 21 - 2.2), (x * 21 + 2.2, 8, z * 21 + 2.2), "amber", .5); m.box((x * 19 - .12, 10, z * 21 - .5), (x * 19 + .12, 40, z * 21 + .5), "led_white", glow=True)
+        # parois latérales : soubassement plein, vitre, main courante
+        m.box((x * 21.6 - .7, 4, -19), (x * 21.6 + .7, 15, 19), "pearl_p"); m.box((x * 21.6 - 1, 15, -19), (x * 21.6 + 1, 16.4, 19), "steel_p"); m.box((x * 21.6 - .3, 16.4, -19), (x * 21.6 + .3, 42, 19), "glass_c", alpha=.28); m.cyl(x * 19, 18, 0, .7, 34, "steel", "z", 8); [m.box((min(x * 19, x * 21.6), 17.6, z - .5), (max(x * 19, x * 21.6), 18.4, z + .5), "iron") for z in (-14, 0, 14)]
+    # toit : cadre, caisson lumineux, treuil et galets
+    m.cbox((-23, 44, -23), (23, 47, 23), "char_p", 1.6, .8); m.box((-13, 43.8, -13), (13, 44, 13), "led_white", glow=True, faces=("down",)); m.cbox((-8, 47, -5), (8, 50, 5), "iron", .8); m.cyl(0, 50, 0, 2.6, 12, "steel", "x", 10); [m.cyl(x * 24, y, 0, 1.6, 1.6, "rubber", "x", 8) for x in (-1, 1) for y in (6, 40)]
+    # pupitre, dans l'angle du fond à droite
+    m.cbox((15, 4, -18.4), (19, 20, -14.4), "char", .6); m.cbox((13.6, 20, -19.4), (19.6, 27, -14.6), "white_p", .7); scr_ = ((14.2, 21, -14.5), (19, 21, -14.5), (19, 26.4, -14.5), (14.2, 26.4, -14.5)); m.face(scr_, "s_asc", 1, stretch=True)
+    return m
+
 PIECES = ("atlas_module", "atlas_eye", "atlas_blade", "reactor_valve", "reactor_wheel")
 def atlas_full(col=(.35, .9, 1)):
     """Noyau garni de ses modules et de son œil, pour l'icône."""

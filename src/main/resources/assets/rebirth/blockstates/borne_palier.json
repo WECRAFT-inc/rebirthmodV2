@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "cabine=true,facing=north": {
+   "model": "rebirth:block/borne_palier"
+  },
+  "cabine=true,facing=east": {
+   "model": "rebirth:block/borne_palier",
+   "y": 90
+  },
+  "cabine=true,facing=south": {
+   "model": "rebirth:block/borne_palier",
+   "y": 180
+  },
+  "cabine=true,facing=west": {
+   "model": "rebirth:block/borne_palier",
+   "y": 270
+  },
+  "cabine=false,facing=north": {
+   "model": "rebirth:block/borne_palier_eteint"
+  },
+  "cabine=false,facing=east": {
+   "model": "rebirth:block/borne_palier_eteint",
+   "y": 90
+  },
+  "cabine=false,facing=south": {
+   "model": "rebirth:block/borne_palier_eteint",
+   "y": 180
+  },
+  "cabine=false,facing=west": {
+   "model": "rebirth:block/borne_palier_eteint",
+   "y": 270
+  }
+ }
+}

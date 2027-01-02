@@ -21,6 +21,7 @@
     "ExperienceBottleItemMixin",
     "ExplosionMixin",
     "FireworkRocketMixin",
+    "FlottementAccessor",
     "FoxMixin",
     "IllusionerMixin",
     "ItemMixin",

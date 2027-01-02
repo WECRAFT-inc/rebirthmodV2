@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "NRN",
+  " T ",
+  "PTP"
+ ],
+ "key": {
+  "N": {
+   "item": "minecraft:iron_nugget"
+  },
+  "R": {
+   "item": "minecraft:lightning_rod"
+  },
+  "T": {
+   "item": "minecraft:iron_ingot"
+  },
+  "P": {
+   "item": "rebirth:paroi_bord"
+  }
+ },
+ "result": {
+  "id": "rebirth:piquet_perimetre",
+  "count": 2
+ }
+}

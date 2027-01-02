@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "actif=true,half=lower": {
+   "model": "rebirth:block/piquet_perimetre"
+  },
+  "actif=true,half=upper": {
+   "model": "rebirth:block/deco_vide"
+  },
+  "actif=false,half=lower": {
+   "model": "rebirth:block/piquet_perimetre_eteint"
+  },
+  "actif=false,half=upper": {
+   "model": "rebirth:block/deco_vide"
+  }
+ }
+}

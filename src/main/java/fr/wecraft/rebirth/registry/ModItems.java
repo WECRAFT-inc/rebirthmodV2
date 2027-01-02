@@ -64,6 +64,9 @@ public final class ModItems {
     public static final DeferredItem<fr.wecraft.rebirth.suit.JetpackItem> JETPACK = ITEMS.registerItem("jetpack", p -> new fr.wecraft.rebirth.suit.JetpackItem(p.stacksTo(1)));
     public static final DeferredItem<LifepackItem> LIFEPACK = ITEMS.registerItem("lifepack", p -> new LifepackItem(p.stacksTo(1)));
 
+    public static final DeferredItem<BlockItem> BORNE_PALIER = ITEMS.registerSimpleBlockItem("borne_palier", ModBlocks.BORNE_PALIER);
+    public static final DeferredItem<Item> CABINE_ASCENSEUR = ITEMS.registerItem("cabine_ascenseur", p -> new fr.wecraft.rebirth.ascenseur.CabineItem(p.stacksTo(4)));
+    public static final DeferredItem<BlockItem> PIQUET = ITEMS.registerSimpleBlockItem("piquet_perimetre", ModBlocks.PIQUET);
     public static final DeferredItem<BlockItem> SAFELINE_ANCHOR = ITEMS.registerSimpleBlockItem("safeline_anchor", ModBlocks.SAFELINE_ANCHOR);
     /** Câble SAFELINE : s'attacher à une poignée pour ne pas être aspiré lors d'une décompression. */
     public static final DeferredItem<Item> SAFELINE = ITEMS.registerItem("safeline", p -> new fr.wecraft.rebirth.item.SafelineItem(p.stacksTo(16)));

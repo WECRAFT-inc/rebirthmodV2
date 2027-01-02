@@ -64,6 +64,11 @@ public final class ModBlocks {
     public static final DeferredBlock<GasMachineBlock> CENTRIFUGE = BLOCKS.register("centrifuge",
             () -> new GasMachineBlock(machine(), ModBlockEntities.CENTRIFUGE));
 
+    /** Ascenseur : borne de palier. */
+    public static final DeferredBlock<fr.wecraft.rebirth.ascenseur.BorneBlock> BORNE_PALIER = BLOCKS.register("borne_palier", () -> new fr.wecraft.rebirth.ascenseur.BorneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f, 12f).sound(SoundType.NETHERITE_BLOCK).noOcclusion().noCollission().lightLevel(s -> 4)));
+    /** Piquet de périmètre de sécurité, et les cases invisibles de sa barrière. */
+    public static final DeferredBlock<fr.wecraft.rebirth.perimetre.PiquetBlock> PIQUET = BLOCKS.register("piquet_perimetre", () -> new fr.wecraft.rebirth.perimetre.PiquetBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 40f).sound(SoundType.NETHERITE_BLOCK).noOcclusion().lightLevel(s -> s.getValue(fr.wecraft.rebirth.perimetre.PiquetBlock.ACTIF) ? 9 : 0)));
+    public static final DeferredBlock<fr.wecraft.rebirth.perimetre.ChampBlock> CHAMP_PERIMETRE = BLOCKS.register("champ_perimetre", () -> new fr.wecraft.rebirth.perimetre.ChampBlock(BlockBehaviour.Properties.of().strength(-1f, 3600000f).noLootTable().noOcclusion().dynamicShape().randomTicks().noTerrainParticles().isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false).isValidSpawn((s, l, p, t) -> false).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     /** Poignée SAFELINE : point d'attache des câbles de sécurité. */
     public static final DeferredBlock<fr.wecraft.rebirth.block.SafelineAnchorBlock> SAFELINE_ANCHOR = BLOCKS.register("safeline_anchor",
             () -> new fr.wecraft.rebirth.block.SafelineAnchorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW)

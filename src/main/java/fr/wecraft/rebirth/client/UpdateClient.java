@@ -15,14 +15,18 @@ public final class UpdateClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             for (var t : fr.wecraft.rebirth.registry.ModBlockEntities.giants()) register(e, t.get());
             for (var t : fr.wecraft.rebirth.registry.ModBlockEntities.cadrans()) cadran(e, t.get());
+            e.registerEntityRenderer(fr.wecraft.rebirth.registry.ModEntities.ASCENSEUR.get(), fr.wecraft.rebirth.client.ascenseur.AscenseurRenderer::new);
+            e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.PIQUET.get(), fr.wecraft.rebirth.client.perimetre.PiquetRenderer::new);
             e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.COEUR_COLONIE.get(), fr.wecraft.rebirth.client.monde.ColonieRenderer::new);
             e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.ANALYSEUR_TERRAIN.get(), fr.wecraft.rebirth.client.monde.AnalyseurRenderer::new);
             e.registerBlockEntityRenderer(fr.wecraft.rebirth.registry.ModBlockEntities.BOBINE_TESLA.get(), fr.wecraft.rebirth.client.salle.ArcRenderer::new);
         });
+        fr.wecraft.rebirth.perimetre.Perimetres.puce = p -> p != net.minecraft.client.Minecraft.getInstance().player || fr.wecraft.rebirth.chip.ChipData.bool(fr.wecraft.rebirth.client.chip.ClientChip.data, "chip");
         fr.wecraft.rebirth.client.atlas.ClientAtlas.init(modBus);
         fr.wecraft.rebirth.client.atlas.ReactorHud.init(modBus);
         modBus.addListener((RegisterClientReloadListenersEvent e) ->
                 e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> { fr.wecraft.rebirth.client.giant.BoxModel.clear(); fr.wecraft.rebirth.client.giant.GiantMesh.clear(); }));
+        NeoForge.EVENT_BUS.addListener(fr.wecraft.rebirth.client.ascenseur.AscenseurRenderer::apresTick);
         NeoForge.EVENT_BUS.addListener(ClientPower::onScreen);
         NeoForge.EVENT_BUS.addListener(ClientPower::onClick);
         NeoForge.EVENT_BUS.addListener((ScreenEvent.Closing e) -> ClientPower.onScreenClose());

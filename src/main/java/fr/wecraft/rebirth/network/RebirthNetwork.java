@@ -21,6 +21,8 @@ public final class RebirthNetwork {
         // Le gestionnaire ne touche qu'à une classe de données commune : sûr sur serveur dédié.
         registrar.playToServer(fr.wecraft.rebirth.drone.DronePilots.Input.TYPE, fr.wecraft.rebirth.drone.DronePilots.Input.CODEC,
                 (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer sp) fr.wecraft.rebirth.drone.DronePilots.input(sp, p); }));
+        registrar.playToClient(fr.wecraft.rebirth.ascenseur.AscenseurPayloads.Etages.TYPE, fr.wecraft.rebirth.ascenseur.AscenseurPayloads.Etages.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.client.ascenseur.AscenseurScreen.ouvrir(p)));
+        registrar.playToServer(fr.wecraft.rebirth.ascenseur.AscenseurPayloads.Choix.TYPE, fr.wecraft.rebirth.ascenseur.AscenseurPayloads.Choix.CODEC, (p, c) -> c.enqueueWork(() -> { if (c.player() instanceof net.minecraft.server.level.ServerPlayer s) fr.wecraft.rebirth.ascenseur.AscenseurPayloads.choisir(s, p); }));
         registrar.playToClient(fr.wecraft.rebirth.monde.MondePayloads.Jauge.TYPE, fr.wecraft.rebirth.monde.MondePayloads.Jauge.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.client.monde.MondeClient.onJauge(p)));
         registrar.playToClient(fr.wecraft.rebirth.monde.MondePayloads.Arrivee.TYPE, fr.wecraft.rebirth.monde.MondePayloads.Arrivee.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.client.monde.MondeClient.onArrivee(p)));
         registrar.playToClient(fr.wecraft.rebirth.monde.MondePayloads.Signal.TYPE, fr.wecraft.rebirth.monde.MondePayloads.Signal.CODEC, (p, c) -> c.enqueueWork(() -> fr.wecraft.rebirth.client.monde.MondeClient.onSignal(p)));

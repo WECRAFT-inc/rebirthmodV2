@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PLP",
+  "GBG",
+  "PMP"
+ ],
+ "key": {
+  "P": {
+   "item": "rebirth:paroi_bord"
+  },
+  "L": {
+   "item": "rebirth:ship_light"
+  },
+  "G": {
+   "item": "minecraft:glass"
+  },
+  "B": {
+   "item": "minecraft:iron_block"
+  },
+  "M": {
+   "item": "minecraft:piston"
+  }
+ },
+ "result": {
+  "id": "rebirth:cabine_ascenseur",
+  "count": 1
+ }
+}

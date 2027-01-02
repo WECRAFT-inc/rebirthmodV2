@@ -12,7 +12,7 @@ _arg, sys.argv = sys.argv, [sys.argv[0]]
 src = open(os.path.join(KIT, "blocks.py")).read().split('if __name__ == "__main__":')[0].replace("import armures as AR", "")
 src = src[:src.index('for f in ("blocks_lab.py"')]                                  # les outils du kit, sans les autres blocs
 exec(compile(src, "blocks.py", "exec")); sys.argv = _arg
-for f_ in ("meubles.py", "meubles2.py"): exec(compile(open(os.path.join(ICI, f_)).read(), f_, "exec"))
+for f_ in ("meubles.py", "meubles2.py", "autres.py"): exec(compile(open(os.path.join(ICI, f_)).read(), f_, "exec"))
 RES = os.path.join(ICI, "..", "..", "src", "main", "resources"); A = os.path.join(RES, "assets", "rebirth"); D = os.path.join(RES, "data", "rebirth")
 def js(p, o): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(o, open(p, "w"), indent=1, ensure_ascii=False)
 VOIR = "voir" in sys.argv; TOUS = []; PL = {}
@@ -115,6 +115,7 @@ def garnir():
     modele("conduite_bord", lambda m: (tuyau_c(m), tout(m)), True, False)
     X = dict(north=(0, 0), east=(0, 90), south=(0, 180), west=(0, 270), up=(270, 0), down=(90, 0)); js(os.path.join(A, "blockstates", "conduite_bord.json"), {"multipart": [{"apply": var("conduite_noeud")}] + [{"when": {d: "true"}, "apply": var("conduite_bras", y, x)} for d, (x, y) in X.items()]}); ajoute("conduite_bord", "Grosse conduite", "tuyau", "structure", f=[[-5, 3, -5, 5, 13, 5]])
     modele("garde_corps_bord", garde, True); js(os.path.join(A, "blockstates", "garde_corps_bord.json"), {"multipart": [{"when": {d: "true"}, "apply": var("garde_corps_bord", y)} for d, y in YR.items()]}); ajoute("garde_corps_bord", "Garde-corps", "garde", "structure", f=[[-8, 0, 6.2, 8, 16, 8]], s="grille")
+    autres()
     js(os.path.join(A, "models", "block", "deco_vide.json"), {"textures": {"particle": "rebirth:block/kit_particle"}, "elements": []})
     AT.im.crop((0, 0, 2048, 2048)).save(os.path.join(A, "textures", "block", "kit_deco.png")); print("atlas", AT.cur)
     # l'atlas est à part : les .obj de la déco visent leur propre matière
@@ -159,6 +160,6 @@ def feuillage():
         js(os.path.join(A, "blockstates", id + ".json"), {"multipart": [{"when": {"facing": d}, "apply": q} for d, y in YR.items() for q in (var(id, y), var(p, (y + dy) % 360))]})
 EN = {}
 if __name__ == "__main__":
-    plates(); garnir(); feuillage(); publier(); I = PL["m"]
+    plates(); garnir(); feuillage(); publier(); autres_donnees(); I = PL["m"]
     for i in range(0, len(I), 30): tile(I[i:i + 30], f"/tmp/kit/deco_{i // 30}.png", 6)
     print(len(TOUS), "blocs de déco,", len(I), "modèles")

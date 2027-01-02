@@ -2080,5 +2080,10 @@
   "item.rebirth.module_base_eoliennes": "Module de base : éoliennes",
   "item.rebirth.module_base_forage": "Module de base : chantier de forage",
   "item.rebirth.module_cinema": "Module préfabriqué : salle de projection",
-  "item.rebirth.module_observatoire": "Module préfabriqué : observatoire"
+  "item.rebirth.module_observatoire": "Module préfabriqué : observatoire",
+  "block.rebirth.piquet_perimetre": "Piquet de périmètre",
+  "block.rebirth.borne_palier": "Borne de palier",
+  "item.rebirth.cabine_ascenseur": "Cabine d'ascenseur",
+  "entity.rebirth.ascenseur": "Cabine d'ascenseur",
+  "block.rebirth.champ_perimetre": "Barrière électromagnétique"
 }
